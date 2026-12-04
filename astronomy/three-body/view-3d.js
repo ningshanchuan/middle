@@ -3,12 +3,20 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const app = window.ThreeBodySandbox;
 const stage = document.getElementById('orbitStage');
-const home = new THREE.Vector3(0, -0.82, 4.25);
+const home = new THREE.Vector3(2.65, -3.15, 2.5);
+const vertical = new THREE.Vector3(0, 0, 1);
+
+class ZUpOrbitControls extends OrbitControls {
+  constructor(camera, canvas) {
+    camera.up.copy(vertical);
+    super(camera, canvas);
+  }
+}
 
 let context;
 try {
   context = Lab3D.stage(stage, {
-    THREE, OrbitControls, camera: home.toArray(), fov: 40,
+    THREE, OrbitControls: ZUpOrbitControls, camera: home.toArray(), fov: 40,
     lights: false, near: 0.025, far: 110, minDistance: 1.25, maxDistance: 32, pan: false
   });
 } catch {
@@ -24,7 +32,10 @@ function activate(ctx) {
   ctx.setHover(false);
   renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
   renderer.setSize(stage.clientWidth, stage.clientHeight, false);
-  controls.enablePan = false;
+  let width = stage.clientWidth, height = stage.clientHeight;
+  new ResizeObserver(([entry]) => {
+    ({ width, height } = entry.contentRect);
+  }).observe(stage);
 
   const backdrop = document.createElement('canvas');
   backdrop.width = backdrop.height = 256;
@@ -65,6 +76,31 @@ function activate(ctx) {
   const light = new THREE.DirectionalLight('#fff3e7', 2.0);
   light.position.set(-2, 3, 5);
   scene.add(light);
+
+  const grid = new THREE.GridHelper(4.4, 14, '#536d90', '#385273');
+  grid.rotation.x = Math.PI / 2;
+  grid.material.transparent = true;
+  grid.material.opacity = 0.24;
+  grid.material.depthWrite = false;
+  scene.add(grid);
+
+  function lines(length, color, opacity) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(length * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    const lines = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color, opacity, transparent: true, depthWrite: false }));
+    lines.frustumCulled = false;
+    scene.add(lines);
+    return lines;
+  }
+  const drops = lines(6, '#a6c5e6', 0.42), nodes = lines(2, '#ffd889', 0.72);
+  const footprintGeometry = new THREE.RingGeometry(0.019, 0.025, 18);
+  const footprints = colors.map(color => {
+    const ring = new THREE.Mesh(footprintGeometry, new THREE.MeshBasicMaterial({
+      color, opacity: 0.46, transparent: true, depthWrite: false, side: THREE.DoubleSide
+    }));
+    scene.add(ring);
+    return ring;
+  });
 
   const glow = glowTexture();
   const ball = new THREE.SphereGeometry(1, 20, 14);
@@ -130,14 +166,35 @@ function activate(ctx) {
   function trails(fade) {
     return colors.map(color => {
       const geometry = new THREE.BufferGeometry();
-      const position = new THREE.BufferAttribute(new Float32Array(maxTrail * 3), 3).setUsage(THREE.DynamicDrawUsage);
-      const alpha = new THREE.BufferAttribute(new Float32Array(maxTrail), 1).setUsage(THREE.DynamicDrawUsage);
+      const position = new THREE.BufferAttribute(new Float32Array((maxTrail + 1) * 3), 3).setUsage(THREE.DynamicDrawUsage);
+      const age = new THREE.BufferAttribute(new Float32Array(maxTrail + 1), 1).setUsage(THREE.DynamicDrawUsage);
       geometry.setAttribute('position', position);
-      geometry.setAttribute('strength', alpha);
+      geometry.setAttribute('age', age);
       const line = new THREE.Line(geometry, new THREE.ShaderMaterial({
-        uniforms: { hue: { value: new THREE.Color(color) }, opacity: { value: fade } },
-        vertexShader: 'attribute float strength; varying float intensity; void main() { intensity = strength; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: 'uniform vec3 hue; uniform float opacity; varying float intensity; void main() { gl_FragColor = vec4(hue, opacity * intensity);\n#include <colorspace_fragment>\n}',
+        uniforms: {
+          hue: { value: new THREE.Color(color) }, opacity: { value: fade },
+          phase: { value: 0 }, windowSize: { value: maxTrail }, inverseSpan: { value: 1 },
+          warm: { value: new THREE.Color('#ff966c') }, cool: { value: new THREE.Color('#639bff') }
+        },
+        vertexShader: `
+          attribute float age;
+          uniform float phase, windowSize, inverseSpan;
+          varying float intensity, height;
+          void main() {
+            float remaining = max(0.0, 1.0 - max(0.0, age + phase) / windowSize);
+            intensity = remaining * remaining;
+            height = position.z * inverseSpan;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }`,
+        fragmentShader: `
+          uniform vec3 hue, warm, cool;
+          uniform float opacity;
+          varying float intensity, height;
+          void main() {
+            vec3 tint = mix(hue, height >= 0.0 ? warm : cool, 0.69 * (1.0 - exp(-5.0 * abs(height))));
+            gl_FragColor = vec4(tint, opacity * intensity);
+            #include <colorspace_fragment>
+          }`,
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
       }));
       line.frustumCulled = false;
@@ -147,38 +204,63 @@ function activate(ctx) {
   }
   const brightTrail = trails(0.94), faintTrail = trails(0.38);
 
-  function updateTrails(lines, histories, drawCount, span) {
+  function updateTrails(lines, histories, points, drawCount, span, phase) {
     lines.forEach((line, i) => {
       const { count, head, values } = histories[i];
       const length = Math.min(drawCount, count);
-      line.geometry.setDrawRange(0, length);
-      line.scale.setScalar(1 / span);
-      if (line.userData.head === head && line.userData.length === length && line.userData.values === values) return;
-      Object.assign(line.userData, { head, length, values });
-      const { position, strength } = line.geometry.attributes;
-      for (let k = 0; k < length; k++) {
-        const j = ((head - length + k + maxTrail) % maxTrail) * 3;
-        position.setXYZ(k, values[j], values[j + 1], values[j + 2]);
-        strength.setX(k, 0.13 + 0.87 * k / Math.max(1, length - 1));
+      line.visible = length > 0;
+      if (!line.visible) return;
+      const inverseSpan = 1 / span, uniforms = line.material.uniforms;
+      line.scale.setScalar(inverseSpan);
+      uniforms.inverseSpan.value = inverseSpan;
+      uniforms.windowSize.value = Math.max(1, drawCount - 1);
+      uniforms.phase.value = phase;
+      const { position, age } = line.geometry.attributes;
+      if (line.userData.head !== head || line.userData.length !== length || line.userData.values !== values) {
+        Object.assign(line.userData, { head, length, values });
+        for (let k = 0; k < length; k++) {
+          const j = ((head - length + k + maxTrail) % maxTrail) * 3;
+          position.setXYZ(k, values[j], values[j + 1], values[j + 2]);
+          age.setX(k, length - 1 - k);
+        }
+        age.setX(length, -1);
+        age.needsUpdate = true;
+        position.addUpdateRange(0, (length + 1) * 3);
+        line.geometry.setDrawRange(0, length + 1);
+      } else {
+        position.addUpdateRange(length * 3, 3);
       }
-      position.needsUpdate = strength.needsUpdate = true;
+      const [x, y, z] = points[i];
+      position.setXYZ(length, x * span, y * span, z * span);
+      position.needsUpdate = true;
     });
   }
 
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), temp = new THREE.Vector3();
+  let dragging = false, autoStart = 0, spin = 0;
+  controls.addEventListener('start', () => { dragging = true; spin = 0; });
+  controls.addEventListener('end', () => { dragging = false; autoStart = performance.now() + 450; });
+  function setPose(position) {
+    const damping = controls.enableDamping;
+    controls.enableDamping = false;
+    controls.reset();
+    spin = 0;
+    camera.position.copy(position);
+    controls.target.set(0, 0, 0);
+    controls.update();
+    controls.enableDamping = damping;
+    camera.updateMatrixWorld();
+  }
   const view = {
     canvas,
-    home() {
-      controls.reset();
-      camera.position.copy(home);
-      controls.target.set(0, 0, 0);
-      controls.update();
-      camera.updateMatrixWorld();
+    home() { setPose(home); },
+    edge() {
+      setPose(new THREE.Vector3(camera.position.distanceTo(controls.target), 0, 0));
     },
     project(point) {
       temp.fromArray(point).project(camera);
       if (temp.z > 1 || temp.z < -1) return null;
-      return [(temp.x + 1) * canvas.clientWidth / 2, (1 - temp.y) * canvas.clientHeight / 2];
+      return [(temp.x + 1) * width / 2, (1 - temp.y) * height / 2];
     },
     dragPlane(point, event) {
       const p = new THREE.Vector3().fromArray(point), normal = camera.getWorldDirection(new THREE.Vector3());
@@ -217,8 +299,22 @@ function activate(ctx) {
     app.tick(dt, t * 1000);
     const data = app.picture();
     if (!data) return;
+    if (app.canRotate() && !dragging && t * 1000 > autoStart) {
+      spin += (0.115 - spin) * -Math.expm1(-dt / 0.65);
+      camera.position.applyAxisAngle(vertical, spin * dt);
+      camera.lookAt(controls.target);
+    } else spin = 0;
+    camera.updateMatrixWorld();
+    const drop = drops.geometry.attributes.position;
     original.forEach((body, i) => {
       body.position.fromArray(data.points[i]); body.scale.setScalar(data.radii[i]);
+      const [x, y, z] = data.points[i];
+      const ring = footprints[i];
+      ring.material.opacity = 0.46 * Math.min(1, Math.abs(z) * 14);
+      ring.visible = ring.material.opacity > 0;
+      ring.position.set(x, y, 0);
+      drop.setXYZ(i * 2, x, y, z);
+      drop.setXYZ(i * 2 + 1, x, y, 0);
       copy[i].visible = !!data.ghost;
       if (data.ghost) {
         copy[i].position.fromArray(data.ghost[i]);
@@ -236,10 +332,19 @@ function activate(ctx) {
         arrow.setDirection(direction.normalize());
       }
     });
+    drop.needsUpdate = true;
+    nodes.visible = data.node !== undefined;
+    if (nodes.visible) {
+      const positions = nodes.geometry.attributes.position;
+      const x = Math.cos(data.node) * 1.52, y = Math.sin(data.node) * 1.52;
+      positions.setXYZ(0, -x, -y, 0);
+      positions.setXYZ(1, x, y, 0);
+      positions.needsUpdate = true;
+    }
     selection.visible = !!data.handles;
     if (data.handles) selection.position.copy(original[data.selected].position);
-    updateTrails(brightTrail, data.trails, data.trailCount, data.span);
-    updateTrails(faintTrail, data.comparisonTrails, data.ghost ? data.trailCount : 0, data.span);
+    updateTrails(brightTrail, data.trails, data.points, data.trailCount, data.span, data.trailPhase);
+    updateTrails(faintTrail, data.comparisonTrails, data.ghost, data.ghost ? data.trailCount : 0, data.span, data.trailPhase);
     reference.visible = !!data.reference && data.trailCount > 0;
     if (data.reference && referenceData !== data.reference) {
       referenceData = data.reference;
@@ -256,16 +361,16 @@ function activate(ctx) {
       edges.geometry.setDrawRange(0, points.length);
     }
     marker.visible = !!data.landmark;
-    label.hidden = !data.landmark;
+    let screen;
     if (data.landmark) {
       marker.position.fromArray(data.landmark);
-      const screen = view.project(data.landmark);
-      label.hidden = !screen;
+      screen = view.project(data.landmark);
       if (screen) {
-        label.textContent = data.landmarkName;
+        if (label.textContent !== data.landmarkName) label.textContent = data.landmarkName;
         label.style.transform = 'translate(' + (screen[0] + 9) + 'px,' + (screen[1] + 7) + 'px)';
       }
     }
+    if (label.hidden === !!screen) label.hidden = !screen;
   });
 }
 

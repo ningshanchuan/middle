@@ -18,6 +18,8 @@ window.ThreeBodyFlat = (() => {
       return sprite;
     });
     let zoom = 1;
+    let size = null;
+    new ResizeObserver(() => { size = canvasSize(canvas, ctx); invalidate(); }).observe(canvas);
     const pointers = new Map();
     const squeeze = () => {
       const [a, b] = pointers.values();
@@ -41,7 +43,7 @@ window.ThreeBodyFlat = (() => {
     }
 
     function transform() {
-      const w = canvas.clientWidth, h = canvas.clientHeight;
+      const [w, h] = size ?? [1, 1];
       return { x: w * 0.5, y: h * 0.49, scale: Math.min(w, h * 1.22) * 0.266 * zoom };
     }
 
@@ -64,7 +66,6 @@ window.ThreeBodyFlat = (() => {
     }
 
     function draw(data) {
-      const size = canvasSize(canvas, ctx);
       if (!size) return;
       const [w, h] = size, p = transform();
       const x = value => p.x + value * p.scale, y = value => p.y - value * p.scale;
@@ -79,17 +80,26 @@ window.ThreeBodyFlat = (() => {
         data.reference[0].forEach((point, i) => at([point[0] / data.span, point[1] / data.span], i === 0));
         ctx.stroke();
       }
-      const drawTrails = (histories, faded) => histories.forEach(({ head, count, values }, body) => {
+      if (data.node !== undefined) {
+        const u = Math.cos(data.node) * 1.52, v = Math.sin(data.node) * 1.52;
+        ctx.strokeStyle = '#ffd8899c';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); at([-u, -v], true); at([u, v]); ctx.stroke();
+      }
+      const drawTrails = (histories, bodies, faded) => histories.forEach(({ head, count, values }, body) => {
         const length = Math.min(count, data.trailCount);
-        if (length < 2) return;
+        if (!length) return;
         ctx.strokeStyle = ctx.shadowColor = colors[body];
         ctx.lineWidth = faded ? 1 : 1.6;
         ctx.shadowBlur = faded ? 0 : 6;
         for (let band = 0; band < 4; band++) {
-          const first = Math.floor(band * (length - 1) / 4), last = Math.floor((band + 1) * (length - 1) / 4);
-          ctx.globalAlpha = (faded ? 0.065 : 0.19) * (band + 1);
+          const first = Math.floor(band * length / 4), last = Math.floor((band + 1) * length / 4);
+          if (last === first) continue;
+          const remaining = Math.max(0, 1 - (length - (first + last) / 2 + data.trailPhase) / Math.max(1, data.trailCount - 1));
+          ctx.globalAlpha = (faded ? 0.3 : 0.82) * remaining ** 2;
           ctx.beginPath();
           for (let i = first; i <= last; i++) {
+            if (i === length) { at(bodies[body]); break; }
             const k = ((head - length + i + maxTrail) % maxTrail) * 3;
             const px = x(values[k] / data.span), py = y(values[k + 1] / data.span);
             if (i === first) ctx.moveTo(px, py); else ctx.lineTo(px, py);
@@ -99,8 +109,8 @@ window.ThreeBodyFlat = (() => {
         ctx.globalAlpha = 1;
         ctx.shadowBlur = 0;
       });
-      drawTrails(data.trails, false);
-      if (data.ghost) drawTrails(data.comparisonTrails, true);
+      drawTrails(data.trails, data.points, false);
+      if (data.ghost) drawTrails(data.comparisonTrails, data.ghost, true);
 
       if (data.edge) {
         ctx.strokeStyle = '#b3c7ed70';

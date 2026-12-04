@@ -31,6 +31,24 @@ window.ThreeBodyPhysics = (() => {
     return barycentric(state(positions, positions.map(([x, y]) => [-omega * y, omega * x, 0])), masses);
   }
 
+  function inclinedTriple(masses) {
+    const [a, b, c] = masses, inner = a + b;
+    // Jacobi elements: inner a = 1, e = .3, i = 64°, ω = 90° at apoapsis;
+    // outer a = 5, e = 0 in the reference plane. See Naoz et al. (2013).
+    const tilt = 64 * Math.PI / 180, speed = Math.sqrt(inner * 0.7 / 1.3);
+    const r = [0, -1.3 * Math.cos(tilt), -1.3 * Math.sin(tilt)];
+    const v = [speed, 0, 0];
+    return barycentric(state(
+      [r.map(x => -b / inner * x), r.map(x => a / inner * x), [5, 0, 0]],
+      [v.map(x => -b / inner * x), v.map(x => a / inner * x), [0, Math.sqrt((inner + c) / 5), 0]]
+    ), masses);
+  }
+
+  function spatialOrbit(z, vx, vy, vz) {
+    // Li & Liao, arXiv:2508.08568v1, supplementary tables S2 and S4, equal unit masses.
+    return state([[-1, 0, 0], [1, 0, 0], [0, 0, z]], [[vx, vy, vz], [vx, vy, -vz], [-2 * vx, -2 * vy, 0]]);
+  }
+
   const sunGM = 132712440041.27942; // km³/s², JPL DE440
   const moonDistance = 384400 / 149597870.7; // AU
   function solarLunar(masses) {
@@ -51,6 +69,23 @@ window.ThreeBodyPhysics = (() => {
   function preset(key) {
     let masses = [1, 1, 1], s;
     switch (key) {
+      case 'spatial':
+        s = spatialOrbit(0.47687826428031155, 0.40213691007472375, 0.18035695128625867, 0.21044512813787312); // O₃(1.0)
+        break;
+      case 'choreography':
+        s = spatialOrbit(0.13449345804, 0.33746407711, 0.53495391505, 0.0017586983000); // O₂₃₁(1.0)
+        break;
+      case 'kozai':
+        masses = [1, 0.05, 2];
+        s = inclinedTriple(masses);
+        break;
+      case 'inclined':
+        masses = [3, 4, 5];
+        // A classroom example derived from the Burrau triangle, with a transverse
+        // launch. The initial position and velocity vectors span three dimensions.
+        s = barycentric(state([[1, 3, 0.48], [-2, -1, -0.27], [1, -1, 0.12]],
+          [[0.08, -0.05, -0.25], [0, 0.1, 0.33], [-0.05, 0, -0.12]]), masses);
+        break;
       // Moore (1993); Chenciner–Montgomery (2000), Fig. 1: Simó's published digits.
       // r1 = (0.97000436,-0.24308753), r2 = -r1, r3 = 0;
       // v1 = v2 = (0.466203685,0.43236573), v3 = -2v1, T = 6.32591398.
@@ -188,7 +223,7 @@ window.ThreeBodyPhysics = (() => {
     }
 
     return {
-      advance(runs, from, target, budget = 400) {
+      advance(runs, from, target, budget = 400, accepted) {
         let time = from, attempts = 0;
         while (target - time > 1e-13 && attempts++ < budget) {
           let h = Math.min(target - time, nextStep, 0.075);
@@ -200,6 +235,7 @@ window.ThreeBodyPhysics = (() => {
           if (error <= 1) {
             for (let i = 0; i < runs.length; i++) runs[i].set(candidates[i]);
             time += h;
+            if (accepted) accepted(time);
           }
           const factor = Math.max(0.2, Math.min(4, 0.9 * error ** -0.2));
           const proposed = h * factor;
@@ -241,5 +277,41 @@ window.ThreeBodyPhysics = (() => {
     return Math.max(...lengths) / Math.max(1e-15, Math.min(...lengths)) - 1;
   }
 
-  return { preset, center, integrator, totals, gap, triangleDistortion };
+  const cross = ([x, y, z], [a, b, c]) => [y * c - z * b, z * a - x * c, x * b - y * a];
+
+  function relative(s, a, b, k) {
+    return [0, 1, 2].map(i => s[b * 6 + k + i] - s[a * 6 + k + i]);
+  }
+
+  function innerElements(s, masses, moon = false) {
+    const [a, b, c] = moon ? [1, 2, 0] : [0, 1, 2];
+    const mu = masses[a] + masses[b];
+    const r = relative(s, a, b, 0), v = relative(s, a, b, 3);
+    const h = cross(r, v), radius = Math.hypot(...r);
+    if (!mu || !radius) return null;
+    const e = Math.hypot(...cross(v, h).map((value, i) => value / mu - r[i] / radius));
+    const outer = k => relative(s, a, c, k).map((value, i) =>
+      value - masses[b] / mu * (k ? v[i] : r[i]));
+    const outerH = cross(outer(0), outer(3));
+    if (!Math.hypot(...h) || !Math.hypot(...outerH)) return null;
+    const inclination = Math.atan2(Math.hypot(...cross(h, outerH)), h.reduce((dot, value, i) => dot + value * outerH[i], 0));
+    // Ascending node in the (fixed) initial ecliptic plane.
+    const node = Math.hypot(h[0], h[1]) > 1e-12 * Math.hypot(...h) ? Math.atan2(h[0], -h[1]) : undefined;
+    return { e, inclination: inclination * 180 / Math.PI, node };
+  }
+
+  // Cubic Hermite between consecutive accepted RK steps. Position and velocity
+  // match at both ends. Interpolated states are only used for display.
+  function interpolate(a, b, h, u, out) {
+    for (let i = 0; i < a.length; i += 6) {
+      for (let j = i; j < i + 3; j++) {
+        const delta = (b[j] - a[j]) / h, v0 = a[j + 3], v1 = b[j + 3];
+        const quadratic = 3 * delta - 2 * v0 - v1, cubic = v0 + v1 - 2 * delta;
+        out[j] = a[j] + h * u * (v0 + u * (quadratic + u * cubic));
+        out[j + 3] = v0 + u * (2 * quadratic + u * 3 * cubic);
+      }
+    }
+  }
+
+  return { preset, center, integrator, totals, gap, triangleDistortion, innerElements, interpolate };
 })();

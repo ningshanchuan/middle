@@ -22,7 +22,7 @@
     relativeDrift: L('Relative drift', '相对偏差'), absoluteDrift: L('Absolute drift', '绝对偏差'),
     earthView: L('Follow Earth', '跟随地球'),
     jupiterView: L('Rotate with Jupiter', '跟随木星旋转'),
-    earthFrame: L('Earth close-up · the Sun is outside the view.', '地球特写 · 太阳在画面之外。'),
+    earthFrame: L('Earth close-up. The gold line marks the lunar nodes. The Sun is outside the view.', '地球特写。金色线段标出月球轨道的交点连线。太阳在画面之外。'),
     jupiterFrame: L('Rotating view · Jupiter stays in the same direction as the asteroid moves around L4 or L5.', '旋转视图中，木星始终处于同一方向，小行星在 L4 或 L5 附近摆动。'),
     butterfly: L('The faint copy starts with body 3 shifted by 0.000001 distance units along the positive x direction.', '半透明的对照模拟将 3 号天体的初始位置沿 x 轴正方向移动百万分之一个距离单位。'),
     stability: L('The faint copy starts with body 3 nudged in the positive y direction. Use the same nudge in each test.', '半透明的对照模拟将 3 号天体的初始位置沿 y 轴正方向移动。用相同的偏移量比较各条轨道。'),
@@ -35,7 +35,8 @@
     escape: L('One body is receding from a bound pair.', '一个天体正在远离一对仍相互束缚的天体。'),
     photo: L('Hubble image of Alpha Centauri A and B', '哈勃拍摄的半人马座 α 星 A 和 B'),
     bodyGroup: L('Body to edit', '选择要编辑的天体'),
-    time: L('Model time', '模拟时间')
+    time: L('Model time', '模拟时间'),
+    elementsPlot: L('Inner eccentricity and mutual inclination over model time', '内轨道偏心率和两轨道夹角随模拟时间的变化')
   };
   const genericNames = [L('Body 1', '1 号天体'), L('Body 2', '2 号天体'), L('Body 3', '3 号天体')];
   const solarNames = [L('Sun', '太阳'), L('Earth', '地球'), L('Moon', '月球')];
@@ -45,17 +46,32 @@
   const maxTrail = 380;
   const stage = el('orbitStage'), fallback = el('orbitFallback'), editor = el('orbitEditor');
   const chart = el('gapChart'), com = el('orbitCom'), special = el('specialView');
+  const rate = el('orbitRate'), trailLength = el('orbitTrail'), rotate = el('orbitRotate');
+  rotate.checked = !reduced.matches;
   const chartContext = chart.getContext('2d');
-  let key = 'eight', definition = presets[key], selected = 0, experiment = '';
-  let start, live, ghost, solver, time, requested, nextSample, sampleEvery, baseline, presetPositions;
+  let key = 'spatial', definition = presets[key], selected = 0, experiment = '';
+  let start, live, ghost, solver, time, solved, nextSample, sampleEvery, baseline, presetPositions;
   let span, editing = null, view3d = null, playing = !reduced.matches, modified = false, visible = true;
   let nextPlot, plotEvery, plotPoints, histories, comparisonHistories, reference;
   let lastRead = -Infinity, lastFallback = 0, dirty = true, status = null, blocked = false;
+  let gapSize, elementsSize;
+  const shown = new Float64Array(18), shownGhost = new Float64Array(18);
+  const checks = Array.from({ length: 1024 }, () => ({
+    t: 0, state: new Float64Array(18), ghost: new Float64Array(18)
+  }));
+  let firstCheck, checkCount, stepTarget, playbackRate, lastTrail, smoothDrift, filteredMomentum, filteredDrift;
+  const elementsCanvas = el('elementsChart'), elementsContext = elementsCanvas.getContext('2d');
+  let elementsHistory, nextElement;
 
   const tr = Lab.L;
-  const label = (id, message) => { el(id).textContent = message ? tr(message) : ''; };
+  const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
+  const label = (id, message) => setText(el(id), message ? tr(message) : '');
   const aria = (node, message) => node.setAttribute('aria-label', tr(message));
-  const scientific = n => n === 0 ? '0' : n.toExponential(2).replace('e-', 'e−').replace('e+', 'e+');
+  const scientific = (n, digits = 2) => {
+    if (!Number.isFinite(n)) return '—';
+    const [mantissa, exponent] = n.toExponential(digits).split('e');
+    return mantissa.replace('-', '−') + 'e' + (exponent[0] === '-' ? '−' : '+') + exponent.slice(1).padStart(2, '0');
+  };
   const precise = n => n === 0 ? '0' : Number(n.toPrecision(7)).toString().replace('e-', 'e−');
   const isTriangle = orbit => orbit === 'triangle' || orbit === 'equalTriangle';
   const isTrojan = orbit => orbit === 'trojan4' || orbit === 'trojan5';
@@ -77,11 +93,10 @@
     return [frame.c * x + frame.s * y, -frame.s * x + frame.c * y, s[i + 2] - frame.origin[2]];
   }
 
-  const currentFrame = () => frameFor(live, start.masses, key === 'moon' && special.checked,
+  const currentFrame = () => frameFor(shown, start.masses, key === 'moon' && special.checked,
     isTrojan(key) && special.checked, com.checked);
 
-  // Trails use fixed-size circular buffers in display coordinates. Camera zoom,
-  // including the automatic zoom on escape, leaves their geometry intact.
+  // Store samples in the chosen reference frame, independently of camera zoom.
   function trail() {
     const values = new Float32Array(maxTrail * 3);
     let head = 0, count = 0;
@@ -97,16 +112,18 @@
     };
   }
 
-  function addTrails() {
+  function addTrails(t) {
     const frame = currentFrame();
-    histories.forEach((history, i) => history.add(coordinates(live, i, frame)));
-    if (ghost) comparisonHistories.forEach((history, i) => history.add(coordinates(ghost, i, frame)));
+    histories.forEach((history, i) => history.add(coordinates(shown, i, frame)));
+    if (ghost) comparisonHistories.forEach((history, i) => history.add(coordinates(shownGhost, i, frame)));
+    lastTrail = t;
   }
 
   function clearTrails() {
     histories = Array.from({ length: 3 }, trail);
     comparisonHistories = Array.from({ length: 3 }, trail);
-    addTrails();
+    addTrails(time);
+    nextSample = time + sampleEvery;
     dirty = true;
   }
 
@@ -116,18 +133,28 @@
     if (ghost) ghost[experiment === 'stability' ? 13 : 12] += experiment === 'stability' ? nudge() : 1e-6;
     solver = P.integrator(start.masses, start.eps);
     baseline = P.totals(live, start.masses, start.eps);
-    time = requested = 0;
-    sampleEvery = Math.max(0.003, definition.duration / (key === 'burrau' ? 820 : 230));
-    nextSample = sampleEvery;
+    time = solved = 0;
+    firstCheck = checkCount = 0;
+    stepTarget = null;
+    playbackRate = definition.rate * rateChoices[rate.value];
+    capture(0);
+    shown.set(live);
+    if (ghost) shownGhost.set(ghost);
+    sampleEvery = definition.trailInterval ?? Math.max(0.003, definition.duration / (key === 'burrau' ? 820 : 230));
     plotEvery = Math.max(0.025, Math.min(sampleEvery, 0.12));
     nextPlot = plotEvery;
     plotPoints = ghost ? [[0, P.gap(live, ghost)]] : [];
+    const elements = key === 'kozai' && P.innerElements(live, start.masses);
+    elementsHistory = elements ? [[0, elements.e, elements.inclination]] : [];
+    nextElement = 0.5;
+    smoothDrift = filteredDrift = 0;
+    filteredMomentum = Math.hypot(...baseline.p);
     if (!preserveScale) span = defaultSpan();
     status = null;
     blocked = false;
     clearTrails();
     refresh();
-    updateReadouts();
+    updateReadouts(performance.now());
   }
 
   function choose(orbit, mode = experiment, run = !reduced.matches) {
@@ -140,7 +167,8 @@
     special.checked = key === 'moon' || isTrojan(key);
     start = P.preset(key);
     presetPositions = start.s.slice();
-    reference = key === 'eight' ? preview(key) : null;
+    reference = null;
+    if (key === 'eight') schedulePreview(key);
     restart();
     setEditorValues();
     home();
@@ -168,8 +196,15 @@
     dirty = true;
   }
 
+  function fitBodies() {
+    const frame = currentFrame();
+    const bodies = key === 'moon' && special.checked ? [1, 2] : [0, 1, 2];
+    span = Math.max(defaultSpan(), ...bodies.map(i => Math.hypot(...coordinates(shown, i, frame)) / 1.16));
+    home();
+  }
+
   function escapeDetected() {
-    const s = live, m = start.masses;
+    const s = shown, m = start.masses;
     const dist = (a, b) => Math.hypot(s[a] - s[b], s[a + 1] - s[b + 1], s[a + 2] - s[b + 2]);
     const pairs = [[0, 6, 12], [0, 12, 6], [6, 12, 0]];
     pairs.sort((a, b) => dist(a[0], a[1]) - dist(b[0], b[1]));
@@ -189,68 +224,122 @@
       && innerSpeed2 / 2 < innerMass / innerDistance && speed2 / 2 > (innerMass + m[c / 6]) / radius;
   }
 
-  function advance(target) {
-    const deadline = performance.now() + 5;
+  const checkpoint = index => checks[(firstCheck + index) % checks.length];
+
+  function capture(t) {
+    const next = checkpoint(checkCount++);
+    next.t = t;
+    next.state.set(live);
+    if (ghost) next.ghost.set(ghost);
+  }
+
+  function fillTimeline(target) {
+    const deadline = performance.now() + 3;
     const runs = ghost ? [live, ghost] : [live];
-    while (target - time > 1e-13 && performance.now() < deadline) {
-      const end = Math.min(target, nextSample, ghost ? nextPlot : Infinity);
-      const previous = time;
-      time = solver.advance(runs, time, end, 90);
-      if (time === previous) {
-        playing = false;
+    while (target - solved > 1e-13 && checkCount < checks.length && performance.now() < deadline) {
+      const previous = solved;
+      const attempts = Math.min(32, checks.length - checkCount);
+      solved = solver.advance(runs, solved, target, attempts, capture);
+      if (solved === previous && attempts === 32) {
         blocked = true;
-        status = text.close;
-        refresh();
         break;
       }
-      if (time >= nextSample) {
-        addTrails();
+    }
+  }
+
+  function sample(t) {
+    while (checkCount > 1 && checkpoint(1).t <= t) {
+      firstCheck = (firstCheck + 1) % checks.length;
+      checkCount--;
+    }
+    const a = checkpoint(0);
+    if (checkCount === 1 || t <= a.t) {
+      shown.set(a.state);
+      if (ghost) shownGhost.set(a.ghost);
+      return;
+    }
+    const b = checkpoint(1), h = b.t - a.t, u = (t - a.t) / h;
+    P.interpolate(a.state, b.state, h, u, shown);
+    if (ghost) P.interpolate(a.ghost, b.ghost, h, u, shownGhost);
+  }
+
+  function present(target) {
+    // Every trail and chart sample uses the same timeline as the bodies.
+    while (Math.min(nextSample, ghost ? nextPlot : Infinity, key === 'kozai' ? nextElement : Infinity) <= target) {
+      const at = Math.min(nextSample, ghost ? nextPlot : Infinity, key === 'kozai' ? nextElement : Infinity);
+      sample(at);
+      if (at === nextSample) {
+        addTrails(at);
         nextSample += sampleEvery;
       }
-      if (ghost && time >= nextPlot) {
-        plotPoints.push([time, P.gap(live, ghost)]);
+      if (ghost && at === nextPlot) {
+        plotPoints.push([at, P.gap(shown, shownGhost)]);
         if (plotPoints.length > 450) {
           plotPoints = plotPoints.filter((_, i) => i % 2 === 0);
           plotEvery *= 2;
         }
         nextPlot += plotEvery;
       }
+      if (key === 'kozai' && at === nextElement) {
+        const elements = P.innerElements(shown, start.masses);
+        if (elements) elementsHistory.push([at, elements.e, elements.inclination]);
+        if (elementsHistory.length > 840) elementsHistory.shift();
+        nextElement += 0.5;
+      }
     }
+    time = target;
+    sample(time);
     dirty = true;
   }
 
   function tick(dt, timestamp) {
-    if (!visible || document.hidden) return;
-    if (playing) requested += dt * definition.rate * rateChoices[Number(el('orbitRate').value)];
-    const needsStep = !blocked && requested - time > 1e-13;
-    if (needsStep) {
-      advance(requested);
-      // Slow the model clock if a difficult encounter exhausts the frame budget.
-      if (playing) requested = Math.min(requested, time + 0.25 * definition.rate);
+    if (!visible || document.hidden || !start) return;
+    if (playing) {
+      const nominal = definition.rate * rateChoices[rate.value];
+      // A close pass can need many tiny RK steps within a single display frame.
+      // Keep a lead of accepted states and ease the clock only if that lead runs low.
+      if (!blocked) fillTimeline(time + 0.15 * Math.max(nominal, playbackRate));
+      const lead = checkpoint(checkCount - 1).t - time;
+      const supported = Math.min(nominal, lead / 0.085);
+      playbackRate += (supported - playbackRate) * -Math.expm1(-dt / (supported < playbackRate ? 0.12 : 0.38));
+      // Ease into the last available sample if integration temporarily falls behind.
+      present(time + Math.min(dt * playbackRate, lead * -Math.expm1(-dt / 0.045)));
+      if (blocked && lead <= 1e-9) stopAtLimit(timestamp);
+    } else if (stepTarget !== null) {
+      finishStep(timestamp);
     }
-    if ((playing || needsStep) && timestamp - lastRead >= 100) {
-      updateReadouts();
-      lastRead = timestamp;
+    if (playing && timestamp - lastRead >= 250) updateReadouts(timestamp);
+  }
+
+  function stopAtLimit(timestamp) {
+    playing = false;
+    stepTarget = null;
+    status = text.close;
+    refresh();
+    updateReadouts(timestamp);
+  }
+
+  function finishStep(timestamp) {
+    if (!blocked) fillTimeline(stepTarget);
+    const end = checkpoint(checkCount - 1).t;
+    // Free consumed checkpoints even when a close pass fills the buffer before the target.
+    present(Math.min(end, stepTarget));
+    if (end + 1e-13 >= stepTarget || blocked) {
+      stepTarget = null;
+      if (blocked) stopAtLimit(timestamp);
+      else updateReadouts(timestamp);
     }
   }
 
   function picture() {
     const frame = editing?.frame ?? currentFrame();
-    const positions = names().map((_, i) => coordinates(live, i, frame));
-    if (!editing && !(key === 'moon' && special.checked)) {
-      const extent = Math.max(...positions.map(p => Math.hypot(...p)));
-      const fit = Math.max(defaultSpan(), extent / 1.43);
-      if (fit > span * 1.02) {
-        span += (fit - span) * 0.13;
-        dirty = true;
-      }
-    }
+    const positions = [0, 1, 2].map(i => coordinates(shown, i, frame));
     const normalize = p => p.map(v => v / span);
     const points = positions.map(normalize);
     const showHandles = editor.open && !playing;
     const handles = showHandles ? points.map((p, i) => {
       const k = 6 * i + 3;
-      const x = live[k] - frame.velocity[0], y = live[k + 1] - frame.velocity[1], z = live[k + 2] - frame.velocity[2];
+      const x = shown[k] - frame.velocity[0], y = shown[k + 1] - frame.velocity[1], z = shown[k + 2] - frame.velocity[2];
       const speed = Math.hypot(x, y, z), atRest = speed < 1e-10;
       const timeScale = atRest ? definition.arrowTime
         : Math.max(0.24 * span / speed, Math.min(definition.arrowTime, 0.85 * span / speed));
@@ -265,12 +354,15 @@
       const half = (key === 'trojan4' ? 1 : -1) * Math.sqrt(3) / 2;
       landmark = [sun[0] + 0.5 * dx - half * dy, sun[1] + 0.5 * dy + half * dx, sun[2]];
     }
+    const lunar = key === 'moon' && special.checked ? P.innerElements(shown, start.masses, true) : null;
     return {
       span, points, selected, handles, landmark, landmarkName: key === 'trojan4' ? 'L4' : 'L5',
-      ghost: ghost && points.map((_, i) => normalize(coordinates(ghost, i, frame))),
+      ghost: ghost && points.map((_, i) => normalize(coordinates(shownGhost, i, frame))),
       trails: histories, comparisonTrails: comparisonHistories,
-      trailCount: Math.round(maxTrail * Number(el('orbitTrail').value) / 100),
-      reference: !modified && time < definition.duration ? reference : null,
+      trailPhase: Math.min(1, (time - lastTrail) / sampleEvery),
+      trailCount: Math.round(maxTrail * trailLength.value / 100),
+      reference: !modified ? reference : null,
+      node: lunar?.node,
       edge: isTriangle(key) ? 'triangle' : key === 'euler' || landmark ? 'line' : '',
       radii: key === 'moon' ? [1.2, 0.95, 0.68] : isTrojan(key) ? [1.25, 0.87, 0.62] : [1, 1, 1]
     };
@@ -300,7 +392,7 @@
       canvas.setPointerCapture(event.pointerId);
       selected = closest.body;
       setEditorValues();
-      drag = { ...closest, delta, id: event.pointerId, initial: live.slice(), x, y, span, moved: false };
+      drag = { ...closest, delta, id: event.pointerId, initial: shown.slice(), x, y, span, moved: false };
       editing = { frame: currentFrame() };
       dirty = true;
     }, true);
@@ -340,6 +432,7 @@
     el('orbitPlay').disabled = blocked;
     el('orbitStep').disabled = blocked;
     label('renderMode', view3d ? text.webgl : text.flat);
+    el('cameraEdge').hidden = el('orbitRotateRow').hidden = el('depthNote').hidden = !view3d;
     label('viewHelp', editor.open && !playing ? (view3d ? text.editOrbit : text.edit) : (view3d ? text.orbit : text.flatZoom));
     el('orbitPreset').value = key;
     el('stabilityPreset').value = stabilityPresets.includes(key) ? key : 'triangle';
@@ -347,6 +440,8 @@
     label('specialViewLabel', key === 'moon' ? text.earthView : text.jupiterView);
     com.disabled = key === 'moon' && special.checked;
     label('frameNote', key === 'moon' && special.checked ? text.earthFrame : isTrojan(key) && special.checked ? text.jupiterFrame : null);
+    el('lunarReadout').hidden = key !== 'moon' || !special.checked;
+    el('elementsPanel').hidden = key !== 'kozai';
     el('orbitCompare').setAttribute('aria-pressed', experiment === 'butterfly');
     el('orbitStability').setAttribute('aria-pressed', experiment === 'stability');
     el('gapPanel').hidden = !experiment;
@@ -356,57 +451,85 @@
     label('comparisonNote', experiment === 'stability' ? text.stability : text.butterfly);
     label('stabilityNote', modified ? text.editedStability : key === 'eight' ? text.eight : key === 'triangle' ? text.stable : text.unstable);
     label('experimentStatus', status || (modified ? text.edited : null));
-    el('nudgeValue').textContent = scientific(nudge());
-    el('rateText').textContent = rateChoices[Number(el('orbitRate').value)] + '×';
-    el('trailText').textContent = el('orbitTrail').value + '%';
+    el('experimentStatus').classList.toggle('reserve-status', key === 'burrau' || key === 'inclined' || modified);
+    setText(el('nudgeValue'), scientific(nudge()));
+    setText(el('rateText'), rateChoices[rate.value] + '×');
+    setText(el('trailText'), trailLength.value + '%');
     for (const button of el('orbitGallery').querySelectorAll('button')) button.setAttribute('aria-pressed', button.dataset.orbit === key);
     const bodies = names();
-    el('bodyKey').querySelectorAll('span').forEach((node, i) => { node.textContent = tr(bodies[i]); });
+    el('bodyKey').querySelectorAll('span').forEach((node, i) => setText(node, tr(bodies[i])));
     el('editorBodies').querySelectorAll('button').forEach((node, i) => {
-      node.textContent = tr(bodies[i]);
+      setText(node, tr(bodies[i]));
       node.setAttribute('aria-pressed', selected === i);
     });
     dirty = true;
   }
 
-  function updateReadouts() {
-    const now = P.totals(live, start.masses, start.eps);
+  function updateReadouts(timestamp) {
+    const elapsed = Math.max(0, timestamp - lastRead);
+    lastRead = timestamp;
+    // The conservation checks use an accepted RK state, never a display interpolation.
+    const now = P.totals(checkpoint(0).state, start.masses, start.eps);
     const absolute = Math.abs(baseline.energy) < 1e-10;
-    const energyDrift = now.energy - baseline.energy;
-    el('orbitClock').textContent = time.toFixed(2);
-    el('orbitEnergy').textContent = Math.abs(now.energy) >= 0.001 ? now.energy.toFixed(6) : scientific(now.energy);
-    el('orbitEnergyDrift').textContent = absolute ? scientific(Math.abs(energyDrift)) : scientific(100 * Math.abs(energyDrift / baseline.energy)) + '%';
+    const energyDrift = Math.abs(now.energy - baseline.energy) * (absolute ? 1 : 100 / Math.abs(baseline.energy));
+    const dampTiny = (previous, value, floor) => {
+      if (Math.max(previous, value) > 1000 * floor) return value;
+      const average = previous + (value - previous) * -Math.expm1(-elapsed / 420);
+      return average < floor ? 0 : average;
+    };
+    smoothDrift = dampTiny(smoothDrift, energyDrift, absolute ? 1e-14 : 1e-11);
+    filteredMomentum = dampTiny(filteredMomentum, Math.hypot(...now.p), 2e-14);
+    filteredDrift = dampTiny(filteredDrift, Math.hypot(...now.p.map((p, i) => p - baseline.p[i])), 2e-14);
+    setText(el('orbitClock'), time.toFixed(2));
+    setText(el('orbitEnergy'), scientific(now.energy, 6));
+    setText(el('orbitEnergyDrift'), scientific(smoothDrift) + (absolute ? '' : '%'));
     label('energyDriftLabel', absolute ? text.absoluteDrift : text.relativeDrift);
-    el('orbitMomentum').textContent = scientific(Math.hypot(...now.p));
-    el('orbitMomentumDrift').textContent = scientific(Math.hypot(...now.p.map((p, i) => p - baseline.p[i])));
-    if (!status && key === 'burrau' && !modified && escapeDetected()) {
+    setText(el('orbitMomentum'), scientific(filteredMomentum));
+    setText(el('orbitMomentumDrift'), scientific(filteredDrift));
+    if (!status && (key === 'burrau' || key === 'inclined') && !modified && escapeDetected()) {
       status = text.escape;
       label('experimentStatus', status);
     }
     if (ghost) {
-      el('gapValue').textContent = scientific(P.gap(live, ghost));
-      if (isTriangle(key)) el('shapeValue').textContent = (1 + P.triangleDistortion(ghost)).toFixed(5);
+      setText(el('gapValue'), scientific(P.gap(checkpoint(0).state, checkpoint(0).ghost)));
+      if (isTriangle(key)) setText(el('shapeValue'), (1 + P.triangleDistortion(checkpoint(0).ghost)).toFixed(5));
       drawChart();
+    }
+    if (key === 'kozai') {
+      const elements = P.innerElements(checkpoint(0).state, start.masses);
+      setText(el('innerE'), elements ? elements.e.toFixed(3) : '—');
+      setText(el('innerI'), elements ? elements.inclination.toFixed(1) + '°' : '—');
+      drawElements();
+    }
+    if (key === 'moon' && special.checked) {
+      const elements = P.innerElements(checkpoint(0).state, start.masses, true);
+      const degrees = (elements?.node * 180 / Math.PI + 360) % 360;
+      setText(el('lunarNode'), Number.isFinite(degrees) ? ((Math.round(degrees * 10) % 3600) / 10).toFixed(1) + '°' : '—');
     }
   }
 
-  function canvasSize(canvas, ctx, cap = 1.5) {
-    const w = canvas.clientWidth, h = canvas.clientHeight, ratio = Math.min(devicePixelRatio || 1, cap);
+  function sizeCanvas(canvas, ctx, w, h) {
     if (!w || !h || !ctx) return null;
+    const ratio = Math.min(devicePixelRatio || 1, 1.5);
     const width = Math.round(w * ratio), height = Math.round(h * ratio);
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     return [w, h];
   }
 
+  function canvasSize(canvas, ctx) {
+    return sizeCanvas(canvas, ctx, canvas.clientWidth, canvas.clientHeight);
+  }
+
   function drawChart() {
-    const g = chartContext, size = canvasSize(chart, g);
-    if (!size || !plotPoints.length) return;
-    const [w, h] = size, left = 42, top = 10, bottom = h - 29, right = w - 10;
+    const g = chartContext;
+    if (!gapSize || !plotPoints.length) return;
+    const [w, h] = gapSize, left = 42, top = 10, bottom = h - 29, right = w - 10;
     const log = gap => Math.log10(Math.max(1e-14, gap));
-    const upper = Math.max(-3, Math.ceil(Math.max(...plotPoints.map(point => log(point[1])))));
-    const lower = Math.min(-6, Math.floor(Math.min(...plotPoints.map(point => log(point[1])))));
-    const end = Math.max(8, Math.ceil(time / 8) * 8);
+    const logs = plotPoints.map(point => log(point[1]));
+    const upper = Math.max(-3, Math.max(...logs) + 0.2);
+    const lower = Math.min(-6, Math.min(...logs) - 0.2);
+    const end = Math.max(8, time * 1.04);
     const x = t => left + t / end * (right - left);
     const y = exponent => top + (upper - exponent) / (upper - lower) * (bottom - top);
     const superscripts = '⁰¹²³⁴⁵⁶⁷⁸⁹';
@@ -414,18 +537,22 @@
     g.lineWidth = 1;
     g.font = '11px Nunito, sans-serif';
     g.textBaseline = 'middle';
-    for (let exponent = lower; exponent <= upper; exponent++) {
+    const firstTick = Math.ceil(lower), tickStride = Math.ceil((upper - lower) / 6);
+    for (let exponent = firstTick; exponent <= upper; exponent++) {
       const line = y(exponent);
       g.strokeStyle = '#283650';
       g.beginPath(); g.moveTo(left, line); g.lineTo(right, line); g.stroke();
       g.fillStyle = '#b5c3db';
-      if ((exponent - lower) % Math.ceil((upper - lower) / 7) === 0) {
+      if ((exponent - firstTick) % tickStride === 0) {
         const power = String(Math.abs(exponent)).split('').map(digit => superscripts[Number(digit)]).join('');
         g.fillText('10' + (exponent < 0 ? '⁻' : '') + power, 3, line);
       }
     }
     g.textAlign = 'center';
-    for (let i = 0; i <= 4; i++) g.fillText(String(i * end / 4), x(i * end / 4), bottom + 8);
+    for (let i = 0; i <= 4; i++) {
+      const axisTime = i * end / 4;
+      g.fillText(String(Number(axisTime.toFixed(1))), x(axisTime), bottom + 8);
+    }
     g.fillText(tr(text.time), (left + right) / 2, h - 5);
     g.textAlign = 'start';
     g.strokeStyle = '#9ceedd'; g.lineWidth = 1.8;
@@ -434,6 +561,48 @@
     g.stroke();
     const [lastT, lastGap] = plotPoints.at(-1);
     g.fillStyle = '#9ceedd'; g.beginPath(); g.arc(x(lastT), y(log(lastGap)), 2.5, 0, Math.PI * 2); g.fill();
+  }
+
+  function drawElements() {
+    const g = elementsContext;
+    if (!elementsSize) return;
+    const [w, h] = elementsSize, left = 30, right = w - 34, top = 10, bottom = h - 30;
+    const begin = Math.max(0, time - 360), end = begin + 360;
+    const x = t => left + (t - begin) / (end - begin) * (right - left);
+    const y = v => bottom - v * (bottom - top);
+    g.clearRect(0, 0, w, h);
+    g.font = '11px ui-monospace, monospace';
+    g.textBaseline = 'middle';
+    g.lineWidth = 1;
+    for (const fraction of [0, .25, .5, .75, 1]) {
+      g.strokeStyle = '#283650';
+      g.beginPath(); g.moveTo(left, y(fraction)); g.lineTo(right, y(fraction)); g.stroke();
+      g.textAlign = 'right';
+      g.fillStyle = colors[0]; g.fillText(String(fraction), left - 4, y(fraction));
+      g.textAlign = 'left';
+      g.fillStyle = colors[1]; g.fillText(fraction * 180 + '°', right + 4, y(fraction));
+    }
+    g.textAlign = 'center';
+    g.fillStyle = '#b5c3db';
+    for (let i = 0; i <= 4; i++) {
+      const t = begin + i * (end - begin) / 4;
+      g.fillText(String(Math.round(t)), x(t), bottom + 8);
+    }
+    g.fillText(tr(text.time), w / 2, h - 6);
+    g.save();
+    g.beginPath(); g.rect(left, top - 2, right - left, bottom - top + 4); g.clip();
+    for (const [field, divisor] of [[1, 1], [2, 180]]) {
+      g.strokeStyle = g.fillStyle = colors[field - 1];
+      g.lineWidth = 1.8;
+      g.beginPath();
+      for (const [i, point] of elementsHistory.entries()) {
+        (i ? g.lineTo(x(point[0]), y(point[field] / divisor)) : g.moveTo(x(point[0]), y(point[field] / divisor)));
+      }
+      g.stroke();
+      const last = elementsHistory.at(-1);
+      if (last) { g.beginPath(); g.arc(x(last[0]), y(last[field] / divisor), 2.7, 0, Math.PI * 2); g.fill(); }
+    }
+    g.restore();
   }
 
   function setEditorValues() {
@@ -501,16 +670,21 @@
     });
   }
 
-  const previews = new Map();
+  const previews = new Map(), scheduled = new Map();
+  const idle = callback => window.requestIdleCallback ? requestIdleCallback(callback, { timeout: 500 }) : setTimeout(callback, 16);
+
   function buildPreview(orbit) {
     const setup = P.preset(orbit), { s, masses } = setup;
     const integrator = P.integrator(masses, setup.eps);
     const paths = [[], [], []];
     let t = 0, i = 0;
-    return count => {
-      const last = Math.min(301, i + count);
-      for (; i < last; i++) {
-        t = integrator.advance([s], t, presets[orbit].duration * i / 300, 1200);
+    const runs = [s];
+    return () => {
+      const deadline = performance.now() + 2;
+      for (; i <= 300 && performance.now() < deadline; i++) {
+        const target = presets[orbit].duration * i / 300;
+        t = integrator.advance(runs, t, target, 70);
+        if (t < target) return null;
         const a = frameFor(s, masses, orbit === 'moon', isTrojan(orbit), true);
         paths.forEach((path, b) => path.push(coordinates(s, b, a)));
       }
@@ -526,14 +700,41 @@
     };
   }
 
-  function preview(orbit) {
-    return previews.get(orbit) ?? buildPreview(orbit)(301);
+  function schedulePreview(orbit, canvas) {
+    const completed = previews.get(orbit);
+    if (completed) {
+      if (canvas) drawTile(canvas, orbit);
+      if (key === 'eight' && orbit === key) { reference = completed; dirty = true; }
+      return;
+    }
+    if (scheduled.has(orbit)) {
+      if (canvas) scheduled.get(orbit).canvas = canvas;
+      return;
+    }
+    const queueWasEmpty = scheduled.size === 0;
+    scheduled.set(orbit, { canvas, advance: buildPreview(orbit) });
+    if (queueWasEmpty) idle(renderPreview);
+  }
+
+  function renderPreview() {
+    // A single slice per idle callback keeps visible gallery tiles from competing for a frame.
+    const orbit = scheduled.has(key) ? key : scheduled.keys().next().value;
+    const job = scheduled.get(orbit);
+    if (job.advance()) {
+      scheduled.delete(orbit);
+      schedulePreview(orbit, job.canvas);
+    }
+    if (scheduled.size) idle(renderPreview);
   }
 
   function drawTile(canvas, orbit) {
     const ctx = canvas.getContext('2d'), size = canvasSize(canvas, ctx);
     if (!size) return;
-    const [w, h] = size, paths = preview(orbit), points = paths.flat();
+    const [w, h] = size;
+    const spatial = ['spatial', 'choreography', 'inclined', 'kozai', 'moon'].includes(orbit);
+    const paths = previews.get(orbit).map(path => spatial ? path.map(([x, y, z]) =>
+      [0.88 * x + 0.47 * y, -0.24 * x + 0.45 * y + 0.86 * z]) : path);
+    const points = paths.flat();
     const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
     const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
     const scale = Math.min((w - 22) / Math.max(1e-8, maxX - minX), (h - 18) / Math.max(1e-8, maxY - minY));
@@ -556,18 +757,12 @@
   }
 
   function buildGallery() {
-    const idle = callback => window.requestIdleCallback ? requestIdleCallback(callback, { timeout: 500 }) : setTimeout(callback, 0);
     const near = new IntersectionObserver((entries, observer) => {
       for (const item of entries) if (item.isIntersecting) {
         const tile = item.target;
         observer.unobserve(tile);
         const canvas = tile.querySelector('canvas'), orbit = tile.dataset.orbit;
-        const advancePreview = previews.has(orbit) ? () => true : buildPreview(orbit);
-        const render = () => {
-          if (advancePreview(36)) drawTile(canvas, orbit);
-          else idle(render);
-        };
-        idle(render);
+        schedulePreview(orbit, canvas);
         tileResize.observe(canvas);
       }
     }, { rootMargin: '140px' });
@@ -628,6 +823,7 @@
       if (start) refresh();
     },
     setupDrag,
+    canRotate: () => rotate.checked && !editor.open && visible && !document.hidden,
     picture: () => start ? picture() : null,
     tick
   };
@@ -644,7 +840,14 @@
     const observer = new IntersectionObserver(entries => { visible = entries[0].isIntersecting; dirty = true; });
     observer.observe(stage.closest('.three-lab'));
     new ResizeObserver(() => { dirty = true; }).observe(stage);
-    new ResizeObserver(drawChart).observe(chart);
+    new ResizeObserver(([{ contentRect }]) => {
+      gapSize = sizeCanvas(chart, chartContext, contentRect.width, contentRect.height);
+      drawChart();
+    }).observe(chart);
+    new ResizeObserver(([{ contentRect }]) => {
+      elementsSize = sizeCanvas(elementsCanvas, elementsContext, contentRect.width, contentRect.height);
+      drawElements();
+    }).observe(elementsCanvas);
   });
 
   Lab.onLang(() => {
@@ -653,30 +856,52 @@
     options('stabilityPreset', stabilityPresets, stabilityPresets.includes(key) ? key : 'triangle');
     aria(fallback, text.visual);
     aria(chart, text.plot);
+    aria(elementsCanvas, text.elementsPlot);
     aria(el('editorBodies'), text.bodyGroup);
     el('alphaImage').alt = tr(text.photo);
     if (view3d) aria(view3d.canvas, text.visual);
     refresh();
     drawChart();
+    drawElements();
   });
 
   el('orbitPreset').onchange = event => choose(event.target.value);
-  el('orbitPlay').onclick = () => { playing = !playing; if (!playing) requested = time; refresh(); };
+  el('orbitPlay').onclick = () => {
+    playing = !playing;
+    stepTarget = null;
+    if (!playing) updateReadouts(performance.now());
+    refresh();
+  };
   el('orbitStep').onclick = () => {
     playing = false;
-    requested = time + sampleEvery;
-    advance(requested);
+    stepTarget = (stepTarget ?? time) + sampleEvery;
+    finishStep(performance.now());
     refresh();
-    updateReadouts();
   };
   el('orbitReset').onclick = () => restart();
   el('restorePreset').onclick = () => { choose(key, experiment, false); };
-  el('cameraHome').onclick = home;
-  el('orbitRate').oninput = refresh;
-  el('orbitTrail').oninput = refresh;
-  for (const control of [com, special]) control.onchange = () => { span = defaultSpan(); clearTrails(); home(); refresh(); };
+  el('cameraHome').onclick = () => { span = defaultSpan(); home(); };
+  el('cameraFit').onclick = fitBodies;
+  el('cameraEdge').onclick = () => { rotate.checked = false; view3d?.edge(); };
+  reduced.addEventListener('change', event => { if (event.matches) rotate.checked = false; });
+  rate.oninput = () => setText(el('rateText'), rateChoices[rate.value] + '×');
+  trailLength.oninput = () => {
+    setText(el('trailText'), trailLength.value + '%');
+    dirty = true;
+  };
+  for (const control of [com, special]) control.onchange = () => {
+    span = defaultSpan();
+    clearTrails();
+    home();
+    refresh();
+    updateReadouts(performance.now());
+  };
   editor.addEventListener('toggle', () => {
-    if (editor.open) { playing = false; requested = time; }
+    if (editor.open) {
+      playing = false;
+      stepTarget = null;
+      updateReadouts(performance.now());
+    }
     refresh();
   });
   el('orbitCompare').onclick = () => setExperiment(experiment === 'butterfly' ? '' : 'butterfly');

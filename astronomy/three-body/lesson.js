@@ -3,6 +3,31 @@ window.ThreeBodyLesson = (() => {
 
   const L = (en, zh) => ({ en, zh });
   const presets = {
+    spatial: {
+      name: L('Spatial braid', '立体辫状轨道'),
+      story: L('Three stars braid around one another in space and return to their starting positions and velocities. This is Li and Liao’s orbit O₃(1.0).', '三颗星在空间中交错盘绕，然后回到各自的初始位置与速度。这是李晓明和廖世俊发现的 O₃(1.0) 轨道。'),
+      duration: 6.831622036284445, span: 0.97, rate: 1.25, arrowTime: 0.42
+    },
+    kozai: {
+      name: L('Von Zeipel–Lidov–Kozai cycles', '冯·蔡佩尔–利多夫–古在循环'),
+      story: L('A distant star tugs on a tilted inner pair. Over many orbits, the inner path stretches into a narrower ellipse as the angle between the two orbits usually shrinks. Then the pattern reverses. Watch e and i below.', '远处的第三颗星牵引着倾斜的内侧双星。经过多圈运行，内轨道变得更扁长，两条轨道平面之间的夹角通常会减小。之后两种变化又会反转。请观察下方的 e 和 i。'),
+      duration: 175, span: 2.9, rate: 12, trailInterval: 0.14, arrowTime: 0.75
+    },
+    inclined: {
+      name: L('Inclined chaos', '倾斜轨道上的混沌'),
+      story: L('Three bodies start with a sideways push and cross the reference plane at different angles. Enable Butterfly mode to see a tiny offset grow through their encounters.', '三个天体从带有侧向速度的起点出发，以不同角度穿过参考平面。开启蝴蝶模式，观察微小偏移如何在交会中被放大。'),
+      duration: 28, span: 2.45, rate: 4.4, arrowTime: 0.43
+    },
+    moon: {
+      name: L('Sun–Earth–Moon', '太阳、地球与月球'),
+      story: L('The Moon’s orbit starts tilted 5.145° to the ecliptic. Follow Earth and pick Edge-on to see the Moon cross the plane. The line joining the crossings turns under the Sun’s pull. In nature, one turn takes about 18.6 years.', '月球轨道起初与黄道面夹角为 5.145°。跟随地球并选择侧视，可以看到月球穿过黄道面。两个交点的连线在太阳引力作用下缓慢转动。在真实的月球轨道上，转一圈约需 18.6 年。'),
+      duration: 0.49, span: 0.9, rate: 0.55, arrowTime: 0.35
+    },
+    choreography: {
+      name: L('Spatial choreography', '立体编舞轨道'),
+      story: L('All three stars take turns tracing one closed curve through space. This is orbit O₂₃₁(1.0) from Li and Liao’s study.', '三颗星在空间中轮流沿同一条闭合曲线运行。这是李晓明和廖世俊研究中的 O₂₃₁(1.0) 轨道。'),
+      duration: 82.638396171, span: 1.3, rate: 8, arrowTime: 0.42
+    },
     eight: {
       name: L('Figure-eight choreography', '8 字形编舞轨道'),
       story: L('Three equal masses take turns on one figure eight, found by Moore in 1993 and proved in 2000.', '三颗等质量的星轮流沿同一个 8 字形运行。摩尔于 1993 年发现它，2000 年这一解得到证明。'),
@@ -47,11 +72,6 @@ window.ThreeBodyLesson = (() => {
       name: L('Pythagorean escape', '勾股三体逃逸'),
       story: L('Released from rest in a 3–4–5 triangle, three bodies encounter one another until one escapes and two stay paired.', '三个天体从边长为 3、4、5 的三角形顶点静止释放，多次交会后，一颗逃离，另外两颗成为双星。'),
       duration: 85, span: 2.35, rate: 7, arrowTime: 0.37
-    },
-    moon: {
-      name: L('Sun–Earth–Moon', '太阳、地球与月球'),
-      story: L('Follow Earth to see the Moon’s tilted orbit in a model built from real mass ratios and mean distances.', '跟随地球，观察月球倾斜的轨道。模型采用真实的质量比例和平均距离。'),
-      duration: 0.49, span: 0.83, rate: 0.55, arrowTime: 0.35
     },
     equalTriangle: {
       name: L('Equal-mass triangle', '等质量三角形'),
