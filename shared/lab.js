@@ -892,6 +892,124 @@
     return { restart:start };
   };
 
+  /* ---------- scrollable side panels ----------
+     Custom desktop layouts opt in with [data-lab-scroll-panel] on the right
+     column and [data-lab-scroll-stage] on or inside its preceding sibling.
+     Set --lab-scroll-enabled: 1 on that panel at the two-column breakpoint.
+     Put floating UI in a native popover or modal dialog so it can escape the
+     scrollport. data-lab-scroll-panel="off" leaves an existing layout alone. */
+  function setupSidePanels(){
+    if (!window.ResizeObserver) return;
+    const selector = [
+      '.explorer:not(.full) > .stage + .info',
+      '.sim > .simbox + .simside',
+      '.ma-explore > .ma-stage + .ctl',
+      '[data-lab-scroll-panel]'
+    ].join(',');
+    const pairs = $$(selector).flatMap(panel => {
+      const column = panel.previousElementSibling;
+      if (!column || panel.dataset.labScrollPanel === 'off') return [];
+      const custom = panel.hasAttribute('data-lab-scroll-panel');
+      const stage = custom && !column.matches('[data-lab-scroll-stage]') ? $('[data-lab-scroll-stage]', column) : column;
+      return stage ? [{panel, column, stage, custom, ownsTabIndex:false}] : [];
+    });
+    if (!pairs.length) return;
+
+    const nav = $('.lab-nav');
+    const desktop = matchMedia('(width > 980px)');
+    const floatingUI = [
+      '.tooltip,.popover,.dropdown,[data-tooltip]',
+      '[role="tooltip"],[role="menu"],[role="listbox"],[role="dialog"]',
+      'dialog[open]:not(:modal)',
+      '[aria-haspopup]:not([aria-haspopup="false"]):not([popovertarget])'
+    ].join(',');
+    const clipsSticky = value => /^(auto|hidden|scroll|overlay)$/.test(value);
+
+    function measureAtStart(el, measure){
+      // A stretched grid item inherits the other column's height. Measure its own size first.
+      const hadStyle = el.hasAttribute('style');
+      const align = el.style.getPropertyValue('align-self');
+      const priority = el.style.getPropertyPriority('align-self');
+      el.style.setProperty('align-self', 'start', 'important');
+      const result = measure();
+      if (align) el.style.setProperty('align-self', align, priority);
+      else if (hadStyle) el.style.removeProperty('align-self');
+      else el.removeAttribute('style');
+      return result;
+    }
+
+    function clear(pair){
+      const {panel} = pair;
+      if (!panel.hasAttribute('data-lab-scroll-active')) return;
+      panel.removeAttribute('data-lab-scroll-active');
+      panel.style.removeProperty('--lab-panel-top');
+      panel.style.removeProperty('--lab-panel-height');
+      if (pair.ownsTabIndex) panel.removeAttribute('tabindex');
+      pair.ownsTabIndex = false;
+    }
+
+    function refresh(pair, top, available){
+      const {panel, column, stage, custom} = pair;
+      if (window.innerWidth <= 560 || (!custom && !desktop.matches) || panel.closest('.lab-fs-active') ||
+          document.fullscreenElement || panel.dataset.labScrollPanel === 'off') return clear(pair);
+      const stageBox = stage.getBoundingClientRect();
+      const panelBox = panel.getBoundingClientRect();
+      if (!stageBox.width || !panelBox.width || panelBox.left < stageBox.right - 1) return clear(pair);
+      const style = getComputedStyle(panel);
+      if (custom && style.getPropertyValue('--lab-scroll-enabled').trim() !== '1') return clear(pair);
+      if ($$(floatingUI, panel).some(el => !el.closest('[popover],dialog:modal,dialog:not([open]),select'))) return clear(pair);
+      for (let el = panel.parentElement; el && el !== document.body; el = el.parentElement){
+        if (clipsSticky(getComputedStyle(el).overflowY)) return clear(pair);
+      }
+
+      const active = panel.hasAttribute('data-lab-scroll-active');
+      if (!active && (clipsSticky(style.overflowY) || style.position === 'sticky')) return;
+      const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+      const stageHeight = measureAtStart(column, () => stage.getBoundingClientRect().height);
+      const limit = Math.floor(Math.min(stageHeight, available));
+      const panelHeight = () => Math.max(panel.getBoundingClientRect().height, panel.scrollHeight + borders);
+      if (limit <= 0 || (active ? panelHeight() : measureAtStart(panel, panelHeight)) <= limit + 1) return clear(pair);
+
+      panel.style.setProperty('--lab-panel-top', top + 'px');
+      panel.style.setProperty('--lab-panel-height', limit + 'px');
+      if (!active && !panel.hasAttribute('tabindex')){
+        panel.tabIndex = 0;
+        pair.ownsTabIndex = true;
+      }
+      if (!active) panel.setAttribute('data-lab-scroll-active', '');
+    }
+
+    let frame = 0;
+    function schedule(){
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const top = Math.ceil(nav?.getBoundingClientRect().height || 0) + 12;
+        pairs.forEach(pair => refresh(pair, top, window.innerHeight - top - 12));
+      });
+    }
+    const sizes = new ResizeObserver(schedule);
+    if (nav) sizes.observe(nav);
+    pairs.forEach(({panel, stage}) => {
+      sizes.observe(stage);
+      sizes.observe(panel);
+    });
+    // Readouts often replace text every frame. Only watch for layout size
+    // changes above and for floating UI that is inserted or removed here.
+    const overlays = new MutationObserver(records => {
+      if (records.some(record => record.type === 'attributes' ||
+          [...record.addedNodes, ...record.removedNodes].some(node =>
+            node.nodeType === 1 && (node.matches(floatingUI) || node.querySelector(floatingUI))))) schedule();
+    });
+    pairs.forEach(({panel}) => overlays.observe(panel, {
+      subtree:true, childList:true, attributes:true, attributeFilter:['aria-haspopup','role','popover','open','data-tooltip']
+    }));
+    window.addEventListener('resize', schedule);
+    document.addEventListener('fullscreenchange', schedule);
+    schedule();
+  }
+
+
   /* ---------- boot ---------- */
   function boot(){
     findTopic(); buildNav(); buildFooter(); setTimeout(() => loadRec(Lab.lang), 400);   // fetch the recordings list soon after start-up, so 🔊 plays at once
@@ -899,6 +1017,7 @@
     readyFns.forEach(fn => { try { fn(); } catch(e){ console.error(e); } });
     Lab.applyLang();
     modeFns.forEach(fn => { try { fn(advOn); } catch(e){ cbErr(e); } });
+    setupSidePanels();
   }
   // Boot as soon as the HTML is parsed ("interactive"), i.e. BEFORE deferred/module scripts run — so the nav,
   // footer and translations don't wait for three.js / CDN modules to download.
