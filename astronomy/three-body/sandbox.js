@@ -73,6 +73,18 @@
     return mantissa.replace('-', '−') + 'e' + (exponent[0] === '-' ? '−' : '+') + exponent.slice(1).padStart(2, '0');
   };
   const precise = n => n === 0 ? '0' : Number(n.toPrecision(7)).toString().replace('e-', 'e−');
+  // Steady readouts (owner: "这个地方还在跳"): conserved totals show only the digits that cannot flicker, and tiny
+  // drifts show as an order of magnitude (one significant digit, or "< 10^k" below the floor).
+  const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+  const pow10 = k => '10' + String(k).split('').map(c => SUP[c]).join('');
+  const steady = (n, digits = 5) => Number.isFinite(n) ? Number(n.toPrecision(digits)).toString().replace('-', '−') : '—';
+  const magnitude = (x, floor) => {
+    if (!Number.isFinite(x)) return '—';
+    if (x < floor) return '< ' + pow10(Math.round(Math.log10(floor)));
+    if (x >= 1e-3) return steady(x, 4);
+    const k = Math.floor(Math.log10(x)), m = Math.round(x / 10 ** k);
+    return m >= 10 ? '≈ ' + pow10(k + 1) : '≈ ' + (m === 1 ? '' : m + '×') + pow10(k);
+  };
   const isTriangle = orbit => orbit === 'triangle' || orbit === 'equalTriangle';
   const isTrojan = orbit => orbit === 'trojan4' || orbit === 'trojan5';
   const names = () => key === 'moon' ? solarNames : isTrojan(key) ? jupiterNames : genericNames;
@@ -481,11 +493,11 @@
     filteredMomentum = dampTiny(filteredMomentum, Math.hypot(...now.p), 2e-14);
     filteredDrift = dampTiny(filteredDrift, Math.hypot(...now.p.map((p, i) => p - baseline.p[i])), 2e-14);
     setText(el('orbitClock'), time.toFixed(2));
-    setText(el('orbitEnergy'), scientific(now.energy, 6));
-    setText(el('orbitEnergyDrift'), scientific(smoothDrift) + (absolute ? '' : '%'));
+    setText(el('orbitEnergy'), steady(baseline.energy + Math.round((now.energy - baseline.energy) / Math.abs(baseline.energy || 1) * 1e5) / 1e5 * Math.abs(baseline.energy || 1)));
+    setText(el('orbitEnergyDrift'), magnitude(smoothDrift, absolute ? 1e-12 : 1e-6) + (absolute ? '' : '%'));
     label('energyDriftLabel', absolute ? text.absoluteDrift : text.relativeDrift);
-    setText(el('orbitMomentum'), scientific(filteredMomentum));
-    setText(el('orbitMomentumDrift'), scientific(filteredDrift));
+    setText(el('orbitMomentum'), magnitude(filteredMomentum, 1e-12));
+    setText(el('orbitMomentumDrift'), magnitude(filteredDrift, 1e-12));
     if (!status && (key === 'burrau' || key === 'inclined') && !modified && escapeDetected()) {
       status = text.escape;
       label('experimentStatus', status);
