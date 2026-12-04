@@ -1,0 +1,167 @@
+window.ThreeBodyFlat = (() => {
+  'use strict';
+
+  function create(canvas, colors, maxTrail, canvasSize, invalidate) {
+    const ctx = canvas.getContext('2d');
+    const background = document.createElement('canvas'), sky = background.getContext('2d');
+    const sprites = colors.map(color => {
+      const sprite = document.createElement('canvas');
+      sprite.width = sprite.height = 48;
+      const g = sprite.getContext('2d'), glow = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+      glow.addColorStop(0, '#fff');
+      glow.addColorStop(0.23, color);
+      glow.addColorStop(0.31, color + '8a');
+      glow.addColorStop(0.52, color + '26');
+      glow.addColorStop(1, color + '00');
+      g.fillStyle = glow;
+      g.fillRect(0, 0, 48, 48);
+      return sprite;
+    });
+    let zoom = 1;
+    const pointers = new Map();
+    const squeeze = () => {
+      const [a, b] = pointers.values();
+      return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    };
+    const changeZoom = ratio => { zoom = Math.max(0.32, Math.min(6, zoom * ratio)); invalidate(); };
+    canvas.addEventListener('wheel', e => { e.preventDefault(); changeZoom(Math.exp(-e.deltaY * 0.001)); }, { passive: false });
+    canvas.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'touch') return;
+      pointers.set(e.pointerId, e);
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!pointers.has(e.pointerId)) return;
+      const prev = pointers.size === 2 ? squeeze() : 0;
+      pointers.set(e.pointerId, e);
+      if (prev > 2) changeZoom(squeeze() / prev);
+    });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      canvas.addEventListener(type, e => pointers.delete(e.pointerId));
+    }
+
+    function transform() {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      return { x: w * 0.5, y: h * 0.49, scale: Math.min(w, h * 1.22) * 0.266 * zoom };
+    }
+
+    function project([x, y]) {
+      const p = transform();
+      return [p.x + x * p.scale, p.y - y * p.scale];
+    }
+
+    function starfield(w, h) {
+      if (background.width === w && background.height === h) return;
+      background.width = w; background.height = h;
+      let seed = 73219;
+      const random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296);
+      for (let i = 0; i < 170; i++) {
+        const x = random() * w, y = random() * h, brightness = random();
+        sky.fillStyle = brightness > 0.92 ? '#c4cfff' : '#7186ae';
+        sky.globalAlpha = 0.23 + brightness * 0.46;
+        sky.fillRect(x, y, brightness > 0.92 ? 1.55 : 1, brightness > 0.92 ? 1.55 : 1);
+      }
+    }
+
+    function draw(data) {
+      const size = canvasSize(canvas, ctx);
+      if (!size) return;
+      const [w, h] = size, p = transform();
+      const x = value => p.x + value * p.scale, y = value => p.y - value * p.scale;
+      const at = (point, start) => start ? ctx.moveTo(x(point[0]), y(point[1])) : ctx.lineTo(x(point[0]), y(point[1]));
+      ctx.clearRect(0, 0, w, h);
+      starfield(w, h);
+      ctx.drawImage(background, 0, 0);
+      if (data.reference && data.trailCount) {
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#a7b6e444';
+        ctx.beginPath();
+        data.reference[0].forEach((point, i) => at([point[0] / data.span, point[1] / data.span], i === 0));
+        ctx.stroke();
+      }
+      const drawTrails = (histories, faded) => histories.forEach(({ head, count, values }, body) => {
+        const length = Math.min(count, data.trailCount);
+        if (length < 2) return;
+        ctx.strokeStyle = ctx.shadowColor = colors[body];
+        ctx.lineWidth = faded ? 1 : 1.6;
+        ctx.shadowBlur = faded ? 0 : 6;
+        for (let band = 0; band < 4; band++) {
+          const first = Math.floor(band * (length - 1) / 4), last = Math.floor((band + 1) * (length - 1) / 4);
+          ctx.globalAlpha = (faded ? 0.065 : 0.19) * (band + 1);
+          ctx.beginPath();
+          for (let i = first; i <= last; i++) {
+            const k = ((head - length + i + maxTrail) % maxTrail) * 3;
+            const px = x(values[k] / data.span), py = y(values[k + 1] / data.span);
+            if (i === first) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+      });
+      drawTrails(data.trails, false);
+      if (data.ghost) drawTrails(data.comparisonTrails, true);
+
+      if (data.edge) {
+        ctx.strokeStyle = '#b3c7ed70';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        at(data.points[0], true);
+        if (data.edge === 'triangle' || data.landmark) at(data.points[1]);
+        at(data.landmark || data.points[2]);
+        if (data.edge === 'triangle' || data.landmark) ctx.closePath();
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (data.landmark) {
+        const [cx, cy] = project(data.landmark);
+        ctx.strokeStyle = ctx.fillStyle = '#d2dff7';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 2 * Math.PI); ctx.stroke();
+        ctx.font = '800 12px Nunito, sans-serif';
+        ctx.fillText(data.landmarkName, cx + 8, cy + 15);
+      }
+      const drawBodies = (bodies, faded) => bodies.forEach(([u, v], i) => {
+        const cx = x(u), cy = y(v), radius = (faded ? 12 : 19) * data.radii[i];
+        if (cx < -radius || cy < -radius || cx > w + radius || cy > h + radius) return;
+        ctx.globalAlpha = faded ? 0.42 : 1;
+        ctx.drawImage(sprites[i], cx - radius, cy - radius, 2 * radius, 2 * radius);
+        if (faded || (data.handles && data.selected === i)) {
+          ctx.strokeStyle = colors[i]; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(cx, cy, faded ? 8 : 10, 0, 2 * Math.PI); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      });
+      if (data.ghost) drawBodies(data.ghost, true);
+      drawBodies(data.points, false);
+      if (data.handles) data.handles.forEach(({ tip, atRest }, i) => {
+        const [bx, by] = project(data.points[i]), [tx, ty] = project(tip);
+        const a = Math.atan2(ty - by, tx - bx);
+        ctx.strokeStyle = ctx.fillStyle = colors[i]; ctx.lineWidth = 1.3;
+        ctx.setLineDash(atRest ? [2, 3] : []);
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
+        ctx.setLineDash([]);
+        if (atRest) {
+          ctx.beginPath(); ctx.arc(tx, ty, 3.5, 0, 2 * Math.PI); ctx.stroke();
+          return;
+        }
+        ctx.beginPath(); ctx.moveTo(tx, ty);
+        ctx.lineTo(tx - 8 * Math.cos(a - 0.45), ty - 8 * Math.sin(a - 0.45));
+        ctx.lineTo(tx - 8 * Math.cos(a + 0.45), ty - 8 * Math.sin(a + 0.45));
+        ctx.closePath(); ctx.fill();
+      });
+    }
+
+    return {
+      draw, project,
+      home() { zoom = 1; invalidate(); },
+      dragPlane(_point, event) {
+        const { clientX, clientY } = event, { scale } = transform();
+        return e => [(e.clientX - clientX) / scale, (clientY - e.clientY) / scale, 0];
+      }
+    };
+  }
+
+  return { create };
+})();
