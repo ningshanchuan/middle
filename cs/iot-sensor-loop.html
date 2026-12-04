@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build a Sensor-to-Action System · Genius Classroom</title>
+  <meta name="description" content="Build and test an Internet of Things greenhouse. Explore sensors, sampling, feedback and network faults. 搭建物联网温室，探索传感器、采样、反馈控制和故障排查。">
+  <link rel="canonical" href="https://shanchuan.org/middle/cs/iot-sensor-loop.html">
+  <link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/cs/iot-sensor-loop.html?lang=en">
+  <link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/cs/iot-sensor-loop.html?lang=zh">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/lab.css">
+  <link rel="stylesheet" href="iot-sensor-loop/greenhouse.css">
+  <script src="../shared/catalog.js"></script>
+  <script src="../shared/lab.js"></script>
+</head>
+<body data-subject="cs" data-topic="iot-sensor-loop">
+<div id="lab-nav"></div>
+
+<header class="hero wrap gh-hero">
+  <span class="eyebrow" data-zh="信息科技 · 物联网">Computer science · Internet of Things</span>
+  <h1 data-zh-html="物联网入门：从传感器到<em>反馈控制</em>">Build a <em>sensor-to-action</em> system</h1>
+  <p class="lead" data-zh="太阳从云后探出来，温室里一下子热了起来。搭一个能自动开风扇的系统，再看看温度是怎么传到远程屏幕上的。传感器断开后，你能从哪儿看出故障？">The sun comes out and a greenhouse heats up. Build a system that switches on a fan and sends readings to a remote screen. If the readings stop, can you trace where the system broke?</p>
+</header>
+
+<main id="greenhouse-lesson">
+  <section class="wrap gh-lab" id="greenhouse" data-nav="Greenhouse lab" data-nav-zh="温室实验">
+    <div class="sec-head"><h2 data-zh="温室实验台">Greenhouse lab</h2></div>
+    <div class="gh-bench">
+      <div class="gh-observe card">
+        <div class="gh-scene" id="ghScene" aria-hidden="true">
+          <div class="gh-sun"></div><div class="gh-hill"></div><div class="gh-hill gh-hill-back"></div>
+          <div class="gh-house">
+            <div class="gh-structure"></div><div class="gh-window"></div>
+            <div class="gh-plant"></div><div class="gh-plant"></div><div class="gh-plant"></div>
+            <div class="gh-probe"></div>
+            <div class="gh-fan"><i></i></div>
+          </div>
+          <div class="gh-ground"></div>
+        </div>
+        <div class="gh-meters">
+          <div><p data-zh="模拟时间">Model time</p><p class="gh-value" id="ghMinute">—</p></div>
+          <div><p data-zh="温室空气温度">Air temperature</p><p class="gh-value" id="ghAir">—</p></div>
+          <div><p data-zh="风扇状态">Fan state</p><p class="gh-value" id="ghFan">—</p></div>
+        </div>
+        <div class="gh-flow" aria-labelledby="ghPath">
+          <h3 id="ghPath" data-zh="数据怎么走？">Where does the data go?</h3>
+          <ol>
+            <li id="ghNodeSensor"><b data-zh="传感器">Sensor</b><span id="ghSensorState"></span></li>
+            <li id="ghNodeController"><b data-zh="控制器">Controller</b><span id="ghControllerState"></span></li>
+            <li id="ghNodeGateway"><b data-zh="网关">Gateway</b><span id="ghGatewayState"></span></li>
+            <li id="ghNodeChart"><b data-zh="远程图表">Remote chart</b><span id="ghChartState"></span></li>
+          </ol>
+          <p data-zh="控制器还会向风扇发出指令。传感器测到风扇影响过的空气温度后，再把新读数交给控制器。这就形成了反馈回路。">The controller also commands the fan. The sensor measures the air after the fan has affected it and sends the new reading back to the controller. That closes the feedback loop.</p>
+        </div>
+      </div>
+
+      <div class="card gh-controls">
+        <form id="ghBuild">
+          <h3 data-zh="搭建温室系统">Wire the greenhouse</h3>
+          <p data-zh="选好四个部件，让系统能测温、传送读数、显示变化，还能给温室降温。">Choose four parts to measure temperature, relay readings, show changes over time, and cool the greenhouse.</p>
+          <div class="gh-fields">
+            <label><span data-zh="测量空气温度">Measure the air</span><select name="sensor">
+              <option value="" data-zh="选择传感器">Choose a sensor</option>
+              <option value="light" data-zh="光照传感器">Light sensor</option>
+              <option value="temperature" data-zh="温度传感器">Temperature sensor</option>
+            </select></label>
+            <label><span data-zh="向远处转发读数">Relay readings</span><select name="gateway">
+              <option value="" data-zh="选择转发设备">Choose a device</option>
+              <option value="gateway" data-zh="网络网关">Network gateway</option>
+              <option value="storage" data-zh="本地存储卡">Local memory card</option>
+            </select></label>
+            <label><span data-zh="显示温度变化">Show changes over time</span><select name="display">
+              <option value="" data-zh="选择显示方式">Choose a display</option>
+              <option value="light" data-zh="单个指示灯">Single indicator light</option>
+              <option value="chart" data-zh="远程温度图表">Remote temperature chart</option>
+            </select></label>
+            <label><span data-zh="给温室降温">Cool the greenhouse</span><select name="actuator">
+              <option value="" data-zh="选择执行器">Choose an actuator</option>
+              <option value="fan" data-zh="通风风扇">Ventilation fan</option>
+              <option value="buzzer" data-zh="蜂鸣器">Buzzer</option>
+            </select></label>
+          </div>
+          <div class="btnrow"><button class="btn" type="submit" data-zh="检查连接">Check wiring</button></div>
+          <p class="gh-feedback" id="ghBuildFeedback" role="status"></p>
+        </form>
+
+        <div id="ghRun" hidden>
+          <h3 id="ghRunTitle" tabindex="-1" data-zh="运行并测试">Run and test</h3>
+          <div class="gh-fields">
+            <label><span data-zh="采样间隔">Sampling interval</span><select id="ghInterval">
+              <option value="1" data-zh="每 1 分钟">Every 1 minute</option>
+              <option value="2" data-zh="每 2 分钟">Every 2 minutes</option>
+              <option value="4" data-zh="每 4 分钟">Every 4 minutes</option>
+            </select></label>
+            <div class="gh-threshold"><label for="ghThreshold" data-zh="开启风扇的阈值">Fan threshold</label><output id="ghThresholdValue" for="ghThreshold"></output><input type="range" id="ghThreshold" min="24" max="35" value="30" step="1" aria-describedby="ghRule"></div>
+            <label><span data-zh="连接方式（切换后重新运行）">Connection (starts a new run)</span><select id="ghMode">
+              <option value="connected" data-zh="联网，发送到远程图表">Connected to a remote chart</option>
+              <option value="local" data-zh="独立运行，只在本地控制">Standalone, local control</option>
+            </select></label>
+            <label><span data-zh="测试条件（切换后重新运行）">Test condition (starts a new run)</span><select id="ghFault">
+              <option value="none" data-zh="正常运行">Normal operation</option>
+              <option value="sensor" data-zh="第 5 分钟拔掉传感器">Unplug sensor at minute 5</option>
+              <option value="gateway" data-zh="第 5 分钟切断网关外网连接">Drop gateway uplink at minute 5</option>
+            </select></label>
+          </div>
+          <p class="gh-rule" id="ghRule" data-zh="每次采样时，读数达到或超过阈值就开风扇，低于阈值就关风扇。两次采样之间，风扇保持原状态。修改阈值或采样间隔后，从下一分钟起按新设置判断。">At each sample, the fan turns on at or above the threshold and off below it. Between samples it keeps its previous state. Changes to the threshold or interval take effect from the next model minute.</p>
+          <div class="btnrow gh-actions">
+            <button class="btn" id="ghPlay" type="button"></button>
+            <button class="btn ghost" id="ghStep" type="button" data-zh="前进 1 分钟">Step 1 minute</button>
+            <button class="btn ghost" id="ghReset" type="button" data-zh="重置本次运行">Reset run</button>
+          </div>
+          <p class="gh-feedback" id="ghRunFeedback" role="status"></p>
+          <button class="btn ghost" type="button" id="ghInspect" hidden data-zh="查看故障线索 ↓">Inspect the fault ↓</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gh-evidence">
+      <article class="card gh-chart">
+        <h3 id="ghPlotTitle" data-zh="温度曲线">Temperature over time</h3>
+        <p data-zh="两条曲线显示模型温度。圆点标出远程图表收到的读数，可以用消息日志核对。">The two lines show model temperatures. Dots mark readings that reached the remote chart. Check them against the message log.</p>
+        <figure>
+          <canvas id="ghPlot" role="img" aria-labelledby="ghPlotTitle" aria-describedby="ghPlotLabel"></canvas>
+          <figcaption id="ghPlotLabel" class="gh-legend">
+            <span class="gh-legend-weather" data-zh="假如不开风扇">Without the fan</span>
+            <span class="gh-legend-air" data-zh="当前模拟温度">Modeled air</span>
+            <span class="gh-legend-remote" data-zh="远程收到的读数">Remote reading</span>
+            <span class="gh-legend-rule" data-zh="当前阈值">Current threshold</span>
+          </figcaption>
+        </figure>
+        <dl class="gh-stats">
+          <div><dt data-zh="远程收到的读数条数">Remote readings received</dt><dd id="ghDelivered">0</dd></div>
+          <div><dt data-zh="第 1–3 分钟的最高远程读数">Highest remote reading, minutes 1–3</dt><dd id="ghSpike">—</dd></div>
+        </dl>
+        <details class="gh-plot-data">
+          <summary data-zh="查看曲线数据表">View chart data as a table</summary>
+          <p id="ghPlotEmpty" data-zh="开始运行后，这里会列出每一分钟的模型温度。">Start the run to see the model temperatures for each minute.</p>
+          <table id="ghPlotTable" hidden>
+            <thead><tr><th scope="col" data-zh="分钟">Minute</th><th scope="col" data-zh="无风扇时">Without fan</th><th scope="col" data-zh="模拟温度">Modeled air</th></tr></thead>
+            <tbody id="ghPlotRows"></tbody>
+          </table>
+        </details>
+      </article>
+      <article class="card gh-log">
+        <h3 id="ghLogTitle" data-zh="消息日志">Message log</h3>
+        <p data-zh="每次尝试采样记一行，最新的在最上面。检查温度值、转发结果和风扇指令。">Each sampling attempt gets a row, newest first. Check the temperature, delivery result and fan command.</p>
+        <p id="ghLogEmpty" class="gh-log-empty" data-zh="开始运行后，就会在这里看到消息。">Messages appear here when the run starts.</p>
+        <div id="ghLogBox" class="gh-log-scroll" hidden>
+          <table>
+            <thead><tr><th scope="col" data-zh="分钟">Min</th><th scope="col" data-zh="测温值">Reading</th><th scope="col" data-zh="转发结果">Delivery</th><th scope="col" data-zh="风扇与阈值">Fan &amp; threshold</th></tr></thead>
+            <tbody id="ghMessages"></tbody>
+          </table>
+        </div>
+        <button type="button" class="btn ghost" id="ghReturnToFault" hidden data-zh="返回故障排查 ↓">Return to fault diagnosis ↓</button>
+      </article>
+    </div>
+    <article class="card gh-fault" id="ghDiagnosis" hidden>
+      <h3 id="ghDiagnosisTitle" tabindex="-1" data-zh="从日志找故障">Trace the fault</h3>
+      <p data-zh="回看消息日志中标出的故障记录。是传感器没把读数交给控制器，还是读数在网关转发时中断了？">Look at the marked fault in the message log. Did the sensor fail to give the controller a reading, or did the reading reach the gateway but go no further?</p>
+      <a class="gh-log-link" id="ghReviewLog" href="#ghLogTitle" data-zh="回看消息日志 ↑">Review the message log ↑</a>
+      <div class="btnrow">
+        <button type="button" class="btn ghost" data-diagnose="sensor" data-zh="传感器断开了">Sensor disconnected</button>
+        <button type="button" class="btn ghost" data-diagnose="gateway" data-zh="网关无法向外转发">Gateway uplink failed</button>
+        <button type="button" class="btn ghost" data-diagnose="rule" data-zh="风扇的阈值太高">Fan threshold too high</button>
+      </div>
+      <p role="status" class="gh-feedback" id="ghDiagnosisFeedback"></p>
+      <button class="btn" type="button" id="ghRepair" hidden></button>
+      <button class="btn" type="button" id="ghVerify" hidden data-zh="运行到下一次采样并验证">Advance to the next sample and verify</button>
+    </article>
+  </section>
+
+  <section class="wrap" id="experiments" data-nav="Experiments" data-nav-zh="对照实验">
+    <div class="sec-head"><h2 data-zh="改变一个条件，再试一次">Change one thing and rerun</h2></div>
+    <div class="gh-notes">
+      <article class="card gh-note">
+        <h3 data-zh="会错过突然升温吗？">Can you miss a heat spike?</h3>
+        <p data-zh="选择联网和正常运行，阈值设为 30°C，采样间隔设为 1 分钟。从第 0 分钟开始，跑完后记下第 1–3 分钟的最高远程读数。把间隔改成 4 分钟，再从头运行一次。比较远程读数的条数，看看第 1–3 分钟有没有留下数据。">Choose connected mode and normal operation, with a 30°C threshold and a one-minute interval. Run from minute 0 and note the highest remote reading from minutes 1–3. Change the interval to four minutes and run again from the start. Compare the reading counts and check whether minutes 1–3 have any remote data.</p>
+        <details><summary data-zh="查看原因">Explain the result</summary><p data-zh="每分钟采样时，远程图表收到 13 条读数，第 2 分钟测到 34°C。每 4 分钟采样时，只在第 0、4、8、12 分钟取样，共收到 4 条。第 2、3 分钟的短暂升温正好发生在两次采样之间。采样更频繁，通常更容易发现短时变化，也会产生更多数据。">One-minute sampling delivers 13 readings and catches 34°C at minute 2. Four-minute sampling delivers four readings, at minutes 0, 4, 8 and 12. The spike at minutes 2 and 3 falls between samples. More frequent sampling can catch brief changes and generates more data.</p></details>
+      </article>
+      <article class="card gh-note">
+        <h3 data-zh="没有网络，风扇还能转吗？">Can the fan work without the network?</h3>
+        <p data-zh="选择独立运行和正常运行，阈值设为 30°C，每分钟采样一次。看看风扇是否会开，远程图表是否会收到读数。切回联网，再测试传感器或网关故障。用日志找出读数在哪一环中断，修好后用下一次采样来验证。">Choose standalone mode and normal operation, with a 30°C threshold and one-minute sampling. Check whether the fan turns on and whether the remote chart receives readings. Then switch back to connected mode and test a sensor or gateway fault. Use the log to locate the break and verify the repair with the next sample.</p>
+        <details><summary data-zh="查看原因">Explain the result</summary><p data-zh="温度判断就在本地控制器上完成。网关掉线时，风扇仍能根据新读数运转，远程图表却收不到新数据。传感器断开时，控制器也读不到温度。本模型在下一次采样发现没读数时关闭风扇，直到重新收到读数。">The controller makes the temperature decision locally. A gateway outage stops updates to the remote chart while the fan still responds to local readings. An unplugged sensor leaves the controller without a reading. In this model the next failed sample turns the fan off until a new reading arrives.</p></details>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap" id="system" data-nav="How it works" data-nav-zh="系统原理">
+    <div class="sec-head"><h2 data-zh="从测到温度到发出指令">From a reading to an action</h2></div>
+    <div class="gh-notes">
+      <article class="card gh-note">
+        <h3 data-zh="同一份读数，两条去路">One reading, two paths</h3>
+        <p data-zh="传感器把测到的温度交给控制器。控制器按规则指挥风扇，风扇是改变环境的执行器。联网时，网关还会把读数转发给远程图表。物联网把能感知或改变环境的设备连到网络上，让其他设备或软件可以接收数据，有时还能远程控制。">The sensor gives its measurement to the controller. The controller runs a rule and commands the fan, an actuator that changes the physical world. When connected, the gateway also relays readings to a remote chart. The Internet of Things connects devices that sense or act in the physical world so other devices or apps can receive data and sometimes control them remotely.</p>
+        <p data-zh="接收方得知道消息里的数字表示什么。比如一条记录写明：第 2 分钟，空气温度 34°C。发送方和接收方要约定字段、单位和发送方式。只发一个 34，接收方就不知道它是摄氏温度、华氏温度还是别的量。">The receiver needs to know what the numbers mean. A record might say “minute 2, air temperature 34°C.” Both ends agree on fields, units and how to send the message. With just the number 34, the receiver cannot tell whether it means Celsius, Fahrenheit or something else.</p>
+      </article>
+      <article class="card gh-note">
+        <h3 data-zh="读一读控制规则">Trace the controller’s rule</h3>
+        <ol class="gh-code">
+          <li data-zh="每到采样时间，就执行一次控制步骤。">At each sampling time, run the control step.</li>
+          <li data-zh="把测量结果保存为变量“读数”。">Store the measurement in the reading variable.</li>
+          <li data-zh="如果缺少读数，就关风扇，并记录传感器故障。">If the reading is missing, turn the fan off and log a sensor fault.</li>
+          <li data-zh="有读数时，如果读数大于或等于阈值，就开风扇。低于阈值时关风扇。">If there is a reading, turn the fan on when it is at or above the threshold. Turn it off if the reading is below the threshold.</li>
+        </ol>
+        <p data-zh="阈值是你设定的变量。在正常运行、每分钟采样、阈值为 30°C 的情况下，运行到第 6 分钟。读数正好是 30°C 时，控制器会执行哪个分支？用风扇状态核对。">The threshold is a variable you set. In a normal run with one-minute sampling and a threshold of 30°C, step through to minute 6. Which branch runs when the reading equals 30°C? Check the fan state.</p>
+      </article>
+    </div>
+    <p class="gh-model-note" data-zh="这段实验用 13 个模拟分钟代表一个有阳光的时段。模型假定室外空气较凉，风扇开启后从下一分钟起使温室降温。阈值和传感器故障时关风扇都是实验设定。真实温室需要根据作物和现场条件制定控制规则和故障处理方案。">The lab compresses a sunny spell into 13 model minutes. It assumes the outdoor air is cooler, so ventilation cools the greenhouse starting the following minute. The threshold and the fan-off response to sensor failure are experiment settings. Real greenhouses need control and fault-response rules suited to the crops and site.</p>
+  </section>
+
+  <section class="wrap" id="real" data-nav="Real devices" data-nav-zh="真实设备">
+    <div class="sec-head">
+      <h2 data-zh="用真实设备记录和传送数据">Log and send data on a real device</h2>
+      <p data-zh="micro:bit V2 可以把读数保存在电路板上，也能通过短距离无线电向另一块 micro:bit 发送消息。想一想，哪项操作需要接收设备？">A micro:bit V2 can save readings on the board and send short-range radio messages to another micro:bit. Which action needs a receiving device?</p>
+    </div>
+    <div id="ghGallery" class="gh-gallery">
+      <figure class="card gh-media">
+        <button type="button" class="gh-media-open" data-media="photo" aria-haspopup="dialog">
+          <img src="iot-sensor-loop/microbit-v2.jpg" alt="" loading="lazy" decoding="async">
+          <span data-zh="放大电路板照片">Enlarge board photo</span>
+        </button>
+        <figcaption>
+          <b data-zh="BBC micro:bit V2 背面">Back of a BBC micro:bit V2</b>
+          <p data-zh="温度传感器在处理器内部。它测到的是芯片温度，可用来估计空气温度。">The temperature sensor sits inside the processor. It measures the chip’s temperature, which can help estimate the air temperature.</p>
+          <p class="gh-credit" data-zh="照片作者 SimonWaldherr，采用 CC BY 4.0 许可。">Photo by SimonWaldherr, licensed CC BY 4.0.</p>
+          <a href="https://commons.wikimedia.org/wiki/File:BBC_micro_bit_v2_(3).jpg" data-zh="照片来源和许可">Photo source and license</a>
+        </figcaption>
+      </figure>
+      <figure class="card gh-media">
+        <button type="button" class="gh-media-open" data-media="JdQy0Lg7jwA" aria-haspopup="dialog">
+          <img src="https://i.ytimg.com/vi/JdQy0Lg7jwA/hqdefault.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+          <span data-zh="播放数据记录视频">Play the data logging video</span>
+        </button>
+        <figcaption>
+          <b data-zh="什么是数据记录？">What is data logging?</b>
+          <p data-zh="数据记录可以按固定间隔保存测量值，方便之后用图表比较。看看影片中哪种测量重复进行了多次。">A data logger can store measurements at regular intervals so you can compare them on a chart. Look for a measurement the video shows repeating.</p>
+          <p class="gh-credit" data-zh="英语视频，出自 Micro:bit 教育基金会。">English video by the Micro:bit Educational Foundation.</p>
+          <a href="https://www.youtube.com/watch?v=JdQy0Lg7jwA" data-zh="在 YouTube 观看数据记录视频">Watch data logging on YouTube</a>
+        </figcaption>
+      </figure>
+      <figure class="card gh-media">
+        <button type="button" class="gh-media-open" data-media="rvymAr6WqrQ" aria-haspopup="dialog">
+          <img src="https://i.ytimg.com/vi/rvymAr6WqrQ/hqdefault.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+          <span data-zh="播放无线电通信视频">Play the radio video</span>
+        </button>
+        <figcaption>
+          <b data-zh="micro:bit 无线电通信">micro:bit radio</b>
+          <p data-zh="一块电路板发出消息后，另一块可以接收消息并作出反应。这个例子用的是短距离无线电通信。">One board sends a message, and the other can receive it and react. This example uses short-range radio.</p>
+          <p class="gh-credit" data-zh="英语视频，出自 Micro:bit 教育基金会。">English video by the Micro:bit Educational Foundation.</p>
+          <a href="https://www.youtube.com/watch?v=rvymAr6WqrQ" data-zh="在 YouTube 观看无线电通信视频">Watch micro:bit radio on YouTube</a>
+        </figcaption>
+      </figure>
+    </div>
+    <dialog id="ghMediaDialog" class="gh-media-dialog" aria-labelledby="ghMediaTitle">
+      <div class="gh-dialog-head">
+        <h3 id="ghMediaTitle"></h3>
+        <form method="dialog"><button type="submit" class="btn ghost" autofocus data-zh="关闭">Close</button></form>
+      </div>
+      <div id="ghMediaContent"></div>
+      <p id="ghMediaCredit" class="gh-credit"></p>
+      <a id="ghMediaLink" target="_blank" rel="noopener"></a>
+    </dialog>
+    <ul class="gh-links">
+      <li><a href="https://www.microbit.org/get-started/features/data-logging/" data-zh="Micro:bit 教育基金会：数据记录示例">Micro:bit Educational Foundation data logging examples</a></li>
+      <li><a href="https://makecode.microbit.org/reference/radio" data-zh="微软 MakeCode：无线电积木和消息示例">Microsoft MakeCode radio blocks and message examples</a></li>
+      <li><a href="https://microbit.org/get-started/features/sensors/" data-zh="Micro:bit 教育基金会：内置传感器">Micro:bit Educational Foundation sensor guide</a></li>
+    </ul>
+    <p class="gh-model-note" data-zh="温室接线只在模拟中进行。动手试用 micro:bit 时，请参考设备的安全指南，切勿将电路板接到家用市电上。">Greenhouse wiring takes place in the simulator. If you try a micro:bit, follow the device’s safety guide and keep the board away from mains electricity.</p>
+    <p><a href="https://microbit.org/get-started/user-guide/safety/" data-zh="Micro:bit 教育基金会安全指南">Micro:bit Educational Foundation safety guide</a></p>
+  </section>
+
+  <section class="wrap" id="check" data-nav="Quiz" data-nav-zh="测验">
+    <div class="sec-head"><h2 data-zh="检查你的理解">Check your understanding</h2><p data-zh="选出最合适的答案，然后看看解析。">Choose the best answer and read the explanation.</p></div>
+    <div class="card game gh-quiz"><div id="ghQuiz"></div></div>
+    <h3 class="gh-more" data-zh="继续探索">Keep exploring</h3>
+    <ul class="gh-links">
+      <li><a data-lab-link href="cs-computers.html" data-zh="认识计算机：输入、处理与输出">Inside a computer: input, processing and output</a></li>
+      <li><a data-lab-link href="cs-coding.html" data-zh="编程入门：变量、条件和循环">Coding: variables, conditions and loops</a></li>
+      <li><a data-lab-link href="cs-internet.html" data-zh="互联网：消息怎样到达另一台设备">The internet: how a message reaches another device</a></li>
+    </ul>
+    <details class="gh-standards">
+      <summary data-zh="课程对应">Curriculum connections</summary>
+      <p data-zh="中国义务教育信息科技第四学段（7–9 年级）：物联网实践与探索，体验感知、传输和控制，搭建简易原型。">China Information Technology, grades 7–9: explore sensing, transmission and control by building a simple Internet of Things prototype.</p>
+      <p data-zh="美国 CSTA 2026 初中阶段：MS-SYS-HW-31 对应温室设备的功能与用途；MS-PRO-RD-17 对应追踪控制步骤中的重复执行、变量与条件分支。">U.S. CSTA 2026 middle school connections: MS-SYS-HW-31 through device roles in a greenhouse, and MS-PRO-RD-17 through tracing repetition, variables and selection in the control procedure.</p>
+      <ul class="gh-links">
+        <li><a href="https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582361024968.pdf#page=45" data-zh="中国教育部：义务教育信息科技课程标准（2022 年版）">China Ministry of Education Information Technology curriculum standards (2022)</a></li>
+        <li><a href="https://csteachers.org/pk12standards/view/" data-zh="美国计算机科学教师协会：2026 年计算机科学课程标准">Computer Science Teachers Association standards (2026)</a></li>
+      </ul>
+    </details>
+  </section>
+</main>
+<div id="lab-footer"></div>
+<script src="iot-sensor-loop/model.js"></script>
+<script src="iot-sensor-loop/lesson.js"></script>
+</body>
+</html>
