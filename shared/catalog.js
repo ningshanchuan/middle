@@ -39,6 +39,17 @@ window.LAB_CATALOG = [
    {id:'nervous-endocrine', std:'人教七下 第四单元 第六章 · MS-LS1-8', en:'Nerves, Senses & Hormones', zh:'神经调节与激素调节', d:{en:'The eye and ear, the nervous system, reflexes and the endocrine glands.',zh:'眼和耳、神经系统、反射与反射弧、内分泌腺和激素。'}},
    {id:'health-first-aid', std:'人教八下 第八单元 · Georgia Health', en:'Healthy Living: Medicine & First Aid', zh:'健康地生活：用药与急救', d:{en:'Safe use of medicine, first aid, CPR, and healthy life choices.',zh:'安全用药、急救、心肺复苏和选择健康的生活方式。'}}
  ]},
+ { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
+   blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
+   topics:[
+   {id:'emergency-exit', soon:true, std:'体育与健康 水平四 安全应急与避险 · NHES 7', en:'Choose a Safe Response in an Emergency', zh:'安全应急与避险：先保安全，再求助', d:{en:'Fire, earthquake, crowd crush, drowning and bad-air days: stay safe first, then get help.',zh:'火灾、地震、踩踏、溺水与污染天气：先保安全，再求助。'}},
+   {id:'stress-support', soon:true, std:'体育与健康 水平四 心理健康 · NHES 7–8', en:'Stress, Coping & Asking for Help', zh:'心理健康：应对压力与主动求助', d:{en:'Notice stress, try healthy coping skills and know when and how to ask for help.',zh:'识别压力，学会健康的应对方法，知道何时、怎样求助。'}},
+   {id:'puberty-care', soon:true, std:'水平四 生长发育与青春期保健、心理健康。衔接水平三青春期变化', en:'Puberty, Care & Personal Boundaries', zh:'青春期保健：变化、照护与个人边界', d:{en:'Recognize the range of ordinary changes; choose a practical hygiene response.',zh:'青春期保健：变化、照护与个人边界'}},
+   {id:'food-label-decisions', soon:true, std:'水平四 健康行为与生活方式：影响因素、体重观念。衔接水平三平衡膳食', en:'Meals, Drinks & Food Labels', zh:'读懂食品标签，规划一日饮食', d:{en:'Read a serving size; compare matching amounts.',zh:'读懂食品标签，规划一日饮食'}},
+   {id:'screen-eye-routines', soon:true, std:'水平四 健康行为与生活方式：视力、科学用脑、劳逸结合。衔接水平三近视预防', en:'Screen Habits, Sleep & Healthy Vision', zh:'网络生活、作息与用眼健康', d:{en:'Recognize screen habits that disrupt sleep or concentration; distinguish eye fatigue from a need for evaluation.',zh:'网络生活、作息与用眼健康'}},
+   {id:'school-health-response', soon:true, std:'水平四 疾病预防与突发公共卫生事件应对、公共卫生意识', en:'School Health Decisions During an Outbreak', zh:'学校公共卫生：发现风险，协同应对', d:{en:'Find current school health instructions; distinguish protective behaviors by context.',zh:'学校公共卫生：发现风险，协同应对'}},
+   {id:'substance-refusal', soon:true, std:'水平四 健康行为与生活方式：控烟、限酒、禁毒、反兴奋剂法规与健康决策', en:'Refusal Skills: Vaping, Alcohol & Other Risky Substances', zh:'控烟限酒、远离毒品与反兴奋剂', d:{en:'Recognize persuasive marketing cues; explain one risk each for nicotine, alcohol and unsafe substance use.',zh:'控烟限酒、远离毒品与反兴奋剂'}},
+ ]},
  { id:'earth', icon:'🌋', color:'#c2622d', en:'Earth Science', zh:'地球科学',
    blurb:{en:'Earth’s layers, plates, rocks, water, weather, climate and resources.',zh:'地球圈层、板块、岩石、水、天气、气候与资源。'},
    topics:[
@@ -234,6 +245,8 @@ window.LAB_CATALOG = [
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
    topics:[
+   {id:'school-goals', soon:true, std:'道德与法治 七上 第一单元', en:'Starting Middle School with a Plan', zh:'初中起步：认识自己，规划学习', d:{en:'Know yourself, set goals and build study habits for middle school.',zh:'认识自己，确立目标，养成适合初中的学习习惯。'}},
+   {id:'youth-legal-help', soon:true, std:'道德与法治 七下 第四单元', en:'Law in Daily Life: Youth Rights & Help', zh:'生活在法治社会：未成年人保护与依法求助', d:{en:'How the law protects minors and how to seek help lawfully.',zh:'法律怎样保护未成年人，遇到侵害怎样依法求助。'}},
    {id:'constitution', std:'道德与法治 八下 第一单元', en:'The Constitution: The Fundamental Law', zh:'坚持宪法至上', d:{en:'What the Constitution is, its supreme legal force and how it is upheld.',zh:'宪法是国家的根本法，具有最高法律效力；加强宪法监督。'}},
    {id:'rights-duties', std:'道德与法治 八下 第二单元', en:'Citizens’ Rights & Duties', zh:'理解权利义务', d:{en:'Basic rights, basic duties and how they go together.',zh:'公民的基本权利、基本义务，以及权利义务相统一。'}},
    {id:'state-system', std:'道德与法治 八下 第三单元', en:'China’s Basic Systems', zh:'我国的基本制度', d:{en:'The basic economic system, the people’s congress system and basic political systems.',zh:'基本经济制度、根本政治制度（人民代表大会制度）与基本政治制度。'}},
@@ -243,7 +256,14 @@ window.LAB_CATALOG = [
    {id:'development', std:'道德与法治 九上 第一、三单元', en:'Innovation, Shared Prosperity & Green Development', zh:'富强与创新 · 共同富裕 · 生态文明', d:{en:'Reform and innovation, common prosperity and ecological civilization.',zh:'改革开放、创新驱动发展、共享发展成果与建设美丽中国。'}},
    {id:'china-world', std:'道德与法治 九下 第一、二单元', en:'China and the World', zh:'我们共同的世界 · 世界舞台上的中国', d:{en:'Globalization, a community with a shared future, and China’s role.',zh:'经济全球化、构建人类命运共同体与中国担当。'}},
    {id:'youth-emotions', std:'统编道德与法治七下 第一、二单元', en:'Growing Up: Adolescence & Emotions', zh:'青春时光与情绪', d:{en:'Changes in adolescence, thinking for yourself, understanding and managing emotions.',zh:'青春期的变化、独立思考、认识和调控情绪。'}},
-   {id:'online-life', std:'统编道德与法治八上 第一单元 · Digital citizenship', en:'Life Online: Digital Citizenship', zh:'网络生活新空间', d:{en:'The internet\'s benefits and risks, privacy, rumours, cyberbullying and online responsibility.',zh:'网络的利与弊、隐私保护、辨别谣言、网络欺凌和网上责任。'}}
+   {id:'online-life', std:'统编道德与法治八上 第一单元 · Digital citizenship', en:'Life Online: Digital Citizenship', zh:'网络生活新空间', d:{en:'The internet\'s benefits and risks, privacy, rumours, cyberbullying and online responsibility.',zh:'网络的利与弊、隐私保护、辨别谣言、网络欺凌和网上责任。'}},
+   {id:'growing-together', soon:true, std:'七上2 成长的时空', en:'Friends, Families & Class Teams', zh:'成长的时空：家庭、师友与集体', d:{en:'Listen and paraphrase; distinguish friendship from peer pressure.',zh:'成长的时空：家庭、师友与集体'}},
+   {id:'community-roles', soon:true, std:'八上1 走进社会生活，第1–2课', en:'How We Take Part in Society', zh:'走进社会生活：社会角色与亲社会行动', d:{en:'Map overlapping social roles; explain interdependence.',zh:'走进社会生活：社会角色与亲社会行动'}},
+   {id:'rules-and-conduct', soon:true, std:'八上2 维护社会秩序', en:'Rules, Integrity & Lawful Action', zh:'维护社会秩序：规则、道德与法治素养', d:{en:'Distinguish rules, norms and laws; explain why public rules exist.',zh:'维护社会秩序：规则、道德与法治素养'}},
+   {id:'law-in-practice', soon:true, std:'八下5 建设法治中国', en:'How Law Becomes Public Practice', zh:'建设法治中国：从立法到守法', d:{en:'Identify legislation, enforcement, adjudication and compliance; connect the four stages to public institutions.',zh:'建设法治中国：从立法到守法'}},
+   {id:'fairness-and-responsibility', soon:true, std:'八上3 勇担社会责任', en:'Freedom, Fairness & Taking Responsibility', zh:'勇担社会责任：自由平等与公平正义', d:{en:'Describe freedom in a shared space; identify unequal barriers.',zh:'勇担社会责任：自由平等与公平正义'}},
+   {id:'life-and-purpose', soon:true, std:'七上3 珍爱我们的生命。七上4 追求美好人生', en:'Caring for Life & Finding Purpose', zh:'珍爱生命，追求美好人生', d:{en:'Explain respect for one’s own and others’ lives; distinguish a preventable risk from a setback.',zh:'珍爱生命，追求美好人生'}},
+   {id:'youth-agency', soon:true, std:'七下1 珍惜青春时光', en:'Growing Up with Judgment & Boundaries', zh:'珍惜青春时光：判断、交往与边界', d:{en:'Distinguish independent judgment from reflexive opposition; test a peer claim against evidence.',zh:'珍惜青春时光：判断、交往与边界'}},
  ]},
  { id:'geography', icon:'🗺️', color:'#2f7fd1', en:'Geography', zh:'地理',
    blurb:{en:'Maps and globes, continents, landforms, climate regions and world regions.',zh:'地图与地球仪、大洲、地形、气候区与世界区域。'},
@@ -381,13 +401,31 @@ window.LAB_CATALOG = [
  { id:'cs', icon:'💻', color:'#0e7490', en:'Computer Science', zh:'计算机科学',
    blurb:{en:'How computers, code, the internet and AI work (Georgia Computer Science, grades 6–8).',zh:'计算机、编程、互联网和人工智能是如何工作的（佐治亚州计算机科学，6–8 年级）。'},
    topics:[
+   {id:'iot-sensor-loop', soon:true, std:'信息科技 第4学段 物联网 · CS 6–8 Computing Systems', en:'Build a Sensor-to-Action System', zh:'物联网入门：从传感器到反馈控制', d:{en:'Sensors, controllers and actuators in a feedback loop.',zh:'传感器、控制器与执行器组成的反馈控制。'}},
    {id:'cs-computers', std:'CS 6–8 · Computing Systems', en:'How Computers Work', zh:'计算机是怎样工作的', d:{en:'Binary, bits and bytes, CPU and memory.',zh:'二进制、位与字节、CPU 与内存。'}},
    {id:'cs-algorithms', std:'CS 6–8 · Algorithms', en:'Algorithms: Sorting & Searching', zh:'算法：排序与查找', d:{en:'Race sorting algorithms and find things fast.',zh:'比赛不同的排序算法，快速查找。'}},
    {id:'cs-coding', std:'CS 6–8 · Programming', en:'Coding: Loops & Conditions', zh:'编程：循环与条件', d:{en:'Program a robot through mazes with blocks and code.',zh:'用积木和代码让机器人走出迷宫。'}},
    {id:'cs-internet', std:'CS 6–8 · Networks', en:'How the Internet Works', zh:'互联网是怎样工作的', d:{en:'Packets, IP addresses, routers and DNS.',zh:'数据包、IP 地址、路由器与域名系统。'}},
    {id:'cs-data-crypto', std:'CS 6–8 · Data', en:'Data, Codes & Encryption', zh:'数据、编码与加密', d:{en:'Text and images as numbers, ciphers and keeping secrets.',zh:'文字和图像变成数字、密码与保密。'}},
    {id:'cs-ai', std:'CS 6–8 · Impacts of Computing', en:'Artificial Intelligence & Machine Learning', zh:'人工智能与机器学习', d:{en:'Train a classifier and see how AI learns — and fails.',zh:'训练一个分类器，看 AI 如何学习，又会在哪里出错。'}},
-   {id:'cs-safety', std:'CS 6–8 · Cybersecurity', en:'Cybersecurity & Digital Citizenship', zh:'网络安全与数字公民', d:{en:'Strong passwords, phishing and staying safe online.',zh:'强密码、网络钓鱼与网络安全。'}}
+   {id:'cs-safety', std:'CS 6–8 · Cybersecurity', en:'Cybersecurity & Digital Citizenship', zh:'网络安全与数字公民', d:{en:'Strong passwords, phishing and staying safe online.',zh:'强密码、网络钓鱼与网络安全。'}},
+   {id:'web-school-guide', soon:true, std:'第4学段 互联网应用与创新：网页与信息组织、互联网创新应用。互联智能设计“向世界介绍我的学校”', en:'Build an Accessible School Guide', zh:'制作人人可用的校园网页', d:{en:'Explain browser and server roles; organize a simple page with meaningful headings.',zh:'制作人人可用的校园网页'}},
+   {id:'web-collaboration', soon:true, std:'第4学段 互联网应用与创新：在线协同、共享与互联网安全', en:'Collaborate Online Without Losing Work', zh:'网络协作：共享、版本与备份', d:{en:'Match task to a network service; distinguish view, comment and edit access.',zh:'网络协作：共享、版本与备份'}},
+   {id:'iot-data-choices', soon:true, std:'第4学段 物联网实践与探索：物联网安全、虚拟身份、自主可控与互操作', en:'Who Sees a Smart Device’s Data?', zh:'物联设备的数据、隐私与安全', d:{en:'Inventory data collected by an IoT device; distinguish necessary and optional data.',zh:'物联设备的数据、隐私与安全'}},
+   {id:'ai-approaches', soon:true, std:'第4学段 人工智能与智慧社会：典型应用、数据算法算力、搜索推理预测与机器学习', en:'Rules, Search, Prediction & Learning', zh:'人工智能的几种实现方式', d:{en:'Recognize tasks suited to search, rules or learning; distinguish search from prediction.',zh:'人工智能的几种实现方式'}},
+ ]},
+ { id:'labor', icon:'🛠️', color:'#b7791f', en:'Labor Education', zh:'劳动',
+   blurb:{en:'Hands-on life skills, making and service (China 劳动课程 grades 7–9; US Family & Consumer Sciences and CTE).',zh:'日常生活劳动、生产劳动与服务性劳动（劳动课程 7–9 年级；对应美国家庭与消费科学、职业技术教育）。'},
+   topics:[
+
+   {id:'cook-a-meal', soon:true, std:'劳动第4学段 任务群2 烹饪与营养（日常生活劳动）', en:'Plan and Make a Family Meal', zh:'烹饪劳动：设计三餐，制作一餐', d:{en:'Plan three meals around fictional household needs; organize three or four dishes by timing.',zh:'烹饪劳动：设计三餐，制作一餐'}},
+ ]},
+ { id:'projects', icon:'🧭', color:'#2f855a', en:'Integrated Practice & Projects', zh:'综合实践活动',
+   blurb:{en:'Learn how to investigate, design, serve and explore careers through real projects.',zh:'考察探究、设计制作、社会服务与职业体验：在真实项目中学方法。'},
+   topics:[
+
+   {id:'field-inquiry', soon:true, std:'综合实践活动 考察探究｜例：校园哪里更凉快？', en:'Investigate a Question in the Field', zh:'考察探究：从问题到证据', d:{en:'Turn an observation into a testable question; select comparable samples and times.',zh:'考察探究：从问题到证据'}},
+   {id:'service-cycle', soon:true, std:'综合实践活动 社会服务｜例：让学校失物招领更易用', en:'Plan, Deliver & Evaluate a Service Project', zh:'社会服务：从真实需求到改进', d:{en:'Separate assumed from verified needs; identify participants and a partner.',zh:'社会服务：从真实需求到改进'}},
  ]},
  { id:'music', icon:'🎵', color:'#be185d', en:'Music', zh:'音乐',
    blurb:{en:'Rhythm, pitch, instruments and composing — hear it, play it, make it.',zh:'节奏、音高、乐器与作曲：听一听、弹一弹、编一编。'},
@@ -413,6 +451,7 @@ window.LAB_CATALOG = [
    {id:'art-architecture', std:'Visual Art · 艺术课标（美术）', en:'The Beauty of Architecture', zh:'建筑之美', d:{en:'Symmetry, proportion and gardens that change at every step.',zh:'对称、比例，以及移步换景的园林。'}},
    {id:'art-games', std:'Enrichment · 课外拓展 (艺术课标：数字媒体艺术)', en:'The Art of Video Games', zh:'电子游戏中的美', d:{en:'Landscapes, music and clever design in gentle, beautiful games.',zh:'温和而美的游戏里的风景、音乐与巧妙设计。'}},
    {id:'art-daily', std:'Just for fun · 轻松一刻', en:'One Beautiful Thing a Day', zh:'每日拾美', d:{en:'One film, piece of music, artwork, documentary, game or book each day, loved in China and the US.',zh:'每天一件美的作品：电影、音乐、艺术、纪录片、游戏或书，中美学生都喜爱。'}},
+   {id:'dance-movement-lab', soon:true, std:'艺术课标 舞蹈：7年级融入。8–9年级分项学习，任务3 舞蹈小品创编', en:'Build a Dance Phrase', zh:'舞蹈编创：身体、空间、时间与力量', d:{en:'Identify body, space, time and energy choices; connect movement to an intention.',zh:'舞蹈编创：身体、空间、时间与力量'}},
  ]}
 ];
 /* Topics flagged soon:1 are not built yet: the hub shows them as greyed "coming soon" cards,

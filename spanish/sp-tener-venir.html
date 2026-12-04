@@ -237,6 +237,14 @@ Lab.onLang(() => {
 function practice(id, deck, {shuffle = false, audio = 'text'} = {}) {
   const host = $('#' + id);
   const body = $('.sp-round', host);
+  function promptHTML(round) {
+    const prompt = localized(round.prompt);
+    const clips = Array.from(prompt.matchAll(/\{([^{}]+)\}/g), match => match[1]);
+    const instruction = round.audio || (audio === 'text' ? clips.join(' ') : '');
+    return '<p class="sp-question"><b>' + words(prompt) + '</b> ' +
+      (instruction ? listen(instruction) : '') + '</p>';
+  }
+  if (shuffle) Lab.registerPoolBlocks(() => body, deck, (el, round) => { el.innerHTML = promptHTML(round); });
   let rounds, index, score, picked, order;
   function reset() {
     rounds = shuffle ? Lab.shuffle(deck) : deck;
@@ -257,13 +265,9 @@ function practice(id, deck, {shuffle = false, audio = 'text'} = {}) {
       return;
     }
     const round = rounds[index];
-    const prompt = localized(round.prompt);
-    const clips = Array.from(prompt.matchAll(/\{([^{}]+)\}/g), match => match[1]);
-    const instruction = round.audio || (audio === 'text' ? clips.join(' ') : '');
     body.innerHTML = '<p class="sp-meta">' + L('Question', '题目') + ' ' + (index + 1) + ' / ' +
       rounds.length + ' · ' + L('Score', '得分') + ' ' + score + '</p>' +
-      '<p class="sp-question"><b>' + words(prompt) + '</b> ' +
-      (instruction ? listen(instruction) : '') + '</p><div class="sp-actions">' +
+      promptHTML(round) + '<div class="sp-actions">' +
       order.map(i => '<button type="button" class="sp-choice" data-option="' + i + '">' +
         words(localized(round.choices[i])) + '</button>').join('') +
       '</div><div class="sp-result" role="status"></div>' +
@@ -316,7 +320,7 @@ function finalQuiz(deck) {
     const {en, zh} = bilingual(value);
     return {en:words(en), zh:words(zh)};
   };
-  Lab.quiz(host, deck.map((round, index) => {
+  const questions = deck.map((round, index) => {
     const prompt = asHTML(round.prompt);
     for (const lang of ['en', 'zh']) {
       const clips = spanishClips(bilingual(round.prompt)[lang]);
@@ -324,7 +328,8 @@ function finalQuiz(deck) {
       if (clips.length) prompt[lang] += ' ' + listen(clips.join(' '), lang === 'zh' ? '听西语发音' : 'Hear Spanish');
     }
     return {q:prompt, options:round.choices.map(asHTML), answer:0};
-  }), {count:deck.length});
+  });
+  Lab.quiz(host, questions, {count:deck.length, pool:questions});
 
   // Lab.quiz handles scoring. Format its feedback here to retain Spanish language tags.
   function feedback() {

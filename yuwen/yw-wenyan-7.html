@@ -1068,7 +1068,7 @@ function readingUnits(text, limit = 150){
     }
   }
   if (group) units.push(group);
-  return units;
+  return Lab.joinReadPunctuation(units);
 }
 const paragraphUnits = (text, target) => readingUnits(text).map(text => ({text, target}));
 
@@ -1418,6 +1418,7 @@ function choiceText(game, key) {
   if (game.kind === 'quote') return workFor[key].title;
   return game.step === 0 ? AUTHORS[key][0] : eraForGame(key);
 }
+const matchPrompt = (game, work) => `<p class="wj-kai">${game.kind === 'quote' ? `<span lang="zh-Hans">${esc(work.match)}</span>` : esc(L(work.title))}</p>`;
 function gameHTML(game) {
   const work = game.deck[game.round];
   const score = L(B('Matched','已配对')) + ' ' + game.points + ' / ' + game.deck.length;
@@ -1439,7 +1440,7 @@ function gameHTML(game) {
     : game.flash === 'step' ? B('✓ Author matched. Now choose the era.','✓ 作者配对正确，再选时代。')
     : game.flash === 'right' ? B('✓ Match complete','✓ 配对成功') : B('','');
   return title + `<div data-nopy>
-    <p class="wj-kai">${game.kind === 'quote' ? `<span lang="zh-Hans">${esc(work.match)}</span>` : esc(L(work.title))}</p>
+    ${matchPrompt(game, work)}
     ${correctPair}
     ${!complete && game.kind === 'author' ? `<p>${esc(L(phase))}</p>` : ''}
     <div class="wj-choice">${buttons}</div>
@@ -1455,6 +1456,9 @@ for (const game of games) {
   game.host = document.createElement('div');
   game.host.className = 'card wj-card wj-match';
   byId('wj-matches').append(game.host);
+  Lab.registerPoolBlocks(() => game.host, gameWorks, (host, work) => {
+    host.innerHTML = `<div data-nopy>${matchPrompt(game, work)}</div>`;
+  });
   game.host.addEventListener('click', event => {
     const choice = event.target.closest('[data-choice]');
     const action = event.target.closest('[data-match-action]')?.dataset.matchAction;

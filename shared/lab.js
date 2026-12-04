@@ -2,7 +2,10 @@
    Bilingual: write English in the element and Chinese in data-zh (text) or data-zh-html (markup).
    Pages: <body data-subject="biology" data-topic="dna"> with <div id="lab-nav"></div> ... <div id="lab-footer"></div>
    API: Lab.lang, Lab.L({en,zh}), Lab.onLang(fn), Lab.ready(fn), Lab.speak(text), Lab.quiz(el, questions, opts),
-        Lab.sort(el, cfg), Lab.shuffle(arr), Lab.$(sel), Lab.applyLang() */
+        Lab.sort(el, cfg), Lab.shuffle(arr), Lab.$(sel), Lab.applyLang()
+   Pages with random pools must register every pool item's read-aloud text when Lab.collectAll is true.
+   ?collect=all enables Lab.registerPool(texts), which adds [text, lang] rows (or a function returning them)
+   to Lab.readAllTexts(). Lab.registerPoolBlocks(getHost, items, render) uses the page's renderer and block reader. */
 (function(){
   const Lab = window.Lab = {};
   // load the shared full-screen helper (adds ⤢ buttons to every 3D stage / simulation)
@@ -23,6 +26,7 @@
   const $$ = Lab.$$ = (s, r=document) => Array.from(r.querySelectorAll(s));
   const store = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
   const params = new URLSearchParams(location.search);
+  Lab.collectAll = params.getAll('collect').includes('all');
   Lab.lang = params.get('lang') || store.get('labLang') || ((navigator.language||'').toLowerCase().startsWith('zh') ? 'zh' : 'en');
   if (Lab.lang !== 'zh') Lab.lang = 'en';
   const savedTheme = store.get('labTheme'); if (savedTheme) document.documentElement.dataset.theme = savedTheme;
@@ -412,8 +416,43 @@
   // (style: 'verse' 诗词曲 originals, 'wenyan' 文言文 originals, 'prose' 白话 literary originals; none for explanations).
   // On-demand texts get the same from the nearest element with data-read-style (+ data-work).
   const readAllFns = [];
+  const punctuationOnly = t => /^[\p{P}\s]+$/u.test(t);
+  Lab.joinReadPunctuation = parts => {
+    const out = [];
+    let leading = '';
+    for (const part of parts){
+      if (punctuationOnly(part)){
+        if (out.length) out[out.length - 1] += part;
+        else leading += part;
+      } else {
+        out.push(leading + part);
+        leading = '';
+      }
+    }
+    return out;
+  };
   Lab.readAll = fn => { if (typeof fn === 'function') readAllFns.push(fn); };
-  Lab.readAllTexts = () => readAllFns.flatMap(f => { try { return (f() || []).filter(x => x && x[0]); } catch(e){ return []; } });
+  Lab.registerPool = texts => {
+    if (Lab.collectAll) Lab.readAll(typeof texts === 'function' ? texts : () => texts);
+  };
+  Lab.registerPoolBlocks = (getHost, items, render, prepare) => {
+    Lab.registerPool(() => {
+      const host = getHost();
+      if (!host?.isConnected) return [];
+      // Use the game's actual position so its selectors, inherited styles and language all apply.
+      const copy = host.cloneNode(false), out = [];
+      host.replaceWith(copy);
+      try {
+        for (const item of typeof items === 'function' ? items() : items){
+          render(copy, item);
+          if (prepare) prepare(copy, item);
+          out.push(...Lab.blockTexts(copy));
+        }
+      } finally { copy.replaceWith(host); }
+      return out;
+    });
+  };
+  Lab.readAllTexts = () => readAllFns.flatMap(f => { try { return (f() || []).filter(x => x && x[0] && !punctuationOnly(Lab.speechNorm(x[0]))); } catch(e){ return []; } });
   Lab.speak = (text, o = {}) => {
     if (!text) return null;
     const lang = o.lang || Lab.lang, clean = String(text).replace(/<[^>]+>/g, '');
@@ -592,7 +631,13 @@
         kx.forEach((k, i) => { const a = orig[i] && orig[i].querySelector('annotation'); k.replaceWith(a ? '$' + a.textContent + '$' : ''); });
         return mixFlat(MathAnim.spoken(mixFlat(c.textContent), zhOf(c.textContent) || Lab.lang === 'zh'));
       }
-      return mixFlat(laidOut(el).replace(/[\p{Extended_Pictographic}️‍☆★✓✔✗✘●○◆◇■□▶◀►◄]/gu, ' '));   // emoji and decorative marks (☆ ✓ ● ▶ …)
+      let text = laidOut(el);
+      if (/[♭♯♮]/.test(text)){
+        const zh = zhOf(text), names = zh ? { '♭':'降', '♯':'升', '♮':'还原' } : { '♭':'flat', '♯':'sharp', '♮':'natural' };
+        text = text.replace(/\b([A-G])([♭♯♮])/g, (_, note, sign) =>
+          zh ? names[sign] + ' ' + note : note + ' ' + names[sign]);
+      }
+      return mixFlat(text.replace(/[\p{Extended_Pictographic}️‍☆★✓✔✗✘●○◆◇■□▶◀►◄]/gu, ' '));   // emoji and decorative marks (☆ ✓ ● ▶ …)
     };
     const worth = t => (t.match(/\p{Script=Han}/gu) || []).length >= 2 || (t.match(/[A-Za-z]{2,}/g) || []).length >= 2;
     const vis = el => el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
@@ -602,7 +647,7 @@
       const parts = t.match(zh ? /[^。！？；!?;]+[。！？；!?;]*[”’」』）)]*/g : /[^.!?;]+[.!?;]*["”’)]*\s*/g) || [t], out = []; let cur = '';
       for (const p of parts){ if (cur && (cur + p).length > max){ out.push(cur.trim()); cur = ''; } cur += p; }
       if (cur.trim()) out.push(cur.trim());
-      return out.flatMap(s => s.length <= max ? [s] : s.match(new RegExp('[\\s\\S]{1,' + max + '}', 'g')));
+      return Lab.joinReadPunctuation(out.flatMap(s => s.length <= max ? [s] : s.match(new RegExp('[\\s\\S]{1,' + max + '}', 'g'))));
     };
     // language: a lang attribute on the text (e.g. lang="es" on Spanish words in the Spanish lessons), else Chinese / English by the characters
     const langAttr = el => {
@@ -687,9 +732,11 @@
     addEventListener('scroll', () => { if (cur && !(btn && btn.classList.contains('touch'))) hide(); }, { passive: true });
     Lab.onLang && Lab.onLang(hide);
     // every visible text as it would be read on demand, for the read-aloud crawler (tools/tts/drive.js)
-    Lab.blockTexts = () => {
+    Lab.blockTexts = (root = document) => {
       const out = [], seen = new Set();
-      for (const el of document.querySelectorAll(BLOCK)){
+      const blocks = $$(BLOCK, root);
+      if (root.matches?.(BLOCK)) blocks.unshift(root);
+      for (const el of blocks){
         if (el.closest(NO) || !vis(el)) continue;
         const u = units(el); if (!u) continue;
         const sty = el.closest('[data-read-style]'), meta = sty ? { style: sty.dataset.readStyle, work: sty.dataset.work || undefined } : null;
@@ -733,6 +780,8 @@
     const st = { list:[], i:0, score:0, picked:null, order:[] };
     el.innerHTML = `<div class="qprog"><div></div></div><div class="qtext"></div><div class="opts"></div><div class="feedback"></div><div class="explain"></div><button class="btn qnext" style="display:none"></button>`;
     const bar = $('.qprog div', el), qt = $('.qtext', el), op = $('.opts', el), fb = $('.feedback', el), ex = $('.explain', el), nx = $('.qnext', el);
+    const questionHTML = (q, i, n) => `<small data-noread>${fmt(UI.q, {n:i+1, t:n})}</small>${Lab.L(q.q)}`;
+    const optionHTML = (q, k) => `<button class="opt" data-k="${k}">${Lab.L(q.options[k])}</button>`;
     function start(){ st.list = Lab.shuffle(questions).slice(0, opts.count || 10); st.i = 0; st.score = 0; load(); }
     function load(){ st.picked = null; const q = st.list[st.i]; st.order = q ? Lab.shuffle(q.options.map((_, k) => k)) : []; render(); }
     function render(){
@@ -740,8 +789,8 @@
       if (st.i >= n){ qt.innerHTML = `<span data-noread>${fmt(UI.done, {s:st.score, t:n})}</span>`; op.innerHTML = ''; fb.textContent = ''; ex.textContent = ''; nx.style.display = ''; nx.textContent = Lab.L(UI.again); return; }
       const q = st.list[st.i];
       // the counter is not read: the question is then always the same clip (one recording), whatever its place
-      qt.innerHTML = `<small data-noread>${fmt(UI.q, {n:st.i+1, t:n})}</small>${Lab.L(q.q)}`;
-      op.innerHTML = st.order.map(k => `<button class="opt" data-k="${k}">${Lab.L(q.options[k])}</button>`).join('');
+      qt.innerHTML = questionHTML(q, st.i, n);
+      op.innerHTML = st.order.map(k => optionHTML(q, k)).join('');
       $$('.opt', op).forEach(b => b.onclick = () => pick(+b.dataset.k));
       if (st.picked != null) mark(); else { fb.textContent = ''; ex.textContent = ''; nx.style.display = 'none'; }
     }
@@ -774,6 +823,38 @@
       } finally { box.remove(); }
       return out;
     });
+    const gloss = document.body.dataset.subject === 'china';
+    if (Lab.collectAll && (gloss || opts.pool || opts.preparePool)){
+      const bank = opts.pool || questions;
+      const renderPool = (box, q, order = q.options.map((_, k) => k)) => {
+        box.innerHTML = `<div class="qtext">${questionHTML(q, 0, st.list.length)}</div><div class="opts">${order.map(k => optionHTML(q, k)).join('')}</div><div class="explain"></div>`;
+        $('.explain', box).textContent = Lab.L(q.explain);
+        if (opts.preparePool) opts.preparePool(box);
+      };
+      Lab.registerPoolBlocks(() => el, bank, renderPool, box => {
+        if (gloss) window.LabPlaces?.annotate(box);
+      });
+      if (gloss){
+        // Repeated place names are glossed once per options box, so order can change what each option reads.
+        const permutations = order => order.length < 2 ? [order] : order.flatMap((k, i) =>
+          permutations(order.filter((_, j) => i !== j)).map(rest => [k, ...rest]));
+        const pinyinRounds = () => {
+          if (Lab.lang !== 'zh' || !window.LabPinyin || !window.LabPlaces) return [];
+          const names = Object.keys(LabPlaces.zh).filter(name => LabPinyin.dict[name]);
+          return bank.flatMap(q => {
+            const order = q.options.map((_, k) => k), text = q.options.map(Lab.L);
+            const repeated = names.filter(name => text.filter(option => option.includes(name)).length > 1);
+            const orders = repeated.length > 1 ? permutations(order) : repeated.length
+              ? order.map((_, i) => order.slice(i).concat(order.slice(0, i))) : [order];
+            return orders.map(order => ({q, order}));
+          });
+        };
+        Lab.registerPoolBlocks(() => el, pinyinRounds, (box, {q, order}) => renderPool(box, q, order), box => {
+          window.LabPinyin?.annotate(box);
+          window.LabPlaces?.annotate(box);
+        });
+      }
+    }
     return { restart:start };
   };
 

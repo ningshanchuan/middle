@@ -91,6 +91,7 @@
     if ((NOT_AFTER[key] && NOT_AFTER[key].test(after)) || (NOT_BEFORE[key] && NOT_BEFORE[key].test(before))) return true;
     if (zh && before.lastIndexOf('《') > before.lastIndexOf('》')) return true;
     if (hasModern(after, zh)) return true;
+    if (!zh && key === 'Da Yuezhi' && /^\s*\(Amu Darya\)/i.test(after)) return true;
     const v = (zh ? ZH[key] : EN[key]) || '', core = zh ? v.replace(/^即/, '').replace(/一带$/, '').slice(-2) : v.replace(/^=/, '').split(',')[0];
     return !!core && (before.slice(zh ? -10 : -40) + after.slice(0, zh ? 10 : 40)).includes(core);
   }
@@ -142,6 +143,7 @@
     if (zh && root.matches && root.matches('ruby.lpy')) doRuby(root, zh);
   }
   function strip(){ document.querySelectorAll('.lp-jin').forEach(g => { const p = g.parentNode; g.remove(); if (p) p.normalize(); }); }
+  LP.annotate = process;
   LP.refresh = () => { strip(); process(document.body); };
   let queue = new Set(), raf = 0;
   const mo = new MutationObserver(ms => {

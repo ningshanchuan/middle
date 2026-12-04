@@ -9,6 +9,9 @@
    const L = S.tex('a^2+b^2=c^2', 0, -3, {size:28});                       // KaTeX label positioned in world coords
    await S.wait(.5);  await S.all([S.fadeOut(a), S.to(c,{opacity:.3})]);
    S.onFrame((dt,t) => {...}) for live/interactive drawing; S.clear() removes everything.
+   Opt in to idle paint suppression with scene option {onDemand:true}. Call S.invalidate() after direct edits.
+   Set {viewSmoothing:.15} on a scene to ease S.setView(x, y) towards its latest target with a .15 s time constant.
+   Set {readoutWidth:'8ch'} on a TeX label to reserve a numeric slot. Page controls can use lab.css readout classes.
    Lesson player (steps with narration, Prev/Next/Replay/Play-all, speed, read-aloud):
    MathAnim.lesson({ el:'#lesson', scene:S, steps:[ {en:'… $x^2$ …', zh:'…', run: async S => {...}} ] });
    Each step's run() must create/animate everything it needs ON TOP OF the state left by previous steps;
@@ -63,23 +66,61 @@
     const ctx = cv.getContext('2d');
     const S = { el:host, cv, ctx, objects:[], frames:[], speed:1, paused:false, instant:false, gen:0, bg:o.bg || MA.C.bg,
                 xr:o.x || [-8, 8], yr:o.y || [-4.5, 4.5], W:0, H:0, k:1, ox:0, oy:0 };
-    function resize(){
-      const r = host.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
-      S.W = r.width; S.H = r.height || r.width * 9 / 16; cv.width = S.W * d; cv.height = S.H * d;
-      cv.style.width = S.W + 'px'; cv.style.height = S.H + 'px'; ctx.setTransform(d, 0, 0, d, 0, 0);
+    let dirty = true, dpr = 0, viewTarget;
+    const viewSmoothing = o.viewSmoothing > 0 ? o.viewSmoothing : 0;
+    const pixelRatio = () => Math.min(devicePixelRatio || 1, 2);
+    S.invalidate = () => { dirty = true; };
+    function project(){
       const xs = S.xr[1] - S.xr[0], ys = S.yr[1] - S.yr[0];
       S.k = Math.min(S.W / xs, S.H / ys); S.ox = S.W / 2 - (S.xr[0] + xs / 2) * S.k; S.oy = S.H / 2 + (S.yr[0] + ys / 2) * S.k;
+      S.invalidate();
+    }
+    function resize(){
+      const r = host.getBoundingClientRect(), d = pixelRatio();
+      const w = r.width, h = r.height || w * 9 / 16;
+      const bw = Math.floor(w * d), bh = Math.floor(h * d);
+      const resizeWidth = cv.width !== bw, resizeHeight = cv.height !== bh;
+      if (resizeWidth) cv.width = bw;
+      if (resizeHeight) cv.height = bh;
+      if (S.W !== w || !cv.style.width) cv.style.width = w + 'px';
+      if (S.H !== h || !cv.style.height) cv.style.height = h + 'px';
+      if (resizeWidth || resizeHeight || dpr !== d) ctx.setTransform(d, 0, 0, d, 0, 0);
+      if (S.W !== w || S.H !== h || resizeWidth || resizeHeight || dpr !== d){
+        S.W = w; S.H = h; dpr = d; project();
+      }
     }
     new ResizeObserver(resize).observe(host); resize();
-    S.setView = (x, y) => { S.xr = x; S.yr = y; resize(); };
+    S.setView = (x, y) => {
+      if (!viewSmoothing || S.instant){
+        viewTarget = undefined; S.xr = x; S.yr = y; resize(); project(); return;
+      }
+      const bounds = viewTarget || [...S.xr, ...S.yr];
+      const next = [...x, ...y];
+      if (next.some((v, i) => v !== bounds[i])) viewTarget = next;
+    };
+    function followView(dt){
+      const bounds = [...S.xr, ...S.yr];
+      const settled = viewTarget.every((v, i) => Math.abs(v - bounds[i]) * S.k < .1);
+      const t = settled ? 1 : -Math.expm1(-dt / viewSmoothing);
+      const [x0, x1, y0, y1] = settled ? viewTarget : bounds.map((v, i) => lerp(v, viewTarget[i], t));
+      S.xr = [x0, x1]; S.yr = [y0, y1]; project();
+      if (settled) viewTarget = undefined;
+    }
     S.sx = x => S.ox + x * S.k;  S.sy = y => S.oy - y * S.k;          // world → screen
     S.wx = px => (px - S.ox) / S.k; S.wy = py => (S.oy - py) / S.k;   // screen → world
     S.px = v => v * S.k;                                              // world length → px
 
     /* ----- object model ----- */
     const base = (type, props) => Object.assign({ type, x:0, y:0, opacity:1, draw:1, scale:1, rot:0, color:MA.C.white, width:3, fill:null, dash:null, z:0, visible:true }, props);
-    S.add = obj => { S.objects.push(obj); return obj; };
-    S.remove = (...objs) => { objs.flat().forEach(ob => { const i = S.objects.indexOf(ob); if (i >= 0) S.objects.splice(i, 1); if (ob && ob.dom) ob.dom.remove(); if (ob && ob.children) S.remove(ob.children); }); };
+    S.add = obj => { S.objects.push(obj); S.invalidate(); return obj; };
+    S.remove = (...objs) => {
+      objs.flat().forEach(ob => {
+        const i = S.objects.indexOf(ob); if (i >= 0) S.objects.splice(i, 1);
+        if (ob?.dom){ pendingLabels.delete(ob); labels.delete(ob); ob.dom.remove(); }
+        if (ob?.children) S.remove(ob.children);
+      });
+      S.invalidate();
+    };
     S.clear = () => { S.objects.slice().forEach(ob => S.remove(ob)); };
     const mk = (type, props, opts) => S.add(base(type, Object.assign(props, opts || {})));
     S.line   = (x1, y1, x2, y2, o) => mk('line', { pts:[[x1, y1], [x2, y2]] }, o);
@@ -95,13 +136,35 @@
     S.graph  = (fn, o) => mk('graph', { fn, x0:S.xr[0], x1:S.xr[1], samples:300 }, o);
     S.custom = (drawFn, o) => mk('custom', { drawFn }, o);              // drawFn(ctx, S, obj)
     S.group  = (children, o) => { const g = mk('group', { children }, o); children.forEach(c => { const i = S.objects.indexOf(c); if (i >= 0) S.objects.splice(i, 1); }); return g; };
+    const labels = new Map(), pendingLabels = new Set(), labelStyles = new WeakMap();
+    let updatingFrame = false;
     S.tex    = (tex, x, y, o = {}) => {                                 // HTML/KaTeX overlay label
       const d = document.createElement('div'); d.className = 'ma-label'; d.style.display = 'none'; host.appendChild(d);   // shown once positioned
       const ob = mk('tex', { tex, x, y, size:o.size || 26, dom:d, html:!!o.html, anchor:o.anchor || 'center' }, o);
-      ob.set = t => { ob.tex = t; render(ob); }; render(ob); return ob;
+      if (o.readoutWidth){
+        d.classList.add('ma-readout'); d.style.inlineSize = o.readoutWidth;
+        d.style.textAlign = ob.anchor === 'left' || ob.anchor === 'right' ? ob.anchor : 'center';
+      }
+      labels.set(ob, { nextWrite:0 });
+      ob.set = t => {
+        ob.tex = t;
+        if (updatingFrame && labels.has(ob)) pendingLabels.add(ob);
+        else { pendingLabels.delete(ob); render(ob); }
+      };
+      render(ob); return ob;
     };
-    function render(ob){ const t = typeof ob.tex === 'object' ? L(ob.tex) : ob.tex; ob.dom.innerHTML = ob.html ? MA.rich(t) : MA.tex(t); ob._rendered = t; }
-    if (window.Lab) Lab.onLang(() => S.objects.forEach(ob => { if (ob.type === 'tex' && typeof ob.tex === 'object') render(ob); }));
+    function render(ob){
+      const t = typeof ob.tex === 'object' ? L(ob.tex) : ob.tex, label = labels.get(ob);
+      if (label && t === ob._rendered && ob.html === label.html && window.katex === label.katex) return false;
+      ob.dom.innerHTML = ob.html ? MA.rich(t) : MA.tex(t); ob._rendered = t;
+      if (label){ label.html = ob.html; label.katex = window.katex; }
+      S.invalidate();
+      return true;
+    }
+    if (window.Lab) Lab.onLang(() => {
+      labels.forEach((_, ob) => { if (typeof ob.tex === 'object'){ pendingLabels.delete(ob); render(ob); } });
+      S.invalidate();
+    });
 
     S.axes = (o = {}) => {                                              // axes with ticks + numbers, returns a group
       const x = o.x || S.xr, y = o.y || S.yr, st = o.step || 1, ch = [];
@@ -132,10 +195,15 @@
         ctx.lineTo(S.sx(end[0]), S.sy(end[1])); left -= seg[i - 1]; }
       return { end, prev:P[Math.max(0, P.length - 2)], total };
     }
+    function setLabelStyle(dom, key, value){
+      let previous = labelStyles.get(dom);
+      if (!previous){ previous = {}; labelStyles.set(dom, previous); }
+      if (previous[key] !== value){ dom.style[key] = value; previous[key] = value; }
+    }
     function drawObj(ob, pa){
       const a = ob.opacity * pa;
-      if (!ob.visible || a <= .002){ if (ob.type === 'tex' && ob.dom) ob.dom.style.display = 'none';   // never leave an invisible label stranded
-        else if (ob.type === 'group') ob.children.forEach(c => { if (c.type === 'tex' && c.dom) c.dom.style.display = 'none'; });
+      if (!ob.visible || a <= .002){ if (ob.type === 'tex' && ob.dom) setLabelStyle(ob.dom, 'display', 'none');   // never leave an invisible label stranded
+        else if (ob.type === 'group') ob.children.forEach(c => { if (c.type === 'tex' && c.dom) setLabelStyle(c.dom, 'display', 'none'); });
         return; }
       ctx.save(); ctx.globalAlpha = a;
       if (ob.rot || ob.scale !== 1 || ob.tx || ob.ty){
@@ -171,9 +239,14 @@
       else if (ob.type === 'group'){ ob.children.forEach(c => drawObj(c, a)); }
       ctx.restore();
       if (ob.type === 'tex'){
-        const d = ob.dom; d.style.opacity = a; d.style.display = a <= .01 || !ob.visible ? 'none' : '';
-        d.style.left = (S.sx(ob.x + (ob.tx || 0))) + 'px'; d.style.top = (S.sy(ob.y + (ob.ty || 0))) + 'px'; d.style.fontSize = (ob.size * (ob.scale || 1) * Math.max(.6, Math.min(1.6, S.k / 60))) + 'px'; d.style.color = ob.color;
-        d.style.transform = ob.anchor === 'left' ? 'translate(0,-50%)' : ob.anchor === 'right' ? 'translate(-100%,-50%)' : 'translate(-50%,-50%)';
+        const d = ob.dom;
+        setLabelStyle(d, 'color', ob.color);
+        setLabelStyle(d, 'opacity', a);
+        setLabelStyle(d, 'display', a <= .01 || !ob.visible ? 'none' : '');
+        setLabelStyle(d, 'left', S.sx(ob.x + (ob.tx || 0)) + 'px');
+        setLabelStyle(d, 'top', S.sy(ob.y + (ob.ty || 0)) + 'px');
+        setLabelStyle(d, 'fontSize', (ob.size * (ob.scale || 1) * Math.max(.6, Math.min(1.6, S.k / 60))) + 'px');
+        setLabelStyle(d, 'transform', ob.anchor === 'left' ? 'translate(0,-50%)' : ob.anchor === 'right' ? 'translate(-100%,-50%)' : 'translate(-50%,-50%)');
       }
     }
     function drawAll(){
@@ -189,8 +262,9 @@
     const check = g => { if (g !== S.gen) throw new Abort(); };
     S.tween = (fn, dur = 1, ease = MA.ease.smooth) => {                // fn(eased t in 0..1)
       const g = S.gen; check(g);
-      if (S.instant || dur <= 0){ fn(1); return Promise.resolve(); }
-      return new Promise((res, rej) => tweens.push({ fn, dur, ease, t:0, g, res, rej }));
+      if (S.instant || dur <= 0){ fn(1); S.invalidate(); return Promise.resolve(); }
+      const start = performance.now();
+      return new Promise((res, rej) => tweens.push({ fn, dur, ease, t:0, g, start, res, rej }));
     };
     S.to = (ob, props, dur = 1, ease) => {
       const from = {}; for (const k in props) from[k] = clone(ob[k] ?? (k === 'opacity' || k === 'scale' ? 1 : 0));
@@ -206,19 +280,58 @@
     S.all     = arr => Promise.all(arr);
     S.reset   = () => { S.gen++; tweens.splice(0).forEach(tw => tw.rej(new Abort())); S.clear(); };
 
-    let last = performance.now();
-    function loop(){
+    let last, inView = !window.IntersectionObserver, drawn = false, paintedBg;
+    if (window.IntersectionObserver){
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) S.invalidate();
+      }).observe(host);
+    }
+    document.addEventListener('visibilitychange', () => { last = undefined; S.invalidate(); });
+    document.fonts?.addEventListener('loadingdone', S.invalidate);
+    function loop(now){
       requestAnimationFrame(loop);
-      const now = performance.now(), dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
+      if (document.hidden){ last = undefined; return; }
+      const before = last ?? now, dt = Math.max(0, (now - before) / 1000); last = now;
+      const active = !S.paused && !!(tweens.length || S.frames.length || viewTarget);
       if (!S.paused){
-        for (const tw of tweens.slice()){
-          if (tw.g !== S.gen){ tweens.splice(tweens.indexOf(tw), 1); tw.rej(new Abort()); continue; }
-          tw.t = Math.min(1, tw.t + dt * S.speed / tw.dur); tw.fn(tw.ease(tw.t));
-          if (tw.t >= 1){ tweens.splice(tweens.indexOf(tw), 1); tw.res(); }
+        try {
+          for (const tw of tweens.slice()){
+            if (tw.g !== S.gen){
+              const i = tweens.indexOf(tw);
+              if (i >= 0){ tweens.splice(i, 1); tw.rej(new Abort()); }
+              continue;
+            }
+            const elapsed = Math.max(0, now - Math.max(before, tw.start)) / 1000;
+            tw.t = Math.min(1, tw.t + elapsed * S.speed / tw.dur);
+            updatingFrame = tw.t < 1;
+            tw.fn(tw.ease(tw.t));
+            const i = tweens.indexOf(tw);
+            if (tw.t >= 1 && i >= 0){ tweens.splice(i, 1); tw.res(); }
+          }
+          updatingFrame = true;
+          S.frames.forEach(f => f(Math.min(.05, dt) * S.speed, now / 1000));
+        } finally {
+          updatingFrame = false;
         }
-        S.frames.forEach(f => f(dt * S.speed, now / 1000));
+        if (viewTarget) followView(dt);
       }
-      drawAll();
+      // A lesson's controls can be in view while its canvas is above the fold.
+      if (!inView) return;
+      if (dpr !== pixelRatio()) resize();
+      // Continuous values share a 4 Hz cadence per label. Step changes and tween endpoints render immediately.
+      for (const ob of pendingLabels){
+        const label = labels.get(ob);
+        if (now < label.nextWrite) continue;
+        pendingLabels.delete(ob);
+        if (render(ob)) label.nextWrite = now + 250;
+      }
+      if (dirty || active || paintedBg !== S.bg || (!o.onDemand && S.objects.length) || (drawn && !S.objects.length)){
+        dirty = false;
+        drawAll();
+        drawn = !!S.objects.length;
+        paintedBg = S.bg;
+      }
     }
     requestAnimationFrame(loop);
     return S;
@@ -257,21 +370,64 @@
     el.appendChild(nar); el.appendChild(bar);
     const st = { i:-1, running:false, autoplay:false, voice:false };
     function T(en, z){ return zh() ? z : en; }
+    const speeds = [.5, .75, 1, 1.5, 2];
+    bar.innerHTML = `<button data-a="prev">⏮</button>
+      <button data-a="play" class="main"></button>
+      <button data-a="next">⏭</button>
+      <button data-a="replay">↺</button>
+      <div class="ma-dots">${steps.map((_, k) => `<i data-k="${k}"></i>`).join('')}</div>
+      <select data-a="speed">${speeds.map(v => `<option value="${v}">${v}×</option>`).join('')}</select>
+      <button data-a="voice">🔊</button>`;
+    const controls = Object.fromEntries(Array.from(bar.querySelectorAll('[data-a]'), b => [b.dataset.a, b]));
+    const dots = bar.querySelectorAll('.ma-dots i');
+    const buttons = bar.querySelectorAll('button');
+    const clickControl = e => act(e.currentTarget.dataset.a);
+    const clickDot = e => go(+e.currentTarget.dataset.k);
+    const changeSpeed = e => { S.speed = +e.target.value; };
     function renderBar(){
-      bar.innerHTML = `<button data-a="prev" title="${T('Previous step','上一步')}">⏮</button>
-        <button data-a="play" class="main">${st.autoplay ? '⏸ ' + T('Pause','暂停') : '▶ ' + T(st.i < 0 ? 'Start' : 'Play all', st.i < 0 ? '开始' : '连续播放')}</button>
-        <button data-a="next" title="${T('Next step','下一步')}">⏭</button>
-        <button data-a="replay" title="${T('Replay step','重播本步')}">↺</button>
-        <div class="ma-dots">${steps.map((_, k) => `<i data-k="${k}" class="${k === st.i ? 'on' : k < st.i ? 'done' : ''}"></i>`).join('')}</div>
-        <select data-a="speed" title="${T('Speed','速度')}">${[.5, .75, 1, 1.5, 2].map(v => `<option value="${v}" ${S.speed === v ? 'selected' : ''}>${v}×</option>`).join('')}</select>
-        <button data-a="voice" class="${st.voice ? 'on' : ''}" title="${T('Read narration aloud','朗读旁白')}">🔊</button>`;
-      bar.querySelectorAll('button').forEach(b => b.onclick = () => act(b.dataset.a));
-      bar.querySelector('select').onchange = e => S.speed = +e.target.value;
-      bar.querySelectorAll('.ma-dots i').forEach(d => d.onclick = () => go(+d.dataset.k));
+      // Some lessons bind presets by data attribute. Keep the player's handlers on its own controls.
+      for (const b of buttons) if (b.onclick !== clickControl) b.onclick = clickControl;
+      if (controls.speed.onchange !== changeSpeed) controls.speed.onchange = changeSpeed;
+      const text = st.autoplay ? '⏸ ' + T('Pause','暂停') : '▶ ' + T(st.i < 0 ? 'Start' : 'Play all', st.i < 0 ? '开始' : '连续播放');
+      if (controls.play.textContent !== text) controls.play.textContent = text;
+      const titles = { prev:T('Previous step','上一步'), next:T('Next step','下一步'), replay:T('Replay step','重播本步'),
+                       speed:T('Speed','速度'), voice:T('Read narration aloud','朗读旁白') };
+      for (const [key, title] of Object.entries(titles)) if (controls[key].title !== title) controls[key].title = title;
+      const speed = String(speeds.includes(S.speed) ? S.speed : speeds[0]);
+      if (controls.speed.value !== speed) controls.speed.value = speed;
+      controls.voice.classList.toggle('on', st.voice);
+      dots.forEach((d, k) => {
+        if (d.onclick !== clickDot) d.onclick = clickDot;
+        const mark = k === st.i ? 'on' : k < st.i ? 'done' : '';
+        if (d.className !== mark) d.className = mark;
+      });
     }
+    const intro = { en:'Press ▶ Start to begin the animated lesson.', zh:'点击 ▶ 开始,播放动画讲解。' };
+    const narrationAt = i => L(i < 0 ? cfg.intro || intro : steps[i]);
+    const narrationHTML = (i, text) => (i < 0 ? '' : `<span class="ma-step">${i + 1}/${steps.length}</span>`) + MA.rich(text);
+    let lastNarration;
     function renderNar(){
-      if (st.i < 0){ nar.innerHTML = MA.rich(L(cfg.intro || { en:'Press ▶ Start to begin the animated lesson.', zh:'点击 ▶ 开始,播放动画讲解。' })); return; }
-      const s = steps[st.i]; nar.innerHTML = `<span class="ma-step">${st.i + 1}/${steps.length}</span>` + MA.rich(L(s));
+      const html = narrationHTML(st.i, narrationAt(st.i));
+      if (html !== lastNarration){ nar.innerHTML = html; lastNarration = html; }
+    }
+    // Measure all localized captions in one layout pass at the visible caption's width.
+    const measure = document.createElement('div'); measure.className = 'ma-narration ma-narration-measure';
+    measure.setAttribute('aria-hidden', 'true');
+    let measuredWidth = 0, measuredFont = '';
+    function reserveNarration(force = false){
+      if (!nar.offsetWidth) return;
+      const { width, font, boxSizing } = getComputedStyle(nar);
+      if (!force && width === measuredWidth && font === measuredFont) return;
+      measuredWidth = width; measuredFont = font;
+      if (!measure.firstChild){
+        measure.innerHTML = [cfg.intro || intro, ...steps].map((_, k) => `<div>${narrationHTML(k - 1, narrationAt(k - 1))}</div>`).join('');
+      }
+      measure.style.width = width;
+      measure.style.boxSizing = boxSizing;
+      el.appendChild(measure);
+      const height = Math.ceil(parseFloat(getComputedStyle(measure).height)) + 'px';
+      measure.remove();
+      if (nar.style.minHeight !== height) nar.style.minHeight = height;
     }
     function speak(){ if (!st.voice || !window.speechSynthesis || st.i < 0) return; speechSynthesis.cancel();
       const txt = MA.spoken(L(steps[st.i]), zh());
@@ -317,8 +473,11 @@
       if (a === 'play'){ st.autoplay = !st.autoplay; renderBar(); if (st.autoplay) go(st.i < 0 || st.i >= steps.length - 1 ? 0 : st.i + (st.running ? 0 : 1)); }
       if (a === 'voice'){ st.voice = !st.voice; renderBar(); if (!st.voice && window.speechSynthesis) speechSynthesis.cancel(); else speak(); }
     }
-    if (window.Lab) Lab.onLang(() => { renderBar(); renderNar(); });
-    renderBar(); renderNar();
+    if (window.Lab) Lab.onLang(() => { renderBar(); renderNar(); measure.replaceChildren(); reserveNarration(true); });
+    renderBar(); renderNar(); reserveNarration();
+    new ResizeObserver(() => reserveNarration()).observe(nar);
+    window.addEventListener('resize', () => reserveNarration());
+    document.fonts?.addEventListener('loadingdone', () => reserveNarration(true));
     if (cfg.preview) { S.instant = true; Promise.resolve(cfg.preview(S)).catch(() => {}).finally(() => S.instant = false); }
     return { go, get index(){ return st.i; } };
   };
@@ -330,7 +489,10 @@
 .ma-stage.lab-fs-active{aspect-ratio:auto}
 .ma-label{position:absolute;pointer-events:none;white-space:nowrap;color:${MA.C.white};text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .ma-label .katex{font-size:1em}
+.ma-label.ma-readout{font-variant-numeric:tabular-nums}
 .ma-narration{margin-top:14px;font-size:clamp(17px,1.9vw,20px);line-height:1.6;min-height:64px;padding:14px 18px;background:var(--surface,#fff);border:1px solid var(--line,#d9e2ee);border-radius:16px}
+.ma-narration.ma-narration-measure{position:absolute;top:0;left:0;display:grid;margin:0;box-sizing:border-box;visibility:hidden;pointer-events:none}
+.ma-narration-measure>div{grid-area:1/1;min-width:0}
 .ma-narration .ma-step{display:inline-block;font-family:Fredoka,sans-serif;font-weight:700;font-size:13px;color:var(--brand,#3b6fd6);background:color-mix(in srgb,var(--brand,#3b6fd6) 14%,transparent);border-radius:999px;padding:2px 9px;margin-right:10px;vertical-align:2px}
 .ma-player{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
 .ma-player button,.ma-player select{border:1px solid var(--line,#d9e2ee);background:var(--surface,#fff);color:var(--ink,#14213d);border-radius:12px;padding:8px 12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}

@@ -14,7 +14,7 @@ window.LAB_AUDIO_SOURCES = {
   },
   "subjects": {
     "astronomy": "gc-audio-science", "biology": "gc-audio-science", "chemistry": "gc-audio-science",
-    "physics": "gc-audio-science", "earth": "gc-audio-science", "cs": "gc-audio-science",
+    "physics": "gc-audio-science", "earth": "gc-audio-science", "cs": "gc-audio-science", "projects": "gc-audio-science", "labor": "gc-audio-science", "health": "gc-audio-science",
     "geography": "gc-audio-humanities", "china": "gc-audio-humanities", "georgia": "gc-audio-humanities",
     "ushistory": "gc-audio-humanities", "worldhistory": "gc-audio-humanities", "politics": "gc-audio-humanities",
     "economics": "gc-audio-humanities",

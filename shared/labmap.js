@@ -22,7 +22,8 @@
      onSelect:item => {}, onYear:y => {}
    });
    map.set({ pins, regions, routes, legend });  map.select('rome');  map.setYear(1600);  map.year();  map.redraw();
-   Every name / info is bilingual {en, zh}; info may contain simple HTML (<b>, <br>). Nothing autoplays. */
+   Every name / info is bilingual {en, zh}; info may contain simple HTML (<b>, <br>). Nothing autoplays.
+   For a custom timeline formatter, set timeline.readoutWidth to a CSS length that fits its longest label. */
 (function(){
   if (window.LabMap) return;
   const LM = window.LabMap = {};
@@ -37,6 +38,22 @@
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
   const strip = s => String(s ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const writeText = (el, value) => { if (el.textContent !== value) el.textContent = value; };
+  const markup = new WeakMap();
+  function writeHTML(el, html){
+    if (markup.get(el) === html) return;
+    el.innerHTML = html;
+    markup.set(el, html);
+  }
+  const visibleMaps = new Set();
+  const refreshSizes = () => visibleMaps.forEach(refresh => refresh(true));
+  document.addEventListener('visibilitychange', () => visibleMaps.forEach(refresh => refresh()));
+  window.addEventListener('resize', refreshSizes);
+  function watchPixelRatio(){
+    const resolution = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+    resolution.addEventListener?.('change', () => { refreshSizes(); watchPixelRatio(); }, { once:true });
+  }
+  watchPixelRatio();
 
   /* ---------- libraries (loaded once, only when a map is made) ---------- */
   const here = (() => { try { return new URL('.', (document.currentScript && document.currentScript.src) || location.href).href; } catch(e){ return '../shared/'; } })();
@@ -96,8 +113,13 @@
 .lm-quiz button{border:0;background:var(--brand);color:var(--brand-ink);border-radius:999px;padding:6px 12px;font:inherit;font-weight:800;cursor:pointer}
 .lm-time{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
 .lm-time button{width:44px;height:44px;border-radius:50%;border:0;background:var(--brand);color:var(--brand-ink);font-size:18px;cursor:pointer;flex:none}
-.lm-time input{flex:1;accent-color:var(--brand);height:28px}
-.lm-time b{font:700 22px Fredoka,Nunito,sans-serif;min-width:5.5em;text-align:right}
+.lm-time input{flex:1;min-width:0;accent-color:var(--brand);height:28px}
+.lm-time b{display:grid;font:700 22px Fredoka,Nunito,sans-serif;font-variant-numeric:tabular-nums;min-width:max(5.5em,var(--lm-year-width,0px));text-align:right}
+.lm-time b[data-bce],.lm-time b[data-fixed]{flex:none;white-space:nowrap}
+.lm-time b > span,.lm-time b::before,.lm-time b::after{grid-area:1/1}
+.lm-time b::before,.lm-time b::after{visibility:hidden;padding-inline-start:1px}
+.lm-time b::before{content:attr(data-bce)}
+.lm-time b::after{content:attr(data-ce)}
 .lm-legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;color:var(--ink-2)}
 .lm-legend span{display:inline-flex;align-items:center;gap:6px}
 .lm-legend i{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid rgba(0,0,0,.12)}
@@ -124,6 +146,8 @@
     if (opt.mini) stage.setAttribute('data-nofs', ''); else stage.setAttribute('data-fs', '');   // fullscreen.js adds its ⤢ button to the map
     const timeEl = el.querySelector('.lm-time'), legEl = el.querySelector('.lm-legend'), info = el.querySelector('.lm-info');
     let W = 0, H = 0, D = 1, proj = null, path = null, s0 = 1, t0 = [0, 0];
+    let inView = !window.IntersectionObserver, frame = 0, camera = null;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const M = {};   // drawing helpers handed to opt.overlay
     M.xy = ll => { if (!proj) return null; const p = proj(ll); return p && isFinite(p[0]) ? p : null; };
     M.inv = (x, y) => proj && proj.invert ? proj.invert([x, y]) : null;
@@ -142,17 +166,61 @@
       return null; };
     const pal = () => ({ land:css('--surface') || '#fff', sea:css('--surface-2') || '#eef3f9', ink:css('--ink') || '#14213d', ink2:css('--ink-2') || '#4a5878', brand:css('--brand') || '#0f9d8a', good:css('--good') || '#1aa36b', bad:css('--bad') || '#e0475b', accent:css('--accent') || '#ff7a59' });
 
-    function fit(){
-      const r = stage.getBoundingClientRect(); if (!r.width) return false;
-      D = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * D; cv.height = H * D;
+    function fit(oldW = W, oldH = H){
+      const hadView = !!proj, oldScale = s0, oldTranslate = t0;
       const box = [[10, 10], [W - 56, H - 26]];
       if (base === 'us'){ proj = d3.geoAlbersUsa(); proj.fitExtent(box, opt.extent ? { type:'MultiPoint', coordinates:corners(opt.extent) } : { type:'FeatureCollection', features:S.data.feats }); }
       else if (base === 'china'){ const ex = opt.extent || [[73, 17], [135.5, 53.6]]; proj = d3.geoConicEqualArea().parallels([25, 47]).rotate([-((ex[0][0] + ex[1][0]) / 2), 0]).fitExtent(box, { type:'MultiPoint', coordinates:corners(ex) }); }
       else { const ex = opt.extent || [[-170, -58], [180, 78]]; proj = d3.geoNaturalEarth1().rotate([-(opt.rot ?? (ex[0][0] + ex[1][0]) / 2), 0]).fitExtent(box, { type:'MultiPoint', coordinates:corners(ex) }); }
-      s0 = proj.scale(); t0 = proj.translate(); applyView(); return true;
+      s0 = proj.scale(); t0 = proj.translate();
+      if (hadView){
+        const ratio = s0 / oldScale;
+        const keepCenter = v => {
+          if (v.k === 1 && v.ox === 0 && v.oy === 0) return;
+          v.ox = W / 2 - t0[0] * v.k - (oldW / 2 - oldTranslate[0] * v.k - v.ox) * ratio;
+          v.oy = H / 2 - t0[1] * v.k - (oldH / 2 - oldTranslate[1] * v.k - v.oy) * ratio;
+        };
+        keepCenter(S);
+        if (camera){ keepCenter(camera.from); keepCenter(camera.to); }
+      }
+      applyView(); path = d3.geoPath(proj, g);
     }
     const corners = ([[a, b], [c, e]]) => { const pts = []; for (let i = 0; i <= 48; i++){ const lo = a + (c - a) * i / 48; pts.push([lo, b], [lo, e], [lo, (b + e) / 2]); } return pts; };
-    function applyView(){ proj.scale(s0 * S.k).translate([t0[0] * S.k + S.ox, t0[1] * S.k + S.oy]); path = d3.geoPath(proj, g); }
+    function applyView(){ proj.scale(s0 * S.k).translate([t0[0] * S.k + S.ox, t0[1] * S.k + S.oy]); }
+
+    const canDraw = () => inView && !document.hidden && stage.isConnected && stage.checkVisibility?.() !== false;
+    function scheduleFrame(){
+      if (!frame && canDraw()) frame = requestAnimationFrame(tick);
+    }
+    function tick(now){
+      frame = 0;
+      if (!canDraw()) return;
+      if (camera){
+        if (camera.start == null){
+          camera.start = camera.lastFrame = now;
+          scheduleFrame();
+          return;
+        }
+        camera.lastFrame = now;
+        const p = Math.max(0, Math.min(1, (now - camera.start) / 220)), eased = p * p * (3 - 2 * p);
+        const { from, to } = camera;
+        for (const key of ['k', 'ox', 'oy']) S[key] = p === 1 ? to[key] : from[key] + (to[key] - from[key]) * eased;
+        applyView();
+        if (p === 1) camera = null;
+      }
+      draw();
+      if (camera) scheduleFrame();
+    }
+    function refreshVisibility(resizeOnly = false){
+      if (canDraw()){
+        if (size() || !resizeOnly) draw();
+        if (camera) scheduleFrame();
+      } else {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        if (camera){ camera.from = { k:S.k, ox:S.ox, oy:S.oy }; camera.start = camera.lastFrame = null; }
+      }
+    }
 
     function drawChina(P, fill, ink2, land){
       const polys = { features:S.data.cn.features.filter(f => f.geometry.type !== 'MultiLineString') }, toS = ll => P(ll);
@@ -161,10 +229,14 @@
       ChinaMap.draw2D(g, { features:S.data.cn.features.filter(f => f.geometry.type === 'MultiLineString') }, toS, { stroke:ink2, lineWidth:.8 });
     }
     function draw(){
-      const c = pal();
+      if (!W || !H || !canDraw()) return;
+      D = Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.floor(W * D), height = Math.floor(H * D);
+      if (cv.width !== width) cv.width = width;
+      if (cv.height !== height) cv.height = height;
+      const c = pal(), flash = S.flash?.until > performance.now() ? S.flash : null;
       g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
       if (!S.data){ g.fillStyle = c.sea; g.fillRect(0, 0, W, H); M.text(L(S.failed ? UI.off : UI.load), W / 2, H / 2, { s:16, c:c.ink2 }); return; }
-      if (!proj && !fit()) return;
       g.fillStyle = c.sea; g.fillRect(0, 0, W, H);
       const regFill = k => { const r = regOf(k); return (r && (r.color || c.brand)) || (opt.fill && opt.fill(k.name, k)) || null; };
       if (base === 'world'){ g.beginPath(); path({ type:'Sphere' }); g.fillStyle = c.sea; g.fill(); g.beginPath(); path(d3.geoGraticule10()); g.strokeStyle = c.ink2; g.globalAlpha = .1; g.lineWidth = .6; g.stroke(); g.globalAlpha = 1; }
@@ -182,9 +254,9 @@
       if (sk){ g.lineWidth = 2.4; g.strokeStyle = c.ink;
         if (S.data.feats && !(base === 'world' && S.data.cn && sk.name === 'China')){ const f = S.data.feats.find(f => f.key.name === sk.name); if (f){ g.beginPath(); path(f); g.stroke(); } }
         else if (S.data.cn){ const fs = sk.name === 'China' ? S.data.cn.features : S.data.cn.features.filter(f => cnKey(f).id === sk.id); ChinaMap.draw2D(g, { features:fs.filter(f => f.geometry.type !== 'MultiLineString') }, ll => proj(ll), { stroke:c.ink, lineWidth:2.2 }); } }
-      if (S.flash && S.flash.kind === 'region' && S.flash.until > performance.now()){ const fk = S.flash.base; g.lineWidth = 4; g.strokeStyle = S.flash.ok ? c.good : c.accent;
+      if (flash?.kind === 'region'){ const fk = flash.base; g.lineWidth = 4; g.strokeStyle = flash.ok ? c.good : c.accent;
         if (S.data.feats && !(base === 'world' && S.data.cn && fk.name === 'China')){ const f = S.data.feats.find(f => f.key.name === fk.name); if (f){ g.beginPath(); path(f); g.stroke(); } }
-        else if (S.data.cn){ const fs = fk.name === 'China' ? S.data.cn.features : S.data.cn.features.filter(f => cnKey(f).id === fk.id); ChinaMap.draw2D(g, { features:fs.filter(f => f.geometry.type !== 'MultiLineString') }, ll => proj(ll), { stroke:S.flash.ok ? c.good : c.accent, lineWidth:4 }); } }
+        else if (S.data.cn){ const fs = fk.name === 'China' ? S.data.cn.features : S.data.cn.features.filter(f => cnKey(f).id === fk.id); ChinaMap.draw2D(g, { features:fs.filter(f => f.geometry.type !== 'MultiLineString') }, ll => proj(ll), { stroke:flash.ok ? c.good : c.accent, lineWidth:4 }); } }
       if (opt.overlay){ g.save(); try { opt.overlay(g, M, S.year); } catch(e){ console.error(e); } g.restore(); }
       // routes
       S.routes.filter(visible).forEach(rt => { const on = S.sel && S.sel.item === rt; const p = M.line(rt.pts, rt.color || c.accent, on ? 5 : 3.2, rt.dash);
@@ -204,9 +276,9 @@
         g.beginPath(); g.arc(q.x, q.y, r + 4, 0, 7); g.fillStyle = c.brand; g.globalAlpha = .22; g.fill(); g.globalAlpha = 1;
         g.beginPath(); g.arc(q.x, q.y, r, 0, 7); g.fillStyle = c.brand; g.fill(); g.lineWidth = 2.5; g.strokeStyle = c.land; g.stroke();
         g.font = '800 13px Nunito, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(String(n), q.x, q.y + .5); });
-      S.pins.filter(visible).forEach(pn => { const p = M.xy(pn.ll); if (!p) return; const on = S.sel && S.sel.item === pn, fl = S.flash && S.flash.item === pn && S.flash.until > performance.now();
+      S.pins.filter(visible).forEach(pn => { const p = M.xy(pn.ll); if (!p) return; const on = S.sel && S.sel.item === pn, fl = flash?.item === pn;
         if (inCluster.has(pn) && !on && !fl) return;
-        if (fl){ g.beginPath(); g.arc(p[0], p[1], 20, 0, 7); g.fillStyle = S.flash.ok ? c.good : c.accent; g.globalAlpha = .35; g.fill(); g.globalAlpha = 1; }
+        if (fl){ g.beginPath(); g.arc(p[0], p[1], 20, 0, 7); g.fillStyle = flash.ok ? c.good : c.accent; g.globalAlpha = .35; g.fill(); g.globalAlpha = 1; }
         if (pn.icon){ g.beginPath(); g.arc(p[0], p[1], on ? 16 : 13, 0, 7); g.fillStyle = c.land; g.fill(); g.lineWidth = on ? 3 : 2; g.strokeStyle = pn.color || c.brand; g.stroke();
           g.font = `${on ? 17 : 15}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(pn.icon, p[0], p[1] + 1); }
         else { g.beginPath(); g.arc(p[0], p[1], on ? 10 : 7.5, 0, 7); g.fillStyle = pn.color || c.brand; g.fill(); g.lineWidth = 2.5; g.strokeStyle = c.land; g.stroke(); if (on){ g.lineWidth = 2; g.strokeStyle = c.ink; g.beginPath(); g.arc(p[0], p[1], 13, 0, 7); g.stroke(); } }
@@ -215,7 +287,6 @@
       g.font = '800 12.5px Nunito, "PingFang SC", "Microsoft YaHei", sans-serif'; const boxes = S.clusters.map(q => [q.x - 21, q.y - 21, q.x + 21, q.y + 21]);   // labels never cover a cluster bubble
       lbls.sort((a, b) => b.on - a.on).forEach(l => { const w = g.measureText(l.t).width, b = [l.x - 2, l.y - 9, l.x + w + 2, l.y + 9];
         if (boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return; boxes.push(b); M.text(l.t, l.x, l.y, { s:12.5, a:'left' }); });
-      if (S.flash && S.flash.until > performance.now()) requestAnimationFrame(draw);
       if (base === 'world' && opt.note !== false && !opt.mini) M.text(L(UI.note), 10, H - 11, { s:10, a:'left', c:c.ink2, w:700 });
     }
     const nameOf = key => { const k = findKey(key); return k ? { en:k.en, zh:k.zh } : { en:key, zh:key }; };
@@ -253,9 +324,9 @@
     // ---------- info card ----------
     function showInfo(){
       const h = S.sel;
-      if (!h){ info.innerHTML = `<p class="lm-hint">${esc(L(opt.hint || UI.hint))}</p>`; return; }
+      if (!h){ writeHTML(info, `<p class="lm-hint">${esc(L(opt.hint || UI.hint))}</p>`); return; }
       const it = h.item || {}, title = (it.en || it.zh) ? L(it) : L(nameOf(h.id)), body = it.info ? L(it.info) : '';
-      info.innerHTML = `<h4>${it.icon ? it.icon + ' ' : ''}${esc(title)}</h4>${body ? `<p>${body}</p>` : ''}${(body || title) && window.Lab && Lab.speak ? `<button type="button" class="speak lm-say">${esc(L(UI.listen))}</button>` : ''}${it.photo && window.LabPhotos ? LabPhotos.figure(it.photo) : ''}`;
+      writeHTML(info, `<h4>${it.icon ? it.icon + ' ' : ''}${esc(title)}</h4>${body ? `<p>${body}</p>` : ''}${(body || title) && window.Lab && Lab.speak ? `<button type="button" class="speak lm-say">${esc(L(UI.listen))}</button>` : ''}${it.photo && window.LabPhotos ? LabPhotos.figure(it.photo) : ''}`);
       const b = info.querySelector('.lm-say'); if (b) b.onclick = () => Lab.speak(it.say ? L(it.say) : title + (Lab.lang === 'zh' ? '。' : '. ') + strip(body));   // it.say: a fixed sentence (e.g. from the place book) that has a recording
     }
     function select(h){ S.sel = h && (h.item || h.kind === 'region') ? h : (h && h.kind === 'region' ? h : null); showInfo(); draw(); if (S.sel && opt.onSelect) opt.onSelect(S.sel.item || { id:S.sel.id, base:S.sel.base }); }
@@ -265,14 +336,14 @@
     function quizStart(){
       const items = (opt.quiz && opt.quiz.items || []).filter(q => { const pn = S.pins.find(p => p.id === q.target); return pn ? visible(pn) : !!findKey(q.target); });
       S.quiz = { list:(window.Lab ? Lab.shuffle(items) : items).slice(0, opt.quiz.count || 8), i:0, n:0, tries:0 };
-      S.mode = 'quiz'; S.sel = null; info.innerHTML = ''; tabs(); quizShow(); draw();
+      S.mode = 'quiz'; S.sel = null; writeHTML(info, ''); tabs(); quizShow(); draw();
     }
     function quizLabel(q){ if (q.q) return L(q.q); const pn = S.pins.find(p => p.id === q.target); return L(UI.findq) + (pn ? L(pn) : L(nameOf(q.target))); }
     function quizShow(msg, cls){
       if (!qEl){ qEl = document.createElement('div'); qEl.className = 'lm-quiz'; stage.appendChild(qEl); }
       const Q = S.quiz;
-      if (Q.i >= Q.list.length){ qEl.innerHTML = `<span>⭐ ${esc(L(UI.done).replace('{n}', Q.n).replace('{t}', Q.list.length))}</span><button type="button" data-q="again">${esc(L(UI.again))}</button><button type="button" data-q="back">${esc(L(UI.back))}</button>`; }
-      else qEl.innerHTML = `<span>🎯 ${esc(quizLabel(Q.list[Q.i]))}</span><span class="lm-msg ${cls || ''}">${esc(msg || '')}</span><span style="margin-left:auto">${Q.i + 1}/${Q.list.length} · ⭐ ${Q.n}</span>`;
+      if (Q.i >= Q.list.length){ writeHTML(qEl, `<span>⭐ ${esc(L(UI.done).replace('{n}', Q.n).replace('{t}', Q.list.length))}</span><button type="button" data-q="again">${esc(L(UI.again))}</button><button type="button" data-q="back">${esc(L(UI.back))}</button>`); }
+      else writeHTML(qEl, `<span>🎯 ${esc(quizLabel(Q.list[Q.i]))}</span><span class="lm-msg ${cls || ''}">${esc(msg || '')}</span><span style="margin-left:auto">${Q.i + 1}/${Q.list.length} · ⭐ ${Q.n}</span>`);
       qEl.onclick = e => { const b = e.target.closest('button[data-q]'); if (!b) return; if (b.dataset.q === 'again') quizStart(); else setMode('explore'); };
     }
     function quizTap(h){
@@ -280,55 +351,163 @@
       const tgt = Q.list[Q.i].target, k = findKey(tgt);
       const ok = !!h && (h.id === tgt || (h.kind === 'region' && k && h.base && h.base.name === k.name));
       const pn = S.pins.find(p => p.id === tgt);
-      if (ok){ Q.n += Q.tries === 0 ? 1 : 0; S.flash = pn ? { item:pn, ok:true, until:performance.now() + 900 } : { kind:'region', base:k, ok:true, until:performance.now() + 900 }; Q.i++; Q.tries = 0; quizShow(L(UI.right), 'good'); draw(); setTimeout(() => { if (S.mode === 'quiz') quizShow(); }, 900); return; }
+      if (ok){ Q.n += Q.tries === 0 ? 1 : 0; Q.i++; Q.tries = 0; quizShow(L(UI.right), 'good'); quizFlash(pn, k, true, 900); return; }
       Q.tries++;
-      if (Q.tries >= 2){ S.flash = pn ? { item:pn, ok:false, until:performance.now() + 1600 } : { kind:'region', base:k, ok:false, until:performance.now() + 1600 }; Q.i++; Q.tries = 0; quizShow(L(UI.shown), 'bad'); draw(); setTimeout(() => { if (S.mode === 'quiz') quizShow(); }, 1600); }
+      if (Q.tries >= 2){ Q.i++; Q.tries = 0; quizShow(L(UI.shown), 'bad'); quizFlash(pn, k, false, 1600); }
       else quizShow(L(UI.wrong), 'bad');
+    }
+    function quizFlash(pin, region, ok, duration){
+      const flash = S.flash = { item:pin, kind:pin ? 'pin' : 'region', base:region, ok, until:performance.now() + duration };
+      draw();
+      setTimeout(() => {
+        if (S.flash !== flash) return;
+        S.flash = null;
+        if (S.mode === 'quiz') quizShow();
+        draw();
+      }, duration);
     }
     function setMode(m){ S.mode = m; if (m !== 'quiz' && qEl){ qEl.remove(); qEl = null; S.quiz = null; } tabs(); if (m === 'explore') showInfo(); draw(); }
     function tabs(){
       const hasQ = opt.quiz && opt.quiz.items && opt.quiz.items.length;
-      top.innerHTML = (opt.title ? `<b style="font:700 18px Fredoka,Nunito,sans-serif">${esc(L(opt.title))}</b>` : '') + (hasQ ? `<span class="lm-tabs"><button type="button" data-m="explore" class="${S.mode === 'explore' ? 'on' : ''}">${esc(L(UI.explore))}</button><button type="button" data-m="quiz" class="${S.mode === 'quiz' ? 'on' : ''}">${esc(L(UI.find))}</button></span>` : '') + `<small style="color:var(--ink-2)">${esc(L(UI.drag))}</small>`;
+      writeHTML(top, (opt.title ? `<b style="font:700 18px Fredoka,Nunito,sans-serif">${esc(L(opt.title))}</b>` : '') + (hasQ ? `<span class="lm-tabs"><button type="button" data-m="explore" class="${S.mode === 'explore' ? 'on' : ''}">${esc(L(UI.explore))}</button><button type="button" data-m="quiz" class="${S.mode === 'quiz' ? 'on' : ''}">${esc(L(UI.find))}</button></span>` : '') + `<small style="color:var(--ink-2)">${esc(L(UI.drag))}</small>`);
       top.querySelectorAll('button[data-m]').forEach(b => b.onclick = () => b.dataset.m === 'quiz' ? quizStart() : setMode('explore'));
     }
 
     // ---------- timeline ----------
-    const fmtY = y => opt.timeline && opt.timeline.fmt ? opt.timeline.fmt(y) : (y < 0 ? (window.Lab && Lab.lang === 'zh' ? `公元前${-y}年` : `${-y} BCE`) : (window.Lab && Lab.lang === 'zh' ? `${y}年` : String(y)));
+    const tl = opt.timeline;
+    const defaultYear = y => y < 0 ? L(T(`${-y} BCE`, `公元前${-y}年`)) : L(T(String(y), `${y}年`));
+    let range, play, yearLabel, lastReadout = 0;
     function timeline(){
-      const tl = opt.timeline; if (!tl){ timeEl.hidden = true; return; }
-      timeEl.hidden = false;
-      timeEl.innerHTML = `${tl.play !== false ? `<button type="button" class="lm-play" title="${esc(L(UI.play))}">▶</button>` : ''}<input type="range" min="${tl.min}" max="${tl.max}" step="${tl.step || 1}" value="${S.year}" aria-label="${esc(L(tl.label || T('Year', '年份')))}"><b>${esc(fmtY(S.year))}</b>`;
-      const r = timeEl.querySelector('input'), pb = timeEl.querySelector('.lm-play');
-      r.oninput = () => { stopPlay(); setYear(+r.value); };
-      if (pb) pb.onclick = () => { if (S.timer){ stopPlay(); return; } if (S.year >= tl.max) setYear(tl.min); pb.textContent = '⏸'; S.timer = setInterval(() => { const n = Math.min(tl.max, S.year + (tl.step || 1)); setYear(n); if (n >= tl.max) stopPlay(); }, tl.ms || 450); };
+      if (!tl) return;
+      if (!range){
+        timeEl.hidden = false;
+        timeEl.innerHTML = `${tl.play !== false ? '<button type="button" class="lm-play">▶</button>' : ''}<input type="range" min="${tl.min}" max="${tl.max}" step="${tl.step || 1}" value="${S.year}"><b><span></span></b>`;
+        range = timeEl.querySelector('input');
+        play = timeEl.querySelector('.lm-play');
+        yearLabel = timeEl.querySelector('b > span');
+        if (tl.readoutWidth){
+          const slot = yearLabel.parentElement;
+          slot.style.setProperty('--lm-year-width', tl.readoutWidth);
+          slot.dataset.fixed = '';
+        }
+        range.oninput = () => { stopPlay(); setYear(+range.value); };
+        if (play) play.onclick = () => {
+          if (S.timer){ stopPlay(); return; }
+          if (S.year >= tl.max) setYear(tl.min);
+          S.timer = setInterval(() => {
+            const n = Math.min(tl.max, S.year + (tl.step || 1));
+            setYear(n, (tl.ms || 450) < 200 && n < tl.max);
+            if (n >= tl.max) stopPlay();
+          }, tl.ms || 450);
+          playLabel();
+        };
+      }
+      const label = L(tl.label || T('Year', '年份'));
+      if (range.getAttribute('aria-label') !== label) range.setAttribute('aria-label', label);
+      if (!tl.fmt){
+        // Size the slot using both localized year formats and their maximum digit counts.
+        const slot = yearLabel.parentElement;
+        const bce = tl.min < 0 ? defaultYear(tl.min).replace(/\d/g, '0') : '';
+        const ce = tl.max >= 0 ? defaultYear(tl.max).replace(/\d/g, '0') : '';
+        if (slot.dataset.bce !== bce) slot.dataset.bce = bce;
+        if (slot.dataset.ce !== ce) slot.dataset.ce = ce;
+      }
+      playLabel(); yearReadout();
     }
-    function stopPlay(){ if (S.timer){ clearInterval(S.timer); S.timer = null; } const pb = timeEl.querySelector('.lm-play'); if (pb) pb.textContent = '▶'; }
-    function setYear(y){ S.year = y; const r = timeEl.querySelector('input'), b = timeEl.querySelector('b'); if (r && +r.value !== y) r.value = y; if (b) b.textContent = fmtY(y);
-      if (S.sel && S.sel.item && !visible(S.sel.item)){ S.sel = null; showInfo(); } draw(); if (opt.onYear) opt.onYear(y); }
+    function playLabel(){
+      if (!play) return;
+      writeText(play, S.timer ? '⏸' : '▶');
+      const title = L(S.timer ? UI.pause : UI.play);
+      if (play.title !== title) play.title = title;
+    }
+    function yearReadout(throttle){
+      if (!yearLabel) return;
+      const now = performance.now();
+      if (throttle && now - lastReadout < 250) return;
+      writeText(yearLabel, String((tl.fmt ? tl.fmt(S.year) : defaultYear(S.year)) ?? ''));
+      lastReadout = now;
+    }
+    function stopPlay(){
+      if (!S.timer) return;
+      clearInterval(S.timer); S.timer = null;
+      playLabel(); yearReadout();
+    }
+    function setYear(y, throttle = false){
+      S.year = y;
+      if (range && +range.value !== y) range.value = y;
+      yearReadout(throttle);
+      if (S.sel && S.sel.item && !visible(S.sel.item)){ S.sel = null; showInfo(); }
+      draw(); if (opt.onYear) opt.onYear(y);
+    }
 
-    function legend(){ legEl.innerHTML = (S.legend || []).map(l => `<span><i class="${l.line ? 'lm-line' : ''}" style="background:${esc(l.color)}"></i>${esc(L(l))}</span>`).join(''); legEl.hidden = !S.legend.length; }
+    function legend(){
+      writeHTML(legEl, S.legend.map(l => `<span><i class="${l.line ? 'lm-line' : ''}" style="background:${esc(l.color)}"></i>${esc(L(l))}</span>`).join(''));
+      if (legEl.hidden !== !S.legend.length) legEl.hidden = !S.legend.length;
+    }
 
     // ---------- pointer: drag to pan, tap to choose, wheel / buttons to zoom ----------
     let drag = null;
-    cv.addEventListener('pointerdown', e => { if (opt.mini) return; drag = { x:e.clientX, y:e.clientY, ox:S.ox, oy:S.oy, moved:false }; try { cv.setPointerCapture(e.pointerId); } catch(_){} });
-    cv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.hypot(dx, dy) < 6) return; drag.moved = true; if (!proj) return; S.ox = drag.ox + dx; S.oy = drag.oy + dy; applyView(); draw(); });
+    cv.addEventListener('pointerdown', e => { if (opt.mini) return; camera = null; drag = { x:e.clientX, y:e.clientY, ox:S.ox, oy:S.oy, moved:false }; try { cv.setPointerCapture(e.pointerId); } catch(_){} });
+    cv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.hypot(dx, dy) < 6) return; drag.moved = true; if (!proj) return; S.ox = drag.ox + dx; S.oy = drag.oy + dy; applyView(); scheduleFrame(); });
     cv.addEventListener('pointerup', e => { const d = drag; drag = null; if (!d || d.moved) return; tap(e); });
     cv.addEventListener('pointercancel', () => { drag = null; });
     cv.addEventListener('click', e => { if (e.isTrusted === false && !e.pointerId) tap(e); });   // synthetic clicks (tests, keyboard)
-    function tap(e){ if (!proj || opt.mini) return; const r = cv.getBoundingClientRect(), h = pick(e.clientX - r.left, e.clientY - r.top);
+    function tap(e){ if (!proj || opt.mini) return; if (frame) draw(); const r = cv.getBoundingClientRect(), h = pick(e.clientX - r.left, e.clientY - r.top);
       if (h && h.kind === 'cluster'){ zoom(2.5, h.x, h.y); return; }   // a numbered bubble: zoom in so its places separate
       if (S.mode === 'quiz') quizTap(h); else select(h); }
     cv.addEventListener('wheel', e => { if (!proj || opt.mini) return; e.preventDefault(); const r = cv.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top); }, { passive:false });
-    function zoom(f, cx = W / 2, cy = H / 2){ const k = Math.max(1, Math.min(12, S.k * f)); f = k / S.k; if (f === 1 && k === 1){ S.ox = S.oy = 0; }
-      S.ox = cx - (cx - S.ox) * f; S.oy = cy - (cy - S.oy) * f; S.k = k; if (k === 1){ S.ox = 0; S.oy = 0; } applyView(); draw(); }
-    stage.querySelector('.lm-zoom').onclick = e => { const b = e.target.closest('button[data-z]'); if (!b || !proj) return; if (b.dataset.z === 'reset'){ S.k = 1; S.ox = S.oy = 0; applyView(); draw(); } else zoom(b.dataset.z === 'in' ? 1.5 : 1 / 1.5); };
+    function moveCamera(to){
+      if (reducedMotion.matches){ camera = null; Object.assign(S, to); applyView(); draw(); return; }
+      const from = { k:S.k, ox:S.ox, oy:S.oy };
+      const target = camera?.to;
+      if (target && target.k === to.k && target.ox === to.ox && target.oy === to.oy) return;
+      const start = camera?.lastFrame ?? camera?.start ?? null;
+      camera = from.k === to.k && from.ox === to.ox && from.oy === to.oy ? null : { from, to, start, lastFrame:null };
+      if (camera) scheduleFrame();
+    }
+    function zoom(f, cx = W / 2, cy = H / 2){
+      const view = camera ? camera.to : S;
+      const k = Math.max(1, Math.min(12, view.k * f));
+      f = k / view.k;
+      moveCamera(k === 1 ? { k, ox:0, oy:0 } : { k, ox:cx - (cx - view.ox) * f, oy:cy - (cy - view.oy) * f });
+    }
+    stage.querySelector('.lm-zoom').onclick = e => { const b = e.target.closest('button[data-z]'); if (!b || !proj) return; if (b.dataset.z === 'reset') moveCamera({ k:1, ox:0, oy:0 }); else zoom(b.dataset.z === 'in' ? 1.5 : 1 / 1.5); };
     function labels(){ const z = stage.querySelectorAll('.lm-zoom button'); z[0].title = L(UI.zin); z[1].title = L(UI.zout); z[2].title = L(UI.reset); }
 
     // ---------- size ----------
-    function size(){ const w = el.getBoundingClientRect().width || 600, h = opt.height || 440; stage.style.height = Math.round(opt.mini ? h : w < 560 ? Math.max(260, Math.min(h * .78, w * .95)) : h) + 'px'; proj = null; if (S.data) fit(); draw(); }
-    if (window.ResizeObserver){ let last = 0; new ResizeObserver(() => { const w = Math.round(el.getBoundingClientRect().width); if (w && w !== last){ last = w; size(); } }).observe(el);
-      let sw = 0, sh = 0; new ResizeObserver(() => { const r = stage.getBoundingClientRect(); if (Math.round(r.width) !== sw || Math.round(r.height) !== sh){ sw = Math.round(r.width); sh = Math.round(r.height); if (S.data){ proj = null; fit(); draw(); } } }).observe(stage); }
-    else addEventListener('resize', size);
+    function size(){
+      const w = el.getBoundingClientRect().width, h = opt.height || 440;
+      if (!w) return false;
+      const height = Math.round(opt.mini ? h : w < 560 ? Math.max(260, Math.min(h * .78, w * .95)) : h) + 'px';
+      if (stage.style.height !== height) stage.style.height = height;
+      const r = stage.getBoundingClientRect();
+      if (!r.width || !r.height) return false;
+      if (r.width === W && r.height === H) return Math.min(window.devicePixelRatio || 1, 2) !== D;
+      const oldW = W, oldH = H;
+      W = r.width; H = r.height;
+      if (S.data){
+        const oldX = S.ox, oldY = S.oy;
+        fit(oldW, oldH);
+        if (drag){ drag.ox += S.ox - oldX; drag.oy += S.oy - oldY; }
+      }
+      return true;
+    }
+    function resize(){ if (size()) draw(); }
+    if (window.ResizeObserver){
+      let resizeFrame = 0;
+      const observer = new ResizeObserver(() => {
+        if (!resizeFrame) resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; resize(); });
+      });
+      observer.observe(el); observer.observe(stage);
+    }
+    if (window.IntersectionObserver){
+      new IntersectionObserver(([entry]) => {
+        if (inView === entry.isIntersecting) return;
+        inView = entry.isIntersecting;
+        if (inView) visibleMaps.add(refreshVisibility); else visibleMaps.delete(refreshVisibility);
+        refreshVisibility();
+      }).observe(stage);
+    } else visibleMaps.add(refreshVisibility);
 
     const api = {
       el, set(o = {}){ if (o.pins) S.pins = o.pins; if (o.regions) S.regions = o.regions; if (o.routes) S.routes = o.routes; if (o.legend){ S.legend = o.legend; legend(); } for (const k in cent) delete cent[k]; if (S.sel && !(S.sel.kind === 'region') && ![...S.pins, ...S.routes].includes(S.sel.item)){ S.sel = null; showInfo(); } draw(); return api; },
@@ -336,9 +515,9 @@
       setYear(y){ setYear(y); return api; }, year:() => S.year, redraw(){ draw(); return api; }, xy:M.xy, helpers:M
     };
     const relang = () => { tabs(); timeline(); legend(); labels(); if (S.mode === 'quiz' && S.quiz) quizShow(); else showInfo(); draw(); };
-    tabs(); timeline(); legend(); labels(); showInfo(); size();
+    tabs(); timeline(); legend(); labels(); showInfo(); resize();
     if (window.Lab && Lab.onLang) Lab.onLang(relang);
-    loadBase(base).then(d => { S.data = d; proj = null; fit(); draw(); }, e => { console.warn('LabMap: base map unavailable', e); S.failed = true; draw(); });
+    loadBase(base).then(d => { S.data = d; size(); if (!proj && W && H) fit(); draw(); }, e => { console.warn('LabMap: base map unavailable', e); S.failed = true; draw(); });
     return api;
   };
 })();

@@ -260,11 +260,11 @@ function finalQuiz(questions) {
     options:row.options.map(option => bilingual(option, true)),
     answer:0,
     explain:bilingual(row.why, false)
-  })), {count:questions.length});
+  })), {count:questions.length, preparePool:markSpanish});
 
   // The shared quiz writes feedback as text. Restore Spanish language tags in each part.
-  function markSpanish() {
-    for (const element of $$('.qtext,.opts button,.feedback,.explain', host)) {
+  function markSpanish(root) {
+    for (const element of $$('.qtext,.opts button,.feedback,.explain', root)) {
       for (const node of [...element.childNodes]) {
         if (node.nodeType !== Node.TEXT_NODE || !/~[^~]+~/.test(node.data)) continue;
         const fragment = document.createDocumentFragment();
@@ -280,20 +280,22 @@ function finalQuiz(questions) {
         node.replaceWith(fragment);
       }
     }
-    const explanation = $('.explain', host);
-    const answer = $('.opt.right', host);
+    const explanation = $('.explain', root);
+    const answer = $('.opt.right', root);
     const spanish = answer?.querySelector(':scope > [lang="es"]:only-child');
     if (spanish && answer.textContent.trim() === spanish.textContent && !explanation.querySelector('[data-say]')) {
       explanation.insertAdjacentHTML('beforeend', ' ' + audio(spanish.textContent));
     }
   }
   $('.feedback', host).setAttribute('role','status');
-  new MutationObserver(markSpanish).observe(host,{childList:true,subtree:true});
-  markSpanish();
+  new MutationObserver(() => markSpanish(host)).observe(host,{childList:true,subtree:true});
+  markSpanish(host);
 }
 
 function practice(target, questions, {shuffle = false} = {}) {
   const host = $(target);
+  const promptHTML = q => '<p class="sp-question">' + text(q.prompt) + '</p>';
+  if (shuffle) Lab.registerPoolBlocks(() => host, questions, (el, q) => { el.innerHTML = promptHTML(q); });
   let rounds, position, score, picked, order;
   function current() {
     picked = null;
@@ -317,7 +319,7 @@ function practice(target, questions, {shuffle = false} = {}) {
     const feedback = picked === null ? '' : (picked === 0 ? text(T.right) : text(T.wrong) + ' · ' + text(q.options[0])) +
       ' ' + text(q.why) + (writtenAnswer && !q.sound ? ' ' + audio(writtenAnswer[1]) : '');
     host.innerHTML = '<p class="sp-progress">' + (position + 1) + ' / ' + rounds.length + ' · ' + text(T.score) + ' ' + score +
-      '</p><p class="sp-question">' + text(q.prompt) + '</p>' +
+      '</p>' + promptHTML(q) +
       (q.sound ? '<p>' + audio(q.sound, T.hear).replace('>🔊</button>', '>' + text(T.hear) + '</button>') +
         (q.hint ? ' <button type="button" class="sp-action" data-hint>' + text(tr('Show written clue','查看文字提示')) + '</button>' : '') +
         '</p>' : '') +

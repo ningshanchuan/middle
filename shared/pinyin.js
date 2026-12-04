@@ -386,8 +386,8 @@ ruby.lpy{line-height:2}
     node.parentNode.replaceChild(frag, node);
   }
   const seenMap = new WeakMap();
-  function process(root){
-    if (!active() || !root) return;
+  function process(root, enabled = active()){
+    if (!enabled || !root) return;
     if (root.nodeType === 3){ root = root.parentElement; if (!root) return; }
     if (root.nodeType !== 1 || root.closest(SKIP)) return;
     const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
@@ -403,6 +403,7 @@ ruby.lpy{line-height:2}
   function strip(){
     document.querySelectorAll('ruby.lpy').forEach(r => { const p = r.parentNode; if (!p) return; p.replaceChild(document.createTextNode(r.firstChild.nodeValue), r); p.normalize(); });
   }
+  LP.annotate = root => process(root, isZh());
   LP.refresh = () => { strip(); if (active()) process(document.body); syncBtn(); };
 
   // re-annotate content that pages render later (quiz questions, info panels, galleries)

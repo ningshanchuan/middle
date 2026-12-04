@@ -570,20 +570,24 @@ const FAVOURITES = [
     return result;
   }
 
-  function note(id, message) {
-    const result = $(id);
+  const beforeFirstPick = {en:'A little preview of the first pick.',zh:'先来看看第一天的推荐。'};
+  const afterLastPick = {en:'New picks coming soon.',zh:'新的推荐就快来了。'};
+  const beforeArchive = {en:'Picks will appear here as the month unfolds.',zh:'这个月的推荐会陆续收在这里。'};
+  const afterLastEvent = {en:'Check back for more exhibitions and performances.',zh:'之后再来看看近期有什么展演吧。'};
+
+  function note(result, message) {
     result.hidden = !message;
     result.textContent = L(message);
   }
 
-  function card(item, variant = 'small') {
+  function card(item, variant = 'small', date = renderedDate, collectCaption = false) {
     const feature = variant === 'feature';
     const article = node('article', feature ? 'daily-feature' : 'daily-small');
     const copy = feature ? node('div', 'daily-feature-copy') : article;
     const meta = node('p', 'daily-meta');
     const labels = [L(TYPES[item.type]), L(COUNTRIES[item.country] || item.country), L(item.age)].filter(Boolean);
     if (item.start) {
-      labels.unshift(L(item.start > renderedDate ? {en:'Upcoming',zh:'即将开始'} : {en:'On now',zh:'展演中'}));
+      labels.unshift(L(item.start > date ? {en:'Upcoming',zh:'即将开始'} : {en:'On now',zh:'展演中'}));
       meta.append(time(item.start, true));
       if (item.start !== item.end) meta.append(' – ', time(item.end, true));
       meta.append(' · ');
@@ -610,7 +614,7 @@ const FAVOURITES = [
     }
 
     if (feature) article.classList.add('is-text-only');
-    if (item.img && !failedImages.has(item.img.url)) {
+    if (item.img && (collectCaption || !failedImages.has(item.img.url))) {
       const figure = node('figure');
       const image = node('img');
       image.alt = L(item.img.alt);
@@ -622,6 +626,11 @@ const FAVOURITES = [
         caption.textContent = L(item.img.credit);
       }
       figure.append(image, caption);
+      if (collectCaption) {
+        article.append(figure);
+        article.classList.remove('is-text-only');
+        return article;
+      }
       image.addEventListener('load', () => {
         article.append(figure);
         article.classList.remove('is-text-only');
@@ -669,9 +678,9 @@ const FAVOURITES = [
     rail.replaceChildren(...entries);
     rail.scrollLeft = 0;
     rail.hidden = !entries.length;
-    note('#daily-archive-note', released.length
+    note($('#daily-archive-note'), released.length
       ? (!entries.length && {en:'No picks match these filters yet.',zh:'暂时没有符合这些筛选条件的推荐。'})
-      : {en:'Picks will appear here as the month unfolds.',zh:'这个月的推荐会陆续收在这里。'});
+      : beforeArchive);
     renderArchiveDetail();
   }
 
@@ -695,9 +704,9 @@ const FAVOURITES = [
     const pick = days.find(item => item.date === renderedDate) || (renderedDate < first.date ? first : last);
     $('#daily-today').replaceChildren(card(pick, 'feature'));
     let todayNote;
-    if (renderedDate < first.date) todayNote = {en:'A little preview of the first pick.',zh:'先来看看第一天的推荐。'};
-    if (renderedDate > last.date) todayNote = {en:'New picks coming soon.',zh:'新的推荐就快来了。'};
-    note('#daily-today-note', todayNote);
+    if (renderedDate < first.date) todayNote = beforeFirstPick;
+    if (renderedDate > last.date) todayNote = afterLastPick;
+    note($('#daily-today-note'), todayNote);
 
     renderFilters('type', typeFilters);
     renderFilters('country', countryFilters);
@@ -706,8 +715,22 @@ const FAVOURITES = [
     const events = EVENTS.filter(item => item.end >= renderedDate)
       .sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
     $('#daily-events').replaceChildren(...events.map(item => card(item)));
-    note('#daily-events-note', !events.length && {en:'Check back for more exhibitions and performances.',zh:'之后再来看看近期有什么展演吧。'});
+    note($('#daily-events-note'), !events.length && afterLastEvent);
     $('#daily-favourites').replaceChildren(...FAVOURITES.map(item => card(item)));
+  }
+
+  const registerCards = (selector, items, variant) => {
+    Lab.registerPoolBlocks(() => $(selector), items, (host, [item, date]) => {
+      host.replaceChildren(card(item, variant, date, true));
+    });
+  };
+  if (Lab.collectAll) {
+    registerCards('#daily-today', days.map(item => [item, item.date]), 'feature');
+    registerCards('#daily-events', EVENTS.flatMap(item => [[item, ''], [item, item.start]]), 'small');
+    registerCards('#daily-favourites', FAVOURITES.map(item => [item]), 'small');
+    Lab.registerPoolBlocks(() => $('#daily-today-note'), [beforeFirstPick, afterLastPick], note);
+    Lab.registerPoolBlocks(() => $('#daily-archive-note'), [beforeArchive], note);
+    Lab.registerPoolBlocks(() => $('#daily-events-note'), [afterLastEvent], note);
   }
 
   function scheduleRefresh() {

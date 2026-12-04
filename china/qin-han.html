@@ -276,6 +276,42 @@ function collectPanelTexts(host, items, render, selector){
 }
 // Place-name glosses are inserted by the shared observer after a panel is rendered.
 function registerHistoryTexts(getHost, items, render, selector){
+  if (Lab.collectAll){
+    Lab.registerPool(() => {
+      const host = getHost();
+      if (!host?.parentElement) return [];
+      const scope = document.createElement('div');
+      scope.className = 'card';
+      scope.style.cssText = 'position:absolute;left:-10000px;top:0;pointer-events:none';
+      const tmp = offscreenPanel(host);
+      tmp.style.left = '0';
+      scope.appendChild(tmp);
+      host.after(scope);
+      const out = [];
+      try {
+        for (const item of items){
+          render(tmp, item);
+          out.push(...panelUnits(tmp, selector));
+          window.LabPlaces?.annotate(tmp);
+          out.push(...panelUnits(tmp, selector));
+          if (Lab.lang === 'zh'){
+            render(tmp, item);
+            window.LabPinyin?.annotate(tmp);
+            window.LabPlaces?.annotate(tmp);
+            out.push(...panelUnits(tmp, selector));
+            if (selector && window.LabGaz){
+              render(tmp, item);
+              LabGaz.scan(tmp);
+              window.LabPlaces?.annotate(tmp);
+              out.push(...panelUnits(tmp, selector));
+            }
+          }
+        }
+      } finally { scope.remove(); }
+      return out;
+    });
+    return;
+  }
   let glossed = [];
   Lab.onLang(() => {
     glossed = [];
@@ -347,6 +383,9 @@ function infoMarkup(k){
     ${p.mix ? `<div class="mix"><b>${Lab.L({en:'⚠️ Common mix-up:',zh:'⚠️ 易错点：'})}</b><span>${Lab.L(p.mix)}</span></div>` : ''}`;
 }
 registerPanelTexts('#info', ORDER, infoMarkup);
+Lab.registerPoolBlocks(() => Lab.$('#timemap .sec-head p'), [null], el => {
+  el.textContent = el.dataset[Lab.lang];
+});
 registerStoryTexts(UNI_STEPS);
 function renderInfo(){
   const box = Lab.$('#info'), k = App.sel;
