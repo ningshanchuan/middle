@@ -49,15 +49,32 @@ function activate(ctx) {
   try {
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    bloom = new UnrealBloomPass(new THREE.Vector2(width / 2, height / 2), 0.78, 0.62, 0.18);
+    bloom = new UnrealBloomPass(new THREE.Vector2(width / 2, height / 2), 0.59, 0.5, 0.2);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
     composer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
     composer.setSize(width, height);
   } catch { composer = null; }
+  // Glow slider (owner: 光晕有点大，可改小一下，再让用户设置一下). 0–100 %, default 40 %, remembered per browser.
+  const glowInput = document.getElementById('orbitGlow'), glowText = document.getElementById('glowText');
+  let glowLevel = 0.4;
+  try { const saved = localStorage.getItem('threeBodyGlow'); if (saved !== null && !isNaN(+saved)) glowLevel = Math.min(1, Math.max(0, +saved)); } catch {}
+  let haloScale = 1, haloAlpha = 1;
+  const applyGlow = () => {
+    if (bloom) bloom.strength = 1.1 * glowLevel + (glowLevel > 0 ? 0.15 : 0);
+    haloScale = 0.45 + 1.0 * glowLevel; haloAlpha = Math.min(1.2, 0.35 + glowLevel * 1.15);
+    if (glowInput) glowInput.value = Math.round(glowLevel * 100);
+    if (glowText) glowText.textContent = Math.round(glowLevel * 100) + '%';
+  };
+  glowInput?.addEventListener('input', () => {
+    glowLevel = (+glowInput.value || 0) / 100; applyGlow();
+    try { localStorage.setItem('threeBodyGlow', String(glowLevel)); } catch {}
+  });
+  applyGlow();
+  const glowControl = document.getElementById('glowControl'); if (glowControl) glowControl.hidden = false;   // only the 3D view uses it
   const plainRender = renderer.render.bind(renderer);
   renderer.render = (s, c) => {
-    if (composing || !composer || !wantBloom()) return plainRender(s, c);
+    if (composing || !composer || !wantBloom() || glowLevel === 0) return plainRender(s, c);
     composing = true;
     try { composer.render(); } finally { composing = false; }
   };
@@ -398,7 +415,8 @@ function activate(ctx) {
       body.scale.setScalar(data.physicalRadii ? 1 : data.radii[i]);
       const [halo, mesh] = body.children, radius = data.physicalRadii?.[i];
       mesh.scale.setScalar(radius ?? 0.053);
-      halo.scale.setScalar(radius === undefined ? 0.59 : Math.max(0.16, radius * 2 + 0.09));
+      halo.scale.setScalar((radius === undefined ? 0.59 : Math.max(0.16, radius * 2 + 0.09)) * haloScale);
+      halo.material.opacity = 0.72 * haloAlpha;
       const [x, y, z] = data.points[i];
       const ring = footprints[i];
       ring.material.opacity = 0.46 * Math.min(1, Math.abs(z) * 14);
