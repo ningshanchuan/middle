@@ -59,6 +59,7 @@
               <button type="button" class="three-control" id="cameraHome" data-zh="重置视角">Reset view</button>
             </div>
           </div>
+          <div class="collision-flash" id="collisionFlash" aria-hidden="true"></div>
           <div class="viewport-bottom">
             <div class="body-key" id="bodyKey"></div>
             <p id="viewHelp"></p>
@@ -81,6 +82,18 @@
             <dd class="metric-detail"><span data-zh="矢量变化量">Vector drift</span> <output id="orbitMomentumDrift" data-noread></output></dd>
           </div>
         </dl>
+        <div class="collision-report" id="collisionReport" hidden>
+          <p class="collision-status" role="status"><strong id="collisionEvent"></strong>
+            <span id="collisionTimeLine" data-pending><span data-zh="模拟时间">Model time</span> <output id="collisionTime" data-noread></output></span>
+          </p>
+          <dl class="collision-energies">
+            <div><dt data-zh="合并前的机械能">Mechanical energy before</dt><dd><output id="collisionBefore" data-noread>—</output></dd></div>
+            <div><dt data-zh="合并后的机械能">Mechanical energy after</dt><dd><output id="collisionAfter" data-noread>—</output></dd></div>
+            <div><dt data-zh="转化为热的动能">Kinetic energy turned into heat</dt><dd><output id="collisionHeat" data-noread>—</output></dd></div>
+          </dl>
+          <p id="collisionEnergyText" data-zh="总动量守恒。部分动能转化为热，机械能会改变。">Total momentum is conserved. Some kinetic energy becomes heat, and mechanical energy changes.</p>
+          <p id="collisionBaseline" data-zh="每次合并后，能量和动量的偏差都以合并后的数值为基准。">After each merge, drift is measured from the new energy and momentum.</p>
+        </div>
         <figure class="elements-figure" id="elementsPanel" hidden>
           <figcaption>
             <span class="element-e"><span data-zh="偏心率 e">Eccentricity e</span> <output id="innerE" data-noread></output></span>
@@ -107,12 +120,14 @@
         </label>
         <div class="orbit-switches">
           <label><input id="orbitCom" type="checkbox" checked> <span data-zh="质心参考系">Center-of-mass frame</span></label>
+          <label><input id="orbitCollision" type="checkbox"> <span data-zh="碰撞模式">Collision mode</span></label>
           <label id="specialViewRow" hidden><input id="specialView" type="checkbox"> <span id="specialViewLabel"></span></label>
           <label id="orbitRotateRow" hidden><input id="orbitRotate" type="checkbox"> <span data-zh="自动旋转视角">Auto-rotate view</span></label>
         </div>
         <p class="frame-note" data-zh="无量纲单位 · G = 1">Nondimensional units · G = 1</p>
         <p class="frame-note" id="depthNote" data-zh="短线连接天体与参考平面。平面上方的轨迹偏暖，下方偏冷。" hidden>Drop lines connect bodies to the reference plane. Trails are warmer above it and cooler below.</p>
         <p class="frame-note" id="frameNote"></p>
+        <p class="frame-note" id="collisionModeNote" data-zh="两颗星表面相碰时会合并。切换模式会从保存的起点重新开始。碰撞模式只运行一组天体。" hidden>When two surfaces meet, the bodies merge. Changing modes restarts from the saved start. Collision mode uses one simulation.</p>
         <p class="frame-note" id="lunarReadout" hidden><span data-zh="升交点黄经">Ascending node longitude</span> <output id="lunarNode" data-noread></output></p>
         <details class="orbit-editor" id="orbitEditor">
           <summary data-zh="编辑初始条件">Edit starting conditions</summary>
@@ -164,6 +179,7 @@
     <summary data-zh="模型如何计算，又如何检查误差？">How does the model calculate motion and check its error?</summary>
     <p id="stepText" data-zh="距离、质量和时间都用无量纲模型单位，令引力常数 G = 1。模型将每一对天体间的引力相加，用自适应的龙格–库塔法（RK45）计算运动。天体靠得很近时，计算会缩短步长。一个极小的软化尺度限制了重合时的引力。编辑起点后，模型会增大这个尺度，以便模拟非常近的交会。">Distance, mass and time use nondimensional model units with G = 1. The model adds each pair’s gravitational pull and uses adaptive Runge–Kutta (RK45) to calculate motion. It takes smaller steps when bodies pass close together. A tiny softening length keeps the force finite at overlap. Editing the start increases this length so very close encounters can still be simulated.</p>
     <p id="conservationText" data-zh="总能量包含所有天体的动能和各对天体之间的引力势能。模拟显示惯性参考系中的总能量和总动量。能量偏差为初始能量的相对变化，初始能量接近零时显示绝对变化。动量偏差是动量矢量变化量的大小。每次修改起点都会重新设定比较基准。">Total energy includes all bodies’ kinetic energy and every pair’s gravitational potential energy. The readings use the inertial frame. Energy drift is relative to the starting energy, or absolute if it starts near zero. Momentum drift is the size of the change in the momentum vector. Editing the start sets a new baseline.</p>
+    <p id="collisionModel" data-zh="默认半径与质量的立方根成正比。开启碰撞模式后，模型会沿每个积分步检查两颗星的表面是否接触，并定位接触时刻。新天体位于两者原来的共同质心，体积等于原来两颗星的体积之和。合并后，表中只计算天体的运动和它们之间的引力势能。">The default radius grows with the cube root of mass. In collision mode the model checks for contact throughout each integration step. The new body starts at the pair’s center of mass and has their combined volume. After the merge, the table counts the bodies’ motion and the gravitational potential energy between the remaining bodies.</p>
     <button class="btn ghost say" id="formulaListen" type="button" data-zh="朗读模型说明">Read model explanation aloud</button>
   </details>
 </section>
@@ -229,13 +245,18 @@
       <p class="three-links"><a href="https://blogs.nature.com/blog/the-three-body-problem-and-beyond-a-qa-with-liu-cixin/" data-zh="刘慈欣访谈">Interview with Liu Cixin</a><a href="https://www.thehugoawards.org/hugo-history/2015-hugo-awards/" data-zh="2015 年雨果奖">2015 Hugo Awards</a></p>
       <button class="btn ghost say" id="realListen" type="button" data-zh="朗读真实星空与科幻">Read the real-world and fiction notes aloud</button>
     </article>
+    <article class="three-box card">
+      <h3 data-zh="恒星相撞时会怎样？">What happens when stars collide?</h3>
+      <p id="stellarCollision" data-zh="在稠密的星团中，恒星有时会相撞并合并。有些合并会产生质量更大、温度更高的恒星，在周围的老恒星中显得更蓝、更年轻。天文学家把这类恒星叫作蓝离散星。">In dense star clusters, stars sometimes collide and merge. Some mergers produce a more massive, hotter star that looks bluer and younger than its old neighbors. Astronomers call such stars blue stragglers.</p>
+      <p class="three-links"><a href="https://science.nasa.gov/asset/hubble/too-close-for-comfort/" data-zh="NASA 哈勃望远镜：星团中的蓝离散星">NASA Hubble · Blue stragglers in a star cluster</a></p>
+    </article>
   </div>
 </section>
 
 <section class="wrap" id="check" data-nav="Quiz" data-nav-zh="测验">
   <div class="sec-head"><h2 data-zh="检查你的理解">Check your understanding</h2></div>
   <div class="three-box card game">
-    <h3 data-zh="综合测验（8 题）">Final quiz · 8 questions</h3>
+    <h3 data-zh="综合测验（10 题）">Final quiz · 10 questions</h3>
     <div id="orbitQuiz"></div>
   </div>
   <details class="teacher three-lower">

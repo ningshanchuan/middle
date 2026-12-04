@@ -1,4 +1,4 @@
-/* Three point masses, with G = 1. State layout per body: x, y, z, vx, vy, vz. */
+/* Up to three gravitating bodies, with G = 1. State layout per body: x, y, z, vx, vy, vz. */
 window.ThreeBodyPhysics = (() => {
   'use strict';
 
@@ -132,6 +132,7 @@ window.ThreeBodyPhysics = (() => {
       // Burrau (1913), as tabulated in Harries (2015), §6:
       // m = (3,4,5), r = ((1,3),(-2,-1),(1,-1)), all at rest.
       case 'burrau':
+      case 'burrauCollision':
         masses = [3, 4, 5];
         s = state([[1, 3, 0], [-2, -1, 0], [1, -1, 0]], [[0, 0, 0], [0, 0, 0], [0, 0, 0]]);
         break;
@@ -144,20 +145,27 @@ window.ThreeBodyPhysics = (() => {
       default:
         throw new Error('Unknown orbit: ' + key);
     }
-    return { s, masses, eps: SOFTENING };
+    // These three choreographies make especially tight passes even on their published paths.
+    const tightPass = key === 'butterfly' || key === 'moth' || key === 'yin';
+    const radiusScale = key === 'burrauCollision' ? 0.12 : key === 'moon' ? 0.00465 : tightPass ? 0.0025 : 0.045;
+    return { s, masses, eps: SOFTENING, radiusScale, radii: masses.map(m => radiusScale * Math.cbrt(m)) };
   }
 
-  function derivative(s, masses, eps2, out) {
+  function derivative(s, masses, eps2, out, active) {
     for (let i = 0; i < 18; i += 6) {
-      out[i] = s[i + 3];
-      out[i + 1] = s[i + 4];
-      out[i + 2] = s[i + 5];
+      const moving = !active || active[i / 6];
+      out[i] = moving ? s[i + 3] : 0;
+      out[i + 1] = moving ? s[i + 4] : 0;
+      out[i + 2] = moving ? s[i + 5] : 0;
       out[i + 3] = out[i + 4] = out[i + 5] = 0;
     }
     for (let i = 0; i < 12; i += 6) {
       for (let j = i + 6; j < 18; j += 6) {
         const x = s[j] - s[i], y = s[j + 1] - s[i + 1], z = s[j + 2] - s[i + 2];
-        const r2 = x * x + y * y + z * z + eps2;
+        if (active && (!active[i / 6] || !active[j / 6])) continue;
+        const distance2 = x * x + y * y + z * z;
+        // Use Newtonian gravity in collision mode outside the tiny overlap regularization.
+        const r2 = active ? Math.max(distance2, eps2) : distance2 + eps2;
         const inv = 1 / (r2 * Math.sqrt(r2));
         const a = masses[j / 6] * inv, b = masses[i / 6] * inv;
         out[i + 3] += x * a;
@@ -170,11 +178,12 @@ window.ThreeBodyPhysics = (() => {
     }
   }
 
-  function closeStep(s, masses, eps2) {
+  function closeStep(s, masses, eps2, active) {
     let limit = Infinity;
     for (let i = 0; i < 12; i += 6) {
       for (let j = i + 6; j < 18; j += 6) {
         const x = s[j] - s[i], y = s[j + 1] - s[i + 1], z = s[j + 2] - s[i + 2];
+        if (active && (!active[i / 6] || !active[j / 6])) continue;
         const u = s[j + 3] - s[i + 3], v = s[j + 4] - s[i + 4], w = s[j + 5] - s[i + 5];
         const r2 = x * x + y * y + z * z + eps2, r = Math.sqrt(r2);
         limit = Math.min(limit, 0.12 * Math.sqrt(r2 * r / (masses[i / 6] + masses[j / 6])),
@@ -195,13 +204,58 @@ window.ThreeBodyPhysics = (() => {
   const fourth = [5179 / 57600, 0, 7571 / 16695, 393 / 640, -92097 / 339200, 187 / 2100, 1 / 40];
   const errorWeights = fourth.map((weight, i) => (coefficients[5][i] || 0) - weight);
 
-  function integrator(masses, eps) {
+  // Shampine's quartic continuous extension of Dormand–Prince RK45.
+  // Columns are the weights of u, u², u³ and u⁴; u ranges from 0 to 1.
+  const denseWeights = [
+    [1, -8048581381 / 2820520608, 8663915743 / 2820520608, -12715105075 / 11282082432],
+    [0, 0, 0, 0],
+    [0, 131558114200 / 32700410799, -68118460800 / 10900136933, 87487479700 / 32700410799],
+    [0, -1754552775 / 470086768, 14199869525 / 1410260304, -10690763975 / 1880347072],
+    [0, 127303824393 / 49829197408, -318862633887 / 49829197408, 701980252875 / 199316789632],
+    [0, -282668133 / 205662961, 2019193451 / 616988883, -1453857185 / 822651844],
+    [0, 40617522 / 29380423, -110615467 / 29380423, 69997945 / 29380423]
+  ];
+  const bodyPairs = [[0, 1], [0, 2], [1, 2]];
+  const axes = [0, 1, 2];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+  // A Bézier curve lies within its control points' convex hull. Project onto
+  // the nearest point of its chord to rule out an entire interval, then split
+  // ambiguous intervals left first. This also finds passes with both ends outside.
+  function firstContact(points, radius, lo = 0, hi = 1) {
+    const a = points[0], b = points[4], radius2 = radius * radius;
+    if (dot(a, a) < radius2) return lo;
+    const direction = b.map((v, i) => v - a[i]), length2 = dot(direction, direction);
+    if (!length2 && points.every(point => point.every((v, i) => v === a[i]))) return null;
+    const u = length2 ? Math.max(0, Math.min(1, -dot(a, direction) / length2)) : 0;
+    const nearest = a.map((v, i) => v + u * direction[i]);
+    const bound = radius * Math.sqrt(dot(nearest, nearest));
+    if (points.every(point => dot(point, nearest) >= bound) && bound > 0) return null;
+    if (hi - lo <= 2 ** -40) {
+      if (dot(nearest, nearest) < radius2) return lo + u * (hi - lo);
+      return dot(b, b) < radius2 ? hi : null;
+    }
+    const left = [a], right = [b];
+    let row = points;
+    while (row.length > 1) {
+      row = row.slice(1).map((point, i) => point.map((v, k) => (v + row[i][k]) / 2));
+      left.push(row[0]);
+      right.unshift(row.at(-1));
+    }
+    const mid = (lo + hi) / 2;
+    return firstContact(left, radius, lo, mid) ?? firstContact(right, radius, mid, hi);
+  }
+
+  function integrator(masses, eps, radii) {
+    if (radii) masses = masses.slice();
+    const active = radii ? [true, true, true] : null;
+    if (radii) radii = radii.slice();
     const eps2 = eps * eps, stages = Array.from({ length: 7 }, () => new Float64Array(18));
     const work = new Float64Array(18), candidates = [new Float64Array(18), new Float64Array(18)];
     let nextStep = 0.01;
 
     function estimate(s, h, candidate) {
-      derivative(s, masses, eps2, stages[0]);
+      derivative(s, masses, eps2, stages[0], active);
       for (let n = 0; n < coefficients.length; n++) {
         const row = coefficients[n];
         for (let k = 0; k < 18; k++) {
@@ -209,7 +263,7 @@ window.ThreeBodyPhysics = (() => {
           for (let j = 0; j < row.length; j++) sum += row[j] * stages[j][k];
           work[k] = s[k] + h * sum;
         }
-        derivative(work, masses, eps2, stages[n + 1]);
+        derivative(work, masses, eps2, stages[n + 1], active);
       }
       candidate.set(work);
       let error = 0;
@@ -222,17 +276,92 @@ window.ThreeBodyPhysics = (() => {
       return error;
     }
 
+    function contact(s, candidate, h) {
+      let hit = null;
+      for (const [a, b] of bodyPairs) {
+        const radius = radii[a] + radii[b];
+        if (!active[a] || !active[b] || !radius) continue;
+        const start = relative(s, a, b, 0), end = relative(candidate, a, b, 0);
+        const before = relative(s, a, b, 3), after = relative(candidate, a, b, 3);
+        const middle = axes.map(k => {
+          let quadratic = 0;
+          for (let i = 0; i < stages.length; i++) {
+            quadratic += denseWeights[i][1] * (stages[i][b * 6 + k] - stages[i][a * 6 + k]);
+          }
+          return start[k] + h * (before[k] / 2 + quadratic / 6);
+        });
+        const u = firstContact([
+          start, start.map((v, k) => v + h * before[k] / 4), middle,
+          end.map((v, k) => v - h * after[k] / 4), end
+        ], radius);
+        if (u !== null && (!hit || u < hit.u)) hit = { a, b, u };
+      }
+      return hit;
+    }
+
+    function arrive(s, candidate, h, u) {
+      if (u === 1) { s.set(candidate); return; }
+      for (let k = 0; k < s.length; k++) {
+        let sum = 0;
+        for (let i = 0; i < stages.length; i++) {
+          const [a, b, c, d] = denseWeights[i];
+          sum += stages[i][k] * (a + u * (b + u * (c + u * d)));
+        }
+        s[k] += h * u * sum;
+      }
+    }
+
+    function merge(s, a, b, time) {
+      const before = s.slice(), energyBefore = totals(s, masses, eps, true);
+      const ma = masses[a], mb = masses[b], total = ma + mb;
+      const speed = Math.hypot(...relative(s, a, b, 3));
+      const heat = total ? 0.5 * (ma * mb / total) * speed ** 2 : 0;
+      for (let k = 0; k < 6; k++) {
+        s[a * 6 + k] = total ? (ma * s[a * 6 + k] + mb * s[b * 6 + k]) / total
+          : (s[a * 6 + k] + s[b * 6 + k]) / 2;
+      }
+      masses[a] = total;
+      masses[b] = 0;
+      radii[a] = Math.cbrt(radii[a] ** 3 + radii[b] ** 3);
+      radii[b] = 0;
+      active[b] = false;
+      return {
+        time, a, b, before, energyBefore, heat, after: totals(s, masses, eps, true),
+        masses: masses.slice(), radii: radii.slice(), active: active.slice()
+      };
+    }
+
     return {
       advance(runs, from, target, budget = 400, accepted) {
         let time = from, attempts = 0;
-        while (target - time > 1e-13 && attempts++ < budget) {
+        if (radii && runs.length !== 1) throw new Error('Collision mode advances one run at a time.');
+        while (attempts++ < budget) {
+          if (active) {
+            const overlap = bodyPairs.find(([a, b]) => active[a] && active[b]
+              && Math.hypot(...relative(runs[0], a, b, 0)) < radii[a] + radii[b]);
+            if (overlap) {
+              const event = merge(runs[0], ...overlap, time);
+              if (accepted) accepted(time, event);
+              continue;
+            }
+          }
+          if (target - time <= 1e-13) break;
           let h = Math.min(target - time, nextStep, 0.075);
-          for (const s of runs) h = Math.min(h, closeStep(s, masses, eps2));
+          for (const s of runs) h = Math.min(h, closeStep(s, masses, eps2, active));
           if (!(h > 0) || time + h === time) break;
           let error = 0;
           for (let i = 0; i < runs.length; i++) error = Math.max(error, estimate(runs[i], h, candidates[i]));
           if (!Number.isFinite(error)) break;
           if (error <= 1) {
+            const hit = active && contact(runs[0], candidates[0], h);
+            if (hit) {
+              arrive(runs[0], candidates[0], h, hit.u);
+              time += h * hit.u;
+              const event = merge(runs[0], hit.a, hit.b, time);
+              if (accepted) accepted(time, event);
+              nextStep = h;
+              continue;
+            }
             for (let i = 0; i < runs.length; i++) runs[i].set(candidates[i]);
             time += h;
             if (accepted) accepted(time);
@@ -247,7 +376,7 @@ window.ThreeBodyPhysics = (() => {
     };
   }
 
-  function totals(s, masses, eps) {
+  function totals(s, masses, eps, physical = false) {
     let kinetic = 0, potential = 0;
     const p = [0, 0, 0];
     for (let i = 0; i < 3; i++) {
@@ -258,11 +387,16 @@ window.ThreeBodyPhysics = (() => {
         p[axis] += m * v;
       }
       for (let j = i + 1; j < 3; j++) {
+        if (!m || !masses[j]) continue;
         const q = 6 * j;
-        potential -= m * masses[j] / Math.hypot(s[q] - s[k], s[q + 1] - s[k + 1], s[q + 2] - s[k + 2], eps);
+        const distance = Math.hypot(s[q] - s[k], s[q + 1] - s[k + 1], s[q + 2] - s[k + 2], physical ? 0 : eps);
+        // The quadratic core matches the value and slope of -1/r at r = eps.
+        potential -= physical && distance < eps
+          ? m * masses[j] * (1.5 - 0.5 * (distance / eps) ** 2) / eps
+          : m * masses[j] / distance;
       }
     }
-    return { energy: kinetic + potential, p };
+    return { energy: kinetic + potential, kinetic, p };
   }
 
   function gap(a, b) {
@@ -301,7 +435,7 @@ window.ThreeBodyPhysics = (() => {
   }
 
   // Cubic Hermite between consecutive accepted RK steps. Position and velocity
-  // match at both ends. Interpolated states are only used for display.
+  // match at both ends. This interpolation is used for display only.
   function interpolate(a, b, h, u, out) {
     for (let i = 0; i < a.length; i += 6) {
       for (let j = i; j < i + 3; j++) {
@@ -313,5 +447,5 @@ window.ThreeBodyPhysics = (() => {
     }
   }
 
-  return { preset, center, integrator, totals, gap, triangleDistortion, innerElements, interpolate };
+  return { SOFTENING, preset, center, integrator, totals, gap, triangleDistortion, innerElements, interpolate };
 })();

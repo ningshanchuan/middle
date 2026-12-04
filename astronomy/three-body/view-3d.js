@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const app = window.ThreeBodySandbox;
 const stage = document.getElementById('orbitStage');
@@ -33,19 +37,55 @@ function activate(ctx) {
   renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
   renderer.setSize(stage.clientWidth, stage.clientHeight, false);
   let width = stage.clientWidth, height = stage.clientHeight;
+
+  // ---- Look (owner: "做最漂亮的模拟页面"): filmic tone mapping + bloom so the stars truly glow.
+  // Lab3D calls renderer.render itself; route that call through a composer. Bloom is skipped on small or
+  // reduced-motion screens, where the plain renderer (with the same tone mapping) keeps 60 fps.
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wantBloom = () => width >= 640 && !reduced;
+  let composer = null, bloom = null, composing = false;
+  try {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    bloom = new UnrealBloomPass(new THREE.Vector2(width / 2, height / 2), 0.78, 0.62, 0.18);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+    composer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
+    composer.setSize(width, height);
+  } catch { composer = null; }
+  const plainRender = renderer.render.bind(renderer);
+  renderer.render = (s, c) => {
+    if (composing || !composer || !wantBloom()) return plainRender(s, c);
+    composing = true;
+    try { composer.render(); } finally { composing = false; }
+  };
   new ResizeObserver(([entry]) => {
     ({ width, height } = entry.contentRect);
+    if (composer && width > 0 && height > 0) composer.setSize(width, height);
   }).observe(stage);
 
+  // Deep-space backdrop: a soft radial vignette with faint teal and violet nebulae (static, one texture).
   const backdrop = document.createElement('canvas');
-  backdrop.width = backdrop.height = 256;
+  backdrop.width = backdrop.height = 512;
   const bg = backdrop.getContext('2d');
-  const space = bg.createRadialGradient(130, 118, 3, 130, 118, 173);
-  space.addColorStop(0, '#142241');
-  space.addColorStop(0.6, '#0b1328');
-  space.addColorStop(1, '#060b17');
+  const space = bg.createRadialGradient(260, 236, 6, 260, 236, 360);
+  space.addColorStop(0, '#13213f');
+  space.addColorStop(0.55, '#0a1226');
+  space.addColorStop(1, '#04070f');
   bg.fillStyle = space;
-  bg.fillRect(0, 0, 256, 256);
+  bg.fillRect(0, 0, 512, 512);
+  let nebulaSeed = 917;
+  const nrand = () => ((nebulaSeed = (Math.imul(nebulaSeed, 1103515245) + 12345) >>> 0) / 4294967296);
+  [['#2bd4c3', 150, 330, 190], ['#7d5cff', 360, 170, 210], ['#ff6f91', 400, 390, 150], ['#3f7bff', 110, 120, 170]].forEach(([c, x, y, r]) => {
+    for (let k = 0; k < 7; k++) {
+      const cx = x + (nrand() - 0.5) * r * 0.9, cy = y + (nrand() - 0.5) * r * 0.9, rr = r * (0.35 + nrand() * 0.5);
+      const g = bg.createRadialGradient(cx, cy, 0, cx, cy, rr);
+      g.addColorStop(0, c + '0b'); g.addColorStop(0.55, c + '05'); g.addColorStop(1, c + '00');
+      bg.fillStyle = g; bg.fillRect(0, 0, 512, 512);
+    }
+  });
   scene.background = new THREE.CanvasTexture(backdrop);
   scene.background.colorSpace = THREE.SRGBColorSpace;
 
@@ -71,17 +111,44 @@ function activate(ctx) {
     stars[i] = radius * Math.cos(a); stars[i + 1] = radius * Math.sin(a); stars[i + 2] = z;
   }
   sky.setAttribute('position', new THREE.BufferAttribute(stars, 3));
-  scene.add(new THREE.Points(sky, new THREE.PointsMaterial({ color: '#95acd8', size: 1.15, sizeAttenuation: false, transparent: true, opacity: 0.58 })));
+  const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    r.addColorStop(0, '#ffffff'); r.addColorStop(0.35, '#ffffffaa'); r.addColorStop(1, '#ffffff00'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+  scene.add(new THREE.Points(sky, new THREE.PointsMaterial({ color: '#9fb4dc', size: 2.0, map: dot, sizeAttenuation: false, transparent: true, opacity: 0.6, depthWrite: false })));
+  // A second, sparse layer of brighter, slightly tinted stars gives the sky depth.
+  const brightSky = new THREE.BufferGeometry(), bright = new Float32Array(140 * 3), tints = new Float32Array(140 * 3);
+  const palette = [[1, 0.93, 0.82], [0.78, 0.86, 1], [1, 1, 1], [1, 0.8, 0.7]];
+  for (let i = 0; i < bright.length; i += 3) {
+    const z = (2 * random() - 1) * 37, a = random() * Math.PI * 2, radius = Math.sqrt(37 ** 2 - z * z);
+    bright[i] = radius * Math.cos(a); bright[i + 1] = radius * Math.sin(a); bright[i + 2] = z;
+    tints.set(palette[Math.floor(random() * palette.length)], i);
+  }
+  brightSky.setAttribute('position', new THREE.BufferAttribute(bright, 3));
+  brightSky.setAttribute('color', new THREE.BufferAttribute(tints, 3));
+  scene.add(new THREE.Points(brightSky, new THREE.PointsMaterial({ size: 3.4, map: dot, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false })));
   scene.add(new THREE.HemisphereLight('#e8f5ff', '#344c88', 2.0));
   const light = new THREE.DirectionalLight('#fff3e7', 2.0);
   light.position.set(-2, 3, 5);
   scene.add(light);
 
-  const grid = new THREE.GridHelper(4.4, 14, '#536d90', '#385273');
-  grid.rotation.x = Math.PI / 2;
-  grid.material.transparent = true;
-  grid.material.opacity = 0.24;
-  grid.material.depthWrite = false;
+  // Reference plane: fine glowing grid lines that fade out with distance, instead of a hard-edged grid.
+  const grid = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.ShaderMaterial({
+    uniforms: { lineColor: { value: new THREE.Color('#6f93c4') }, axisColor: { value: new THREE.Color('#8fe3d6') } },
+    vertexShader: `varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
+      uniform vec3 lineColor, axisColor; varying vec2 p;
+      float gridLine(vec2 q, float step) { vec2 g = abs(fract(q / step - 0.5) - 0.5) / fwidth(q / step); return 1.0 - min(min(g.x, g.y), 1.0); }
+      void main(){
+        float fade = 1.0 - smoothstep(0.9, 3.6, length(p));
+        float fine = gridLine(p, 0.3142) * 0.55, coarse = gridLine(p, 1.2566);
+        float axis = (1.0 - min(abs(p.x) / fwidth(p.x), 1.0)) + (1.0 - min(abs(p.y) / fwidth(p.y), 1.0));
+        vec3 col = mix(lineColor, axisColor, clamp(axis, 0.0, 1.0));
+        float a = max(max(fine, coarse) * 0.19, clamp(axis, 0.0, 1.0) * 0.2) * fade;
+        gl_FragColor = vec4(col, a);
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, extensions: { derivatives: true }
+  }));
+  grid.renderOrder = -1;
   scene.add(grid);
 
   function lines(length, color, opacity) {
@@ -107,14 +174,16 @@ function activate(ctx) {
   function bodies(opacity) {
     return colors.map(color => {
       const group = new THREE.Group();
+      // A white-hot core tinted by the body's colour, bright enough to bloom; an additive halo around it.
+      const core = new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.45);
       const mesh = new THREE.Mesh(ball, new THREE.MeshStandardMaterial({
-        color, emissive: color, emissiveIntensity: 0.34, roughness: 0.44,
+        color: core, emissive: color, emissiveIntensity: 1.35, roughness: 0.35,
         transparent: opacity < 1, opacity, depthWrite: opacity >= 1
       }));
       mesh.scale.setScalar(0.053);
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: glow, color, transparent: true, opacity: 0.66 * opacity,
-        depthWrite: false
+        map: glow, color, transparent: true, opacity: 0.72 * opacity,
+        depthWrite: false, blending: THREE.AdditiveBlending
       }));
       halo.scale.setScalar(0.59);
       group.add(halo, mesh);
@@ -192,7 +261,9 @@ function activate(ctx) {
           varying float intensity, height;
           void main() {
             vec3 tint = mix(hue, height >= 0.0 ? warm : cool, 0.69 * (1.0 - exp(-5.0 * abs(height))));
-            gl_FragColor = vec4(tint, opacity * intensity);
+            // Brighter, whiter near the body (the newest part of the trail), so the head glows under bloom.
+            vec3 hot = mix(tint, vec3(1.0), 0.2 * intensity * intensity);
+            gl_FragColor = vec4(hot * (0.8 + 0.7 * intensity), opacity * intensity);
             #include <colorspace_fragment>
           }`,
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
@@ -204,20 +275,22 @@ function activate(ctx) {
   }
   const brightTrail = trails(0.94), faintTrail = trails(0.38);
 
-  function updateTrails(lines, histories, points, drawCount, span, phase) {
+  function updateTrails(lines, histories, points, drawCount, span, phase, active, ages) {
     lines.forEach((line, i) => {
       const { count, head, values } = histories[i];
       const length = Math.min(drawCount, count);
-      line.visible = length > 0;
+      const addTip = !active || active[i];
+      const elapsed = ages?.[i] ?? 0;
+      line.visible = length > 0 && elapsed < drawCount;
       if (!line.visible) return;
       const inverseSpan = 1 / span, uniforms = line.material.uniforms;
       line.scale.setScalar(inverseSpan);
       uniforms.inverseSpan.value = inverseSpan;
       uniforms.windowSize.value = Math.max(1, drawCount - 1);
-      uniforms.phase.value = phase;
+      uniforms.phase.value = phase + elapsed;
       const { position, age } = line.geometry.attributes;
-      if (line.userData.head !== head || line.userData.length !== length || line.userData.values !== values) {
-        Object.assign(line.userData, { head, length, values });
+      if (line.userData.head !== head || line.userData.length !== length || line.userData.values !== values || line.userData.addTip !== addTip) {
+        Object.assign(line.userData, { head, length, values, addTip });
         for (let k = 0; k < length; k++) {
           const j = ((head - length + k + maxTrail) % maxTrail) * 3;
           position.setXYZ(k, values[j], values[j + 1], values[j + 2]);
@@ -226,21 +299,29 @@ function activate(ctx) {
         age.setX(length, -1);
         age.needsUpdate = true;
         position.addUpdateRange(0, (length + 1) * 3);
-        line.geometry.setDrawRange(0, length + 1);
+        line.geometry.setDrawRange(0, addTip ? length + 1 : length);
       } else {
         position.addUpdateRange(length * 3, 3);
       }
-      const [x, y, z] = points[i];
-      position.setXYZ(length, x * span, y * span, z * span);
+      if (addTip) {
+        const [x, y, z] = points[i];
+        position.setXYZ(length, x * span, y * span, z * span);
+      }
       position.needsUpdate = true;
     });
   }
 
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), temp = new THREE.Vector3();
   let dragging = false, autoStart = 0, spin = 0;
+  // Opening shot: the camera glides in from far out to the home view (skipped for reduced motion).
+  const introTarget = camera.position.clone();
+  let intro = !reduced;
+  if (intro) camera.position.copy(introTarget).multiplyScalar(2.1).applyAxisAngle(vertical, -0.5);
+  controls.addEventListener('start', () => { intro = false; });
   controls.addEventListener('start', () => { dragging = true; spin = 0; });
   controls.addEventListener('end', () => { dragging = false; autoStart = performance.now() + 450; });
   function setPose(position) {
+    intro = false;
     const damping = controls.enableDamping;
     controls.enableDamping = false;
     controls.reset();
@@ -297,6 +378,11 @@ function activate(ctx) {
   ctx.onFrame((dt, t) => {
     if (lost) return;
     app.tick(dt, t * 1000);
+    if (intro) {
+      camera.position.lerp(introTarget, -Math.expm1(-dt / 0.85));
+      camera.lookAt(controls.target);
+      if (camera.position.distanceTo(introTarget) < 0.01) { camera.position.copy(introTarget); intro = false; }
+    }
     const data = app.picture();
     if (!data) return;
     if (app.canRotate() && !dragging && t * 1000 > autoStart) {
@@ -307,13 +393,18 @@ function activate(ctx) {
     camera.updateMatrixWorld();
     const drop = drops.geometry.attributes.position;
     original.forEach((body, i) => {
-      body.position.fromArray(data.points[i]); body.scale.setScalar(data.radii[i]);
+      body.visible = data.active[i];
+      body.position.fromArray(data.points[i]);
+      body.scale.setScalar(data.physicalRadii ? 1 : data.radii[i]);
+      const [halo, mesh] = body.children, radius = data.physicalRadii?.[i];
+      mesh.scale.setScalar(radius ?? 0.053);
+      halo.scale.setScalar(radius === undefined ? 0.59 : Math.max(0.16, radius * 2 + 0.09));
       const [x, y, z] = data.points[i];
       const ring = footprints[i];
       ring.material.opacity = 0.46 * Math.min(1, Math.abs(z) * 14);
-      ring.visible = ring.material.opacity > 0;
+      ring.visible = body.visible && ring.material.opacity > 0;
       ring.position.set(x, y, 0);
-      drop.setXYZ(i * 2, x, y, z);
+      drop.setXYZ(i * 2, x, y, body.visible ? z : 0);
       drop.setXYZ(i * 2 + 1, x, y, 0);
       copy[i].visible = !!data.ghost;
       if (data.ghost) {
@@ -343,7 +434,7 @@ function activate(ctx) {
     }
     selection.visible = !!data.handles;
     if (data.handles) selection.position.copy(original[data.selected].position);
-    updateTrails(brightTrail, data.trails, data.points, data.trailCount, data.span, data.trailPhase);
+    updateTrails(brightTrail, data.trails, data.points, data.trailCount, data.span, data.trailPhase, data.active, data.trailAges);
     updateTrails(faintTrail, data.comparisonTrails, data.ghost, data.ghost ? data.trailCount : 0, data.span, data.trailPhase);
     reference.visible = !!data.reference && data.trailCount > 0;
     if (data.reference && referenceData !== data.reference) {

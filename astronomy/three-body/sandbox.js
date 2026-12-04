@@ -8,7 +8,7 @@
   const stabilityPresets = ['eight', 'triangle', 'equalTriangle'];
   const fields = [
     L('Mass', '质量'), L('Position x', '位置 x'), L('Position y', '位置 y'), L('Position z', '位置 z'),
-    L('Velocity x', '速度 x'), L('Velocity y', '速度 y'), L('Velocity z', '速度 z')
+    L('Velocity x', '速度 x'), L('Velocity y', '速度 y'), L('Velocity z', '速度 z'), L('Radius', '半径')
   ];
   const text = {
     play: L('Play', '播放'), pause: L('Pause', '暂停'),
@@ -17,7 +17,11 @@
     orbit: L('Drag to rotate. Scroll or pinch to zoom.', '拖动旋转，滚动或双指缩放。'),
     editOrbit: L('Drag bodies or arrow tips to edit. Drag empty space to rotate.', '拖动天体或箭头尖端编辑，在空白处拖动旋转。'),
     flatZoom: L('Scroll or pinch to zoom.', '滚动或双指缩放。'),
-    visual: L('Three colored bodies and their orbital trails', '三种颜色的天体及其运行轨迹'),
+    visual: L('Colored bodies and their orbital trails', '不同颜色的天体及其运行轨迹'),
+    waiting: L('Waiting for contact', '等待天体接触'),
+    merged: L('Collision — merged!', '碰撞了！天体已合并！'),
+    remnant: L('Merged body', '合并后的天体'),
+    editAfterMerge: L('The sliders edit the saved starting conditions.', '滑块调整已保存的初始条件。'),
     plot: L('Logarithmic graph of the largest separation between matching bodies versus model time', '对应天体最大间距随模拟时间变化的对数图'),
     relativeDrift: L('Relative drift', '相对偏差'), absoluteDrift: L('Absolute drift', '绝对偏差'),
     earthView: L('Follow Earth', '跟随地球'),
@@ -45,19 +49,21 @@
   const rateChoices = [0.25, 0.5, 1, 2, 4];
   const maxTrail = 380;
   const stage = el('orbitStage'), fallback = el('orbitFallback'), editor = el('orbitEditor');
-  const chart = el('gapChart'), com = el('orbitCom'), special = el('specialView');
+  const chart = el('gapChart'), com = el('orbitCom'), special = el('specialView'), collision = el('orbitCollision');
+  const slots = [0, 1, 2], initialActive = [true, true, true];
   const rate = el('orbitRate'), trailLength = el('orbitTrail'), rotate = el('orbitRotate');
   rotate.checked = !reduced.matches;
   const chartContext = chart.getContext('2d');
   let key = 'spatial', definition = presets[key], selected = 0, experiment = '';
   let start, live, ghost, solver, time, solved, nextSample, sampleEvery, baseline, presetPositions;
+  let modelMasses, modelRadii, active, ancestry, frozenAngle, lastMerge, eps;
   let span, editing = null, view3d = null, playing = !reduced.matches, modified = false, visible = true;
   let nextPlot, plotEvery, plotPoints, histories, comparisonHistories, reference;
   let lastRead = -Infinity, lastFallback = 0, dirty = true, status = null, blocked = false;
   let gapSize, elementsSize;
   const shown = new Float64Array(18), shownGhost = new Float64Array(18);
   const checks = Array.from({ length: 1024 }, () => ({
-    t: 0, state: new Float64Array(18), ghost: new Float64Array(18)
+    t: 0, event: null, state: new Float64Array(18), ghost: new Float64Array(18)
   }));
   let firstCheck, checkCount, stepTarget, playbackRate, lastTrail, smoothDrift, filteredMomentum, filteredDrift;
   const elementsCanvas = el('elementsChart'), elementsContext = elementsCanvas.getContext('2d');
@@ -92,11 +98,12 @@
   const nudge = () => 10 ** Number(el('orbitNudge').value);
   const defaultSpan = () => key === 'moon' && special.checked ? 0.00185 : definition.span;
 
-  function frameFor(s, masses, earth, rotating, centered) {
-    const origin = earth ? [s[6], s[7], s[8]] : centered ? P.center(s, masses) : [0, 0, 0];
-    const velocity = earth ? [s[9], s[10], s[11]] : centered ? P.center(s, masses, 3) : [0, 0, 0];
-    const angle = rotating ? Math.atan2(s[7] - s[1], s[6] - s[0]) : 0;
-    return { origin, velocity, c: Math.cos(angle), s: Math.sin(angle) };
+  function frameFor(s, masses, earth, rotating, centered, bodies = slots, lockedAngle = 0) {
+    const a = 6 * bodies[0], b = 6 * bodies[1];
+    const origin = earth ? [s[b], s[b + 1], s[b + 2]] : centered ? P.center(s, masses) : [0, 0, 0];
+    const velocity = earth ? [s[b + 3], s[b + 4], s[b + 5]] : centered ? P.center(s, masses, 3) : [0, 0, 0];
+    const angle = rotating ? (a === b ? lockedAngle : Math.atan2(s[b + 1] - s[a + 1], s[b] - s[a])) : 0;
+    return { origin, velocity, angle, c: Math.cos(angle), s: Math.sin(angle) };
   }
 
   function coordinates(s, body, frame) {
@@ -105,8 +112,8 @@
     return [frame.c * x + frame.s * y, -frame.s * x + frame.c * y, s[i + 2] - frame.origin[2]];
   }
 
-  const currentFrame = () => frameFor(shown, start.masses, key === 'moon' && special.checked,
-    isTrojan(key) && special.checked, com.checked);
+  const currentFrame = () => frameFor(shown, modelMasses, key === 'moon' && special.checked,
+    isTrojan(key) && special.checked, com.checked, ancestry, frozenAngle);
 
   // Store samples in the chosen reference frame, independently of camera zoom.
   function trail() {
@@ -116,6 +123,7 @@
       values,
       get head() { return head; },
       get count() { return count; },
+      endedAt: null,
       add(point) {
         values.set(point, head * 3);
         head = (head + 1) % maxTrail;
@@ -126,7 +134,7 @@
 
   function addTrails(t) {
     const frame = currentFrame();
-    histories.forEach((history, i) => history.add(coordinates(shown, i, frame)));
+    histories.forEach((history, i) => { if (active[i]) history.add(coordinates(shown, i, frame)); });
     if (ghost) comparisonHistories.forEach((history, i) => history.add(coordinates(shownGhost, i, frame)));
     lastTrail = t;
   }
@@ -143,8 +151,16 @@
     live = start.s.slice();
     ghost = experiment ? live.slice() : null;
     if (ghost) ghost[experiment === 'stability' ? 13 : 12] += experiment === 'stability' ? nudge() : 1e-6;
-    solver = P.integrator(start.masses, start.eps);
-    baseline = P.totals(live, start.masses, start.eps);
+    active = initialActive;
+    ancestry = slots;
+    frozenAngle = 0;
+    lastMerge = null;
+    el('collisionFlash').getAnimations().forEach(animation => animation.cancel());
+    modelMasses = start.masses;
+    modelRadii = start.radii;
+    eps = collision.checked ? P.SOFTENING : start.eps;
+    solver = P.integrator(start.masses, eps, collision.checked ? start.radii : null);
+    baseline = P.totals(live, start.masses, eps, collision.checked);
     time = solved = 0;
     firstCheck = checkCount = 0;
     stepTarget = null;
@@ -165,14 +181,19 @@
     status = null;
     blocked = false;
     clearTrails();
+    if (collision.checked) {
+      solver.advance([live], 0, 0, 3, capture);
+      sample(0);
+    }
     refresh();
     updateReadouts(performance.now());
   }
 
-  function choose(orbit, mode = experiment, run = !reduced.matches) {
+  function choose(orbit, mode = experiment, run = !reduced.matches, withCollisions = !!presets[orbit].collision) {
     key = orbit;
     definition = presets[key];
-    experiment = mode === 'stability' && !stabilityPresets.includes(key) ? '' : mode;
+    collision.checked = withCollisions;
+    experiment = withCollisions || (mode === 'stability' && !stabilityPresets.includes(key)) ? '' : mode;
     selected = 0;
     playing = run;
     modified = false;
@@ -192,6 +213,7 @@
       return;
     }
     experiment = mode;
+    if (mode) collision.checked = false;
     restart();
   }
 
@@ -210,8 +232,9 @@
 
   function fitBodies() {
     const frame = currentFrame();
-    const bodies = key === 'moon' && special.checked ? [1, 2] : [0, 1, 2];
-    span = Math.max(defaultSpan(), ...bodies.map(i => Math.hypot(...coordinates(shown, i, frame)) / 1.16));
+    const bodies = key === 'moon' && special.checked && !lastMerge ? [1, 2] : slots.filter(i => active[i]);
+    span = Math.max(defaultSpan(), ...bodies.map(i =>
+      (Math.hypot(...coordinates(shown, i, frame)) + (collision.checked ? modelRadii[i] : 0)) / 1.16));
     home();
   }
 
@@ -238,9 +261,10 @@
 
   const checkpoint = index => checks[(firstCheck + index) % checks.length];
 
-  function capture(t) {
+  function capture(t, event = null) {
     const next = checkpoint(checkCount++);
     next.t = t;
+    next.event = event;
     next.state.set(live);
     if (ghost) next.ghost.set(ghost);
   }
@@ -259,10 +283,41 @@
     }
   }
 
+  function showMerge(event, state) {
+    const { a, b } = event;
+    shown.set(event.before);
+    const before = currentFrame();
+    histories[a].add(coordinates(shown, a, before));
+    histories[b].add(coordinates(shown, b, before));
+    histories[b].endedAt = event.time;
+    if (ancestry[0] !== ancestry[1]) {
+      frozenAngle = Math.atan2(shown[6 * ancestry[1] + 1] - shown[6 * ancestry[0] + 1],
+        shown[6 * ancestry[1]] - shown[6 * ancestry[0]]);
+    }
+    active = event.active;
+    ancestry = ancestry.map(i => i === b ? a : i);
+    modelMasses = event.masses;
+    modelRadii = event.radii;
+    shown.set(state);
+    histories[a].add(coordinates(shown, a, currentFrame()));
+    lastTrail = event.time;
+    lastMerge = event;
+    baseline = event.after;
+    smoothDrift = filteredDrift = 0;
+    filteredMomentum = Math.hypot(...baseline.p);
+    lastRead = -Infinity;
+    if (!reduced.matches) {
+      el('collisionFlash').animate([{ opacity: 0.36 }, { opacity: 0 }], { duration: 540, easing: 'ease-out' });
+    }
+    refresh();
+  }
+
   function sample(t) {
     while (checkCount > 1 && checkpoint(1).t <= t) {
       firstCheck = (firstCheck + 1) % checks.length;
       checkCount--;
+      const next = checkpoint(0);
+      if (next.event) showMerge(next.event, next.state);
     }
     const a = checkpoint(0);
     if (checkCount === 1 || t <= a.t) {
@@ -271,14 +326,14 @@
       return;
     }
     const b = checkpoint(1), h = b.t - a.t, u = (t - a.t) / h;
-    P.interpolate(a.state, b.state, h, u, shown);
+    P.interpolate(a.state, b.event?.before ?? b.state, h, u, shown);
     if (ghost) P.interpolate(a.ghost, b.ghost, h, u, shownGhost);
   }
 
   function present(target) {
     // Every trail and chart sample uses the same timeline as the bodies.
-    while (Math.min(nextSample, ghost ? nextPlot : Infinity, key === 'kozai' ? nextElement : Infinity) <= target) {
-      const at = Math.min(nextSample, ghost ? nextPlot : Infinity, key === 'kozai' ? nextElement : Infinity);
+    const nextTime = () => Math.min(nextSample, ghost ? nextPlot : Infinity, key === 'kozai' && !lastMerge ? nextElement : Infinity);
+    for (let at = nextTime(); at <= target; at = nextTime()) {
       sample(at);
       if (at === nextSample) {
         addTrails(at);
@@ -292,8 +347,8 @@
         }
         nextPlot += plotEvery;
       }
-      if (key === 'kozai' && at === nextElement) {
-        const elements = P.innerElements(shown, start.masses);
+      if (key === 'kozai' && !lastMerge && at === nextElement) {
+        const elements = P.innerElements(shown, modelMasses);
         if (elements) elementsHistory.push([at, elements.e, elements.inclination]);
         if (elementsHistory.length > 840) elementsHistory.shift();
         nextElement += 0.5;
@@ -348,7 +403,7 @@
     const positions = [0, 1, 2].map(i => coordinates(shown, i, frame));
     const normalize = p => p.map(v => v / span);
     const points = positions.map(normalize);
-    const showHandles = editor.open && !playing;
+    const showHandles = editor.open && !playing && !lastMerge;
     const handles = showHandles ? points.map((p, i) => {
       const k = 6 * i + 3;
       const x = shown[k] - frame.velocity[0], y = shown[k + 1] - frame.velocity[1], z = shown[k + 2] - frame.velocity[2];
@@ -360,22 +415,24 @@
       return { tip: p.map((v, axis) => v + delta[axis]), timeScale, atRest };
     }) : null;
     let landmark = null;
-    if (isTrojan(key) && special.checked) {
+    if (isTrojan(key) && special.checked && !lastMerge) {
       const [sun, jupiter] = points;
       const dx = jupiter[0] - sun[0], dy = jupiter[1] - sun[1];
       const half = (key === 'trojan4' ? 1 : -1) * Math.sqrt(3) / 2;
       landmark = [sun[0] + 0.5 * dx - half * dy, sun[1] + 0.5 * dy + half * dx, sun[2]];
     }
-    const lunar = key === 'moon' && special.checked ? P.innerElements(shown, start.masses, true) : null;
+    const lunar = key === 'moon' && special.checked && !lastMerge ? P.innerElements(shown, modelMasses, true) : null;
     return {
       span, points, selected, handles, landmark, landmarkName: key === 'trojan4' ? 'L4' : 'L5',
       ghost: ghost && points.map((_, i) => normalize(coordinates(shownGhost, i, frame))),
-      trails: histories, comparisonTrails: comparisonHistories,
+      trails: histories, comparisonTrails: comparisonHistories, active,
       trailPhase: Math.min(1, (time - lastTrail) / sampleEvery),
+      trailAges: histories.map(history => history.endedAt === null ? 0 : (time - history.endedAt) / sampleEvery),
+      physicalRadii: collision.checked ? modelRadii.map(radius => radius / span) : null,
       trailCount: Math.round(maxTrail * trailLength.value / 100),
-      reference: !modified ? reference : null,
+      reference: !modified && !lastMerge ? reference : null,
       node: lunar?.node,
-      edge: isTriangle(key) ? 'triangle' : key === 'euler' || landmark ? 'line' : '',
+      edge: lastMerge ? '' : isTriangle(key) ? 'triangle' : key === 'euler' || landmark ? 'line' : '',
       radii: key === 'moon' ? [1.2, 0.95, 0.68] : isTrojan(key) ? [1.25, 0.87, 0.62] : [1, 1, 1]
     };
   }
@@ -383,7 +440,7 @@
   function setupDrag(canvas, renderer) {
     let drag = null;
     canvas.addEventListener('pointerdown', event => {
-      if (!editor.open || playing || drag || event.button !== 0 || !event.isPrimary) return;
+      if (!editor.open || playing || lastMerge || drag || event.button !== 0 || !event.isPrimary) return;
       const drawing = picture(), rect = canvas.getBoundingClientRect();
       const x = event.clientX - rect.left, y = event.clientY - rect.top;
       let closest = null;
@@ -445,15 +502,26 @@
     el('orbitStep').disabled = blocked;
     label('renderMode', view3d ? text.webgl : text.flat);
     el('cameraEdge').hidden = el('orbitRotateRow').hidden = el('depthNote').hidden = !view3d;
-    label('viewHelp', editor.open && !playing ? (view3d ? text.editOrbit : text.edit) : (view3d ? text.orbit : text.flatZoom));
+    const help = editor.open && !playing ? (lastMerge ? text.editAfterMerge : view3d ? text.editOrbit : text.edit)
+      : view3d ? text.orbit : text.flatZoom;
+    label('viewHelp', help);
     el('orbitPreset').value = key;
     el('stabilityPreset').value = stabilityPresets.includes(key) ? key : 'triangle';
     el('specialViewRow').hidden = key !== 'moon' && !isTrojan(key);
     label('specialViewLabel', key === 'moon' ? text.earthView : text.jupiterView);
     com.disabled = key === 'moon' && special.checked;
-    label('frameNote', key === 'moon' && special.checked ? text.earthFrame : isTrojan(key) && special.checked ? text.jupiterFrame : null);
-    el('lunarReadout').hidden = key !== 'moon' || !special.checked;
-    el('elementsPanel').hidden = key !== 'kozai';
+    label('frameNote', lastMerge ? null : key === 'moon' && special.checked ? text.earthFrame
+      : isTrojan(key) && special.checked ? text.jupiterFrame : null);
+    el('lunarReadout').hidden = key !== 'moon' || !special.checked || !!lastMerge;
+    el('elementsPanel').hidden = key !== 'kozai' || !!lastMerge;
+    el('collisionModeNote').hidden = el('collisionReport').hidden = !collision.checked;
+    el('orbitField7').parentElement.hidden = !collision.checked;
+    label('collisionEvent', lastMerge ? text.merged : text.waiting);
+    el('collisionTimeLine').toggleAttribute('data-pending', !lastMerge);
+    setText(el('collisionTime'), lastMerge ? lastMerge.time.toFixed(3) : '0.000');
+    setText(el('collisionBefore'), steady(lastMerge?.energyBefore.energy));
+    setText(el('collisionAfter'), steady(lastMerge?.after.energy));
+    setText(el('collisionHeat'), steady(lastMerge ? lastMerge.heat : NaN));
     el('orbitCompare').setAttribute('aria-pressed', experiment === 'butterfly');
     el('orbitStability').setAttribute('aria-pressed', experiment === 'stability');
     el('gapPanel').hidden = !experiment;
@@ -469,7 +537,10 @@
     setText(el('trailText'), trailLength.value + '%');
     for (const button of el('orbitGallery').querySelectorAll('button')) button.setAttribute('aria-pressed', button.dataset.orbit === key);
     const bodies = names();
-    el('bodyKey').querySelectorAll('span').forEach((node, i) => setText(node, tr(bodies[i])));
+    el('bodyKey').querySelectorAll('span').forEach((node, i) => {
+      node.hidden = !active[i];
+      setText(node, tr(lastMerge && ancestry.filter(slot => slot === i).length > 1 ? text.remnant : bodies[i]));
+    });
     el('editorBodies').querySelectorAll('button').forEach((node, i) => {
       setText(node, tr(bodies[i]));
       node.setAttribute('aria-pressed', selected === i);
@@ -488,7 +559,7 @@
     lastRead = timestamp;
     holdMetricHeights();
     // The conservation checks use an accepted RK state, never a display interpolation.
-    const now = P.totals(checkpoint(0).state, start.masses, start.eps);
+    const now = P.totals(checkpoint(0).state, modelMasses, eps, collision.checked);
     const absolute = Math.abs(baseline.energy) < 1e-10;
     const energyDrift = Math.abs(now.energy - baseline.energy) * (absolute ? 1 : 100 / Math.abs(baseline.energy));
     const dampTiny = (previous, value, floor) => {
@@ -505,7 +576,7 @@
     label('energyDriftLabel', absolute ? text.absoluteDrift : text.relativeDrift);
     setText(el('orbitMomentum'), magnitude(filteredMomentum, 1e-12));
     setText(el('orbitMomentumDrift'), magnitude(filteredDrift, 1e-12));
-    if (!status && (key === 'burrau' || key === 'inclined') && !modified && escapeDetected()) {
+    if (!status && !lastMerge && (key === 'burrau' || key === 'inclined') && !modified && escapeDetected()) {
       status = text.escape;
       label('experimentStatus', status);
     }
@@ -514,14 +585,14 @@
       if (isTriangle(key)) setText(el('shapeValue'), (1 + P.triangleDistortion(checkpoint(0).ghost)).toFixed(5));
       drawChart();
     }
-    if (key === 'kozai') {
-      const elements = P.innerElements(checkpoint(0).state, start.masses);
+    if (key === 'kozai' && !lastMerge) {
+      const elements = P.innerElements(checkpoint(0).state, modelMasses);
       setText(el('innerE'), elements ? elements.e.toFixed(3) : '—');
       setText(el('innerI'), elements ? elements.inclination.toFixed(1) + '°' : '—');
       drawElements();
     }
-    if (key === 'moon' && special.checked) {
-      const elements = P.innerElements(checkpoint(0).state, start.masses, true);
+    if (key === 'moon' && special.checked && !lastMerge) {
+      const elements = P.innerElements(checkpoint(0).state, modelMasses, true);
       const degrees = (elements?.node * 180 / Math.PI + 360) % 360;
       setText(el('lunarNode'), Number.isFinite(degrees) ? ((Math.round(degrees * 10) % 3600) / 10).toFixed(1) + '°' : '—');
     }
@@ -628,9 +699,15 @@
     const index = selected * 6;
     const bodyFields = el('bodyFields').querySelectorAll('input');
     bodyFields.forEach((input, i) => {
-      const value = i === 0 ? start.masses[selected] : start.s[index + i - 1];
+      const isRadius = i === fields.length - 1;
+      const value = i === 0 ? start.masses[selected] : isRadius ? start.radii[selected] : start.s[index + i - 1];
       const sliderValue = i === 0 ? massSlider(value) : value;
-      if (i !== 0) {
+      if (isRadius) {
+        const defaultRadius = start.radiusScale * Math.cbrt(start.masses[selected]);
+        input.min = 0;
+        input.max = Math.max(start.radiusScale * (key === 'moon' ? 0.002 : 5), 5 * defaultRadius, 1.2 * value);
+        input.step = 'any';
+      } else if (i !== 0) {
         const length = key === 'moon' ? (i < 4 ? 0.006 : 0.13) : (i < 4 ? Math.max(2, definition.span * 2) : 3);
         const mid = key === 'moon' ? presetPositions[index + i - 1] : 0;
         input.min = Math.min(mid - length, sliderValue - length * 0.1);
@@ -677,7 +754,11 @@
             input.value = massSlider(start.masses[selected]);
             return;
           }
+          const previousDefault = start.radiusScale * Math.cbrt(start.masses[selected]);
+          if (start.radii[selected] === previousDefault) start.radii[selected] = start.radiusScale * Math.cbrt(mass);
           start.masses[selected] = mass;
+        } else if (i === fields.length - 1) {
+          start.radii[selected] = value;
         } else {
           start.s[selected * 6 + i - 1] = value;
         }
@@ -685,6 +766,7 @@
         output.textContent = display;
         input.setAttribute('aria-valuetext', display);
         editStart();
+        if (i === 0) setEditorValues();
       });
     });
   }
@@ -694,18 +776,27 @@
 
   function buildPreview(orbit) {
     const setup = P.preset(orbit), { s, masses } = setup;
-    const integrator = P.integrator(masses, setup.eps);
+    const withCollisions = presets[orbit].collision;
+    const integrator = P.integrator(masses, setup.eps, withCollisions ? setup.radii : null);
     const paths = [[], [], []];
-    let t = 0, i = 0;
+    let t = 0, i = 0, previewActive = initialActive, previewMasses = masses;
+    const recordMerge = (_, event) => {
+      if (!event) return;
+      const frame = frameFor(event.before, previewMasses, false, false, true);
+      for (const body of [event.a, event.b]) paths[body].push(coordinates(event.before, body, frame));
+      previewActive = event.active;
+      previewMasses = event.masses;
+      paths[event.a].push(coordinates(s, event.a, frameFor(s, previewMasses, false, false, true)));
+    };
     const runs = [s];
     return () => {
       const deadline = performance.now() + 2;
       for (; i <= 300 && performance.now() < deadline; i++) {
         const target = presets[orbit].duration * i / 300;
-        t = integrator.advance(runs, t, target, 70);
+        t = integrator.advance(runs, t, target, 70, withCollisions ? recordMerge : null);
         if (t < target) return null;
-        const a = frameFor(s, masses, orbit === 'moon', isTrojan(orbit), true);
-        paths.forEach((path, b) => path.push(coordinates(s, b, a)));
+        const a = frameFor(s, previewMasses, orbit === 'moon', isTrojan(orbit), true);
+        paths.forEach((path, b) => { if (previewActive[b]) path.push(coordinates(s, b, a)); });
       }
       if (i < 301) return null;
       if (isTrojan(orbit)) {
@@ -898,7 +989,7 @@
     refresh();
   };
   el('orbitReset').onclick = () => restart();
-  el('restorePreset').onclick = () => { choose(key, experiment, false); };
+  el('restorePreset').onclick = () => { choose(key, experiment, false, collision.checked); };
   el('cameraHome').onclick = () => { span = defaultSpan(); home(); };
   el('cameraFit').onclick = fitBodies;
   el('cameraEdge').onclick = () => { rotate.checked = false; view3d?.edge(); };
@@ -907,6 +998,10 @@
   trailLength.oninput = () => {
     setText(el('trailText'), trailLength.value + '%');
     dirty = true;
+  };
+  collision.onchange = () => {
+    if (collision.checked) experiment = '';
+    restart(true);
   };
   for (const control of [com, special]) control.onchange = () => {
     span = defaultSpan();

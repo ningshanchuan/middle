@@ -73,6 +73,11 @@ window.ThreeBodyLesson = (() => {
       story: L('Released from rest in a 3–4–5 triangle, three bodies encounter one another until one escapes and two stay paired.', '三个天体从边长为 3、4、5 的三角形顶点静止释放，多次交会后，一颗逃离，另外两颗成为双星。'),
       duration: 85, span: 2.35, rate: 7, arrowTime: 0.37
     },
+    burrauCollision: {
+      name: L('Burrau 3–4–5 with collisions', '勾股三体 3–4–5 碰撞实验'),
+      story: L('Start with Burrau’s three resting stars and give them sizes you can see. The first close pass now ends in a merger. Watch the remaining pair approach again and compare the energy readings each time.', '从勃劳的三个静止天体出发，赋予它们可见的半径。第一次近距离交会现在会导致合并。观察剩下的两颗星再次靠近，并比较每次合并前后的能量读数。'),
+      duration: 4.3, span: 2.35, rate: 0.6, arrowTime: 0.37, collision: true
+    },
     equalTriangle: {
       name: L('Equal-mass triangle', '等质量三角形'),
       story: L('Three equal masses can rotate as a perfect triangle, but a small nudge grows and distorts it.', '三个等质量天体可以保持等边三角形旋转，但小小的初始偏移会放大，使三角形变形。'),
@@ -88,7 +93,7 @@ window.ThreeBodyLesson = (() => {
       explain: L('Newtonian gravity weakens with the square of distance. Doubling distance divides the pull by four.', '牛顿引力的大小与距离的平方成反比。距离加倍，引力变为四分之一。')
     },
     {
-      q: L('What should stay constant in an isolated three-body model?', '在一个与外界隔绝的三体模型里，哪些量应该保持不变？'),
+      q: L('What stays constant in an isolated three-body model when the bodies only interact through gravity?', '在一个与外界隔绝的三体模型里，如果天体之间只有引力作用，哪些量应该保持不变？'),
       options: [L('Every body’s speed', '每个天体的速率'), L('Total energy and total momentum', '总能量与总动量'), L('Every separation', '任意两个天体之间的距离'), L('Each body’s kinetic energy', '每个天体的动能')],
       answer: 1,
       explain: L('Gravity exchanges energy and momentum within the system while the totals are conserved.', '引力可以在系统内部重新分配能量与动量，系统的总能量和总动量守恒。')
@@ -128,13 +133,25 @@ window.ThreeBodyLesson = (() => {
       options: [L('At the center of Jupiter', '木星中心'), L('Around the Moon', '绕月球运行'), L('On the far side of the Sun from Jupiter', '太阳背对木星的一侧'), L('Near points 60° ahead of and behind Jupiter', '木星前方和后方各 60° 的点附近')],
       answer: 3,
       explain: L('The leading group stays near L4 and the trailing group stays near L5 as they orbit the Sun.', '两群小行星都绕太阳运行，前面一群留在 L4 附近，后面一群留在 L5 附近。')
+    },
+    {
+      q: L('Two stars merge in this model. Which quantity stays the same through the merge?', '在这个模型中，两颗星相撞合并。哪个量在合并前后保持不变？'),
+      options: [L('The sum of their speeds', '两颗星的速率之和'), L('Their total linear momentum', '两颗星的总线动量'), L('Their total kinetic energy', '两颗星的总动能'), L('The number of stars', '恒星的数量')],
+      answer: 1,
+      explain: L('The merged star carries the vector sum of both stars’ momenta.', '合并后的恒星带有原来两颗星动量的矢量和。')
+    },
+    {
+      q: L('What happens to the kinetic energy of the stars’ motion toward one another when they merge?', '两颗星相撞合并时，它们相对运动的动能去了哪里？'),
+      options: [L('It becomes internal energy such as heat', '转化为热等形式的内能'), L('It all becomes motion of the new star', '全都变成新恒星整体运动的动能'), L('It becomes extra momentum', '变成额外的动量'), L('It doubles', '变成原来的两倍')],
+      answer: 0,
+      explain: L('The two stars move together after contact. In the model, the kinetic energy of their relative motion becomes heat.', '两颗星相碰后作为一个整体运动。在模型中，它们相对运动的动能转化为热。')
     }
   ];
 
   const groups = {
-    formulaListen: ['stepText', 'conservationText'],
+    formulaListen: ['stepText', 'conservationText', 'collisionModel'],
     orbitListen: ['binaryText', 'chaosText', 'stabilityText'],
-    realListen: ['alphaText', 'novelText']
+    realListen: ['alphaText', 'novelText', 'stellarCollision']
   };
   const plain = html => {
     const template = document.createElement('template');

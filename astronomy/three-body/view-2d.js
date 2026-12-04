@@ -88,18 +88,19 @@ window.ThreeBodyFlat = (() => {
       }
       const drawTrails = (histories, bodies, faded) => histories.forEach(({ head, count, values }, body) => {
         const length = Math.min(count, data.trailCount);
-        if (!length) return;
+        const age = faded ? 0 : data.trailAges[body];
+        if (!length || age >= data.trailCount) return;
         ctx.strokeStyle = ctx.shadowColor = colors[body];
         ctx.lineWidth = faded ? 1 : 1.6;
         ctx.shadowBlur = faded ? 0 : 6;
         for (let band = 0; band < 4; band++) {
           const first = Math.floor(band * length / 4), last = Math.floor((band + 1) * length / 4);
           if (last === first) continue;
-          const remaining = Math.max(0, 1 - (length - (first + last) / 2 + data.trailPhase) / Math.max(1, data.trailCount - 1));
+          const remaining = Math.max(0, 1 - (length - (first + last) / 2 + data.trailPhase + age) / Math.max(1, data.trailCount - 1));
           ctx.globalAlpha = (faded ? 0.3 : 0.82) * remaining ** 2;
           ctx.beginPath();
           for (let i = first; i <= last; i++) {
-            if (i === length) { at(bodies[body]); break; }
+            if (i === length) { if (faded || data.active[body]) at(bodies[body]); break; }
             const k = ((head - length + i + maxTrail) % maxTrail) * 3;
             const px = x(values[k] / data.span), py = y(values[k + 1] / data.span);
             if (i === first) ctx.moveTo(px, py); else ctx.lineTo(px, py);
@@ -133,13 +134,19 @@ window.ThreeBodyFlat = (() => {
         ctx.fillText(data.landmarkName, cx + 8, cy + 15);
       }
       const drawBodies = (bodies, faded) => bodies.forEach(([u, v], i) => {
-        const cx = x(u), cy = y(v), radius = (faded ? 12 : 19) * data.radii[i];
-        if (cx < -radius || cy < -radius || cx > w + radius || cy > h + radius) return;
+        if (!data.active[i]) return;
+        const cx = x(u), cy = y(v), physical = data.physicalRadii?.[i] * p.scale;
+        const glow = data.physicalRadii ? physical + 8 : (faded ? 12 : 19) * data.radii[i];
+        if (cx < -glow || cy < -glow || cx > w + glow || cy > h + glow) return;
         ctx.globalAlpha = faded ? 0.42 : 1;
-        ctx.drawImage(sprites[i], cx - radius, cy - radius, 2 * radius, 2 * radius);
+        ctx.drawImage(sprites[i], cx - glow, cy - glow, 2 * glow, 2 * glow);
+        if (physical > 0) {
+          ctx.fillStyle = colors[i];
+          ctx.beginPath(); ctx.arc(cx, cy, physical, 0, 2 * Math.PI); ctx.fill();
+        }
         if (faded || (data.handles && data.selected === i)) {
           ctx.strokeStyle = colors[i]; ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.arc(cx, cy, faded ? 8 : 10, 0, 2 * Math.PI); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, faded ? 8 : Math.max(10, (physical || 0) + 3), 0, 2 * Math.PI); ctx.stroke();
         }
         ctx.globalAlpha = 1;
       });
