@@ -477,9 +477,16 @@
     dirty = true;
   }
 
+  // Owner: "点播放的时候跳". The metric cells changed height when playback started (the drift line re-wrapped),
+  // which moved every section below. Keep each cell at the tallest height it has had, so play/pause never shifts layout.
+  const holdMetricHeights = () => document.querySelectorAll('.orbit-metrics dt, .orbit-metrics dd').forEach(cell => {
+    const h = cell.getBoundingClientRect().height;
+    if (h > (parseFloat(cell.style.minHeight) || 0)) cell.style.minHeight = Math.ceil(h) + 'px';
+  });
   function updateReadouts(timestamp) {
     const elapsed = Math.max(0, timestamp - lastRead);
     lastRead = timestamp;
+    holdMetricHeights();
     // The conservation checks use an accepted RK state, never a display interpolation.
     const now = P.totals(checkpoint(0).state, start.masses, start.eps);
     const absolute = Math.abs(baseline.energy) < 1e-10;
