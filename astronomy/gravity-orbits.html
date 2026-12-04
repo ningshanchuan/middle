@@ -27,6 +27,19 @@
 .stat{background:var(--surface-2);border-radius:10px;padding:6px 10px;font-weight:800;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums}
 .stat small{display:block;color:var(--ink-2);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
 .stat.wide{grid-column:1/-1}
+#explore .explorer{align-items:start}
+#explore #stage,#explore #info{block-size:690px}
+#explore #info{overflow:auto;scrollbar-gutter:stable}
+#live .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#explore #info h3{min-block-size:2lh;flex:none}
+#explore #info .orbit-intro{min-block-size:5lh;flex:none;margin:0}
+#live .lab-readout{display:block}
+#live .stat:nth-child(-n+4) small{min-block-size:2.6em}
+#live .live-result{min-block-size:2lh}
+#baryTOut{--lab-readout-width:8ch}
+@media (max-width:980px){#explore #stage{block-size:560px}}
+@media (max-width:560px){#explore #stage{block-size:460px}}
+
 .pill output{min-width:64px;font-variant-numeric:tabular-nums}
 .tbtn.go{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 #lawBox{min-height:330px}
@@ -73,6 +86,7 @@
       <div class="toolbar">
         <button class="tbtn go" id="fireBtn" data-zh="🚀 发射">🚀 Launch</button>
         <button class="tbtn" id="storyBtn" data-zh="🎬 牛顿的炮弹（故事）">🎬 Newton’s cannonball (story)</button>
+        <button class="tbtn" id="fitBtn" data-zh="🔍 查看完整轨迹">🔍 Fit trajectory</button>
         <button class="tbtn" id="clearBtn" data-zh="🧹 清除轨迹">🧹 Clear paths</button>
         <button class="tbtn" id="resetBtn" data-zh="⌂ 重置">⌂ Reset</button>
         <button class="tbtn on" id="forceBtn" data-zh="🏹 力的箭头">🏹 Forces</button>
@@ -188,7 +202,7 @@
     <div class="card simside">
       <div class="pbtns" id="barySys" style="display:flex;flex-wrap:wrap;gap:6px"></div>
       <label class="ctl" id="baryQRow" hidden><span><span data-zh="质量比（大 ÷ 小）">Mass ratio (big ÷ small)</span>: <b id="baryQOut">4</b></span><input id="baryQ" type="range" min="1" max="100" step="1" value="4"></label>
-      <div class="timebar"><button id="baryRun" aria-label="Play">⏸</button><input id="baryT" type="range" min="0" max="1000" value="0" aria-label="Time through one orbit"><output id="baryTOut">0 d</output></div>
+      <div class="timebar"><button id="baryRun" aria-label="Play">⏸</button><input id="baryT" type="range" min="0" max="1000" value="0" aria-label="Time through one orbit"><output id="baryTOut" class="lab-readout lab-readout-fixed">0 d</output></div>
       <div id="baryGuess" style="background:var(--surface-2);border-radius:14px;padding:10px 12px">
         <b id="baryGQ" style="display:block;margin-bottom:6px"></b>
         <div class="btnrow"><button class="btn ghost" data-g="in" data-zh="在里面">Inside</button><button class="btn ghost" data-g="out" data-zh="在外面">Outside</button></div>
@@ -331,15 +345,28 @@ const App = window.GRAV = { sel:null, PARTS, three:null, result:null, landKm:nul
 App.select = (k, from3D) => { App.sel = k; renderInfo(); renderChips(); if (App.three && !from3D) App.three.focus(k); };
 const statRow = (l, v, wide) => `<div class="stat${wide ? ' wide' : ''}"><small>${Lab.L(l)}</small>${v}</div>`;
 const kms = v => `${v.toFixed(1)} ${zh() ? '千米/秒' : 'km/s'}`;
+const liveFields = [
+  o('Launch speed','发射速度'), o('Planet mass','行星质量'), o('Circular-orbit speed here','此高度的圆轨道速度'),
+  o('Escape speed here','此高度的逃逸速度'), o('Now: height · speed','现在：高度 · 速度'), o('Result','结果')
+];
 function liveHTML(){
+  return '<div class="stats">' + liveFields.map((label, i) => statRow(label,
+    `<span class="lab-readout${i === 5 ? ' live-result' : ''}"></span>`, i >= 4)).join('') + '</div>';
+}
+function updateLive(){
+  const el = Lab.$('#live'); if (!el) return;
   const m = +Lab.$('#mass').value, v = +Lab.$('#spd').value, f = App.flying;
   const res = App.result ? Lab.L(PARTS[App.result].name) + (App.result === 'fall' && App.landKm != null ? (zh() ? `(落在 ${Math.round(App.landKm).toLocaleString('en-US')} 千米外)` : ` (landed ${Math.round(App.landKm).toLocaleString('en-US')} km away)`) : '') : Lab.L(o('Launch to find out!','发射看看！'));
-  return `<div class="stats">${statRow(o('Launch speed','发射速度'), kms(v))}${statRow(o('Planet mass','行星质量'), zh() ? `地球的 ${m} 倍` : `${m} × Earth`)}
-    ${statRow(o('Circular-orbit speed here','此高度的圆轨道速度'), kms(vCirc(m)))}${statRow(o('Escape speed here','此高度的逃逸速度'), kms(vEsc(m)))}
-    ${f ? statRow(o('Now: height · speed','现在：高度 · 速度'), `${Math.round(f.alt).toLocaleString('en-US')} ${zh() ? '千米' : 'km'} · ${kms(f.v)}`, true) : ''}
-    ${statRow(o('Result','结果'), res, true)}</div>`;
+  const values = [kms(v), zh() ? `地球的 ${m} 倍` : `${m} × Earth`, kms(vCirc(m)), kms(vEsc(m)),
+    f ? `${Math.round(f.alt).toLocaleString('en-US')} ${zh() ? '千米' : 'km'} · ${kms(f.v)}` : '—', res];
+  el.querySelectorAll('small').forEach((label, i) => {
+    const text = Lab.L(liveFields[i]);
+    if (label.textContent !== text) label.textContent = text;
+  });
+  el.querySelectorAll('.lab-readout').forEach((out, i) => {
+    if (out.textContent !== values[i]) out.textContent = values[i];
+  });
 }
-function updateLive(){ const el = Lab.$('#live'); if (el) el.innerHTML = liveHTML(); }
 // Use the same read-aloud units for the live panel and the crawler.
 const PANEL_PARTS = 'h3,h4,p,li,.job,.memory,.mix,.pline,figcaption';
 function panelUnits(panel){
@@ -398,7 +425,7 @@ function infoMarkup(k, live = ''){
   const d = PARTS[k], outcome = !PART_ORDER.includes(k);
   return `<span class="tag pline">${Lab.L(outcome ? o('Result of your launch','发射结果') : o('Part of the model','模型的组成部分'))}</span>
     <h3><span class="dot" style="background:${d.color}"></span>${Lab.L(d.name)}</h3>
-    <div class="job">${Lab.L(d.job)}</div>
+    <div class="job${live ? ' orbit-intro' : ''}">${Lab.L(d.job)}</div>
     ${live}
     <ul>${Lab.L(d.facts).map(f => `<li>${f}</li>`).join('')}</ul>${realFig(k)}
     <div class="memory"><b>${Lab.L(o('💡 Memory hint','💡 记忆小窍门'))}</b>${Lab.L(d.hint)}</div>
@@ -406,14 +433,16 @@ function infoMarkup(k, live = ''){
 }
 registerPanels(Lab.$('#info'), Object.keys(PARTS), k => infoMarkup(k));
 function renderInfo(){
-  const box = Lab.$('#info'), k = App.sel;
+  const box = Lab.$('#info'), k = App.sel, live = box.querySelector('#live');
   if (!k){
     box.innerHTML = `<span class="tag">${Lab.L(o('Orbit sandbox','轨道实验'))}</span>
       <h3>${Lab.L(o('Newton’s cannonball','牛顿的炮弹'))}</h3>
-      <p class="muted" style="margin:0">${Lab.L(o('A cannon sits on top of a giant mountain. Choose a launch speed, predict what will happen, then press Launch. Will the ball fall back, orbit, or escape?','一门大炮架在一座巨大的高山顶上。选一个发射速度，先预测会发生什么，再按“发射”。炮弹会落回地面、绕行星运行，还是逃逸？'))}</p>
+      <p class="muted orbit-intro">${Lab.L(o('A cannon sits on top of a giant mountain. Choose a launch speed, predict what will happen, then press Launch. Will the ball fall back, orbit, or escape?','一门大炮架在一座巨大的高山顶上。选一个发射速度，先预测会发生什么，再按“发射”。炮弹会落回地面、绕行星运行，还是逃逸？'))}</p>
       <div id="live">${liveHTML()}</div>
       <div class="memory"><b>${Lab.L(o('💡 Memory hint','💡 记忆小窍门'))}</b>${Lab.L(o('Orbit = inertia (keeps going straight) + gravity (pulls toward the center).','轨道 = 惯性（保持直线前进）+ 引力（拉向中心）。'))}</div>
       <div class="nav"><button id="startBtn">${Lab.L(o('Meet the parts ▶','认识各部分 ▶'))}</button></div>`;
+    if (live) box.querySelector('#live').replaceWith(live);
+    updateLive();
     Lab.$('#startBtn').onclick = () => App.select('planet');
     return;
   }
@@ -421,6 +450,8 @@ function renderInfo(){
   box.innerHTML = infoMarkup(k, `<div id="live">${liveHTML()}</div>`) + `
     <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
     <div class="nav"><button id="pPrev">${Lab.L(o('◀ Previous','◀ 上一个'))}</button><button id="pNext">${Lab.L(o('Next ▶','下一个 ▶'))}</button></div>`;
+  if (live) box.querySelector('#live').replaceWith(live);
+  updateLive();
   Lab.$('#speakBtn').onclick = () => speakPanel(box);
   const j = outcome ? -1 : i, n = PART_ORDER.length;
   Lab.$('#pPrev').onclick = () => App.select(PART_ORDER[(j - 1 + n) % n]); Lab.$('#pNext').onclick = () => App.select(PART_ORDER[(j + 1) % n]);
@@ -699,10 +730,11 @@ renderInfo(); renderChips(); sandboxOutputs(); lawUpdate(); kepNote(); renderWei
   const baryPairs = KEYS.map(k => SYS[k]).filter(s => !s.custom);
   registerPanels($('#baryGQ'), baryPairs, baryQuestion, true);
   registerPanels($('#baryMsg'), baryPairs.flatMap(s => [[s, true], [s, false]]), ([s, ok]) => baryFeedback(ok) + baryResult(s), true);
+  const baryTime = Lab3D.readout('#baryTOut');
   function readout(){
     table();
     const s = SYS[st.k], r1 = r1Of(s), pct = r1 / s.R1 * 100, v = 2 * Math.PI * r1 / (s.P * 86400) * 1000, known = st.guessed[st.k] || s.custom;
-    $('#baryTOut').textContent = fmtP(st.ph * s.P);
+    baryTime(fmtP(st.ph * s.P), true);
     $('#baryT').value = Math.round(st.ph * 1000);
     $('#baryD').textContent = fmtKm(r1);
     $('#baryPct').textContent = known ? (pct >= 10 ? `${Math.round(pct)}%` : pct >= .1 ? `${pct.toFixed(1)}%` : `${pct.toFixed(2)}%`) : '?';
@@ -724,9 +756,10 @@ renderInfo(); renderChips(); sandboxOutputs(); lawUpdate(); kepNote(); renderWei
   $('#baryT').oninput = () => { setRun(false); st.ph = +$('#baryT').value / 1000; readout(); draw(); };
   function setRun(r){ st.run = r; $('#baryRun').textContent = r ? '⏸' : '▶'; st.last = performance.now(); }
   $('#baryRun').onclick = () => setRun(!st.run);
+  document.addEventListener('visibilitychange', () => { st.last = performance.now(); });
   function loop(now){
-    const dt = Math.min(.1, (now - st.last) / 1000); st.last = now;
-    if (st.run && box.getBoundingClientRect().bottom > 0 && box.getBoundingClientRect().top < innerHeight){ st.ph = (st.ph + dt / 8) % 1; $('#baryTOut').textContent = fmtP(st.ph * SYS[st.k].P); $('#baryT').value = Math.round(st.ph * 1000); draw(); }
+    const dt = Math.max(0, (now - st.last) / 1000); st.last = now;
+    if (st.run && box.getBoundingClientRect().bottom > 0 && box.getBoundingClientRect().top < innerHeight){ st.ph = (st.ph + dt / 8) % 1; baryTime(fmtP(st.ph * SYS[st.k].P)); $('#baryT').value = Math.round(st.ph * 1000); draw(); }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
@@ -912,10 +945,14 @@ function newTrail(){
   const line = new THREE.Line(g, new THREE.LineBasicMaterial({ color:TRAIL_COLS[trailN++ % TRAIL_COLS.length], transparent:true, opacity:1 })); line.frustumCulled = false; scene.add(line);
   trails.push(line); if (trails.length > 5){ const old = trails.shift(); scene.remove(old); old.geometry.dispose(); }
   trails.forEach((t, i) => t.material.opacity = i === trails.length - 1 ? 1 : .45);
-  line.userData.n = 0; return line;
+  line.userData.n = 0; line.userData.extent = R0; return line;
 }
-function pushTrail(line, x, y){ const n = line.userData.n; if (n >= MAXP) return; line.geometry.attributes.position.setXYZ(n, x, y, 0); line.userData.n = n + 1; line.geometry.setDrawRange(0, n + 1); line.geometry.attributes.position.needsUpdate = true; }
-function clearTrails(){ trails.forEach(t => { scene.remove(t); t.geometry.dispose(); }); trails.length = 0; }
+function pushTrail(line, x, y){ const n = line.userData.n; line.userData.extent = Math.max(line.userData.extent, Math.hypot(x, y)); if (n >= MAXP) return; line.geometry.attributes.position.setXYZ(n, x, y, 0); line.userData.n = n + 1; line.geometry.setDrawRange(0, n + 1); line.geometry.attributes.position.needsUpdate = true; }
+function clearTrails(){
+  const active = S.on ? S.trail : null;
+  trails.forEach(t => { scene.remove(t); t.geometry.dispose(); }); trails.length = 0;
+  if (active){ S.trail = newTrail(); pushTrail(S.trail, S.x, S.y); }
+}
 const gArrow = new THREE.ArrowHelper(new V(0, -1, 0), new V(), .6, 0xff5a6e, .12, .07), vArrow = new THREE.ArrowHelper(new V(1, 0, 0), new V(), .6, 0x3ed596, .12, .07);
 scene.add(gArrow, vArrow); ctx.pickable(gArrow, 'gravity'); ctx.pickable(vArrow, 'inertia');
 [gArrow, vArrow].forEach(a => a.traverse(c => { if (c.material){ c.material.depthTest = false; c.material.transparent = true; c.renderOrder = 10; } }));   // force arrows are a diagram overlay: draw them over the planet
@@ -931,11 +968,17 @@ const labels = {
 };
 
 /* ---------- physics (plane z = 0; units: planet radii, km/s) ---------- */
-const S = { on:false, x:0, y:R0, vx:0, vy:0, swept:0, ang:Math.PI / 2, rmax:R0, trail:null, orbited:false, escaped:false };
+const S = { on:false, x:0, y:R0, vx:0, vy:0, swept:0, ang:Math.PI / 2, trail:null, orbited:false, escaped:false };
 const GM = () => +massEl.value * 7.905 * 7.905, RATE = .165, H = .0012;
+const previous = { x:0, y:R0, vx:0, vy:0 };
+let debt = 0, modelTime = null, nextLive = 0;
+document.addEventListener('visibilitychange', () => { modelTime = null; });
+
 function launch(v = +spdEl.value){
   const la = App.launchAngle ? App.launchAngle() * Math.PI / 180 : 0;   // 🚀 Advanced: launch angle (always 0 in Basic)
-  Object.assign(S, { on:true, x:0, y:R0, vx:v * Math.cos(la), vy:v * Math.sin(la), swept:0, ang:Math.PI / 2, rmax:R0, orbited:false, escaped:false });
+  Object.assign(S, { on:true, x:0, y:R0, vx:v * Math.cos(la), vy:v * Math.sin(la), swept:0, ang:Math.PI / 2, orbited:false, escaped:false });
+  debt = 0; modelTime = performance.now() / 1000; nextLive = modelTime + .25;
+  Object.assign(previous, { x:S.x, y:S.y, vx:S.vx, vy:S.vy });
   S.trail = newTrail(); pushTrail(S.trail, 0, R0);
   App.result = null; App.landKm = null; App.flying = { alt:(R0 - 1) * 6371, v };
   if (v < .05){ finish('fall'); S.on = false; }
@@ -950,10 +993,12 @@ function step(h){
   return r;
 }
 function simulate(dt){
-  let T = dt * RATE * +warpEl.value, n = Math.min(6000, Math.ceil(T / H)), h = T / n;
-  for (let i = 0; i < n; i++){
-    const r = step(h);
-    const a = Math.atan2(S.y, S.x); let d = a - S.ang; d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2; S.swept += d; S.ang = a; S.rmax = Math.max(S.rmax, r);
+  debt += dt * RATE * +warpEl.value;
+  while (debt >= H){
+    debt -= H;
+    Object.assign(previous, { x:S.x, y:S.y, vx:S.vx, vy:S.vy });
+    const r = step(H);
+    const a = Math.atan2(S.y, S.x); let d = a - S.ang; d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2; S.swept += d; S.ang = a;
     if (r <= 1){ const f = 1.002 / r; S.x *= f; S.y *= f; S.on = false; pushTrail(S.trail, S.x, S.y); finish('fall'); return; }
     const tr = S.trail, last = tr.userData.n - 1, px = tr.geometry.attributes.position.getX(last), py = tr.geometry.attributes.position.getY(last);
     if (Math.hypot(S.x - px, S.y - py) > .01 + r * .004) pushTrail(tr, S.x, S.y);
@@ -986,22 +1031,32 @@ Lab.$('#storyBtn').onclick = () => story.start();
 Lab.$('#fireBtn').onclick = () => { if (story.active) story.stop(); launch(); };
 Lab.$('#clearBtn').onclick = () => { clearTrails(); if (!S.on){ S.trail = null; S.x = 0; S.y = R0; } };
 Lab.$('#resetBtn').onclick = () => { if (story.active) story.stop(); S.on = false; clearTrails(); Object.assign(S, { x:0, y:R0, vx:0, vy:0, trail:null }); spdEl.value = 5; massEl.value = 1; warpEl.value = 2; App.result = null; App.flying = null; sandboxOutputs(); App.select(null, true); ctx.flyToPose(...homePose()); };
+Lab.$('#fitBtn').onclick = () => {
+  const extent = Math.max(R0, ...trails.map(trail => trail.userData.extent));
+  const halfAngle = Math.atan(Math.tan(camera.fov * Math.PI / 360) * Math.min(1, camera.aspect));
+  const distance = extent * 1.15 / Math.sin(halfAngle);
+  controls.maxDistance = Math.max(controls.maxDistance, distance);
+  ctx.flyTo([0, 0, 0], distance);
+};
 Lab.$('#forceBtn').onclick = () => { forcesOn = !forcesOn; Lab.$('#forceBtn').classList.toggle('on', forcesOn); };
 Lab.$('#labelBtn').onclick = () => { labelsOn = !labelsOn; Lab.$('#labelBtn').classList.toggle('on', labelsOn); };
 massEl.addEventListener('input', () => { if (S.on){ /* changing mass mid-flight re-evaluates the outcome from here */ S.orbited = S.escaped = false; S.swept = 0; } });
 App.three = { ctx, focus };
 
 /* ---------- per-frame ---------- */
-const dirV = new V(), dirG = new V(); let liveT = 0;
+const dirV = new V(), dirG = new V();
+const mixState = (key, alpha) => previous[key] + (S[key] - previous[key]) * alpha;
 const labOff = () => camera.position.distanceTo(controls.target) * .022;   // keep arrow labels apart when zoomed out
 ctx.onFrame((dt, t) => {
-  if (S.on) simulate(dt);
-  const resting = !S.on && !S.trail;
-  ball.position.set(S.on || S.trail ? S.x : 0, S.on || S.trail ? S.y : R0, 0);
+  const elapsed = modelTime === null ? 0 : Math.max(0, t - modelTime);
+  modelTime = t;
+  if (S.on) simulate(elapsed);
+  const resting = !S.on && !S.trail, alpha = S.on ? debt / H : 1;
+  ball.position.set(resting ? 0 : mixState('x', alpha), resting ? R0 : mixState('y', alpha), 0);
   const r = ball.position.length(), mu = GM();
   /* velocity: real velocity in flight, the chosen launch speed when waiting */
   const la0 = App.launchAngle ? App.launchAngle() * Math.PI / 180 : 0;
-  const vx = S.on ? S.vx : +spdEl.value * Math.cos(la0), vy = S.on ? S.vy : +spdEl.value * Math.sin(la0), sp = Math.hypot(vx, vy);
+  const vx = S.on ? mixState('vx', alpha) : +spdEl.value * Math.cos(la0), vy = S.on ? mixState('vy', alpha) : +spdEl.value * Math.sin(la0), sp = Math.hypot(vx, vy);
   const showV = forcesOn && (S.on || resting) && sp > .05;
   vArrow.visible = ghost.visible = showV;
   if (showV){ dirV.set(vx, vy, 0).normalize(); const len = .15 + sp * .07; vArrow.position.copy(ball.position); vArrow.setDirection(dirV); vArrow.setLength(len, .1, .06);
@@ -1012,13 +1067,7 @@ ctx.onFrame((dt, t) => {
     gArrow.position.copy(ball.position); gArrow.setDirection(dirG); gArrow.setLength(len, .1, .06); gTip.position.copy(ball.position).addScaledVector(dirG, len + .05 + labOff()); }
   labels.gravity.visible = labelsOn && gArrow.visible; labels.inertia.visible = labelsOn && vArrow.visible;
   labels.planet.visible = labels.cannon.visible = labelsOn;
-  /* keep long trajectories in view */
-  if (S.on){
-    const need = Math.min(90, S.rmax * 1.25 / (Math.tan(camera.fov * Math.PI / 360) * Math.min(1, camera.aspect)));
-    const off = camera.position.clone().sub(controls.target), dist = off.length();
-    if (need > dist) camera.position.copy(controls.target).addScaledVector(off.normalize(), dist + (need - dist) * Math.min(1, dt * 1.5));
-  }
-  if ((liveT += dt) > .3){ liveT = 0; updateLive(); }
+  if (S.on && t >= nextLive){ nextLive = t + .25; updateLive(); }
 });
 </script>
 </body>

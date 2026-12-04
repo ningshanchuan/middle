@@ -21,6 +21,9 @@
 <script src="../shared/lab.js"></script>
 <script src="../shared/photos.js"></script>
 <style>
+.playback-caption{display:grid;min-width:0}
+.playback-caption>*{grid-area:1/1;min-width:0}
+.playback-caption>[aria-hidden=true]{visibility:hidden;pointer-events:none}
 .mbar{margin-top:18px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .mbar .ms{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--ink-2)}
 .mbar .st{letter-spacing:1px;color:var(--warn);font-size:16px}
@@ -50,6 +53,10 @@
 .daylog th{background:var(--surface-2)}
 .shbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #eggBox{min-height:400px}
+#eggOut{--lab-readout-width:7ch}
+#eggOut,#eggP,#eggX{font-family:Nunito,"Microsoft YaHei",system-ui,sans-serif}
+#eggs .counters{grid-template-columns:repeat(2,minmax(0,1fr))}
+#eggP,#eggX{white-space:nowrap}
 @media (max-width:760px){.game2 .counters{grid-template-columns:1fr 1fr}.mk5{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){#mkStage{min-height:420px}#eggBox{min-height:320px}}
 </style>
@@ -137,9 +144,11 @@
   <div class="sim">
     <div class="card simbox" id="eggBox"><canvas id="eggCv" aria-label="US average egg prices 2019–2026"></canvas></div>
     <div class="card simside">
-      <div class="timebar"><button id="eggPlay" aria-label="Play">▶</button><input type="range" id="eggT" min="0" max="93" value="74" aria-label="Month"><output id="eggOut">2025-03</output></div>
-      <div class="counters"><div class="counter"><b id="eggP">$6.23</b><span data-zh="一打鸡蛋均价">avg. price per dozen</span></div><div class="counter"><b id="eggX">4.0×</b><span data-zh="相当于 2019 年 1 月的">vs. January 2019</span></div></div>
-      <div class="mix" style="margin:0"><b data-zh="🐔 发生了什么？">🐔 What happened?</b><span id="eggNote"></span></div>
+      <div class="timebar"><button id="eggPlay" aria-label="Play">▶</button><input type="range" id="eggT" min="0" max="93" value="74" aria-label="Month"><output id="eggOut" class="lab-readout lab-readout-fixed">2025-03</output></div>
+      <div class="counters"><div class="counter"><b id="eggP" class="lab-readout">$6.23</b><span data-zh="一打鸡蛋均价">avg. price per dozen</span></div><div class="counter"><b id="eggX" class="lab-readout">4.0×</b><span data-zh="相当于 2019 年 1 月的">vs. January 2019</span></div></div>
+      <div class="mix playback-caption" style="margin:0" id="eggCaption">
+        <div class="lab-readout" id="eggNote"><b id="eggTitle"></b><span></span></div>
+      </div>
     </div>
   </div>
   <p class="muted" style="font-size:12.5px;margin-top:8px" data-zh="数据来源：美国劳工统计局（BLS）平均价格数据，经圣路易斯联储 FRED 数据库，序列 APU0000708111（美国城市平均，一打 A 级大鸡蛋），获取于 2026 年 11 月。2025 年 10 月因联邦政府停摆没有发布数据，图中留空。">Source: U.S. Bureau of Labor Statistics average price data via the St. Louis Fed’s FRED database, series APU0000708111 (U.S. city average, eggs, Grade A, large, per dozen), retrieved November 2026. No figure was published for October 2025 because of the federal government shutdown, so the line has a gap there.</p>
@@ -179,7 +188,61 @@ const o = (en, zh) => ({en, zh});
 /* ================= page kit (shared by the economics lessons) ================= */
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const fmtL = (obj, v) => Lab.L(obj).replace(/\{(\w+)\}/g, (_, k) => v[k]);
-function fitCanvas(cv){ const r = cv.parentElement.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.max(1, r.width * d); cv.height = Math.max(1, r.height * d); const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return { g, W:r.width, H:r.height }; }
+function fitCanvas(cv){
+  const r = cv.parentElement.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+  const width = Math.max(1, Math.floor(r.width * d)), height = Math.max(1, Math.floor(r.height * d));
+  if (cv.width !== width) cv.width = width;
+  if (cv.height !== height) cv.height = height;
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+  return { g, W:r.width, H:r.height };
+}
+function setText(el, value){
+  const text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+function playTimeline(input, button, stepMs, read, draw = () => {}, onStep){
+  let frame = null, position = +input.value, origin = position, started = 0, lastRead = 0;
+  const redraw = () => draw(position);
+  function sync(){
+    read(Math.floor(position));
+    redraw();
+  }
+  function tick(now){
+    const previous = Math.floor(position), end = +input.max;
+    position = Math.min(end, origin + Math.max(0, now - started) / stepMs);
+    const value = Math.floor(position);
+    if (value !== previous) input.value = value;
+    const refresh = value !== previous && onStep?.(previous, value);
+    if (refresh || now - lastRead >= 250 || value === end){
+      read(value);
+      lastRead = now;
+    }
+    redraw();
+    frame = value < end ? requestAnimationFrame(tick) : null;
+    if (frame === null) setText(button, '▶');
+  }
+  function seek(){
+    position = origin = +input.value;
+    started = lastRead = performance.now();
+    sync();
+  }
+  input.addEventListener('input', seek);
+  button.onclick = () => {
+    if (frame !== null){
+      cancelAnimationFrame(frame);
+      frame = null;
+      setText(button, '▶');
+      sync();
+      return;
+    }
+    if (position >= +input.max){ input.value = input.min; seek(); }
+    origin = position;
+    started = lastRead = performance.now();
+    setText(button, '⏸');
+    frame = requestAnimationFrame(tick);
+  };
+  return { sync, redraw };
+}
 function makeMissions(M, R){
   const S = {}; M.forEach(m => S[m.id] = 0);
   function render(){
@@ -424,7 +487,9 @@ const CARDS = [
 /* ================= Real data: egg prices (BLS via FRED, APU0000708111) ================= */
 const EGGS = [1.554,1.557,1.544,1.463,1.362,1.203,1.243,1.219,1.383,1.282,1.405,1.535,1.461,1.449,1.525,2.019,1.640,1.554,1.401,1.328,1.353,1.408,1.450,1.481,1.466,1.597,1.625,1.620,1.625,1.642,1.642,1.709,1.835,1.821,1.718,1.788,1.929,2.005,2.046,2.520,2.863,2.707,2.936,3.116,2.902,3.419,3.589,4.250,4.823,4.211,3.446,3.270,2.666,2.219,2.094,2.043,2.065,2.072,2.138,2.507,2.522,2.996,2.992,2.864,2.699,2.715,3.080,3.204,3.821,3.370,3.649,4.146,4.953,5.897,6.227,5.122,4.548,3.775,3.599,3.587,3.488,null,2.860,2.712,2.577,2.500,2.348,2.250,2.191,2.141,2.189,2.272,2.272,2.320];
 (function(){
-  const cv = Lab.$('#eggCv'), box = Lab.$('#eggBox'), sl = Lab.$('#eggT'); let timer = null;
+  const cv = Lab.$('#eggCv'), box = Lab.$('#eggBox'), sl = Lab.$('#eggT');
+  const out = Lab.$('#eggOut'), price = Lab.$('#eggP'), ratio = Lab.$('#eggX');
+  const caption = Lab.$('#eggCaption'), title = Lab.$('#eggTitle'), message = Lab.$('#eggNote span');
   const ym = i => (2019 + Math.floor(i / 12)) + '-' + String(i % 12 + 1).padStart(2, '0');
   function note(i){
     if (i <= 35) return o('2019–2021: prices hover around $1.20–$1.85. (The April 2020 bump: shoppers stocked up early in the pandemic — a demand spike.)','2019–2021 年：价格在 1.20–1.85 美元之间。（2020 年 4 月的小高峰：疫情初期大家囤货——需求突然增加。）');
@@ -433,8 +498,8 @@ const EGGS = [1.554,1.557,1.544,1.463,1.362,1.203,1.243,1.219,1.383,1.282,1.405,
     if (i <= 74) return o('Late 2024 – early 2025: new bird-flu outbreaks cut supply again. Record high: $6.23 in March 2025.','2024 年底至 2025 年初：禽流感再次暴发，供给再度减少。创纪录高点：2025 年 3 月的 6.23 美元。');
     return o('Mid-2025 onward: as hens are replaced, supply recovers and prices slide back toward $2–$3. (Gap: no October 2025 data — government shutdown.)','2025 年年中以后：蛋鸡补充回来，供给恢复，价格回落到 2–3 美元。（缺口：2025 年 10 月因政府停摆没有数据。）');
   }
-  function draw(){
-    const { g, W, H } = fitCanvas(cv); if (W < 10) return; const L = Lab.L, ink = css('--ink'), ink2 = css('--ink-2'), line = css('--line'), i0 = +sl.value;
+  function draw(i0){
+    const { g, W, H } = fitCanvas(cv); if (W < 10) return; const L = Lab.L, ink = css('--ink'), ink2 = css('--ink-2'), line = css('--line');
     const p = { l:44, r:16, t:34, b:34 }, X = i => p.l + i / 93 * (W - p.l - p.r), Y = v => H - p.b - v / 7 * (H - p.t - p.b);
     g.clearRect(0, 0, W, H); g.font = '800 14px Nunito, sans-serif'; g.fillStyle = ink; g.textAlign = 'left'; g.fillText(L(o('US average price, dozen Grade A large eggs','美国一打 A 级大鸡蛋平均价格')), p.l, 20);
     g.font = '700 11.5px Nunito, sans-serif'; g.strokeStyle = line; g.lineWidth = 1;
@@ -444,19 +509,32 @@ const EGGS = [1.554,1.557,1.544,1.463,1.362,1.203,1.243,1.219,1.383,1.282,1.405,
     g.strokeStyle = '#e8a33d'; g.lineWidth = 3; g.beginPath(); let pen = false;
     EGGS.forEach((v, i) => { if (v == null){ pen = false; return; } pen ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); pen = true; }); g.stroke();
     g.strokeStyle = ink2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(i0), p.t); g.lineTo(X(i0), H - p.b); g.stroke(); g.setLineDash([]);
-    if (EGGS[i0] != null){ g.fillStyle = '#e8a33d'; g.beginPath(); g.arc(X(i0), Y(EGGS[i0]), 6, 0, 7); g.fill(); }
+    const first = Math.floor(i0), last = Math.ceil(i0), fraction = i0 - first;
+    // Keep the gap for the missing month.
+    if (EGGS[first] != null && EGGS[last] != null){
+      const value = EGGS[first] * (1 - fraction) + EGGS[last] * fraction;
+      g.fillStyle = '#e8a33d'; g.beginPath(); g.arc(X(i0), Y(value), 6, 0, 7); g.fill();
+    }
     g.fillStyle = css('--bad'); g.font = '800 11.5px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText(L(o('bird flu','禽流感')), (X(39) + X(48)) / 2, p.t + 14); g.fillText(L(o('bird flu','禽流感')), (X(68) + X(76)) / 2, p.t + 14);
   }
-  function read(){
-    const i = +sl.value, v = EGGS[i], L = Lab.L; Lab.$('#eggOut').textContent = ym(i);
-    Lab.$('#eggP').textContent = v == null ? L(o('no data','无数据')) : '$' + v.toFixed(2); Lab.$('#eggX').textContent = v == null ? '—' : (v / EGGS[0]).toFixed(1) + '×';
-    Lab.$('#eggNote').textContent = L(note(i)); draw();
+  function read(i){
+    const v = EGGS[i];
+    setText(out, ym(i));
+    setText(price, v == null ? Lab.L(o('no data','无数据')) : '$' + v.toFixed(2));
+    setText(ratio, v == null ? '—' : (v / EGGS[0]).toFixed(1) + '×');
+    setText(message, Lab.L(note(i)));
   }
-  sl.oninput = read;
-  Lab.$('#eggPlay').onclick = () => { if (timer){ clearInterval(timer); timer = null; Lab.$('#eggPlay').textContent = '▶'; return; } if (+sl.value >= 93) sl.value = 0; Lab.$('#eggPlay').textContent = '⏸';
-    timer = setInterval(() => { sl.value = +sl.value + 1; read(); if (+sl.value >= 93){ clearInterval(timer); timer = null; Lab.$('#eggPlay').textContent = '▶'; } }, 110); };
-  new ResizeObserver(() => requestAnimationFrame(draw)).observe(box); addEventListener('labtheme', () => requestAnimationFrame(draw));
-  Lab.onLang(read);
+  function reserveCaption(){
+    const label = Lab.L(o('🐔 What happened?','🐔 发生了什么？'));
+    setText(title, label);
+    caption.querySelectorAll('[aria-hidden=true]').forEach(el => el.remove());
+    caption.insertAdjacentHTML("beforeend", [0, 36, 49, 59, 75].map(i =>
+      '<div class="lab-readout" aria-hidden="true"><b>' + label + "</b><span>" + Lab.L(note(i)) + "</span></div>").join(""));
+  }
+  // Show the missing observation when the playhead reaches October 2025.
+  const { sync, redraw } = playTimeline(sl, Lab.$('#eggPlay'), 110, read, draw, (_, i) => EGGS[i] == null);
+  new ResizeObserver(() => requestAnimationFrame(redraw)).observe(box); addEventListener('labtheme', () => requestAnimationFrame(redraw));
+  Lab.onLang(() => { reserveCaption(); sync(); });
 })();
 </script>
 <script>

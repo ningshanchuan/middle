@@ -24,6 +24,13 @@
 <style>
 /* page-specific styles */
 .readout{font-family:Fredoka;font-weight:600}
+#flowRead{gap:.4em}
+#flowRead .lab-readout-fixed{text-align:right}
+#flowRead #flowStatus{--lab-readout-width:13em;text-align:start}
+#flowRead .flow-rate{--lab-readout-width:3ch}
+#flowRead .flow-count{--lab-readout-width:4ch}
+#atpBtn{min-inline-size:4.2em}
+#difMsg{min-block-size:3lh}
 .tbtn.view.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 .pill .val{font-family:Fredoka;min-width:44px;text-align:right}
 #atpPill{display:none}
@@ -76,7 +83,11 @@
       <div class="bottombar">
         <div class="pill" id="saltPill"><span data-zh="🧂 外界盐浓度">🧂 Salt outside</span><input id="salt" type="range" min="0" max="300" value="90" aria-label="Salt concentration outside"><span class="val" id="saltVal">0.9%</span></div>
         <div class="pill" id="atpPill"><span data-zh="⚡ ATP 供能">⚡ ATP supply</span><button class="tbtn on" id="atpBtn" data-zh="开">ON</button></div>
-        <div class="pill readout" id="flowRead">—</div>
+        <div class="pill readout lab-readout" id="flowRead">
+          <span id="flowStatus" class="lab-readout lab-readout-fixed">—</span>
+          <span id="waterRead">(<span class="flow-rate lab-readout lab-readout-fixed" id="flowIn"></span>↘ <span class="flow-rate lab-readout lab-readout-fixed" id="flowOut"></span>↗)</span>
+          <span id="membraneRead" hidden><span data-zh="被动 ↓">Passive ↓</span> <span class="flow-count lab-readout lab-readout-fixed" id="flowPassive"></span> · <span data-zh="主动 ↑">Active ↑</span> <span class="flow-count lab-readout lab-readout-fixed" id="flowActive"></span> · <span data-zh="消耗 ATP">ATP used</span> <span class="flow-count lab-readout lab-readout-fixed" id="flowATP"></span></span>
+        </div>
         <div class="tip" data-zh="拖动旋转 · 点击任意部分">Drag to rotate · Click any part</div>
       </div>
     </div>
@@ -118,9 +129,9 @@
       <label class="ctl"><span><span data-zh="温度">Temperature</span>: <b id="tVal">25 °C</b></span><input id="temp" type="range" min="0" max="80" value="25"></label>
       <label class="ctl"><span><span data-zh="细胞膜通透性（小孔数量）">Membrane permeability (number of pores)</span>: <b id="pVal">50%</b></span><input id="perm" type="range" min="0" max="100" value="50"></label>
       <div class="counters">
-        <div class="counter"><b id="cLeft">—</b><span data-zh="染料在左侧">dye on the left</span></div>
-        <div class="counter"><b id="cRight">—</b><span data-zh="染料在右侧">dye on the right</span></div>
-        <div class="counter"><b id="cTime">0 s</b><span data-zh="时间">time</span></div>
+        <div class="counter"><b class="lab-readout" id="cLeft">—</b><span data-zh="染料在左侧">dye on the left</span></div>
+        <div class="counter"><b class="lab-readout" id="cRight">—</b><span data-zh="染料在右侧">dye on the right</span></div>
+        <div class="counter"><b class="lab-readout" id="cTime">0 s</b><span data-zh="时间">time</span></div>
         <div class="counter"><b id="cStarch">—</b><span data-zh="淀粉穿过膜">starch that crossed</span></div>
       </div>
       <div class="result" id="difMsg"></div>
@@ -329,27 +340,36 @@ Lab.onLang(renderTonic);
 })();
 /* ===== Diffusion lab (2D canvas + graph) ===== */
 (function(){
+  const diffusionText = new WeakMap();
+  function writeDiffusion(selector, value, property = 'textContent'){
+    const el = Lab.$(selector);
+    if (diffusionText.get(el) === value) return;
+    diffusionText.set(el, value); el[property] = value;
+  }
   const cv = Lab.$('#difCv'), host = Lab.$('#difBox'), g = cv.getContext('2d'), gc = Lab.$('#graphCv'), gg = gc.getContext('2d');
   const ui = { temp:Lab.$('#temp'), perm:Lab.$('#perm'), dose:Lab.$('#dose') };
   let xLR = 0, xRL = 0, rLR = 0, rRL = 0, rT = 0, best = 0;   // Advanced: dye crossings per second each way, best net rate
-  const H = 340, NP = 12; let W = 600, P = [], t = 0, hist = [], histT = 0, eqT = null, starchCross = 0, vis = false, last = performance.now();
+  const H = 340, NP = 12, stepTime = 1 / 60;
+  let W = 600, P = [], t = 0, hist = [], histT = 0, eqT = null, starchCross = 0, vis = false, last, pending = 0;
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.15;
   function poreArr(){ const n = Math.round(+ui.perm.value / 100 * NP), a = new Array(NP).fill(false); for (let k = 0; k < n; k++) a[Math.floor((k + .5) * NP / n)] = true; return a; }
   function size(){ const b = host.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
-    if (b.width && (cv.width !== Math.round(b.width * d) || cv.height !== Math.round(b.height * d))){ cv.width = Math.round(b.width * d); cv.height = Math.round(b.height * d); W = H * b.width / b.height; P.forEach(p => p.x = Math.min(p.x, W - 4)); }
+    if (b.width && (cv.width !== Math.round(b.width * d) || cv.height !== Math.round(b.height * d))){ cv.width = Math.round(b.width * d); cv.height = Math.round(b.height * d); W = H * b.width / b.height; P.forEach(p => { p.x = Math.min(p.x, W - 4); p.prevX = p.x; }); }
     const gb = gc.getBoundingClientRect(); if (gb.width && gc.width !== Math.round(gb.width * d)){ gc.width = Math.round(gb.width * d); gc.height = Math.round(gb.height * d); } }
   function add(n, big){ for (let i = 0; i < n; i++){ const x = big ? 20 + Math.random() * (W / 2 - 40) : W * .2 + gauss() * 14, y = big ? 20 + Math.random() * (H - 40) : H * .5 + gauss() * 14;
-    P.push({ x:Math.max(8, Math.min(W / 2 - 8, x)), y:Math.max(8, Math.min(H - 8, y)), a:Math.random() * 6.283, s:.6 + Math.random() * .8, big }); } eqT = null; }
+    const px = Math.max(8, Math.min(W / 2 - 8, x)), py = Math.max(8, Math.min(H - 8, y));
+    P.push({ x:px, y:py, prevX:px, prevY:py, a:Math.random() * 6.283, s:.6 + Math.random() * .8, big }); } eqT = null; }
   Lab.$('#dropBtn').onclick = () => add(Lab.adv() ? +ui.dose.value : 260, false);
   ui.dose.oninput = () => { Lab.$('#doseVal').textContent = ui.dose.value; };
   Lab.$('#starchBtn').onclick = () => add(36, true);
-  Lab.$('#difReset').onclick = () => { P = []; t = 0; hist = []; histT = 0; eqT = null; starchCross = 0; xLR = xRL = rLR = rRL = rT = 0; status(); advStatus(); };
+  Lab.$('#difReset').onclick = () => { P = []; t = pending = 0; hist = []; histT = 0; eqT = null; starchCross = 0; xLR = xRL = rLR = rRL = rT = 0; status(); advStatus(); };
   ui.temp.oninput = () => { Lab.$('#tVal').textContent = ui.temp.value + ' °C'; };
   ui.perm.oninput = () => { Lab.$('#pVal').textContent = ui.perm.value + '%'; eqT = null; };
   function step(dt){
     const pores = poreArr(), slot = H / NP, half = slot * .36, mid = W / 2, sp = 55 * Math.sqrt((+ui.temp.value + 273) / 298) * (.35 + +ui.temp.value / 60);
     for (const p of P){
+      p.prevX = p.x; p.prevY = p.y;
       p.a += (Math.random() - .5) * 1.6;
       const v = sp * p.s * (p.big ? .35 : 1), r = p.big ? 6 : 2.6, ox = p.x;
       p.x += Math.cos(p.a) * v * dt; p.y += Math.sin(p.a) * v * dt;
@@ -369,37 +389,38 @@ Lab.onLang(renderTonic);
     const dye = P.filter(p => !p.big), nL = dye.filter(p => p.x < W / 2).length, nR = dye.length - nL, dC = nL - nR;
     const pores = poreArr().filter(Boolean).length, net = rLR - rRL, T = +ui.temp.value, zh = Lab.lang === 'zh';
     const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
-    Lab.$('#difNums').innerHTML = row(zh ? '左侧 / 右侧的染料粒子' : 'Dye particles left / right', `${nL} / ${nR}`)
+    writeDiffusion('#difNums', row(zh ? '左侧 / 右侧的染料粒子' : 'Dye particles left / right', `${nL} / ${nR}`)
       + row(zh ? '浓度差 ΔC（左 − 右）' : 'Concentration difference ΔC (left − right)', `${dC}`)
       + row(zh ? '穿过膜：向右 → / 向左 ←' : 'Crossing: → right / ← left', `${rLR.toFixed(0)} /s · ${rRL.toFixed(0)} /s`)
       + row(zh ? '净扩散速率' : 'Net diffusion rate', `${net >= 0 ? '→' : '←'} ${Math.abs(net).toFixed(0)} /s`)
-      + row(zh ? '开着的小孔 · 粒子速度（与 25 °C 比）' : 'Open pores · particle speed (vs 25 °C)', `${pores}/${NP} · ×${speedX(T).toFixed(2)}`);
+      + row(zh ? '开着的小孔 · 粒子速度（与 25 °C 比）' : 'Open pores · particle speed (vs 25 °C)', `${pores}/${NP} · ×${speedX(T).toFixed(2)}`), 'innerHTML');
     const k = pores && Math.abs(dC) > 20 && Math.abs(net) > 0.5 ? net / (pores * dC) : null;
-    Lab.$('#difFick').innerHTML = zh
+    writeDiffusion('#difFick', zh
       ? `<b>菲克扩散定律：</b>净扩散速率 ≈ k × 小孔数 × ΔC。现在：${net.toFixed(0)} /s ≈ k × ${pores} × ${dC}${k != null ? `，所以 k ≈ ${k.toFixed(4)}` : ''}。温度越高，粒子越快，k 越大；ΔC 变小，净速率也随之变小。`
-      : `<b>Fick’s law:</b> net rate ≈ k × open pores × ΔC. Now: ${net.toFixed(0)} /s ≈ k × ${pores} × ${dC}${k != null ? `, so k ≈ ${k.toFixed(4)}` : ''}. Warmer → faster particles → bigger k. As ΔC shrinks, the net rate shrinks too.`;
+      : `<b>Fick’s law:</b> net rate ≈ k × open pores × ΔC. Now: ${net.toFixed(0)} /s ≈ k × ${pores} × ${dC}${k != null ? `, so k ≈ ${k.toFixed(4)}` : ''}. Warmer → faster particles → bigger k. As ΔC shrinks, the net rate shrinks too.`, 'innerHTML');
     if (dye.length && net > best) best = net;
     let msg = o('Press Reset, choose your settings, then drop the dye.', '先按“重置”，调好设置，再滴入染料。'), cls = '';
     if (best >= 5){ msg = o(`✅ Done! Net rate reached ${best.toFixed(1)} /s. A big ΔC, many open pores and warm, fast particles all speed up diffusion. (Then watch: as ΔC falls, the rate falls too.)`, `✅ 成功！净扩散速率达到了每秒 ${best.toFixed(1)} 个。浓度差大、小孔多、温度高（粒子快），扩散都会加快。（再看：ΔC 变小时，速率也跟着变小。）`); cls = 'good'; }
     else if (dye.length) msg = o(`Best net rate so far: ${best.toFixed(1)} /s. Hint: try changing more than one thing, then Reset and drop again.`, `目前最高净速率：每秒 ${best.toFixed(1)} 个。提示：多改变几个条件，再重置、重新滴入染料。`);
-    const c = Lab.$('#difCh'); c.textContent = Lab.L(msg); c.className = 'result ' + cls;
+    writeDiffusion('#difCh', Lab.L(msg)); Lab.$('#difCh').classList.toggle('good', cls === 'good');
   }
   const frac = big => { const s = P.filter(p => p.big === big); return s.length ? s.filter(p => p.x < W / 2).length / s.length : null; };
   function status(){
     const L = frac(false), S = frac(true), m = Lab.$('#difMsg');
-    Lab.$('#cLeft').textContent = L == null ? '—' : Math.round(L * 100) + '%';
-    Lab.$('#cRight').textContent = L == null ? '—' : Math.round((1 - L) * 100) + '%';
-    Lab.$('#cTime').textContent = Math.round(t) + ' s';
-    Lab.$('#cStarch').textContent = S == null ? '—' : String(P.filter(p => p.big && p.x > W / 2).length);
+    writeDiffusion('#cLeft', L == null ? '—' : Math.round(L * 100) + '%');
+    writeDiffusion('#cRight', L == null ? '—' : Math.round((1 - L) * 100) + '%');
+    writeDiffusion('#cTime', Math.round(t) + ' s');
+    writeDiffusion('#cStarch', S == null ? '—' : String(P.filter(p => p.big && p.x > W / 2).length));
     let msg, cls = '';
     if (L == null) msg = o('Press “Drop dye” to start the experiment.','点击“滴入染料”开始实验。');
     else if (+ui.perm.value === 0) { msg = o('🚫 No pores: the dye cannot cross the membrane.','🚫 没有小孔：染料无法穿过细胞膜。'); cls = 'bad'; }
     else if (eqT != null) { msg = o(`⚖️ Equilibrium after about ${Math.round(eqT)} s. The particles keep moving both ways!`, `⚖️ 大约 ${Math.round(eqT)} 秒后达到平衡。粒子仍在双向运动!`); cls = 'good'; }
     else msg = o('➡️ The dye is spreading from HIGH concentration (left) to LOW concentration (right)…','➡️ 染料正从高浓度（左侧）向低浓度（右侧）扩散……');
     if (S != null && L == null) msg = o('🔵 Starch molecules are too big for the pores. The membrane is semi-permeable!','🔵 淀粉分子太大，钻不过小孔。细胞膜具有选择透过性！');
-    m.textContent = Lab.L(msg); m.className = 'result ' + cls;
+    writeDiffusion('#difMsg', Lab.L(msg));
+    m.classList.toggle('bad', cls === 'bad'); m.classList.toggle('good', cls === 'good');
   }
-  function draw(){
+  function draw(alpha){
     const d = cv.width / W; g.setTransform(d, 0, 0, d, 0, 0);
     g.fillStyle = css('--surface'); g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(63,182,224,.10)'; g.fillRect(0, 0, W, H);
     g.fillStyle = css('--ink-2'); g.font = '700 13px Nunito, sans-serif'; g.textAlign = 'center';
@@ -407,7 +428,10 @@ Lab.onLang(renderTonic);
     const pores = poreArr(), slot = H / NP, half = slot * .36;
     g.fillStyle = '#ff8fa3';
     for (let k = 0; k < NP; k++){ const y0 = k * slot, y1 = y0 + slot; if (pores[k]){ g.fillRect(W / 2 - 3, y0, 6, slot / 2 - half); g.fillRect(W / 2 - 3, y0 + slot / 2 + half, 6, slot / 2 - half); } else g.fillRect(W / 2 - 3, y0, 6, slot); }
-    for (const p of P){ g.fillStyle = p.big ? '#3f7ee8' : '#9b5de5'; g.beginPath(); g.arc(p.x, p.y, p.big ? 6 : 2.6, 0, 6.283); g.fill(); }
+    for (const p of P){
+      const x = p.prevX + (p.x - p.prevX) * alpha, y = p.prevY + (p.y - p.prevY) * alpha;
+      g.fillStyle = p.big ? '#3f7ee8' : '#9b5de5'; g.beginPath(); g.arc(x, y, p.big ? 6 : 2.6, 0, 6.283); g.fill();
+    }
   }
   function graph(){
     const w = gc.width, h = gc.height, d = Math.min(devicePixelRatio || 1, 2), pad = 34 * d, ink = css('--ink-2'), line = css('--line');
@@ -426,18 +450,26 @@ Lab.onLang(renderTonic);
     }
   }
   new IntersectionObserver(es => es.forEach(e => vis = e.isIntersecting)).observe(host);
-  let acc = 0;
-  (function loop(){
+  let nextReadout = 0;
+  function loop(now){
     requestAnimationFrame(loop);
-    const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now;
+    const elapsed = last == null ? 0 : Math.min(.25, (now - last) / 1000); last = now;
     if (!vis) return;
     size();
-    if (P.length){ step(dt); t += dt; histT += dt;
-      if (histT > .25){ histT = 0; hist.push({ t, L:frac(false), S:frac(true) }); if (hist.length > 1200) hist.shift(); }
-      const L = frac(false); if (eqT == null && L != null && Math.abs(L - .5) < .05 && t > 1) eqT = t;
-      rT += dt; if (rT >= 1){ rLR += (xLR / rT - rLR) * .5; rRL += (xRL / rT - rRL) * .5; xLR = xRL = 0; rT = 0; } }
-    draw(); acc += dt; if (acc > .2){ acc = 0; graph(); status(); advStatus(); }
-  })();
+    if (P.length){
+      pending += elapsed;
+      while (pending >= stepTime){
+        pending -= stepTime; step(stepTime); t += stepTime; histT += stepTime; rT += stepTime;
+        const L = frac(false);
+        if (histT >= .25){ histT -= .25; hist.push({ t, L, S:frac(true) }); if (hist.length > 1200) hist.shift(); }
+        if (eqT == null && L != null && Math.abs(L - .5) < .05 && t > 1) eqT = t;
+        if (rT >= 1){ rLR += (xLR / rT - rLR) * .5; rRL += (xRL / rT - rRL) * .5; xLR = xRL = 0; rT = 0; }
+      }
+    }
+    draw(pending / stepTime);
+    if (now >= nextReadout){ nextReadout = now + 250; graph(); status(); advStatus(); }
+  }
+  requestAnimationFrame(loop);
   Lab.onLang(() => { status(); advStatus(); });
   Lab.onMode(() => advStatus());
 })();
@@ -600,6 +632,9 @@ function setView(v, keepCam){
   beakerG.visible = v !== 'mem'; memG.visible = v === 'mem'; rbcG.visible = v === 'rbc'; plantG.visible = v === 'plant';
   Lab.$$('.tbtn.view').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   Lab.$('#saltPill').style.display = v === 'mem' ? 'none' : ''; Lab.$('#atpPill').style.display = v === 'mem' ? 'flex' : 'none';
+  Lab.$('#flowStatus').hidden = Lab.$('#waterRead').hidden = v === 'mem';
+  Lab.$('#membraneRead').hidden = v !== 'mem';
+  readout();
   if (!keepCam) ctx.flyToPose(...POSE[v]);
 }
 APP.setView = v => { if (S.view !== v) setView(v); };
@@ -625,12 +660,23 @@ Lab.$('#storyBtn').onclick = () => story.start();
 setSalt(90);
 
 function tonicName(){ return S.salt < .85 ? o('Hypotonic','低渗') : S.salt > .95 ? o('Hypertonic','高渗') : o('Isotonic','等渗'); }
-let readT = 0;
+let nextFlowRead = 0;
+const displayed = new WeakMap();
+function writeReadout(el, value, property = 'textContent'){
+  if (displayed.get(el) === value) return;
+  displayed.set(el, value); el[property] = value;
+}
 function readout(){
-  const el = Lab.$('#flowRead');
-  if (S.view === 'mem'){ el.textContent = Lab.lang === 'zh' ? `被动 ↓ ${S.pas} · 主动 ↑ ${S.act} · 消耗 ATP ${S.atpUsed}` : `Passive ↓ ${S.pas} · Active ↑ ${S.act} · ATP used ${S.atpUsed}`; return; }
+  if (S.view === 'mem'){
+    writeReadout(Lab.$('#flowPassive'), String(S.pas));
+    writeReadout(Lab.$('#flowActive'), String(S.act));
+    writeReadout(Lab.$('#flowATP'), String(S.atpUsed));
+    return;
+  }
   const pin = pIn(), dir = Math.abs(pin - .5) < .04 ? o('in = out ⇄','进 = 出 ⇄') : pin > .5 ? o('net IN ➜','净流入 ➜') : o('net OUT ➜','净流出 ➜');
-  el.textContent = `${Lab.L(tonicName())} · 💧 ${Lab.L(dir)} (${Math.round(S.inR)}↘ ${Math.round(S.outR)}↗)`;
+  writeReadout(Lab.$('#flowStatus'), `${Lab.L(tonicName())} · 💧 ${Lab.L(dir)}`);
+  writeReadout(Lab.$('#flowIn'), String(Math.round(S.inR)));
+  writeReadout(Lab.$('#flowOut'), String(Math.round(S.outR)));
 }
 /* ===== Advanced: zoom deeper (osmolarity, osmotic pressure, cell volume, pump numbers) in the info panel ===== */
 let chDone = false;
@@ -638,9 +684,9 @@ APP.advTick = () => {
   const box = Lab.$('#osmAdv'); if (!box || !Lab.adv()) return;
   const zh = Lab.lang === 'zh', row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
   if (S.view === 'mem'){
-    box.innerHTML = `<b>${zh ? '🔬 再深入一点：钠钾泵' : '🔬 Zoom deeper: the sodium–potassium pump'}</b>
+    writeReadout(box, `<b>${zh ? '🔬 再深入一点：钠钾泵' : '🔬 Zoom deeper: the sodium–potassium pump'}</b>
       <table class="advt">${row(zh ? '模型中已用掉的 ATP' : 'ATP used in this model', S.atpUsed)}${row(zh ? '真实的泵：每个 ATP 搬运' : 'Real pump: each ATP moves', zh ? '3 个 Na⁺ 出，2 个 K⁺ 进' : '3 Na⁺ out, 2 K⁺ in')}${row(zh ? '每个泵每秒大约转' : 'Cycles per pump, about', zh ? '约 100 次' : '≈ 100 per second')}${row(zh ? '神经细胞内外 K⁺ 浓度' : 'K⁺ inside vs outside a nerve cell', zh ? '约 140 : 5 mmol/L' : 'about 140 : 5 mmol/L')}</table>
-      <span class="advf">${zh ? '人体静息时，大约 1/5 以上的 ATP 都用在钠钾泵上（在神经细胞里更多）。关掉 ATP，泵就停了，浓度差会慢慢“漏”平。' : 'At rest, roughly a fifth or more of your body’s ATP goes to sodium–potassium pumps (even more in nerve cells). Switch ATP off: the pump stops and the gradient slowly leaks away.'}</span>`;
+      <span class="advf">${zh ? '人体静息时，大约 1/5 以上的 ATP 都用在钠钾泵上（在神经细胞里更多）。关掉 ATP，泵就停了，浓度差会慢慢“漏”平。' : 'At rest, roughly a fifth or more of your body’s ATP goes to sodium–potassium pumps (even more in nerve cells). Switch ATP off: the pump stops and the gradient slowly leaks away.'}</span>`, 'innerHTML');
     return;
   }
   const out = S.salt * 342, inn = 308, dOsm = out - inn, dPi = Math.abs(dOsm) / 1000 * 0.0821 * 310;   // NaCl: 1% = 10 g/L ÷ 58.4 g/mol × 2 ions ≈ 342 mOsm/L
@@ -649,20 +695,22 @@ APP.advTick = () => {
   const volTxt = S.view === 'plant' ? (zh ? '细胞壁限制膨胀（膨压）' : 'the wall stops swelling (turgor)') : vol > 3 ? (zh ? '会胀破' : 'would burst') : `≈ ${vol.toFixed(2)} ×`;
   const ok = S.view === 'rbc' && vol >= 1.4 && vol <= 1.65;
   if (ok) chDone = true;
-  box.innerHTML = `<b>${zh ? '🔬 再深入一点：渗透压' : '🔬 Zoom deeper: osmotic pressure'}</b>
+  writeReadout(box, `<b>${zh ? '🔬 再深入一点：渗透压' : '🔬 Zoom deeper: osmotic pressure'}</b>
     <table class="advt">${row(zh ? '细胞外溶质浓度' : 'Solute outside', `≈ ${Math.round(out)} mOsm/L`)}${row(zh ? '细胞内溶质浓度' : 'Solute inside', `≈ ${inn} mOsm/L`)}${row(zh ? '渗透压差 Δπ' : 'Osmotic pressure difference Δπ', `≈ ${dPi.toFixed(1)} atm`)}${row(zh ? (S.view === 'plant' ? '植物细胞' : '真实红细胞的体积') : (S.view === 'plant' ? 'Plant cell' : 'Real red-cell volume'), volTxt)}</table>
     <span class="advf">${zh ? `<b>Δπ = Δc × R × T</b> = ${(Math.abs(dOsm) / 1000).toFixed(3)} mol/L × 0.0821 × 310 K。这个压力${dir}。（0.9% 盐水约含 308 mOsm/L 溶质；1 atm ≈ 一个大气压。）` : `<b>Δπ = Δc × R × T</b> = ${(Math.abs(dOsm) / 1000).toFixed(3)} mol/L × 0.0821 × 310 K. This pressure ${dir}. (0.9% salt water holds about 308 mOsm/L of particles; 1 atm = the air pressure around you.)`}</span>
     <span class="advf"><b>${zh ? '🎯 挑战：' : '🎯 Challenge:'}</b> ${zh ? '在红细胞视图里，真实的红细胞胀到正常体积的约 1.5 倍就会破裂。找出让它胀到约 1.5 倍的盐浓度。' : 'In the red-blood-cell view: a real red blood cell bursts when it swells to about 1.5× its normal volume. Find the salt % that swells it to about 1.5×.'}</span>
-    <div class="result ${ok ? 'good' : ''}">${ok ? (zh ? `✅ 找到了！约 ${S.salt.toFixed(2)}% 的盐水。所以输液用的是 0.9% 生理盐水，绝不能用清水。` : `✅ Found it: about ${S.salt.toFixed(2)}% salt. That is why IV drips use 0.9% saline, never plain water.`) : chDone ? (zh ? '✅ 已完成。' : '✅ Done.') : (zh ? '慢慢拖动盐浓度滑块，看“体积”一栏。' : 'Drag the salt slider slowly and watch the volume row.')}</div>`;
+    <div class="result ${ok ? 'good' : ''}">${ok ? (zh ? `✅ 找到了！约 ${S.salt.toFixed(2)}% 的盐水。所以输液用的是 0.9% 生理盐水，绝不能用清水。` : `✅ Found it: about ${S.salt.toFixed(2)}% salt. That is why IV drips use 0.9% saline, never plain water.`) : chDone ? (zh ? '✅ 已完成。' : '✅ Done.') : (zh ? '慢慢拖动盐浓度滑块，看“体积”一栏。' : 'Drag the salt slider slowly and watch the volume row.')}</div>`, 'innerHTML');
 };
 Lab.onMode(() => APP.advTick());
 
 /* =================== animation =================== */
 const wv = new V(), wv2 = new V();
 ctx.onFrame((dt, t) => {
+  // Match the 60 Hz motion while keeping the random displacement variance per second constant.
+  const drift = Math.sqrt(dt / 60), blend = rate => -Math.expm1(-dt * rate);
   /* --- cell size follows the water balance --- */
   const tSw = S.salt <= .9 ? (.9 - S.salt) / .9 : -Math.min(1, (S.salt - .9) / 1.2);
-  S.sw += (tSw - S.sw) * Math.min(1, dt * .9); S.pv += (tSw - S.pv) * Math.min(1, dt * .9);
+  S.sw += (tSw - S.sw) * blend(.9); S.pv += (tSw - S.pv) * blend(.9);
   if (S.view === 'rbc'){
     if (!S.burst && S.salt < .2 && S.sw > .93){ S.burst = .001; ctx.caption(o('💥 The cell burst! Too much water rushed in (lysis).','💥 细胞破裂了！涌入的水太多（溶血）。')); }
     if (S.burst && S.salt >= .5){ S.burst = 0; ctx.caption(o('A fresh red blood cell takes its place.','一个新的红细胞出现了。')); setTimeout(() => { if (!story.active) ctx.caption(null); }, 2500); }
@@ -683,7 +731,7 @@ ctx.onFrame((dt, t) => {
   if (beakerG.visible){
     const n = Math.round(S.salt / 3 * NS); salt.count = n;
     const ex = S.view === 'plant' ? null : 3.1, invQ = plantG.quaternion.clone().invert();
-    for (let i = 0; i < n; i++){ const p = saltP[i]; p.x += (Math.random() - .5) * dt * 2.2; p.y += (Math.random() - .5) * dt * 2.2; p.z += (Math.random() - .5) * dt * 2.2;
+    for (let i = 0; i < n; i++){ const p = saltP[i]; p.x += (Math.random() - .5) * drift * 2.2; p.y += (Math.random() - .5) * drift * 2.2; p.z += (Math.random() - .5) * drift * 2.2;
       const r = Math.hypot(p.x, p.z); if (r > 5.85){ p.x *= 5.85 / r; p.z *= 5.85 / r; } p.y = Math.max(-4.45, Math.min(2.75, p.y));
       wv.copy(p).sub(C0);
       if (ex){ const L = wv.length(); if (L < ex) p.copy(C0).addScaledVector(wv.normalize(), ex); }
@@ -691,25 +739,25 @@ ctx.onFrame((dt, t) => {
       dummy.position.copy(p); dummy.rotation.set(t + i, i, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); salt.setMatrixAt(i, dummy.matrix); }
     salt.instanceMatrix.needsUpdate = true;
     inSalt.visible = !S.burst;
-    inP.forEach((q, i) => { q.u.x += (Math.random() - .5) * dt; q.u.y += (Math.random() - .5) * dt; q.u.z += (Math.random() - .5) * dt; q.u.normalize(); q.l = Math.max(.15, Math.min(.75, q.l + (Math.random() - .5) * dt * .5));
+    inP.forEach((q, i) => { q.u.x += (Math.random() - .5) * drift; q.u.y += (Math.random() - .5) * drift; q.u.z += (Math.random() - .5) * drift; q.u.normalize(); q.l = Math.max(.15, Math.min(.75, q.l + (Math.random() - .5) * drift * .5));
       surfWorld(q.u, q.l, dummy.position); dummy.rotation.set(t, i, 0); dummy.updateMatrix(); inSalt.setMatrixAt(i, dummy.matrix); });
     inSalt.instanceMatrix.needsUpdate = true;
     const pin = pIn(); let ins = 0, outs = 0;
     wP.forEach((w, i) => {
       w.p += dt * w.v;
-      if (w.p >= 1){ if (w.inward) ins++; else outs++; w.p = 0; w.inward = Math.random() < pin; w.u.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(); }
+      if (w.p >= 1){ if (w.inward) ins++; else outs++; w.p -= 1; w.inward = Math.random() < pin; w.u.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(); }
       const f = w.inward ? w.p : 1 - w.p, a = surfWorld(w.u, 1.5, wv), b = surfWorld(w.u, .45, wv2);
       dummy.position.lerpVectors(a, b, f); dummy.scale.setScalar(S.burst ? 0 : Math.pow(Math.sin(w.p * Math.PI), .4)); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); wat.setMatrixAt(i, dummy.matrix);
     });
     wat.instanceMatrix.needsUpdate = true;
-    S.inR += (ins / Math.max(dt, .001) - S.inR) * Math.min(1, dt * 1.5); S.outR += (outs / Math.max(dt, .001) - S.outR) * Math.min(1, dt * 1.5);
+    if (dt > 0){ const weight = blend(1.5); S.inR += (ins / dt - S.inR) * weight; S.outR += (outs / dt - S.outR) * weight; }
   }
   /* --- membrane close-up --- */
   if (memG.visible){
     T.o2 += dt; T.glu += dt; T.leak += dt;
-    if (T.o2 > 1.1){ T.o2 = 0; const top = count('o2', 'top'), bot = count('o2', 'bot'), down = Math.random() < top / (top + bot + .001); const p = pick('o2', down ? 'top' : 'bot');
+    if (T.o2 > 1.1){ T.o2 -= 1.1; const top = count('o2', 'top'), bot = count('o2', 'bot'), down = Math.random() < top / (top + bot + .001); const p = pick('o2', down ? 'top' : 'bot');
       if (p){ const x = p.m.position.x, z = p.m.position.z, sy = down ? 1 : -1; send(p, [new V(x, 1.5 * sy, z), new V(x, -1.5 * sy, z), new V(x, -2.3 * sy, z)], 1.8, down ? 'bot' : 'top', down ? 'pas' : ''); } }
-    if (T.glu > 1.6){ T.glu = 0; const top = count('glu', 'top'), bot = count('glu', 'bot'), down = Math.random() < top / (top + bot + .001); const p = pick('glu', down ? 'top' : 'bot'), sy = down ? 1 : -1;
+    if (T.glu > 1.6){ T.glu -= 1.6; const top = count('glu', 'top'), bot = count('glu', 'bot'), down = Math.random() < top / (top + bot + .001); const p = pick('glu', down ? 'top' : 'bot'), sy = down ? 1 : -1;
       if (p) send(p, [new V(CH.x, 2.1 * sy, 0), new V(CH.x, -2.1 * sy, 0), new V(CH.x + (Math.random() - .5) * 3, -3 * sy, (Math.random() - .5) * 3)], 2.2, down ? 'bot' : 'top', down ? 'pas' : ''); }
     /* pump cycle: dock ATP → particle enters from inside → flip → release outside */
     let open = -1;
@@ -724,7 +772,8 @@ ctx.onFrame((dt, t) => {
       if (u >= 1){ T.pump = -1; T.pumpP = null; atpG.visible = false; }
     } else atpG.visible = S.atp;
     if (T.pump < 0 && S.atp){ atpG.position.set(6, -4, 1.5); atpG.scale.setScalar(1); }
-    halves.forEach(g => { const tg = g.userData.s * .16 * open; g.rotation.z += (tg - g.rotation.z) * Math.min(1, dt * 6); });
+    const gateBlend = blend(6), drag = Math.pow(.96, dt * 60);
+    halves.forEach(g => { const tg = g.userData.s * .16 * open; g.rotation.z += (tg - g.rotation.z) * gateBlend; });
     if (T.leak > 4 && count('ion', 'bot') < 4){ T.leak = 0; const p = pick('ion', 'top'); if (p) p.fade = .001; }
     for (const p of MP){
       if (p.mv){ const mv = p.mv; mv.u += dt / mv.dur; const segs = mv.pts.length - 1, s = Math.min(segs - 1e-6, mv.u * segs), k = Math.floor(s);
@@ -736,7 +785,7 @@ ctx.onFrame((dt, t) => {
       if (p.fade){ p.fade += dt * 1.5; p.m.scale.setScalar(Math.max(.01, 1 - p.fade));
         if (p.fade >= 1){ p.fade = 0; place(p, p.type === 'ion' ? 'bot' : 'top'); p.m.scale.setScalar(1); } continue; }
       if ((p.type === 'o2' || p.type === 'glu') && p.side === 'bot' && p.t > 7 && Math.random() < dt * .5) p.fade = .001;   // the cell uses it up
-      p.v.x += (Math.random() - .5) * dt * 6; p.v.y += (Math.random() - .5) * dt * 6; p.v.z += (Math.random() - .5) * dt * 6; p.v.multiplyScalar(.96);
+      p.v.x += (Math.random() - .5) * drift * 6; p.v.y += (Math.random() - .5) * drift * 6; p.v.z += (Math.random() - .5) * drift * 6; p.v.multiplyScalar(drag);
       const q = p.m.position; q.addScaledVector(p.v, dt);
       const y0 = p.side === 'top' ? 1.75 : -4.3, y1 = p.side === 'top' ? 4.3 : -1.75;
       if (q.x < -5.8 || q.x > 5.8) p.v.x *= -1; if (q.z < -2.8 || q.z > 2.8) p.v.z *= -1; if (q.y < y0 || q.y > y1) p.v.y *= -1;
@@ -746,17 +795,19 @@ ctx.onFrame((dt, t) => {
   }
   /* --- labels, readout, highlight --- */
   for (const { L, view } of lbl) L.visible = labelsOn && (view === S.view || (view === 'cell' && S.view !== 'mem'));
-  readT += dt; if (readT > .3){ readT = 0; readout(); APP.advTick(); }
+  if (t >= nextFlowRead){ nextFlowRead = t + .25; readout(); APP.advTick(); }
   const sel = EX.sel;
+  const opacityBlend = blend(8);
   for (const k in MATS) for (const m of MATS[k]){
     const on = sel === k, dim = sel && !on;
     if (!m.userData.fixed) m.emissive.set(m.color).multiplyScalar(on ? .3 + .15 * Math.sin(t * 4) : 0);
     else m.emissiveIntensity = on ? .9 + .3 * Math.sin(t * 4) : .4;
     let target = m.userData.op * (dim ? .3 : 1); if (m === memRBC) target *= memRBC.userData.burstOp ?? 1;
-    m.opacity += (target - m.opacity) * Math.min(1, dt * 8);
+    m.opacity += (target - m.opacity) * opacityBlend;
   }
 });
 setView('rbc', true);
+Lab.onLang(readout);
 </script>
 </body>
 </html>

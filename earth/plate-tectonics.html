@@ -24,7 +24,16 @@
 <style>
 .modebar{display:flex;flex-wrap:wrap;gap:6px}
 .tbtn.mode.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
-#tLbl{min-width:118px;display:inline-block}
+#tLbl{--lab-readout-width:128px}
+#tKm{--lab-readout-width:100px}
+#playBtn{inline-size:40px;flex:none}
+#timePill{max-inline-size:100%}
+#timePill input{min-inline-size:0}
+@media (max-width:560px){
+  #timePill:has(#tKm:not([hidden])){display:grid;grid-template-columns:40px 1fr;gap:4px 10px}
+  #timePill:has(#tKm:not([hidden])) #tKm{grid-column:2}
+  #timePill:has(#tKm:not([hidden])) input{grid-column:1/-1;width:100%}
+}
 .feature{font-weight:800;color:var(--brand)}
 .bcards .box h3{display:flex;align-items:center;gap:8px}
 .bcards .box ul{margin:8px 0 0;padding-left:18px;color:var(--ink-2);font-size:15px}
@@ -51,6 +60,8 @@
 .advrow{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;margin:8px 0}
 .advrow input{flex:1;min-width:0}
 .advrow b{min-width:86px;text-align:right}
+#aDist{min-block-size:calc(3lh + 16px)}
+@media (max-width:560px){#aDist{min-block-size:calc(5lh + 16px)}}
 .advf{font-family:ui-monospace,Consolas,monospace;font-size:13.5px;background:var(--surface-2);border-radius:10px;padding:8px 10px;margin:6px 0;overflow-wrap:anywhere;line-height:1.5}
 .advnote{font-size:14px;margin:4px 0;color:var(--ink-2)}
 #ptAdv .chips{margin:4px 0;gap:6px}
@@ -87,7 +98,7 @@
         <button class="tbtn" id="resetBtn" data-zh="⌂ 重置">⌂ Reset</button>
       </div>
       <div class="bottombar">
-        <div class="pill" id="timePill"><button class="tbtn" id="playBtn" style="box-shadow:none;padding:4px 10px">▶</button><span id="tLbl">0</span><input id="time" type="range" min="0" max="100" value="0"></div>
+        <div class="pill" id="timePill"><button class="tbtn" id="playBtn" style="box-shadow:none;padding:4px 0" aria-pressed="false">▶</button><span id="tLbl" class="lab-readout lab-readout-fixed">0</span><span id="tKm" class="lab-readout lab-readout-fixed" hidden></span><input id="time" type="range" min="0" max="100" value="0"></div>
         <div class="tip" data-zh="拖动旋转 · 滚轮缩放 · 点击任意部分">Drag to rotate · Scroll to zoom · Click any part</div>
       </div>
     </div>
@@ -101,7 +112,7 @@
         <label class="advrow"><span data-zh="速度 v">Speed v</span><input id="aV" type="range" min="0.5" max="15" step="0.5" value="2.5"><b id="aVo"></b></label>
         <label class="advrow" id="aTrow"><span data-zh="时间 t">Time t</span><input id="aT" type="range" min="0" max="250" step="5" value="180"><b id="aTo"></b></label>
         <div class="chips" id="aReal"></div>
-        <div class="advf" id="aDist"></div>
+        <div class="advf lab-readout" id="aDist"></div>
         <p class="advnote" id="aNote"></p>
       </div>
       <div>
@@ -309,10 +320,21 @@ App.setMode = m => {
   renderInfo(); renderChips(); renderTime();
   if (App.three) App.three.setMode(m);
 };
+let lastTimeLabel, lastDistanceLabel;
+const timeLabel = Lab.$('#tLbl'), distanceLabel = Lab.$('#tKm');
 function renderTime(){
-  const M = MODES[App.mode]; if (App.advUpd) App.advUpd(); if (!M.span) return;
+  const M = MODES[App.mode], advanced = Lab.adv() && !!App.advKm;
+  if (advanced && App.advUpd) App.advUpd();
+  if (!M.span) return;
   const v = App.u * M.span, zh = Lab.lang === 'zh';
-  Lab.$('#tLbl').textContent = (M.unit === 'yr' ? (zh ? `⏳ ${Math.round(v)} 年` : `⏳ ${Math.round(v)} years`) : (zh ? `⏳ ${Math.round(v * 100)} 万年` : `⏳ ${v.toFixed(v < 10 ? 1 : 0)} million yr`)) + (Lab.adv() && App.advKm ? ' · ' + App.advKm() : '');
+  const time = M.unit === 'yr' ? (zh ? `⏳ ${Math.round(v)} 年` : `⏳ ${Math.round(v)} years`)
+    : (zh ? `⏳ ${Math.round(v * 100)} 万年` : `⏳ ${v.toFixed(v < 10 ? 1 : 0)} million yr`);
+  if (lastTimeLabel !== time){ timeLabel.textContent = time; lastTimeLabel = time; }
+  distanceLabel.hidden = !advanced;
+  if (advanced){
+    const distance = '· ' + App.advKm();
+    if (lastDistanceLabel !== distance){ distanceLabel.textContent = distance; lastDistanceLabel = distance; }
+  }
 }
 App.renderTime = renderTime;
 function renderInfo(){
@@ -370,18 +392,27 @@ Lab.onLang(() => { renderInfo(); renderChips(); renderTime(); });
   const A = { v:2.5, tg:180, M:6, epi:null, guess:null, checked:false };
   const tNow = () => { const M = MODES[App.mode]; return M.span ? { t:App.u * M.span, unit:M.unit } : { t:A.tg, unit:'myr' }; };
   App.advKm = () => { const { t, unit } = tNow(); return unit === 'yr' ? (zh() ? nf(A.v * t / 100, 1) + ' 米' : nf(A.v * t / 100, 1) + ' m') : (zh() ? nf(A.v * t * 10) + ' 千米' : nf(A.v * t * 10) + ' km'); };
+  const shown = new Map();
+  function show(selector, value){
+    if (shown.get(selector) === value) return;
+    shown.set(selector, value);
+    $(selector).textContent = value;
+  }
   function upd(){
-    $('#aVo').textContent = zh() ? A.v + ' 厘米/年' : A.v + ' cm/yr';
+    const speed = zh() ? A.v + ' 厘米/年' : A.v + ' cm/yr';
+    show('#aVo', speed);
     $('#aTrow').style.display = App.mode === 'globe' ? '' : 'none';
-    $('#aTo').textContent = zh() ? wan(A.tg * 100) + '年' : A.tg + ' million yr';
+    const globeTime = zh() ? wan(A.tg * 100) + '年' : A.tg + ' million yr';
+    show('#aTo', globeTime);
     const { t, unit } = tNow();
     let f;
     if (unit === 'yr') f = zh() ? `d = v × t = ${A.v} 厘米/年 × ${nf(t)} 年 = ${nf(A.v * t)} 厘米 ≈ ${nf(A.v * t / 100, 1)} 米`
                                 : `d = v × t = ${A.v} cm/yr × ${nf(t)} yr = ${nf(A.v * t)} cm ≈ ${nf(A.v * t / 100, 1)} m`;
     else f = zh() ? `d = v × t = ${A.v} 厘米/年 × ${wan(t * 100)}年 = ${wan(A.v * t * 100)}厘米 ≈ ${nf(A.v * t * 10)} 千米`
                   : `d = v × t = ${A.v} cm/yr × ${nf(t, 1)} million yr = ${nf(A.v * t * 1e6)} cm ≈ ${nf(A.v * t * 10)} km`;
-    $('#aDist').textContent = f;
-    $('#aNote').textContent = Lab.L(CTX[App.mode]) + ' ' + Lab.L(App.mode === 'globe' ? o('Shortcut: 1 cm/yr for 1 million years = 10 km.','速算：每年 1 厘米 × 100 万年 = 10 千米。') : o('Shortcut: 1 cm/yr for 1 million years = 10 km. Drag the ⏳ time slider in the 3D view.','速算：每年 1 厘米 × 100 万年 = 10 千米。拖动 3D 场景里的 ⏳ 时间滑块试试。'));
+    show('#aDist', f);
+    const note = Lab.L(CTX[App.mode]) + ' ' + Lab.L(App.mode === 'globe' ? o('Shortcut: 1 cm/yr for 1 million years = 10 km.','速算：每年 1 厘米 × 100 万年 = 10 千米。') : o('Shortcut: 1 cm/yr for 1 million years = 10 km. Drag the ⏳ time slider in the 3D view.','速算：每年 1 厘米 × 100 万年 = 10 千米。拖动 3D 场景里的 ⏳ 时间滑块试试。'));
+    show('#aNote', note);
     $$chips();
   }
   function $$chips(){ Lab.$$('#aReal .chip').forEach((c, i) => c.classList.toggle('on', REAL[i].v === A.v)); }
@@ -798,21 +829,28 @@ const MODES3D = {};
   const ring = mk(new THREE.RingGeometry(.8, 1, 48), ringM, G); ring.rotation.x = -Math.PI / 2; ring.position.y = .34; ctx.pickable(ring, 'quake');
   const qk = makeQuakes(G); qk.set([]);
   arrow(G, 1, -4, 1.1, -1.5); arrow(G, -1, 4, 1.1, 1.5);
-  let slips = 0, shake = 0, ringT = 9;
+  let slips = 0, ringT = 9, quakeCaption = 0;
   const anc = new THREE.Object3D(); G.add(anc);
   lab('tf', 'fault', new V3(-5.5, .45, 0)); lab('tf', 'offset', anc); lab('tf', 'quake', ring, [0, .5, 0]); lab('tf', 'ctplate', new V3(-5, -.4, HD)); lab('tf', 'astheno', new V3(-4.5, -2.6, HD));
   MODES3D.tf = { G, pose:[[9, 7.5, 10], [0, -.4, 0]], focus:{ fault:[0, .3, 0], offset:[0, .3, .8], quake:[0, .3, 0], ctplate:[-4, -.3, 1.5], astheno:[-3, -2.2, HD] },
     update(u, user){
       const n = Math.floor(u * 6 + 1e-6) / 6;
-      if (n > slips + 1e-6 && !user){ shake = .7; ringT = 0; ring.position.x = (Math.random() - .5) * 6; ctx.caption(o('💥 Earthquake! The locked fault slipped suddenly and the road snapped sideways.','💥 地震！卡住的断层突然滑动，道路一下子被错开。')); setTimeout(() => { if (!storyOn()) ctx.caption(null); }, 1800); }
+      if (n > slips + 1e-6 && !user){
+        ringT = 0; ring.position.x = (Math.random() - .5) * 6;
+        ctx.caption(o('💥 Earthquake! The locked fault slipped suddenly and the road snapped sideways.','💥 地震！卡住的断层突然滑动，道路一下子被错开。'));
+        clearTimeout(quakeCaption);
+        quakeCaption = setTimeout(() => { if (App.mode === 'tf' && !storyOn()) ctx.caption(null); }, 1800);
+      }
       slips = n;
       plates.forEach((g, i) => g.position.x = (i ? -1 : 1) * 1.5 * u);
       segs.forEach(m => { const z = m.userData.z, dir = z < 0 ? 1 : -1, d = dir * (1.5 * n + 1.5 * (u - n) * Math.min(1, Math.abs(z) / 2.4)); m.position.x = m.userData.x0 + d; m.position.z = z; });
       anc.position.set(1.5 * n, .4, .9);
     },
     frame(dt, t){
-      if (shake > 0){ shake -= dt; G.position.set((Math.random() - .5) * .14 * shake, 0, (Math.random() - .5) * .14 * shake); } else G.position.set(0, 0, 0);
-      ringT += dt; ring.scale.setScalar(.3 + ringT * 3); ringM.opacity = Math.max(0, .9 - ringT * .9); ring.visible = ringT < 1.2 || App.sel === 'quake';
+      ringT += dt;
+      const wobble = .05 * Math.max(0, 1 - ringT / .7);
+      G.position.set(wobble * Math.sin(ringT * 83), 0, wobble * Math.sin(ringT * 67));
+      ring.scale.setScalar(.3 + ringT * 3); ringM.opacity = Math.max(0, .9 - ringT * .9); ring.visible = ringT < 1.2 || App.sel === 'quake';
       if (App.sel === 'quake' && ringT >= 1.2){ ring.scale.setScalar(1); ringM.opacity = .6; }
     } };
 })();
@@ -875,7 +913,8 @@ const MODES3D = {};
 })();
 
 /* ---------- mode switching, time, play ---------- */
-let playing = false;
+let playing = false, nextTimeReadout = 0;
+const timeSlider = Lab.$('#time');
 const storyOn = () => story && story.active;
 const BLOCK_POSE = [[6.5, 5.5, 13], [0, -.8, 0]];
 function setMode3D(m){
@@ -887,8 +926,21 @@ function setMode3D(m){
   if (!storyOn()) ctx.caption(null);
   showLabels(); App.renderTime();
 }
-function setU(u, user){ App.u = Math.max(0, Math.min(1, u)); Lab.$('#time').value = App.u * 100; MODES3D[App.mode].update(App.u, user); App.renderTime(); }
-function setPlay(on){ playing = on; Lab.$('#playBtn').textContent = on ? '⏸' : '▶'; }
+function setU(u, user, immediate = true){
+  App.u = Math.max(0, Math.min(1, u));
+  const sliderValue = Math.round(App.u * 100).toString();
+  if (timeSlider.value !== sliderValue) timeSlider.value = sliderValue;
+  MODES3D[App.mode].update(App.u, user);
+  if (immediate) App.renderTime();
+}
+function setPlay(on){
+  playing = on;
+  const btn = Lab.$('#playBtn'), label = on ? '⏸' : '▶';
+  if (btn.textContent !== label) btn.textContent = label;
+  btn.setAttribute('aria-pressed', on);
+  if (on) nextTimeReadout = performance.now() / 1000 + .25;
+  else App.renderTime();
+}
 Lab.$('#playBtn').onclick = () => { if (!playing && App.u >= 1) setU(0, true); setPlay(!playing); };
 Lab.$('#time').oninput = e => { setPlay(false); setU(e.target.value / 100, true); };
 Lab.$('#labelBtn').onclick = () => { labelsOn = !labelsOn; Lab.$('#labelBtn').classList.toggle('on', labelsOn); showLabels(); };
@@ -914,10 +966,18 @@ const story = Lab3D.story('#stage', STORY, (i, s) => {
 Lab.$('#storyBtn').onclick = () => story.start();
 
 /* ---------- per-frame ---------- */
+let lastFrame = 0;
 ctx.onFrame((dt, t) => {
+  const elapsed = dt ? t - lastFrame : 0;
+  lastFrame = t;
   const md = MODES3D[App.mode];
-  if (playing && App.mode !== 'globe'){ const nu = App.u + dt / (App.mode === 'tf' ? 14 : 9); if (nu >= 1){ setU(1); setPlay(false); } else setU(nu); }
-  md.frame(dt, t);
+  if (playing && App.mode !== 'globe' && elapsed){
+    const u = Math.min(1, App.u + elapsed / (App.mode === 'tf' ? 14 : 9));
+    setU(u, false, false);
+    if (u === 1) setPlay(false);
+    else if (t >= nextTimeReadout){ App.renderTime(); nextTimeReadout = t + .25; }
+  }
+  md.frame(elapsed, t);
   const sel = App.sel;
   for (const [m, key] of HL){ m.emissive.copy(m.userData.e0); if (key === sel) m.emissive.addScalar(.16 + .12 * Math.sin(t * 4)); }
 });

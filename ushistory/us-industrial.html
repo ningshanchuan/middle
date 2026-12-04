@@ -88,6 +88,12 @@
 .src{font-size:12.5px;color:var(--ink-2)}
 @media (max-width:860px){.yc,.ej{grid-template-columns:1fr}.pool{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.counters.c4,.ig .counters{grid-template-columns:1fr 1fr}.chalk{grid-template-columns:repeat(2,minmax(0,1fr))}.pool{grid-template-columns:1fr}}
+  .playback-stack{display:grid;grid-template-columns:minmax(0,1fr);min-inline-size:0}
+  .playback-stack>*{grid-area:1/1;min-inline-size:0}
+  .playback-stack>[aria-hidden="true"]{visibility:hidden;pointer-events:none}
+  #map .timebar input{min-inline-size:0}
+  #map .lab-readout{font-family:Nunito,"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+  #map .explorer{align-items:start}
 </style>
 </head>
 <body data-subject="ushistory" data-topic="us-industrial">
@@ -119,12 +125,12 @@
     <aside class="info card" id="info" aria-live="polite"></aside>
   </div>
   <div class="yearrow">
-    <div class="timebar"><button id="playBtn" aria-label="Play">▶</button><input id="yr" type="range" min="1850" max="1920" step="1" value="1850" aria-label="Year"><output id="yrOut">1850</output></div>
+    <div class="timebar"><button id="playBtn" aria-label="Play">▶</button><input id="yr" type="range" min="1850" max="1920" step="1" value="1850" aria-label="Year"><output class="lab-readout" id="yrOut">1850</output></div>
     <div class="counters c4">
-      <div class="counter"><b id="cRail">9,000</b><span data-zh="铁路里程（英里，约数）">miles of railroad (approx.)</span></div>
-      <div class="counter"><b id="cTrip">4–6 mo</b><span data-zh="纽约→旧金山（陆路）">New York → San Francisco overland</span></div>
-      <div class="counter"><b id="cUrb">15%</b><span data-zh="城市人口比例">of Americans live in towns &amp; cities</span></div>
-      <div class="counter"><b id="cImm">2.6 M</b><span data-zh="这十年的移民（约数）">immigrants this decade (approx.)</span></div>
+      <div class="counter"><b class="lab-readout" id="cRail">9,000</b><span data-zh="铁路里程（英里，约数）">miles of railroad (approx.)</span></div>
+      <div class="counter"><b class="lab-readout" id="cTrip">4–6 mo</b><span data-zh="纽约→旧金山（陆路）">New York → San Francisco overland</span></div>
+      <div class="counter"><b class="lab-readout" id="cUrb">15%</b><span data-zh="城市人口比例">of Americans live in towns &amp; cities</span></div>
+      <div class="counter"><b class="lab-readout" id="cImm">2.6 M</b><span data-zh="这十年的移民（约数）">immigrants this decade (approx.)</span></div>
     </div>
     <div class="card yc" aria-live="polite">
       <div><small data-zh="🇺🇸 美国：这几年发生了什么">🇺🇸 In the United States</small><div id="ycUS"></div></div>
@@ -473,6 +479,54 @@ function mapPanel(p){
     ${p.rhyme ? `<div class="memory"><b>${Lab.L(o('🎵 Memory hook','🎵 记忆口诀'))}</b>${Lab.L(p.rhyme)}</div>` : ''}
     ${p.mix ? `<div class="mix"><b>${Lab.L(o('⚠️ Don’t mix up:','⚠️ 易错点：'))}</b><span>${Lab.L(p.mix)}</span></div>` : ''}`;
 }
+// Historical steps keep their original cadence even when a callback runs late.
+function playTimeline(period, advance){
+  let deadline = performance.now() + period, timer;
+  const schedule = () => { timer = setTimeout(tick, Math.max(0, deadline - performance.now())); };
+  function tick(){
+    const late = performance.now() - deadline;
+    if (late < 0){ schedule(); return; }
+    const steps = 1 + Math.floor(late / period);
+    deadline += steps * period;
+    if (advance(steps) !== false) schedule();
+  }
+  schedule();
+  return () => clearTimeout(timer);
+}
+const playbackMarkup = new WeakMap();
+function setPlaybackHTML(id, value){
+  const el = Lab.$('#' + id);
+  if (playbackMarkup.get(el) === value) return false;
+  el.innerHTML = value;
+  playbackMarkup.set(el, value);
+  return true;
+}
+function setPlaybackText(id, value){
+  const el = Lab.$('#' + id), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+// Invisible copies size the live slot at the current width, language and font size.
+function reservePlaybackSpace(id, markups){
+  const el = Lab.$('#' + id);
+  let stack = el.parentElement;
+  if (!stack.classList.contains('playback-stack')){
+    stack = document.createElement('div');
+    stack.className = 'playback-stack';
+    el.before(stack);
+    stack.append(el);
+  }
+  const samples = [...new Set(markups)].map(markup => {
+    const sample = el.cloneNode(false);
+    sample.removeAttribute('id');
+    sample.setAttribute('aria-hidden', 'true');
+    sample.inert = true;
+    sample.innerHTML = markup;
+    sample.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    return sample;
+  });
+  while (el.nextElementSibling) el.nextElementSibling.remove();
+  stack.append(...samples);
+}
 function renderInfo(){
   const box = Lab.$('#info'), k = App.sel;
   if (!k){
@@ -500,24 +554,33 @@ const usEvent = e => `<div class="ev"><h4>${e.y} · ${Lab.L(e.t)}</h4><p>${Lab.L
 const chinaEvent = e => `<div class="cn"><h4>${e.y} · ${Lab.L(e.t)}</h4><p>${Lab.L(e.b)}</p></div>`;
 registerPanels(Lab.$('#ycUS'), EV, usEvent);
 registerPanels(Lab.$('#ycCN'), CN, chinaEvent);
+const recentEvents = (L, y) => { const past = L.filter(e => e.y <= y); return past.slice(-2).reverse(); };
 function renderYear(){
-  const y = App.year; Lab.$('#yr').value = y; Lab.$('#yrOut').textContent = y;
-  Lab.$('#cRail').textContent = fmt(Math.round(lerp(RM, y) / 100) * 100);
-  Lab.$('#cTrip').textContent = y >= 1869 ? Lab.L(o('≈ 1 week', '约1周')) : Lab.L(o('4–6 months', '4—6个月'));
-  Lab.$('#cUrb').textContent = Math.round(lerp(URB, y)) + '%';
-  const d = IMM[Math.min(IMM.length - 1, Math.max(0, Math.floor((y - 1841) / 10)))]; Lab.$('#cImm').textContent = Lab.lang === 'zh' ? Math.round(d[1] * 100) + ' 万' : d[1].toFixed(1) + ' M';
-  const pick = (L) => { const past = L.filter(e => e.y <= y); return past.slice(-2).reverse(); };
-  Lab.$('#ycUS').innerHTML = pick(EV).map(usEvent).join('');
-  Lab.$('#ycCN').innerHTML = pick(CN).map(chinaEvent).join('');
-  Lab.$('#playBtn').textContent = App.timer ? '⏸' : '▶';
+  const y = App.year; Lab.$('#yr').value = y; setPlaybackText('yrOut', y);
+  setPlaybackText('cRail', fmt(Math.round(lerp(RM, y) / 100) * 100));
+  setPlaybackText('cTrip', y >= 1869 ? Lab.L(o('≈ 1 week', '约1周')) : Lab.L(o('4–6 months', '4—6个月')));
+  setPlaybackText('cUrb', Math.round(lerp(URB, y)) + '%');
+  const d = IMM[Math.min(IMM.length - 1, Math.max(0, Math.floor((y - 1841) / 10)))]; setPlaybackText('cImm', Lab.lang === 'zh' ? Math.round(d[1] * 100) + ' 万' : d[1].toFixed(1) + ' M');
+  setPlaybackHTML('ycUS', recentEvents(EV, y).map(usEvent).join(''));
+  setPlaybackHTML('ycCN', recentEvents(CN, y).map(chinaEvent).join(''));
+  setPlaybackText('playBtn', App.timer ? '⏸' : '▶');
   M.draw();
 }
 function go(y){ App.year = Math.max(1850, Math.min(1920, y)); renderYear(); }
-function stop(){ if (App.timer){ clearInterval(App.timer); App.timer = null; } }
+function stop(){ if (App.timer){ App.timer(); App.timer = null; } }
 Lab.$('#yr').oninput = e => { stop(); go(+e.target.value); };
 Lab.$('#playBtn').onclick = () => { if (App.timer){ stop(); renderYear(); return; } if (App.year >= 1920) App.year = 1850;
-  App.timer = setInterval(() => { if (App.year >= 1920){ stop(); renderYear(); } else go(App.year + 1); }, 450); renderYear(); };
+  App.timer = playTimeline(450, steps => {
+    if (App.year >= 1920){ stop(); renderYear(); return false; }
+    go(App.year + steps);
+  });
+  renderYear();
+};
 Lab.$$('[data-layer]').forEach(b => b.onclick = () => { const l = b.dataset.layer; App.layers[l] = !App.layers[l]; b.classList.toggle('on', App.layers[l]); if (App.sel && !App.layers[LAYER(PL[App.sel].type)]){ App.sel = null; renderInfo(); } M.draw(); });
+Lab.onLang(() => {
+  reservePlaybackSpace('ycUS', EV.map(e => recentEvents(EV, e.y).map(usEvent).join('')));
+  reservePlaybackSpace('ycCN', [...CN.map(e => recentEvents(CN, e.y).map(chinaEvent).join(''))]);
+});
 Lab.onLang(() => { tip(); renderInfo(); renderYear(); });
 
 /* ================= Mission 1: invention timeline ================= */

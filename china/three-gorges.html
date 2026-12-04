@@ -81,6 +81,11 @@
 .figbox{height:340px}
 @media (max-width:980px){.ride,.locks,.pc,.fig{grid-template-columns:1fr}#liftBox{height:260px}}
 @media (max-width:760px){.hq{grid-template-columns:1fr}.qrow{grid-template-columns:1fr}#profBox{height:290px}#damBox{height:340px}#lockBox{height:280px}}
+#rideBody>.tag{min-block-size:calc(2lh + 8px);display:flex;align-items:center}
+#rideBody>h3{min-block-size:2lh}
+#rideBody .stat{min-block-size:calc(3lh + 16px)}
+@media(max-width:560px){#rideBar output{font-size:17px}}
+
 </style>
 </head>
 <body data-subject="china" data-topic="three-gorges">
@@ -109,11 +114,11 @@
   <div class="ride">
     <div class="ride-left">
       <div class="card cbox" id="profBox"></div>
-      <div class="timebar" id="rideBar"><button aria-label="Play">▶</button><input type="range" min="0" max="6300" step="10" value="0" aria-label="Distance from the source"><output>0 km</output></div>
+      <div class="timebar" id="rideBar"><button aria-label="Play">▶</button><input type="range" min="0" max="6300" step="10" value="0" aria-label="Distance from the source"><output class="lab-readout lab-readout-fixed" style="--lab-readout-width:10ch">0 km</output></div>
       <div class="btnrow" style="align-items:center"><div class="seg" id="profView"><button class="on" data-v="all" data-zh="全程">Whole river</button><button data-v="zoom" data-zh="放大：宜宾—入海口">Zoom: Yibin → sea</button></div><label style="font-weight:800;font-size:14px"><input type="checkbox" id="profDam" checked> <span data-zh="显示三峡水库（175米）">Show the reservoir (175 m)</span></label></div>
       <p class="figcap" data-zh="纵剖面示意图：距离与海拔为约数，依据教材和公开水文资料整理；放大图中垂直方向比例被夸大。">Schematic profile: distances and heights are approximate, from the textbook and public hydrological data; heights are exaggerated in the zoomed view.</p>
     </div>
-    <aside class="info card" id="rideCard" aria-live="polite"><div class="cbox" id="mapBox"></div><div id="rideBody" style="display:flex;flex-direction:column;gap:12px"></div></aside>
+    <aside class="info card" id="rideCard" aria-live="polite"><div class="cbox" id="mapBox"></div><div id="rideBody" class="lab-readout" style="display:flex;flex-direction:column;gap:12px"></div></aside>
   </div>
 </section>
 
@@ -367,6 +372,7 @@ const RES0 = (() => { for (let k = 3500; k < DAMKM; k += 5) if (elevAt(k) <= RES
 const waterAt = km => RV.dam && km >= RES0 && km <= DAMKM ? Math.max(RES, elevAt(km)) : elevAt(km);
 (function(){
   const bar = Lab.$('#rideBar'), rng = bar.querySelector('input'), out = bar.querySelector('output'), play = bar.querySelector('button');
+  let lastRideCard = '';
   const prof = canvasIn('#profBox', drawProf);
   function drawProf(s){
     const { g, W, H } = s; if (!W) return; g.clearRect(0, 0, W, H);
@@ -419,15 +425,22 @@ const waterAt = km => RV.dam && km >= RES0 && km <= DAMKM ? Math.max(RES, elevAt
     const q = toS(llAt(RV.km)); g.fillStyle = '#e0475b'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(q[0], q[1], 5.5, 0, 7); g.fill(); g.stroke();
     g.font = `700 10px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = CV('--ink-2'); g.fillText(Lab.L(o('Map of China (standard map)','中国地图（标准地图）')), 6, 4);
   }
+function setText(selector, value){
+  const el = Lab.$(selector), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
   function stopIdx(){ let i = 0; STOPS.forEach((p, j) => { if (p.km <= RV.km) i = j; }); return i; }
   function card(){
     const i = stopIdx(), p = STOPS[i], km = RV.km, el = waterAt(km), us = USCMP.filter(c => c[0] <= km).pop();
     const ci = p.q, pending = ci !== undefined && RV.ans[ci] === null;
-    Lab.$('#rideBody').innerHTML = `<span class="tag">${Lab.L(REACH(km))} · ${Lab.L(RNAME(km))}</span>
+    const body = Lab.$('#rideBody'), key = [Lab.lang, i, pending, HQ.ride].join('/');
+    if (lastRideCard !== key){
+      lastRideCard = key;
+      body.innerHTML = `<span class="tag" id="rvReach"></span>
       <h3>${Lab.L(p.n)}</h3>
-      <div class="stats"><div class="stat"><small>${Lab.L(o('From the source','距源头'))}</small>${nf(km)} ${isZh() ? '千米' : 'km'}${isZh() ? '' : ' · ' + nf(km * .6214) + ' mi'}</div>
-        <div class="stat"><small>${Lab.L(o('Water surface','水面海拔'))}</small>${nf(el)} ${isZh() ? '米' : 'm · ' + nf(el * 3.281) + ' ft'}</div>
-        <div class="stat" style="grid-column:1/-1"><small>${Lab.L(o('So far you’ve gone farther than…','你已经漂过的距离超过了……'))}</small>${us ? Lab.L(us[1]) : Lab.L(o('— keep going —','——继续前进——'))}</div></div>
+      <div class="stats"><div class="stat"><small>${Lab.L(o('From the source','距源头'))}</small><span id="rvDistance"></span></div>
+        <div class="stat"><small>${Lab.L(o('Water surface','水面海拔'))}</small><span id="rvSurface"></span></div>
+        <div class="stat" style="grid-column:1/-1"><small>${Lab.L(o('So far you’ve gone farther than…','你已经漂过的距离超过了……'))}</small><span id="rvComparison"></span></div></div>
       ${pending ? `<div class="check" id="rvChk"><b>${Lab.L(CHK[ci].q)}</b>${CHK[ci].opts.map((op, j) => `<button data-j="${j}">${Lab.L(op[0])}</button>`).join('')}</div>` : ''}
       <div class="job">${Lab.L(p.t)}</div>
       <details class="peek"><summary>${Lab.L(o('➕ One more fact','➕ 再多知道一点'))}</summary><p>${Lab.L(p.f)}</p></details>
@@ -437,21 +450,47 @@ const waterAt = km => RV.dam && km >= RES0 && km <= DAMKM ? Math.max(RES, elevAt
     Lab.$('#rvSpeak').onclick = () => Lab.speak(Lab.L(p.n) + (isZh() ? '。' : '. ') + Lab.L(p.t));
     if (pending) Lab.$$('#rvChk button').forEach(b => b.onclick = () => { const ok = CHK[ci].opts[+b.dataset.j][1];
       if (ok){ if (RV.first[ci] === 0) RV.first[ci] = 1; RV.ans[ci] = 1; score(); card(); } else { RV.first[ci] = -1; b.classList.add('no'); b.disabled = true; } });
+    }
+    setText('#rvReach', Lab.L(REACH(km)) + ' · ' + Lab.L(RNAME(km)));
+    setText('#rvDistance', nf(km) + (isZh() ? ' 千米' : ' km · ' + nf(km * .6214) + ' mi'));
+    setText('#rvSurface', nf(el) + (isZh() ? ' 米' : ' m · ' + nf(el * 3.281) + ' ft'));
+    setText('#rvComparison', us ? Lab.L(us[1]) : Lab.L(o('— keep going —','——继续前进——')));
   }
   function score(){ const right = RV.first.filter(v => v === 1).length; const n = (RV.done ? 1 : 0) + (RV.done && right >= 2 ? 1 : 0) + (RV.done && right === 3 ? 1 : 0); award('ride', n); }
-  function go(km, fromPlay){
+  function go(km, fromPlay, readout = true){
     km = Math.max(0, Math.min(6300, km));
     /* checkpoints block the way until answered */
     const blk = STOPS.find(p => p.q !== undefined && RV.ans[p.q] === null && RV.km < p.km && km >= p.km); if (blk){ km = blk.km; stop(); }
     if (fromPlay && RV.km < 3500 && km >= 3500 && RV.view === 'all') setView('zoom');
-    RV.km = km; rng.value = km; out.textContent = nf(km) + (isZh() ? ' 千米' : ' km');
+    RV.km = km;
     if (km >= 6300 && !RV.done){ RV.done = true; score(); }
-    card(); prof.redraw(); mapSt.redraw();
+    if (readout || !RV.timer || km >= 6300){
+      const displayKm = Math.round(km / 10) * 10;
+      rng.value = displayKm;
+      const label = nf(displayKm) + (isZh() ? ' 千米' : ' km');
+      if (out.textContent !== label) out.textContent = label;
+      card();
+    }
+    prof.redraw(); mapSt.redraw();
   }
-  function stop(){ if (RV.timer){ clearInterval(RV.timer); RV.timer = null; play.textContent = '▶'; } }
+  function stop(){ if (RV.timer){ cancelAnimationFrame(RV.timer); RV.timer = null; play.textContent = '▶'; } }
   function setView(v){ RV.view = v; Lab.$$('#profView button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); prof.redraw(); }
   rng.oninput = () => { stop(); go(+rng.value); };
-  play.onclick = () => { if (RV.timer) return stop(); if (RV.km >= 6300){ go(0); setView('all'); } play.textContent = '⏸'; RV.timer = setInterval(() => { if (RV.km >= 6300) return stop(); go(RV.km + 10, true); }, 45); };
+  play.onclick = () => {
+    if (RV.timer){ stop(); go(RV.km); return; }
+    if (RV.km >= 6300){ go(0); setView('all'); }
+    play.textContent = '⏸';
+    const start = performance.now(), startKm = RV.km;
+    let readAt = start;
+    function frame(now){
+      const readout = now >= readAt;
+      if (readout) readAt = now + 250;
+      go(startKm + (now - start) * 10 / 45, true, readout);
+      if (RV.km >= 6300) stop();
+      if (RV.timer) RV.timer = requestAnimationFrame(frame);
+    }
+    RV.timer = requestAnimationFrame(frame);
+  };
   Lab.$$('#profView button').forEach(b => b.onclick = () => setView(b.dataset.v));
   Lab.$('#profDam').onchange = e => { RV.dam = e.target.checked; go(RV.km); };
   prof.cv.style.cursor = 'pointer';

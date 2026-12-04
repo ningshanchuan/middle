@@ -111,9 +111,21 @@
 .jq-wheel{padding:10px;align-self:start}
 .jq-wheel svg{display:block;width:100%;height:auto;max-width:560px;margin:auto}
 .jq-wheel .sec{cursor:pointer}
+.jq-wheel .sec path{fill-opacity:.22;stroke:var(--surface);stroke-width:2}
+.jq-wheel .sec text{fill:var(--ink)}
+.jq-wheel .sec.on path{fill-opacity:.85}
+.jq-wheel .sec.on text{fill:#fff}
+.jq-wheel .sec.selected path{stroke:var(--ink);stroke-width:3}
 .jq-side{padding:20px;display:flex;flex-direction:column;gap:10px}
+.jq-terms,.jq-notes,#jqSay{display:grid}
+.jq-terms>div,.jq-notes>p,#jqSay>span{grid-area:1/1}
+.jq-terms>div:not(.on),.jq-notes>[aria-hidden],#jqSay>span:not(.on){visibility:hidden}
+.jq-notes{margin-top:6px}
 .jq-song{font-size:19px;line-height:1.9;text-align:center}
-.jq-song span.on{background:var(--brand);color:var(--brand-ink);border-radius:5px;padding:0 2px}
+.jq-song span.on{background:var(--brand);color:var(--brand-ink);border-radius:5px;box-shadow:2px 0 var(--brand),-2px 0 var(--brand)}
+#jqT{min-inline-size:0}
+#jqOut{--lab-readout-width:7em}
+#dayFig .lab-readout-fixed{--lab-readout-width:6.7em}
 .jq-game{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 #dayFig svg{display:block;width:100%;height:auto;max-width:780px;margin:auto}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dl-ch i.ping{color:color-mix(in srgb,var(--brand) 45%,#fff)}}
@@ -197,7 +209,7 @@
   <div class="jq-wrap">
     <div>
       <div class="card jq-wheel" id="jqWheel" data-nopy></div>
-      <div class="timebar" style="margin-top:10px"><button id="jqPlay" aria-label="Play">▶</button><input id="jqT" type="range" min="0" max="364" step="1" value="35" aria-label="Day of year"><output id="jqOut"></output></div>
+      <div class="timebar" style="margin-top:10px"><button id="jqPlay" aria-label="Play">▶</button><input id="jqT" type="range" min="0" max="364" step="1" value="35" aria-label="Day of year"><output id="jqOut" class="lab-readout lab-readout-fixed" data-nopy></output></div>
     </div>
     <div class="card jq-side">
       <div id="jqInfo"></div>
@@ -655,57 +667,133 @@ function dateStr(doy){ let m = 11; while (MD[m] > doy) m--; const d = doy - MD[m
 function dayLen(lat, doy){ const dec = 23.44 * Math.sin(2 * Math.PI * (doy - 80) / 365) * Math.PI / 180, ph = lat * Math.PI / 180;
   const x = Math.max(-1, Math.min(1, -Math.tan(ph) * Math.tan(dec))); return 2 / 15 * Math.acos(x) * 180 / Math.PI; }
 const hm = h => { const H = Math.floor(h), M = Math.round((h - H) * 60); return Lab.lang === 'zh' ? `${H}小时${M}分` : `${H} h ${M} min`; };
-const JQ = { doy:35, timer:null, sel:null };
+const JQ = { doy:35, frame:null, startTime:0, startDay:35, nextReadout:0, sel:null, term:null };
+const jqSlider = Lab.$('#jqT'), jqPlay = Lab.$('#jqPlay');
 const ang = doy => doy / 365 * 2 * Math.PI - Math.PI / 2;
 const pt = (r, a) => [270 + r * Math.cos(a), 270 + r * Math.sin(a)];
 function wheelDraw(){
-  const cur = termAt(JQ.doy), R1 = 228, R0 = 150;
-  const secs = TERMS.map((t, i) => { const a0 = ang(TD[i]), a1 = ang(TD[(i + 1) % 24] + (i === 23 ? 0 : 0)); let b1 = a1; if (b1 <= a0) b1 += 2 * Math.PI;
-    const [x0, y0] = pt(R1, a0), [x1, y1] = pt(R1, b1), [x2, y2] = pt(R0, b1), [x3, y3] = pt(R0, a0), mid = (a0 + b1) / 2, [lx, ly] = pt(189, mid), on = i === cur, sel = i === JQ.sel;
-    return `<g class="sec" data-i="${i}"><path d="M${x0},${y0} A${R1},${R1} 0 0 1 ${x1},${y1} L${x2},${y2} A${R0},${R0} 0 0 0 ${x3},${y3} Z" style="fill:${SEASON(i)};fill-opacity:${on ? .85 : .22};stroke:${sel ? 'var(--ink)' : 'var(--surface)'};stroke-width:${sel ? 3 : 2}"/>
-      <text x="${lx}" y="${ly + 6}" text-anchor="middle" style="fill:${on ? '#fff' : 'var(--ink)'};font:700 17px KaiTi,STKaiti,serif;pointer-events:none">${t[0]}</text></g>`; }).join('');
+  const R1 = 228, R0 = 150;
+  const secs = TERMS.map((t, i) => { const a0 = ang(TD[i]); let a1 = ang(TD[(i + 1) % TERMS.length]); if (a1 <= a0) a1 += 2 * Math.PI;
+    const [x0, y0] = pt(R1, a0), [x1, y1] = pt(R1, a1), [x2, y2] = pt(R0, a1), [x3, y3] = pt(R0, a0), [lx, ly] = pt(189, (a0 + a1) / 2);
+    return `<g class="sec" data-i="${i}"><path d="M${x0},${y0} A${R1},${R1} 0 0 1 ${x1},${y1} L${x2},${y2} A${R0},${R0} 0 0 0 ${x3},${y3} Z" fill="${SEASON(i)}"/>
+      <text x="${lx}" y="${ly + 6}" text-anchor="middle" style="font:700 17px KaiTi,STKaiti,serif;pointer-events:none">${t[0]}</text></g>`; }).join('');
   const months = MON_EN.map((m, k) => { const [x, y] = pt(252, ang(MD[k] + 15)); return `<text x="${x}" y="${y + 4}" text-anchor="middle" style="fill:var(--ink-2);font:800 11px Nunito,sans-serif">${Lab.lang === 'zh' ? (k + 1) + '月' : m}</text>`; }).join('');
-  const [sx, sy] = pt(132, ang(JQ.doy)), t = TERMS[cur];
   Lab.$('#jqWheel').innerHTML = `<svg viewBox="0 0 540 540" role="img" aria-label="${Lab.L(o('Wheel of the 24 solar terms','二十四节气轮'))}">${secs}${months}
     <circle cx="270" cy="270" r="118" style="fill:var(--surface-2)"/>
-    <line x1="270" y1="270" x2="${sx}" y2="${sy}" style="stroke:var(--accent);stroke-width:2;stroke-dasharray:3 4"/>
-    <text x="${sx}" y="${sy + 9}" text-anchor="middle" style="font-size:26px">☀️</text>
-    <text x="270" y="250" text-anchor="middle" style="fill:var(--ink-2);font:800 15px Nunito,sans-serif">${dateStr(JQ.doy)}</text>
-    <text x="270" y="290" text-anchor="middle" style="fill:var(--ink);font:700 38px KaiTi,STKaiti,serif">${t[0]}</text>
-    <text x="270" y="316" text-anchor="middle" style="fill:var(--ink-2);font:700 13px Nunito,sans-serif">${t[1]}</text></svg>`;
+    <line id="jqRay" x1="270" y1="270" style="stroke:var(--accent);stroke-width:2;stroke-dasharray:3 4"/>
+    <text id="jqSun" x="0" y="9" text-anchor="middle" style="font-size:26px">☀️</text>
+    <text id="jqWheelDate" class="lab-readout" x="270" y="250" text-anchor="middle" style="fill:var(--ink-2);font:800 15px Nunito,sans-serif"></text>
+    <text id="jqWheelTerm" x="270" y="290" text-anchor="middle" style="fill:var(--ink);font:700 38px KaiTi,STKaiti,serif"></text>
+    <text id="jqWheelPinyin" x="270" y="316" text-anchor="middle" style="fill:var(--ink-2);font:700 13px Nunito,sans-serif"></text></svg>`;
   Lab.$$('#jqWheel .sec').forEach(g => g.onclick = () => secClick(+g.dataset.i));
 }
 const SONG = [['春',0],['雨',1],['惊',2],['春',3],['清',4],['谷',5],['天'],['，'],['夏',6],['满',7],['芒',8],['夏',9],['暑',10,11],['相'],['连'],['，'],['秋',12],['处',13],['露',14],['秋',15],['寒',16],['霜',17],['降',17],['，'],['冬',18],['雪',19],['雪',20],['冬',21],['小',22],['大',23],['寒',23],['。']];
 function jqInfo(){
-  const cur = JQ.sel ?? termAt(JQ.doy), t = TERMS[cur];
-  Lab.$('#jqInfo').innerHTML = `<span class="tag">${Lab.L(o(`Term ${cur + 1} of 24 · about ${MON_EN[t[3] - 1]} ${t[4]}`, `第${cur + 1}个节气（共24个）· 约${t[3]}月${t[4]}日`))}</span>
+  Lab.$('#jqInfo').innerHTML = `<div class="jq-terms">${TERMS.map((t, i) => `<div>
+    <span class="tag lab-readout">${Lab.L(o(`Term ${i + 1} of 24 · about ${MON_EN[t[3] - 1]} ${t[4]}`, `第${i + 1}个节气（共24个）· 约${t[3]}月${t[4]}日`))}</span>
     <h3 style="margin:6px 0"><span class="kai" style="font-size:30px">${t[0]}</span> <small style="font-family:Nunito;font-size:15px;color:var(--ink-2)">${t[1]}${Lab.lang === 'zh' ? '' : ' · ' + t[2]}</small></h3>
     <p style="margin:0">${Lab.lang === 'zh' ? t[6] : t[5]}</p>
-    <p class="ywnote" style="margin-top:6px">${Lab.L(o(`Daylight on ${dateStr(JQ.doy)}: Beijing ${hm(dayLen(39.9, JQ.doy))} · Atlanta ${hm(dayLen(33.75, JQ.doy))} (approx.)`, `${dateStr(JQ.doy)}的白昼：北京约${hm(dayLen(39.9, JQ.doy))}，亚特兰大约${hm(dayLen(33.75, JQ.doy))}（近似值）`))}</p>
-    <button class="speak" id="jqSay">🔊 ${t[0]}</button>`;
-  Lab.$('#jqSay').onclick = () => YW.zh(termSpeech(t));
-  Lab.$('#jqSong').innerHTML = `<small class="ywnote" style="display:block;font-family:Nunito">${Lab.L(o('The solar-term song (节气歌) — one character per term:', '节气歌：每个字代表一个节气'))}</small>` + SONG.map(s => `<span class="${s.slice(1).includes(cur) ? 'on' : ''}">${s[0]}</span>`).join('');
-  Lab.$('#jqOut').textContent = `${dateStr(JQ.doy)} · ${t[0]}`;
-  Lab.$('#jqT').value = JQ.doy;
+    </div>`).join('')}</div>
+    <div class="jq-notes lab-readout" data-nopy>
+      <p class="ywnote" aria-hidden="true">${Lab.L(o('Daylight on May 31: Beijing 15 h 59 min · Atlanta 14 h 59 min (approx.)','12月31日的白昼：北京约15小时59分，亚特兰大约14小时59分（近似值）'))}</p>
+      <p class="ywnote" id="jqDaylight"></p>
+    </div>
+    <button class="speak" id="jqSay">${TERMS.map(t => `<span>🔊 ${t[0]}</span>`).join('')}</button>`;
+  Lab.$('#jqSay').onclick = () => YW.zh(termSpeech(TERMS[JQ.term]));
+  Lab.$('#jqSong').innerHTML = `<small class="ywnote" style="display:block;font-family:Nunito">${Lab.L(o('The solar-term song (节气歌) — one character per term:', '节气歌：每个字代表一个节气'))}</small>`
+    + SONG.map(s => `<span>${s[0]}</span>`).join('');
 }
-function jqAll(){ wheelDraw(); jqInfo(); dayDraw(); }
-Lab.$('#jqT').oninput = e => { JQ.doy = +e.target.value; JQ.sel = null; jqAll(); };
-Lab.$('#jqPlay').onclick = () => { const b = Lab.$('#jqPlay');
-  if (JQ.timer){ clearInterval(JQ.timer); JQ.timer = null; b.textContent = '▶'; return; }
-  b.textContent = '⏸'; JQ.timer = setInterval(() => { JQ.doy = (JQ.doy + 2) % 365; JQ.sel = null; jqAll(); }, 60); };
+function jqText(id, text){
+  const el = document.getElementById(id);
+  if (el.textContent !== text) el.textContent = text;
+}
+function jqReadouts(){
+  const day = Math.floor(JQ.doy);
+  const current = termAt(day), selected = JQ.sel, term = selected ?? current;
+  const t = TERMS[term], date = dateStr(day), bj = hm(dayLen(39.9, day)), at = hm(dayLen(33.75, day));
+  if (term !== JQ.term){
+    JQ.term = term;
+    Lab.$$('.jq-terms>div').forEach((panel, i) => panel.classList.toggle('on', i === term));
+    Lab.$$('#jqSong span').forEach((span, i) => span.classList.toggle('on', SONG[i].slice(1).includes(term)));
+    jqText('jqWheelTerm', t[0]);
+    jqText('jqWheelPinyin', t[1]);
+    Lab.$$('#jqSay>span').forEach((label, i) => label.classList.toggle('on', i === term));
+  }
+  Lab.$$('#jqWheel .sec').forEach((sector, i) => {
+    sector.classList.toggle('on', i === current);
+    sector.classList.toggle('selected', i === selected);
+  });
+  jqText('jqWheelDate', date);
+  jqText('jqOut', `${date} · ${t[0]}`);
+  jqText('jqDaylight', Lab.L(o(`Daylight on ${date}: Beijing ${bj} · Atlanta ${at} (approx.)`, `${date}的白昼：北京约${bj}，亚特兰大约${at}（近似值）`)));
+  jqText('jqBeijing', bj);
+  jqText('jqAtlanta', at);
+}
+function jqPosition(){
+  const day = JQ.doy, sliderValue = Math.floor(day);
+  const [sx, sy] = pt(132, ang(day)), ray = Lab.$('#jqRay');
+  ray.setAttribute('x2', sx);
+  ray.setAttribute('y2', sy);
+  Lab.$('#jqSun').setAttribute('transform', `translate(${sx} ${sy})`);
+  if (+jqSlider.value !== sliderValue) jqSlider.value = sliderValue;
+
+  const x = dayX(Math.min(day, 364)), marker = Lab.$('#jqDayMarker');
+  marker.setAttribute('x1', x);
+  marker.setAttribute('x2', x);
+  const bj = Lab.$('#jqBeijingMarker'), at = Lab.$('#jqAtlantaMarker');
+  bj.setAttribute('cx', x);
+  bj.setAttribute('cy', dayY(dayLen(39.9, day)));
+  at.setAttribute('cx', x);
+  at.setAttribute('cy', dayY(dayLen(33.75, day)));
+}
+function jqSetDay(day, selected = null){
+  JQ.doy = day;
+  JQ.sel = selected;
+  JQ.startDay = day;
+  JQ.startTime = performance.now();
+  JQ.nextReadout = JQ.startTime + 250;
+  jqPosition();
+  jqReadouts();
+}
+function jqFrame(now){
+  JQ.doy = (JQ.startDay + Math.max(0, now - JQ.startTime) / 30) % 365;
+  JQ.sel = null;
+  jqPosition();
+  if (now >= JQ.nextReadout){
+    jqReadouts();
+    JQ.nextReadout += 250 * (1 + Math.floor((now - JQ.nextReadout) / 250));
+  }
+  JQ.frame = requestAnimationFrame(jqFrame);
+}
+jqSlider.oninput = e => jqSetDay(+e.target.value);
+jqPlay.onclick = () => {
+  if (JQ.frame !== null){
+    cancelAnimationFrame(JQ.frame);
+    JQ.frame = null;
+    jqPlay.textContent = '▶';
+    jqReadouts();
+    return;
+  }
+  jqSetDay(JQ.doy);
+  jqPlay.textContent = '⏸';
+  JQ.frame = requestAnimationFrame(jqFrame);
+};
 /* day-length figure (computed) */
+const DAY_W = 640, DAY_H = 230, DAY_LEFT = 46, DAY_TOP = 24, DAY_BASE = 196;
+const dayX = day => DAY_LEFT + day / 364 * (DAY_W - DAY_LEFT - 14);
+const dayY = hours => DAY_BASE - (hours - 8) / 8 * (DAY_BASE - DAY_TOP);
 function dayDraw(){
-  const W = 640, H = 230, L = 46, B = 196, T = 24, x = d => L + d / 364 * (W - L - 14), y = h => B - (h - 8) / 8 * (B - T);
+  const W = DAY_W, H = DAY_H, L = DAY_LEFT, B = DAY_BASE, T = DAY_TOP, x = dayX, y = dayY;
   const line = lat => Array.from({ length:73 }, (_, k) => k * 5).map(d => `${x(d).toFixed(1)},${y(dayLen(lat, d)).toFixed(1)}`).join(' ');
   const grid = [8, 10, 12, 14, 16].map(h => `<line x1="${L}" x2="${W - 14}" y1="${y(h)}" y2="${y(h)}" style="stroke:var(--line)"/><text x="${L - 6}" y="${y(h) + 4}" text-anchor="end" style="fill:var(--ink-2);font:700 11px Nunito,sans-serif">${h}h</text>`).join('');
   const ticks = MON_EN.map((m, k) => `<text x="${x(MD[k] + 15)}" y="${B + 18}" text-anchor="middle" style="fill:var(--ink-2);font:700 11px Nunito,sans-serif">${Lab.lang === 'zh' ? (k + 1) + '月' : m}</text>`).join('');
   const sol = [[TD[3], '春分'], [TD[9], '夏至'], [TD[15], '秋分'], [TD[21], '冬至']].map(([d, n]) => `<line x1="${x(d)}" x2="${x(d)}" y1="${T}" y2="${B}" style="stroke:var(--ink-2);stroke-dasharray:2 4;opacity:.5"/><text x="${x(d)}" y="${T - 6}" text-anchor="middle" style="fill:var(--ink-2);font:700 12px KaiTi,serif">${n}</text>`).join('');
-  const bj = dayLen(39.9, JQ.doy), at = dayLen(33.75, JQ.doy);
+
   Lab.$('#dayFig').innerHTML = `<h3 class="ywb-t">${Lab.L(o('Data: how long is the day? Beijing vs Atlanta', '数据图：白天有多长？北京与亚特兰大'))}</h3>
     <svg viewBox="0 0 ${W} ${H + 8}" role="img" aria-label="${Lab.L(o('Day length through the year', '一年中白昼长度变化'))}">${grid}${sol}
     <polyline points="${line(39.9)}" style="fill:none;stroke:var(--brand);stroke-width:3"/><polyline points="${line(33.75)}" style="fill:none;stroke:var(--accent);stroke-width:3;stroke-dasharray:7 4"/>
-    <line x1="${x(JQ.doy)}" x2="${x(JQ.doy)}" y1="${T}" y2="${B}" style="stroke:var(--ink);stroke-width:1.5"/><circle cx="${x(JQ.doy)}" cy="${y(bj)}" r="5" style="fill:var(--brand)"/><circle cx="${x(JQ.doy)}" cy="${y(at)}" r="5" style="fill:var(--accent)"/>${ticks}</svg>
-    <div class="legend" style="display:flex;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:700"><span style="color:var(--brand)">━ ${Lab.L(o(`Beijing (39.9°N): ${hm(bj)}`, `北京（北纬39.9°）：${hm(bj)}`))}</span><span style="color:var(--accent)">╍ ${Lab.L(o(`Atlanta (33.7°N): ${hm(at)}`, `亚特兰大（北纬33.7°）：${hm(at)}`))}</span></div>
+    <line id="jqDayMarker" y1="${T}" y2="${B}" style="stroke:var(--ink);stroke-width:1.5"/><circle id="jqBeijingMarker" r="5" style="fill:var(--brand)"/><circle id="jqAtlantaMarker" r="5" style="fill:var(--accent)"/>${ticks}</svg>
+    <div class="legend" style="display:flex;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:700" data-nopy><span style="color:var(--brand)">━ ${Lab.L(o('Beijing (39.9°N):', '北京（北纬39.9°）：'))} <span class="lab-readout lab-readout-fixed" id="jqBeijing"></span></span><span style="color:var(--accent)">╍ ${Lab.L(o('Atlanta (33.7°N):', '亚特兰大（北纬33.7°）：'))} <span class="lab-readout lab-readout-fixed" id="jqAtlanta"></span></span></div>
     <p class="ywb-src">${Lab.L(o('Computed from the Sun’s declination (approximate, ±10 min; refraction ignored). Beijing is farther north, so its summer days are longer and its winter days shorter — that is why the solar terms track the Sun.', '根据太阳赤纬计算的近似值（误差约10分钟，未计大气折射）。北京纬度更高，夏天白昼更长、冬天更短——节气就是按太阳的位置来定的。'))}</p>`;
 }
 /* find-the-term game */
@@ -726,7 +814,7 @@ function fgDraw(){
   Lab.$('#fgScore').textContent = FG.score; Lab.$('#fgN').textContent = `${FG.i + 1}/10`; Lab.$('#fgStars').textContent = YW.stars(FG.score, 10);
 }
 function secClick(i){
-  JQ.sel = i; JQ.doy = TD[i]; jqAll();
+  jqSetDay(TD[i], i);
   if (FG.done) return; const c = FG_CLUES[FG.list[FG.i]], m = Lab.$('#fgMsg'); FG.tries++;
   if (i === c[0]){ FG.done = true; if (FG.tries === 1) FG.score++; m.className = 'result good'; m.textContent = Lab.L(o(`✅ ${TERMS[i][0]} (${TERMS[i][2]}).`, `✅ 对，是${TERMS[i][0]}！`));
     if (FG.i === 9){ m.textContent += ' ' + Lab.L(o(`🏁 ${FG.score}/10 right first time.`, `🏁 一次答对 ${FG.score}/10。`)); if (FG.score >= 8) YW.done('m5'); } }
@@ -734,7 +822,15 @@ function secClick(i){
   fgDraw();
 }
 Lab.$('#fgNext').onclick = () => { if (!FG.done) return; if (FG.i >= 9){ fgStart(); return; } FG.i++; FG.done = false; FG.tries = 0; Lab.$('#fgMsg').textContent = ''; Lab.$('#fgMsg').className = 'result'; fgDraw(); };
-Lab.onLang(() => { jqAll(); if (FG.list.length) fgDraw(); });
+Lab.onLang(() => {
+  JQ.term = null;
+  wheelDraw();
+  jqInfo();
+  dayDraw();
+  jqPosition();
+  jqReadouts();
+  if (FG.list.length) fgDraw();
+});
 fgStart();
 
 /* ===== real media ===== */

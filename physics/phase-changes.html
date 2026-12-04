@@ -58,6 +58,17 @@
   .pc-status {display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 13px;margin:10px 0 4px}
   .pc-temp {color:var(--pc-water);font:600 clamp(23px,3.5vw,34px)/1.1 Fredoka,system-ui,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
   .pc-info {min-height:3em;margin:6px 0 0}
+  .pc-status {align-items:center}
+  .pc-stage-notes {display:grid}
+  .pc-stage-notes > span {grid-area:1/1}
+  .pc-stage-notes > [aria-hidden] {visibility:hidden}
+  #pcTemp {--lab-readout-width:7.5ch}
+  #pcStageName {--lab-readout-width:17ch;block-size:1.6em;line-height:1.6}
+  #pcShare {flex:0 1 42ch;min-width:0;min-height:1.6em}
+  #pcSeconds {--lab-readout-width:9ch}
+  #pcMinutes {--lab-readout-width:8ch}
+  #pcEvaporationCaption {min-height:3.2em}
+  @media (max-width:540px) { #pcEvaporationCaption {min-height:4.8em} }
   .pc-note {padding:11px 13px;border-inline-start:3px solid var(--pc-water);border-radius:8px;background:var(--surface-2);margin:12px 0}
   .pc-time {margin:12px 0;padding:6px 9px;gap:8px}
   .pc-time button {color:var(--ink);width:44px;height:44px}
@@ -133,7 +144,7 @@
         <div class="timebar pc-time">
           <button type="button" id="pcPlay" aria-pressed="false" aria-label="Play heating">▶</button>
           <input id="pcTime" type="range" min="0" max="1000" value="0" aria-label="Heating time">
-          <output id="pcSeconds" for="pcTime" data-nopy>0 s</output>
+          <output id="pcSeconds" class="lab-readout lab-readout-fixed" for="pcTime" data-nopy>0 s</output>
         </div>
         <div class="pc-row pc-stages" id="pcStages" role="group" aria-label="Heating stages">
           <button type="button" class="pc-btn" data-stage="0" aria-pressed="true"><span data-zh="冰升温">Warm ice</span></button>
@@ -144,11 +155,11 @@
           <button type="button" class="pc-btn" id="pcFocus" aria-pressed="false"><span data-zh="放大曲线起始段">Zoom early curve</span></button>
         </div>
         <div class="pc-status">
-          <output id="pcTemp" class="pc-temp" for="pcTime" data-nopy>−20 °C</output>
-          <strong id="pcStageName"></strong>
-          <span class="pc-small" id="pcShare"></span>
+          <output id="pcTemp" class="pc-temp lab-readout lab-readout-fixed" for="pcTime" data-nopy>−20 °C</output>
+          <strong id="pcStageName" class="lab-readout lab-readout-fixed"></strong>
+          <span class="pc-small lab-readout" id="pcShare"></span>
         </div>
-        <p class="pc-info" id="pcStageNote"></p>
+        <p class="pc-info pc-stage-notes"><span id="pcStageNote"></span></p>
       </div>
       <figure class="pc-visual pc-heat-particles">
         <h3 data-zh="三维粒子模型">3D particle view</h3>
@@ -282,13 +293,13 @@
       <div class="timebar pc-time">
         <button type="button" id="pcEvapPlay" aria-pressed="false" aria-label="Play evaporation">▶</button>
         <input id="pcEvapTime" type="range" min="0" max="60" value="20" step="1" aria-label="Elapsed evaporation time">
-        <output id="pcMinutes" for="pcEvapTime" data-nopy>20 min</output>
+        <output id="pcMinutes" class="lab-readout lab-readout-fixed" for="pcEvapTime" data-nopy>20 min</output>
       </div>
       <div class="pc-trial-grid">
         <div class="pc-trial"><strong data-zh="当前组">Current</strong><div class="pc-bar" aria-hidden="true"><span id="pcCurrentBar"></span></div><output id="pcCurrent" data-nopy></output></div>
         <div class="pc-trial"><strong data-zh="对照组">Reference</strong><div class="pc-bar" aria-hidden="true"><span id="pcRefBar"></span></div><output id="pcRef" data-nopy></output></div>
       </div>
-      <figcaption class="pc-caption"><span id="pcComparison"></span> <span data-zh="箭头越长，表示空气流动得越快。">A longer arrow shows faster airflow.</span></figcaption>
+      <figcaption class="pc-caption" id="pcEvaporationCaption"><span id="pcComparison"></span> <span data-zh="箭头越长，表示空气流动得越快。">A longer arrow shows faster airflow.</span></figcaption>
       <p class="pc-small" id="pcReferenceSettings" data-nopy></p>
     </figure>
   </div>
@@ -383,7 +394,10 @@
     element.textContent = value;
   }
   function label(selector, term) { $(selector).setAttribute('aria-label', L(term)); }
-  function pressed(element, on) { element.setAttribute('aria-pressed', String(on)); }
+  function setAttribute(element, name, value) {
+    if (element.getAttribute(name) !== value) element.setAttribute(name, value);
+  }
+  function pressed(element, on) { setAttribute(element, 'aria-pressed', String(on)); }
   function colors() {
     const style = getComputedStyle(document.documentElement);
     return Object.fromEntries(['ink','ink-2','line','surface','pc-ice','pc-water','pc-vapor','pc-heat']
@@ -441,6 +455,18 @@
   ];
   const heat = { fraction:0, playing:false, motion:false, yaw:-0.48, pitch:0.29, clock:0, zoom:false };
   const heatTime = $('#pcTime'), heatChart = $('#pcChart'), particles = $('#pcParticles');
+  const stageNote = $('#pcStageNote');
+  const noteSpacers = heatSegments.map(segment => {
+    const spacer = document.createElement('span');
+    spacer.setAttribute('aria-hidden', 'true');
+    stageNote.parentElement.append(spacer);
+    return [spacer, segment.note];
+  });
+  function sizeStageNotes() {
+    noteSpacers.forEach(([spacer, note]) => setText(spacer, L(note)));
+  }
+  sizeStageNotes();
+  Lab.onLang(sizeStageNotes);
   const massInput = $('#pcMass'), powerInput = $('#pcPower');
   const stageButtons = $$('#pcStages [data-stage]');
   let curve, reading;
@@ -630,14 +656,12 @@
       el.dataset.tex = expression;
     }
   }
-  function updateEnergy() {
-    reading = sampleAt(heat.fraction * curve.end);
+  function updateHeatReadouts() {
     const stage = heatSegments[reading.index];
     const ice = reading.index === 0 ? 100 : reading.index === 1 ? Math.round(100 * (1 - reading.mix)) : 0;
     const vapor = reading.index === 4 ? 100 : reading.index === 3 ? Math.round(100 * reading.mix) : 0;
     const water = 100 - ice - vapor;
-    heatTime.value = fixed(heat.fraction * 1000);
-    heatTime.setAttribute('aria-valuetext', `${fixed(reading.t)} s · ${L(stage.name)}`);
+    setAttribute(heatTime, 'aria-valuetext', `${fixed(reading.t)} s · ${L(stage.name)}`);
     setText($('#pcSeconds'), fixed(reading.t) + ' s');
     setText($('#pcTemp'), fixed(reading.temp, 1) + ' °C');
     setText($('#pcStageName'), L(stage.name));
@@ -646,8 +670,17 @@
       `质量占比：冰 ${ice}%，液态水 ${water}%，水蒸气 ${vapor}%`)));
     stageButtons.forEach(b => pressed(b, +b.dataset.stage === reading.index));
     pressed($('#pcFocus'), heat.zoom);
+  }
+  function drawHeating() {
+    reading = sampleAt(heat.fraction * curve.end);
+    const slider = fixed(heat.fraction * 1000);
+    if (heatTime.value !== slider) heatTime.value = slider;
     drawHeatChart();
     drawParticles();
+  }
+  function updateEnergy() {
+    drawHeating();
+    updateHeatReadouts();
   }
   function updateFormula() {
     const {grams, watts} = curve, latent = heatSegments[+$('#pcLatent').value].energy;
@@ -685,6 +718,7 @@
     if (heat.fraction >= 1) heat.fraction = 0;
     heat.playing = !heat.playing;
     showHeatPlay();
+    updateEnergy();
     requestFrame();
   };
   heatTime.oninput = () => goToHeat(+heatTime.value / 1000);
@@ -862,7 +896,7 @@
       write(g, L(i ? bi('Reference','对照组') : bi('Current','当前组')), x, 10, palette.ink, 'center', 13);
     });
   }
-  function updateEvaporation() {
+  function updateEvaporation(draw = true) {
     const current = evaporationSettings(), configs = [current,evap.reference];
     const minutes = Math.round(evap.minutes);
     const amounts = configs.map(config => remaining(config,minutes));
@@ -874,7 +908,7 @@
     });
     evapTime.value = minutes;
     setText($('#pcMinutes'), minutes + ' min');
-    evapTime.setAttribute('aria-valuetext', $('#pcMinutes').textContent);
+    setAttribute(evapTime, 'aria-valuetext', $('#pcMinutes').textContent);
     ['pcCurrent','pcRef'].forEach((id,i) => {
       setText($('#' + id), fixed(amounts[i],1) + '%');
       $('#' + id + 'Bar').style.width = amounts[i] + '%';
@@ -886,7 +920,7 @@
     setText($('#pcComparison'), L(explanation));
     const conditions = evap.reference.map((v,i) => v + units[i]).join(' · ');
     setText($('#pcReferenceSettings'), L(bi('Reference settings: ','对照组条件：')) + conditions);
-    drawDishes(configs, amounts);
+    if (draw) drawDishes(configs, amounts);
   }
   function showEvapPlay() {
     const button = $('#pcEvapPlay');
@@ -909,6 +943,7 @@
     if (evap.minutes >= 60) evap.minutes = 0;
     evap.playing = !evap.playing;
     showEvapPlay();
+    updateEvaporation();
     requestFrame();
   };
 
@@ -931,15 +966,16 @@
   }
   changeButtons.forEach((button,i) => { button.onclick = () => { selectedChange = i; updateChange(); }; });
 
-  let animationFrame = 0, previous = 0, previousHeatDisplay = 0;
+  let animationFrame = 0, previous = 0, previousHeatDisplay = 0, previousEvapDisplay = 0;
   function requestFrame() {
     if (!animationFrame && (heat.playing || heat.motion || evap.playing)) {
       previous = 0;
       animationFrame = requestAnimationFrame(animate);
     }
   }
+  document.addEventListener('visibilitychange', () => { previous = 0; });
   function animate(now) {
-    const dt = previous ? Math.min((now - previous) / 1000, 0.05) : 0;
+    const dt = previous ? Math.max(0, (now - previous) / 1000) : 0;
     previous = now;
     const animatePoints = heat.motion || (heat.playing && !reducedMotion.matches);
     if (animatePoints) heat.clock += dt * (1 + (reading.temp + 20) / 170);
@@ -947,16 +983,21 @@
       heat.fraction = Math.min(1, heat.fraction + dt / 24);
       if (heat.fraction * curve.end > curve.early) heat.zoom = false;
       if (heat.fraction >= 1) { heat.playing = false; showHeatPlay(); }
-      if (now - previousHeatDisplay >= 60 || !heat.playing) {
+      drawHeating();
+      if (now - previousHeatDisplay >= 250 || !heat.playing) {
         previousHeatDisplay = now;
-        updateEnergy();
-      } else if (animatePoints) drawParticles();
+        updateHeatReadouts();
+      }
     } else if (animatePoints) drawParticles();
     if (evap.playing) {
-      const oldMinute = Math.round(evap.minutes);
       evap.minutes = Math.min(60, evap.minutes + dt * 5);
+      const configs = [evaporationSettings(), evap.reference];
+      drawDishes(configs, configs.map(config => remaining(config, evap.minutes)));
       if (evap.minutes >= 60) { evap.playing = false; showEvapPlay(); }
-      if (oldMinute !== Math.round(evap.minutes) || !evap.playing) updateEvaporation();
+      if (now - previousEvapDisplay >= 250 || !evap.playing) {
+        previousEvapDisplay = now;
+        updateEvaporation(false);
+      }
     }
     animationFrame = heat.playing || heat.motion || evap.playing ? requestAnimationFrame(animate) : 0;
   }

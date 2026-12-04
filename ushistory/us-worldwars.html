@@ -81,6 +81,12 @@
 .match button.bad{border-color:var(--bad);animation:labshake .35s}
 @media (max-width:860px){.yc,.dl{grid-template-columns:1fr}}
 @media (max-width:560px){.counters.c4,.hf .counters{grid-template-columns:1fr 1fr}.meters{grid-template-columns:1fr}.match{grid-template-columns:1fr}}
+  .playback-stack{display:grid;grid-template-columns:minmax(0,1fr);min-inline-size:0}
+  .playback-stack>*{grid-area:1/1;min-inline-size:0}
+  .playback-stack>[aria-hidden="true"]{visibility:hidden;pointer-events:none}
+  #map .timebar input{min-inline-size:0}
+  #map :is(#yrOut,#cMig,#cSouth,#cJob){font-family:Nunito,"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+  #map .explorer{align-items:start}
 </style>
 </head>
 <body data-subject="ushistory" data-topic="us-worldwars">
@@ -112,13 +118,13 @@
     <aside class="info card" id="info" aria-live="polite"></aside>
   </div>
   <div class="yearrow">
-    <div class="timebar"><button id="playBtn" aria-label="Play">▶</button><input id="yr" type="range" min="1910" max="1970" step="1" value="1910" aria-label="Year"><output id="yrOut">1910</output></div>
+    <div class="timebar"><button id="playBtn" aria-label="Play">▶</button><input id="yr" type="range" min="1910" max="1970" step="1" value="1910" aria-label="Year"><output class="lab-readout" id="yrOut">1910</output></div>
     <div class="era" id="era"></div>
     <div class="counters c4">
-      <div class="counter"><b id="cMig">0</b><span data-zh="已离开南方的非裔美国人（约数）">African Americans who have left the South (approx.)</span></div>
-      <div class="counter"><b id="cSouth">89%</b><span data-zh="住在南方的非裔美国人比例">of Black Americans living in the South</span></div>
-      <div class="counter"><b id="cJob">—</b><span data-zh="失业率">of workers unemployed</span></div>
-      <div class="counter"><b id="cWar">—</b><span data-zh="战争状态">war status</span></div>
+      <div class="counter"><b class="lab-readout" id="cMig">0</b><span data-zh="已离开南方的非裔美国人（约数）">African Americans who have left the South (approx.)</span></div>
+      <div class="counter"><b class="lab-readout" id="cSouth">89%</b><span data-zh="住在南方的非裔美国人比例">of Black Americans living in the South</span></div>
+      <div class="counter"><b class="lab-readout" id="cJob">—</b><span data-zh="失业率">of workers unemployed</span></div>
+      <div class="counter"><b class="lab-readout" id="cWar">—</b><span data-zh="战争状态">war status</span></div>
     </div>
     <div class="card yc" aria-live="polite">
       <div><small data-zh="🇺🇸 美国：这几年发生了什么">🇺🇸 In the United States</small><div id="ycUS"></div></div>
@@ -459,6 +465,54 @@ function mapPanel(p){
     <div class="memory"><b>${Lab.L(o('🎵 Memory hook','🎵 记忆口诀'))}</b>${Lab.L(p.rhyme)}</div>
     <div class="mix"><b>${Lab.L(o('⚠️ Don’t mix up:','⚠️ 易错点：'))}</b><span>${Lab.L(p.mix)}</span></div>`;
 }
+// Historical steps keep their original cadence even when a callback runs late.
+function playTimeline(period, advance){
+  let deadline = performance.now() + period, timer;
+  const schedule = () => { timer = setTimeout(tick, Math.max(0, deadline - performance.now())); };
+  function tick(){
+    const late = performance.now() - deadline;
+    if (late < 0){ schedule(); return; }
+    const steps = 1 + Math.floor(late / period);
+    deadline += steps * period;
+    if (advance(steps) !== false) schedule();
+  }
+  schedule();
+  return () => clearTimeout(timer);
+}
+const playbackMarkup = new WeakMap();
+function setPlaybackHTML(id, value){
+  const el = Lab.$('#' + id);
+  if (playbackMarkup.get(el) === value) return false;
+  el.innerHTML = value;
+  playbackMarkup.set(el, value);
+  return true;
+}
+function setPlaybackText(id, value){
+  const el = Lab.$('#' + id), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+// Invisible copies size the live slot at the current width, language and font size.
+function reservePlaybackSpace(id, markups){
+  const el = Lab.$('#' + id);
+  let stack = el.parentElement;
+  if (!stack.classList.contains('playback-stack')){
+    stack = document.createElement('div');
+    stack.className = 'playback-stack';
+    el.before(stack);
+    stack.append(el);
+  }
+  const samples = [...new Set(markups)].map(markup => {
+    const sample = el.cloneNode(false);
+    sample.removeAttribute('id');
+    sample.setAttribute('aria-hidden', 'true');
+    sample.inert = true;
+    sample.innerHTML = markup;
+    sample.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    return sample;
+  });
+  while (el.nextElementSibling) el.nextElementSibling.remove();
+  stack.append(...samples);
+}
 function renderInfo(){
   const box = Lab.$('#info'), k = App.sel;
   if (!k){
@@ -488,25 +542,35 @@ registerPanels(Lab.$('#ycUS'), EV, usEvent);
 registerPanels(Lab.$('#ycCN'), CN, chinaEvent);
 const chinaBeforeTimeline = () => `<p class="muted">${Lab.L(o('1911: the Qing dynasty is about to fall.', '1911年：清朝即将灭亡。'))}</p>`;
 registerPanels(Lab.$('#ycCN'), [null], chinaBeforeTimeline);
+const recentEvents = (L, y) => L.filter(e => e.y <= y).slice(-2).reverse();
 function renderYear(){
-  const y = App.year; Lab.$('#yr').value = y; Lab.$('#yrOut').textContent = y;
-  const mg = lerp(MIG, y); Lab.$('#cMig').textContent = mg < .05 ? '0' : Lab.lang === 'zh' ? Math.round(mg * 100) + ' 万' : mg.toFixed(1) + ' M';
-  Lab.$('#cSouth').textContent = Math.round(lerp(SOUTHP, y)) + '%';
-  Lab.$('#cJob').textContent = lerp(UNEMP, y).toFixed(1) + '%';
-  Lab.$('#cWar').textContent = Lab.L(warStatus(y));
-  Lab.$('#era').innerHTML = ERAS.map(e => `<span class="${y >= e[0] && y <= e[1] ? 'on' : ''}">${Lab.L(e[2])} ${e[0]}–${e[1]}</span>`).join('');
-  const pick = L => L.filter(e => e.y <= y).slice(-2).reverse();
-  Lab.$('#ycUS').innerHTML = pick(EV).map(usEvent).join('');
-  Lab.$('#ycCN').innerHTML = pick(CN).map(chinaEvent).join('') || chinaBeforeTimeline();
-  Lab.$('#playBtn').textContent = App.timer ? '⏸' : '▶';
+  const y = App.year; Lab.$('#yr').value = y; setPlaybackText('yrOut', y);
+  const mg = lerp(MIG, y); setPlaybackText('cMig', mg < .05 ? '0' : Lab.lang === 'zh' ? Math.round(mg * 100) + ' 万' : mg.toFixed(1) + ' M');
+  setPlaybackText('cSouth', Math.round(lerp(SOUTHP, y)) + '%');
+  setPlaybackText('cJob', lerp(UNEMP, y).toFixed(1) + '%');
+  setPlaybackText('cWar', Lab.L(warStatus(y)));
+  setPlaybackHTML('era', ERAS.map(e => `<span class="${y >= e[0] && y <= e[1] ? 'on' : ''}">${Lab.L(e[2])} ${e[0]}–${e[1]}</span>`).join(''));
+  setPlaybackHTML('ycUS', recentEvents(EV, y).map(usEvent).join(''));
+  setPlaybackHTML('ycCN', recentEvents(CN, y).map(chinaEvent).join('') || chinaBeforeTimeline());
+  setPlaybackText('playBtn', App.timer ? '⏸' : '▶');
   M.draw();
 }
 function go(y){ App.year = Math.max(1910, Math.min(1970, y)); renderYear(); }
-function stop(){ if (App.timer){ clearInterval(App.timer); App.timer = null; } }
+function stop(){ if (App.timer){ App.timer(); App.timer = null; } }
 Lab.$('#yr').oninput = e => { stop(); go(+e.target.value); };
 Lab.$('#playBtn').onclick = () => { if (App.timer){ stop(); renderYear(); return; } if (App.year >= 1970) App.year = 1910;
-  App.timer = setInterval(() => { if (App.year >= 1970){ stop(); renderYear(); } else go(App.year + 1); }, 500); renderYear(); };
+  App.timer = playTimeline(500, steps => {
+    if (App.year >= 1970){ stop(); renderYear(); return false; }
+    go(App.year + steps);
+  });
+  renderYear();
+};
 Lab.$$('[data-layer]').forEach(b => b.onclick = () => { const l = b.dataset.layer; App.layers[l] = !App.layers[l]; b.classList.toggle('on', App.layers[l]); if (App.sel && !App.layers[PL[App.sel].layer]){ App.sel = null; renderInfo(); } M.draw(); });
+Lab.onLang(() => {
+  reservePlaybackSpace('ycUS', EV.map(e => recentEvents(EV, e.y).map(usEvent).join('')));
+  reservePlaybackSpace('ycCN', [chinaBeforeTimeline(), ...CN.map(e => recentEvents(CN, e.y).map(chinaEvent).join(''))]);
+  reservePlaybackSpace('cWar', [1910, 1914, 1917, 1939, 1941, 1946].map(y => Lab.L(warStatus(y))));
+});
 Lab.onLang(() => { tip(); renderInfo(); renderYear(); });
 
 /* ================= Mission 1: home-front decisions ================= */

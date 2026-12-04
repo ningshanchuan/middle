@@ -33,6 +33,13 @@
 .stage.space .tbtn.go{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 .stage.space .tbtn.on{background:#eaf0fb;color:#0d1424}
 #ncStage{min-height:560px}
+#ncLive .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ncLive .lab-readout{display:block}
+#ncLive small{min-block-size:2.6em}
+#ncLive .wide small{min-block-size:1.3em}
+#ncResult{min-block-size:4lh}
+@media (max-width:560px){#ncStage{min-height:460px}}
+
 .presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .presets .lbl{font-size:13px;font-weight:800;color:var(--ink-2)}
 .presets button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px}
@@ -89,6 +96,7 @@
       <div class="toolbar">
         <button class="tbtn go" id="ncFire" data-zh="🚀 发射">🚀 Fire</button>
         <button class="tbtn" id="ncClear" data-zh="🧹 清除轨迹">🧹 Clear trails</button>
+        <button class="tbtn" id="ncFit" data-zh="🔍 查看完整轨迹">🔍 Fit trajectory</button>
         <button class="tbtn" id="ncZoom" data-zh="🔍 山顶特写">🔍 Close-up</button>
       </div>
       <div class="bottombar">
@@ -124,10 +132,10 @@
         <label class="ctl"><span><span data-zh="偏心率 e（有多扁）">Eccentricity e (how stretched)</span>: <b id="k1eOut"></b></span><input id="k1e" type="range" min="0" max="0.97" step="0.001" value="0.4"></label>
         <div class="presets" id="k1Pre"></div>
         <div class="counters">
-          <div class="counter"><b id="k1r1">–</b><span data-zh="到太阳的距离 r₁">distance to Sun r₁</span></div>
-          <div class="counter"><b id="k1r2">–</b><span data-zh="到空焦点的距离 r₂">distance to empty focus r₂</span></div>
-          <div class="counter"><b id="k1sum">–</b><span data-zh="r₁ + r₂（= 2a，长轴）">r₁ + r₂ (= 2a, the long axis)</span></div>
-          <div class="counter"><b id="k1ba">–</b><span data-zh="短轴 ÷ 长轴（b/a）">short ÷ long axis (b/a)</span></div>
+          <div class="counter"><b id="k1r1" class="lab-readout">–</b><span data-zh="到太阳的距离 r₁">distance to Sun r₁</span></div>
+          <div class="counter"><b id="k1r2" class="lab-readout">–</b><span data-zh="到空焦点的距离 r₂">distance to empty focus r₂</span></div>
+          <div class="counter"><b id="k1sum" class="lab-readout">–</b><span data-zh="r₁ + r₂（= 2a，长轴）">r₁ + r₂ (= 2a, the long axis)</span></div>
+          <div class="counter"><b id="k1ba" class="lab-readout">–</b><span data-zh="短轴 ÷ 长轴（b/a）">short ÷ long axis (b/a)</span></div>
         </div>
         <p class="muted" id="k1note" style="font-size:15px"></p>
       </div>
@@ -137,8 +145,8 @@
         <label class="ctl"><span><span data-zh="偏心率 e">Eccentricity e</span>: <b id="k2eOut"></b></span><input id="k2e" type="range" min="0" max="0.9" step="0.01" value="0.6"></label>
         <div class="btnrow"><button class="btn" id="k2shade" data-zh="🖌 涂一个月">🖌 Shade one month</button><button class="btn ghost" id="k2auto" data-zh="🔁 自动涂色">🔁 Auto-shade</button><button class="btn ghost" id="k2clear" data-zh="清除">Clear</button><button class="btn ghost" id="k2pause" data-zh="⏸ 暂停">⏸ Pause</button></div>
         <div class="counters">
-          <div class="counter"><b id="k2v">–</b><span data-zh="现在的速度（千米/秒，a = 1 天文单位时）">speed now (km/s, if a = 1 AU)</span></div>
-          <div class="counter"><b id="k2r">–</b><span data-zh="到太阳的距离（天文单位）">distance from Sun (AU)</span></div>
+          <div class="counter"><b id="k2v" class="lab-readout lab-readout-fixed" style="--lab-readout-width:5ch">–</b><span data-zh="现在的速度（千米/秒，a = 1 天文单位时）">speed now (km/s, if a = 1 AU)</span></div>
+          <div class="counter"><b id="k2r" class="lab-readout lab-readout-fixed" style="--lab-readout-width:6ch">–</b><span data-zh="到太阳的距离（天文单位）">distance from Sun (AU)</span></div>
         </div>
         <table class="dtable" id="k2tab"></table>
       </div>
@@ -345,7 +353,11 @@ function renderChips(){
 
 /* ===================== 1. Newton's cannon (real Earth, velocity-Verlet integration) ===================== */
 const GME = 398600.4418, RE = 6371;                      // km^3/s^2, km
-const WARP = [0, 30, 100, 300, 1000, 3000, 10000];
+const WARP = [0, 30, 100, 300, 1000, 3000, 10000], NC_STEP = 4;
+const ncPrevious = { x:0, y:0, vx:0, vy:0 };
+let ncDebt = 0, ncNextReadout = 0, ncModelTime = null;
+const ncFrame = { ext:RE * 1.25, cx:0, cy:0 };
+
 const NCCOL = ['#ffc86a', '#7fd4ff', '#ff8fb0', '#9dff9d', '#c8a8ff'];
 const NC = { on:false, x:0, y:RE + 100, vx:0, vy:0, t:0, swept:0, ang:Math.PI / 2, cur:null, trails:[], n:0, ext:RE * 1.25, cx:0, cy:0, close:false, res:null, land:0, laps:0 };
 const ncEl = { v:Lab.$('#ncV'), h:Lab.$('#ncH'), w:Lab.$('#ncW') };
@@ -357,9 +369,12 @@ function ncPred(v, h){ const r0 = RE + h, eps = v * v / 2 - GME / r0, L = r0 * v
 function ncFire(){
   const v = +ncEl.v.value, h = +ncEl.h.value;
   Object.assign(NC, { on:true, x:0, y:RE + h, vx:v, vy:0, t:0, swept:0, ang:Math.PI / 2, res:null, land:0, laps:0 });
-  NC.cur = { pts:[[0, RE + h]], col:NCCOL[NC.n++ % NCCOL.length], v, h, pred:ncPred(v, h) };
+  ncDebt = 0; ncNextReadout = performance.now() + 250; ncModelTime = performance.now();
+  Object.assign(ncPrevious, {x:NC.x, y:NC.y, vx:NC.vx, vy:NC.vy});
+  NC.cur = { pts:[[0, RE + h, 0]], col:NCCOL[NC.n++ % NCCOL.length], v, h, pred:ncPred(v, h) };
   NC.trails.push(NC.cur); if (NC.trails.length > 5) NC.trails.shift();
   if (v < .01){ NC.on = false; NC.res = 'fall'; }
+  ncFrameView();
   if (topicSel !== 'newton') selectTopic('newton'); else ncLive();
 }
 function ncStep(h){
@@ -369,14 +384,15 @@ function ncStep(h){
   NC.t += h; return r;
 }
 function ncSim(dt){
-  let rem = dt * WARP[+ncEl.w.value];
-  for (let guard = 0; rem > 0 && guard < 4000; guard++){
-    const r0 = Math.hypot(NC.x, NC.y), hs = Math.min(rem, Math.max(.2, .003 * TAU * Math.sqrt(r0 * r0 * r0 / GME))); rem -= hs;
-    const r = ncStep(hs);
+  ncDebt += dt * WARP[+ncEl.w.value];
+  while (NC.on && ncDebt >= NC_STEP){
+    Object.assign(ncPrevious, {x:NC.x, y:NC.y, vx:NC.vx, vy:NC.vy});
+    ncDebt -= NC_STEP;
+    const r = ncStep(NC_STEP);
     const a = Math.atan2(NC.y, NC.x); let d = a - NC.ang; d -= Math.round(d / TAU) * TAU; NC.swept += Math.abs(d); NC.ang = a;
-    if (r <= RE){ const f = RE / r; NC.x *= f; NC.y *= f; NC.cur.pts.push([NC.x, NC.y]); NC.on = false; NC.res = 'fall'; NC.land = NC.swept * RE; ncLive(); return; }
+    if (r <= RE){ const f = RE / r; NC.x *= f; NC.y *= f; NC.cur.pts.push([NC.x, NC.y, NC.t]); NC.on = false; NC.res = 'fall'; NC.land = NC.swept * RE; ncLive(); return; }
     const pts = NC.cur.pts, last = pts[pts.length - 1];
-    if (Math.hypot(NC.x - last[0], NC.y - last[1]) > NC.ext * .006) pts.push([NC.x, NC.y]);
+    if (Math.hypot(NC.x - last[0], NC.y - last[1]) > NC.ext * .006) pts.push([NC.x, NC.y, NC.t]);
     if (NC.swept >= TAU * (NC.laps + 1)){ NC.laps++; if (!NC.res) NC.res = 'orbit'; if (NC.laps >= 3){ NC.on = false; ncLive(); return; } }
     const E = (NC.vx * NC.vx + NC.vy * NC.vy) / 2 - GME / r;
     if (E >= 0 && r > RE * 3 && !NC.res) NC.res = 'escape';
@@ -395,12 +411,22 @@ function ncResultText(){
   return Lab.L(circ ? o('Circular orbit! ','圆形轨道！') : o('Elliptical orbit! ','椭圆轨道！')) +
     (zh() ? `最低处高 ${nf(p.rp - RE)} 千米，最高处高 ${nf(p.ra - RE)} 千米，每 ${hmsL(p.T)}绕一圈。` : `Lowest point ${nf(p.rp - RE)} km up, highest ${nf(p.ra - RE)} km up, one lap every ${hms(p.T)}.`);
 }
+const ncFields = [
+  o('Circular speed here','此高度圆轨道速度'), o('Escape speed here','此高度逃逸速度'),
+  o('Now: height','现在：高度'), o('Now: speed','现在：速度'), o('Time since launch','发射后时间'),
+  o('Distance around Earth','绕过的地面距离'), o('Result','结果')
+];
 function ncLive(){
   const el = Lab.$('#ncLive'); if (!el) return;
+  if (!el.firstChild) el.innerHTML = '<div class="stats">' + ncFields.map((label, i) => statRow(label,
+    `<span class="lab-readout"${i === 6 ? ' id="ncResult"' : ''}></span>`, i === 6)).join('') + '</div>';
   const h = +ncEl.h.value, r = Math.hypot(NC.x, NC.y), v = Math.hypot(NC.vx, NC.vy), fly = NC.cur && (NC.on || NC.res);
-  el.innerHTML = `<div class="stats">${statRow(o('Circular speed here','此高度圆轨道速度'), `${vCircAt(h).toFixed(2)} ${ksUnit()}`)}${statRow(o('Escape speed here','此高度逃逸速度'), `${vEscAt(h).toFixed(2)} ${ksUnit()}`)}
-    ${fly ? statRow(o('Now: height','现在：高度'), `${nf(Math.max(0, r - RE))} ${kmUnit()}`) + statRow(o('Now: speed','现在：速度'), `${v.toFixed(2)} ${ksUnit()}`) + statRow(o('Time since launch','发射后时间'), hmsL(NC.t)) + statRow(o('Distance around Earth','绕过的地面距离'), `${nf(NC.swept * RE)} ${kmUnit()}`) : ''}
-    ${statRow(o('Result','结果'), ncResultText(), true)}</div>`;
+  const values = [`${vCircAt(h).toFixed(2)} ${ksUnit()}`, `${vEscAt(h).toFixed(2)} ${ksUnit()}`,
+    fly ? `${nf(Math.max(0, r - RE))} ${kmUnit()}` : '—', fly ? `${v.toFixed(2)} ${ksUnit()}` : '—',
+    fly ? hmsL(NC.t) : '—', fly ? `${nf(NC.swept * RE)} ${kmUnit()}` : '—', ncResultText()];
+  el.querySelectorAll('.lab-readout').forEach((out, i) => {
+    if (out.textContent !== values[i]) out.textContent = values[i];
+  });
 }
 function ncOutputs(){
   const v = +ncEl.v.value; Lab.$('#ncVOut').textContent = `${v.toFixed(2)} ${ksUnit()}`;
@@ -408,7 +434,7 @@ function ncOutputs(){
   ncLive();
 }
 [ncEl.v, ncEl.h, ncEl.w].forEach(e => e.addEventListener('input', ncOutputs));
-ncEl.h.addEventListener('input', () => { if (!NC.on){ NC.x = 0; NC.y = RE + +ncEl.h.value; } ncPresets(); });
+ncEl.h.addEventListener('input', () => { if (!NC.on){ NC.x = 0; NC.y = RE + +ncEl.h.value; } if (NC.close) ncFrameView(); ncPresets(); });
 function ncPresets(){
   const h = +ncEl.h.value, vc = vCircAt(h), ve = vEscAt(h);
   const P = [[3, o('3 km/s','3 千米/秒')], [7, o('7 km/s','7 千米/秒')], [+vc.toFixed(2), o(`circular ${vc.toFixed(2)}`, `圆轨道 ${vc.toFixed(2)}`)], [9.5, o('9.5 km/s','9.5 千米/秒')], [10.6, o('10.6 km/s','10.6 千米/秒')], [+(ve + .05).toFixed(2), o(`escape ${ve.toFixed(2)}`, `逃逸 ${ve.toFixed(2)}`)]];
@@ -416,16 +442,28 @@ function ncPresets(){
   Lab.$$('#ncPresets button').forEach(b => b.onclick = () => { ncEl.v.value = b.dataset.v; ncOutputs(); ncFire(); });
 }
 Lab.$('#ncFire').onclick = ncFire;
-Lab.$('#ncClear').onclick = () => { NC.trails = NC.cur && NC.on ? [NC.cur] : []; if (!NC.on){ NC.cur = null; NC.res = null; NC.x = 0; NC.y = RE + +ncEl.h.value; NC.vx = NC.vy = 0; NC.t = 0; NC.swept = 0; } ncLive(); };
-Lab.$('#ncZoom').onclick = () => { NC.close = !NC.close; Lab.$('#ncZoom').classList.toggle('on', NC.close); };
+Lab.$('#ncClear').onclick = () => { NC.trails = NC.cur && NC.on ? [NC.cur] : []; if (!NC.on){ NC.cur = null; NC.res = null; NC.x = 0; NC.y = RE + +ncEl.h.value; NC.vx = NC.vy = 0; NC.t = 0; NC.swept = 0; ncFrameView(); } ncLive(); };
+Lab.$('#ncZoom').onclick = () => { NC.close = !NC.close; Lab.$('#ncZoom').classList.toggle('on', NC.close); ncFrameView(); };
 function niceBar(x){ const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return (m >= 5 ? 5 : m >= 2 ? 2 : 1) * p; }
+function ncFrameView(fit = false){
+  const h = +ncEl.h.value, p = NC.cur?.pred;
+  ncFrame.cx = 0;
+  ncFrame.cy = NC.close ? RE + h * .5 : 0;
+  ncFrame.ext = NC.close ? Math.max(900, h * 2.2) : RE * 1.25;
+  if (!NC.close && p && !p.esc && p.rp >= RE) ncFrame.ext = Math.max(ncFrame.ext, p.ra * 1.12);
+  if (fit) for (const trail of NC.trails) for (const [x, y] of trail.pts) ncFrame.ext = Math.max(ncFrame.ext, Math.hypot(x, y) * 1.12);
+}
+Lab.$('#ncFit').onclick = () => {
+  NC.close = false; Lab.$('#ncZoom').classList.remove('on'); ncFrameView(true);
+};
 function ncDraw(dt){
   const box = Lab.$('#ncStage'), { g, W, H } = fit(box, Lab.$('#ncCv')); if (!W) return;
-  const h0 = +ncEl.h.value, c = NC.cur, p = c && c.pred, r = Math.hypot(NC.x, NC.y);
-  let ext = RE * 1.25, cx = 0, cy = 0;
-  if (NC.close){ ext = Math.max(900, h0 * 2.2); cy = RE + h0 * .5; }
-  else if (c && NC.res !== 'fall'){ if (p.esc || NC.res === 'escape') ext = Math.min(RE * 70, Math.max(ext, r * 1.2)); else if (p.rp >= RE) ext = Math.max(ext, p.ra * 1.12); }
-  const k = Math.min(1, dt * 2.5); NC.ext += (ext - NC.ext) * k; NC.cx += (cx - NC.cx) * k; NC.cy += (cy - NC.cy) * k;
+  const h0 = +ncEl.h.value, c = NC.cur;
+  const k = -Math.expm1(-dt * 2.5);
+  NC.ext += (ncFrame.ext - NC.ext) * k; NC.cx += (ncFrame.cx - NC.cx) * k; NC.cy += (ncFrame.cy - NC.cy) * k;
+  const alpha = NC.on ? ncDebt / NC_STEP : 1, drawT = NC.on ? Math.max(0, NC.t - NC_STEP + ncDebt) : NC.t;
+  const blend = key => ncPrevious[key] + (NC[key] - ncPrevious[key]) * alpha;
+  const x = c ? blend('x') : 0, y = c ? blend('y') : RE + h0;
   const top = 96, bot = 70, s = Math.min(W - 24, H - top - bot) / 2 / NC.ext, X = x => W / 2 + (x - NC.cx) * s, Y = y => top + (H - top - bot) / 2 - (y - NC.cy) * s;
   starfield(g, W, H);
   /* reference rings: ISS and the Moon */
@@ -448,12 +486,12 @@ function ncDraw(dt){
   g.fillStyle = '#333944'; g.fillRect(X(0) - 7, Y(RE + h0) - 4, 14, 5);
   /* trails */
   NC.trails.forEach(t => { const on = t === NC.cur; g.strokeStyle = t.col; g.globalAlpha = on ? 1 : .5; g.lineWidth = on ? 2.2 : 1.5; g.beginPath();
-    t.pts.forEach((q, i) => i ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); if (on && NC.on) g.lineTo(X(NC.x), Y(NC.y)); g.stroke(); g.globalAlpha = 1; });
+    t.pts.forEach(([px, py, t], i) => { if (on && NC.on && t > drawT) return; if (i) g.lineTo(X(px), Y(py)); else g.moveTo(X(px), Y(py)); }); if (on && NC.on) g.lineTo(X(x), Y(y)); g.stroke(); g.globalAlpha = 1; });
   /* ball + arrows */
-  const bx = X(c ? NC.x : 0), by = Y(c ? NC.y : RE + h0);
-  if (NC.on || !c){ const vx = NC.on ? NC.vx : +ncEl.v.value, vy = NC.on ? NC.vy : 0, sp = Math.hypot(vx, vy);
+  const bx = X(x), by = Y(y);
+  if (NC.on || !c){ const vx = NC.on ? blend('vx') : +ncEl.v.value, vy = NC.on ? blend('vy') : 0, sp = Math.hypot(vx, vy);
     if (sp > .05) arrow(g, bx, by, bx + vx / sp * (18 + sp * 5), by - vy / sp * (18 + sp * 5), '#3ed596');
-    if (NC.on){ const rr = Math.hypot(NC.x, NC.y), gl = 14 + 30 * Math.pow(RE / rr, 2); arrow(g, bx, by, bx - NC.x / rr * gl, by + NC.y / rr * gl, '#ff5a6e'); } }
+    if (NC.on){ const rr = Math.hypot(x, y), gl = 14 + 30 * Math.pow(RE / rr, 2); arrow(g, bx, by, bx - x / rr * gl, by + y / rr * gl, '#ff5a6e'); } }
   const gl = g.createRadialGradient(bx, by, 0, bx, by, 10); gl.addColorStop(0, '#fff4d0'); gl.addColorStop(.4, '#ffc86a'); gl.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = gl; g.beginPath(); g.arc(bx, by, 10, 0, TAU); g.fill();
   /* key + scale bar */
   g.font = '700 12px Nunito, sans-serif'; g.textAlign = 'left'; g.fillStyle = '#c6d0e6';
@@ -493,10 +531,13 @@ function k1Pre(){ Lab.$('#k1Pre').innerHTML = K1PRE.map((p, i) => `<button data-
   Lab.$$('#k1Pre button').forEach(b => b.onclick = () => { const p = K1PRE[+b.dataset.i]; Lab.$('#k1e').value = p[1]; KP.pa = p[2]; KP.pname = p[0]; k1Out(); }); }
 Lab.$('#k1e').addEventListener('input', () => { KP.pname = null; KP.pa = 1; k1Out(); });
 function k1Geom(W, H){ const e = +Lab.$('#k1e').value, bq = Math.sqrt(1 - e * e), a = Math.min((W - 60) / 2, (H - 110) / 2 / bq); return { e, bq, a, b:a * bq, cx:W / 2, cy:H / 2 + 14 }; }
-function k1Out(){ const e = +Lab.$('#k1e').value, A = KP.pa, r1 = A * (1 - e * Math.cos(KP.E1)), r2 = A * (1 + e * Math.cos(KP.E1)), u = zh() ? ' 天文单位' : ' AU';
+function setReadout(id, text){ const el = Lab.$(id); if (el.textContent !== text) el.textContent = text; }
+function k1Out(onlyDistances = false){ const e = +Lab.$('#k1e').value, A = KP.pa, r1 = A * (1 - e * Math.cos(KP.E1)), r2 = A * (1 + e * Math.cos(KP.E1)), u = zh() ? ' 天文单位' : ' AU';
   const dp = A > 10 ? 1 : 2;
+  setReadout('#k1r1', r1.toFixed(dp) + u); setReadout('#k1r2', r2.toFixed(dp) + u);
+  if (onlyDistances === true) return;
   Lab.$('#k1eOut').textContent = e.toFixed(3) + (KP.pname ? ` (${Lab.L(KP.pname)})` : '');
-  Lab.$('#k1r1').textContent = r1.toFixed(dp) + u; Lab.$('#k1r2').textContent = r2.toFixed(dp) + u; Lab.$('#k1sum').textContent = (r1 + r2).toFixed(dp) + u;
+  setReadout('#k1sum', (2 * A).toFixed(dp) + u);
   Lab.$('#k1ba').textContent = Math.sqrt(1 - e * e).toFixed(e < .05 ? 5 : 3);
   const q = A * (1 - e), Q = A * (1 + e);
   Lab.$('#k1note').textContent = zh() ? `半长轴 a = ${A}${u}。近日点 ${q.toFixed(dp)}${u}，远日点 ${Q.toFixed(dp)}${u}：远日点是近日点的 ${(Q / q).toFixed(e > .9 ? 0 : 2)} 倍。` + (e < .05 && e > 0 ? '偏心率这么小，肉眼几乎看不出它不是圆！' : '')
@@ -544,6 +585,7 @@ Lab.$('#k2shade').onclick = k2start;
 Lab.$('#k2auto').onclick = () => { K2.auto = !K2.auto; Lab.$('#k2auto').classList.toggle('alt', K2.auto); if (K2.auto) k2start(); };
 Lab.$('#k2clear').onclick = () => { K2.sectors = []; K2.cur = null; k2table(); };
 Lab.$('#k2pause').onclick = () => { K2.paused = !K2.paused; Lab.$('#k2pause').textContent = Lab.L(K2.paused ? o('▶ Play','▶ 继续') : o('⏸ Pause','⏸ 暂停')); };
+let k2NextReadout = 0;
 function k2Draw(g, W, H){
   const e = K2.e, bq = Math.sqrt(1 - e * e), s = Math.min((W - 50) / 2, (H - 90) / 2 / bq), X = x => W / 2 + (x + e) * s, Y = y => H / 2 + 12 - y * s;
   K2.sectors.forEach(c => { g.fillStyle = c.col; g.beginPath(); g.moveTo(X(0), Y(0)); c.pts.forEach(p => g.lineTo(X(p[0]), Y(p[1]))); g.closePath(); g.fill(); });
@@ -555,7 +597,13 @@ function k2Draw(g, W, H){
   g.fillStyle = '#5b9dff'; g.beginPath(); g.arc(X(x), Y(y), 8, 0, TAU); g.fill();
   g.fillStyle = '#a6b3cf'; g.font = '700 12px Nunito, sans-serif'; g.textAlign = 'left';
   g.fillText(Lab.L(o('Each coloured wedge = area swept in 1/12 of an orbit · green = velocity','每块彩色扇形 = 1/12 个周期扫过的面积 · 绿 = 速度')), 12, 22);
-  Lab.$('#k2v').textContent = (v * KM_S).toFixed(1); Lab.$('#k2r').textContent = Math.hypot(x, y).toFixed(3);
+  const now = performance.now();
+  if (now >= k2NextReadout){
+    k2NextReadout = now + 250;
+    [[Lab.$('#k2v'), (v * KM_S).toFixed(1)], [Lab.$('#k2r'), Math.hypot(x, y).toFixed(3)]].forEach(([el, text]) => {
+      if (el.textContent !== text) el.textContent = text;
+    });
+  }
 }
 
 /* ---- law 3: launch planets, measure T and a ---- */
@@ -597,10 +645,11 @@ function k3Draw(g, W, H){
   g.fillStyle = '#a6b3cf'; g.font = '700 12px Nunito, sans-serif'; g.textAlign = 'left';
   g.fillText(Lab.L(o('Faint rings = real planet orbits · time is sped up so every lap takes about 4 s','淡色圆圈 = 真实行星轨道 · 时间已加快，每圈约 4 秒')), 12, 22);
 }
+let k1NextReadout = 0;
 function kepDraw(dt){
   const box = Lab.$('#kepBox'), { g, W, H } = fit(box, Lab.$('#kepCv')); if (!W) return;
   starfield(g, W, H);
-  if (KP.mode === 1){ if (KP.auto && !KP.drag){ KP.E1 += dt * .5; if (Math.floor(KP.E1 * 4) !== Math.floor((KP.E1 - dt * .5) * 4)) k1Out(); } k1Draw(g, W, H); }
+  if (KP.mode === 1){ if (KP.auto && !KP.drag){ KP.E1 += dt * .5; const now = performance.now(); if (now >= k1NextReadout){ k1NextReadout = now + 250; k1Out(true); } } k1Draw(g, W, H); }
   else if (KP.mode === 2){ k2sim(dt); k2Draw(g, W, H); }
   else { k3sim(dt); k3Draw(g, W, H); }
 }
@@ -849,8 +898,14 @@ addEventListener('labtheme', redrawFigs);
 Lab.onLang(() => { renderInfo(); renderChips(); ncOutputs(); ncPresets(); k1Pre(); k1Out(); k2table(); k3Out(); k3table(); kepMode(KP.mode); ghostLabel(); mUpdate();
   Lab.$('#k2pause').textContent = Lab.L(K2.paused ? o('▶ Play','▶ 继续') : o('⏸ Pause','⏸ 暂停')); redrawFigs(); });
 let lastT = performance.now();
-(function loop(now){ const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
-  if (visible(Lab.$('#ncStage'))){ if (NC.on) ncSim(dt); ncDraw(dt); if (NC.on && Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) ncLive(); }
+document.addEventListener('visibilitychange', () => { lastT = performance.now(); ncModelTime = null; });
+(function loop(now){ const dt = Math.max(0, (now - lastT) / 1000); lastT = now;
+  if (visible(Lab.$('#ncStage'))){
+    if (NC.on) ncSim(ncModelTime === null ? 0 : Math.max(0, (now - ncModelTime) / 1000));
+    ncModelTime = now;
+    ncDraw(dt);
+    if (NC.on && now >= ncNextReadout){ ncNextReadout = now + 250; ncLive(); }
+  } else ncModelTime = null;
   if (visible(Lab.$('#kepBox'))) kepDraw(dt);
   if (visible(Lab.$('#marsBox'))) marsDraw(dt);
   requestAnimationFrame(loop); })(lastT);

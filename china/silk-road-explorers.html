@@ -77,6 +77,9 @@ table.mkt button:disabled{opacity:.35}
 .dirgame .btnrow{justify-content:center}
 @media (max-width:980px){.cv-wrap,.xg{grid-template-columns:1fr}.cstats{grid-template-columns:repeat(3,minmax(0,1fr))}.srow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){#jStage{min-height:400px}.jread{grid-template-columns:1fr 1fr}#cStage{height:340px;position:relative;top:0}#sStage{min-height:360px}}
+#jEv{min-block-size:calc(3lh + 2px)}
+@media(max-width:560px){#jEv{min-block-size:calc(6lh + 2px)}}
+@media(max-width:560px){#jYear{font-size:17px}}
 </style>
 </head>
 <body data-subject="china" data-topic="silk-road-explorers">
@@ -102,11 +105,11 @@ table.mkt button:disabled{opacity:.35}
         <canvas id="jCv"></canvas>
         <div class="toolbar"><span class="pill" id="jTitle" style="font-family:Fredoka"></span></div>
       </div>
-      <div class="timebar"><button id="jPlay" aria-label="Play">▶</button><input id="jT" type="range" min="0" max="1000" value="0" aria-label="Journey progress"><output id="jYear">—</output></div>
+      <div class="timebar"><button id="jPlay" aria-label="Play">▶</button><input id="jT" type="range" min="0" max="1000" value="0" aria-label="Journey progress"><output id="jYear" class="lab-readout lab-readout-fixed" style="--lab-readout-width:12ch">—</output></div>
       <div class="jread">
-        <div class="counter"><b id="jKm">0 km</b><span data-zh="已走距离">distance so far</span></div>
-        <div class="counter"><b id="jMi">0 mi</b><span data-zh="折合英里">in miles</span></div>
-        <div class="counter"><b id="jUS">0×</b><span data-zh="相当于横穿美国（约4500千米）几次">× coast-to-coast USA (≈4,500 km)</span></div>
+        <div class="counter"><b id="jKm" class="lab-readout">0 km</b><span data-zh="已走距离">distance so far</span></div>
+        <div class="counter"><b id="jMi" class="lab-readout">0 mi</b><span data-zh="折合英里">in miles</span></div>
+        <div class="counter"><b id="jUS" class="lab-readout">0×</b><span data-zh="相当于横穿美国（约4500千米）几次">× coast-to-coast USA (≈4,500 km)</span></div>
       </div>
       <div class="jev" id="jEv" aria-live="polite"></div>
       <p class="muted" style="margin:0;font-size:12.5px" data-zh="示意图：中国部分为标准地图（含台湾省和南海诸岛）；路线、地点和距离均为大致示意。">Schematic map: China is drawn from the standard map (including Taiwan Province and the South China Sea Islands); routes, places and distances are approximate.</p>
@@ -401,11 +404,17 @@ function drawJ(){
   c.font = '22px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(j.icon, cp[0], cp[1] - 12);
   c.fillStyle = j.col; c.beginPath(); c.arc(cp[0], cp[1], 5, 0, 7); c.fill();
 }
+function setText(selector, value){
+  const el = Lab.$(selector), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+let lastEvent = '';
 function updJ(){ const j = J[JS.i], pos = posAt(j, JS.t);
-  Lab.$('#jT').value = Math.round(JS.t * 1000); Lab.$('#jYear').textContent = j.yfmt(pos.y);
-  Lab.$('#jKm').textContent = fmt(pos.d) + ' km'; Lab.$('#jMi').textContent = fmt(km2mi(pos.d)) + ' mi'; Lab.$('#jUS').textContent = (pos.d / 4500).toFixed(1) + '×';
+  Lab.$('#jT').value = Math.round(JS.t * 1000); setText('#jYear', j.yfmt(pos.y));
+  setText('#jKm', fmt(pos.d) + ' km'); setText('#jMi', fmt(km2mi(pos.d)) + ' mi'); setText('#jUS', (pos.d / 4500).toFixed(1) + '×');
   let ev = null, evI = -1; j.r.forEach((w, i) => { if (w.e && (i < pos.k || (i === pos.k && pos.u > .98) || i === 0)) { ev = w.e; evI = i; } });
-  const w = j.r[evI]; Lab.$('#jEv').innerHTML = ev ? `<b>${j.yfmt(w.y)}${w.n ? ' · ' + L(w.n) + (modern(w.n) ? (Lab.lang === 'zh' ? '（' + modern(w.n) + '）' : ' (' + modern(w.n) + ')') : '') : ''}</b> — ${L(ev)}` : '';
+  const w = j.r[evI], event = ev ? `<b>${j.yfmt(w.y)}${w.n ? ' · ' + L(w.n) + (modern(w.n) ? (Lab.lang === 'zh' ? '（' + modern(w.n) + '）' : ' (' + modern(w.n) + ')') : '') : ''}</b> — ${L(ev)}` : '';
+  if (lastEvent !== event){ lastEvent = event; Lab.$('#jEv').innerHTML = event; }
   const hzDone = new Set(); j.r.forEach((w2, i) => { if (w2.h != null && (i < pos.k || (i === pos.k && pos.u > .98))) hzDone.add(w2.h); });
   Lab.$$('#jInfo .hz li').forEach((li, k) => li.classList.toggle('done', hzDone.has(k)));
   if (JS.t >= .999 && !STARS[j.id]){ setStars(j.id, 1); renderJInfo(); }
@@ -425,10 +434,21 @@ function renderJInfo(){ const j = J[JS.i];
   Lab.$('#jSpeak').onclick = () => Lab.speak([L(j.who), L(j.era), L(j.why), ...j.hz.map(L), ...j.bk.map(L), L(j.res)].join('。'));
   updJ(); }
 Lab.$('#jT').oninput = e => { JS.play = false; Lab.$('#jPlay').textContent = '▶'; JS.t = e.target.value / 1000; updJ(); };
-Lab.$('#jPlay').onclick = () => { JS.play = !JS.play; if (JS.play && JS.t >= 1) JS.t = 0; Lab.$('#jPlay').textContent = JS.play ? '⏸' : '▶'; };
-let jLast = performance.now(), mapVer = -1;
-function jLoop(now){ const dt = Math.min(.1, (now - jLast) / 1000); jLast = now;
-  if (JS.play){ JS.t = Math.min(1, JS.t + dt / 24); updJ(); if (JS.t >= 1){ JS.play = false; Lab.$('#jPlay').textContent = '▶'; } }
+let jLast = 0, jReadAt = 0, mapVer = -1;
+Lab.$('#jPlay').onclick = () => {
+  JS.play = !JS.play;
+  if (JS.play){
+    if (JS.t >= 1) JS.t = 0;
+    jLast = performance.now(); jReadAt = jLast;
+  }
+  updJ(); Lab.$('#jPlay').textContent = JS.play ? '⏸' : '▶';
+};
+function jLoop(now){
+  if (JS.play){
+    JS.t = Math.min(1, JS.t + (now - jLast) / 24000); jLast = now; JS.dirty = true;
+    if (now >= jReadAt || JS.t >= 1){ updJ(); jReadAt = now + 250; }
+    if (JS.t >= 1){ JS.play = false; Lab.$('#jPlay').textContent = '▶'; }
+  }
   if (MAP.ver !== mapVer){ mapVer = MAP.ver; JS.dirty = true; if (window.drawCaravan) drawCaravan(); }
   if (JS.vis && JS.dirty){ JS.dirty = false; drawJ(); }
   requestAnimationFrame(jLoop); }

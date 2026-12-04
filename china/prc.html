@@ -71,6 +71,9 @@
 .yg-pool .card-a.sel{box-shadow:0 0 0 3px var(--brand);border-color:var(--brand)}
 @media (max-width:980px){.yg-slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){.yg-slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.yc-slot{display:grid;grid-template-columns:minmax(0,1fr)}
+.yc-slot>*{grid-area:1/1}
+.yc-slot>[inert]{visibility:hidden;margin:0}
 </style>
 </head>
 <body data-subject="china" data-topic="prc">
@@ -94,12 +97,12 @@
     <p data-zh="拖动滑块（1949—2022），地图上的地点会在事情发生的那一年亮起来。下面的卡片告诉你发生了什么，以及同一时期美国在发生什么。点击地图上的圆点可以直接跳到那一年。（地图为示意图）">Drag the slider (1949–2022). Places light up on the map in the year something big happened there. The card tells you what happened — and what was going on in the United States at the same time. Click any dot to jump to its year. China is about the same size as the United States, so these dots are as far apart as US cities coast to coast. (Schematic map.)</p>
   </div>
   <div class="stage card" id="yrStage"><canvas id="yrCv"></canvas></div>
-  <div class="timebar yrbar"><button id="yrPlay" aria-label="Play">▶</button><input id="yr" type="range" min="1949" max="2022" step="1" value="1949" aria-label="Year"><output id="yrOut">1949</output></div>
+  <div class="timebar yrbar"><button id="yrPlay" aria-label="Play">▶</button><input id="yr" type="range" min="1949" max="2022" step="1" value="1949" aria-label="Year"><output id="yrOut" class="lab-readout lab-readout-fixed" style="--lab-readout-width:6ch">1949</output></div>
   <div class="era" id="era"></div>
   <div class="card yc" aria-live="polite">
-    <div class="yc-head"><b id="ycYear">1949</b><span class="note" id="ycNote"></span>
+    <div class="yc-head"><b id="ycYear" class="lab-readout lab-readout-fixed" style="--lab-readout-width:4.5ch">1949</b><span class="note" id="ycNote"></span>
       <div class="btnrow"><button class="btn ghost" id="evPrev" data-zh="◀ 上一件大事">◀ Previous event</button><button class="btn" id="evNext" data-zh="下一件大事 ▶">Next event ▶</button></div></div>
-    <h4 id="ycTitle"></h4><p id="ycBody"></p><p class="us" id="ycUS"></p>
+    <div class="yc-slot"><h4 id="ycTitle"></h4></div><div class="yc-slot"><p id="ycBody"></p></div><div class="yc-slot"><p class="us" id="ycUS"></p></div>
   </div>
   <div class="sec-head" style="margin:26px 0 0"><h3 data-zh="八个关键词（点击查看解释）">Eight words you will need (click to open)</h3></div>
   <div class="words" id="words"></div>
@@ -684,7 +687,10 @@ const WORDS = [
   const cur = () => { let c = YEV[0]; YEV.forEach(e => { if (e.y <= Y.year) c = e; }); return c; };
   function layout(){
     const r = stage.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); if (!r.width) return;
-    cv.width = r.width * d; cv.height = r.height * d; Object.assign(V, { W:r.width, H:r.height, d, small:r.width < 560 });
+    const width = Math.round(r.width * d), height = Math.round(r.height * d);
+    if (cv.width !== width) cv.width = width;
+    if (cv.height !== height) cv.height = height;
+    Object.assign(V, { W:r.width, H:r.height, d, small:r.width < 560 });
     const top = 50, bot = 12, k = Math.min((r.width - 16) / (62.5 * CL), (r.height - top - bot) / 36.5);
     V.k = k; V.ox = (r.width - 62.5 * CL * k) / 2; V.oy = top + (r.height - top - bot - 36.5 * k) / 2;
     V.toS = ([lon, lat]) => [V.ox + (lon - 73) * CL * k, V.oy + (54 - lat) * k];
@@ -722,14 +728,38 @@ const WORDS = [
     text(Lab.L(o(`${lit} of ${YEV.length} events so far`, `已发生 ${lit}/${YEV.length} 件大事`)), V.ox + 6, 38, { s:V.small ? 11 : 13, a:'left', c:ink2, w:700 });
     text(Lab.L(o('Schematic map','示意图')), V.ox + 6, V.oy + 36.5 * V.k - 8, { s:10, a:'left', c:ink2, w:700 });
   }
+function setText(selector, value){
+  const el = Lab.$(selector), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+  const comparison = c => `<b>${Lab.L(o('Meanwhile in the US:','同一时期的美国：'))}</b> ${Lab.L(c.us)}`;
+  function reserveYearCard(){
+    const fields = { ycTitle:c => Lab.L(c.t), ycBody:c => Lab.L(c.b), ycUS:comparison };
+    Object.entries(fields).forEach(([id, value]) => {
+      const active = Lab.$('#' + id);
+      active.parentElement.replaceChildren(...YEV.map(c => {
+        const variant = document.createElement('figure'), copy = document.createElement(active.tagName);
+        variant.inert = true;
+        copy.className = active.className; copy.innerHTML = value(c);
+        variant.append(copy); return variant;
+      }), active);
+    });
+  }
+  let lastComparison = '', eraLanguage;
   function render(){
     const c = cur(), y = Y.year;
-    Lab.$('#yr').value = y; Lab.$('#yrOut').textContent = y; Lab.$('#ycYear').textContent = c.y; Lab.$('#ycYear').style.color = eraOf(c.y).c;
+    Lab.$('#yr').value = y; setText('#yrOut', y); setText('#ycYear', c.y); Lab.$('#ycYear').style.color = eraOf(c.y).c;
     Lab.$('#ycNote').textContent = y === c.y ? '' : Lab.L(o(`Slider at ${y} — the latest big event was in ${c.y}.`, `滑块在${y}年——最近的一件大事发生在${c.y}年。`));
-    Lab.$('#ycTitle').textContent = Lab.L(c.t); Lab.$('#ycBody').textContent = Lab.L(c.b);
-    Lab.$('#ycUS').innerHTML = `<b>${Lab.L(o('Meanwhile in the US:','同一时期的美国：'))}</b> ${Lab.L(c.us)}`; Lab.$('#ycUS').style.borderColor = eraOf(c.y).c;
-    Lab.$('#era').innerHTML = ERAS.map(e => `<button data-y="${e.from}" class="${eraOf(y) === e ? 'on' : ''}" style="--ec:${e.c}">${Lab.L(e.n)}<small>${Lab.L(e.s)}</small></button>`).join('');
-    Lab.$$('#era button').forEach(b => b.onclick = () => go(+b.dataset.y));
+    setText('#ycTitle', Lab.L(c.t)); setText('#ycBody', Lab.L(c.b));
+    const us = comparison(c);
+    if (lastComparison !== us){ lastComparison = us; Lab.$('#ycUS').innerHTML = us; } Lab.$('#ycUS').style.borderColor = eraOf(c.y).c;
+    if (eraLanguage !== Lab.lang){
+      eraLanguage = Lab.lang;
+      Lab.$('#era').innerHTML = ERAS.map(e => `<button data-y="${e.from}" style="--ec:${e.c}">${Lab.L(e.n)}<small>${Lab.L(e.s)}</small></button>`).join('');
+      Lab.$$('#era button').forEach(b => b.onclick = () => go(+b.dataset.y));
+    }
+    const era = eraOf(y);
+    Lab.$$('#era button').forEach(b => b.classList.toggle('on', +b.dataset.y === era.from));
     Lab.$('#yrPlay').textContent = Y.timer ? '⏸' : '▶'; Lab.$('#yrPlay').setAttribute('aria-label', Lab.L(Y.timer ? o('Pause','暂停') : o('Play','播放')));
     draw();
   }
@@ -749,7 +779,7 @@ const WORDS = [
   new ResizeObserver(() => { layout(); draw(); }).observe(stage);
   new MutationObserver(() => setTimeout(draw, 60)).observe(document.documentElement, { attributes:true });
   new MutationObserver(() => setTimeout(draw, 60)).observe(document.body, { attributes:true, attributeFilter:['class', 'data-theme'] });
-  Lab.onLang(() => { words(); render(); });
+  Lab.onLang(() => { reserveYearCard(); words(); render(); });
 })();
 </script>
 <script>

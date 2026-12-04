@@ -40,6 +40,8 @@
   .bio-lab .timebar input { flex:1; min-width:60px; margin:0; min-height:32px; accent-color:var(--brand); }
   .bio-lab .timebar button { min-width:44px; min-height:44px; }
   #ferment-play { color:var(--ink); }
+  #time-value { --lab-readout-width:5.2em; }
+  #ferment-effect { min-block-size:3lh; }
   .bio-result { margin:8px 0 0; font-weight:800; }
   .bio-note { font-size:.92rem; color:var(--ink-2); margin:8px 0 0; }
   .bio-fold { margin-top:14px; }
@@ -97,7 +99,7 @@
           <canvas id="vessel" aria-hidden="true"></canvas>
           <canvas id="ferment-plot" aria-hidden="true"></canvas>
         </div>
-        <p id="ferment-result" class="bio-result"></p>
+        <p id="ferment-result" class="bio-result lab-readout"></p>
         <p id="ferment-effect" class="bio-note" role="status"></p>
         <p class="bio-note" data-zh="实线到达当前时刻，虚线表示此后可能的变化。">The solid line ends at the selected time. The dotted line projects what happens next.</p>
       </div>
@@ -121,7 +123,7 @@
           <label for="ferment-time" data-zh="发酵时间">Fermentation time</label>
           <button type="button" class="btn" id="ferment-play">▶</button>
           <input type="range" id="ferment-time" min="0" max="180" value="60">
-          <output id="time-value" for="ferment-time"></output>
+          <output id="time-value" class="lab-readout lab-readout-fixed" for="ferment-time"></output>
         </div>
         <p class="bio-note" data-zh="数值仅用于比较趋势。每次模拟都从头开始，并始终保持所选温度。面粉本身也能提供糖；在模型中，糖的刻度表示可发酵糖的总量。">Use the numbers to compare trends. Each run starts from the beginning at the selected temperature. Real flour also supplies sugars. The model’s sugar scale represents all available fermentable sugar.</p>
         <div class="adv">
@@ -480,31 +482,33 @@ function initFermentation() {
   const play = byId('ferment-play'), plot = byId('ferment-plot'), vessel = byId('vessel');
   const modeButtons = Array.from(byId('ferment-modes').querySelectorAll('button'));
   const settings = {dough:{...cultures.dough,sugar:5}, yogurt:{...cultures.yogurt}};
-  let mode = 'dough', playing = false, start, frameId;
-  function render() {
+  let mode = 'dough', playing = false, start, frameId, nextReadout;
+  function render(minutes = Number(time.value), showReadout = true) {
     const config = settings[mode], isYogurt = mode === 'yogurt';
-    const degrees = Number(temp.value), minutes = Number(time.value), amount = Number(sugar.value);
+    const degrees = Number(temp.value), amount = Number(sugar.value);
     const activity = temperatureEffect(degrees, config);
     const valueAt = t => fermentationValue(isYogurt, t, activity, amount);
     const value = valueAt(minutes);
     const progress = isYogurt ? clamp((5.2 - value) / (5.2 - yogurtGelPH), 0, 1) : (value - 1) / 1.9;
-    const fahrenheit = Math.round(32 + degrees * 1.8);
-    put(byId('temp-value'), L(bi(`${degrees} °C / ${fahrenheit} °F`, `${degrees} ℃／${fahrenheit} ℉`)));
-    put(byId('sugar-value'), `${amount} / 10`);
-    put(byId('time-value'), L(bi(`${minutes} min`, `${minutes} 分钟`)));
-    const activityPct = Math.round(activity * 100);
-    put(byId('ferment-activity'), L(bi(`Relative activity from temperature: ${activityPct}% of peak`, `此温度下的相对活性：峰值的 ${activityPct}%`)));
-    put(byId('ferment-result'), isYogurt
-      ? L(bi(`pH ${value.toFixed(2)} · starts at 6.65`, `pH ${value.toFixed(2)} · 初始值为 6.65`))
-      : L(bi(`Volume ${value.toFixed(2)}× the starting volume`, `体积为初始值的 ${value.toFixed(2)} 倍`)));
-    const effect = isYogurt
-      ? (value <= yogurtGelPH ? bi('At about pH 4.6, the model shows a firm milk protein gel.', '在模型中，pH 降到约 4.6 时，乳蛋白形成较结实的凝胶。') : bi('Watch the pH. The milk thickens as lactic acid builds up.', '观察 pH。随着乳酸积累，牛奶逐渐变稠。'))
-      : (progress > .08 ? bi('Trapped carbon dioxide bubbles push the dough up.', '面团包住二氧化碳气泡，体积逐渐增大。') : bi('Little gas has collected so far.', '目前积累的气体很少。'));
-    const condition = activity === 0 ? bi('At this high temperature, the model shows no microbial activity.', '温度过高，模型中的微生物失去活性。')
-      : !isYogurt && amount === 0 ? bi('No fermentable sugar is available in this run.', '这次模拟中没有可发酵的糖。')
-      : !isYogurt && amount > 6 ? bi('The extra sugar slows fermentation compared with a moderate amount.', '糖过多时，发酵比糖量适中时慢。')
-      : effect;
-    put(byId('ferment-effect'), L(condition));
+    if (showReadout) {
+      const fahrenheit = Math.round(32 + degrees * 1.8), minute = Math.floor(minutes);
+      put(byId('temp-value'), L(bi(`${degrees} °C / ${fahrenheit} °F`, `${degrees} ℃／${fahrenheit} ℉`)));
+      put(byId('sugar-value'), `${amount} / 10`);
+      put(byId('time-value'), L(bi(`${minute} min`, `${minute} 分钟`)));
+      const activityPct = Math.round(activity * 100);
+      put(byId('ferment-activity'), L(bi(`Relative activity from temperature: ${activityPct}% of peak`, `此温度下的相对活性：峰值的 ${activityPct}%`)));
+      put(byId('ferment-result'), isYogurt
+        ? L(bi(`pH ${value.toFixed(2)} · starts at 6.65`, `pH ${value.toFixed(2)} · 初始值为 6.65`))
+        : L(bi(`Volume ${value.toFixed(2)}× the starting volume`, `体积为初始值的 ${value.toFixed(2)} 倍`)));
+      const effect = isYogurt
+        ? (value <= yogurtGelPH ? bi('At about pH 4.6, the model shows a firm milk protein gel.', '在模型中，pH 降到约 4.6 时，乳蛋白形成较结实的凝胶。') : bi('Watch the pH. The milk thickens as lactic acid builds up.', '观察 pH。随着乳酸积累，牛奶逐渐变稠。'))
+        : (progress > .08 ? bi('Trapped carbon dioxide bubbles push the dough up.', '面团包住二氧化碳气泡，体积逐渐增大。') : bi('Little gas has collected so far.', '目前积累的气体很少。'));
+      const condition = activity === 0 ? bi('At this high temperature, the model shows no microbial activity.', '温度过高，模型中的微生物失去活性。')
+        : !isYogurt && amount === 0 ? bi('No fermentable sugar is available in this run.', '这次模拟中没有可发酵的糖。')
+        : !isYogurt && amount > 6 ? bi('The extra sugar slows fermentation compared with a moderate amount.', '糖过多时，发酵比糖量适中时慢。')
+        : effect;
+      put(byId('ferment-effect'), L(condition));
+    }
     drawCulture(vessel, isYogurt, progress);
     drawGraph(plot, {...config,xMax:config.limit,xName:bi('Time (min)', '时间（分钟）')}, (g,x,y,color) => {
       g.strokeStyle = color('--ink-2');
@@ -544,19 +548,22 @@ function initFermentation() {
   }
   function tick(now) {
     const limit = settings[mode].limit;
-    const next = Math.min(limit, Math.floor((now - start) * limit / 8000));
-    if (Number(time.value) !== next) {
-      time.value = next;
-      render();
-    }
-    if (next === limit) stop();
+    const minutes = clamp((now - start) * limit / 8000, 0, limit);
+    const next = Math.floor(minutes);
+    if (Number(time.value) !== next) time.value = next;
+    const showReadout = now >= nextReadout || minutes === limit;
+    if (showReadout) nextReadout = now + 250;
+    render(minutes, showReadout);
+    if (minutes === limit) stop();
     else frameId = requestAnimationFrame(tick);
   }
   play.onclick = () => {
-    if (playing) { stop(); return; }
+    if (playing) { stop(); render(); return; }
     const limit = settings[mode].limit;
     if (Number(time.value) === limit) { time.value = 0; render(); }
-    start = performance.now() - 8000 * Number(time.value) / limit;
+    const now = performance.now();
+    start = now - 8000 * Number(time.value) / limit;
+    nextReadout = now + 250;
     playing = true;
     playLabel();
     frameId = requestAnimationFrame(tick);
@@ -577,7 +584,7 @@ function initFermentation() {
     render();
   });
   [temp,sugar,time].forEach(control => control.oninput = () => { stop(); render(); });
-  watchCanvas(plot, render);
+  watchCanvas(plot, () => render());
   Lab.onLang(() => { playLabel(); render(); });
 }
 

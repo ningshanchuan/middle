@@ -33,14 +33,19 @@
 .readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .readout div{background:var(--surface-2);border-radius:10px;padding:5px 8px;font-size:12px;color:var(--ink-2);font-weight:700;line-height:1.25}
 .readout b{display:block;white-space:nowrap;font-family:Fredoka;font-size:15px;color:var(--ink);font-weight:600}
-.status{font-size:13px;font-weight:800;color:var(--ink-2);min-height:20px}
+.status{font-size:13px;font-weight:800;color:var(--ink-2);min-height:2lh}
+#runBtn{inline-size:6.4em;white-space:nowrap}
+#tPill{--lab-readout-width:7ch}
+.race-speed-label{width:12ch;text-align:center}
+.race-clock-label{width:11ch;text-align:center}
 .graphcard{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .graphs{display:grid;grid-template-columns:1fr;gap:14px}
 .gbox{position:relative;height:310px;background:var(--surface-2);border-radius:14px;overflow:hidden}
 .gbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .toggle{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--ink-2)}
 .toggle input{width:18px;height:18px;accent-color:var(--brand)}
-.racemsg{font-weight:800;min-height:24px}
+.racemsg{font-weight:800;min-height:2lh}
+@media(max-width:560px){.racemsg{min-height:4lh}}
 .formula{font-family:Fredoka;font-size:20px;background:var(--surface-2);border-radius:12px;padding:8px 12px;text-align:center}
 .targets{display:flex;flex-wrap:wrap;gap:6px}
 .targets button{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:4px 11px;font-weight:800;font-size:13px}
@@ -81,7 +86,7 @@ table.pred th{color:var(--ink-2);font-weight:800}
         <button class="tbtn" id="chaseBtn" data-zh="🎥 跟随镜头">🎥 Chase cam</button>
       </div>
       <div class="bottombar">
-        <div class="pill"><span data-zh="⏱ 时间">⏱ Time</span><b id="tPill">0.00 s</b></div>
+        <div class="pill"><span data-zh="⏱ 时间">⏱ Time</span><b id="tPill" class="lab-readout lab-readout-fixed">0.00 s</b></div>
         <div class="pill"><span data-zh="🐢 慢放">🐢 Slow-mo</span><input id="simSpeed" type="range" min="25" max="100" value="100" step="25"><b id="simSpeedVal">1×</b></div>
         <div class="tip" data-zh="拖动旋转 · 滚轮缩放 · 点击赛车、箭头或秒表">Drag to rotate · Scroll to zoom · Click a car, an arrow or the stopwatch</div>
       </div>
@@ -322,10 +327,17 @@ function renderChips(){
 const PRESETS = [
   {name:o('Steady 10 m/s','匀速 10 m/s'), v0:10, a:0}, {name:o('From rest, a = 2.5','从静止加速 a = 2.5'), v0:0, a:2.5},
   {name:o('Braking','刹车'), v0:20, a:-2.5}, {name:o('Slow 5 m/s','慢速 5 m/s'), v0:5, a:0}];
+const writeText = (el, value) => { if (el.textContent !== value) el.textContent = value; };
+const writeHTML = (el, markup) => {
+  if (el.dataset.markup === markup) return;
+  el.innerHTML = markup;
+  el.dataset.markup = markup;
+};
+let lastT = null, acc = 0, nextReadout = 0;
 const fx = (n, d = 1) => (Math.abs(n) < 1e-9 ? 0 : n).toFixed(d);
 function resetRun(){
-  App.running = false; App.over = false; App.t = 0; App.pass = null; App.lastSign = 0; App.lastSample = 0;
-  CARS.forEach(c => Object.assign(c, { x:0, v:c.v0, dist:0, done:false, status:null, aNow:c.a }));
+  acc = 0; App.running = false; App.over = false; App.t = 0; App.pass = null; App.lastSign = 0; App.lastSample = 0;
+  CARS.forEach(c => Object.assign(c, { x:0, v:c.v0, prevX:0, prevV:c.v0, dist:0, done:false, status:null, aNow:c.a }));
   CARS.forEach(c => { if (c.v0 === 0 && c.a <= 0) { c.done = true; c.aNow = 0; c.status = {type:'rest'}; } });
   App.hist = [{ t:0, x:[0, 0], v:CARS.map(c => c.v) }];
   updateUI(); drawGraphs(); setRunBtn();
@@ -343,7 +355,7 @@ function stepCar(c, h){
 }
 function stepAll(h){
   const before = CARS[0].x - CARS[1].x;
-  CARS.forEach(c => stepCar(c, h));
+  CARS.forEach(c => { c.prevX = c.x; c.prevV = c.v; stepCar(c, h); });
   App.t += h;
   const after = CARS[0].x - CARS[1].x;
   if (Math.abs(before) > 1e-6) App.lastSign = Math.sign(before);   // remember who was ahead, even if the cars are exactly level for a step
@@ -356,12 +368,12 @@ function stepAll(h){
     setRunBtn(); raceMessage();
   }
 }
-App.run = () => { if (App.over) resetRun(); App.running = true; setRunBtn(); raceMessage(); };
-App.pause = () => { App.running = false; setRunBtn(); };
+App.run = () => { if (App.over) resetRun(); App.running = true; lastT = performance.now(); setRunBtn(); raceMessage(); updateUI(); };
+App.pause = () => { App.running = false; setRunBtn(); updateUI(); };
 App.reset = resetRun;
 App.setCar = (i, v0, a) => { CARS[i].v0 = v0; CARS[i].a = a; renderCards(); resetRun(); };
 App.setReverse = on => { App.reverse = on; Lab.$('#revChk').checked = on; resetRun(); };
-function setRunBtn(){ const b = Lab.$('#runBtn'); b.textContent = App.running ? Lab.L(o('⏸ Pause','⏸ 暂停')) : Lab.L(o('▶ Run','▶ 开始')); b.classList.toggle('on', !App.running); }
+function setRunBtn(){ const b = Lab.$('#runBtn'); writeText(b, App.running ? Lab.L(o('⏸ Pause','⏸ 暂停')) : Lab.L(o('▶ Run','▶ 开始'))); b.classList.toggle('on', !App.running); }
 function statusText(c){
   const s = c.status; if (!s) return App.running ? Lab.L(o('🏎️ Racing…','🏎️ 行驶中……')) : '';
   if (s.type === 'finish') return Lab.L(o('🏁 Finished in ','🏁 到达终点，用时 ')) + s.t.toFixed(2) + ' s';
@@ -389,9 +401,9 @@ function renderCards(){
       <label class="ctl"><span>${Lab.L(o('Acceleration a','加速度 a'))}: <b class="av"></b></span><input type="range" class="ac" min="${-R.a[0]}" max="${R.a[0]}" step="${R.a[1]}" value="${c.a}"></label>
       <div class="presets">${PRESETS.map((p, k) => `<button data-k="${k}">${Lab.L(p.name)}</button>`).join('')}</div>
       <div class="readout">
-        <div>${Lab.L(o('displacement','位移'))}<b class="rx"></b></div><div>${Lab.L(o('distance','路程'))}<b class="rd"></b></div><div>${Lab.L(o('speed','速率'))}<b class="rs"></b></div>
-        <div>${Lab.L(o('velocity','速度'))}<b class="rv"></b></div><div>${Lab.L(o('acceleration','加速度'))}<b class="ra"></b></div><div>${Lab.L(o('avg. speed','平均速率'))}<b class="rav"></b></div>
-      </div><div class="status"></div>`;
+        <div>${Lab.L(o('displacement','位移'))}<b class="rx lab-readout"></b></div><div>${Lab.L(o('distance','路程'))}<b class="rd lab-readout"></b></div><div>${Lab.L(o('speed','速率'))}<b class="rs lab-readout"></b></div>
+        <div>${Lab.L(o('velocity','速度'))}<b class="rv lab-readout"></b></div><div>${Lab.L(o('acceleration','加速度'))}<b class="ra lab-readout"></b></div><div>${Lab.L(o('avg. speed','平均速率'))}<b class="rav lab-readout"></b></div>
+      </div><div class="status lab-readout"></div>`;
     Lab.$('.v0', el).oninput = e => { c.v0 = +e.target.value; resetRun(); };
     Lab.$('.ac', el).oninput = e => { c.a = Math.round(+e.target.value * 10) / 10; resetRun(); };
     Lab.$$('.presets button', el).forEach(b => b.onclick = () => { const p = PRESETS[+b.dataset.k]; App.setCar(i, p.v0, p.a); });
@@ -401,16 +413,16 @@ function renderCards(){
 function updateUI(){
   CARS.forEach(c => {
     const el = Lab.$('#card' + c.key); if (!el || !Lab.$('.rx', el)) return;
-    Lab.$('.v0v', el).textContent = c.v0 + ' m/s'; Lab.$('.av', el).textContent = fx(c.a) + ' m/s²';
+    writeText(Lab.$('.v0v', el), c.v0 + ' m/s'); writeText(Lab.$('.av', el), fx(c.a) + ' m/s²');
     Lab.$('.v0', el).value = c.v0; Lab.$('.ac', el).value = c.a;
-    Lab.$('.rx', el).textContent = fx(c.x) + ' m'; Lab.$('.rd', el).textContent = fx(c.dist) + ' m';
-    Lab.$('.rs', el).textContent = fx(Math.abs(c.v)) + ' m/s';
-    Lab.$('.rv', el).textContent = (c.v > 1e-9 ? '→ ' : c.v < -1e-9 ? '← ' : '') + fx(c.v) + ' m/s';
-    Lab.$('.ra', el).textContent = fx(c.done ? 0 : c.a) + ' m/s²';
-    Lab.$('.rav', el).textContent = App.t > 0 ? fx(c.dist / Math.min(App.t, c.status && c.status.t ? c.status.t : App.t)) + ' m/s' : '–';
-    Lab.$('.status', el).textContent = statusText(c);
+    writeText(Lab.$('.rx', el), fx(c.x) + ' m'); writeText(Lab.$('.rd', el), fx(c.dist) + ' m');
+    writeText(Lab.$('.rs', el), fx(Math.abs(c.v)) + ' m/s');
+    writeText(Lab.$('.rv', el), (c.v > 1e-9 ? '→ ' : c.v < -1e-9 ? '← ' : '') + fx(c.v) + ' m/s');
+    writeText(Lab.$('.ra', el), fx(c.done ? 0 : c.a) + ' m/s²');
+    writeText(Lab.$('.rav', el), App.t > 0 ? fx(c.dist / Math.min(App.t, c.status && c.status.t ? c.status.t : App.t)) + ' m/s' : '–');
+    writeText(Lab.$('.status', el), statusText(c));
   });
-  Lab.$('#tPill').textContent = App.t.toFixed(2) + ' s';
+  writeText(Lab.$('#tPill'), App.t.toFixed(2) + ' s');
   renderAdv();
 }
 
@@ -508,16 +520,16 @@ let chI = 0;
 Lab.$('#aChNew').onclick = () => { chI = (chI + 1) % CHAL.length; renderAdv(); };
 function renderAdv(){
   if (!Lab.adv()) return;
-  Lab.$('#aF').innerHTML = CARS.map(c => {
+  writeHTML(Lab.$('#aF'), CARS.map(c => {
     const still = c.status && c.status.type === 'rest', t = c.status && c.status.t != null ? c.status.t : App.t;
     const v = still ? 0 : c.v0 + c.a * t, s = still ? 0 : c.v0 * t + .5 * c.a * t * t;
     return `<span class="car" style="color:${c.color}">${Lab.L(c.name)}</span> <span class="muted">(t = ${n2(t)} s${c.done && !still ? Lab.L(o(', when it finished or stopped','，到终点或停下时')) : ''})</span><br>` +
       `v = v₀ + at = ${n1(c.v0)} + ${par(c.a)} × ${n2(t)} = <b>${n1(v)} m/s</b><br>` +
       `s = v₀t + ½at² = ${n1(c.v0)} × ${n2(t)} + ½ × ${par(c.a)} × ${n2(t)}² = <b>${n1(s)} m</b><br>` +
       `<span class="muted">v² − v₀² = 2as: ${n1(v * v - c.v0 * c.v0)} ≈ 2 × ${par(c.a)} × ${n1(s)} ✓</span>`;
-  }).join('<br>') + `<br><span class="muted">${Lab.L(o('s here is the displacement. The 3D race steps 200 times a second, so its readouts can differ from the formula in the last digit.','这里的 s 指位移。3D 赛道每秒计算 200 步，所以读数和公式结果可能在最后一位略有不同。'))}</span>`;
-  Lab.$('#aPred').innerHTML = `<tr><th>${Lab.L(o('Car','车'))}</th><th>${Lab.L(o('Prediction','预测'))}</th></tr>` +
-    CARS.map(c => `<tr><td style="color:${c.color};font-weight:800;white-space:nowrap">${Lab.L(c.name)}</td><td>${Lab.L(predict(c))}</td></tr>`).join('');
+  }).join('<br>') + `<br><span class="muted">${Lab.L(o('s here is the displacement. The 3D race steps 200 times a second, so its readouts can differ from the formula in the last digit.','这里的 s 指位移。3D 赛道每秒计算 200 步，所以读数和公式结果可能在最后一位略有不同。'))}</span>`);
+  writeHTML(Lab.$('#aPred'), `<tr><th>${Lab.L(o('Car','车'))}</th><th>${Lab.L(o('Prediction','预测'))}</th></tr>` +
+    CARS.map(c => `<tr><td style="color:${c.color};font-weight:800;white-space:nowrap">${Lab.L(c.name)}</td><td>${Lab.L(predict(c))}</td></tr>`).join(''));
   const C = CHAL[chI], r = Lab.$('#aCh'), need = C.need && C.need();
   Lab.$('#aChQ').textContent = Lab.L(C.q);
   if (need){ r.textContent = Lab.L(need); r.className = 'result'; }
@@ -567,11 +579,18 @@ const tour = Lab3D.story('#stage', TOUR, i => {
 });
 Lab.$('#tourBtn').onclick = () => tour.start();
 
-let lastT = performance.now(), acc = 0;
+document.addEventListener('visibilitychange', () => { lastT = null; });
+App.renderAlpha = () => App.running ? Math.min(1, acc / H) : 1;
 function loop(now){
   requestAnimationFrame(loop);
-  const dt = Math.min(.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
-  if (App.running){ acc += dt * App.speed; while (acc >= H && App.running){ acc -= H; stepAll(H); } updateUI(); drawGraphs(); } else acc = 0;
+  const dt = lastT === null ? 0 : Math.max(0, (now - lastT) / 1000);
+  lastT = now;
+  if (App.running){
+    acc += dt * App.speed;
+    while (acc >= H && App.running){ acc -= H; stepAll(H); }
+    if (now >= nextReadout || !App.running){ updateUI(); nextReadout = now + 250; }
+    drawGraphs();
+  }
   Match.frame(dt);
 }
 
@@ -823,26 +842,42 @@ for (const k in GLOW) GLOW[k].forEach(m => m.userData.e0 = m.emissive.clone());
 
 /* ---------- per frame: read the physics state from the classic script ---------- */
 const tmp = new V();
-let lastAspect = 0;
+// Fit the whole track when the stage changes size.
+function fitTrack(){
+  const { width, height } = ctx.el.getBoundingClientRect();
+  if (!width || !height) return;
+  const fov = Math.max(34, Math.min(68, 2 * Math.atan(.54 * height / width) * 180 / Math.PI));
+  if (camera.fov !== fov){ camera.fov = fov; camera.updateProjectionMatrix(); }
+}
+new ResizeObserver(fitTrack).observe(ctx.el);
+fitTrack();
+cars.forEach(m => m.name.el.classList.add('lab-readout', 'race-speed-label'));
+lab.clock.el.classList.add('lab-readout', 'race-clock-label');
+let lastLabels = -Infinity;
 ctx.onFrame((dt, t) => {
-  if (camera.aspect !== lastAspect){ lastAspect = camera.aspect; camera.fov = Math.max(34, Math.min(68, 2 * Math.atan(.54 / camera.aspect) * 180 / Math.PI)); camera.updateProjectionMatrix(); }   // keep the whole track in view when the stage is tall
+  const alpha = App.renderAlpha(), readLabels = t - lastLabels >= .25;
   App.cars.forEach((c, i) => {
-    const m = cars[i], x = tx(c.x), z = LANES[i];
+    const position = THREE.MathUtils.lerp(c.prevX, c.x, alpha);
+    const velocity = THREE.MathUtils.lerp(c.prevV, c.v, alpha);
+    const m = cars[i], x = tx(position), z = LANES[i];
     m.g.position.x = x;
-    m.wheels.forEach(w => w.rotation.z = -c.x * S / WR);
-    setArrow(m.vel, tmp.set(x, .85, z), new V(c.v * .08, 0, 0));
+    m.wheels.forEach(w => w.rotation.z = -position * S / WR);
+    setArrow(m.vel, tmp.set(x, .85, z), new V(velocity * .08, 0, 0));
     const aNow = c.done ? 0 : c.a;
     setArrow(m.acc, tmp.set(x, 1.15, z), new V(aNow * .3, 0, 0), .22);
-    setArrow(m.disp, tmp.set(tx(0), .05, z - .42), new V(c.x * S, 0, 0), .35);
-    m.vTip.set(x + c.v * .08 + Math.sign(c.v || 1) * .22, .85, z); m.aTip.set(x + aNow * .3 + Math.sign(aNow || 1) * .22, 1.15, z);
+    setArrow(m.disp, tmp.set(tx(0), .05, z - .42), new V(position * S, 0, 0), .35);
+    m.vTip.set(x + velocity * .08 + Math.sign(velocity || 1) * .22, .85, z); m.aTip.set(x + aNow * .3 + Math.sign(aNow || 1) * .22, 1.15, z);
     m.vL.visible = labelsOn && m.vel.visible; m.aL.visible = labelsOn && m.acc.visible;
-    const txt = Lab.L(c.name) + ' · ' + Math.abs(c.v).toFixed(1) + ' m/s';
-    if (txt !== m.lastTxt){ m.lastTxt = txt; m.name.set(txt); }
+    if (readLabels) m.name.set(Lab.L(c.name) + ' · ' + Math.abs(c.v).toFixed(1) + ' m/s');
   });
   hand.rotation.z = -App.t / 60 * Math.PI * 2;
-  const ct = 't = ' + App.t.toFixed(2) + ' s'; if (lab.clock.text !== ct) lab.clock.set(ct);
+  if (readLabels){
+    lastLabels = t;
+    lab.clock.set('t = ' + App.t.toFixed(2) + ' s');
+  }
   if (chase){
-    const mid = (tx(App.cars[0].x) + tx(App.cars[1].x)) / 2, dx = (mid - controls.target.x) * Math.min(1, dt * 3);
+    const mid = (cars[0].g.position.x + cars[1].g.position.x) / 2;
+    const dx = (mid - controls.target.x) * -Math.expm1(-3 * dt);
     controls.target.x += dx; camera.position.x += dx;
   }
   for (const k in GLOW){ const on = App.sel === k, f = on ? .35 + .2 * Math.sin(t * 5) : 0;

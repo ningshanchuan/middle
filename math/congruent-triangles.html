@@ -79,6 +79,15 @@
 .geometry .readout {padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-weight:800;line-height:1.4}
 .geometry .readout small {display:block;color:var(--ink-2);font-weight:700;margin-top:4px}
 .geometry .readout.match {border-color:var(--good);background:color-mix(in srgb,var(--good) 11%,var(--surface))}
+#ssa-distance,#ssa-measure .lab-readout-fixed {--lab-readout-width:8ch}
+#ssa-distance:lang(zh),#ssa-measure:lang(zh) .lab-readout-fixed {--lab-readout-width:10ch}
+#ssa-measure {display:flex;flex-wrap:wrap;column-gap:.25em}
+#ssa-measure > span {white-space:nowrap}
+#ssa-live-sign {display:inline-block;inline-size:2.5ch;text-align:center}
+.geometry .readout .ssa-status-slot {display:grid}
+.ssa-status-slot > span,.ssa-status-slot::after {grid-area:1/1}
+.ssa-status-slot::after {content:attr(data-reserve);visibility:hidden}
+#ssa-substitution {display:block;white-space:nowrap}
 .geometry .given {font-weight:800;font-size:.93rem}
 .geometry .math-line {max-width:100%;overflow-x:auto;overflow-wrap:anywhere}
 .geometry .katex {font-size:1em}
@@ -211,7 +220,12 @@
   </div>
   <div class="card workbench bench-grid">
     <div class="diagram">
-      <svg id="ssa-svg" viewBox="0 0 530 314" role="img" aria-labelledby="ssa-intro"><g id="ssa-art"></g></svg>
+      <svg id="ssa-svg" viewBox="0 0 530 314" role="img" aria-labelledby="ssa-intro">
+        <g id="ssa-art"></g>
+        <polyline id="ssa-side" class="line active dash"/>
+        <circle id="ssa-point" class="dot active" r="5"/>
+        <text id="ssa-point-label" class="active" text-anchor="middle">C</text>
+      </svg>
     </div>
     <div class="panel">
       <h3 data-zh="沿射线寻找交点">Sweep along the ray</h3>
@@ -219,11 +233,14 @@
       <div class="timebar">
         <button type="button" id="ssa-play">▶</button>
         <input id="ssa-range" type="range" min="0" max="1000" step="1" value="0" aria-labelledby="sweep-label">
-        <output id="ssa-distance" for="ssa-range" data-nopy></output>
+        <output id="ssa-distance" class="lab-readout lab-readout-fixed" for="ssa-range" data-nopy></output>
       </div>
       <p class="muted" id="sweep-label" data-zh="滑块控制点 C 在射线上的位置。">The slider moves C along the ray.</p>
       <div class="btnrow" id="ssa-jumps"></div>
-      <div class="readout"><div id="ssa-measure" data-nopy></div><small id="ssa-status" role="status"></small></div>
+      <div class="readout">
+        <div id="ssa-measure" data-nopy><span>BC<span id="ssa-live-sign"></span><span id="ssa-live-length" class="lab-readout lab-readout-fixed"></span></span><span><span id="ssa-target-label"></span><span id="ssa-target-length" class="lab-readout lab-readout-fixed"></span></span></div>
+        <small class="ssa-status-slot"><span id="ssa-status" role="status"></span></small>
+      </div>
       <div class="lab-mode"></div>
       <div class="adv adv-box">
         <label class="ctl" for="ssa-radius"><span data-zh="改变圆的半径 BC（厘米）">Change radius BC (cm)</span><input id="ssa-radius" type="range" min="3" max="6" step="0.25" value="5"></label>
@@ -608,6 +625,10 @@
 
   // SSA can have zero, one or two intersections even after fixing a side of the base.
   const sweep = $('#ssa-range'), radius = $('#ssa-radius'), play = $('#ssa-play'), ssaArt = $('#ssa-art');
+  const ssaSide = $('#ssa-side'), ssaPoint = $('#ssa-point'), ssaPointLabel = $('#ssa-point-label');
+  const onIntersection = pair('C is on the circle. This triangle fits.','C 在圆上，这个三角形满足全部条件。');
+  const nearIntersection = pair('C is near an intersection. Use the jump button to land exactly on it.','C 接近交点。点击跳转按钮可准确到达交点。');
+  const followRay = pair('Follow the ray to a point on the circle.','沿射线移动，寻找圆上的点。');
   const ray = polar(1,rad(30)), rayFoot = 4*Math.sqrt(3), sweepLimits = [1.4,11.7], ssaScale = 25;
   const ssaOrigin = project(115,156,ssaScale), ssaBase = [8,0], ssaA = ssaOrigin([0,0]), ssaB = ssaOrigin(ssaBase);
   let frame = null, snappedDistance = null;
@@ -617,15 +638,41 @@
 
   function sweepPlayLabel() {
     const text = frame === null ? pair('Play sweep','播放动画') : pair('Pause sweep','暂停动画');
-    play.textContent = frame === null ? '▶' : 'Ⅱ';
+    write(play,frame === null ? '▶' : 'Ⅱ');
     play.setAttribute('aria-label',L(text));
     play.title = L(text);
   }
-  function renderSweep() {
-    const r = Number(radius.value), roots = getRoots(r), t = sweepT(), c = atRay(t);
-    const live = dist(ssaBase,scale(ray,t));
+  function renderSweep(t = sweepT(), refreshReadouts = true) {
+    const roots = getRoots(Number(radius.value)), c = atRay(t);
     const fits = roots.some(x=>Math.abs(x-t)<1e-9);
+    ssaSide.setAttribute('points',coords(ssaB)+' '+coords(c));
+    const sideClass = fits ? 'line locked' : 'line active dash';
+    if (ssaSide.getAttribute('class') !== sideClass) ssaSide.setAttribute('class',sideClass);
+    ssaPoint.setAttribute('cx',c[0]);
+    ssaPoint.setAttribute('cy',c[1]);
+    ssaPointLabel.setAttribute('x',c[0]+8);
+    ssaPointLabel.setAttribute('y',c[1]+23);
+    // The ray can cross the near-intersection zone between two numeric updates.
     const near = roots.some(x=>Math.abs(x-t)<0.08);
+    write($('#ssa-status'),L(fits ? onIntersection : near ? nearIntersection : followRay));
+    if (!refreshReadouts) return;
+    const live = dist(ssaBase,scale(ray,t));
+    const distance = cm(t.toFixed(2));
+    const aria = 'AC'+measureSign(t)+distance;
+    write($('#ssa-distance'),distance);
+    if (sweep.getAttribute('aria-valuetext') !== aria) sweep.setAttribute('aria-valuetext',aria);
+    write($('#ssa-live-sign'),measureSign(live));
+    write($('#ssa-live-length'),cm(live.toFixed(2)));
+    write($('#ssa-substitution'),'BC ≈ '+cm('√(4² + '+Math.abs(t-rayFoot).toFixed(2)+'²)')+' ≈ '+cm(live.toFixed(2)));
+  }
+
+  function renderSSAMath(r) {
+    renderMath($('#ssa-clues'),'AB=8\\,\\mathrm{cm},\\ \\angle A=30^\\circ,\\ BC='+r+'\\,\\mathrm{cm}',
+      'AB = 8 cm, ∠A = 30°, BC = '+r+' cm');
+  }
+
+  function renderSSAClues() {
+    const r = Number(radius.value), roots = getRoots(r);
     ssaArt.innerHTML = ring(ssaB,r*ssaScale,'guide dash thin') +
       segment(atRay(rayFoot),ssaB,'guide dash thin') +
       square(ssaA,atRay(rayFoot),ssaB,'guide',9) +
@@ -638,25 +685,11 @@
           segment(ssaB,mark,'reflect thin') + point(mark,5,'reflect') +
           label(add(mark,offset),roots.length === 1 ? 'C₁' : ['C₁','C₂'][i],'reflect');
       }).join('') +
-      segment(ssaB,c,fits?'locked':'active dash') + point(c,5,'active') +
       point(ssaA,4,'locked') + point(ssaB,4,'locked') +
-      label(add(ssaA,[-12,17]),'A') + label(add(ssaB,[0,23]),'B') + label(add(c,[8,23]),'C','active');
-    write($('#ssa-distance'),cm(number(t)));
-    sweep.setAttribute('aria-valuetext','AC'+measureSign(t)+cm(number(t)));
-    write($('#ssa-measure'),'BC'+measureSign(live)+cm(number(live))+L(pair(' · target ','；目标值 '))+cm(number(r)));
-    write($('#ssa-substitution'),'BC ≈ '+cm('√(4² + '+number(Math.abs(t-rayFoot))+'²)')+' ≈ '+cm(number(live)));
-    write($('#ssa-status'),L(fits ? pair('C is on the circle. This triangle fits.','C 在圆上，这个三角形满足全部条件。')
-      : near ? pair('C is near an intersection. Use the jump button to land exactly on it.','C 接近交点。点击跳转按钮可准确到达交点。')
-      : pair('Follow the ray to a point on the circle.','沿射线移动，寻找圆上的点。')));
-  }
-
-  function renderSSAMath(r) {
-    renderMath($('#ssa-clues'),'AB=8\\,\\mathrm{cm},\\ \\angle A=30^\\circ,\\ BC='+r+'\\,\\mathrm{cm}',
-      'AB = 8 cm, ∠A = 30°, BC = '+r+' cm');
-  }
-
-  function renderSSAClues() {
-    const r = Number(radius.value), roots = getRoots(r);
+      label(add(ssaA,[-12,17]),'A') + label(add(ssaB,[0,23]),'B');
+    write($('#ssa-target-label'),L(pair('· target ','；目标值 ')));
+    write($('#ssa-target-length'),cm(r.toFixed(2)));
+    $('#ssa-status').parentElement.dataset.reserve = L(nearIntersection);
     renderSSAMath(r);
     $('#ssa-jumps').replaceChildren(...roots.map((value,i)=>{
       const button = document.createElement('button');
@@ -688,7 +721,10 @@
   }
 
   function stopSweep() {
-    if (frame !== null) cancelAnimationFrame(frame);
+    if (frame !== null) {
+      cancelAnimationFrame(frame);
+      renderSweep();
+    }
     frame = null;
     sweepPlayLabel();
   }
@@ -697,10 +733,13 @@
     if (Number(sweep.value) >= 1000) sweep.value = 0;
     snappedDistance = null;
     const startAt = Number(sweep.value), started = performance.now();
+    let nextReadout = started;
     function move(now) {
       const next = Math.min(1000,startAt+(now-started)/6);
       sweep.value = Math.round(next);
-      renderSweep();
+      const refresh = now >= nextReadout || next === 1000;
+      renderSweep(lerp(...sweepLimits,next/1000),refresh);
+      if (refresh) nextReadout = now+250;
       frame = next < 1000 ? requestAnimationFrame(move) : null;
       if (frame === null) sweepPlayLabel();
     }
@@ -1145,7 +1184,7 @@
   function renderStaticMath() {
     staticMath.forEach(({el,tex,fallback})=>renderMath(el,tex,fallback));
   }
-  $('#katexLib').addEventListener('load',()=>{
+  $('#katexLib')?.addEventListener('load',()=>{
     const rule = rules[ruleId];
     renderMath($('#rule-given'),...rule.given);
     renderSSAMath(Number(radius.value));

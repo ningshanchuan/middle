@@ -63,6 +63,14 @@
 @media (max-width:760px){.advgrid{grid-template-columns:1fr}}
 @media (max-width:980px){ .slots{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:560px){ #uniBox{min-height:380px} #tlBox{min-height:380px} .pill input[type=range]{width:90px} .eptitle{font-size:20px} }
+#lbTOut{--lab-readout-width:16ch}
+@media (width > 560px){
+  #expand > div:nth-child(5) > div:nth-child(2){--lab-scroll-enabled:1}
+}
+@media (width > 980px){
+  #expand > div.sim > div.simside,
+  #timeline > div.sim > div.simside{--lab-scroll-enabled:1}
+}
 </style>
 </head>
 <body data-subject="astronomy" data-topic="big-bang">
@@ -84,10 +92,10 @@
   <div class="lab-mode" style="margin-bottom:10px"></div>
   <div class="sim">
     <div>
-      <div class="simbox card" id="uniBox"><canvas id="uniCv" aria-label="Galaxies on stretching space; click galaxies to measure them"></canvas></div>
+      <div class="simbox card" id="uniBox"><canvas id="uniCv" data-lab-scroll-stage aria-label="Galaxies on stretching space; click galaxies to measure them"></canvas></div>
       <div class="timebar"><button id="uniPlay" aria-label="Play">▶</button><input id="uniT" type="range" min="0" max="1000" value="0" aria-label="Time"><output id="uniTOut">0</output></div>
     </div>
-    <div class="card simside">
+    <div class="card simside" data-lab-scroll-panel>
       <div class="seg" id="uniMode"><button data-m="home" data-zh="🏠 选“家”">🏠 Choose home</button><button data-m="measure" class="on" data-zh="📏 测量">📏 Measure</button></div>
       <div class="counters">
         <div class="counter"><b id="hN">0</b><span data-zh="已测星系">galaxies measured</span></div>
@@ -127,13 +135,13 @@
     </div>
   </div>
   <div class="grid2" style="margin-top:16px">
-    <div class="card figcard">
+    <div class="card figcard" data-lab-scroll-stage>
       <h3 data-zh="📊 图表：哈勃 1929 年的数据与今天的数据">📊 Figure: Hubble’s 1929 data vs today</h3>
       <div class="seg" id="h29Seg" style="margin-bottom:8px"><button data-v="1929" class="on" data-zh="1929 年">1929</button><button data-v="today" data-zh="今天">Today</button></div>
       <div id="h29Box"><canvas id="h29Cv" aria-label="Velocity against distance for galaxies"></canvas></div>
       <p class="figcap" id="h29Cap"></p>
     </div>
-    <div class="card figcard">
+    <div class="card figcard" data-lab-scroll-panel>
       <h3 data-zh="🕰️ 两位发现者">🕰️ Two discoverers</h3>
       <div class="grid2" style="gap:10px">
         <div class="box"><div class="ico">⛪</div><h3 data-zh="乔治·勒梅特，1927">Georges Lemaître, 1927</h3><p data-zh="比利时的物理学家、天主教神父。他用爱因斯坦的广义相对论算出宇宙应该在膨胀，并用已有的数据估算了膨胀速度。1931 年他又提出宇宙起源于一个“原始原子”：大爆炸理论的雏形。">A Belgian physicist and Catholic priest. Using Einstein’s general relativity he showed the universe should be expanding and estimated the rate from existing data. In 1931 he proposed that the universe began from a “primeval atom”: the first form of the Big Bang idea.</p></div>
@@ -152,10 +160,10 @@
   </div>
   <div class="sim">
     <div>
-      <div class="simbox card space" id="tlBox"><canvas id="tlCv" aria-label="What the universe looked like at the chosen time"></canvas></div>
+      <div class="simbox card space" id="tlBox"><canvas id="tlCv" data-lab-scroll-stage aria-label="What the universe looked like at the chosen time"></canvas></div>
       <div class="timebar"><button id="tlPlay" aria-label="Play">▶</button><input id="tlT" type="range" min="0" max="1000" value="0" aria-label="Time since the Big Bang (log scale)"><output id="tlTOut"></output></div>
     </div>
-    <div class="card simside" aria-live="polite">
+    <div class="card simside" data-lab-scroll-panel aria-live="polite">
       <div class="chips" id="epChips" style="margin:0"></div>
       <div class="eptime" id="epWhen"></div>
       <div class="eptitle" id="epTitle"></div>
@@ -202,7 +210,7 @@
     <aside class="info card" id="info" aria-live="polite"></aside>
   </div>
   <div class="chips" id="lbChips"></div>
-  <div class="timebar"><button id="lbPlay" aria-label="Send the light">▶</button><input id="lbT" type="range" min="0" max="1000" value="0" aria-label="Light's journey"><output id="lbTOut"></output></div>
+  <div class="timebar"><button id="lbPlay" aria-label="Send the light">▶</button><input id="lbT" type="range" min="0" max="1000" value="0" aria-label="Light's journey"><output id="lbTOut" class="lab-readout lab-readout-fixed"></output></div>
 </section>
 
 <!-- ===================== REAL PHOTOS ===================== -->
@@ -377,17 +385,18 @@ function renderLB(){
   Lab.$$('#lbChips .chip').forEach(c => c.onclick = () => selectLB(c.dataset.k));
   lbOut();
 }
-function lbOut(){
+const writeLightTime = Lab3D.readout("#lbTOut");
+function lbOut(immediate = true){
   const b = LB.find(x => x.id === BBL.sel), y = b.yr * BBL.prog;
-  Lab.$('#lbTOut').textContent = BBL.prog <= 0 ? Lab.L(o('▶ send the light','▶ 发出光')) : BBL.prog >= 1 ? Lab.L(o('arrived! ✓','到达！✓')) : yrsText(y);
+  writeLightTime(BBL.prog <= 0 ? Lab.L(o('▶ send the light','▶ 发出光')) : BBL.prog >= 1 ? Lab.L(o('arrived! ✓','到达！✓')) : yrsText(y), immediate);
   Lab.$('#lbT').value = Math.round(BBL.prog * 1000);
 }
 function selectLB(k, from3D){ BBL.sel = k; BBL.prog = 0; BBL.playing = false; Lab.$('#lbPlay').textContent = '▶'; renderLB(); if (BBL.three) BBL.three.select(k, from3D); }
-Lab.$('#lbPlay').onclick = () => { if (BBL.prog >= 1) BBL.prog = 0; BBL.playing = !BBL.playing; Lab.$('#lbPlay').textContent = BBL.playing ? '⏸' : '▶'; };
+Lab.$('#lbPlay').onclick = () => { if (BBL.prog >= 1) BBL.prog = 0; BBL.playing = !BBL.playing; Lab.$('#lbPlay').textContent = BBL.playing ? '⏸' : '▶'; lbOut(); };
 Lab.$('#lbT').oninput = e => { BBL.prog = +e.target.value / 1000; BBL.playing = false; Lab.$('#lbPlay').textContent = '▶'; lbOut(); };
-BBL.tick = dt => { if (!BBL.playing) return; BBL.prog = Math.min(1, BBL.prog + dt / 4); if (BBL.prog >= 1){ BBL.playing = false; Lab.$('#lbPlay').textContent = '▶'; } lbOut(); };
+BBL.tick = dt => { if (!BBL.playing) return; BBL.prog = Math.min(1, BBL.prog + dt / 4); if (BBL.prog >= 1){ BBL.playing = false; Lab.$('#lbPlay').textContent = '▶'; } lbOut(!BBL.playing); };
 let lbLast = performance.now();
-(function lbLoop(now){ requestAnimationFrame(lbLoop); const dt = Math.min(.05, (now - lbLast) / 1000 || 0); lbLast = now; if (!BBL.three) BBL.tick(dt); })(performance.now());
+(function lbLoop(now){ requestAnimationFrame(lbLoop); const dt = (now - lbLast) / 1000; lbLast = now; if (!BBL.three) BBL.tick(dt); })(performance.now());
 Lab.onLang(renderLB);
 
 </script>
@@ -900,8 +909,11 @@ ctx.onPick(k => { if (k && k !== 'earth') selectLB(k, true); });
 Lab.$('#lbHome').onclick = () => ctx.flyToPose([9, 6, 14], [0, 0, 0], 1100);
 Lab.$('#lbLabels').onclick = () => { labelsOn = !labelsOn; Lab.$('#lbLabels').classList.toggle('on', labelsOn); };
 
+let previousFrame;
 ctx.onFrame((dt, t) => {
-  B.tick(dt);
+  const elapsed = dt && previousFrame !== undefined ? t - previousFrame : 0;
+  previousFrame = t;
+  B.tick(elapsed);
   earth.rotation.y += dt * .3;
   const ob = objs[B.sel], p = ob.grp.position;
   pulse.visible = B.prog > 0 && B.prog < 1; if (pulse.visible) pulse.position.copy(p).multiplyScalar(1 - B.prog);

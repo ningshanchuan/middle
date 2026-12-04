@@ -26,12 +26,19 @@
 .bulbs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 .bulb{border:2px solid var(--line);background:var(--surface-2);border-radius:14px;padding:10px 0 8px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink-2);font-weight:800}
 .bulb i{display:block;width:34px;height:34px;border-radius:50%;background:var(--line);transition:background .15s,box-shadow .15s}
-.bulb b{font-family:Fredoka;font-size:22px;color:var(--ink)}
+.bulb b{font-family:Nunito,monospace;font-size:22px;color:var(--ink)}
 .bulb small{font-size:11.5px}
 .bulb.on{border-color:var(--warn)}
 .bulb.on i{background:var(--warn);box-shadow:0 0 18px color-mix(in srgb,var(--warn) 70%,transparent)}
 .readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .readout .counter b{font-size:28px}
+.readout .mono{font-family:ui-monospace,Consolas,"Courier New",monospace}
+#bDec,#bOut{font-family:Nunito,monospace}
+#bDec{--lab-readout-width:3.3ch}
+#bBin{--lab-readout-width:8ch}
+#bHex{--lab-readout-width:2.1ch}
+#bChr{--lab-readout-width:3.6em}
+#bOut{--lab-readout-width:72px}
 .mono{font-family:ui-monospace,Consolas,"Courier New",monospace}
 .target{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--surface-2);border-radius:14px;padding:10px 14px}
 .target .tnum{font-family:Fredoka;font-size:30px;color:var(--brand)}
@@ -129,12 +136,12 @@ label.ctl span{white-space:nowrap}
     <div class="lab-mode"></div>
     <div class="bulbs" id="bulbs"></div>
     <div class="readout">
-      <div class="counter"><b id="bDec">0</b><span data-zh="十进制">decimal</span></div>
-      <div class="counter"><b id="bBin" class="mono" style="font-size:20px">00000000</b><span data-zh="二进制（8位 = 1字节）">binary (8 bits = 1 byte)</span></div>
-      <div class="counter"><b id="bHex" class="mono">00</b><span data-zh="十六进制">hexadecimal</span></div>
-      <div class="counter"><b id="bChr">—</b><span data-zh="当作字母（ASCII编码）">as a letter (ASCII code)</span></div>
+      <div class="counter"><b id="bDec" class="lab-readout lab-readout-fixed">0</b><span data-zh="十进制">decimal</span></div>
+      <div class="counter"><b id="bBin" class="mono lab-readout lab-readout-fixed" style="font-size:20px">00000000</b><span data-zh="二进制（8位 = 1字节）">binary (8 bits = 1 byte)</span></div>
+      <div class="counter"><b id="bHex" class="mono lab-readout lab-readout-fixed">00</b><span data-zh="十六进制">hexadecimal</span></div>
+      <div class="counter"><b id="bChr" class="lab-readout lab-readout-fixed">—</b><span data-zh="当作字母（ASCII编码）">as a letter (ASCII code)</span></div>
     </div>
-    <div class="timebar"><button id="bPlay" aria-label="Count">▶</button><input id="bRange" type="range" min="0" max="255" value="0" aria-label="Number"><output id="bOut">0</output></div>
+    <div class="timebar"><button id="bPlay" aria-label="Count">▶</button><input id="bRange" type="range" min="0" max="255" value="0" aria-label="Number"><output id="bOut" class="lab-readout lab-readout-fixed">0</output></div>
     <div class="target">
       <span data-zh="挑战：用最少的点击亮出">Challenge: light up</span><span class="tnum" id="tNum">37</span>
       <span class="muted" id="tInfo"></span>
@@ -288,17 +295,29 @@ const o = (en, zh) => ({en, zh});
   const B = { v:0, timer:null, target:37, flips:0, streak:0, solved:0, done:false };
   const pop = n => n.toString(2).split('').filter(c => c === '1').length;
   const box = Lab.$('#bulbs');
-  box.innerHTML = [7,6,5,4,3,2,1,0].map(i => `<button class="bulb" data-bit="${i}" aria-label="bit ${i}"><i></i><b>0</b><small>${1 << i}</small><small class="adv">2<sup>${i}</sup></small></button>`).join('');
-  Lab.$$('#bulbs .bulb').forEach(b => b.onclick = () => { stop(); B.v ^= (1 << +b.dataset.bit); B.flips++; render(); check(); });
+  box.innerHTML = [7,6,5,4,3,2,1,0].map(i => `<button class="bulb" data-bit="${i}" aria-label="bit ${i}"><i></i><b class="lab-readout">0</b><small>${1 << i}</small><small class="adv">2<sup>${i}</sup></small></button>`).join('');
+  const bulbs = [...box.querySelectorAll('.bulb')].map(button => ({ button, digit:button.querySelector('b'), bit:+button.dataset.bit }));
+  const range = Lab.$('#bRange'), play = Lab.$('#bPlay');
+  function writeText(el, value){
+    const text = String(value);
+    if (el.textContent !== text) el.textContent = text;
+  }
+  function show(id, value){ writeText(Lab.$('#' + id), value); }
+  bulbs.forEach(({ button, bit }) => button.onclick = () => { stop(); B.v ^= 1 << bit; B.flips++; render(); check(); });
   function render(){
-    Lab.$$('#bulbs .bulb').forEach(b => { const on = (B.v >> +b.dataset.bit) & 1; b.classList.toggle('on', !!on); b.querySelector('b').textContent = on; });
-    Lab.$('#bDec').textContent = B.v; Lab.$('#bBin').textContent = B.v.toString(2).padStart(8, '0');
-    Lab.$('#bHex').textContent = B.v.toString(16).toUpperCase().padStart(2, '0');
-    Lab.$('#bChr').textContent = B.v >= 33 && B.v <= 126 ? '“' + String.fromCharCode(B.v) + '”' : B.v === 32 ? Lab.L(o('space', '空格')) : '—';
-    Lab.$('#bRange').value = B.v; Lab.$('#bOut').textContent = B.v; Lab.$('#bPlay').textContent = B.timer ? '⏸' : '▶';
-    Lab.$('#tNum').textContent = B.target;
-    Lab.$('#tInfo').textContent = Lab.L(o(`clicks so far: ${B.flips} · fewest possible: ${pop(B.start ^ B.target)}`, `已点击：${B.flips}次 · 最少需要：${pop(B.start ^ B.target)}次`));
-    Lab.$('#tStreak').textContent = B.streak; Lab.$('#tSolved').textContent = B.solved;
+    for (const { button, digit, bit } of bulbs){
+      const on = (B.v >> bit) & 1;
+      button.classList.toggle('on', !!on);
+      writeText(digit, on);
+    }
+    show('bDec', B.v); show('bBin', B.v.toString(2).padStart(8, '0'));
+    show('bHex', B.v.toString(16).toUpperCase().padStart(2, '0'));
+    show('bChr', B.v >= 33 && B.v <= 126 ? '“' + String.fromCharCode(B.v) + '”' : B.v === 32 ? Lab.L(o('space', '空格')) : '—');
+    if (+range.value !== B.v) range.value = B.v;
+    show('bOut', B.v); writeText(play, B.timer ? '⏸' : '▶');
+    show('tNum', B.target);
+    show('tInfo', Lab.L(o(`clicks so far: ${B.flips} · fewest possible: ${pop(B.start ^ B.target)}`, `已点击：${B.flips}次 · 最少需要：${pop(B.start ^ B.target)}次`)));
+    show('tStreak', B.streak); show('tSolved', B.solved);
     if (Lab.adv()) advRender();
   }
   function newTarget(){ B.start = B.v; do { B.target = 1 + Math.floor(Math.random() * 255); } while (B.target === B.v); B.flips = 0; B.done = false; Lab.$('#tMsg').textContent = ''; render(); }
@@ -312,9 +331,10 @@ const o = (en, zh) => ({en, zh});
     render(); setTimeout(newTarget, 2200);
   }
   function stop(){ if (B.timer){ clearInterval(B.timer); B.timer = null; } }
-  Lab.$('#bRange').oninput = e => { stop(); B.v = +e.target.value; render(); check(); };
-  Lab.$('#bPlay').onclick = () => { if (B.timer){ stop(); render(); return; } if (B.v >= 255) B.v = 0;
-    B.timer = setInterval(() => { if (B.v >= 255){ stop(); } else B.v++; render(); }, 180); render(); };
+  range.oninput = () => { stop(); B.v = +range.value; render(); check(); };
+  play.onclick = () => { if (B.timer){ stop(); render(); return; } if (B.v >= 255) B.v = 0;
+    // Each displayed number is a discrete step, shared by the bulbs and readouts.
+    B.timer = setInterval(() => { if (B.v >= 255){ stop(); } else B.v++; render(); }, 250); render(); };
   Lab.$('#tNew').onclick = () => { B.streak = 0; newTarget(); };
 
   /* ---------- Advanced mode: formulas, hex, two's complement, 8-bit adder, Unicode, bits → patterns, challenge ---------- */

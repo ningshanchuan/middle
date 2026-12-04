@@ -25,6 +25,9 @@
 /* page-specific styles */
 .readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
 .readouts .counter{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.readouts .counter b{white-space:nowrap}
+#hourVal{--lab-readout-width:5ch}
+#windVal{--lab-readout-width:8ch}
 .rtag{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;margin-left:6px;vertical-align:middle}
 .rtag.ren{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
 .rtag.non{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
@@ -71,15 +74,20 @@
         <button class="tbtn on" id="dayBtn" data-zh="⏯ 时间流动">⏯ Time runs</button>
       </div>
       <div class="bottombar">
-        <div class="pill"><span data-zh="🕒 时间">🕒 Time</span><input id="hour" type="range" min="0" max="24" step="0.1" value="11"><b id="hourVal">11:00</b></div>
-        <div class="pill"><span data-zh="🌬 风速">🌬 Wind</span><input id="wind" type="range" min="0" max="20" step="0.5" value="9"><b id="windVal">9 m/s</b></div>
+        <div class="pill"><span data-zh="🕒 时间">🕒 Time</span><input id="hour" type="range" min="0" max="24" step="0.1" value="11"><b class="lab-readout lab-readout-fixed" id="hourVal">11:00</b></div>
+        <div class="pill"><span data-zh="🌬 风速">🌬 Wind</span><input id="wind" type="range" min="0" max="20" step="0.5" value="9"><b class="lab-readout lab-readout-fixed" id="windVal">9 m/s</b></div>
         <div class="tip" data-zh="拖动旋转 · 滚轮缩放 · 点击发电站或地下岩层">Drag to rotate · Scroll to zoom · Click a power plant or the rock layers</div>
       </div>
     </div>
     <aside class="info card" id="info" aria-live="polite"></aside>
   </div>
   <div class="chips" id="chips"></div>
-  <div class="readouts" id="readouts"></div>
+  <div class="readouts" id="readouts">
+    <div class="counter"><b class="lab-readout"></b><span data-zh="太阳能电站发电量">solar farm output</span></div>
+    <div class="counter"><b class="lab-readout"></b><span data-zh="风电场发电量">wind farm output</span></div>
+    <div class="counter"><b class="lab-readout"></b><span data-zh="小镇用电需求">town electricity demand</span></div>
+    <div class="counter"><b class="lab-readout"></b><span data-zh="小镇灯光">lights in town</span></div>
+  </div>
   <div class="mix" style="margin-top:16px"><b data-zh="⚠️ 容易混淆：">⚠️ Common mix-up:</b><span data-zh="“可再生”不等于“完全没有影响”。风电场占用土地，水坝会改变河流和鱼类的生活；而“不可再生”是指形成它需要几百万年，用掉的速度远远快于自然补充的速度。">“Renewable” does not mean “no impact”. Wind farms use land and dams change rivers and fish habitats. “Nonrenewable” means it takes millions of years to form, so we use it up far faster than nature can replace it.</span></div>
 </section>
 
@@ -247,16 +255,16 @@ function renderChips(){
   Lab.$('#chips').innerHTML = ORDER.map(k => `<button class="chip ${App.sel===k?'on':''}" data-k="${k}"><i style="background:${PARTS[k].color}"></i>${Lab.L(PARTS[k].name)}</button>`).join('');
   Lab.$$('#chips .chip').forEach(c => c.onclick = () => App.select(c.dataset.k));
 }
-App.renderReadouts = () => {
+const energyReadouts = Lab.$$('#readouts .counter b').map(el => Lab3D.readout(el));
+App.renderReadouts = immediate => {
   const r = App.ro; if (!r) return;
-  Lab.$('#readouts').innerHTML = [
-    [Math.round(r.solar) + '%', o('solar farm output','太阳能电站发电量')],
-    [Math.round(r.wind) + '%', o('wind farm output','风电场发电量')],
-    [Math.round(r.demand) + '%', o('town electricity demand','小镇用电需求')],
-    [r.isDay ? Lab.L(o('☀️ Day','☀️ 白天')) : Lab.L(o('🌙 Night','🌙 夜晚')), o('lights in town','小镇灯光')]
-  ].map(([v, l]) => `<div class="counter"><b>${v}</b><span>${Lab.L(l)}</span></div>`).join('');
+  const values = [
+    Math.round(r.solar) + '%', Math.round(r.wind) + '%', r.demand + '%',
+    Lab.L(r.isDay ? o('☀️ Day','☀️ 白天') : o('🌙 Night','🌙 夜晚'))
+  ];
+  energyReadouts.forEach((write, i) => write(values[i], immediate));
 };
-Lab.onLang(() => { renderInfo(); renderChips(); App.renderReadouts(); });
+Lab.onLang(() => { renderInfo(); renderChips(); App.renderReadouts(true); });
 
 /* ===== Fossil fuel formation steps ===== */
 const STEPS = [
@@ -533,7 +541,7 @@ function plume(srcs, n, color, size, rise, spread){
   const pos = new Float32Array(n * 3), P = Array.from({ length:n }, () => ({ t:Math.random(), s:srcs[Math.random() * srcs.length | 0], dx:rnd(-1, 1), dz:rnd(-1, 1) }));
   const pts = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3)), new THREE.PointsMaterial({ map:soft, color, size, transparent:true, opacity:.55, depthWrite:false }));
   pts.frustumCulled = false; scene.add(pts);
-  return dt => { P.forEach((p, i) => { p.t += dt * .25; if (p.t > 1){ p.t = 0; p.s = srcs[Math.random() * srcs.length | 0]; }
+  return dt => { P.forEach((p, i) => { p.t += dt * .25; if (p.t > 1){ p.t %= 1; p.s = srcs[Math.random() * srcs.length | 0]; }
     pos.set([p.s[0] + p.dx * spread * p.t + p.t * 1.2, p.s[1] + p.t * rise, p.s[2] + p.dz * spread * p.t], i * 3); }); pts.geometry.attributes.position.needsUpdate = true; };
 }
 const plumes = [
@@ -562,7 +570,9 @@ const ring = new THREE.Mesh(new THREE.TorusGeometry(2, .07, 8, 64), new THREE.Me
 /* ---------- time of day & wind ---------- */
 let hour = 11, wind = 9, timeRuns = true;
 const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getStyle();
-function updateSky(){
+const writeHour = Lab3D.readout('#hourVal'), writeWind = Lab3D.readout('#windVal');
+const hourSlider = Lab.$('#hour');
+function updateSky(immediate = true){
   const a = Math.PI * (hour - 6) / 12, day = Math.sin(a), isDay = day > 0;
   sunBall.position.set(-Math.cos(a) * 20, Math.max(-6, day * 14), -12); sunBall.visible = day > -.05;
   const ma = a + Math.PI; moon.position.set(-Math.cos(ma) * 20, Math.sin(ma) * 12, -12); moon.visible = !isDay;
@@ -574,14 +584,14 @@ function updateSky(){
   const solar = Math.max(0, day) * 100, windOut = wind < 3 ? 0 : wind < 12 ? (wind ** 3 - 27) / (1728 - 27) * 100 : 100;
   const demand = hour >= 17 && hour <= 21 ? 100 : hour >= 7 && hour < 17 ? 75 : 50;
   panelMat.emissiveIntensity = solar / 100 * .35;
-  App.ro = { solar, wind:windOut, demand, isDay }; App.renderReadouts();
-  Lab.$('#hourVal').textContent = String(Math.floor(hour)).padStart(2, '0') + ':' + String(Math.floor((hour % 1) * 60)).padStart(2, '0');
-  Lab.$('#windVal').textContent = wind + ' m/s';
+  App.ro = { solar, wind:windOut, demand, isDay }; App.renderReadouts(immediate);
+  writeHour(String(Math.floor(hour)).padStart(2, '0') + ':' + String(Math.floor((hour % 1) * 60)).padStart(2, '0'), immediate);
+  writeWind(wind + ' m/s', immediate);
 }
 Lab.$('#hour').oninput = e => { hour = +e.target.value; setRuns(false); updateSky(); };
 Lab.$('#wind').oninput = e => { wind = +e.target.value; updateSky(); };
 function setRuns(on){ timeRuns = on; Lab.$('#dayBtn').classList.toggle('on', on); }
-Lab.$('#dayBtn').onclick = () => setRuns(!timeRuns);
+Lab.$('#dayBtn').onclick = () => { setRuns(!timeRuns); if (!timeRuns) updateSky(); };
 
 /* ---------- picking & focus ---------- */
 const resolve = (k, h) => k === 'ground' ? (h ? underPart(h.point) : null) : k;
@@ -613,12 +623,20 @@ const story = Lab3D.story('#stage', STORY, (i, s) => {
 Lab.$('#storyBtn').onclick = () => story.start();
 
 /* ---------- per frame ---------- */
+let lastFrame = 0;
 ctx.onFrame((dt, t) => {
-  if (timeRuns){ hour = (hour + dt * .4) % 24; Lab.$('#hour').value = hour; updateSky(); }
-  const spinSpd = wind < 3 ? wind * .15 : Math.min(wind, 14) * .45; blades.forEach(b => b.rotation.z -= dt * spinSpd);
+  const elapsed = dt ? t - lastFrame : 0;
+  lastFrame = t;
+  if (timeRuns && elapsed){
+    hour = (hour + elapsed * .4) % 24;
+    const sliderValue = (Math.round(hour * 10) / 10).toString();
+    if (hourSlider.value !== sliderValue) hourSlider.value = sliderValue;
+    updateSky(false);
+  }
+  const spinSpd = wind < 3 ? wind * .15 : Math.min(wind, 14) * .45; blades.forEach(b => b.rotation.z -= elapsed * spinSpd);
   pumpBeam.rotation.z = Math.sin(t * 1.6) * .28;
-  plumes.forEach(f => f(dt));
-  flow.forEach((p, i) => { p.z += p.v * dt; if (p.z > 7){ p.z = -3.9; p.x = rnd(-.4, .4); } flowPos.set([.5 + p.x, .06, p.z], i * 3); }); flowPts.geometry.attributes.position.needsUpdate = true;
+  plumes.forEach(f => f(elapsed));
+  flow.forEach((p, i) => { p.z += p.v * elapsed; if (p.z > 7){ p.z = -3.9 + (p.z - 7) % 10.9; p.x = rnd(-.4, .4); } flowPos.set([.5 + p.x, .06, p.z], i * 3); }); flowPts.geometry.attributes.position.needsUpdate = true;
   const k = App.sel;
   ring.visible = !!k; if (k){ ring.position.set(POS[k][0], .08, POS[k][2]); ring.scale.setScalar((k === 'wind' ? 2.3 : k === 'town' ? 1.4 : 1) * (1 + .06 * Math.sin(t * 5))); }
   if (k && HL[k]){ const [x, y, w, h] = HL[k]; hlMesh.position.set(x, y, 7.02); hlMesh.scale.set(w, h, 1); hlMat.opacity = .3 + .2 * Math.sin(t * 5); }

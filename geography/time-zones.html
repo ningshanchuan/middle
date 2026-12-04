@@ -24,12 +24,18 @@
 /* page-specific styles */
 .stage .pill input[type=range]{width:140px}
 .stage .pill b{font-family:Fredoka;font-weight:600;min-width:84px;display:inline-block}
+#timeV,#dayV{--lab-readout-width:84px;font-family:Nunito,"Microsoft YaHei",sans-serif}
+#playBtn{display:grid;place-items:center}
+#playBtn>span{grid-area:1/1}
+#playBtn>[aria-hidden]{visibility:hidden}
 .clocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
 .clock{padding:10px 12px;cursor:pointer;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;box-shadow:var(--shadow)}
 .clock:hover,.clock.on{border-color:var(--brand)}
 .clock .c{font-weight:800;font-size:14px;display:flex;justify-content:space-between;gap:6px}
-.clock .t{font-family:Fredoka;font-size:30px;font-weight:600;line-height:1.1}
-.clock .d{font-size:12.5px;color:var(--ink-2);font-weight:700}
+.clock .t{font-family:Nunito,monospace;font-size:30px;font-weight:600;line-height:1.1}
+.clock .d{font-size:12.5px;color:var(--ink-2);font-weight:700;min-block-size:2lh}
+#zoneLive .lab-readout-fixed{--lab-readout-width:5.5ch}
+#zoneLive .zone-sky{display:inline-block;min-inline-size:6em}
 .clock.night{background:color-mix(in srgb,#1b2a52 14%,var(--surface))}
 .bigclock{font-family:Fredoka;font-size:30px;font-weight:600;color:var(--brand);line-height:1.1}
 .qline{position:relative;height:120px;min-height:0}
@@ -58,7 +64,7 @@
   <div class="explorer">
     <div class="stage card space" id="stage" data-3d><div class="lab-caption pline"></div>
       <div class="toolbar">
-        <button class="tbtn" id="playBtn" data-zh="▶ 播放时间">▶ Play time</button>
+        <button class="tbtn" id="playBtn"><span id="playLabel">▶ Play time</span><span aria-hidden="true" data-zh="▶ 播放时间">▶ Play time</span><span aria-hidden="true" data-zh="⏸ 暂停">⏸ Pause</span></button>
         <button class="tbtn" id="nowBtn" data-zh="🕒 现在">🕒 Now</button>
         <button class="tbtn" id="resetBtn" data-zh="⌂ 重置">⌂ Reset</button>
         <button class="tbtn" id="storyBtn" data-zh="🌍 为什么有时区（故事）">🌍 Why time zones? (story)</button>
@@ -66,8 +72,8 @@
         <button class="tbtn on" id="cityBtn" data-zh="🏷 城市">🏷 Cities</button>
       </div>
       <div class="bottombar">
-        <div class="pill"><span data-zh="🕐 世界时">🕐 UTC</span><input id="timeS" type="range" min="0" max="1435" step="5" value="720"><b id="timeV">12:00</b></div>
-        <div class="pill"><span data-zh="📅 日期">📅 Date</span><input id="dayS" type="range" min="1" max="365" step="1" value="79"><b id="dayV">Mar 20</b></div>
+        <div class="pill"><span data-zh="🕐 世界时">🕐 UTC</span><input id="timeS" type="range" min="0" max="1435" step="5" value="720"><b id="timeV" class="lab-readout lab-readout-fixed">12:00 UTC</b></div>
+        <div class="pill"><span data-zh="📅 日期">📅 Date</span><input id="dayS" type="range" min="1" max="365" step="1" value="79"><b id="dayV" class="lab-readout lab-readout-fixed">Mar 20</b></div>
         <div class="tip" data-zh="拖动旋转 · 点击地球查看该处的时区">Drag to rotate · Click Earth to see that time zone</div>
       </div>
     </div>
@@ -216,7 +222,7 @@ GEO.fmtLL = (lat, lon, d = 1) => GEO.fmtLat(lat, d) + (Lab.lang === 'zh' ? ',' :
 GEO.placeName = w => w.land ? Lab.L(GEO.CONT[w.cont]) + ' · ' + GEO.cname(w.country) : Lab.L(GEO.OCEAN[w.ocean]);
 /* ===== Sun position (simple model: declination from the date, subsolar longitude from UTC) ===== */
 const SUN = window.SUN = {
-  at(ms){ const d = new Date(ms), start = Date.UTC(d.getUTCFullYear(), 0, 0), doy = (ms - start) / 864e5, h = d.getUTCHours() + d.getUTCMinutes() / 60;
+  at(ms){ const d = new Date(ms), start = Date.UTC(d.getUTCFullYear(), 0, 0), doy = (ms - start) / 864e5, h = (ms % 864e5) / 36e5;
     return { decl:-23.44 * Math.cos(2 * Math.PI * (doy + 10) / 365), lon:-(h - 12) * 15, h }; },
   elev(lat, lon, ms){ const s = SUN.at(ms), r = Math.PI / 180, H = (lon - s.lon) * r;
     return Math.asin(Math.sin(lat * r) * Math.sin(s.decl * r) + Math.cos(lat * r) * Math.cos(s.decl * r) * Math.cos(H)) / r; }
@@ -282,16 +288,18 @@ function clockParts(ms, tz){
   const F = fmtCache[key], off = (F.o.formatToParts(ms).find(p => p.type === 'timeZoneName') || {}).value || 'GMT';
   return { t:F.t.format(ms), d:F.d.format(ms), off:off === 'GMT' ? 'UTC±0' : off.replace('GMT', 'UTC').replace('-', '−') };
 }
-let lastClock = 0;
-function renderClocks(force){
-  const now = performance.now(); if (!force && now - lastClock < 120) return; lastClock = now;
+function writeClockText(el, text){ if (el.textContent !== text) el.textContent = text; }
+function renderClocks(build = false){
   const ms = App.time, box = Lab.$('#clocks');
-  if (!box.children.length || force === 'build'){
-    box.innerHTML = CITIES.map((c, i) => `<button class="clock" data-i="${i}"><div class="c"><span>${Lab.L(c.name)}</span><span class="s"></span></div><div class="t"></div><div class="d"></div></button>`).join('');
+  if (!box.children.length || build){
+    box.innerHTML = CITIES.map((c, i) => `<button class="clock" data-i="${i}"><div class="c"><span>${Lab.L(c.name)}</span><span class="s"></span></div><div class="t lab-readout"></div><div class="d lab-readout"></div></button>`).join('');
     Lab.$$('#clocks .clock').forEach(b => b.onclick = () => App.three && App.three.city(+b.dataset.i));
   }
   Lab.$$('#clocks .clock').forEach(b => { const c = CITIES[+b.dataset.i], p = clockParts(ms, c.tz), e = SUN.elev(c.lat, c.lon, ms);
-    b.querySelector('.s').textContent = sky(e); b.querySelector('.t').textContent = p.t; b.querySelector('.d').textContent = p.d + ' · ' + p.off; b.classList.toggle('night', e < -6); b.classList.toggle('on', App.city === +b.dataset.i); });
+    writeClockText(b.querySelector('.s'), sky(e));
+    writeClockText(b.querySelector('.t'), p.t);
+    writeClockText(b.querySelector('.d'), p.d + ' · ' + p.off);
+    b.classList.toggle('night', e < -6); b.classList.toggle('on', App.city === +b.dataset.i); });
 }
 
 /* ===== Info panel ===== */
@@ -303,7 +311,10 @@ const T = (en, zh) => Lab.lang === 'zh' ? zh : en;
 const offStr = n => n === 0 ? 'UTC±0' : 'UTC' + (n > 0 ? '+' : '−') + Math.abs(n);
 const hhmm = h => { h = ((h % 24) + 24) % 24; const H = Math.floor(h), M = Math.floor((h - H) * 60); return String(H).padStart(2, '0') + ':' + String(M).padStart(2, '0'); };
 function renderZoneLive(){ const z = App.zone, el = Lab.$('#zoneLive'); if (!z || !el) return; const s = SUN.at(App.time), e = SUN.elev(z.lat, z.lon, App.time);
-  el.innerHTML = `${T('Sun time here: ','此地的太阳时：')}<b>${hhmm(s.h + z.lon / 15)}</b> · ${T('zone clock: ','时区时间：')}<b>${hhmm(s.h + Math.round(z.lon / 15))}</b> · ${sky(e)} ${e > 0 ? T('day','白天') : e > -6 ? T('twilight','晨昏') : T('night','夜晚')}`; }
+  writeClockText(el.querySelector('.sun-clock'), hhmm(s.h + z.lon / 15));
+  writeClockText(el.querySelector('.zone-clock'), hhmm(s.h + Math.round(z.lon / 15)));
+  writeClockText(el.querySelector('.zone-sky'), sky(e) + ' ' + (e > 0 ? T('day','白天') : e > -6 ? T('twilight','晨昏') : T('night','夜晚')));
+}
 // Use the same read-aloud units for the live panel and the crawler.
 const PANEL_PARTS = 'h3,h4,p,li,.job,.memory,.mix,.pline,figcaption';
 function panelUnits(panel){
@@ -360,7 +371,7 @@ function zoneMarkup(n, z, place){
   return `<span class="tag pline">${T('Time zone','时区')}</span>
       <div class="bigclock pline">${n === 12 ? 'UTC±12' : offStr(n)}</div>
       <div class="job">${T(`Centered on ${GEO.fmtLon(c0, 0)} · covers about ${GEO.fmtLon(Math.max(-180, c0 - 7.5), 1)} to ${GEO.fmtLon(Math.min(180, c0 + 7.5), 1)}`, `中央经线 ${GEO.fmtLon(c0, 0)} · 范围约 ${GEO.fmtLon(Math.max(-180, c0 - 7.5), 1)} 至 ${GEO.fmtLon(Math.min(180, c0 + 7.5), 1)}`)}</div>
-      ${live ? `<div class="memory" id="zoneLive"></div>` : ''}
+    ${live ? `<div class="memory" id="zoneLive">${T('Sun time here: ','此地的太阳时：')}<b class="sun-clock lab-readout lab-readout-fixed"></b> · ${T('zone clock: ','时区时间：')}<b class="zone-clock lab-readout lab-readout-fixed"></b> · <span class="zone-sky"></span></div>` : ''}
       <ul>
         ${live ? `<li>${T('You clicked: ','你点击的位置：')}${GEO.fmtLL(z.lat, z.lon)}${place ? ' · ' + place : ''}</li>` : ''}
         <li>${n === 12 ? T('This band is split by the International Date Line: the west side is UTC+12, the east side UTC−12 — same clock time, different dates!', '这个时区被国际日期变更线一分为二：西侧是 UTC+12，东侧是 UTC−12——钟点相同，日期不同！') : n > 0 ? T(`This zone is ${n} hour${n > 1 ? 's' : ''} AHEAD of UTC (east of the prime meridian).`, `这个时区比 UTC 早 ${n} 小时(在本初子午线以东)。`) : n < 0 ? T(`This zone is ${-n} hour${n < -1 ? 's' : ''} BEHIND UTC (west of the prime meridian).`, `这个时区比 UTC 晚 ${-n} 小时(在本初子午线以西)。`) : T('This is the zone of the prime meridian: its time is UTC.', '这是本初子午线所在的时区,它的时间就是 UTC。')}</li>
@@ -403,7 +414,7 @@ function renderChips(){
   Lab.$('#chips').innerHTML = ORDER.map(k => `<button class="chip ${App.sel === k ? 'on' : ''}" data-k="${k}"><i style="background:${PARTS[k].color}"></i>${Lab.L(PARTS[k].name)}</button>`).join('');
   Lab.$$('#chips .chip').forEach(c => c.onclick = () => App.select(c.dataset.k));
 }
-Lab.onLang(() => { renderInfo(); renderChips(); renderClocks('build'); });
+Lab.onLang(() => { renderInfo(); renderChips(); renderClocks(true); });
 GEO.ready.then(() => { if (App.sel === '@z') renderInfo(); });
 /* ===== "What time is it there?" game (standard time, whole-hour zones) ===== */
 (function(){
@@ -595,7 +606,7 @@ for (const [y, z] of [[0, 0], [2.6, 1.5], [-2.6, -1.5], [2.2, -2.6], [-2.2, 2.6]
 const cityG = new THREE.Group(); earth.add(cityG);
 const cityObjs = CITIES.map((c, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.1, 12, 10), new THREE.MeshStandardMaterial({ color:'#ff4d6d', emissive:'#ff4d6d', emissiveIntensity:.6 }));
   m.position.copy(ll2v(c.lat, c.lon, R * 1.01)); cityG.add(m); ctx.pickable(m, 'city:' + i);
-  const L = ctx.label(() => Lab.L(c.name) + ' ' + clockParts(App.time, c.tz).t, m, { offset:[0, .3, 0] }); return { m, L }; });
+  const L = ctx.label(() => Lab.L(c.name) + ' ' + clockParts(App.time, c.tz).t, m, { offset:[0, .3, 0], cls:'lab-readout' }); return { m, L }; });
 
 /* ---------- labels: zones, noon/midnight, date line, sunlight ---------- */
 let zonesOn = true, citiesOn = true;
@@ -637,34 +648,51 @@ function declutter(){
 }
 
 /* ---------- time state ---------- */
-const YEAR = new Date().getUTCFullYear(), S = { day:79, min:720, play:false };
+const YEAR = new Date().getUTCFullYear(), S = { day:79, min:720, play:false, lastFrame:null };
 const timeS = Lab.$('#timeS'), dayS = Lab.$('#dayS');
-const nowMs = () => Date.UTC(YEAR, 0, S.day, 0, Math.floor(S.min));
-let lastLabelT = 0;
-function applyTime(force){
-  const t = nowMs(), s = SUN.at(t);
+const dayFormats = Object.fromEntries(['en','zh'].map(lang => [lang, new Intl.DateTimeFormat(lang === 'zh' ? 'zh-CN' : 'en-US', { month:'short', day:'numeric', timeZone:'UTC' })]));
+let lastReadout = -Infinity;
+function drawTime(){
+  // Use fractional minutes for continuous rotation between the displayed clock values.
+  const s = SUN.at(Date.UTC(YEAR, 0, S.day) + S.min * 60000);
   earth.rotation.y = -s.lon * D2R;
   sunDir.set(Math.cos(s.decl * D2R), Math.sin(s.decl * D2R), 0);
   sunL.position.copy(sunDir).multiplyScalar(20);
   term.quaternion.setFromUnitVectors(new V(0, 0, 1), sunDir);
   rays.rotation.z = s.decl * D2R; sunTag.a.position.set(15, 4.2, 0).applyAxisAngle(new V(0, 0, 1), s.decl * D2R);
-  timeS.value = Math.floor(S.min / 5) * 5; dayS.value = S.day;
-  const H = Math.floor(S.min / 60), M = Math.floor(S.min % 60);
-  Lab.$('#timeV').textContent = `${String(H).padStart(2, '0')}:${String(M).padStart(2, '0')} UTC`;
-  Lab.$('#dayV').textContent = new Intl.DateTimeFormat(Lab.lang === 'zh' ? 'zh-CN' : 'en-US', { month:'short', day:'numeric', timeZone:'UTC' }).format(t);
-  App.setTime(t);
-  const now = performance.now(); if (force || now - lastLabelT > 150){ lastLabelT = now; cityObjs.forEach(({ L }) => L.set(L.text)); }
 }
-function setPlay(on){ S.play = on; const b = Lab.$('#playBtn'); b.classList.toggle('on', on); b.dataset.en = on ? '⏸ Pause' : '▶ Play time'; b.dataset.zh = on ? '⏸ 暂停' : '▶ 播放时间'; b.textContent = Lab.lang === 'zh' ? b.dataset.zh : b.dataset.en; }
-function goNow(){ const d = new Date(); S.day = Math.floor((d - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5); S.min = d.getUTCHours() * 60 + d.getUTCMinutes(); setPlay(false); applyTime(true); }
-timeS.oninput = () => { if (story.active) story.stop(); setPlay(false); S.min = +timeS.value; applyTime(true); };
-dayS.oninput = () => { if (story.active) story.stop(); S.day = +dayS.value; applyTime(true); };
+function showTime(now = performance.now()){
+  lastReadout = now;
+  const minute = Math.floor(S.min), t = Date.UTC(YEAR, 0, S.day, 0, minute);
+  const sliderMinute = minute - minute % 5;
+  if (+timeS.value !== sliderMinute) timeS.value = sliderMinute;
+  if (+dayS.value !== S.day) dayS.value = S.day;
+  const H = Math.floor(minute / 60), M = minute % 60;
+  writeClockText(Lab.$('#timeV'), `${String(H).padStart(2, '0')}:${String(M).padStart(2, '0')} UTC`);
+  writeClockText(Lab.$('#dayV'), dayFormats[Lab.lang].format(t));
+  App.setTime(t);
+  cityObjs.forEach(({ L }) => L.set(L.text));
+}
+function applyTime(){ drawTime(); showTime(); }
+function setPlay(on){
+  if (on !== S.play){
+    S.play = on;
+    S.lastFrame = on ? performance.now() : null;
+    if (!on) showTime();
+  }
+  Lab.$('#playBtn').classList.toggle('on', on);
+  writeClockText(Lab.$('#playLabel'), on ? T('⏸ Pause','⏸ 暂停') : T('▶ Play time','▶ 播放时间'));
+}
+function goNow(){ const d = new Date(); setPlay(false); S.day = Math.floor((d - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5); S.min = d.getUTCHours() * 60 + d.getUTCMinutes(); applyTime(); }
+timeS.oninput = () => { const minute = +timeS.value; if (story.active) story.stop(); setPlay(false); S.min = minute; applyTime(); };
+dayS.oninput = () => { const day = +dayS.value; if (story.active) story.stop(); S.day = day; applyTime(); };
 Lab.$('#playBtn').onclick = () => setPlay(!S.play);
 Lab.$('#nowBtn').onclick = goNow;
 Lab.$('#zoneBtn').onclick = () => { zonesOn = !zonesOn; zoneG.visible = zonesOn; Lab.$('#zoneBtn').classList.toggle('on', zonesOn); };
 Lab.$('#cityBtn').onclick = () => { citiesOn = !citiesOn; Lab.$('#cityBtn').classList.toggle('on', citiesOn); };
-Lab.$('#resetBtn').onclick = () => { story.stop(); setPlay(false); App.select(null, true); App.city = null; selZone = null; S.day = 79; S.min = 720; applyTime(true); ctx.home(); renderClocks(true); };
-Lab.onLang(() => { setPlay(S.play); applyTime(true); });
+Lab.$('#resetBtn').onclick = () => { story.stop(); setPlay(false); App.select(null, true); App.city = null; selZone = null; S.day = 79; S.min = 720; applyTime(); ctx.home(); };
+Lab.onLang(() => { setPlay(S.play); applyTime(); });
+document.addEventListener('visibilitychange', () => { S.lastFrame = null; });
 
 /* ---------- camera + selection ---------- */
 function flyLL(lat, lon, dist = 18){ const d = ll2v(lat, lon, 1).applyQuaternion(earth.quaternion); ctx.flyToPose(d.multiplyScalar(dist).toArray(), [0, 0, 0]); }
@@ -679,7 +707,7 @@ function focus(k){
   else if (k === 'real') flyLL(32, 100);
   else ctx.home();
 }
-App.three = { focus, city:i => { if (story.active) story.stop(); App.city = i; setPlay(false); const c = CITIES[i]; flyLL(c.lat, c.lon, 15); renderClocks(true); } };
+App.three = { focus, city:i => { if (story.active) story.stop(); App.city = i; setPlay(false); const c = CITIES[i]; flyLL(c.lat, c.lon, 15); renderClocks(); } };
 const zoneOf = lon => Math.abs(lon) > 172.5 ? 12 : Math.round(lon / 15);
 ctx.hoverText((k, h) => {
   if (k && k.startsWith('city:')){ const c = CITIES[+k.slice(5)], p = clockParts(App.time, c.tz); return `${Lab.L(c.name)} · ${p.t} · ${p.off}`; }
@@ -703,8 +731,18 @@ const story = Lab3D.story('#stage', STORY, i => {
 Lab.$('#storyBtn').onclick = () => story.start();
 
 /* ---------- per-frame ---------- */
-ctx.onFrame((dt, t) => {
-  if (S.play){ S.min += dt * 60; if (S.min >= 1440){ S.min -= 1440; S.day = S.day % 365 + 1; } applyTime(); }
+ctx.onFrame((_dt, t) => {
+  if (S.play){
+    const now = t * 1000;
+    S.min += Math.max(0, now - (S.lastFrame ?? now)) * .06;
+    S.lastFrame = now;
+    if (S.min >= 1440){
+      S.day = (S.day - 1 + Math.floor(S.min / 1440)) % 365 + 1;
+      S.min %= 1440;
+    }
+    drawTime();
+    if (now - lastReadout >= 250) showTime(now);
+  }
   const sel = App.sel, pulse = .5 + .5 * Math.abs(Math.sin(t * 3));
   for (let n = -11; n <= 12; n++) zones[n].material.opacity = n === selZone ? .42 : sel === 'deg15' ? .1 + .14 * pulse : .13;
   idl.children.forEach(l => l.material.opacity = sel === 'idl' ? pulse : .9);
@@ -713,7 +751,7 @@ ctx.onFrame((dt, t) => {
   cityObjs.forEach(({ m }, i) => m.scale.setScalar(App.city === i ? 1.8 + .4 * Math.sin(t * 5) : 1));
   updateLabels();
 });
-applyTime(true); renderClocks('build'); renderInfo(); renderChips();
+applyTime(); renderInfo(); renderChips();
 </script>
 </body>
 </html>

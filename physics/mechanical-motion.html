@@ -60,6 +60,8 @@
   .motion-table thead th{font-size:13px;color:var(--ink-2);min-width:59px}
   .motion-table th[scope=row]{font-size:14px}
   .motion-display{font:600 clamp(38px,7vw,66px)/1 Fredoka,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+  #watchTime{--lab-readout-width:min(10ch,100%);justify-self:center}
+  #frameClock{--lab-readout-width:5ch}
   .motion-watch{display:grid;gap:9px;padding:16px;text-align:center;background:var(--surface-2);border:1px solid var(--line);border-radius:13px}
   .motion-signal{font-size:15px;font-weight:800;min-height:25px}
   .motion-watch[data-state=running] .motion-signal{color:var(--brand)}
@@ -150,7 +152,7 @@
   <div class="motion-grid">
     <div class="card motion-panel">
       <p data-zh="点击“开始”。看到“现在停止”时，尽快按“停止”。最多记录 5 次，再比较各次读数。">Press Start. When you see “Stop now,” press Stop as quickly as you can. Record up to five trials and compare your readings.</p>
-      <div id="watchFace" class="motion-watch" data-state="ready"><output id="watchTime" class="motion-display" aria-live="off">0.00 s</output><div id="watchSignal" class="motion-signal" role="status"></div></div>
+      <div id="watchFace" class="motion-watch" data-state="ready"><output id="watchTime" class="motion-display lab-readout lab-readout-fixed" aria-live="off">0.00 s</output><div id="watchSignal" class="motion-signal" role="status"></div></div>
       <div class="motion-inline">
         <button id="watchStart" class="btn" data-zh="开始">Start</button>
         <button id="watchStop" class="btn ghost" disabled data-zh="停止">Stop</button>
@@ -194,7 +196,7 @@
       <div class="timebar">
         <button id="framePlay" type="button">▶</button>
         <input id="frameTime" type="range" min="0" max="6" step=".1" value="0">
-        <output id="frameClock" aria-live="off">0.0 s</output>
+        <output id="frameClock" class="lab-readout lab-readout-fixed" aria-live="off">0.0 s</output>
       </div>
       <div id="frameReport" class="motion-result" role="status"></div>
     </div>
@@ -562,7 +564,7 @@
     early:bi('Stopped before the cue', '在提示出现前已停止'),
     done:bi('Reading recorded', '已记录读数')
   };
-  let watchStart = null, watchCue = null, watchRaf = 0;
+  let watchStart = null, watchCue = null, watchRaf = 0, nextWatchDisplay = 0;
   const watchTrials = [];
   function watchState(state) {
     $('watchFace').dataset.state = state;
@@ -593,7 +595,10 @@
   function tickWatch(now) {
     if (watchStart === null) return;
     const elapsed = Math.max(0, (now - watchStart) / 1000);
-    say('watchTime', `${digits(Math.round(elapsed * 100) / 100)} s`);
+    if (now >= nextWatchDisplay) {
+      say('watchTime', `${digits(elapsed)} s`);
+      nextWatchDisplay = now + 250;
+    }
     if (watchCue === null && elapsed >= watchTarget) {
       watchCue = (performance.now() - watchStart) / 1000;
       watchState('stop');
@@ -602,6 +607,8 @@
   }
   $('watchStart').onclick = () => {
     watchStart = performance.now();
+    nextWatchDisplay = watchStart + 250;
+    say('watchTime', '0.00 s');
     watchCue = null;
     watchState('running');
     watchLog();
@@ -634,7 +641,8 @@
   const objects = [bi('Platform', '站台'), bi('Train', '列车'), bi('Passenger', '乘客')];
   const frameSpeeds = () => [0, 4, 4 + num('frameWalk')];
   let frameElapsed = 0, stopFrame = null;
-  function drawFrame() {
+  let nextFrameDisplay = 0;
+  function drawFrame(updateClock = true) {
     const reference = num('frameChoice');
     const walking = num('frameWalk');
     const speeds = frameSpeeds();
@@ -662,7 +670,7 @@
         <path d="M0 111 v9 l${walking ? '-7 9 M0 120 l7 9' : '8 0 v8'}" fill="none" stroke="${colors.goldLight}" stroke-width="4" stroke-linecap="round"/>
         ${svgText(0,77,L(objects[2]),'text-anchor="middle" class="small"')}
       </g>`);
-    say('frameClock', `${digits(frameElapsed, 1)} s`);
+    if (updateClock) say('frameClock', `${digits(frameElapsed, 1)} s`);
   }
   function frameReport() {
     const reference = num('frameChoice');
@@ -687,12 +695,16 @@
     if (stopFrame) {
       stopFrame();
       stopFrame = null;
+      drawFrame();
     } else {
       if (frameElapsed >= 6) frameElapsed = 0;
+      nextFrameDisplay = 0;
       stopFrame = animate(6, frameElapsed, seconds => {
         frameElapsed = seconds;
         $('frameTime').value = seconds;
-        drawFrame();
+        const now = performance.now(), refresh = now >= nextFrameDisplay || seconds >= 6;
+        if (refresh) nextFrameDisplay = now + 250;
+        drawFrame(refresh);
       }, () => { stopFrame = null; framePlayLabel(); });
     }
     framePlayLabel();
@@ -1177,7 +1189,7 @@
       drawEcho();
     });
   });
-  $('motionMathLibrary').addEventListener('load', () => {
+  $('motionMathLibrary')?.addEventListener('load', () => {
     document.querySelectorAll('[data-tex]').forEach(el => formula(el, el.dataset.tex));
     showRulerResult();
     watchLog();

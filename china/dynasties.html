@@ -134,6 +134,14 @@
   .timebar .yr{min-width:92px}
   .timebar .yr output{font-size:17px}
 }
+#eraName{right:14px;min-block-size:2lh}
+.timebar .yr{flex:0 0 min(44%,230px);min-inline-size:0}
+.timebar .yr small{inline-size:100%;min-block-size:2lh;text-align:center}
+#yr{min-width:0}
+#eraDetails{display:grid;grid-template-columns:minmax(0,1fr)}
+#eraDetails>*{grid-area:1/1;display:flex;flex-direction:column;gap:14px;margin:0}
+#eraDetails>[inert]{visibility:hidden}
+
 </style>
 </head>
 <body data-subject="china" data-topic="dynasties">
@@ -157,7 +165,7 @@
     <div>
       <div class="stage card" id="mapStage">
         <canvas id="mapCv"></canvas>
-        <div class="eraname" id="eraName"></div>
+        <div class="eraname lab-readout" id="eraName"></div>
         <div class="toolbar">
           <button class="tbtn on" data-layer="today" data-zh="🗺 今天的中国">🗺 Today’s China</button>
           <button class="tbtn on" data-layer="cap" data-zh="⭐ 都城">⭐ Capitals</button>
@@ -166,13 +174,13 @@
         
       </div>
       <div class="tbwrap">
-        <div class="timebar"><button id="playBtn" aria-label="Play">▶</button><input id="yr" type="range" min="-2070" max="1911" step="1" value="-2070" aria-label="Year"><div class="yr"><output id="yrOut"></output><small id="yrEra"></small></div></div>
+        <div class="timebar"><button id="playBtn" aria-label="Play">▶</button><input id="yr" type="range" min="-2070" max="1911" step="1" value="-2070" aria-label="Year"><div class="yr"><output id="yrOut" class="lab-readout lab-readout-fixed" style="--lab-readout-width:13ch"></output><small id="yrEra"></small></div></div>
         <div class="erastrip" id="eraStrip"></div>
         <div class="eraticks" id="eraTicks"></div>
         <div class="erabtns"><button class="btn ghost" id="eraPrev" data-zh="◀ 上一个朝代">◀ Previous dynasty</button><button class="btn" id="eraNext" data-zh="下一个朝代 ▶">Next dynasty ▶</button><span class="note" id="seenNote"></span></div>
       </div>
     </div>
-    <aside class="info card" id="info" aria-live="polite"></aside>
+    <aside class="info card" id="info" aria-live="polite"><div id="eraDetails"><div id="eraCurrent"></div></div><button class="speak" id="speakBtn"></button><div class="nav"><button id="pPrev"></button><button id="pNext"></button></div></aside>
   </div>
   <div class="grid2" style="margin-top:16px">
     <details class="peek"><summary data-zh="为什么条带里秦朝那么细？">Why is Qin just a sliver on the strip?</summary><p data-zh="时间条是按真实比例画的：秦朝只有15年，而商朝约有550年。短命的朝代在四千年里就像一根细线——试试点一下它。">The strip is drawn to scale. Qin lasted 15 years; Shang about 550. In 4,000 years a short dynasty is a hair-thin line — tap it to jump there.</p></details>
@@ -445,6 +453,7 @@ const RHYME_OF = { xia:0, shang:0, wzhou:0, ezhou:0, qin:1, whan:1, ehan:1, sang
 <script>
 /* ================= Mission tracker ================= */
 const MS = { map:0, len:0, song:0, tl:null };
+const trackText = new WeakMap();
 function renderTrack(){
   const st = n => '★'.repeat(n) + '☆'.repeat(3 - n);
   const items = [
@@ -452,7 +461,16 @@ function renderTrack(){
     ['#lengths', o('② How long?','② 有多长'), o('Guess 5 lengths','猜5个长度'), MS.len, MS.len > 0],
     ['#song', o('③ Dynasty song','③ 朝代歌'), o('Fill the gaps on the beat','跟着节拍填空'), MS.song, MS.song > 0],
     ['#mission', o('④ Timeline Challenge','④ 时间轴挑战'), MS.tl ? o(`Rank: ${MS.tl.en}`, `名次：${MS.tl.zh}`) : o('Beat the clock','和时间赛跑'), MS.tl ? MS.tl.stars : 0, !!MS.tl]];
-  Lab.$('#mtrack').innerHTML = items.map(([h, t, s, n, d]) => `<a class="mt ${d ? 'done' : ''}" href="${h}"><b>${Lab.L(t)}</b><span>${Lab.L(s)}</span><span class="st">${st(n)}</span></a>`).join('');
+  const track = Lab.$('#mtrack');
+  if (!track.children.length) track.innerHTML = items.map(([href]) => `<a class="mt" href="${href}"><b></b><span></span><span class="st"></span></a>`).join('');
+  items.forEach(([, title, subtitle, stars, done], i) => {
+    const link = track.children[i];
+    link.classList.toggle('done', !!done);
+    [Lab.L(title), Lab.L(subtitle), st(stars)].forEach((text, j) => {
+      const el = link.children[j];
+      if (trackText.get(el) !== text){ trackText.set(el, text); el.textContent = text; }
+    });
+  });
   Lab.$('#mbar').style.width = (items.filter(x => x[4]).length / 4 * 100) + '%';
 }
 
@@ -554,13 +572,19 @@ const inWin = (x, y) => (x.from == null || y >= x.from) && (x.to == null || y < 
   function goEra(k, keep){ if (!keep) stop(); const e = ERAS[k]; App.year = e.ctx ? Y1 : e.seg; setEra(k); }
   function setEra(k){ const ch = k !== App.i || !App.shapeInit; App.i = k; App.shapeInit = true; if (!ERAS[k].ctx){ App.seen.add(ERAS[k].k); if (App.seen.size >= 19 && !MS.map){ MS.map = 1; } }
     if (ch) App.morphTo(ERAS[k]); render(); renderTrack(); }
+function setText(selector, value){
+  const el = Lab.$(selector), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+  let eraTitle = "";
   function render(){
     const e = ERAS[App.i], y = App.year;
-    Lab.$('#yr').value = Math.min(1911, y); Lab.$('#yrOut').textContent = e.ctx ? (e.k === 'roc' ? '1912' : '1949') : Lab.L(fmtY(y));
+    Lab.$('#yr').value = Math.min(1911, y); setText('#yrOut', e.ctx ? (e.k === 'roc' ? '1912' : '1949') : Lab.L(fmtY(y)));
     let sub = Lab.L(e.name); if (e.k === 'ezhou') sub += Lab.L(y <= -476 ? o(' · Spring & Autumn',' · 春秋') : o(' · Warring States',' · 战国'));
     if (e.k === 'whan' && y >= 9) sub = Lab.L(o('Xin (Wang Mang, 9–23)','新（王莽，9—23年）'));
-    Lab.$('#yrEra').textContent = sub;
-    Lab.$('#eraName').innerHTML = `${Lab.L(e.name)}<small>${Lab.L(e.dates)}</small>`;
+    setText('#yrEra', sub);
+    const title = `${Lab.L(e.name)}<small>${Lab.L(e.dates)}</small>`;
+    if (eraTitle !== title){ eraTitle = title; Lab.$('#eraName').innerHTML = title; }
     Lab.$$('#eraStrip button').forEach((b, k) => { b.classList.toggle('on', k === App.i); b.classList.toggle('seen', App.seen.has(MAIN[k].k)); b.title = Lab.L(MAIN[k].name); });
     Lab.$$('#eraTicks span').forEach(s => s.textContent = Lab.L(fmtY(+s.dataset.y)).replace(' CE', '').replace('公元', '').replace('1年', '1'));
     Lab.$('#seenNote').textContent = Lab.L(o(`Eras visited: ${App.seen.size}/19`, `已看：${App.seen.size}/19个时期`)) + (MS.map ? ' ✓' : '');
@@ -569,10 +593,10 @@ const inWin = (x, y) => (x.from == null || y >= x.from) && (x.to == null || y < 
     renderInfo(); App.draw();
   }
   App.render = render;
-  function renderInfo(){
-    const e = ERAS[App.i], box = Lab.$('#info'), k = App.i, rl = RHYME_OF[e.k];
+  function eraDetails(e, k){
+    const rl = RHYME_OF[e.k];
     const link = d => d ? `<a href="${d[0]}" data-lab-link>${Lab.L(o('Go deeper: ','深入学习：'))}${Lab.L(d[1])} →</a>` : '';
-    box.innerHTML = `<span class="tag">${e.ctx ? Lab.L(o('For context','背景')) : Lab.L(o(`Era ${k + 1} of 19`, `第${k + 1}个时期 / 共19个`))}</span>
+    return `<span class="tag">${e.ctx ? Lab.L(o('For context','背景')) : Lab.L(o(`Era ${k + 1} of 19`, `第${k + 1}个时期 / 共19个`))}</span>
       <h3><span class="dot" style="background:${e.c}"></span>${Lab.L(e.name)}</h3>
       <div class="date">${Lab.L(e.dates)} · ${Lab.L(o(`≈ ${e.len} years`, `约${e.len}年`))}</div>
       <div class="kv"><b>${Lab.L(o('Capital','都城'))}</b><span>${Lab.L(e.cap)}</span><b>${Lab.L(o('Founder','建立者'))}</b><span>${Lab.L(e.who)}</span></div>
@@ -581,9 +605,27 @@ const inWin = (x, y) => (x.from == null || y >= x.from) && (x.to == null || y < 
       <div class="mw"><b>${Lab.L(o('🌍 Meanwhile: ','🌍 与此同时：'))}</b>${Lab.L(e.mw)}</div>
       ${rl != null ? `<div class="memory"><b>${Lab.L(o('🎵 Memory hook — Dynasty Song','🎵 记忆口诀·朝代歌'))}</b><span class="quote" data-read-style="verse" data-work="朝代歌">${RHYME[rl]}</span></div>` : ''}
       ${e.mix ? `<div class="mix"><b>${Lab.L(o('⚠️ Don’t mix up:','⚠️ 易错点：'))}</b><span>${Lab.L(e.mix)}</span></div>` : ''}
-      <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
-      <div class="nav"><button id="pPrev">${Lab.L(o('◀ Previous','◀ 上一个'))}</button><button id="pNext">${Lab.L(o('Next ▶','下一个 ▶'))}</button></div>`;
-    Lab.translate(box);
+      `;
+  }
+  const eraCurrent = Lab.$('#eraCurrent');
+  let lastEraDetails = '';
+  function reserveEraDetails(){
+    const variants = ERAS.map((e, k) => {
+      const block = document.createElement('figure');
+      block.inert = true;
+      block.innerHTML = eraDetails(e, k);
+      return block;
+    });
+    Lab.$('#eraDetails').replaceChildren(...variants, eraCurrent);
+  }
+  function renderInfo(){
+    const e = ERAS[App.i], html = eraDetails(e, App.i);
+    if (lastEraDetails !== html){
+      lastEraDetails = html; eraCurrent.innerHTML = html; Lab.translate(eraCurrent);
+    }
+    setText('#speakBtn', Lab.L(Lab.UI.listen));
+    setText('#pPrev', Lab.L(o('◀ Previous','◀ 上一个')));
+    setText('#pNext', Lab.L(o('Next ▶','下一个 ▶')));
     Lab.$('#speakBtn').onclick = () => Lab.speak([Lab.L(e.name), Lab.L(e.dates), Lab.L(e.big.t), Lab.L(e.big.b), ...Lab.L(e.facts)].join(Lab.lang === 'zh' ? '。' : '. '));
     Lab.$('#pPrev').onclick = () => goEra(Math.max(0, App.i - 1)); Lab.$('#pNext').onclick = () => goEra(Math.min(ERAS.length - 1, App.i + 1));
   }
@@ -595,7 +637,7 @@ const inWin = (x, y) => (x.from == null || y >= x.from) && (x.to == null || y < 
     App.timer = setInterval(() => { if (App.i >= MAIN.length - 1){ stop(); render(); } else goEra(App.i + 1, true); }, 3200); render(); };
   Lab.$$('[data-layer]').forEach(b => b.onclick = () => { const l = b.dataset.layer; App.layers[l] = !App.layers[l]; b.classList.toggle('on', App.layers[l]); App.draw(); });
   App.goEra = goEra;
-  Lab.onLang(() => { render(); renderTrack(); });
+  Lab.onLang(() => { reserveEraDetails(); render(); renderTrack(); });
   setEra(0);
 })();
 </script>

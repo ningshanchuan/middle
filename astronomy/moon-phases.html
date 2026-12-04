@@ -71,6 +71,10 @@
 .advtbl td{padding:3px 6px;border-bottom:1px solid var(--line)}
 .advtbl td:last-child{text-align:right;font-weight:800}
 @media (max-width:760px){.advgrid{grid-template-columns:1fr}}
+#pName{min-block-size:2lh} #pMeta{min-block-size:2lh}
+#stage #playBtn{inline-size:6.5em;white-space:nowrap}
+#stage .pill #ageLbl{inline-size:17em;min-inline-size:0;max-inline-size:100%}
+@media (max-width:560px){#stage #age{width:75px} #stage .pill #ageLbl{inline-size:12em;min-block-size:2lh}}
 </style>
 </head>
 <body data-subject="astronomy" data-topic="moon-phases">
@@ -96,12 +100,12 @@
       </div>
       <div class="inset" id="viewBox">
         <b class="t" data-zh="👀 从地球上看到的月亮">👀 The Moon seen from Earth</b>
-        <div class="pname" id="pName"></div>
-        <div class="pmeta" id="pMeta"></div>
+        <div class="lab-readout pname" id="pName"></div>
+        <div class="lab-readout pmeta" id="pMeta"></div>
         <button class="hemi" id="hemiBtn"></button>
       </div>
       <div class="bottombar">
-        <div class="pill"><span data-zh="🌙 月龄">🌙 Day</span><input id="age" type="range" min="0" max="29.5" step="0.1" value="4" aria-label="day of lunar cycle"><b id="ageLbl"></b></div>
+        <div class="pill"><span data-zh="🌙 月龄">🌙 Day</span><input id="age" type="range" min="0" max="29.5" step="0.1" value="4" aria-label="day of lunar cycle"><b id="ageLbl" class="lab-readout"></b></div>
         <div class="tip" data-zh="拖动旋转 · 滚轮缩放 · 点击月球、地球或轨道上的小月亮">Drag to rotate · Scroll to zoom · Click the Moon, Earth or the small Moons on the orbit</div>
       </div>
     </div>
@@ -752,7 +756,7 @@ Lab.sort(Lab.$('#sort'), {
     if (Math.abs(k - c.k) <= .03 && wax === c.wax){ r.className = 'result good'; r.textContent = z ? `✅ 对了！第 ${a.toFixed(1)} 天，${Math.round(k * 100)}% 被照亮，θ = ${Math.round(360 * a / P)}°。` : `✅ Yes! Day ${a.toFixed(1)}: ${Math.round(k * 100)}% lit, θ = ${Math.round(360 * a / P)}°.`; }
     else { r.className = 'result bad'; r.textContent = (wax !== c.wax ? (z ? '❌ 盈亏方向不对。' : '❌ Wrong half of the cycle. ') : (z ? `❌ 现在是 ${Math.round(k * 100)}%。` : `❌ It is ${Math.round(k * 100)}% now. `)) + (z ? `提示：试试第 ${want.toFixed(1)} 天附近。` : `Hint: try near day ${want.toFixed(1)}.`); }
   }
-  App.onAge = a => { A.age = a; if (Lab.adv()) render(); };
+  App.onAge = (a, refreshText) => { A.age = a; if (Lab.adv()){ if (refreshText) render(); else draw(); } };
   const ageEl = $('#age'); ageEl.addEventListener('input', () => { A.age = +ageEl.value; render(); });
   $('#aPs').oninput = syn; $('#aY').oninput = syn;
   $('#aReal').onclick = () => { $('#aPs').value = 27.32; $('#aY').value = 365.25; syn(); };
@@ -852,11 +856,11 @@ function setGhosts(on){ ghosts.visible = ring.visible = on; phaseLabels.forEach(
 const iR = new THREE.WebGLRenderer({ antialias:true, alpha:true });
 iR.setPixelRatio(Math.min(devicePixelRatio, 2)); iR.setSize(150, 150, false);
 Lab.$('#viewBox').insertBefore(iR.domElement, Lab.$('#pName'));
-const iCam = new THREE.PerspectiveCamera(13, 1, .1, 2000);
+const iCam = new THREE.PerspectiveCamera(13, 1, .1, 2000), insetTarget = new V();
 const hideInInset = [sun, rays, orbit, ghosts, ring];
 function renderInset(){
   const vis = hideInInset.map(o => o.visible); hideInInset.forEach(o => o.visible = false);
-  iCam.position.set(0, 0, 0); iCam.up.set(0, App.south ? -1 : 1, 0); iCam.lookAt(moon.position);
+  iCam.up.set(0, App.south ? -1 : 1, 0); iCam.lookAt(insetTarget);
   iR.render(scene, iCam);
   hideInInset.forEach((o, i) => o.visible = vis[i]);
 }
@@ -864,22 +868,27 @@ function renderInset(){
 /* ---------- state ---------- */
 const st = { age:4, playing:false, target:null };
 const ageSl = Lab.$('#age');
-let lastTxt = '';
-function setAge(a, tween){ if (tween){ st.target = MOON.norm(a); return; } st.target = null; st.age = MOON.norm(a); ageSl.value = st.age.toFixed(1); place(); }
-function place(){ moon.position.copy(posOf(st.age)); moon.rotation.y = thetaOf(st.age) + Math.PI; readout(); }
-function readout(force){
-  if (App.onAge) App.onAge(st.age);
+let nextPhaseRead = 0;
+const writePhaseName = Lab3D.readout('#pName'), writePhaseMeta = Lab3D.readout('#pMeta'), writeAge = Lab3D.readout('#ageLbl');
+function setAge(a, tween){
+  if (tween){ st.target = MOON.norm(a); return; }
+  st.target = null; st.age = MOON.norm(a); place(); insetTarget.copy(moon.position); readout();
+}
+function place(){ ageSl.value = st.age.toFixed(1); moon.position.copy(posOf(st.age)); moon.rotation.y = thetaOf(st.age) + Math.PI; if (App.onAge) App.onAge(st.age, false); }
+function readout(){
+  nextPhaseRead = performance.now() + 250;
+  if (App.onAge) App.onAge(st.age, true);
   const a = st.age, p = PH[MOON.idx(a)], zh = Lab.lang === 'zh', pct = Math.round(MOON.illum(a) * 100);
   const trend = pct >= 99 || pct <= 1 ? '' : (MOON.waxing(a) ? (zh ? ' · 盈 ↑' : ' · waxing ↑') : (zh ? ' · 亏 ↓' : ' · waning ↓'));
-  const txt = Lab.L(p.name) + '|' + (zh ? `第 ${a.toFixed(1)} 天 · ${pct}% 被照亮` : `Day ${a.toFixed(1)} · ${pct}% lit`) + trend;
-  if (!force && txt === lastTxt) return; lastTxt = txt;
-  const [n, m] = txt.split('|');
-  Lab.$('#pName').textContent = n; Lab.$('#pMeta').textContent = m;
-  Lab.$('#ageLbl').textContent = (zh ? `第 ${a.toFixed(1)} 天 · ` : `Day ${a.toFixed(1)} · `) + n;
+  const day = zh ? '第 ' + a.toFixed(1) + ' 天' : 'Day ' + a.toFixed(1);
+  const n = Lab.L(p.name);
+  writePhaseName(n, true);
+  writePhaseMeta(day + ' · ' + pct + (zh ? '% 被照亮' : '% lit') + trend, true);
+  writeAge(day + ' · ' + n, true);
 }
-function setPlay(p){ st.playing = p; const b = Lab.$('#playBtn'); b.classList.toggle('on', p); b.textContent = Lab.L(p ? { en:'⏸ Pause', zh:'⏸ 暂停' } : { en:'▶ Play', zh:'▶ 播放' }); if (p) st.target = null; }
+function setPlay(p){ st.playing = p; const b = Lab.$('#playBtn'); b.classList.toggle('on', p); b.textContent = Lab.L(p ? { en:'⏸ Pause', zh:'⏸ 暂停' } : { en:'▶ Play', zh:'▶ 播放' }); if (p) st.target = null; else readout(); }
 function setSouth(s){ App.south = s; Lab.$('#hemiBtn').textContent = Lab.L(s ? { en:'🌏 Southern Hemisphere view ⇄', zh:'🌏 南半球视角 ⇄' } : { en:'🌍 Northern Hemisphere view ⇄', zh:'🌍 北半球视角 ⇄' }); renderInfo(); if (App.renderCal) App.renderCal(); }
-Lab.onLang(() => { setPlay(st.playing); setSouth(App.south); readout(true); });
+Lab.onLang(() => { setPlay(st.playing); setSouth(App.south); readout(); });
 const TOP = [[-1.5, 21, 3.2], [-1.5, 0, 0]];
 function focus(k){
   if (!k) return ctx.home();
@@ -911,12 +920,21 @@ const story = Lab3D.story('#stage', STORY, i => {
 Lab.$('#storyBtn').onclick = () => story.start();
 
 /* ---------- per-frame ---------- */
+let previousFrame;
 ctx.onFrame((dt, t) => {
-  if (st.playing){ st.age = MOON.norm(st.age + dt * 2.4); ageSl.value = st.age.toFixed(1); place(); }
+  const elapsed = dt && previousFrame !== undefined ? t - previousFrame : 0;
+  previousFrame = t;
+  let reachedTarget = false;
+  if (st.playing){ st.age = MOON.norm(st.age + elapsed * 2.4); place(); }
   else if (st.target != null){
-    const rem = MOON.norm(st.target - st.age), step = Math.min(rem, dt * Math.max(4, rem * 2));
-    st.age = MOON.norm(st.age + step); if (rem - step < .01){ st.age = st.target; st.target = null; } ageSl.value = st.age.toFixed(1); place();
+    const rem = MOON.norm(st.target - st.age), step = Math.min(rem, Math.max(4 * elapsed, rem * -Math.expm1(-2 * elapsed)));
+    reachedTarget = rem - step < .01;
+    st.age = reachedTarget ? st.target : MOON.norm(st.age + step);
+    if (reachedTarget) st.target = null;
+    place();
   }
+  if (reachedTarget || ((st.playing || st.target != null) && performance.now() >= nextPhaseRead)) readout();
+  insetTarget.lerp(moon.position, -Math.expm1(-Math.LN2 * elapsed / .018));
   earth.rotation.y += dt * .3;
   sun.rotation.y += dt * .05;
   const sel = App.sel, pulse = .4 + .3 * Math.sin(t * 5);

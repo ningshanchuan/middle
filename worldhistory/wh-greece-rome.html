@@ -77,6 +77,15 @@
 .rrow .guess button.right{border-color:var(--good)}.rrow .guess button.wrong{border-color:var(--bad)}
 .stars{color:var(--warn);letter-spacing:3px;font-size:20px}
 @media (max-width:760px){.readout{grid-template-columns:1fr 1fr}.city2{grid-template-columns:1fr}.rrow{grid-template-columns:1fr}.dots{grid-template-columns:repeat(20,1fr)}}
+/* Keep the timeline footprint at the size of its longest localized states. */
+.playback-stack{display:grid;grid-template-columns:minmax(0,1fr)}
+.playback-stack>*{grid-area:1/1}
+.playback-stack>[inert]{visibility:hidden;pointer-events:none}
+.playback-stack>.legend2{align-content:start}
+.timebar input[type=range]{min-inline-size:0}
+#map .info .speak{margin-block-start:auto}
+#map .info .nav{margin-top:0}
+#map .info .nav[inert]{visibility:hidden}
 </style>
 </head>
 <body data-subject="worldhistory" data-topic="wh-greece-rome">
@@ -103,16 +112,16 @@
     </div>
     <aside class="info card" id="info" aria-live="polite"></aside>
   </div>
-  <div class="timebar" style="margin-top:12px"><button id="playBtn" aria-label="Play">▶</button><input id="tm" type="range" min="-800" max="476" step="1" value="-800" aria-label="Year"><output id="tmOut">800 BCE</output></div>
+  <div class="timebar" style="margin-top:12px"><button id="playBtn" aria-label="Play">▶</button><input id="tm" type="range" min="-800" max="476" step="1" value="-800" aria-label="Year"><output id="tmOut" class="lab-readout lab-readout-fixed" style="--lab-readout-width:6em">800 BCE</output></div>
   <div class="legend2" id="legend"></div>
   <div class="card yc" aria-live="polite">
     <div class="readout">
-      <div class="counter"><b id="roRome">–</b><span data-zh="罗马的政体">Rome is a…</span></div>
-      <div class="counter"><b id="roArea">–</b><span data-zh="罗马统治面积（约，百万平方千米）">Roman land (approx., million km²)</span></div>
-      <div class="counter"><b id="roBig">–</b><span data-zh="这时最大的帝国（地图范围内）">biggest empire on the map</span></div>
-      <div class="counter"><b id="roUS">–</b><span data-zh="相当于美国本土48州面积的百分比">as % of the US lower 48</span></div>
+      <div class="counter"><b id="roRome" class="lab-readout">–</b><span data-zh="罗马的政体">Rome is a…</span></div>
+      <div class="counter"><b id="roArea" class="lab-readout lab-readout-fixed" style="--lab-readout-width:5.5ch">–</b><span data-zh="罗马统治面积（约，百万平方千米）">Roman land (approx., million km²)</span></div>
+      <div class="counter"><b id="roBig" class="lab-readout">–</b><span data-zh="这时最大的帝国（地图范围内）">biggest empire on the map</span></div>
+      <div class="counter"><b id="roUS" class="lab-readout lab-readout-fixed" style="--lab-readout-width:5ch">–</b><span data-zh="相当于美国本土48州面积的百分比">as % of the US lower 48</span></div>
     </div>
-    <div class="yc-head"><b class="big" id="ycDate">–</b><div class="btnrow" style="margin-left:auto"><button class="btn ghost" id="evPrev" data-zh="◀ 上一件大事">◀ Previous event</button><button class="btn" id="evNext" data-zh="下一件大事 ▶">Next event ▶</button></div></div>
+    <div class="yc-head"><b class="lab-readout lab-readout-fixed big" id="ycDate" style="--lab-readout-width:6em">–</b><div class="btnrow" style="margin-left:auto"><button class="btn ghost" id="evPrev" data-zh="◀ 上一件大事">◀ Previous event</button><button class="btn" id="evNext" data-zh="下一件大事 ▶">Next event ▶</button></div></div>
     <div id="ycList" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="cn" id="cnBox"></div>
   </div>
@@ -271,7 +280,10 @@ const WMap = (() => {
     const T = () => M.small ? (opt.topS ?? 96) : (opt.top ?? 56), B = () => M.small ? (opt.bottomS ?? 90) : (opt.bottom ?? 60);
     function layout(){
       const r = stage.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); if (!r.width) return false;
-      cv.width = r.width * d; cv.height = r.height * d; M.W = r.width; M.H = r.height; M.d = d; M.small = r.width < 560;
+      const w = Math.round(r.width * d), h = Math.round(r.height * d);
+      if (cv.width !== w) cv.width = w;
+      if (cv.height !== h) cv.height = h;
+      M.W = r.width; M.H = r.height; M.d = d; M.small = r.width < 560;
       const [[a, b], [c, e]] = opt.extent || [[-20, 0], [140, 60]];
       proj = d3.geoMercator().fitExtent([[8, T()], [r.width - 8, r.height - B()]], { type:'MultiPoint', coordinates:[[a, b], [c, e], [a, e], [c, b], [(a + c) / 2, b], [(a + c) / 2, e]] });
       path = d3.geoPath(proj, g); M.proj = proj; M.path = path; return true;
@@ -288,7 +300,10 @@ const WMap = (() => {
     M.label = (t, ll, o = {}) => { const p = M.xy(ll); if (p) M.text(t, p[0] + (o.dx || 0), p[1] + (o.dy || 0), o); return p; };
     M.draw = () => {
       const r = stage.getBoundingClientRect();
-      if (!M.land){ const d = Math.min(devicePixelRatio || 1, 2); cv.width = r.width * d; cv.height = r.height * d; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height);
+      if (!M.land){ const d = Math.min(devicePixelRatio || 1, 2); const w = Math.round(r.width * d), h = Math.round(r.height * d);
+      if (cv.width !== w) cv.width = w;
+      if (cv.height !== h) cv.height = h;
+        g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height);
         M.W = r.width; M.H = r.height; M.text(Lab.L(M.failed ? {en:'The map needs an internet connection.', zh:'地图需要联网才能加载。'} : {en:'Loading map…', zh:'地图加载中…'}), r.width / 2, r.height / 2, { s:15, c:css('--ink-2') }); return; }
       if (!proj && !layout()) return;
       g.setTransform(M.d, 0, 0, M.d, 0, 0); g.clearRect(0, 0, M.W, M.H);
@@ -302,7 +317,12 @@ const WMap = (() => {
       return { x, y, ll, land: !!(ll && M.land && d3.geoContains(M.land, ll)) }; };
     cv.addEventListener('click', e => { if (!M.land || !opt.click) return; opt.click(M.hit(e), e); });
     cv.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || !M.land || !opt.hover) return; const t = opt.hover(M.hit(e)); cv.title = t || ''; });
-    new ResizeObserver(() => requestAnimationFrame(() => { proj = null; M.draw(); })).observe(stage);
+    new ResizeObserver(() => requestAnimationFrame(() => {
+      const r = stage.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+      if (proj && M.W === r.width && M.H === r.height && M.d === d) return;
+      proj = null;
+      M.draw();
+    })).observe(stage);
     const redraw = () => setTimeout(M.draw, 60);
     new MutationObserver(redraw).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme', 'lang'] });
     if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
@@ -596,36 +616,96 @@ const EVY = [...new Set(EV.map(e => e.y))].sort((a, b) => a - b);
 const curE = () => { let c = EVY[0]; EVY.forEach(y => { if (y <= App.t) c = y; }); return c; };
 const lastLE = (arr, y) => { let r = null; arr.forEach(a => { if (a[0] <= y) r = a[1]; }); return r; };
 function romeState(y){ return y < -753 ? o('not yet founded','尚未建城') : y < -509 ? o('Kingdom','王国') : y < -27 ? o('Republic','共和国') : y < 395 ? o('Empire','帝国') : y < 476 ? o('Empire, split W/E','帝国（分东西）') : o('East only','只剩东罗马'); }
-function renderInfo(){
-  const box = Lab.$('#info');
-  if (App.city){ const k = App.city, c = CITIES[k], keys = Object.keys(CITIES).filter(x => cityOn(CITIES[x], App.t)), i = keys.indexOf(k), n = Lab.L(cityName(k, App.t));
-    box.innerHTML = `<span class="tag">${Lab.L(o('City','城市'))} · ${yl(App.t)}</span><h3><span class="dot" style="background:var(--brand)"></span>${n}</h3>
-      <ul>${Lab.L(c.f).map(x => `<li>${x}</li>`).join('')}</ul>
-      <div class="memory"><b>${Lab.L(o('🎵 Memory hook','🎵 记忆口诀'))}</b>${Lab.L(o('Rome: 5-0-9 Republic, 2-7 Empire, 4-7-6 the West falls (509 BCE, 27 BCE, 476 CE).','罗马：前509共和，前27帝国，476西亡。'))}</div>
-      <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
-      <div class="nav"><button id="pPrev">${Lab.L(o('◀ Previous city','◀ 上一个城市'))}</button><button id="pBack">${Lab.L(o('Map guide','地图说明'))}</button><button id="pNext">${Lab.L(o('Next city ▶','下一个城市 ▶'))}</button></div>`;
-    Lab.$('#speakBtn').onclick = () => Lab.speak([n, ...Lab.L(c.f)].join(Lab.lang === 'zh' ? '。' : '. '));
-    const go = j => { App.city = keys[(j + keys.length) % keys.length]; renderInfo(); M.draw(); };
-    Lab.$('#pPrev').onclick = () => go(i - 1); Lab.$('#pNext').onclick = () => go(i + 1); Lab.$('#pBack').onclick = () => { App.city = null; renderInfo(); M.draw(); }; return; }
-  box.innerHTML = `<span class="tag">${Lab.L(o('How to read the map','怎样看这张地图'))}</span><h3>${Lab.L(o('From city-states to empires','从城邦到帝国'))}</h3>
+const cityNavMarkup = (placeholder = false) => `<div class="nav"${placeholder ? ' inert aria-hidden="true"' : ''}><button${placeholder ? '' : ' id="pPrev"'}>${Lab.L(o('◀ Previous city','◀ 上一个城市'))}</button><button${placeholder ? '' : ' id="pBack"'}>${Lab.L(o('Map guide','地图说明'))}</button><button${placeholder ? '' : ' id="pNext"'}>${Lab.L(o('Next city ▶','下一个城市 ▶'))}</button></div>`;
+const mapGuideMarkup = () => `<span class="tag">${Lab.L(o('How to read the map','怎样看这张地图'))}</span><h3>${Lab.L(o('From city-states to empires','从城邦到帝国'))}</h3>
     <p class="muted" style="margin:0">${Lab.L(o('Coloured areas show who ruled where in the year on the slider. Borders are rough — ancient empires had no exact lines on the ground.','彩色区域表示滑块所示年份时各国统治的范围。疆界只是大致范围——古代帝国并没有精确的边界线。'))}</p>
     <ul><li>${Lab.L(o('<b>Blue</b> = Greek city-states · <b>green</b> = Sparta’s league · <b>ochre</b> = Persia · <b>purple</b> = Macedon and the kingdoms after Alexander · <b>teal</b> = Carthage · <b>red</b> = Rome (orange = Eastern Roman Empire).','<b>蓝色</b>＝希腊城邦 · <b>绿色</b>＝斯巴达的同盟 · <b>赭色</b>＝波斯 · <b>紫色</b>＝马其顿及亚历山大死后的各王国 · <b>青绿色</b>＝迦太基 · <b>红色</b>＝罗马（橙色＝东罗马帝国）。'))}</li>
     <li>${Lab.L(o('Rome grew from one city (753 BCE) to about 5 million km² (117 CE) — about two-thirds of the US lower 48.','罗马从一座城市（前753年）发展到约500万平方千米（117年）——约为美国本土48州面积的三分之二。'))}</li></ul>
     <div class="memory"><b>${Lab.L(o('🎵 Memory hook','🎵 记忆口诀'))}</b>${Lab.L(o('Rome: 5-0-9 Republic, 2-7 Empire, 4-7-6 the West falls (509 BCE, 27 BCE, 476 CE).','罗马：前509共和，前27帝国，476西亡。'))}</div>
     <div class="grid2" style="gap:8px">${PEOPLE.map(p => `<details class="peek"><summary>${Lab.L(p.n)}</summary><p>${Lab.L(p.t)}</p></details>`).join('')}</div>
-    <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>`;
+    <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>${cityNavMarkup(true)}`;
+const selectedInfoMarkup = (k, y) => { const c = CITIES[k]; return `<span class="tag">${Lab.L(o('City','城市'))} · ${yl(y)}</span><h3><span class="dot" style="background:var(--brand)"></span>${Lab.L(cityName(k, y))}</h3>
+      <ul>${Lab.L(c.f).map(x => `<li>${x}</li>`).join('')}</ul>
+      <div class="memory"><b>${Lab.L(o('🎵 Memory hook','🎵 记忆口诀'))}</b>${Lab.L(o('Rome: 5-0-9 Republic, 2-7 Empire, 4-7-6 the West falls (509 BCE, 27 BCE, 476 CE).','罗马：前509共和，前27帝国，476西亡。'))}</div>
+      <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
+      ${cityNavMarkup()}`; };
+function renderInfo(){
+  const box = Lab.$('#info');
+  if (App.city){ const k = App.city, c = CITIES[k], keys = Object.keys(CITIES).filter(x => cityOn(CITIES[x], App.t)), i = keys.indexOf(k), n = Lab.L(cityName(k, App.t));
+    box.innerHTML = selectedInfoMarkup(k, App.t);
+    Lab.$('#speakBtn').onclick = () => Lab.speak([n, ...Lab.L(c.f)].join(Lab.lang === 'zh' ? '。' : '. '));
+    const go = j => { App.city = keys[(j + keys.length) % keys.length]; renderInfo(); M.draw(); };
+    Lab.$('#pPrev').onclick = () => go(i - 1); Lab.$('#pNext').onclick = () => go(i + 1); Lab.$('#pBack').onclick = () => { App.city = null; renderInfo(); M.draw(); }; return; }
+  box.innerHTML = mapGuideMarkup();
   Lab.$('#speakBtn').onclick = () => Lab.speak(box.querySelector('p').textContent + ' ' + PEOPLE.map(p => Lab.L(p.n) + (Lab.lang === 'zh' ? '：' : ': ') + Lab.L(p.t)).join(' '));
+}
+function setPlaybackText(id, value){
+  const el = document.getElementById(id), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+const playbackMarkup = new WeakMap();
+function setPlaybackMarkup(id, markup){
+  const el = document.getElementById(id);
+  if (playbackMarkup.get(el) !== markup){
+    el.innerHTML = markup;
+    playbackMarkup.set(el, markup);
+  }
+}
+// Grid layers reserve the tallest state and reflow with the live slot on resize.
+function reservePlaybackSpace(id, variants, textOnly = false){
+  const live = document.getElementById(id);
+  let stack = live.parentElement;
+  if (!stack.classList.contains('playback-stack')){
+    stack = document.createElement('div');
+    stack.className = 'playback-stack';
+    live.before(stack);
+    stack.append(live);
+  }
+  const samples = [...new Set(variants)].map(value => {
+    const sample = live.cloneNode(false);
+    sample.removeAttribute('id');
+    sample.removeAttribute('aria-live');
+    sample.setAttribute('aria-hidden', 'true');
+    sample.inert = true;
+    if (textOnly) sample.textContent = value;
+    else {
+      sample.innerHTML = value;
+      sample.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    }
+    return sample;
+  });
+  while (live.nextElementSibling) live.nextElementSibling.remove();
+  stack.append(...samples);
+}
+function timelineReadouts(t){
+  return {
+    roRome: Lab.L(romeState(t)),
+    roBig: Lab.L(lastLE(BIG, t))
+  };
+}
+const eventCaption = c => EV.filter(e => e.y === c).map(e => `<div class="yc-ev"><h4>${Lab.L(e.t)}</h4><p>${Lab.L(e.b)}</p></div>`).join('');
+const chinaCaption = cn => `<small>${Lab.L(o('🇨🇳 Meanwhile in China','🇨🇳 同一时期的中国'))}</small>${Lab.L(cn.t)}`;
+const timelineLegend = t => EMP.filter(E => keyAt(E, t)).map(E => `<span><i style="background:${mixHex(E.col, surfHex(), .42)}"></i>${Lab.L(E.n2 && t >= E.y2 ? E.n2 : E.n)}</span>`).join('');
+function reserveMapPlaybackSpace(){
+  const legendYears = [-800, 476, ...EMP.flatMap(e => [...e.keys.flatMap(k => [k.from, k.to]), e.y2])].filter(y => y >= -800 && y <= 476);
+  reservePlaybackSpace('legend', legendYears.map(y => timelineLegend(y)));
+  reservePlaybackSpace('ycList', [...new Set(EVY)].map(eventCaption));
+  reservePlaybackSpace('cnBox', CN.map(chinaCaption));
+  const states = [...legendYears, ...EVY, ...BIG.map(([y]) => y), -753, -509, -27, 395, 476].map(timelineReadouts);
+  for (const id of ['roRome', 'roBig']) reservePlaybackSpace(id, states.map(state => state[id]), true);
+  reservePlaybackSpace('info', [mapGuideMarkup(), ...Object.keys(CITIES).map(k => selectedInfoMarkup(k, -800)), selectedInfoMarkup('byz', 330)]);
 }
 function renderT(){
   const t = App.t, c = curE();
-  Lab.$('#tm').value = t; Lab.$('#tmOut').textContent = yl(t); Lab.$('#ycDate').textContent = yl(c);
-  Lab.$('#ycList').innerHTML = EV.filter(e => e.y === c).map(e => `<div class="yc-ev"><h4>${Lab.L(e.t)}</h4><p>${Lab.L(e.b)}</p></div>`).join('');
-  const cn = CN.filter(x => x.y <= t).pop() || CN[0]; Lab.$('#cnBox').innerHTML = `<small>${Lab.L(o('🇨🇳 Meanwhile in China','🇨🇳 同一时期的中国'))}</small>${Lab.L(cn.t)}`;
+  const values = timelineReadouts(t);
+  Lab.$('#tm').value = t; setPlaybackText('tmOut', yl(t)); setPlaybackText('ycDate', yl(c));
+  setPlaybackMarkup('ycList', eventCaption(c));
+  const cn = CN.filter(x => x.y <= t).pop() || CN[0]; setPlaybackMarkup('cnBox', chinaCaption(cn));
   const a = t < -753 ? null : lastLE(AREA, t);
-  Lab.$('#roRome').textContent = Lab.L(romeState(t)); Lab.$('#roArea').textContent = a == null ? '–' : a < 0.01 ? '<0.01' : a.toFixed(a < 1 ? 2 : 1);
-  Lab.$('#roBig').textContent = Lab.L(lastLE(BIG, t)); Lab.$('#roUS').textContent = a == null ? '–' : (a / 8.08 * 100 < 1 ? '<1' : Math.round(a / 8.08 * 100)) + '%';
-  Lab.$('#legend').innerHTML = EMP.filter(E => keyAt(E, t)).map(E => `<span><i style="background:${mixHex(E.col, surfHex(), .42)}"></i>${Lab.L(E.n2 && t >= E.y2 ? E.n2 : E.n)}</span>`).join('');
-  Lab.$('#playBtn').textContent = App.timer ? '⏸' : '▶';
+  setPlaybackText('roRome', values.roRome); setPlaybackText('roArea', a == null ? '–' : a < 0.01 ? '<0.01' : a.toFixed(a < 1 ? 2 : 1));
+  setPlaybackText('roBig', values.roBig); setPlaybackText('roUS', a == null ? '–' : (a / 8.08 * 100 < 1 ? '<1' : Math.round(a / 8.08 * 100)) + '%');
+  setPlaybackMarkup('legend', timelineLegend(t));
+  setPlaybackText('playBtn', App.timer ? '⏸' : '▶');
   if (App.city && !cityOn(CITIES[App.city], t)) { App.city = null; renderInfo(); }
   M.draw();
 }
@@ -825,7 +905,7 @@ function renderRes(){
 Lab.quiz(Lab.$('#quiz'), QUIZ, { count:12 });
 Lab.sort(Lab.$('#sort'), SORT);
 LabPhotos.render('#gallery', PHOTOS, { title:o('See the real thing','看看真实的遗迹'), sub:o('Real photographs from Wikimedia Commons and videos from National Geographic and TED-Ed. Click to enlarge; videos open on YouTube.','来自维基共享资源的真实照片，以及美国国家地理和TED-Ed的视频。点击可放大；视频在 YouTube 打开。') });
-Lab.onLang(() => { renderInfo(); renderT(); renderCamp(); renderLife(); renderCmp(); renderAq(); if (AQ.lastMsg) Lab.$('#aqMsg').textContent = Lab.L(AQ.lastMsg) + (AQ.lastSt ? ' ' + starStr(AQ.lastSt) : ''); renderRd(); renderLg(); renderRes(); });
+Lab.onLang(() => { renderInfo(); renderT(); reserveMapPlaybackSpace(); renderCamp(); renderLife(); renderCmp(); renderAq(); if (AQ.lastMsg) Lab.$('#aqMsg').textContent = Lab.L(AQ.lastMsg) + (AQ.lastSt ? ' ' + starStr(AQ.lastSt) : ''); renderRd(); renderLg(); renderRes(); });
 </script>
 </body>
 </html>

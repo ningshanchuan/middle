@@ -77,6 +77,14 @@
 .grid3>details.peek{margin-top:0 !important}.grid3:has(>details.peek){align-items:start}
 @media (max-width:980px){.tl2{grid-template-columns:1fr}}
 @media (max-width:560px){.counters.c3{grid-template-columns:1fr 1fr}.abcv canvas{aspect-ratio:16/11}.rank{grid-template-columns:1fr}.prob{font-size:24px}}
+#sky .wheel{flex:none;position:relative;aspect-ratio:1}
+#sky .wheel canvas{position:absolute;inset:0;width:100%;height:100%}
+#sky .timebar,#termCard,#aOut{flex:none}
+#termCard{min-block-size:7lh}
+#aOut .counter{min-inline-size:0}
+#aOut .counter b{min-block-size:2lh}
+#dayO{font-size:19px}
+@media(max-width:560px){#dayO{font-size:16px}}
 </style>
 </head>
 <body data-subject="china" data-topic="ancient-science">
@@ -194,15 +202,15 @@
         <button class="tbtn" id="aLabels" data-zh="🏷 标签">🏷 Labels</button>
       </div>
       <div class="bottombar">
-        <div class="pill"><span data-zh="时间">Time</span><input id="hourSl" type="range" min="0" max="24" step="0.1" value="12"><span id="hourO" style="min-width:3.2em"></span></div>
+        <div class="pill"><span data-zh="时间">Time</span><input id="hourSl" type="range" min="0" max="24" step="0.1" value="12"><span id="hourO" class="lab-readout lab-readout-fixed" style="--lab-readout-width:5.5ch"></span></div>
         <div class="pill"><span data-zh="纬度">Latitude</span><select id="latSel" style="font:inherit;font-weight:700;border:0;background:transparent;color:var(--ink)"></select></div>
       </div>
     </div>
     <aside class="info card" id="aInfo" aria-live="polite">
       <div class="wheel"><canvas id="wheelCv"></canvas></div>
-      <div class="timebar"><button id="dayPlay" aria-label="Play">▶</button><input type="range" id="daySl" min="0" max="364" step="1"><output id="dayO"></output></div>
+      <div class="timebar"><button id="dayPlay" aria-label="Play">▶</button><input type="range" id="daySl" min="0" max="364" step="1"><output id="dayO" class="lab-readout lab-readout-fixed" style="--lab-readout-width:14ch"></output></div>
       <div class="termcard" id="termCard"></div>
-      <div class="counters" id="aOut"></div>
+      <div class="counters lab-readout" id="aOut"></div>
     </aside>
   </div>
   <div class="sim" style="margin-top:16px">
@@ -285,7 +293,10 @@ function css(){ const s = getComputedStyle(document.documentElement), g = n => s
   c.wood = c.dark ? '#7a5634' : '#8a5a33'; c.bead = c.dark ? '#c9894a' : '#7b3b1d'; c.bead2 = c.dark ? '#e0a768' : '#a4572c'; return c; }
 function makeCanvas(el, draw){ const ctx = el.getContext('2d'); const st = { w:0, h:0 };
   function fit(){ const r = el.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); st.w = r.width; st.h = r.height;
-    el.width = Math.max(1, Math.round(r.width * d)); el.height = Math.max(1, Math.round(r.height * d)); ctx.setTransform(d, 0, 0, d, 0, 0); if (st.w > 40 && st.h > 40) draw(ctx, st.w, st.h); }
+    const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
+    if (el.width !== w) el.width = w;
+    if (el.height !== h) el.height = h;
+    ctx.setTransform(d, 0, 0, d, 0, 0); if (st.w > 40 && st.h > 40) draw(ctx, st.w, st.h); }
   new ResizeObserver(() => requestAnimationFrame(fit)).observe(el); requestAnimationFrame(fit);
   return { ctx, st, el, redraw: () => { if (st.w > 40 && st.h > 40) draw(ctx, st.w, st.h); } }; }
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
@@ -511,7 +522,7 @@ const EPS = 23.44 * Math.PI / 180;
 const dayToLon = d => ((d - 78.5) / 365.2422 * 360 + 360) % 360;   // day 0 = Jan 1; Mar 20 ≈ day 78.5 (approx., ignores the Earth’s elliptical orbit)
 const lonToDay = l => Math.round((l / 360 * 365.2422 + 78.5) % 365);
 const termIdx = lon => Math.floor(((lon % 360) + 360) % 360 / 15);
-function dateStr(d){ const dt = new Date(2026, 0, 1 + d); return Lab.lang === 'zh' ? `${dt.getMonth() + 1} 月 ${dt.getDate()} 日` : `${MON.en[dt.getMonth()]} ${dt.getDate()}`; }
+function dateStr(d){ const dt = new Date(2026, 0, 1 + Math.floor(d)); return Lab.lang === 'zh' ? `${dt.getMonth() + 1} 月 ${dt.getDate()} 日` : `${MON.en[dt.getMonth()]} ${dt.getDate()}`; }
 function sunCalc(){ const lon = dayToLon(SKY.day) * Math.PI / 180, dec = Math.asin(Math.sin(EPS) * Math.sin(lon)), phi = SKY.lat * Math.PI / 180;
   const x = -Math.tan(phi) * Math.tan(dec), H0 = Math.acos(Math.max(-1, Math.min(1, x)));
   return { lon:lon * 180 / Math.PI, dec:dec * 180 / Math.PI, dayLen:2 * H0 * 12 / Math.PI, noonAlt:90 - SKY.lat + dec * 180 / Math.PI }; }
@@ -539,16 +550,28 @@ function whDraw(ctx, w, h){
   ctx.font = `700 ${R * .058}px Nunito, sans-serif`; ctx.fillStyle = c.ink2; ctx.fillText(L(o(`Sun at ${Math.round(lon)}°`, `太阳黄经 ${Math.round(lon)}°`)), cx, cy + R * .07);
   ctx.fillText(L(o('on the ecliptic', '（在黄道上）')), cx, cy + R * .16);
 }
-function skyUpdate(){
+const skyMarkup = new Map();
+function skyHTML(selector, html){
+  if (skyMarkup.get(selector) === html) return;
+  skyMarkup.set(selector, html); Lab.$(selector).innerHTML = html;
+}
+function setText(selector, value){
+  const el = Lab.$(selector), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+function skyReadout(){
   const s = sunCalc(), i = termIdx(s.lon), t = TERMS[i];
-  Lab.$('#daySl').value = SKY.day; Lab.$('#dayO').textContent = dateStr(SKY.day);
-  Lab.$('#termCard').innerHTML = `<small class="muted">${L(o('Current solar term', '当前节气'))}</small><div><b data-nopy>${t[0]}</b> <span class="muted">${t[1]}</span></div><div style="font-weight:800">${t[2]}</div><small class="muted">${L(o(`Starts about ${t[4]} (approx.) · Sun at ${t[3]}° on the ecliptic`, `约在 ${dateStr(lonToDay(t[3]))}前后开始（约数）· 太阳黄经 ${t[3]}°`))}</small>`;
-  Lab.$('#aOut').innerHTML = [[o('Daylight', '白昼长度'), L(o(`${Math.floor(s.dayLen)} h ${Math.round((s.dayLen % 1) * 60)} min`, `${Math.floor(s.dayLen)} 小时 ${Math.round((s.dayLen % 1) * 60)} 分`))],
-    [o('Noon Sun height', '正午太阳高度'), `${nf(s.noonAlt, 1)}°`]].map(c => `<div class="counter"><b>${c[1]}</b><span>${L(c[0])}</span></div>`).join('');
-  const hh = Math.floor(SKY.hour), mm = Math.round((SKY.hour - hh) * 60); Lab.$('#hourO').textContent = `${String(hh % 24).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  Lab.$('#daySl').value = SKY.day; setText('#dayO', dateStr(SKY.day));
+  skyHTML('#termCard', `<small class="muted">${L(o('Current solar term', '当前节气'))}</small><div><b data-nopy>${t[0]}</b> <span class="muted">${t[1]}</span></div><div style="font-weight:800">${t[2]}</div><small class="muted">${L(o(`Starts about ${t[4]} (approx.) · Sun at ${t[3]}° on the ecliptic`, `约在 ${dateStr(lonToDay(t[3]))}前后开始（约数）· 太阳黄经 ${t[3]}°`))}</small>`);
+  skyHTML('#aOut', [[o('Daylight', '白昼长度'), L(o(`${Math.floor(s.dayLen)} h ${Math.round((s.dayLen % 1) * 60)} min`, `${Math.floor(s.dayLen)} 小时 ${Math.round((s.dayLen % 1) * 60)} 分`))],
+    [o('Noon Sun height', '正午太阳高度'), `${nf(s.noonAlt, 1)}°`]].map(c => `<div class="counter"><b>${c[1]}</b><span>${L(c[0])}</span></div>`).join(''));
+  const hh = Math.floor(SKY.hour), mm = Math.round((SKY.hour - hh) * 60); setText('#hourO', `${String(hh % 24).padStart(2, '0')}:${String(mm).padStart(2, '0')}`);
+}
+function skyDraw(){
   if (whC) whC.redraw();
   if (window.AS3D) AS3D.sky(SKY);
 }
+function skyUpdate(){ skyReadout(); skyDraw(); }
 function whClick(e){
   if (!whGeom) return; const r = whC.el.getBoundingClientRect(), x = e.clientX - r.left - whGeom.cx, y = e.clientY - r.top - whGeom.cy, d = Math.hypot(x, y);
   if (d < whGeom.r1 * .5 || d > whGeom.R + 4) return;
@@ -582,8 +605,21 @@ function skyInit(){
   const now = new Date(); SKY.day = Math.min(364, Math.floor((now - new Date(now.getFullYear(), 0, 1)) / 864e5));
   Lab.$('#daySl').oninput = e => { SKY.day = +e.target.value; skyUpdate(); };
   Lab.$('#hourSl').oninput = e => { SKY.hour = +e.target.value; skyUpdate(); };
-  Lab.$('#dayPlay').onclick = () => { if (SKY.play){ clearInterval(SKY.play); SKY.play = null; Lab.$('#dayPlay').textContent = '▶'; return; } Lab.$('#dayPlay').textContent = '❚❚';
-    SKY.play = setInterval(() => { SKY.day = (SKY.day + 2) % 365; skyUpdate(); }, 60); };
+  Lab.$('#dayPlay').onclick = () => {
+    if (SKY.play){
+      cancelAnimationFrame(SKY.play); SKY.play = null;
+      Lab.$('#dayPlay').textContent = '▶'; skyReadout(); return;
+    }
+    Lab.$('#dayPlay').textContent = '❚❚';
+    let last = performance.now(), readAt = last;
+    function frame(now){
+      SKY.day = (SKY.day + (now - last) / 30) % 365;
+      last = now; skyDraw();
+      if (now >= readAt){ skyReadout(); readAt = now + 250; }
+      SKY.play = requestAnimationFrame(frame);
+    }
+    SKY.play = requestAnimationFrame(frame);
+  };
   Lab.$('#skyGo').onclick = () => { SKY.quiz = { list:Lab.shuffle(SKYQ).slice(0, 6), i:0, ok:0, done:false }; Lab.$('#skyMsg').textContent = ''; skyQuiz(); Lab.$('#wheelCv').scrollIntoView({ block:'center' }); };
   whC = makeCanvas(Lab.$('#wheelCv'), whDraw); whC.el.addEventListener('click', whClick); skyQuiz(); skyUpdate();
 }

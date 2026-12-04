@@ -37,7 +37,14 @@
 .ywm ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .ywm li{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:14px;font-weight:700;color:var(--ink-2)}
 .ywm li.done{border-color:var(--good);color:var(--ink);background:color-mix(in srgb,var(--good) 12%,var(--surface))}
-.ywm .ywm-msg{min-height:0}.ywm .ywm-msg:empty{display:none}
+.ywm-rank-slot{display:grid}
+.ywm-rank-slot>*{grid-area:1/1}
+.ywm-rank-slot>[aria-hidden="true"]{visibility:hidden}
+.ywm li i{display:inline-block;width:1.3em;font-style:normal}
+.ywm .ywm-msg{min-height:1lh}
+.ywm .ywm-msg:empty{visibility:hidden}
+@media (max-width:900px){.ywm .ywm-msg{min-height:2lh}}
+@media (max-width:560px){.ywm .ywm-msg{min-height:3lh}}
 .ywm-reset{align-self:flex-start;padding:5px 12px;font-size:13px}
 /* characters with pinyin */
 .yc{display:inline-flex;flex-direction:column;align-items:center;min-width:1.2em;line-height:1.1;vertical-align:bottom;border-radius:6px}
@@ -75,17 +82,22 @@
 
 .evo-stage{align-self:start;min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 16px 96px}
 .evo-glyph{position:relative;width:min(300px,70vw);aspect-ratio:1;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
-.evo-glyph>*{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .15s}
+.evo-glyph>*{position:absolute;inset:0;display:grid;place-items:center}
 .evo-glyph img{width:78%;height:78%;margin:11%;object-fit:contain;filter:var(--glyph-filter,none)}
 .evo-glyph .font{font-size:min(190px,44vw);line-height:1;color:var(--ink)}
 .evo-glyph .li{font-family:"LiSu","STLiti","SimLi","Baoli SC","KaiTi",serif}
-.evo-glyph .cap{position:absolute;inset:auto 0 -34px 0;display:block;text-align:center;font-size:13px;font-weight:800;color:var(--ink-2)}
+.evo-glyph .cap{position:absolute;inset:auto 0 -34px 0;min-height:1.6em;display:block;text-align:center;font-size:13px;font-weight:800;color:var(--ink-2)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glyph-filter:invert(1) hue-rotate(180deg)}}
 :root[data-theme="dark"]{--glyph-filter:invert(1) hue-rotate(180deg)}
 .evo-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:44px}
 .evo-row button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px;color:var(--ink-2)}
 .evo-row button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 .evo-chars .chip{font-size:19px;padding:3px 11px}
+.evo-facts{display:grid}
+.evo-facts>div{grid-area:1/1;display:flex;flex-direction:column;gap:14px}
+.evo-facts>div:not(.on){visibility:hidden}
+.evo-stage .timebar input{min-inline-size:0}
+#evoOut{--lab-readout-width:6.2em}
 .evo-stage>.evo-chars{position:static !important;inset:auto !important;margin:0 0 18px !important;padding:0 44px 0 0;justify-content:center;flex-wrap:wrap}
 #lsChar{font-size:64px;padding:6px}
 .guess{padding:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:16px}
@@ -134,7 +146,7 @@
       <div class="toolbar evo-chars chips" id="evoChars" style="margin-top:0"></div>
       <div class="evo-glyph" data-nopy><div id="gA"></div><div id="gB"></div><span class="cap" id="gCap"></span></div>
       <div class="evo-row" id="evoRow"></div>
-      <div class="bottombar"><div class="timebar" style="flex:1"><button id="evoPlay" aria-label="Play">▶</button><input id="evoT" type="range" min="0" max="4" step="0.01" value="0" aria-label="Time"><output id="evoOut">−1300</output></div></div>
+      <div class="bottombar"><div class="timebar" style="flex:1"><button id="evoPlay" aria-label="Play">▶</button><input id="evoT" type="range" min="0" max="4" step="0.01" value="0" aria-label="Time"><output id="evoOut" class="lab-readout lab-readout-fixed" data-nopy>−1300</output></div></div>
     </div>
     <aside class="info card" id="evoInfo" aria-live="polite"></aside>
   </div>
@@ -288,11 +300,11 @@ const YW = (() => {
   function renderM(){
     if (!M || !M.el) return;
     const N = M.list.length, n = M.done.size, r = Y.rank();
-    M.el.innerHTML = `<div class="ywm-top"><div><small>${Lab.L(o('Your rank','你的等级'))}</small><b class="ywm-rank">${Lab.L(RANKS[r])}</b></div>
+    M.el.innerHTML = `<div class="ywm-top"><div><small>${Lab.L(o('Your rank','你的等级'))}</small><div class="ywm-rank-slot">${RANKS.map((rank, i) => `<b class="ywm-rank" aria-hidden="${i !== r}">${Lab.L(rank)}</b>`).join('')}</div></div>
       <div class="ywm-ladder">${RANKS.map((k, i) => `<span class="${i <= r ? 'on' : ''}">${k.zh}</span>`).join('<i>›</i>')}</div>
-      <div class="ywm-count"><b>${n}/${N}</b><small>${Lab.L(o('missions','任务'))}</small></div></div>
+      <div class="ywm-count"><b class="lab-readout">${n}/${N}</b><small>${Lab.L(o('missions','任务'))}</small></div></div>
       <div class="ywm-bar"><i style="width:${n / N * 100}%"></i></div>
-      <ul>${M.list.map(m => `<li class="${M.done.has(m.id) ? 'done' : ''}">${M.done.has(m.id) ? '⭐' : '☆'} ${Lab.L(m.t)}</li>`).join('')}</ul>
+      <ul>${M.list.map(m => `<li class="${M.done.has(m.id) ? 'done' : ''}"><i>${M.done.has(m.id) ? '⭐' : '☆'}</i> ${Lab.L(m.t)}</li>`).join('')}</ul>
       <div class="result good ywm-msg">${M.last ? Lab.L(M.last) : ''}</div>
       <button class="btn ghost ywm-reset">${Lab.L(o('Start again','重新开始'))}</button>`;
     M.el.querySelector('.ywm-reset').onclick = () => { M.done.clear(); M.last = null; store.set('yw-m-' + topic, []); renderM(); };
@@ -441,7 +453,9 @@ async function playStage(st, box){
   }
   if (clearStageReading === clear) clear();
 }
-const EVO ={ ci:1, t:0, seen:new Set(), timer:null };
+const EVO = { ci:1, t:0, near:-1, seen:new Set(), frame:null, startTime:0, startT:0, nextReadout:0 };
+const evoSlider = Lab.$('#evoT'), evoPlay = Lab.$('#evoPlay'), evoOut = Lab.$('#evoOut');
+const evoLayers = [Lab.$('#gA'), Lab.$('#gB')];
 function evoImg(ch, k){ const g = GLYPH[ch.t]; return g && g[k]; }
 function stageHTML(ch, i){
   const st = STAGES[i], src = i < 3 ? evoImg(ch, st.k) : null;
@@ -449,50 +463,94 @@ function stageHTML(ch, i){
   if (i < 3) return `<span class="font kai" style="opacity:.25">${ch.t}</span>`;
   return `<span class="font ${i === 3 ? 'li' : 'kai'}">${ch.t}</span>`;
 }
-function evoDraw(){
-  const ch = CHARS[EVO.ci], t = EVO.t, i = Math.floor(t + 1e-6), f = t - i, a = Lab.$('#gA'), b = Lab.$('#gB');
-  const i0 = Math.min(i, 4), i1 = Math.min(i + 1, 4);
-  if (a.dataset.k !== ch.c + i0){ a.innerHTML = stageHTML(ch, i0); a.dataset.k = ch.c + i0; }
-  if (b.dataset.k !== ch.c + i1){ b.innerHTML = stageHTML(ch, i1); b.dataset.k = ch.c + i1; }
-  a.style.opacity = i0 === i1 ? 1 : 1 - f; b.style.opacity = i0 === i1 ? 0 : f;
-  const near = Math.round(t), st = STAGES[near];
-  const yr = Math.round(STAGES[i0].yr + (STAGES[i1].yr - STAGES[i0].yr) * f);
-  Lab.$('#evoOut').textContent = Lab.lang === 'zh' ? (yr < 0 ? `约前${-yr}年` : `约${yr}年`) : (yr < 0 ? `c. ${-yr} BCE` : `c. ${yr} CE`);
-  Lab.$('#gCap').textContent = `${st.n.zh} · ${Lab.L(st.n)}`;
-  Lab.$$('#evoRow button').forEach((bt, k) => bt.classList.toggle('on', k === near));
-  if (Lab.$('#evoInfo').dataset.k !== ch.c + near + Lab.lang) evoInfo(near);
-  EVO.seen.add(near); if (EVO.seen.size === 5) YW.done('m1');
+function evoDraw(now){
+  const ch = CHARS[EVO.ci], t = EVO.t, i = Math.floor(t), f = t - i;
+  // Keep the fully visible layer in place when the next segment starts.
+  const a = evoLayers[i % 2], b = evoLayers[1 - i % 2];
+  const next = Math.min(i + 1, 4);
+  if (a.dataset.k !== ch.c + i){ a.innerHTML = stageHTML(ch, i); a.dataset.k = ch.c + i; }
+  if (next !== i && b.dataset.k !== ch.c + next){ b.innerHTML = stageHTML(ch, next); b.dataset.k = ch.c + next; }
+  a.style.opacity = 1 - f;
+  b.style.opacity = f;
+
+  if (now === undefined || now >= EVO.nextReadout || t === 4){
+    const yr = Math.round(STAGES[i].yr + (STAGES[next].yr - STAGES[i].yr) * f);
+    const date = Lab.lang === 'zh' ? (yr < 0 ? `约前${-yr}年` : `约${yr}年`) : (yr < 0 ? `c. ${-yr} BCE` : `c. ${yr} CE`);
+    if (evoOut.textContent !== date) evoOut.textContent = date;
+    if (now !== undefined && now >= EVO.nextReadout) EVO.nextReadout += 250 * (1 + Math.floor((now - EVO.nextReadout) / 250));
+  }
+
+  const near = Math.round(t), st = STAGES[near], box = Lab.$('#evoInfo');
+  const infoChanged = box.dataset.k !== ch.c + Lab.lang;
+  if (infoChanged) evoInfo(ch, box);
+  if (EVO.near !== near || infoChanged){
+    clearStageReading?.();
+    EVO.near = near;
+    const cap = Lab.$('#gCap'), caption = `${st.n.zh} · ${Lab.L(st.n)}`;
+    if (cap.textContent !== caption) cap.textContent = caption;
+    Lab.$$('#evoRow button').forEach((bt, k) => bt.classList.toggle('on', k === near));
+    Lab.$$('.evo-facts>div', box).forEach((facts, k) => facts.classList.toggle('on', k === near));
+    EVO.seen.add(near);
+    if (EVO.seen.size === STAGES.length) YW.done('m1');
+  }
 }
-function evoInfo(n){
-  const st = STAGES[n], ch = CHARS[EVO.ci], box = Lab.$('#evoInfo'); box.dataset.k = ch.c + n + Lab.lang;
-  box.innerHTML = `<span class="tag">${Lab.L(o(`Stage ${n + 1} of 5`, `第${n + 1}阶段（共5个）`))}</span>
+function evoInfo(ch, box){
+  box.dataset.k = ch.c + Lab.lang;
+  box.innerHTML = `<div class="evo-facts">${STAGES.map((st, n) => `<div>
+    <span class="tag">${Lab.L(o(`Stage ${n + 1} of 5`, `第${n + 1}阶段（共5个）`))}</span>
     <h3><span class="dot" style="background:var(--brand)"></span>${st.n.zh} <small class="muted" style="font-size:15px">${st.py}</small></h3>
     <div class="job">${Lab.L(st.era)} · ${Lab.L(st.on)}</div>
     <ul>${Lab.L(st.facts).map(f => `<li>${f}</li>`).join('')}</ul>
+    </div>`).join('')}</div>
     <p style="margin:0"><b>${Lab.lang === "zh" ? `${ch.c}（${ch.py}）：` : `${ch.c} (${ch.py}, ${ch.m.en}): `}</b>${Lab.L(ch.s)}</p>
     <div class="memory"><b>${Lab.L(o('🎵 Memory hook','🎵 记忆口诀'))}</b>${Lab.L(o('“甲金篆隶楷” — jiǎ jīn zhuàn lì kǎi: the five steps in order. Along the way, round lines become straight strokes.','甲金篆隶楷，一路圆变方：曲线变直、图画变笔画。'))}</div>
     <div class="mix"><b>${Lab.L(o('⚠️ Don’t mix up:','⚠️ 易错点：'))}</b><span>${Lab.L(o('Small seal (小篆) was the Qin standard; the big change to modern-looking strokes (隶变) came with clerical script.','秦朝统一的标准字体是小篆；让汉字“变得好认”的隶变发生在隶书阶段。'))}</span></div>
     <div class="btnrow"><button class="speak" id="evoSpeak">${Lab.L(Lab.UI.listen)}</button><button class="speak" id="evoSay">🔊 ${ch.c}</button></div>
     <div class="nav"><button id="evoPrev">${Lab.L(o('◀ Earlier','◀ 更早'))}</button><button id="evoNext">${Lab.L(o('Later ▶','更晚 ▶'))}</button></div>`;
-  Lab.$('#evoSpeak').onclick = () => playStage(st, box);
+  Lab.$('#evoSpeak').onclick = () => playStage(STAGES[EVO.near], Lab.$('.evo-facts>.on', box));
   Lab.$('#evoSay').onclick = () => YW.zh(ch.c);
-  Lab.$('#evoPrev').onclick = () => setT(Math.max(0, n - 1));
-  Lab.$('#evoNext').onclick = () => setT(Math.min(4, n + 1));
+  Lab.$('#evoPrev').onclick = () => setT(Math.max(0, EVO.near - 1));
+  Lab.$('#evoNext').onclick = () => setT(Math.min(4, EVO.near + 1));
 }
-function setT(t){ EVO.t = t; Lab.$('#evoT').value = t; evoDraw(); }
+function setT(t){
+  EVO.t = t;
+  EVO.startT = t;
+  EVO.startTime = performance.now();
+  evoSlider.value = t;
+  evoDraw();
+}
 function evoChips(){
   Lab.$('#evoChars').innerHTML = CHARS.map((c, i) => `<button class="chip ${i === EVO.ci ? 'on' : ''}" data-i="${i}" data-nopy>${c.c}</button>`).join('');
   Lab.$$('#evoChars button').forEach(b => b.onclick = () => { EVO.ci = +b.dataset.i; evoChips(); evoDraw(); });
-  Lab.$('#evoRow').innerHTML = STAGES.map((s, i) => `<button data-i="${i}">${s.n.zh}</button>`).join('');
+  Lab.$('#evoRow').innerHTML = STAGES.map((s, i) => `<button data-i="${i}" class="${i === Math.round(EVO.t) ? 'on' : ''}">${s.n.zh}</button>`).join('');
   Lab.$$('#evoRow button').forEach(b => b.onclick = () => setT(+b.dataset.i));
 }
-Lab.$('#evoT').oninput = e => { EVO.t = +e.target.value; evoDraw(); };
-Lab.$('#evoPlay').onclick = () => {
-  if (EVO.timer){ clearInterval(EVO.timer); EVO.timer = null; Lab.$('#evoPlay').textContent = '▶'; return; }
-  if (EVO.t >= 4) EVO.t = 0; Lab.$('#evoPlay').textContent = '⏸';
-  EVO.timer = setInterval(() => { EVO.t = Math.min(4, EVO.t + .02); Lab.$('#evoT').value = EVO.t; evoDraw(); if (EVO.t >= 4){ clearInterval(EVO.timer); EVO.timer = null; Lab.$('#evoPlay').textContent = '▶'; } }, 40);
+function evoFrame(now){
+  EVO.t = Math.min(4, EVO.startT + Math.max(0, now - EVO.startTime) / 2000);
+  const sliderValue = Math.round(EVO.t * 100) / 100;
+  if (+evoSlider.value !== sliderValue) evoSlider.value = sliderValue;
+  evoDraw(now);
+  if (EVO.t < 4) EVO.frame = requestAnimationFrame(evoFrame);
+  else {
+    EVO.frame = null;
+    evoPlay.textContent = '▶';
+  }
+}
+evoSlider.oninput = e => setT(+e.target.value);
+evoPlay.onclick = () => {
+  if (EVO.frame !== null){
+    cancelAnimationFrame(EVO.frame);
+    EVO.frame = null;
+    evoPlay.textContent = '▶';
+    evoDraw();
+    return;
+  }
+  setT(EVO.t >= 4 ? 0 : EVO.t);
+  EVO.nextReadout = EVO.startTime + 250;
+  evoPlay.textContent = '⏸';
+  EVO.frame = requestAnimationFrame(evoFrame);
 };
-Lab.onLang(() => { evoChips(); Lab.$('#evoInfo').dataset.k = ''; evoDraw(); });
+Lab.onLang(() => { evoChips(); evoDraw(); });
 
 /* ---- guess the oracle-bone character ---- */
 const GU = { right:0, cur:null, lock:false };

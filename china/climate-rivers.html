@@ -40,6 +40,10 @@
 .stopcard b{display:block;font-size:18px}
 .stopcard small{color:var(--ink-2);font-weight:700}
 @media (max-width:560px){.gamebox{min-height:330px}.rprof{min-height:260px}.fact{font-size:19px;min-height:70px}.pill input[type=range]{width:96px}}
+#cap{display:grid;grid-template-columns:minmax(0,1fr)}
+#cap>span{grid-area:1/1}
+#cap>[aria-hidden=true]{visibility:hidden;pointer-events:none}
+#monthPill .mini{min-inline-size:38px}
 </style>
 </head>
 <body data-subject="china" data-topic="climate-rivers">
@@ -66,7 +70,7 @@
         </div>
         <div class="mapmsg" id="mapMsg"></div>
         <div class="bottombar">
-          <div class="pill" id="monthPill"><span data-zh="月份">Month</span><input id="mIn" type="range" min="1" max="12" step="1" value="1" aria-label="Month"><output id="mOut"></output><button class="mini" id="playBtn">▶</button></div>
+          <div class="pill" id="monthPill"><span data-zh="月份">Month</span><input id="mIn" type="range" min="1" max="12" step="1" value="1" aria-label="Month"><output id="mOut" class="lab-readout lab-readout-fixed" style="--lab-readout-width:5ch"></output><button class="mini" id="playBtn">▶</button></div>
           <div class="tip" data-zh="点击地图任意位置，看看那里的气候">Click anywhere on the map to read its climate</div>
         </div>
       </div>
@@ -491,15 +495,28 @@ const map = MapView(Lab.$('#stage'), {
 /* ---- strip under the map: caption, legend, clicked place ---- */
 const layerCaption = (L, month) => Lab.L(L === 'temp' ? TEMPCAP(month) : L === 'rain' ? RAINCAP(month) : L === 'zones' ? o('Temperature zones are set by how much warmth plants get in a year. They do not change with the month.','温度带按一年中作物能得到的热量多少来划分，不随月份变化。') : o('Click a dot on either river. Red dots divide the upper, middle and lower reaches.','点击河上的圆点。红点是上、中、下游的分界点。'));
 readPanelItems('#cap', ['temp','rain'].flatMap(layer => MONTHS.map((_, i) => [layer, i + 1])).concat([['zones'], ['rivers']]), ([layer, month]) => layerCaption(layer, month));
+function setText(selector, value){
+  const el = Lab.$(selector), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+const cap = Lab.$('#cap'), captionText = document.createElement('span');
+function reserveCaptions(){
+  const variants = ['temp','rain'].flatMap(layer => MONTHS.map((_, i) => layerCaption(layer, i + 1)));
+  cap.replaceChildren(...variants.map(value => {
+    const line = document.createElement('span'); line.ariaHidden = 'true'; line.textContent = value; return line;
+  }), captionText);
+}
+Lab.onLang(reserveCaptions);
 function renderStrip(){
   const L = App.layer, sw = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
-  Lab.$('#cap').textContent = layerCaption(L, App.m);
+  const caption = layerCaption(L, App.m);
+  if (captionText.textContent !== caption) captionText.textContent = caption;
   Lab.$('#legend').innerHTML = L === 'temp' ? TCOL.map((c, i) => sw(c, i === 0 ? '<' + TB[0] : i === TB.length ? '>' + TB[i - 1] : TB[i - 1] + '~' + TB[i])).join('') + `<span>${Lab.L(o('°C (0 °C = 32 °F)','℃'))}</span>`
     : L === 'rain' ? WET.map(w => sw(w.c, Lab.L(w.n))).join('') + sw('rgba(28,62,150,.6)', Lab.L(o('rain belt this month','本月雨带'))) + `<span>${Lab.L(o('┅ monsoon boundary · 800 mm ≈ 31 in','┅ 季风区界线'))}</span>`
     : L === 'zones' ? Object.values(ZONES).map(z => sw(z.c, Lab.L(z.n))).join('')
     : sw(RIV.cj.c, Lab.L(RIV.cj.n)) + sw(RIV.hh.c, Lab.L(RIV.hh.n)) + sw('#e0475b', Lab.L(o('dividing point between reaches','上中下游分界点')));
   Lab.$('#here').textContent = App.here ? Lab.L(App.here) : Lab.L(o('Tip: click any place on the map.','提示：点击地图上任意位置。'));
-  Lab.$('#mOut').textContent = monthName(App.m);
+  setText('#mOut', monthName(App.m));
   Lab.$('#monthPill').style.visibility = (L === 'temp' || L === 'rain') ? 'visible' : 'hidden';
   Lab.$$('#layerSeg button').forEach(b => b.classList.toggle('on', b.dataset.l === L));
   Lab.$('#qhBtn').classList.toggle('on', App.qh); Lab.$('#qhBtn').hidden = L === 'rivers';

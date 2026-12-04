@@ -54,6 +54,11 @@
 .adv-box .counter b{font-size:20px}
 @media (max-width:760px){.advgrid{grid-template-columns:1fr}}
 @media (max-width:560px){ #ssBox{min-height:300px} #windBox{min-height:340px} }
+#ssOut{--lab-readout-width:6ch}
+#cycle .counters{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ssNumber{font-weight:inherit}
+#ssNum{min-block-size:2lh} #ssCyc{min-block-size:2lh}
+#ssNum .forecast{font:inherit;color:inherit;white-space:nowrap}
 </style>
 </head>
 <body data-subject="astronomy" data-topic="sun-stars">
@@ -164,15 +169,15 @@
     <div class="card simside">
       <div class="simbox" id="discBox"><canvas id="discCv"></canvas></div>
       <div class="counters">
-        <div class="counter"><b id="ssNum">–</b><span data-zh="太阳黑子数（平滑值）">sunspot number (smoothed)</span></div>
-        <div class="counter"><b id="ssCyc">–</b><span data-zh="第几个周期 · 阶段">cycle · phase</span></div>
-        <div class="counter"><b id="ssSince">–</b><span data-zh="距上一次极小期">since the last minimum</span></div>
-        <div class="counter"><b id="ssLat">–</b><span data-zh="黑子出现的典型纬度">typical latitude of the spots</span></div>
+        <div class="counter"><b id="ssNum" class="lab-readout"><strong id="ssNumber">–</strong><span id="ssForecast" class="forecast"></span></b><span data-zh="太阳黑子数（平滑值）">sunspot number (smoothed)</span></div>
+        <div class="counter"><b id="ssCyc" class="lab-readout">–</b><span data-zh="第几个周期 · 阶段">cycle · phase</span></div>
+        <div class="counter"><b id="ssSince" class="lab-readout">–</b><span data-zh="距上一次极小期">since the last minimum</span></div>
+        <div class="counter"><b id="ssLat" class="lab-readout">–</b><span data-zh="黑子出现的典型纬度">typical latitude of the spots</span></div>
       </div>
       <div class="memory"><b data-zh="💡 记忆小窍门">💡 Memory hint</b><span data-zh="“蝴蝶规律”：每个新周期的黑子先出现在离赤道约 30° 的地方，然后越来越靠近赤道。看看圆盘上的黑子带怎样移动！">The “butterfly pattern”: each new cycle’s spots appear about 30° from the equator, then show up closer and closer to it. Watch the spot belts on the disc move!</span></div>
     </div>
   </div>
-  <div class="timebar" style="margin-top:14px"><button id="ssPlay" aria-label="Play">▶</button><input id="ssYear" type="range" min="1950" max="2030" step="0.1" value="2024.8"><output id="ssOut">2024</output></div>
+  <div class="timebar" style="margin-top:14px"><button id="ssPlay" aria-label="Play">▶</button><input id="ssYear" type="range" min="1950" max="2030" step="0.1" value="2024.8"><output id="ssOut" class="lab-readout lab-readout-fixed">2024</output></div>
   <p class="muted" style="font-size:13px;margin:6px 0 0" data-zh="数据：SILSO / 比利时皇家天文台，太阳黑子数平滑值（近似值；2025 年以后的虚线是粗略预测）。圆盘上画出的黑子数量只和黑子数大致成正比。">Data: SILSO / Royal Observatory of Belgium, smoothed sunspot numbers (approximate values; the dashed line after 2025 is a rough forecast). The number of spots drawn on the disc is only roughly proportional to the sunspot number.</p>
   <div class="table-wrap" style="margin-top:14px"><table class="lab" id="cycTbl"></table></div>
   <div class="grid2" style="margin-top:14px">
@@ -734,15 +739,21 @@ function drawDisc(){
   g.fillText('30°N', 6, cy - r * .5 + 4); g.fillText('0°', 6, cy + 4); g.fillText('30°S', 6, cy + r * .5 + 4);
   g.textAlign = 'right'; g.font = '800 13px Nunito'; g.fillText(Math.floor(year), W - 10, H - 10);
 }
-function renderCycle(){
+function setText(selector, value){ const el = Lab.$(selector), text = String(value); if (el.textContent !== text) el.textContent = text; }
+let nextCycleRead = 0;
+function renderCycle(animate = false){
+  drawChart(); drawDisc();
+  if (animate && performance.now() < nextCycleRead) return;
+  nextCycleRead = performance.now() + 250;
   const v = ssn(year), i = cycOf(year), [c, t0, t1, M] = CYC[i], t2 = CYC[i + 1][1], f = (year - t0) / (t2 - t0);
   const phase = Math.abs(year - t1) < 1 ? o('maximum','极大期') : (f < .08 || f > .92) ? o('minimum','极小期') : year < t1 ? o('rising','上升期') : o('declining','下降期');
-  Lab.$('#ssOut').textContent = Math.floor(year);
-  Lab.$('#ssNum').textContent = num(v) + (year > FORECAST_FROM ? (zh() ? '（预测）' : ' (forecast)') : '');
-  Lab.$('#ssCyc').textContent = (zh() ? `第 ${c} 周期 · ` : `#${c} · `) + Lab.L(phase);
-  const yrs = year - t0; Lab.$('#ssSince').textContent = zh() ? `${yrs.toFixed(1)} 年` : `${yrs.toFixed(1)} yr`;
-  Lab.$('#ssLat').textContent = `±${Math.round(28 - 21 * Math.min(1, Math.max(0, f)))}°`;
-  drawChart(); drawDisc();
+  setText('#ssOut', Math.floor(year));
+  setText('#ssNumber', num(v));
+  setText('#ssForecast', year > FORECAST_FROM ? (zh() ? '（预测）' : ' (forecast)') : '');
+  setText('#ssCyc', (zh() ? '第 ' + c + ' 周期 · ' : '#' + c + ' · ') + Lab.L(phase));
+  const yrs = year - t0;
+  setText('#ssSince', yrs.toFixed(1) + (zh() ? ' 年' : ' yr'));
+  setText('#ssLat', '±' + Math.round(28 - 21 * Math.min(1, Math.max(0, f))) + '°');
 }
 function renderCycTable(){
   const rows = CYC.slice(1, 8).map(([c, t0, t1, M], i) => { const nx = CYC[i + 2][1], done = c < 25;
@@ -757,7 +768,7 @@ pBtn.onclick = () => { playing = !playing; pBtn.textContent = playing ? '⏸' : 
 let last = 0;
 function tick(now){
   if (!playing) return;
-  if (now && last){ year = Math.min(2030, year + (now - last) / 1000 * 2.5); yIn.value = year; renderCycle(); if (year >= 2030){ playing = false; pBtn.textContent = '▶'; } }
+  if (now && last){ year = Math.min(2030, year + (now - last) / 1000 * 2.5); yIn.value = year; renderCycle(year < 2030); if (year >= 2030){ playing = false; pBtn.textContent = '▶'; } }
   last = now || 0; requestAnimationFrame(tick);
 }
 new ResizeObserver(() => requestAnimationFrame(drawChart)).observe(ssBox); new ResizeObserver(() => requestAnimationFrame(drawDisc)).observe(discBox);

@@ -50,6 +50,15 @@
 .chk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;color:var(--ink)}
 
 #tlStage{min-height:430px}
+#tlOut{display:grid;inline-size:max-content;max-inline-size:55%;flex:none;font-family:Nunito,"Microsoft YaHei",sans-serif;line-height:1.25}
+#tlOut>span{grid-area:1/1;align-self:center}
+#tlOut>[aria-hidden]{visibility:hidden}
+#info{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(9,auto);align-content:start}
+.tl-exhibit{display:grid;grid-column:1;grid-row:1 / span 9;grid-template-rows:subgrid;min-width:0}
+.tl-exhibit[inert]{visibility:hidden}
+.tl-exhibit>.tag,.tl-exhibit>.speak{justify-self:start}
+.tl-exhibit>.ctlrow{align-content:start;align-items:start}
+.tl-photo{display:grid}
 #lifeBox{min-height:560px}
 .styles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .styles button{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:10px 8px;font-weight:800;font-size:14px;text-align:left}
@@ -89,9 +98,9 @@
   <div class="explorer">
     <div>
       <div class="stage card" id="tlStage"><canvas id="tlCv" aria-label="Music history timeline"></canvas></div>
-      <div class="timebar" style="margin-top:10px"><button id="tlPlay" aria-label="Play">▶</button><input type="range" id="tl" min="0" max="11" value="0" aria-label="Timeline stop"><output id="tlOut"></output></div>
+      <div class="timebar" style="margin-top:10px"><button id="tlPlay" aria-label="Play">▶</button><input type="range" id="tl" min="0" max="11" value="0" aria-label="Timeline stop"><output id="tlOut" class="lab-readout"><span id="tlYear"></span></output></div>
     </div>
-    <aside class="info card" id="info" aria-live="polite"></aside>
+    <aside class="info card" id="info"><div class="tl-exhibit" id="exhibit" aria-live="polite"></div></aside>
   </div>
   <div class="card" style="margin-top:16px;padding:18px 20px">
     <h3 style="margin:0 0 4px" data-zh="数据图：谁和谁生活在同一时代？">Data figure: who was alive at the same time?</h3>
@@ -262,7 +271,18 @@ const DEG_SOLF = ['do', 're', 'mi', 'fa', 'sol', 'la', 'ti'];
 /* 简谱 digit with octave dots as HTML: deg 0–6, oct −2…+2 */
 const jpHTML = (deg, oct, acc) => `<span class="jp">${acc ? `<small>${acc}</small>` : ''}${oct > 0 ? `<i class="up">${'·'.repeat(oct)}</i>` : ''}${deg + 1}${oct < 0 ? `<i class="dn">${'·'.repeat(-oct)}</i>` : ''}</span>`;
 /* canvas helper: size a canvas to its box (HiDPI) and return {g, W, H} or null */
-function fit(cv, box){ const r = (box || cv.parentElement).getBoundingClientRect(); if (!r.width) return null; const d = Math.min(devicePixelRatio || 1, 2); cv.width = r.width * d; cv.height = r.height * d; const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height); return { g, W:r.width, H:r.height }; }
+function fit(cv, box){
+  const r = box.getBoundingClientRect();
+  if (!r.width || !r.height) return null;
+  const d = Math.min(devicePixelRatio || 1, 2), w = Math.floor(r.width * d), h = Math.floor(r.height * d);
+  if (cv.width !== w) cv.width = w;
+  if (cv.height !== h) cv.height = h;
+  const g = cv.getContext('2d');
+  g.save();
+  g.setTransform(d, 0, 0, d, 0, 0);
+  g.clearRect(0, 0, r.width, r.height);
+  return { g, W:r.width, H:r.height };
+}
 const onRedraw = (box, fn) => { new ResizeObserver(() => requestAnimationFrame(fn)).observe(box); addEventListener('labtheme', () => requestAnimationFrame(fn)); matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => requestAnimationFrame(fn)); };
 
 const MB = MissionBar(Lab.$('#mbar'), [ { id:'m1', n:o('Time travel','时间旅行') }, { id:'m2', n:o('Seven styles','七种风格') }, { id:'m3', n:o('Curator','博物馆馆长') } ],
@@ -328,7 +348,8 @@ function sketch(id){
 /* ================= Mission 1: timeline ================= */
 const TL = { i:0, seen:new Set([0]), heard:new Set(), timer:null };
 (function(){
-  const cv = Lab.$('#tlCv'), st = Lab.$('#tlStage'), sl = Lab.$('#tl'); let hits = [];
+  const cv = Lab.$('#tlCv'), st = Lab.$('#tlStage'), sl = Lab.$('#tl'), exhibit = Lab.$('#exhibit'), year = Lab.$('#tlYear'); let hits = [];
+  const yearText = stop => Lab.L(stop.yl).replace(/年$/, '');
   /* non-linear year axis: ancient times squeezed */
   const AX = [[-500, 0], [700, .2], [1600, .3], [2025, 1]], pos = y => { for (let k = 1; k < AX.length; k++) if (y <= AX[k][0]) return AX[k - 1][1] + (y - AX[k - 1][0]) / (AX[k][0] - AX[k - 1][0]) * (AX[k][1] - AX[k - 1][1]); return 1; };
   function draw(){
@@ -346,19 +367,60 @@ const TL = { i:0, seen:new Set([0]), heard:new Set(), timer:null };
       if (on || W > 700){ const ty = y + s.lo + (s.lo < 0 ? (on ? -4 : 0) : (on ? 4 : 0)); g.font = (on ? '800 13px' : '700 11px') + ' Nunito, sans-serif'; g.fillStyle = on ? css('--ink') : css('--ink-2');
         g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = css('--stage-1'); const tx = Lab.L(s.n), hw = g.measureText(tx).width / 2 + 6, cx = Math.max(hw, Math.min(W - hw, x)); g.strokeText(tx, cx, ty); g.fillText(tx, cx, ty); g.lineWidth = 1; }
       hits.push({ i, x, y }); });
+    g.restore();
   }
-  function go(i){ TL.i = i; sl.value = i; TL.seen.add(i); Lab.$('#tlOut').textContent = Lab.L(STOPS[i].yl).replace(/年$/, ''); info(); draw(); LIFE.draw && LIFE.draw(); stars(); }
+  function go(i){
+    if (i === TL.i) return;
+    TL.i = i;
+    if (+sl.value !== i) sl.value = i;
+    TL.seen.add(i);
+    renderStop();
+    LIFE.draw && LIFE.draw();
+    stars();
+  }
+  function renderStop(){
+    const text = yearText(STOPS[TL.i]);
+    if (year.textContent !== text) year.textContent = text;
+    info();
+    draw();
+  }
   function stars(){ const s = (TL.seen.size >= 8 ? 1 : 0) + (TL.seen.size >= 12 ? 1 : 0) + (TL.heard.size >= 6 ? 1 : 0); MB.star('m1', s); }
-  function info(){
-    const s = STOPS[TL.i], L = Lab.L, f = s.f[Lab.lang] || s.f.en, rec = REC[s.id], pic = PIC[s.id];
-    Lab.$('#info').innerHTML = `<span class="tag">${L(s.sub)} · ${L(s.yl)}</span><h3><span class="dot" style="background:${s.c}"></span>${L(s.n)}</h3>
-      ${pic ? LabPhotos.figure(pic) : ''}
+  function exhibitMarkup(s){
+    const L = Lab.L, f = L(s.f), rec = REC[s.id], pic = PIC[s.id];
+    return `<span class="tag">${L(s.sub)} · ${L(s.yl)}</span><h3><span class="dot" style="background:${s.c}"></span>${L(s.n)}</h3>
+      <div class="tl-photo">${pic ? LabPhotos.figure(pic) : ''}</div>
       <div class="ctlrow"><button class="btn" id="sk">${L(o('🎵 Style sketch','🎵 风格小样'))}</button>${rec ? `<button class="btn ghost" id="rc">${L(o('🎧 Real recording','🎧 真实录音'))}</button>` : ''}</div>
       <ul>${f.map(x => `<li>${x}</li>`).join('')}</ul>
       <div class="memory"><b>${L(o('Memory hint','记忆口诀'))}</b>${L(s.mem)}</div>
       <div class="mix"><b>${L(o('⚠️ Don’t mix up:','⚠️ 易错点：'))}</b>${L(s.mix)}</div>
       <button class="speak" id="say">${L(Lab.UI.listen)}</button>
       <div class="nav"><button id="iPrev">◀</button><button id="iNext">▶</button></div>`;
+  }
+  function reserveStops(){
+    const template = document.createElement('template');
+    const sizes = [], years = [];
+    // The shared rows use the largest exhibit at this width, including its translated caption.
+    for (const s of STOPS){
+      template.innerHTML = exhibitMarkup(s);
+      const copy = document.createElement('div');
+      copy.className = 'tl-exhibit';
+      copy.inert = true;
+      copy.setAttribute('aria-hidden', 'true');
+      template.content.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      template.content.querySelector('.lp-imgwrap')?.replaceChildren();
+      copy.append(template.content);
+      sizes.push(copy);
+      const label = document.createElement('span');
+      label.setAttribute('aria-hidden', 'true');
+      label.textContent = yearText(s);
+      years.push(label);
+    }
+    exhibit.parentElement.replaceChildren(exhibit, ...sizes);
+    year.parentElement.replaceChildren(year, ...years);
+  }
+  function info(){
+    const s = STOPS[TL.i], L = Lab.L, f = L(s.f), rec = REC[s.id];
+    exhibit.innerHTML = exhibitMarkup(s);
     Lab.$('#sk').onclick = () => { sketch(s.id); TL.heard.add(s.id); stars(); };
     if (rec) Lab.$('#rc').onclick = () => { LabPhotos.open(rec); TL.heard.add(s.id); stars(); };
     Lab.$('#say').onclick = () => Lab.speak(L(s.n) + '. ' + L(s.yl) + '. ' + f.join(' '));
@@ -369,8 +431,8 @@ const TL = { i:0, seen:new Set([0]), heard:new Set(), timer:null };
   cv.addEventListener('mousemove', e => { const rc = cv.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top; cv.style.cursor = hits.some(q => Math.hypot(q.x - x, q.y - y) < 18) ? 'pointer' : 'default'; });
   Lab.$('#tlPlay').onclick = () => { const b = Lab.$('#tlPlay'); if (TL.timer){ clearInterval(TL.timer); TL.timer = null; b.textContent = '▶'; return; } b.textContent = '⏸'; if (TL.i >= STOPS.length - 1) go(0);
     TL.timer = setInterval(() => { if (TL.i >= STOPS.length - 1){ clearInterval(TL.timer); TL.timer = null; b.textContent = '▶'; return; } go(TL.i + 1); }, 2600); };
-  TL.refresh = () => { info(); draw(); }; TL.year = () => STOPS[TL.i].y;
-  onRedraw(st, draw); Lab.onLang(() => { go(TL.i); });
+  TL.refresh = () => { reserveStops(); renderStop(); }; TL.year = () => STOPS[TL.i].y;
+  onRedraw(st, draw); Lab.onLang(() => { TL.refresh(); stars(); });
 })();
 
 /* ===== Data figure: lifespans ===== */
@@ -392,6 +454,7 @@ const LIVES = [
       g.fillStyle = css('--ink'); g.textAlign = 'right'; g.font = '800 12px Nunito, sans-serif'; g.fillText(Lab.L(p.n), l - 6, y + h / 2 + 4);
       g.textAlign = 'left'; g.fillStyle = css('--ink-2'); g.font = '700 10.5px Nunito, sans-serif'; const lab = (p.e === 'jazz' && p.a === 1868 ? 'c. ' : '') + p.a + '–' + p.b; if (X(p.b) + 64 < W) g.fillText(lab, X(p.b) + 4, y + h / 2 + 4); else { g.fillStyle = '#fff'; g.fillText(lab, X(p.a) + 4, y + h / 2 + 4); } });
     const yr = typeof TL !== 'undefined' && TL.year ? TL.year() : 1700; if (yr >= 1660){ g.strokeStyle = css('--ink'); g.lineWidth = 2; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(X(yr), t - 4); g.lineTo(X(yr), H - b); g.stroke(); g.setLineDash([]); g.lineWidth = 1; }
+    g.restore();
   };
   onRedraw(box, LIFE.draw); Lab.onLang(LIFE.draw);
 })();

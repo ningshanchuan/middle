@@ -45,6 +45,7 @@
   .tr-figure svg{display:block;width:100%;height:auto;background-color:#111d36;background-image:linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px);background-size:24px 24px;color:#f0f4ff}
   .tr-figure figcaption{padding:10px 14px;color:var(--ink-2);font-size:.9rem}
   .tr-figure svg text{fill:currentColor;font:800 18px Nunito,"Microsoft YaHei",system-ui,sans-serif;paint-order:stroke;stroke:#111d36;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+  .tr-figure svg text.lab-readout{font-variant-numeric:tabular-nums}
   .tr-figure svg line,.tr-figure svg path,.tr-figure svg polyline,.tr-figure svg polygon{stroke-linejoin:round;stroke-linecap:round}
   .tr-opp{color:#ffc97c}.tr-adj{color:#7de9c7}.tr-hyp{color:#9fbdff}.tr-angle{color:#f5aefa}.tr-reference{color:#9baccc}
   svg .tr-stroke{fill:none;stroke:currentColor;stroke-width:3}
@@ -64,6 +65,9 @@
   .tr-formula{max-width:100%;overflow:auto;min-width:0;padding:4px 1px;line-height:1.65}
   .tr-formula .katex{font-size:1.06em}
   .tr-formula:not(:has(.katex)){overflow-wrap:anywhere}
+  #angle-out{--lab-readout-width:2.9em}
+  #ratios .tr-values .tr-formula{block-size:calc(1.8em + 8px);white-space:nowrap}
+  #complement-live{white-space:nowrap}
   .tr-readout{font-variant-numeric:tabular-nums}
   .tr-rule{border-left:4px solid var(--brand);background:var(--surface-2);padding:9px 12px;border-radius:7px}
   .tr-work summary,.tr-practice summary{cursor:pointer;font-weight:800;padding:5px 0}
@@ -124,10 +128,10 @@
         <path id="ratio-small" class="tr-guide tr-reference"/>
         <path id="ratio-corner" class="tr-stroke tr-reference"/>
         <path id="ratio-arc" class="tr-stroke tr-angle"/>
-        <text id="ratio-angle" class="tr-angle"></text>
-        <text id="ratio-x" text-anchor="middle" class="tr-adj"></text>
-        <text id="ratio-y" class="tr-opp"></text>
-        <text id="ratio-h" text-anchor="end" class="tr-hyp"></text>
+        <text id="ratio-angle" class="tr-angle lab-readout"></text>
+        <text id="ratio-x" text-anchor="middle" textLength="72" class="tr-adj lab-readout"></text>
+        <text id="ratio-y" text-anchor="start" textLength="72" class="tr-opp lab-readout"></text>
+        <text id="ratio-h" text-anchor="end" textLength="72" class="tr-hyp lab-readout"></text>
         <g id="angle-drag">
           <circle r="29" fill="transparent"/>
           <circle r="10" fill="#f5aefa" stroke="#111d36" stroke-width="3" pointer-events="none"/>
@@ -150,7 +154,7 @@
         <div class="timebar">
           <button type="button" id="sweep" aria-pressed="false">▶</button>
           <input id="ratio-theta" type="range" min="15" max="75" value="35">
-          <output id="angle-out" for="ratio-theta"></output>
+          <output id="angle-out" class="lab-readout lab-readout-fixed" for="ratio-theta"></output>
         </div>
       </div>
       <div class="tr-slider">
@@ -493,7 +497,7 @@
     path(id, 'M' + point(x - size, y) + ' V' + (y - size) + ' H' + x);
   }
   function math(el, source, fallback) {
-    const k = window.katex && window.katex.render && $('#trig-math-style').media === 'all';
+    const k = window.katex && window.katex.render && $('#trig-math-style')?.media === 'all';
     const key = (k ? 'tex:' : 'text:') + source;
     if (el.dataset.rendered === key) return;
     el.dataset.rendered = key;
@@ -507,7 +511,10 @@
     for (const id of ids) $('#' + id).addEventListener('input', render);
   }
   function pressed(selector, key, active) {
-    for (const button of $$(selector)) button.setAttribute('aria-pressed', String(button.dataset[key] === String(active)));
+    for (const button of $$(selector)) {
+      const value = String(button.dataset[key] === String(active));
+      if (button.getAttribute('aria-pressed') !== value) button.setAttribute('aria-pressed', value);
+    }
   }
   function rightTriangle(prefix, x0, y0, dx, dy, angle) {
     const x1 = x0 + dx, y1 = y0 - dy;
@@ -524,7 +531,7 @@
   const origin = { x: 100, y: 258 };
   const ratioTheta = $('#ratio-theta');
   const sweep = $('#sweep');
-  let timer = null;
+  let sweepFrame = null;
   const graphX = theta => 58 + (theta - Number(ratioTheta.min)) * 382 / (Number(ratioTheta.max) - Number(ratioTheta.min));
   const graphY = ratio => 197 - 43 * ratio;
   const curves = [
@@ -540,8 +547,8 @@
     path('ratio-graph-' + name, 'M' + samples.join(' L'));
   }
 
-  function drawRatios() {
-    const theta = input('ratio-theta'), h = input('ratio-size'), a = radians(theta);
+  function drawRatioGeometry(theta, h) {
+    const a = radians(theta);
     const x = h * Math.cos(a), y = h * Math.sin(a), scale = 19;
     const dx = scale * x, dy = scale * y;
     const { x1, y1 } = rightTriangle('ratio', origin.x, origin.y, dx, dy, theta);
@@ -549,18 +556,26 @@
     const half = origin.x + dx / 2;
     path('ratio-small', 'M' + point(origin.x, origin.y) + ' H' + half + ' V' + (origin.y - dy / 2));
     attr('angle-drag', { transform: 'translate(' + point(x1, y1) + ')' });
-    label('ratio-angle', 17, origin.y - 14, 'θ = ' + theta + '°');
-    label('ratio-x', (origin.x + x1) / 2, origin.y + 28, 'x = ' + fixed(x));
-    label('ratio-y', x1 + 12, (origin.y + y1) / 2 - 2, 'y = ' + fixed(y));
-    label('ratio-h', (origin.x + x1) / 2 - 7, (origin.y + y1) / 2 - 12, 'h = ' + fixed(h));
-    textAt('angle-out', theta + '°');
-    textAt('size-out', fixed(h));
-    pressed('[data-angle]', 'angle', theta);
+    attr('ratio-angle', { x:17, y:origin.y - 14 });
+    attr('ratio-x', { x:(origin.x + x1) / 2, y:origin.y + 28 });
+    attr('ratio-y', { x:x1 + 12, y:(origin.y + y1) / 2 - 2 });
+    attr('ratio-h', { x:(origin.x + x1) / 2 - 7, y:(origin.y + y1) / 2 - 12 });
     const guideX = graphX(theta);
     segment('ratio-graph-guide', point(guideX, 25), point(guideX, 197));
     for (const { name, evaluate } of curves) {
       attr('ratio-graph-' + name + '-dot', { cx:guideX, cy:graphY(evaluate(a)) });
     }
+  }
+  function renderRatioReadouts(theta, h) {
+    const a = radians(theta);
+    const x = h * Math.cos(a), y = h * Math.sin(a);
+    textAt('ratio-angle', 'θ = ' + theta + '°');
+    textAt('ratio-x', 'x = ' + x.toFixed(2));
+    textAt('ratio-y', 'y = ' + y.toFixed(2));
+    textAt('ratio-h', 'h = ' + h.toFixed(2));
+    textAt('angle-out', theta + '°');
+    textAt('size-out', fixed(h));
+    pressed('[data-angle]', 'angle', theta);
     [
       ['sine-live', 'sin', 'y', 'h', y, h],
       ['cosine-live', 'cos', 'x', 'h', x, h],
@@ -579,8 +594,13 @@
     eq('complement-live', '\\sin' + texDegrees(theta) + '=\\cos' + texDegrees(90 - theta) + texRelation(sin, shown) + shown,
       'sin ' + theta + '° = cos ' + (90 - theta) + '° ' + relation(sin, shown) + ' ' + shown);
   }
+  function drawRatios() {
+    const theta = input('ratio-theta'), h = input('ratio-size');
+    drawRatioGeometry(theta, h);
+    renderRatioReadouts(theta, h);
+  }
   function updateSweep() {
-    const playing = timer !== null;
+    const playing = sweepFrame !== null;
     const name = L(playing ? bilingual('Pause the changing angle', '暂停角度变化') : bilingual('Play the changing angle', '自动改变角度'));
     sweep.setAttribute('aria-label', name);
     sweep.title = name;
@@ -588,24 +608,38 @@
     textAt('sweep', playing ? '❚❚' : '▶');
   }
   function pauseSweep() {
-    window.clearInterval(timer);
-    timer = null;
+    if (sweepFrame === null) return;
+    cancelAnimationFrame(sweepFrame);
+    sweepFrame = null;
     updateSweep();
+    drawRatios();
   }
   function setAngle(value) {
     ratioTheta.value = value;
     drawRatios();
   }
   sweep.addEventListener('click', () => {
-    if (timer !== null) {
+    if (sweepFrame !== null) {
       pauseSweep();
       return;
     }
     if (ratioTheta.value === ratioTheta.max) setAngle(ratioTheta.min);
-    timer = window.setInterval(() => {
-      setAngle(input('ratio-theta') + 1);
-      if (ratioTheta.value === ratioTheta.max) pauseSweep();
-    }, 100);
+    const start = input('ratio-theta'), started = performance.now(), end = Number(ratioTheta.max);
+    let nextReadout = started + 250;
+    function advance(now) {
+      const theta = Math.min(end, start + Math.max(0, now - started) / 100);
+      const displayAngle = Math.floor(theta);
+      ratioTheta.value = displayAngle;
+      if (theta === end) { pauseSweep(); return; }
+      const h = input('ratio-size');
+      drawRatioGeometry(theta, h);
+      if (now >= nextReadout) {
+        renderRatioReadouts(displayAngle, h);
+        nextReadout = now + 250;
+      }
+      sweepFrame = requestAnimationFrame(advance);
+    }
+    sweepFrame = requestAnimationFrame(advance);
     updateSweep();
   });
   ratioTheta.addEventListener('input', () => { pauseSweep(); drawRatios(); });
@@ -945,8 +979,8 @@
   }
   Lab.onLang(renderLesson);
   // Upgrade the plain-text formulas once both KaTeX resources have loaded.
-  $('#trig-math-script').addEventListener('load', renderLesson, { once:true });
-  $('#trig-math-style').addEventListener('load', renderLesson, { once:true });
+  $('#trig-math-script')?.addEventListener('load', renderLesson, { once:true });
+  $('#trig-math-style')?.addEventListener('load', renderLesson, { once:true });
   $$('[data-say]').forEach(button => button.addEventListener('click', () => {
     const content = $('#' + button.dataset.say);
     const speech = content.cloneNode(true);

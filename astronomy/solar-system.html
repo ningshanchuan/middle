@@ -27,7 +27,11 @@
 .stat{background:var(--surface-2);border-radius:10px;padding:6px 10px;font-weight:800;font-size:14px;line-height:1.3}
 .stat small{display:block;color:var(--ink-2);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
 .pill output{min-width:92px;font-variant-numeric:tabular-nums}
-.datepill{font-variant-numeric:tabular-nums}
+.datepill{inline-size:24em;max-inline-size:100%;white-space:nowrap}
+#playBtn{min-inline-size:7.25em}
+#raceOut{--lab-readout-width:8ch}
+#raceTbl td:last-child b{--lab-readout-width:3ch}
+#raceMsg,#predMsg{min-block-size:3lh}
 .pbtns{display:flex;flex-wrap:wrap;gap:6px}
 .pbtns button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .pbtns button i{width:12px;height:12px;border-radius:50%;display:inline-block}
@@ -53,6 +57,9 @@
 .kp canvas{position:absolute;inset:0;width:100%;height:100%}
 .counter small{display:block;font-size:12px;color:var(--ink-2);font-weight:700}
 @media (max-width:760px){ .advgrid{grid-template-columns:1fr} }
+@media (width > 980px){
+  #compare > div:nth-child(2) > div:nth-child(2){--lab-scroll-enabled:1}
+}
 </style>
 </head>
 <body data-subject="astronomy" data-topic="solar-system">
@@ -70,6 +77,7 @@
     <div class="stage card space" id="stage" data-3d>
       <div class="toolbar">
         <button class="tbtn on" id="playBtn" data-zh="⏸ 暂停">⏸ Pause</button>
+        <button class="tbtn" id="followBtn" aria-pressed="false" disabled data-zh="🎥 跟随天体">🎥 Follow body</button>
         <button class="tbtn" id="resetBtn" data-zh="⌂ 重置">⌂ Reset</button>
         <button class="tbtn" id="tourBtn" data-zh="🚀 太阳系之旅（故事）">🚀 Grand tour (story)</button>
         <button class="tbtn" id="scaleBtn" data-zh="📏 真实距离">📏 True distances</button>
@@ -78,7 +86,7 @@
       </div>
       <div class="bottombar">
         <div class="pill"><span data-zh="⏩ 时间速度">⏩ Time speed</span><input id="speed" type="range" min="0" max="100" value="45"><output id="speedOut"></output></div>
-        <div class="pill datepill" id="datePill"></div>
+        <div class="pill datepill lab-readout" id="datePill"></div>
         <div class="tip" data-zh="拖动旋转 · 滚轮缩放 · 点击天体 · 选中后镜头会跟随它">Drag to rotate · Scroll to zoom · Click a body · the camera follows it</div>
       </div>
     </div>
@@ -115,14 +123,14 @@
     <p data-zh="选一颗行星，按真实比例和地球比大小，并查看它的数据。然后输入你的体重，看看你在别的世界上会有多重。">Pick a planet to compare its true size with Earth and read its data. Then type your weight to see what a scale would read on other worlds.</p>
   </div>
   <div class="sim">
-    <div class="card simside">
+    <div class="card simside" data-lab-scroll-stage>
       <div class="pbtns" id="cmpBtns"></div>
       <div class="simbox card" id="sizeBox" style="box-shadow:none"><canvas id="sizeCv"></canvas></div>
       <label class="ctl" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sunEdge"> <span data-zh="同时画出太阳的边缘（同一比例）">Also draw the edge of the Sun (same scale)</span></label>
       <div class="result" id="sizeMsg"></div>
       <div class="stats" id="cmpStats"></div>
     </div>
-    <div class="card simside">
+    <div class="card simside" data-lab-scroll-panel>
       <h3 data-zh="⚖️ 你在其他世界有多重？">⚖️ Your weight on other worlds</h3>
       <div class="inrow">
         <span data-zh="我在地球上的体重：">My weight on Earth:</span>
@@ -161,7 +169,7 @@
   <div class="sim">
     <div class="card simbox space" id="raceBox" style="min-height:460px;background:#070b18"><canvas id="raceCv" aria-label="Top view of the eight planets orbiting the Sun at their true periods"></canvas></div>
     <div class="card simside">
-      <div class="timebar"><button id="raceRun" aria-label="Play">▶</button><input id="raceT" type="range" min="0" max="59800" step="1" value="0" aria-label="Elapsed time"><output id="raceOut">0 d</output></div>
+      <div class="timebar"><button id="raceRun" aria-label="Play">▶</button><input id="raceT" type="range" min="0" max="59800" step="1" value="0" aria-label="Elapsed time"><output id="raceOut" class="lab-readout lab-readout-fixed">0 d</output></div>
       <div><span class="muted" style="font-size:14px;font-weight:700" data-zh="⏩ 时间加速：每秒走过">⏩ Time warp: each second is</span>
         <div class="seg" id="warpSeg" style="margin-top:6px"><button data-w="7" data-zh="1 周">1 week</button><button data-w="30" class="on" data-zh="1 个月">1 month</button><button data-w="365" data-zh="1 年">1 year</button><button data-w="3650" data-zh="10 年">10 years</button></div></div>
       <label class="ctl" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="raceTrue"> <span data-zh="用真实距离画轨道（内行星会挤在一起）">Draw orbits at true distances (inner planets get crowded)</span></label>
@@ -545,6 +553,7 @@ Lab.sort(Lab.$('#sort'), {
   ];
   const nm = k => Lab.L(BODIES[k].name), col = k => BODIES[k].color;
   const st = { t:0, warp:30, run:false, target:null, last:0 };
+  let raceFrame = 0, nextRaceReadout = 0;
   const cv = $('#raceCv'), box = $('#raceBox'), tIn = $('#raceT'), out = $('#raceOut');
   const fmtT = d => d < 730 ? (isZh() ? `${Math.round(d)} 天` : `${Math.round(d)} d`) : (isZh() ? `${(d / 365.25).toFixed(1)} 年` : `${(d / 365.25).toFixed(1)} yr`);
   const fmtYr = d => d < 1000 ? (isZh() ? `${d} 天` : `${d} days`) : (isZh() ? `${(d / 365.25).toFixed(1)} 年` : `${(d / 365.25).toFixed(1)} yrs`);
@@ -575,22 +584,40 @@ Lab.sort(Lab.$('#sort'), {
     g.fillStyle = '#a6b3cf'; g.font = '700 12px Nunito'; g.textAlign = 'left';
     g.fillText(Lab.L(tru ? o('Orbits at true relative distances','轨道按真实的相对距离画') : o('Orbit sizes squeezed to fit · speeds are real','轨道大小经过压缩 · 速度是真实的')), 10, 18);
   }
+  const write = (el, text) => { if (el.textContent !== text) el.textContent = text; };
   function table(){
     $('#raceTbl').innerHTML = `<tr><th>${Lab.L(o('Planet','行星'))}</th><th>${Lab.L(o('One year','一年'))}</th><th>${Lab.L(o('Speed','速度'))}</th><th>${Lab.L(o('Laps','圈数'))}</th></tr>` +
-      PL.map(p => `<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${col(p.k)};margin-right:6px"></i>${nm(p.k)}</td><td>${fmtYr(p.T)}</td><td>${p.v} ${isZh() ? '千米/秒' : 'km/s'}</td><td><b>${Math.floor(st.t / p.T + 1e-9)}</b></td></tr>`).join('');
-    const me = Math.floor(st.t / 88.0), ne = st.t / 59800;
-    $('#raceMsg').textContent = st.t < 1 ? Lab.L(o('Press ▶ or drag the time slider.','按 ▶ 或拖动时间滑块。')) :
-      (isZh() ? `已经过了 ${fmtT(st.t)}：水星跑了 ${me} 圈，海王星才跑完 ${(ne * 100).toFixed(ne < .1 ? 1 : 0)}% 圈。` : `${fmtT(st.t)} have passed: Mercury has done ${me} laps, Neptune only ${(ne * 100).toFixed(ne < .1 ? 1 : 0)}% of one lap.`);
-    $('#raceMsg').className = 'result good';
+      PL.map(p => `<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${col(p.k)};margin-right:6px"></i>${nm(p.k)}</td><td>${fmtYr(p.T)}</td><td>${p.v} ${isZh() ? '千米/秒' : 'km/s'}</td><td><b class="lab-readout lab-readout-fixed"></b></td></tr>`).join('');
   }
-  function setT(t){ st.t = Math.max(0, Math.min(59800, t)); tIn.value = Math.round(st.t); out.textContent = fmtT(st.t); table(); draw(); }
-  function setRun(r){ st.run = r; $('#raceRun').textContent = r ? '⏸' : '▶'; if (r && st.t >= 59800) setT(0); st.last = performance.now(); if (r) requestAnimationFrame(loop); }
+  function raceReadout(){
+    write(out, fmtT(st.t));
+    Lab.$$('#raceTbl td:last-child b').forEach((el, i) => write(el, String(Math.floor(st.t / PL[i].T + 1e-9))));
+    const me = Math.floor(st.t / 88.0), ne = st.t / 59800;
+    const msg = st.t < 1 ? Lab.L(o('Press ▶ or drag the time slider.','按 ▶ 或拖动时间滑块。')) :
+      (isZh() ? `已经过了 ${fmtT(st.t)}：水星跑了 ${me} 圈，海王星才跑完 ${(ne * 100).toFixed(ne < .1 ? 1 : 0)}% 圈。` : `${fmtT(st.t)} have passed: Mercury has done ${me} laps, Neptune only ${(ne * 100).toFixed(ne < .1 ? 1 : 0)}% of one lap.`);
+    write($('#raceMsg'), msg);
+  }
+  function setT(t, read = true){
+    st.t = Math.max(0, Math.min(59800, t)); tIn.value = Math.round(st.t);
+    if (read){ nextRaceReadout = performance.now() + 250; raceReadout(); }
+    draw();
+  }
+  function setRun(r){
+    cancelAnimationFrame(raceFrame);
+    st.run = r; write($('#raceRun'), r ? '⏸' : '▶');
+    if (r && st.t >= 59800) setT(0);
+    st.last = performance.now();
+    if (r) raceFrame = requestAnimationFrame(loop); else raceReadout();
+  }
+  document.addEventListener('visibilitychange', () => { st.last = performance.now(); });
   function loop(now){
     if (!st.run) return;
-    const dt = Math.min(.1, (now - st.last) / 1000); st.last = now;
-    if (st.target != null){ const step = Math.max(st.target / 2.5 * dt, 1); if (st.t + step >= st.target){ setT(st.target); st.target = null; setRun(false); predReveal(); return; } setT(st.t + step); }
-    else { setT(st.t + st.warp * dt); if (st.t >= 59800) return setRun(false); }
-    requestAnimationFrame(loop);
+    const dt = Math.max(0, (now - st.last) / 1000); st.last = now;
+    const next = st.t + (st.target == null ? st.warp : st.target / 2.5) * dt;
+    if (st.target != null && next >= st.target){ setT(st.target); st.target = null; setRun(false); predReveal(); return; }
+    setT(next, now >= nextRaceReadout);
+    if (st.t >= 59800){ setRun(false); return; }
+    raceFrame = requestAnimationFrame(loop);
   }
   $('#raceRun').onclick = () => { st.target = null; setRun(!st.run); };
   tIn.oninput = () => { st.target = null; setRun(false); setT(+tIn.value); };
@@ -643,7 +670,8 @@ Lab.sort(Lab.$('#sort'), {
   }
   window.SSRace = { setT, run:() => setRun(true), pick:predPick, state:st };
   new ResizeObserver(draw).observe(box);
-  Lab.onLang(() => { setT(st.t); predRender(); light(); });
+  $('#raceMsg').classList.add('good');
+  Lab.onLang(() => { table(); setT(st.t); predRender(); light(); });
   addEventListener('labtheme', draw);
 })();
 /*/deep*/</script>
@@ -926,18 +954,24 @@ cPath.computeLineDistances(); scene.add(cPath); orbitLines.push(cPath);
 function updCometPath(){ const a = cPathG.attributes.position; CPATH.forEach((v, i) => { const s = toScene(v); a.setXYZ(i, s.x, s.y, s.z); }); a.needsUpdate = true; cPath.computeLineDistances(); }
 
 /* ---------- time, scale, labels, orbits ---------- */
-let playing = true, days = 0, dps = 10, labelsOn = true, follow = null, lastUI = 0;
+let playing = true, days = 0, dps = 10, labelsOn = true, follow = null, lastModelTime = null;
+document.addEventListener('visibilitychange', () => { lastModelTime = null; });
+const dateReadout = Lab3D.readout('#datePill');
+function updateDate(immediate = false){
+  const count = Math.floor(days).toLocaleString('en-US'), years = (days / 365.25).toFixed(1);
+  dateReadout(Lab.L(o(`📅 ${count} Earth days (≈ ${years} years)`, `📅 已过 ${count} 个地球日(约 ${years} 年)`)), immediate);
+}
 const speedEl = Lab.$('#speed'); speedEl.value = 60;
 const readSpeed = () => { dps = Math.pow(10, (+speedEl.value - 40) / 20); };
 function uiText(){
   const z = Lab.lang === 'zh', s = dps >= 365 ? (z ? `${(dps / 365.25).toFixed(1)} 年` : `${(dps / 365.25).toFixed(1)} yr`) : dps >= 1 ? (z ? `${dps.toFixed(dps < 10 ? 1 : 0)} 天` : `${dps.toFixed(dps < 10 ? 1 : 0)} days`) : (z ? `${(dps * 24).toFixed(1)} 小时` : `${(dps * 24).toFixed(1)} h`);
   Lab.$('#speedOut').textContent = z ? `1 秒 = ${s}` : `1 s = ${s}`;
-  Lab.$('#datePill').textContent = z ? `📅 已过 ${Math.floor(days).toLocaleString()} 个地球日(约 ${(days / 365.25).toFixed(1)} 年)` : `📅 ${Math.floor(days).toLocaleString('en-US')} Earth days (≈ ${(days / 365.25).toFixed(1)} years)`;
+  updateDate(true);
   const pb = Lab.$('#playBtn'); pb.dataset.en = playing ? '⏸ Pause' : '▶ Play'; pb.dataset.zh = playing ? '⏸ 暂停' : '▶ 播放'; pb.textContent = z ? pb.dataset.zh : pb.dataset.en; pb.classList.toggle('on', playing);
 }
 speedEl.oninput = () => { readSpeed(); uiText(); };
 readSpeed();
-Lab.$('#playBtn').onclick = () => { playing = !playing; uiText(); };
+Lab.$('#playBtn').onclick = () => { playing = !playing; lastModelTime = performance.now() / 1000; uiText(); };
 Lab.$('#labelBtn').onclick = () => { labelsOn = !labelsOn; labels.forEach(L => L.visible = labelsOn); Lab.$('#labelBtn').classList.toggle('on', labelsOn); };
 Lab.$('#orbitBtn').onclick = e => { const on = !orbitLines[0].visible; orbitLines.forEach(l => l.visible = on); e.currentTarget.classList.toggle('on', on); };
 function setScale(on, moveCam = true){
@@ -947,7 +981,7 @@ function setScale(on, moveCam = true){
   if (moveCam && !follow){ on ? ctx.flyToPose([0, 150, 250], [0, 0, 0], 1600) : ctx.home(); }
 }
 Lab.$('#scaleBtn').onclick = () => { if (story.active) story.stop(); setScale(sTarget < .5); };
-Lab.$('#resetBtn').onclick = () => { story.stop(); follow = null; App.select(null, true); setScale(false, false); ctx.home(); };
+Lab.$('#resetBtn').onclick = () => { story.stop(); stopFollow(null); App.select(null, true); setScale(false, false); ctx.home(); };
 Lab.onLang(uiText);
 
 /* ---------- picking, hover, camera follow ---------- */
@@ -960,28 +994,44 @@ ctx.onPick((k, h, e) => {
   App.select(key, false);
 });
 const objFor = k => k === 'moon' ? moonGrp : k === 'comet' ? comet : P[k] ? P[k].grp : null;
+const followBtn = Lab.$('#followBtn');
+function syncFollow(k = App.sel){
+  followBtn.disabled = !objFor(k);
+  followBtn.classList.toggle('on', !!follow);
+  followBtn.setAttribute('aria-pressed', String(!!follow));
+}
+function stopFollow(k){ follow = null; syncFollow(k); }
 function focus(k){
-  follow = null;
+  stopFollow(k);
   if (!k) return ctx.home();
   if (k === 'sun') return ctx.flyTo(new V(0, 0, 0), sMode > .5 ? 9 : 16);
   if (k === 'belt' || k === 'kuiper'){ const r = mapR(k === 'belt' ? 2.7 : 42); return ctx.flyToPose([r * .25, r * 1.0, r * 1.45], [0, 0, 0], 1300); }
   const fac = 1 - .55 * sTarget, size = k === 'moon' ? SIZE.earth * .27 : k === 'comet' ? 1.1 : SIZE[k];
-  follow = { obj:objFor(k), phase:0, dist:Math.max(2.2, size * fac * 7 + (k === 'saturn' ? 3 : 1.2)), last:null };
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  if (dir.y < .25){ dir.y = .35; dir.normalize(); }
+  ctx.flyToPose(camera.position.toArray(), controls.target.toArray(), 0);
+  follow = { obj:objFor(k), offset:dir.multiplyScalar(Math.max(2.2, size * fac * 7 + (k === 'saturn' ? 3 : 1.2))) };
+  syncFollow(k);
 }
+followBtn.onclick = () => {
+  if (follow) stopFollow();
+  else { follow = { obj:objFor(App.sel), offset:null }; syncFollow(); }
+};
 App.three = { focus, ctx, setScale: on => setScale(on) };
 const wp = new V(), tmp = new V();
 function updFollow(dt){
   if (!follow) return;
   follow.obj.getWorldPosition(wp);
-  if (follow.phase < 1.6){
-    follow.phase += dt; const k = 1 - Math.exp(-dt * 3.2);
-    const dir = tmp.copy(camera.position).sub(controls.target).normalize();
-    if (dir.y < .25){ dir.y = .35; dir.normalize(); }
-    controls.target.lerp(wp, k); camera.position.lerp(wp.clone().addScaledVector(dir, follow.dist), k);
-  } else if (follow.last){ tmp.copy(wp).sub(follow.last); controls.target.add(tmp); camera.position.add(tmp); }
-  follow.last = (follow.last || new V()).copy(wp);
+  const alpha = -Math.expm1(-dt * 5);
+  tmp.copy(wp).sub(controls.target).multiplyScalar(alpha);
+  controls.target.add(tmp); camera.position.add(tmp);
+  if (follow.offset){
+    tmp.copy(controls.target).add(follow.offset);
+    camera.position.lerp(tmp, alpha);
+    if (camera.position.distanceToSquared(tmp) < .000025) follow.offset = null;
+  }
 }
-controls.addEventListener('start', () => { if (follow && follow.phase < 1.6) follow.phase = 1.6; });
+controls.addEventListener('start', () => { if (follow) follow.offset = null; });
 
 /* ---------- guided story: grand tour ---------- */
 const TOUR = [
@@ -997,18 +1047,20 @@ const TOUR = [
 ];
 const story = Lab3D.story('#stage', TOUR, i => {
   const k = TOUR[i].k;
-  if (k === 'scale'){ follow = null; App.select(null, true); sTarget = 1; Lab.$('#scaleBtn').classList.add('on'); ctx.flyToPose([0, 150, 250], [0, 0, 0], 1800); return; }
+  if (k === 'scale'){ stopFollow(null); App.select(null, true); sTarget = 1; Lab.$('#scaleBtn').classList.add('on'); ctx.flyToPose([0, 150, 250], [0, 0, 0], 1800); return; }
   if (sTarget) { sTarget = 0; Lab.$('#scaleBtn').classList.remove('on'); }
-  if (k === 'inner'){ follow = null; App.select(null, true); ctx.flyToPose([0, 13, 15], [0, 0, 0]); return; }
+  if (k === 'inner'){ stopFollow(null); App.select(null, true); ctx.flyToPose([0, 13, 15], [0, 0, 0]); return; }
   App.select(k, false);
-}, () => { setScale(false, false); follow = null; App.select(null, true); ctx.home(); });
+}, () => { setScale(false, false); stopFollow(null); App.select(null, true); ctx.home(); });
 Lab.$('#tourBtn').onclick = () => story.start();
 
 /* ---------- per-frame ---------- */
 ctx.onFrame((dt, t) => {
   const ds = sTarget - sMode, moving = Math.abs(ds) > 1e-4;
   if (moving) sMode += Math.sign(ds) * Math.min(Math.abs(ds), dt * .55);
-  const dd = playing ? dps * dt : 0, fac = 1 - .55 * sMode, sel = App.sel; days += dd;
+  const elapsed = lastModelTime === null ? 0 : Math.max(0, t - lastModelTime);
+  lastModelTime = t;
+  const dd = playing ? dps * elapsed : 0, fac = 1 - .55 * sMode, sel = App.sel; days += dd;
   /* Sun */
   sunMat.uniforms.uT.value = t;
   const sr = 2.6 * (1 - sMode) + .75 * sMode; sun.scale.setScalar(sr);
@@ -1018,7 +1070,7 @@ ctx.onFrame((dt, t) => {
     const p = P[k], b = B[k], r = mapR(b.au);
     p.theta += TAU / b.yr * dd;
     p.grp.position.set(r * Math.cos(p.theta), 0, -r * Math.sin(p.theta)); p.grp.scale.setScalar(SIZE[k] * fac);
-    const w = TAU * 24 / b.rot; if (playing) p.mesh.rotation.y += Math.sign(w) * Math.min(Math.abs(w * dps), 2.5) * dt;
+    const w = TAU * 24 / b.rot; if (playing) p.mesh.rotation.y += Math.sign(w) * Math.min(Math.abs(w * dps), 2.5) * elapsed;
     p.orbit.scale.setScalar(r);
     const on = sel === k; p.orbit.material.opacity = on ? .85 : .28; p.orbit.material.color.set(on ? 0xffd27a : 0x8090c0);
     p.mat.emissive.set(on ? b.color : '#000000').multiplyScalar(on ? .16 + .1 * Math.sin(t * 4) : 0);
@@ -1045,8 +1097,8 @@ ctx.onFrame((dt, t) => {
   if (moving) updCometPath();
   cPath.material.opacity = sel === 'comet' ? .7 : .3;
   /* camera follow + UI */
-  updFollow(dt);
-  if (t - lastUI > .2){ lastUI = t; uiText(); }
+  updFollow(elapsed);
+  if (playing) updateDate();
 });
 updCometPath();
 renderInfo(); renderChips();

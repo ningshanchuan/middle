@@ -67,6 +67,13 @@
 @media (max-width:760px){ .advgrid{grid-template-columns:1fr} }
 @media (max-width:980px){ .scopegrid{grid-template-columns:1fr} .story{grid-template-columns:1fr 1fr} }
 @media (max-width:560px){ #thumbBox{min-height:360px} #cephBox{min-height:380px} #ladderBox{min-height:460px} .pill input[type=range]{width:90px} .stage .seg button{padding:5px 8px;font-size:13px} .steps3{grid-template-columns:1fr} .story{grid-template-columns:1fr} }
+#dayOut{--lab-readout-width:10ch} #scShift{inline-size:100%;white-space:nowrap}
+@media (width > 560px){
+  #candles > div:nth-child(5) > div:nth-child(2){--lab-scroll-enabled:1}
+}
+@media (width > 980px){
+  div.scopegrid > div.simside{--lab-scroll-enabled:1}
+}
 </style>
 </head>
 <body data-subject="astronomy" data-topic="measuring-distance">
@@ -125,13 +132,13 @@
     <aside class="info card" id="info" aria-live="polite"></aside>
   </div>
   <div class="chips" id="chips"></div>
-  <div class="timebar" id="orbitBar"><button id="orbitPlay" aria-label="Play">▶</button><input id="day" type="range" min="0" max="365" step="1" value="0" aria-label="Day of the year"><output id="dayOut">Jan 1</output></div>
+  <div class="timebar" id="orbitBar"><button id="orbitPlay" aria-label="Play">▶</button><input id="day" type="range" min="0" max="365" step="1" value="0" aria-label="Day of the year"><output id="dayOut" class="lab-readout lab-readout-fixed">Jan 1</output></div>
   <div class="scopegrid">
-    <div class="card simbox" id="scopeBox"><canvas id="scopeCv" aria-label="Telescope view: the nearby star shifting against background stars"></canvas></div>
-    <div class="card simside">
+    <div class="card simbox" id="scopeBox" data-lab-scroll-stage><canvas id="scopeCv" aria-label="Telescope view: the nearby star shifting against background stars"></canvas></div>
+    <div class="card simside" data-lab-scroll-panel>
       <h3 data-zh="🔭 望远镜里看到的">🔭 What the telescope sees</h3>
       <div class="counters">
-        <div class="counter"><b id="scShift">–</b><span data-zh="和 1 月 1 日相比的移动">shift since January 1</span></div>
+        <div class="counter"><b id="scShift" class="lab-readout">–</b><span data-zh="和 1 月 1 日相比的移动">shift since January 1</span></div>
         <div class="counter"><b id="scTotal">–</b><span data-zh="1 月到 7 月的总移动 = 2 × 测到的角度">total Jan→Jul shift = 2 × measured angle</span></div>
         <div class="counter"><b id="scDist">–</b><span data-zh="距离 d = 基线（天文单位）÷ 测到的角度（角秒）">distance d = baseline (AU) ÷ measured angle (″)</span></div>
         <div class="counter"><b id="scLy">–</b><span data-zh="换算成光年（1 秒差距 ≈ 3.26 光年）">in light-years (1 parsec ≈ 3.26 ly)</span></div>
@@ -210,12 +217,12 @@
     </div>
   </div>
   <div class="grid2" style="margin-top:16px">
-    <div class="card figcard">
+    <div class="card figcard" data-lab-scroll-stage>
       <h3 data-zh="📊 图表：造父变星的周光关系">📊 Figure: the Cepheid period–luminosity relation</h3>
       <div id="plBox"><canvas id="plCv" aria-label="Chart of Cepheid luminosity against pulsation period"></canvas></div>
       <p class="figcap" data-zh="横轴：周期（天，对数刻度）；纵轴：可见光光度（太阳的倍数，对数刻度）。直线：用哈勃望远镜测量的银河系造父变星视差标定的周光关系（Benedict 等，2007）。圆点按这条关系标出（近似值）；真实恒星会在直线上下约 ±20% 的范围内散开（阴影带）。">Horizontal: period in days (log scale). Vertical: visible-light luminosity in Suns (log scale). Line: the period–luminosity relation calibrated with Hubble parallaxes of Milky Way Cepheids (Benedict et al. 2007). Dots are placed using that relation (approximate); real stars scatter about ±20% around the line (shaded band).</p>
     </div>
-    <div class="card figcard">
+    <div class="card figcard" data-lab-scroll-panel>
       <h3 data-zh="👩‍🔬 亨丽埃塔·勒维特的发现">👩‍🔬 Henrietta Leavitt’s discovery</h3>
       <div class="story" style="grid-template-columns:1fr 1fr;margin-top:6px">
         <div class="box"><h3 data-zh="19 世纪 90 年代 · 哈佛的“计算员”">1890s · Harvard “computer”</h3><p data-zh="勒维特在哈佛天文台工作，一张一张地检查玻璃底片，比较恒星的亮度。当时女性不被允许操作大望远镜。">Leavitt worked at Harvard College Observatory comparing star brightnesses on glass photographic plates, one by one. Women then were not allowed to run the big telescopes.</p></div>
@@ -409,9 +416,7 @@ function pxOutputs(){
   const B = PX.B, pm = PX.p * B, dpc = 1 / PX.p;
   Lab.$('#pOut').textContent = fmtArc(PX.p);
   Lab.$('#baseOut').textContent = zh() ? `${B.toFixed(1)} 天文单位` : `${B.toFixed(1)} AU`;
-  Lab.$('#dayOut').textContent = dayLabel(PX.day);
-  const off = PX.offset(PX.day), off0 = PX.offset(0), sh = Math.hypot(off[0] - off0[0], off[1] - off0[1]);
-  Lab.$('#scShift').textContent = fmtArc(sh);
+  pxTimeOutputs(true);
   Lab.$('#scTotal').textContent = fmtArc(2 * pm);
   Lab.$('#scDist').innerHTML = zh() ? `${B.toFixed(1)} ÷ ${fmtArc(pm)} = ${sig(dpc, 3)} 秒差距` : `${B.toFixed(1)} ÷ ${fmtArc(pm)} = ${sig(dpc, 3)} pc`;
   Lab.$('#scLy').textContent = fmtLy(dpc * PC_LY);
@@ -422,12 +427,18 @@ function pxOutputs(){
 }
 Lab.$('#pAng').oninput = e => { PX.p = pFromSl(+e.target.value); const near = STAR_ORDER.find(k => Math.abs(Math.log10(STARS[k].p / PX.p)) < .004); PX.sel = near || 'custom'; renderInfo(); renderChips(); pxOutputs(); if (PX.three) PX.three.update(); };
 Lab.$('#base').oninput = e => { PX.B = +e.target.value; renderInfo(); pxOutputs(); if (PX.three) PX.three.update(); };
+const writeDay = Lab3D.readout('#dayOut'), writeShift = Lab3D.readout('#scShift');
+function pxTimeOutputs(immediate){
+  const off = PX.offset(PX.day), off0 = PX.offset(0);
+  writeDay(dayLabel(PX.day), immediate);
+  writeShift(fmtArc(Math.hypot(off[0] - off0[0], off[1] - off0[1])), immediate);
+}
 Lab.$('#day').oninput = e => { PX.day = +e.target.value; PX.playing = false; Lab.$('#orbitPlay').textContent = '▶'; pxOutputs(); };
-Lab.$('#orbitPlay').onclick = () => { PX.playing = !PX.playing; Lab.$('#orbitPlay').textContent = PX.playing ? '⏸' : '▶'; };
-PX.tick = dt => { if (!PX.playing) return; PX.day = (PX.day + dt * 40) % 365; Lab.$('#day').value = PX.day; pxOutputs(); };
+Lab.$('#orbitPlay').onclick = () => { PX.playing = !PX.playing; Lab.$('#orbitPlay').textContent = PX.playing ? '⏸' : '▶'; pxTimeOutputs(true); };
+PX.tick = dt => { if (!PX.playing) return; PX.day = (PX.day + dt * 40) % 365; Lab.$('#day').value = PX.day; pxTimeOutputs(false); };
 /* if the 3D module never loads (offline), still animate the time bar */
 let pxLast = performance.now();
-(function pxLoop(now){ requestAnimationFrame(pxLoop); const dt = Math.min(.05, (now - pxLast) / 1000 || 0); pxLast = now; if (!PX.three) PX.tick(dt); if (window.drawScope) drawScope(); })(performance.now());
+(function pxLoop(now){ requestAnimationFrame(pxLoop); const dt = (now - pxLast) / 1000; pxLast = now; if (!PX.three) PX.tick(dt); if (window.drawScope) drawScope(); })(performance.now());
 Lab.onLang(() => { renderInfo(); renderChips(); pxOutputs(); });
 </script>
 <script>
@@ -694,13 +705,14 @@ function cephOutputs(){
 Lab.$('#cephPlay').onclick = () => { if (CP.t >= cTmax() - .01) CP.t = 0; CP.playing = !CP.playing; Lab.$('#cephPlay').textContent = CP.playing ? '⏸' : '▶'; };
 Lab.$('#cephT').oninput = e => { CP.t = +e.target.value / 1000 * cTmax(); CP.playing = false; Lab.$('#cephPlay').textContent = '▶'; cephOutputs(); drawCeph(); };
 Lab.$('#cpClear').onclick = () => { CP.marks = []; CP.Pm = null; cephOutputs(); drawCeph(); drawPL(); };
+cNoise();
 let cLast = performance.now();
 (function cLoop(now){ requestAnimationFrame(cLoop); const dt = Math.min(.05, (now - cLast) / 1000 || 0); cLast = now;
   if (CP.playing){ CP.t = Math.min(cTmax(), CP.t + dt * cTarget().P / 2.2); if (CP.t >= cTmax()){ CP.playing = false; Lab.$('#cephPlay').textContent = '▶'; }
     Lab.$('#cephTOut').textContent = `${CP.t.toFixed(1)} ${zh() ? '天' : 'd'}`; Lab.$('#cephT').value = Math.round(CP.t / cTmax() * 1000); }
   if (CP.playing || (now / 1000 % 1) < .02) drawCeph();
 })(performance.now());
-cNoise(); redraws.push(drawCeph);
+redraws.push(drawCeph);
 
 /* ----- Figure: period–luminosity chart ----- */
 const PL_STARS = [[o('δ Cep','仙王座 δ'), 5.366], [o('η Aql','天鹰座 η'), 7.177], [o('ζ Gem','双子座 ζ'), 10.15], [o('V1 (M31)','V1（M31）'), 31.4], [o('ℓ Car','船底座 ℓ'), 35.56], [o('RS Pup','船尾座 RS'), 41.39]];
@@ -1171,8 +1183,11 @@ Lab.$('#labelBtn').onclick = () => { labelsOn = !labelsOn; Lab.$('#labelBtn').cl
 
 /* ---------- per frame ---------- */
 let lt = 0;
+let previousFrame;
 ctx.onFrame((dt, t) => {
-  PX.tick(dt);
+  const elapsed = dt && previousFrame !== undefined ? t - previousFrame : 0;
+  previousFrame = t;
+  PX.tick(elapsed);
   const e = earthAt(PX.day); earth.position.copy(e); earth.rotation.y += dt * 1.5;
   setLine(sightNow, e, through(e, star.position));
   starGlow.scale.setScalar(2.4 + .15 * Math.sin(t * 3));

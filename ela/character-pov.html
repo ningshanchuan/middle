@@ -94,6 +94,11 @@
 .arc .card{padding:18px;display:flex;flex-direction:column;gap:10px}
 .arc .stave{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
 .arc blockquote{margin:0;font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:19px;line-height:1.55;border-left:5px solid var(--brand);padding:4px 0 4px 14px}
+.arc-slot,#arcQs{display:grid}
+.arc-slot>*,#arcQs>*{grid-area:1/1}
+.arc-slot>[aria-hidden],#arcQs>[inert]{visibility:hidden}
+#arcOut{--lab-readout-width:72px;font-family:Nunito,monospace}
+#arcVal{--lab-readout-width:5.5ch;text-align:right}
 .arcsvg{width:100%;height:auto;display:block}
 @media (max-width:980px){.ev-wrap,.pov,.arc{grid-template-columns:1fr}}
 </style>
@@ -170,18 +175,18 @@
   </div>
   <div class="arc">
     <div class="card">
-      <div class="timebar"><button id="arcPlay" aria-label="Play">▶</button><input id="arcR" type="range" min="0" max="6" step="1" value="0" aria-label="Story moment"><output id="arcOut">1</output></div>
-      <span class="stave" id="arcStave"></span>
-      <blockquote id="arcQ"></blockquote>
-      <span class="orig" id="arcQo"></span>
-      <p id="arcWhat" style="margin:0"></p>
-      <div class="tmeter"><span data-zh="慷慨指数">Generosity</span><div class="mb-bar"><i id="arcBar"></i></div><span id="arcVal"></span></div>
+      <div class="timebar"><button id="arcPlay" aria-label="Play">▶</button><input id="arcR" type="range" min="0" max="6" step="1" value="0" aria-label="Story moment"><output id="arcOut" class="lab-readout lab-readout-fixed">1</output></div>
+      <span class="stave arc-slot lab-readout"><span id="arcStave"></span></span>
+      <blockquote class="arc-slot"><span id="arcQ"></span></blockquote>
+      <span class="orig arc-slot"><span id="arcQo"></span></span>
+      <p class="arc-slot" style="margin:0"><span id="arcWhat"></span></p>
+      <div class="tmeter"><span data-zh="慷慨指数">Generosity</span><div class="mb-bar"><i id="arcBar"></i></div><span id="arcVal" class="lab-readout lab-readout-fixed"></span></div>
       <svg class="arcsvg" id="arcSvg" viewBox="0 0 700 170" role="img" aria-label="Generosity graph"></svg>
       <small class="muted" data-zh="慷慨指数是我们根据情节给出的示意评分（0–10），不是测量数据。">Generosity is our own rating of each scene (0–10), not a measurement.</small>
     </div>
     <div class="card qcard">
       <h3 data-zh="检查站">Checkpoint</h3>
-      <div id="arcQs"></div>
+      <div id="arcQs"><div id="arcLock" class="muted"></div><div id="arcAnswers" inert></div></div>
       <div class="result" id="arcMsg" aria-live="polite"></div>
       <div class="mix"><b data-zh="⚠️ 易错点：">⚠️ Don’t mix up:</b><span data-zh="“动态人物”指内心发生了重要变化的人物，不是“动作多”的人物。“静态人物”从头到尾基本不变——比如寓言里的狐狸。">“Dynamic” means the character changes inside — not that they move around a lot. A static character stays basically the same, like the Fox in a fable.</span></div>
       <div class="memory"><b data-zh="记忆口诀">Memory hint</b><span data-zh="动态 = 变了；静态 = 没变。扁平人物只有一种性格，圆形人物有好几面。">Dynamic = changed; static = stayed. Flat = one trait; round = many sides.</span></div>
@@ -375,27 +380,52 @@ const ARC = [
   { st:o('Stave 5 · Christmas morning', '第五章 · 圣诞节早晨'), g:10, q:'“I am as light as a feather, I am as happy as an angel, I am as merry as a school-boy.”', qz:'“我轻得像一根羽毛，快乐得像一个天使，高兴得像一个小学生。”', w:o('He sends the Cratchits a prize turkey, raises Bob’s salary and becomes “as good a man as the good old city knew”.', '他给克拉奇特家送去一只得奖的大火鸡，给鲍勃涨了工资，成了“这座古老城市里最好的人”。') }
 ];
 const AR = { seen:new Set([0]), ans:{} };
+function arcText(id, text){
+  const el = Lab.$('#' + id), value = String(text);
+  if (el.textContent !== value) el.textContent = value;
+}
+const arcCopy = {
+  arcStave:a => L(a.st),
+  arcQ:a => Lab.lang === 'zh' ? a.qz : a.q,
+  arcQo:a => Lab.lang === 'zh' ? a.q : '',
+  arcWhat:a => L(a.w)
+};
+function arcReserveText(){
+  // Stack each line's alternatives so its longest wrapped version reserves the space.
+  for (const [id, text] of Object.entries(arcCopy)){
+    const live = Lab.$('#' + id), sizes = ARC.map(a => {
+      const span = document.createElement('span');
+      span.setAttribute('aria-hidden', 'true');
+      span.textContent = text(a);
+      return span;
+    });
+    live.parentElement.replaceChildren(live, ...sizes);
+  }
+}
 function arcRender(){
   const i = +Lab.$('#arcR').value, A = ARC[i];
-  Lab.$('#arcOut').textContent = i + 1; Lab.$('#arcStave').textContent = L(A.st);
-  Lab.$('#arcQ').textContent = Lab.lang === 'zh' ? A.qz : A.q; Lab.$('#arcQo').textContent = Lab.lang === 'zh' ? A.q : '';
-  Lab.$('#arcWhat').textContent = L(A.w); Lab.$('#arcBar').style.width = A.g * 10 + '%'; Lab.$('#arcVal').textContent = A.g + '/10';
+  arcText('arcOut', i + 1);
+  for (const [id, text] of Object.entries(arcCopy)) arcText(id, text(A));
+  const width = A.g * 10 + '%', bar = Lab.$('#arcBar');
+  if (bar.style.width !== width) bar.style.width = width;
+  arcText('arcVal', A.g + '/10');
   const x = k => 40 + k * 103, y = g => 150 - g * 13;
   Lab.$('#arcSvg').innerHTML = `<line x1="30" y1="150" x2="680" y2="150" stroke="var(--line)" stroke-width="2"/>
     <polyline points="${ARC.map((a, k) => x(k) + ',' + y(a.g)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linejoin="round"/>
     ${ARC.map((a, k) => `<circle cx="${x(k)}" cy="${y(a.g)}" r="${k === i ? 11 : 7}" fill="${AR.seen.has(k) ? 'var(--accent)' : 'var(--surface)'}" stroke="var(--accent)" stroke-width="3"/><text x="${x(k)}" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink-2)">${k < 3 ? '1' : k - 1}</text>`).join('')}
     <text x="30" y="16" font-size="13" font-weight="800" fill="var(--ink-2)">${esc(L(o('Generosity by stave', '各章慷慨指数')))}</text>`;
-  arcQsRender();
+  const locked = AR.seen.size < ARC.length;
+  Lab.$('#arcLock').inert = !locked;
+  Lab.$('#arcAnswers').inert = locked;
+  arcText('arcLock', L(o('Visit all 7 moments on the slider to unlock the questions', '把滑块上的 7 个时刻都看一遍，才能解锁问题')) + ` (${AR.seen.size}/7)`);
 }
 const AQ = [
   { q:o('Is Scrooge a static or a dynamic character?', '斯克鲁奇是静态人物还是动态人物？'), opts:[o('Dynamic — he changes deeply inside', '动态人物——他的内心发生了深刻变化'), o('Static — he stays the same', '静态人物——他始终没变')], a:0 },
   { q:o('Which detail is the STRONGEST evidence that he has changed?', '哪个细节最能证明他变了？'), opts:[o('He raises Bob Cratchit’s salary.', '他给鲍勃·克拉奇特涨了工资。'), o('He says “Humbug!”', '他说“胡扯！”'), o('Marley’s ghost wears a chain.', '马利的鬼魂戴着锁链。'), o('He is frightened by a ghost.', '他被鬼魂吓到了。')], a:0 }
 ];
 function arcQsRender(){
-  const locked = AR.seen.size < ARC.length;
-  Lab.$('#arcQs').innerHTML = locked ? `<p class="muted" style="margin:0">${L(o('Visit all 7 moments on the slider to unlock the questions', '把滑块上的 7 个时刻都看一遍，才能解锁问题'))} (${AR.seen.size}/7)</p>`
-    : AQ.map((Q, qi) => `<p style="margin:8px 0 6px;font-weight:800">${qi + 1}. ${esc(L(Q.q))}</p><div class="choices">${Q.opts.map((op, k) => `<button data-q="${qi}" data-k="${k}" ${AR.ans[qi] != null ? 'disabled' : ''} class="${AR.ans[qi] != null ? (k === Q.a ? 'right' : (k === AR.ans[qi] ? 'wrong' : '')) : ''}">${esc(L(op))}</button>`).join('')}</div>`).join('');
-  Lab.$$('#arcQs button').forEach(b => b.onclick = () => { const qi = +b.dataset.q; if (AR.ans[qi] != null) return; AR.ans[qi] = +b.dataset.k; arcQsRender();
+  Lab.$('#arcAnswers').innerHTML = AQ.map((Q, qi) => `<p style="margin:8px 0 6px;font-weight:800">${qi + 1}. ${esc(L(Q.q))}</p><div class="choices">${Q.opts.map((op, k) => `<button data-q="${qi}" data-k="${k}" ${AR.ans[qi] != null ? 'disabled' : ''} class="${AR.ans[qi] != null ? (k === Q.a ? 'right' : (k === AR.ans[qi] ? 'wrong' : '')) : ''}">${esc(L(op))}</button>`).join('')}</div>`).join('');
+  Lab.$$('#arcAnswers button').forEach(b => b.onclick = () => { const qi = +b.dataset.q; if (AR.ans[qi] != null) return; AR.ans[qi] = +b.dataset.k; arcQsRender();
     if (Object.keys(AR.ans).length === AQ.length){ const right = AQ.filter((Q, k) => AR.ans[k] === Q.a).length; M.award('arc', 1 + right);
       Lab.$('#arcMsg').textContent = right === 2 ? '✅ ' + L(o('Checkpoint passed! Actions prove change better than feelings or warnings.', '通过检查站！行动比感受或警告更能证明变化。')) : '❌ ' + L(o('Look again: what does Scrooge DO differently in Stave 5?', '再看看：第五章里斯克鲁奇的“做法”有什么不同？'));
       Lab.$('#arcMsg').className = 'result ' + (right === 2 ? 'good' : 'bad'); } });
@@ -406,7 +436,7 @@ Lab.$('#arcPlay').onclick = () => { if (arcT){ clearInterval(arcT); arcT = null;
   const r = Lab.$('#arcR'); r.value = 0; r.oninput(); Lab.$('#arcPlay').textContent = '⏸';
   arcT = setInterval(() => { if (+r.value >= 6){ clearInterval(arcT); arcT = null; Lab.$('#arcPlay').textContent = '▶'; return; } r.value = +r.value + 1; r.oninput(); }, 2200); };
 Lab.$('#arcSay').onclick = () => { const A = ARC[+Lab.$('#arcR').value]; Lab.speak(L(A.st) + '. ' + (Lab.lang === 'zh' ? A.qz : A.q) + ' ' + L(A.w)); };
-Lab.onLang(() => { Lab.$('#arcSay').textContent = L(Lab.UI.listen); arcRender(); });
+Lab.onLang(() => { arcText('arcSay', L(Lab.UI.listen)); arcReserveText(); arcQsRender(); arcRender(); });
 
 /* ===================== quiz + sort ===================== */
 const QUIZ = [

@@ -59,6 +59,13 @@
 @media (max-width:760px){ .advgrid{grid-template-columns:1fr} }
 @media (max-width:980px){.readout{grid-template-columns:repeat(3,minmax(0,1fr))}.ctlrow{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){#stage{min-height:500px}.readout{grid-template-columns:1fr 1fr}.ctlrow{grid-template-columns:1fr}#stage .toolbar .tbtn{padding:5px 9px;font-size:13px}}
+#timeOut{--lab-readout-width:6ch}
+#skySum{min-block-size:8lh}
+#rSun,#rMoon{display:grid;min-block-size:3lh;column-gap:.25em}
+#rSun{grid-template-columns:minmax(0,1fr) 4ch}
+#rMoon{grid-template-columns:4ch minmax(0,1fr)}
+#rPlan{min-block-size:4lh}
+#rSunValue,#rMoonValue{display:inline-block;min-inline-size:4ch;white-space:nowrap}
 </style>
 </head>
 <body data-subject="astronomy" data-topic="sky-tonight">
@@ -88,7 +95,7 @@
     <aside class="info card" id="info" aria-live="polite"></aside>
   </div>
   <div class="card skyctl">
-    <div class="timebar"><button id="playBtn" aria-label="Play">▶</button><input type="range" id="timeSl" min="0" max="1440" step="5" value="540" aria-label="Time of night"><output id="timeOut">21:00</output></div>
+    <div class="timebar"><button id="playBtn" aria-label="Play">▶</button><input type="range" id="timeSl" min="0" max="1440" step="5" value="540" aria-label="Time of night"><output id="timeOut" class="lab-readout lab-readout-fixed">21:00</output></div>
     <div class="ctlrow">
       <label class="ctl"><span data-zh="📅 日期">📅 Date</span><input type="date" id="dateIn"></label>
       <div class="btnrow"><button class="btn ghost sm" data-dd="-1" data-zh="−1 天">−1 day</button><button class="btn ghost sm" data-dd="1" data-zh="+1 天">+1 day</button><button class="btn ghost sm" data-dd="30" data-zh="+30 天">+30 days</button><button class="btn sm" id="nowBtn" data-zh="现在">Now</button></div>
@@ -121,12 +128,12 @@
     </div>
   </div>
   <div class="readout">
-    <div class="counter"><b id="rClock">–</b><span data-zh="当地时间">local time</span></div>
-    <div class="counter"><b id="rLst">–</b><span data-zh="恒星时（哪一部分星空在头顶）">sidereal time (which sky is overhead)</span></div>
-    <div class="counter"><b id="rSun">–</b><span data-zh="太阳">the Sun</span></div>
-    <div class="counter"><b id="rMoon">–</b><span data-zh="月相（被照亮的比例）">Moon (part that is lit)</span></div>
-    <div class="counter"><b id="rPlan">–</b><span data-zh="地平线以上的肉眼行星">naked-eye planets above the horizon</span></div>
-    <div class="counter"><b id="rStars">–</b><span data-zh="此刻你能看到的恒星">stars you could see right now</span></div>
+    <div class="counter"><b id="rClock" class="lab-readout">–</b><span data-zh="当地时间">local time</span></div>
+    <div class="counter"><b id="rLst" class="lab-readout">–</b><span data-zh="恒星时（哪一部分星空在头顶）">sidereal time (which sky is overhead)</span></div>
+    <div class="counter"><b id="rSun" class="lab-readout"><strong id="rSunStatus">–</strong><strong id="rSunValue"></strong></b><span data-zh="太阳">the Sun</span></div>
+    <div class="counter"><b id="rMoon" class="lab-readout"><strong id="rMoonValue">–</strong><strong id="rMoonStatus"></strong></b><span data-zh="月相（被照亮的比例）">Moon (part that is lit)</span></div>
+    <div class="counter"><b id="rPlan" class="lab-readout">–</b><span data-zh="地平线以上的肉眼行星">naked-eye planets above the horizon</span></div>
+    <div class="counter"><b id="rStars" class="lab-readout">–</b><span data-zh="此刻你能看到的恒星">stars you could see right now</span></div>
   </div>
   <p class="cap" data-zh="数据：恒星与星座连线来自 d3-celestial 星表（依巴谷/耶鲁亮星星表，J2000 坐标，亮于 6 等）；行星位置用 NASA 喷气推进实验室（JPL）的“主要行星近似位置开普勒轨道根数”计算，月球用简化公式（误差约 0.5°），均为近似值；恒星距离为近似值。">Data: stars and constellation lines from the d3-celestial catalog (Hipparcos / Yale Bright Star data, J2000 positions, brighter than magnitude 6). Planet positions are computed from NASA JPL “Keplerian elements for approximate positions of the major planets”; the Moon uses a short formula (good to about 0.5°). All planet and Moon positions are approximate; star distances are approximate.</p>
 </section>
@@ -575,10 +582,17 @@ function objName(p){
   const n = DATA.names && DATA.names[hip]; if (n){ if (n.name) return isZh() && n.zh ? n.zh : n.name; const c = DATA.cons[n.c]; if (n.desig) return n.desig + ' ' + (c ? (isZh() ? c.zh : c.en) : n.c); }
   return 'HIP ' + hip;
 }
-function update(){
+function setText(selector, value){ const el = Lab.$(selector), text = String(value); if (el.textContent !== text) el.textContent = text; }
+let nextSkyRead = 0;
+function update(animate = false){
   SKY.F = frameFor(SKY.utc(), SKY.lat, SKY.lon); main.draw(); if (window.FIND) FIND.refresh();
-  Lab.$('#timeSl').value = SKY.min; Lab.$('#timeOut').textContent = SKY.clock(); Lab.$('#dateIn').value = SKY.day;
-  readouts(); if (!SKY.sel) updateSummary(); else if (!SKY.playing) renderInfo();
+  Lab.$('#timeSl').value = SKY.min;
+  if (!animate) Lab.$('#dateIn').value = SKY.day;
+  if (!animate || performance.now() >= nextSkyRead){
+    readouts();
+    if (!SKY.sel) updateSummary();
+    else if (!SKY.playing) renderInfo();
+  }
 }
 function viewText(){
   const V = main.V, el = Lab.$('#viewTxt');
@@ -589,18 +603,25 @@ let lastVisCount = 0;
 function afterDraw(api, lim){ // count stars visible above the horizon in the whole sky
   if (!DATA.ok) return; const U = SKY.F.U; let n = 0;
   for (let i = 0; i < DATA.N; i++) if (DATA.MAG[i] <= lim && DATA.X[i] * U[0] + DATA.Y[i] * U[1] + DATA.Z[i] * U[2] > 0) n++;
-  lastVisCount = n; Lab.$('#rStars').textContent = nf(n);
+  lastVisCount = n;
+  if (!SKY.playing) setText('#rStars', nf(n));
 }
 function sunState(F){ const h = altOf(F, F.B.sun.v);
   return { h, word: h > 0 ? o('Day','白天') : h > -6 ? o('Twilight (dusk/dawn)','暮光（黄昏/黎明）') : h > -18 ? o('Twilight, getting dark','天色渐暗的暮光') : o('Full night','完全的黑夜') }; }
 function planetsUp(F){ return PLANETS.filter(p => altOf(F, F.B[p].v) > 0); }
 function readouts(){
+  nextSkyRead = performance.now() + 250;
+  setText('#timeOut', SKY.clock());
+  setText('#rStars', nf(lastVisCount));
   const F = SKY.F, off = SKY.off(), ss = sunState(F), m = F.B.moon, up = planetsUp(F);
-  Lab.$('#rClock').textContent = SKY.clock() + ' (UTC' + (off >= 0 ? '+' : '−') + Math.abs(off) + ')';
-  const l = F.lst / 15; Lab.$('#rLst').textContent = pad2(Math.floor(l)) + 'h ' + pad2(Math.floor(l % 1 * 60)) + 'm';
-  Lab.$('#rSun').textContent = Lab.L(ss.word) + ' · ' + ss.h.toFixed(0) + '°';
-  Lab.$('#rMoon').textContent = (m.frac * 100).toFixed(0) + '% · ' + Lab.L(m.waxing ? o('waxing','渐盈') : o('waning','渐亏')) + (altOf(F, m.v) > 0 ? '' : Lab.L(o(' · set',' · 已落')));
-  Lab.$('#rPlan').textContent = up.length ? up.map(p => Lab.L(BODY[p].n)).join(isZh() ? '、' : ', ') : Lab.L(o('none','没有'));
+  setText('#rClock', SKY.clock() + ' (UTC' + (off >= 0 ? '+' : '−') + Math.abs(off) + ')');
+  const l = F.lst / 15;
+  setText('#rLst', pad2(Math.floor(l)) + 'h ' + pad2(Math.floor(l % 1 * 60)) + 'm');
+  setText('#rSunStatus', Lab.L(ss.word) + ' · ');
+  setText('#rSunValue', ss.h.toFixed(0) + '°');
+  setText('#rMoonValue', (m.frac * 100).toFixed(0) + '%');
+  setText('#rMoonStatus', ' · ' + Lab.L(m.waxing ? o('waxing','渐盈') : o('waning','渐亏')) + (altOf(F, m.v) > 0 ? '' : Lab.L(o(' · set',' · 已落'))));
+  setText('#rPlan', up.length ? up.map(p => Lab.L(BODY[p].n)).join(isZh() ? '、' : ', ') : Lab.L(o('none','没有')));
 }
 /* ----- info panel ----- */
 const KEY = {
@@ -619,9 +640,10 @@ function updateSummary(){
   const el = Lab.$('#skySum'); if (!el) return; const F = SKY.F, ss = sunState(F), up = planetsUp(F), loc = LOCS[SKY.loc], m = F.B.moon, ma = altOf(F, m.v);
   const where = Math.abs(SKY.lat - loc.lat) < 0.01 ? Lab.L(loc.n) : (isZh() ? `纬度 ${SKY.lat.toFixed(1)}°` : `latitude ${SKY.lat.toFixed(1)}°`);
   const pl = up.map(p => `<b>${Lab.L(BODY[p].n)}</b>${isZh() ? "（" : " ("}${Lab.L(dirWord(azOf(F, F.B[p].v)))} ${altOf(F, F.B[p].v).toFixed(0)}°${isZh() ? "）" : ")"}`).join(isZh() ? '、' : ', ');
-  el.innerHTML = isZh()
+  const html = isZh()
     ? `${where}，${SKY.day} ${SKY.clock()}：${Lab.L(ss.word)}（太阳高度 ${ss.h.toFixed(0)}°）。月球被照亮 ${(m.frac * 100).toFixed(0)}%，${ma > 0 ? `在${Lab.L(dirWord(azOf(F, m.v)))}方 ${ma.toFixed(0)}° 高` : '此刻在地平线以下'}。地平线以上的行星：${pl || '没有'}。`
     : `${where}, ${SKY.day} at ${SKY.clock()}: ${Lab.L(ss.word).toLowerCase()} (Sun ${ss.h.toFixed(0)}°). The Moon is ${(m.frac * 100).toFixed(0)}% lit and ${ma > 0 ? `${ma.toFixed(0)}° up in the ${Lab.L(dirWord(azOf(F, m.v)))}` : 'below the horizon'}. Planets up: ${pl || 'none'}.`;
+  if (el.innerHTML !== html) el.innerHTML = html;
 }
 function renderInfo(){
   const box = Lab.$('#info'), p = SKY.sel, F = SKY.F;
@@ -691,10 +713,10 @@ Lab.$('#darkSl').oninput = e => { SKY.dark = +e.target.value; darkText(); main.d
 Lab.$('#vDome').onclick = () => main.setView(180, 90, 180);
 Lab.$$('[data-look]').forEach(b => b.onclick = () => main.setView(+b.dataset.look, 28, 100));
 Lab.$('#zIn').onclick = () => main.zoom(1 / 1.3); Lab.$('#zOut').onclick = () => main.zoom(1.3);
-let playT = 0;
-Lab.$('#playBtn').onclick = () => { SKY.playing = !SKY.playing; Lab.$('#playBtn').textContent = SKY.playing ? '⏸' : '▶'; if (SKY.playing){ playT = 0; requestAnimationFrame(play); } else renderInfo(); };
-function play(t){ if (!SKY.playing) return; if (!playT) playT = t; const dt = Math.min(0.1, (t - playT) / 1000); playT = t;
-  SKY.min = (SKY.min + dt * 90) % 1440; SKY.min = Math.round(SKY.min * 100) / 100; update(); requestAnimationFrame(play); }
+let playT = 0, playFrame;
+Lab.$('#playBtn').onclick = () => { SKY.playing = !SKY.playing; Lab.$('#playBtn').textContent = SKY.playing ? '⏸' : '▶'; if (SKY.playing){ playT = performance.now(); playFrame = requestAnimationFrame(play); } else { cancelAnimationFrame(playFrame); update(); if (!SKY.sel) renderInfo(); } };
+function play(t){ if (!SKY.playing) return; const dt = (t - playT) / 1000; playT = t;
+  SKY.min = (SKY.min + dt * 90) % 1440; update(true); playFrame = requestAnimationFrame(play); }
 Lab.$('#latSl').value = SKY.lat;
 /* ----- load the catalog ----- */
 Promise.all([getJSON('stars.6.json'), getJSON('constellations.lines.json'), getJSON('constellations.json')]).then(([s, l, c]) => {
@@ -702,7 +724,7 @@ Promise.all([getJSON('stars.6.json'), getJSON('constellations.lines.json'), getJ
   getJSON('mw.json').then(js => { prepMW(js); main.draw(); if (window.FIND) FIND.refresh(); }).catch(() => {});
   getJSON('starnames.json').then(js => { DATA.names = js; }).catch(() => {});
 }).catch(() => { DATA.failed = true; const m = Lab.$('#skyMsg'); m.removeAttribute('data-zh'); m.textContent = Lab.L(o('⚠️ The real star catalog needs an internet connection (it loads from cdn.jsdelivr.net). The Sun, Moon and planets below are still computed.','⚠️ 真实星表需要联网加载（来自 cdn.jsdelivr.net）。下面的太阳、月球和行星位置仍然是计算出来的。')); m.style.alignItems = 'start'; m.style.paddingTop = '70px'; main.draw(); });
-Lab.onLang(() => { fillLoc(); latText(); darkText(); renderLayers(); viewText(); renderInfo(); if (SKY.F) readouts(); main.draw(); if (DATA.failed) Lab.$('#skyMsg').textContent = Lab.L(o('⚠️ The real star catalog needs an internet connection (it loads from cdn.jsdelivr.net). The Sun, Moon and planets below are still computed.','⚠️ 真实星表需要联网加载（来自 cdn.jsdelivr.net）。下面的太阳、月球和行星位置仍然是计算出来的。')); });
+Lab.onLang(() => { fillLoc(); latText(); darkText(); renderLayers(); viewText(); renderInfo(); main.draw(); if (SKY.F) readouts(); if (DATA.failed) Lab.$('#skyMsg').textContent = Lab.L(o('⚠️ The real star catalog needs an internet connection (it loads from cdn.jsdelivr.net). The Sun, Moon and planets below are still computed.','⚠️ 真实星表需要联网加载（来自 cdn.jsdelivr.net）。下面的太阳、月球和行星位置仍然是计算出来的。')); });
 SKY.F = frameFor(SKY.utc(), SKY.lat, SKY.lon);
 Lab.ready(() => update());
 /* ===== colours from the theme (canvas figures follow light/dark mode) ===== */

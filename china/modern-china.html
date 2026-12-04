@@ -70,6 +70,11 @@
 @media (max-width:980px){.tg-top{grid-template-columns:1fr}.tg-treaties,.tg-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.gloss{grid-template-columns:1fr}}
 @media (max-width:560px){.tg-clause{font-size:17px}#pmInfo .yr{font-size:36px}#pmStage{min-height:430px}#pmInfo{min-height:0}}
+#pmDetails{display:grid;grid-template-columns:minmax(0,1fr)}
+#pmDetails>*{grid-area:1/1;display:flex;flex-direction:column;gap:14px;margin:0}
+#pmDetails>[inert]{visibility:hidden}
+#pmInfo .note{min-block-size:1lh}
+
 </style>
 </head>
 <body data-subject="china" data-topic="modern-china">
@@ -103,9 +108,9 @@
         <button class="tbtn on" data-pl="r" data-zh="◆ 抗争与探索">◆ Resistance & reform</button>
       </div>
       <div class="bottombar"><div class="tip" id="pmTip"></div>
-        <div class="timebar pm-bar"><button id="pmPlay" aria-label="Play">▶</button><input id="pmYear" type="range" min="1839" max="1919" step="1" value="1839" aria-label="Year"><output id="pmOut">1839</output></div></div>
+        <div class="timebar pm-bar"><button id="pmPlay" aria-label="Play">▶</button><input id="pmYear" type="range" min="1839" max="1919" step="1" value="1839" aria-label="Year"><output id="pmOut" class="lab-readout lab-readout-fixed" style="--lab-readout-width:6ch">1839</output></div></div>
     </div>
-    <aside class="info card" id="pmInfo" aria-live="polite"></aside>
+    <aside class="info card" id="pmInfo" aria-live="polite"><div id="pmDetails"><div id="pmCurrent"></div></div><div class="nav"><button id="pmPrev"></button><button id="pmNext"></button></div></aside>
   </div>
   <div class="chips" id="pmTreaties"></div>
 </section>
@@ -775,7 +780,10 @@ const PEV = [
   const wave = () => { let w = 0; TYEARS.forEach(y => { if (y <= P.year && y !== 1901) w = y; }); return w; };
   function layout(){
     const r = stage.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); if (!r.width) return;
-    cv.width = r.width * d; cv.height = r.height * d; Object.assign(V, { W:r.width, H:r.height, d, small:r.width < 560 });
+    const width = Math.round(r.width * d), height = Math.round(r.height * d);
+    if (cv.width !== width) cv.width = width;
+    if (cv.height !== height) cv.height = height;
+    Object.assign(V, { W:r.width, H:r.height, d, small:r.width < 560 });
     const top = V.small ? 92 : 54, bot = 76, k = Math.min((r.width - 12) / ((BX.e - BX.w) * CLP), (r.height - top - bot) / (BX.n - BX.s));
     V.k = k; V.ox = (r.width - (BX.e - BX.w) * CLP * k) / 2; V.oy = top + (r.height - top - bot - (BX.n - BX.s) * k) / 2;
     V.toS = ([lon, lat]) => [V.ox + (lon - BX.w) * CLP * k, V.oy + (BX.n - lat) * k];
@@ -819,22 +827,53 @@ const PEV = [
     if (best.e){ P.pick = null; go(best.e.y); tip(); return; }
     const p = best.p, t = PT[p.t]; P.pick = p; tip(o(`${p.n.en}: forced open in ${t.y} by the ${t.n.en}.`, `${p.n.zh}：${t.y}年根据${t.n.zh}被迫开放。`)); draw(); });
   /* ---------- year card ---------- */
-  function render(){
-    const y = P.year, c = cur(), i = PEV.indexOf(c), ports = PPORTS.filter(p => PT[p.t].y <= y).length, tr = TYEARS.filter(t => t <= y).length;
-    Lab.$('#pmYear').value = y; Lab.$('#pmOut').textContent = y;
-    Lab.$('#pmPlay').textContent = P.timer ? '⏸' : '▶'; Lab.$('#pmPlay').setAttribute('aria-label', Lab.L(P.timer ? o('Pause','暂停') : o('Play','播放')));
-    Lab.$('#pmInfo').innerHTML = `<span class="tag" style="color:${KC[c.k]};background:color-mix(in srgb,${KC[c.k]} 14%,transparent)">${Lab.L(KN[c.k])}</span>
+function setText(selector, value){
+  const el = Lab.$(selector), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+  function eventDetails(c, y, reserve = false){
+    const ports = PPORTS.filter(p => PT[p.t].y <= y).length, tr = TYEARS.filter(t => t <= y).length;
+    return `<span class="tag" style="color:${KC[c.k]};background:color-mix(in srgb,${KC[c.k]} 14%,transparent)">${Lab.L(KN[c.k])}</span>
       <div class="yr">${c.y}</div>
-      ${y === c.y ? '' : `<div class="note">${Lab.L(o(`Slider at ${y} — the latest big event was in ${c.y}.`, `滑块在${y}年——最近的一件大事发生在${c.y}年。`))}</div>`}
+      <div class="note">${y !== c.y || reserve ? Lab.L(o(`Slider at ${y} — the latest big event was in ${c.y}.`, `滑块在${y}年——最近的一件大事发生在${c.y}年。`)) : ''}</div>
       <h3>${Lab.L(c.t)}</h3>
       <p>${Lab.L(c.b)}</p>
       <div class="memory"><b>${Lab.L(o('🌎 Meanwhile in the US and the world','🌎 同一时期的美国与世界'))}</b>${Lab.L(c.w)}</div>
       <div class="counters"><div class="counter"><b>${ports} / ${PPORTS.length}</b><span>${Lab.L(o('treaty ports forced open','被迫开放的通商口岸'))}</span></div><div class="counter"><b>${tr} / ${TYEARS.length}</b><span>${Lab.L(o('unequal treaties signed','已签订的不平等条约'))}</span></div></div>
-      <div class="nav"><button id="pmPrev" ${i === 0 && y <= c.y ? 'disabled' : ''}>${Lab.L(o('◀ Previous event','◀ 上一件大事'))}</button><button id="pmNext" ${i === PEV.length - 1 ? 'disabled' : ''}>${Lab.L(o('Next event ▶','下一件大事 ▶'))}</button></div>`;
+      `;
+  }
+  const pmCurrent = Lab.$('#pmCurrent');
+  let lastEventDetails = '', treatyLanguage;
+  function reserveEventDetails(){
+    const variants = PEV.map(c => {
+      const block = document.createElement('figure');
+      block.inert = true;
+      block.innerHTML = eventDetails(c, c.y, true);
+      return block;
+    });
+    Lab.$('#pmDetails').replaceChildren(...variants, pmCurrent);
+  }
+  function render(){
+    const y = P.year, c = cur(), i = PEV.indexOf(c), details = eventDetails(c, y);
+    Lab.$('#pmYear').value = y; setText('#pmOut', y);
+    setText('#pmPlay', P.timer ? '⏸' : '▶');
+    Lab.$('#pmPlay').setAttribute('aria-label', Lab.L(P.timer ? o('Pause','暂停') : o('Play','播放')));
+    if (lastEventDetails !== details){ lastEventDetails = details; pmCurrent.innerHTML = details; }
+    setText('#pmPrev', Lab.L(o('◀ Previous event','◀ 上一件大事')));
+    setText('#pmNext', Lab.L(o('Next event ▶','下一件大事 ▶')));
+    Lab.$('#pmPrev').disabled = i === 0 && y <= c.y;
+    Lab.$('#pmNext').disabled = i === PEV.length - 1;
     Lab.$('#pmPrev').onclick = () => go(y > c.y ? c.y : YEARS[Math.max(0, i - 1)]);
     Lab.$('#pmNext').onclick = () => go(YEARS[Math.min(PEV.length - 1, i + 1)]);
-    Lab.$('#pmTreaties').innerHTML = Object.values(PT).map(t => `<button class="chip ${y >= t.y ? 'on' : 'off'}" data-y="${t.y}"><i style="background:${t.c}"></i>${t.y} · ${Lab.L(t.n)}</button>`).join('');
-    Lab.$$('#pmTreaties .chip').forEach(b => b.onclick = () => go(+b.dataset.y));
+    if (treatyLanguage !== Lab.lang){
+      treatyLanguage = Lab.lang;
+      Lab.$('#pmTreaties').innerHTML = Object.values(PT).map(t => `<button class="chip" data-y="${t.y}"><i style="background:${t.c}"></i>${t.y} · ${Lab.L(t.n)}</button>`).join('');
+      Lab.$$('#pmTreaties .chip').forEach(b => b.onclick = () => go(+b.dataset.y));
+    }
+    Lab.$$('#pmTreaties .chip').forEach(b => {
+      const open = y >= +b.dataset.y;
+      b.classList.toggle('on', open); b.classList.toggle('off', !open);
+    });
     draw();
   }
   function stop(){ if (P.timer){ clearInterval(P.timer); P.timer = null; } }
@@ -846,7 +885,7 @@ const PEV = [
   new ResizeObserver(() => { layout(); draw(); }).observe(stage);
   new MutationObserver(() => setTimeout(draw, 60)).observe(document.documentElement, { attributes:true });
   new MutationObserver(() => setTimeout(draw, 60)).observe(document.body, { attributes:true, attributeFilter:['class', 'data-theme'] });
-  Lab.onLang(() => { tip(); render(); });
+  Lab.onLang(() => { reserveEventDetails(); tip(); render(); });
 })();
 </script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>

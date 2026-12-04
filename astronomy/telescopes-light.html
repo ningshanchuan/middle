@@ -78,6 +78,21 @@ table.lab.tladv td,table.lab.tladv th{padding:5px 8px;font-size:13.5px}
 @media (max-width:760px){ .advgrid{grid-template-columns:1fr} }
 @media (max-width:980px){ .scope2,.tl,.mgame{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:560px){ #specBox{min-height:400px} #atmWrap{height:300px} #rayBox{height:250px;min-height:250px} #tlWrap{height:330px} #scWrap{height:280px} .stats{grid-template-columns:1fr 1fr} }
+#lamOut{--lab-readout-width:9ch}
+#specInfo .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#specInfo .stat{overflow-wrap:anywhere;min-block-size:calc(4lh + 12px)}
+.spec-stack{display:grid}
+.spec-stack>div{grid-area:1/1;min-width:0}
+.spec-stack>[aria-hidden="true"]{visibility:hidden}
+.spec-copy{display:flex;flex-direction:column;gap:14px}
+#specLive{display:flex;flex-direction:column;gap:14px}
+#specLive .scopes{min-block-size:3lh;align-content:flex-start}
+#lamValue,#lamUnit{font-weight:inherit}
+#lamValue{display:inline-block;min-inline-size:5ch}
+#lamUnit{display:inline-block;min-inline-size:3ch;text-align:left}
+@media (width > 980px){
+  #specInfo{--lab-scroll-enabled:1}
+}
 </style>
 </head>
 <body data-subject="astronomy" data-topic="telescopes-light">
@@ -97,15 +112,15 @@ table.lab.tladv td,table.lab.tladv th{padding:5px 8px;font-size:13.5px}
   </div>
   <div class="explorer">
     <div>
-      <div class="simbox card" id="specBox" style="background:#070b1a"><canvas id="specCv" aria-label="Electromagnetic spectrum explorer"></canvas></div>
+      <div class="simbox card" id="specBox" style="background:#070b1a"><canvas id="specCv" data-lab-scroll-stage aria-label="Electromagnetic spectrum explorer"></canvas></div>
       <div class="timebar" style="margin-top:10px">
         <button id="specPlay" aria-label="Play">▶</button>
         <input id="lam" type="range" min="-12" max="2" step="0.01" value="-6.26" aria-label="Wavelength">
-        <output id="lamOut"></output>
+        <output id="lamOut" class="lab-readout lab-readout-fixed"><strong id="lamValue"></strong> <strong id="lamUnit"></strong></output>
       </div>
       <div class="chips" id="bandChips"></div>
     </div>
-    <aside class="info card" id="specInfo" aria-live="polite"></aside>
+    <aside class="info card" id="specInfo" data-lab-scroll-panel aria-live="polite"></aside>
   </div>
 
   <div class="card fig" style="margin-top:18px">
@@ -363,7 +378,7 @@ function panelUnits(panel){
   const nodes = [...panel.querySelectorAll(PANEL_PARTS)];
   if (panel.matches(PANEL_PARTS)) nodes.unshift(panel);
   return nodes.flatMap(node => {
-    if (node.closest('[data-noread]')) return [];
+    if (node.closest('[data-noread], [aria-hidden="true"]')) return [];
     const units = Lab.readUnits(node);
     return units ? units.parts.map(text => [text, units.lang]) : [];
   });
@@ -397,17 +412,20 @@ function registerPanels(host, items, markup, plain = false){
     }
   });
 }
-function spectrumMarkup(b, live = ''){
+function spectrumHeading(b){
   return `<span class="tag pline">${Lab.L(o('Band of the spectrum','波段'))}</span>
     <h3><span class="dot" style="background:${b.col}"></span>${Lab.L(b.name)}</h3>
-    <div class="job">${Lab.L(b.range)}</div>
-    ${live}
-    <div><b style="font-size:14px">${Lab.L(o('What gives off this light','什么会发出这种光'))}</b><div class="muted pline" style="font-size:15px">${Lab.L(b.src)}</div></div>
+    <div class="job">${Lab.L(b.range)}</div>`;
+}
+function spectrumDetails(b){
+  return `<div><b style="font-size:14px">${Lab.L(o('What gives off this light','什么会发出这种光'))}</b><div class="muted pline" style="font-size:15px">${Lab.L(b.src)}</div></div>
     <ul>${Lab.L(b.facts).map(f => `<li>${f}</li>`).join('')}</ul>
     <div class="memory"><b>${Lab.L(o('💡 Memory hint','💡 记忆小窍门'))}</b>${Lab.L(b.hint)}</div>
     <div class="mix"><b>${Lab.L(o('⚠️ Common mix-up:','⚠️ 容易混淆：'))}</b><span>${Lab.L(b.mix)}</span></div>`;
 }
-registerPanels(Lab.$('#specInfo'), BANDS, b => spectrumMarkup(b));
+registerPanels(Lab.$('#specInfo'), BANDS, b => spectrumHeading(b) + spectrumDetails(b));
+function setText(selector, value){ const el = Lab.$(selector), text = String(value); if (el.textContent !== text) el.textContent = text; }
+let specInfoBand, specInfoLang, nextSpecRead = 0, lastSpecLive;
 function renderSpecInfo(){
   const b = bandOf(SP.l), r = specReadouts(), i = BANDS.indexOf(b);
   const sees = SCOPES.filter(s => SP.l >= s.lo && SP.l <= s.hi);
@@ -418,27 +436,46 @@ function renderSpecInfo(){
       ${stat(o('Reaches the ground (approx.)','到达地面（约）'), `${tPct}%${stop ? ' · ' + Lab.L(stop) : ''}`, 'wide' + (tPct < 20 ? ' warn' : ''))}</div>
     <div><b style="font-size:14px">${Lab.L(o('Telescopes that see this light','能看到这种光的望远镜'))}</b><div class="scopes" style="margin-top:6px">${sees.length ? sees.map(s => `<span>${WHERE[s.w]} ${Lab.L(s.n)}</span>`).join('') : `<span>${Lab.L(o('none in our list','列表中没有'))}</span>`}</div>
       <div class="figcap">${Lab.L(o('🛰 in space · 🏔 on a mountain · 🌍 on the ground · ✈ on an airplane','🛰 太空 · 🏔 高山 · 🌍 地面 · ✈ 飞机上'))}</div></div>`;
-  Lab.$('#specInfo').innerHTML = spectrumMarkup(b, live) + `
-    <button class="speak" id="specSpeak">${Lab.L(Lab.UI.listen)}</button>
-    <div class="nav"><button id="bPrev">${Lab.L(o('◀ Longer waves','◀ 更长的波'))}</button><button id="bNext">${Lab.L(o('Shorter waves ▶','更短的波 ▶'))}</button></div>`;
-  Lab.$('#specSpeak').onclick = () => speakPanel(Lab.$('#specInfo'));
-  Lab.$('#bPrev').onclick = () => setBand(Math.min(BANDS.length - 1, i + 1));
-  Lab.$('#bNext').onclick = () => setBand(Math.max(0, i - 1));
-  Lab.$('#bPrev').disabled = i === BANDS.length - 1; Lab.$('#bNext').disabled = i === 0;
-  Lab.$$('#bandChips .chip').forEach(c => c.classList.toggle('on', c.dataset.b === b.id));
+  if (specInfoLang !== Lab.lang){
+    specInfoLang = Lab.lang; specInfoBand = null; lastSpecLive = null;
+    // Stack the captions so longer bands reserve space without moving the controls.
+    const stack = (id, markup) => `<div class="spec-stack" id="${id}">${BANDS.map(x => `<div class="spec-copy" aria-hidden="true">${markup(x)}</div>`).join('')}</div>`;
+    Lab.$('#specInfo').innerHTML = stack('specHeading', spectrumHeading) + '<div id="specLive"></div>' + stack('specDetails', spectrumDetails) + `
+      <button class="speak" id="specSpeak">${Lab.L(Lab.UI.listen)}</button>
+      <div class="nav"><button id="bPrev">${Lab.L(o('◀ Longer waves','◀ 更长的波'))}</button><button id="bNext">${Lab.L(o('Shorter waves ▶','更短的波 ▶'))}</button></div>`;
+    Lab.$('#specSpeak').onclick = () => speakPanel(Lab.$('#specInfo'));
+    Lab.$('#bPrev').onclick = () => setBand(Math.min(BANDS.length - 1, BANDS.indexOf(bandOf(SP.l)) + 1));
+    Lab.$('#bNext').onclick = () => setBand(Math.max(0, BANDS.indexOf(bandOf(SP.l)) - 1));
+  }
+  if (live !== lastSpecLive){ Lab.$('#specLive').innerHTML = live; lastSpecLive = live; }
+  if (specInfoBand !== b){
+    for (const id of ['#specHeading', '#specDetails']){
+      const panels = Lab.$(id).children, previous = panels[BANDS.indexOf(specInfoBand)];
+      if (previous) previous.setAttribute('aria-hidden', 'true');
+      panels[i].removeAttribute('aria-hidden');
+    }
+    specInfoBand = b;
+    Lab.$('#bPrev').disabled = i === BANDS.length - 1; Lab.$('#bNext').disabled = i === 0;
+    Lab.$$('#bandChips .chip').forEach(c => c.classList.toggle('on', c.dataset.b === b.id));
+  }
 }
 const BAND_MID = { gamma:-11.7, xray:-9.5, uv:-7.2, vis:-6.26, ir:-4.5, micro:-2, radio:0.3 };
 function setBand(i){ setLam(BAND_MID[BANDS[i].id]); }
-let lastBand = null;
-function setLam(l, fromSlider){ SP.l = clamp(l, -12, 2); if (!fromSlider) lamEl.value = SP.l; const b = bandOf(SP.l);
-  Lab.$('#lamOut').textContent = fmtLen(Math.pow(10, SP.l));
-  if (b !== lastBand){ lastBand = b; renderSpecInfo(); } else updateSpecStats();
-  drawAtm(); }
-function updateSpecStats(){ clearTimeout(SP.tm); const now = performance.now(); if (now - (SP.li || 0) > 150){ SP.li = now; renderSpecInfo(); } else SP.tm = setTimeout(() => { SP.li = performance.now(); renderSpecInfo(); }, 160); }
+function setLam(l, fromSlider, animate = false){
+  SP.l = clamp(l, -12, 2);
+  if (!fromSlider) lamEl.value = SP.l;
+  if (!animate || performance.now() >= nextSpecRead){
+    nextSpecRead = performance.now() + 250;
+    const [value, unit] = fmtLen(Math.pow(10, SP.l)).split(' ');
+    setText('#lamValue', value); setText('#lamUnit', unit);
+    renderSpecInfo();
+  }
+  drawAtm();
+}
 lamEl.addEventListener('input', () => setLam(+lamEl.value, true));
 function renderBandChips(){ Lab.$('#bandChips').innerHTML = BANDS.slice().reverse().map(b => `<button class="chip" data-b="${b.id}"><i style="background:${b.col}"></i>${Lab.L(b.name)}</button>`).join('');
   Lab.$$('#bandChips .chip').forEach(c => c.onclick = () => setBand(BANDS.findIndex(b => b.id === c.dataset.b))); }
-Lab.$('#specPlay').onclick = () => { SP.playing = !SP.playing; Lab.$('#specPlay').textContent = SP.playing ? '⏸' : '▶'; if (SP.playing && SP.l <= -11.95) setLam(2); };
+Lab.$('#specPlay').onclick = () => { SP.playing = !SP.playing; Lab.$('#specPlay').textContent = SP.playing ? '⏸' : '▶'; if (SP.playing && SP.l <= -11.95) setLam(2); else setLam(SP.l); };
 function drawSpec(dt){
   const F = fit(Lab.$('#specCv')); if (!F) return; const { g, W, H } = F;
   g.fillStyle = '#070b1a'; g.fillRect(0, 0, W, H);
@@ -488,10 +525,10 @@ function drawSpec(dt){
     g.fillStyle = '#cfd8ee'; g.font = '800 11px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText(Lab.L(o('air','大气')), ax + aw / 2, at - 22); g.fillText(T > .45 ? Lab.L(o('reaches ground','到达地面')) : Lab.L(o('blocked','被挡住')), ax + aw / 2, ab + 18); }
 }
 new IntersectionObserver(es => SP.vis = es[0].isIntersecting).observe(Lab.$('#specBox'));
-(function specLoop(now){ const dt = Math.min(.05, (now - SP.last) / 1000); SP.last = now;
-  if (SP.playing){ const nl = SP.l - dt * .9; if (nl <= -12){ SP.playing = false; Lab.$('#specPlay').textContent = '▶'; } setLam(nl); }
+(function specLoop(now){ const dt = (now - SP.last) / 1000; SP.last = now;
+  if (SP.playing){ const nl = SP.l - dt * .9; if (nl <= -12){ SP.playing = false; Lab.$('#specPlay').textContent = '▶'; } setLam(nl, false, SP.playing); }
   if (SP.vis) drawSpec(dt); requestAnimationFrame(specLoop); })(performance.now());
-Lab.onLang(() => { lastBand = null; renderBandChips(); setLam(SP.l); });
+Lab.onLang(() => { renderBandChips(); setLam(SP.l); });
 
 /* ===== Figure: atmospheric transparency ===== */
 const ATMH = { hover:null };

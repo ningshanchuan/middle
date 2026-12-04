@@ -48,6 +48,8 @@
   .st-readouts > div { display:grid; gap:1px; padding:5px 10px; background:var(--surface-2) }
   .st-readouts small { color:var(--ink-2); font-weight:800 }
   .st-readouts .st-math { padding:3px 0 }
+  #scaleVal { --lab-readout-width:3.3rem }
+  #dilation .st-readouts .st-math { block-size:calc(1.8em + 6px); white-space:nowrap }
   .st-support { margin-top:14px; display:grid; gap:12px }
   .st-ideas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0 }
   .st-ideas > div { padding:9px 12px; background:var(--surface-2); border:1px solid var(--line); border-radius:12px }
@@ -105,7 +107,7 @@
   </div>
   <div class="st-grid">
     <figure class="card st-plot">
-      <svg id="dilationPlot" viewBox="0 0 520 292" role="img" aria-labelledby="dilationTitle"></svg>
+      <svg id="dilationPlot" viewBox="0 0 520 292" role="img" aria-labelledby="dilationTitle"><title id="dilationTitle"></title><g id="dilationArt"></g></svg>
       <figcaption id="dilationExplain" data-zh="连接位似中心 O 与各顶点，把距离都乘同一个正数 k。在基础模式中，像的顶点与原顶点在从 O 出发的同一条射线上。对应角相等，各组对应边的比均为 k。">Draw a line through the center O and each vertex. Multiply each distance from O by the same positive number k. In Basic mode, each image vertex stays on the same ray from O as its original. Corresponding angles match, and every side length scales by k.</figcaption>
     </figure>
     <div class="card st-controls">
@@ -113,12 +115,12 @@
       <div class="timebar">
         <button id="scalePlay" type="button" aria-label="Play dilation" title="Play dilation">▶</button>
         <input type="range" id="scaleIn" min="0.5" max="2.5" step="0.1" value="2">
-        <output for="scaleIn" id="scaleVal" data-nopy>2</output>
+        <output for="scaleIn" id="scaleVal" class="lab-readout lab-readout-fixed" data-nopy>2</output>
       </div>
       <div class="st-readouts">
-        <div><small data-zh="底边 AB 与高 AC">Base AB and height AC</small><div class="st-math" id="scaleLengths" data-nopy></div></div>
-        <div><small data-zh="周长比 · 像 ÷ 原图">Perimeter ratio · image ÷ original</small><div class="st-math" id="scalePerimeter" data-nopy></div></div>
-        <div><small data-zh="面积比 · 像 ÷ 原图">Area ratio · image ÷ original</small><div class="st-math" id="scaleArea" data-nopy></div></div>
+        <div><small data-zh="底边 AB 与高 AC">Base AB and height AC</small><div class="st-math lab-readout" id="scaleLengths" data-nopy></div></div>
+        <div><small data-zh="周长比 · 像 ÷ 原图">Perimeter ratio · image ÷ original</small><div class="st-math lab-readout" id="scalePerimeter" data-nopy></div></div>
+        <div><small data-zh="面积比 · 像 ÷ 原图">Area ratio · image ÷ original</small><div class="st-math lab-readout" id="scaleArea" data-nopy></div></div>
       </div>
       <div class="st-chain">
         <div class="lab-mode"></div>
@@ -389,7 +391,7 @@
   const scale = $('scaleIn');
   const play = $('scalePlay');
   const oppositeRays = $('oppositeRays');
-  let scaleTimer;
+  let scaleFrame;
 
   function drawScaleGraph(k) {
     const at = (x, y) => px(36 + 94 * (x - .5), 122 - 14.6 * y);
@@ -408,7 +410,7 @@
       label(px(232, 90), 'y = k', blue, 'start') + label(px(232, 35), 'y = k²', gold, 'start'));
   }
 
-  function drawScale() {
+  function drawScaleGeometry() {
     const k = +scale.value;
     const opposite = Lab.adv() && oppositeRays.checked;
     const center = opposite ? px(270, 130) : px(48, 235);
@@ -423,10 +425,7 @@
       dot(point, color, 3.6) + label(px(point[0] + offsets[i][0], point[1] + offsets[i][1]), symbols[i], color)).join('');
     const legend = line(px(258, 267), px(278, 267), blue, 3) + label(px(285, 272), tr('Original', '原图'), blue, 'start') +
       line(px(380, 267), px(400, 267), gold, 3) + label(px(407, 272), tr('Image', '像'), gold, 'start');
-    plot('dilationPlot', 'dilationTitle',
-      opposite
-        ? tr(`Dilated triangle across O, with length ratio ${num(k)}`, `像在 O 的另一侧，位似比为 ${num(k)}`)
-        : tr(`Triangle ABC and its dilation from O by a factor of ${num(k)}`, `以 O 为中心、位似比为 ${num(k)} 的位似变换`),
+    $('dilationArt').innerHTML =
       grid + rays + polygon(image, gold, .17) + polygon(original, blue, .24) +
       rightAngle(image[0], opposite ? -1 : 1, gold, opposite ? 1 : -1) + rightAngle(original[0], 1, blue) +
       (coincident ? '' : arc(image[1],image[0],image[2],16,gold)) + arc(original[1],original[0],original[2],16,blue) +
@@ -434,42 +433,69 @@
       (coincident
         ? names(original, ['A = A′','B = B′','C = C′'], blue, [[1,22],[12,22],[-6,-10]])
         : names(original, ['A','B','C'], blue, [[-6,22],[-3,25],[-13,1]]) +
-          names(image, ['A′','B′','C′'], gold, opposite ? [[12,-11],[12,-9],[-15,5]] : [[12,-11],[13,-8],[24,-11]])));
-    write('scaleVal', num(k));
-    scale.setAttribute('aria-valuetext', num(k));
-    formula('scaleLengths', tex`(4,3)\,\mathrm{cm}\;\to\;(${num(4*k)},${num(3*k)})\,\mathrm{cm}`, `(4, 3) cm → (${num(4*k)}, ${num(3*k)}) cm`);
-    formula('scalePerimeter', tex`\frac{P'}{P}=\frac{${num(12*k)}\,\mathrm{cm}}{12\,\mathrm{cm}}=k=${num(k)}`, `P′/P = ${num(12*k)} cm / 12 cm = k = ${num(k)}`);
-    formula('scaleArea', tex`\frac{S'}{S}=\frac{${num(6*k*k)}\,\mathrm{cm}^2}{6\,\mathrm{cm}^2}=k^2=${num(k*k)}`, `S′/S = ${num(6*k*k)} cm² / 6 cm² = k² = ${num(k*k)}`);
+          names(image, ['A′','B′','C′'], gold, opposite ? [[12,-11],[12,-9],[-15,5]] : [[12,-11],[13,-8],[24,-11]]));
     if (Lab.adv()) drawScaleGraph(k);
   }
 
+  function renderScaleReadouts() {
+    const k = +scale.value;
+    const value = num(k);
+    write('dilationTitle', Lab.adv() && oppositeRays.checked
+      ? tr('Dilated triangle across O, with length ratio ' + value, '像在 O 的另一侧，位似比为 ' + value)
+      : tr('Triangle ABC and its dilation from O by a factor of ' + value, '以 O 为中心、位似比为 ' + value + ' 的位似变换'));
+    write('scaleVal', value);
+    if (scale.getAttribute('aria-valuetext') !== value) scale.setAttribute('aria-valuetext', value);
+    formula('scaleLengths', tex`(4,3)\,\mathrm{cm}\;\to\;(${num(4*k)},${num(3*k)})\,\mathrm{cm}`, `(4, 3) cm → (${num(4*k)}, ${num(3*k)}) cm`);
+    formula('scalePerimeter', tex`\frac{P'}{P}=\frac{${num(12*k)}\,\mathrm{cm}}{12\,\mathrm{cm}}=k=${num(k)}`, `P′/P = ${num(12*k)} cm / 12 cm = k = ${num(k)}`);
+    formula('scaleArea', tex`\frac{S'}{S}=\frac{${num(6*k*k)}\,\mathrm{cm}^2}{6\,\mathrm{cm}^2}=k^2=${num(k*k)}`, `S′/S = ${num(6*k*k)} cm² / 6 cm² = k² = ${num(k*k)}`);
+  }
+
+  function drawScale() {
+    drawScaleGeometry();
+    renderScaleReadouts();
+  }
+
   function scalePlayLabel() {
-    const text = scaleTimer ? tr('Pause dilation', '暂停位似演示') : tr('Play dilation', '播放位似演示');
-    write('scalePlay', scaleTimer ? '⏸' : '▶');
+    const text = scaleFrame ? tr('Pause dilation', '暂停位似演示') : tr('Play dilation', '播放位似演示');
+    write('scalePlay', scaleFrame ? '⏸' : '▶');
     play.setAttribute('aria-label', text);
     play.title = text;
   }
 
   function stopScale() {
-    clearInterval(scaleTimer);
-    scaleTimer = undefined;
+    cancelAnimationFrame(scaleFrame);
+    scaleFrame = undefined;
     scalePlayLabel();
+    renderScaleReadouts();
   }
 
   scale.addEventListener('input', () => { stopScale(); drawScale(); });
   oppositeRays.addEventListener('change', drawScale);
   play.addEventListener('click', () => {
-    if (scaleTimer) {
+    if (scaleFrame) {
       stopScale();
       return;
     }
     if (+scale.value === +scale.max || play.dataset.started !== 'yes') scale.value = scale.min;
     play.dataset.started = 'yes';
-    scaleTimer = setInterval(() => {
-      scale.stepUp();
-      drawScale();
-      if (scale.value === scale.max) stopScale();
-    }, 110);
+    const startValue = +scale.value, startTime = performance.now();
+    let nextReadout = startTime + 250;
+    function advance(now) {
+      // Keep the demonstration's tenth-unit steps on its 110 ms teaching cadence.
+      const steps = Math.floor(Math.max(0, now - startTime) / 110);
+      const next = Math.min(+scale.max, startValue + steps * +scale.step);
+      if (Math.abs(next - +scale.value) > 1e-9) {
+        scale.value = next;
+        drawScaleGeometry();
+      }
+      if (scale.value === scale.max) { stopScale(); return; }
+      if (now >= nextReadout) {
+        renderScaleReadouts();
+        nextReadout = now + 250;
+      }
+      scaleFrame = requestAnimationFrame(advance);
+    }
+    scaleFrame = requestAnimationFrame(advance);
     scalePlayLabel();
     drawScale();
   });

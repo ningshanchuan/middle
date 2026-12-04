@@ -70,6 +70,10 @@
   .ep-meter .timebar button { background: #172636; border-color: #617d8a; color: #e6eef4; }
   .ep-meter .timebar output { color: #e6eef4; }
   .ep-meter input[type="range"] { accent-color: #a9ecad; }
+  #meterTimeOut { --lab-readout-width: 7ch; text-align: end; }
+  #meterUsed { --lab-readout-width: 11ch; }
+  #houseStepOut { --lab-readout-width: 7ch; text-align: end; }
+  #meterEq, #meterJoules { white-space: nowrap; min-height: calc(2lh + 12px); }
   .ep-meter-scale { display: flex; justify-content: space-between; color: #beced9; font: .82rem/1.3 Consolas, monospace; margin-top: 4px; }
   .ep-equation { overflow-x: auto; padding: 5px 1px 7px; line-height: 1.6; font-size: clamp(.9rem, 1.6vw, 1.08rem); }
   .ep-equation .katex { font-size: 1.08em; }
@@ -148,13 +152,13 @@
     <div class="ep-split">
       <div class="ep-meter">
         <div class="ep-meter-top"><span data-zh="累计用电量">Cumulative electricity use</span><small data-zh="电能表（模拟）">Electricity meter (simulation)</small></div>
-        <div class="ep-meter-face"><output id="meterNow" for="meterTime meterDevice meterCurrent">01284.120</output><span>kWh</span></div>
+        <div class="ep-meter-face"><output id="meterNow" class="lab-readout" for="meterTime meterDevice meterCurrent">01284.120</output><span>kWh</span></div>
         <div class="ep-control">
           <label for="meterTime" data-zh="运行时间">Run time</label>
           <div class="timebar">
             <button id="meterPlay" type="button">▶</button>
             <input id="meterTime" type="range" min="0" max="24" step=".25" value="2">
-            <output id="meterTimeOut" for="meterTime">2 h</output>
+            <output id="meterTimeOut" class="lab-readout lab-readout-fixed" for="meterTime">2 h</output>
           </div>
         </div>
         <div class="ep-meter-scale" aria-hidden="true"><span>0 h</span><span>12 h</span><span>24 h</span></div>
@@ -171,7 +175,7 @@
         </label>
         <div class="ep-dials">
           <div class="ep-readout"><span data-zh="起始示数">Starting reading</span><output>1284.000 kWh</output></div>
-          <div class="ep-readout"><span data-zh="本次用电量">Energy used</span><output id="meterUsed" for="meterTime meterDevice meterCurrent"></output></div>
+          <div class="ep-readout"><span data-zh="本次用电量">Energy used</span><output id="meterUsed" class="lab-readout lab-readout-fixed" for="meterTime meterDevice meterCurrent"></output></div>
         </div>
         <div class="ep-equation" id="meterEq" data-nopy></div>
         <svg class="ep-chart" viewBox="0 0 370 160" role="img" aria-labelledby="meterGraphTitle">
@@ -440,7 +444,7 @@
         <div class="timebar">
           <button id="housePlay" type="button">▶</button>
           <input id="houseStep" type="range" min="0" max="2" step="1" value="0" aria-labelledby="houseStepLabel">
-          <output id="houseStepOut" for="houseStep"></output>
+          <output id="houseStepOut" class="lab-readout lab-readout-fixed" for="houseStep"></output>
         </div>
         <p class="ep-note" id="houseStepLabel" data-zh="动画进度：正常 → 故障 → 保护装置断开">Animation stages: Normal → Fault → Protection opens</p>
         <div class="ep-readout"><span data-zh="这条支路的电流">Current in this branch circuit</span><output id="houseCurrent" for="houseStep"></output></div>
@@ -651,13 +655,12 @@
     const used = watts * hours / 1000;
     const joules = watts * hours * 3600;
     $('meterCustom').hidden = !custom;
-    text($('meterTimeOut'), number(hours) + ' h');
+    text($('meterTimeOut'), hours.toFixed(2) + ' h');
     text($('meterCurrentOut'), number(current) + ' A');
     text($('meterNow'), (meterStart + used).toFixed(3).padStart(9, '0'));
-    text($('meterUsed'), number(used, 3) + ' kWh');
+    text($('meterUsed'), used.toFixed(3) + ' kWh');
     $('meterLine').setAttribute('d', 'M56 114L328 ' + (114 - 80 * watts / 1500));
-    $('meterDot').setAttribute('cx', 56 + 272 * hours / 24);
-    $('meterDot').setAttribute('cy', 114 - 80 * used / 36);
+    drawMeterDot(hours, watts);
     equation($('meterEq'),
       'W=Pt=(' + number(watts / 1000, 3) + '\\,\\mathrm{kW})(' + number(hours) +
       '\\,\\mathrm{h})=' + number(used, 3) + '\\,\\mathrm{kWh}',
@@ -667,8 +670,13 @@
       'W = UIt = (' + meterVoltage + ' V) × (' + number(current) + ' A) × (' + number(hours * 3600) + ' s) = ' + number(joules) + ' J');
   }
 
+  function drawMeterDot(hours, watts) {
+    $('meterDot').setAttribute('cx', 56 + 272 * hours / 24);
+    $('meterDot').setAttribute('cy', 114 - 80 * watts * hours / 36000);
+  }
+
   function stopMeter() {
-    clearInterval(meterTimer);
+    cancelAnimationFrame(meterTimer);
     meterTimer = null;
     playbackLabel('meterPlay', false);
   }
@@ -676,15 +684,26 @@
   $('meterPlay').addEventListener('click', () => {
     if (meterTimer !== null) {
       stopMeter();
+      renderMeter();
       return;
     }
     if (val('meterTime') === 24) $('meterTime').value = 0;
     renderMeter();
-    meterTimer = setInterval(() => {
-      $('meterTime').value = Math.min(24, val('meterTime') + .25);
-      renderMeter();
-      if (val('meterTime') === 24) stopMeter();
-    }, 250);
+    const start = performance.now(), startHours = val('meterTime');
+    function advance(now) {
+      const hours = Math.min(24, startHours + Math.max(0, now - start) / 1000);
+      const sliderHours = Math.floor(hours * 4) / 4;
+      if (sliderHours !== val('meterTime')) {
+        $('meterTime').value = sliderHours;
+        renderMeter();
+      }
+      const device = $('meterDevice').value;
+      const watts = device === 'custom' ? meterVoltage * val('meterCurrent') : meterAppliances[device];
+      drawMeterDot(hours, watts);
+      if (hours < 24) meterTimer = requestAnimationFrame(advance);
+      else stopMeter();
+    }
+    meterTimer = requestAnimationFrame(advance);
     playbackLabel('meterPlay', true);
   });
   $('meterTime').addEventListener('input', () => {
@@ -864,12 +883,15 @@
       renderHouse();
       return;
     }
+    const initial = val('houseStep') === 2 ? 0 : val('houseStep');
+    const start = performance.now();
     houseTimer = setInterval(() => {
-      const next = val('houseStep') + 1;
+      const next = Math.min(2, initial + Math.floor((performance.now() - start) / 1250));
+      if (next === val('houseStep')) return;
       if (next === 2) stopHouse();
       setHouseStep(next);
-    }, 1250);
-    setHouseStep(val('houseStep') === 2 ? 0 : val('houseStep'));
+    }, 50);
+    setHouseStep(initial);
   });
 
   const pinNotes = {

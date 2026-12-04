@@ -62,6 +62,11 @@
 .rank{font-family:Fredoka,Nunito,"PingFang SC","Microsoft YaHei",sans-serif;font-size:20px;font-weight:600}
 .usbox{background:var(--surface-2);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}
 @media (max-width:560px){.clockbox{min-height:330px}.cavebox{min-height:330px}.fieldbox{min-height:260px}}
+#gOut{font-size:18px}
+#gPhase{min-block-size:2lh}
+#gTitle{min-block-size:2lh}
+#gText,#gRes{min-block-size:3lh}
+@media(max-width:560px){#gOut{font-size:15px}#gText,#gRes{min-block-size:5lh}}
 </style>
 </head>
 <body data-subject="china" data-topic="natural-wonders">
@@ -105,7 +110,7 @@
         <button class="tbtn" data-a="ice" data-zh="❄️ 冰川/冻融">❄️ Ice</button>
         <button class="tbtn" data-a="uplift" data-zh="⬆️ 地壳抬升">⬆️ Uplift</button>
       </div>
-      <div class="timebar"><button id="gPlay" aria-label="Play">▶</button><input id="gTime" type="range" min="0" max="1000" value="0" aria-label="Time"><output id="gOut"></output></div>
+      <div class="timebar"><button id="gPlay" aria-label="Play">▶</button><input id="gTime" type="range" min="0" max="1000" value="0" aria-label="Time"><output id="gOut" class="lab-readout lab-readout-fixed" style="--lab-readout-width:14ch"></output></div>
       <div class="stagecard"><small id="gPhase"></small><b id="gTitle"></b><span id="gText"></span></div>
       <div class="result" id="gRes"></div>
       <div><small class="muted" style="font-weight:800" data-zh="已破解的配方：">Recipes cracked:</small><div class="recipes" id="recipes"></div></div>
@@ -649,12 +654,16 @@ const extraSets = ORDER.flatMap(k => agentSubsets(Object.keys(AG).filter(a => !W
 readPanelItems('#gRes', extraSets, extraAgents);
 const CLOCK_PROMPT = o('Drag the slider to “today” to see the result.','把滑块拖到“今天”，看看结果。');
 readPanelItems('#gRes', [CLOCK_PROMPT], Lab.L);
-function renderClock(){
+function setText(selector, value){
+  const el = Lab.$(selector), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+function renderClock(draw = true){
   const D = GC.derive(), w = D.w, st = D.S[D.i];
-  Lab.$('#gOut').textContent = Lab.L(fmtT(D.t)).replace(' million years ago', 'M yrs ago').replace(' years ago', ' yrs ago').replace('≈ ', '');
-  Lab.$('#gPhase').textContent = stagePhase(w, D.i, D.N);
-  Lab.$('#gTitle').textContent = stageTitle(st);
-  Lab.$('#gText').textContent = Lab.L(st);
+  setText('#gOut', Lab.L(fmtT(D.t)).replace(' million years ago', 'M yrs ago').replace(' years ago', ' yrs ago').replace('≈ ', ''));
+  setText('#gPhase', stagePhase(w, D.i, D.N));
+  setText('#gTitle', stageTitle(st));
+  setText('#gText', Lab.L(st));
   Lab.$$('#agents .tbtn').forEach(b => b.classList.toggle('on', GC.on[b.dataset.a]));
   Lab.$$('#wSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === GC.k));
   const r = Lab.$('#gRes'); let msg = '', good = false;
@@ -664,14 +673,29 @@ function renderClock(){
     else { good = true; const fresh = !App.recipes.has(GC.k); App.recipes.add(GC.k); msg = recipeResult(w) + (fresh ? ' ⭐' : '');
       if (fresh){ renderHero(); map.redraw(); } }
   } else msg = Lab.L(CLOCK_PROMPT);
-  r.textContent = msg; r.className = 'result' + (msg.startsWith('❌') ? ' bad' : good ? ' good' : '');
-  GC.kick();
+  setText('#gRes', msg);
+  const className = 'result' + (msg.startsWith('❌') ? ' bad' : good ? ' good' : '');
+  if (r.className !== className) r.className = className;
+  if (draw) GC.kick();
 }
 GC.setWonder = k => { GC.k = k; GC.v = 0; Lab.$('#gTime').value = 0; stopClock(); renderClock(); if (App.sel !== k) select(k, true); };
-function stopClock(){ clearInterval(GC.timer); GC.timer = 0; Lab.$('#gPlay').textContent = '▶'; }
+function stopClock(){ cancelAnimationFrame(GC.timer); GC.timer = 0; Lab.$('#gPlay').textContent = '▶'; }
 Lab.$('#gTime').oninput = e => { stopClock(); GC.v = +e.target.value; renderClock(); };
-Lab.$('#gPlay').onclick = () => { if (GC.timer) return stopClock(); if (GC.v >= 1000) GC.v = 0; Lab.$('#gPlay').textContent = '⏸';
-  GC.timer = setInterval(() => { GC.v = Math.min(1000, GC.v + 6); Lab.$('#gTime').value = GC.v; renderClock(); if (GC.v >= 1000) stopClock(); }, 40); };
+Lab.$('#gPlay').onclick = () => { if (GC.timer){ stopClock(); renderClock(); return; } if (GC.v >= 1000) GC.v = 0; Lab.$('#gPlay').textContent = '⏸';
+  const start = performance.now(), startValue = GC.v;
+  let readAt = start;
+  function frame(now){
+    GC.v = Math.min(1000, startValue + (now - start) * .15);
+    if (now >= readAt || GC.v >= 1000){
+      Lab.$('#gTime').value = GC.v; renderClock(false); readAt = now + 250;
+    }
+    GC.kick();
+    if (GC.v >= 1000) stopClock();
+    else GC.timer = requestAnimationFrame(frame);
+  }
+  GC.timer = requestAnimationFrame(frame);
+};
+
 Lab.$$('#agents .tbtn').forEach(b => b.onclick = () => { GC.on[b.dataset.a] = !GC.on[b.dataset.a]; renderClock(); });
 function renderWSeg(){ Lab.$('#wSeg').innerHTML = ORDER.map((k, i) => `<button data-k="${k}" class="${GC.k === k ? 'on' : ''}">${i + 1}. ${Lab.L(W[k].name).split(/[(（,，]/)[0].trim()}</button>`).join('');
   Lab.$$('#wSeg button').forEach(b => b.onclick = () => GC.setWonder(b.dataset.k)); }

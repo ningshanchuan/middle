@@ -21,6 +21,9 @@
 <script src="../shared/lab.js"></script>
 <script src="../shared/photos.js"></script>
 <style>
+.playback-caption{display:grid;min-width:0}
+.playback-caption>*{grid-area:1/1;min-width:0}
+.playback-caption>[aria-hidden=true]{visibility:hidden;pointer-events:none}
 .mbar{margin-top:18px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .mbar .ms{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--ink-2)}
 .mbar .st{letter-spacing:1px;color:var(--warn);font-size:16px}
@@ -69,6 +72,10 @@
 .cpool .chip.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--surface))}
 .dragghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-120%);background:var(--surface);border:2px solid var(--brand);border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px;color:var(--ink);box-shadow:var(--shadow)}
 #gdpBox{min-height:400px}
+#tOut{--lab-readout-width:72px}
+#tOut,#tRead .counter b{font-family:Nunito,"Microsoft YaHei",system-ui,sans-serif}
+#tRead{grid-template-columns:repeat(2,minmax(0,1fr))}
+#tRead .counter span{display:block;line-height:1.6rem}
 @media (max-width:760px){.game2 .counters{grid-template-columns:1fr 1fr}.meters{grid-template-columns:1fr}.meter{grid-template-columns:112px minmax(0,1fr) 32px}.prices{grid-template-columns:1fr}}
 @media (max-width:560px){#gdpBox{min-height:320px}.qgrid td{font-size:12.5px;padding:7px}.qgrid table{border-spacing:3px}.ctrack{height:230px}}
 </style>
@@ -138,11 +145,16 @@
   <div class="sim">
     <div class="card simbox" id="gdpBox"><canvas id="gdpCv" aria-label="GDP per capita, China and United States, 1978–2025"></canvas></div>
     <div class="card simside">
-      <div class="timebar"><button id="tPlay" aria-label="Play">▶</button><input type="range" id="tYr" min="1953" max="2025" value="1953" aria-label="Year"><output id="tOut">1953</output></div>
+      <div class="timebar"><button id="tPlay" aria-label="Play">▶</button><input type="range" id="tYr" min="1953" max="2025" value="1953" aria-label="Year"><output id="tOut" class="lab-readout lab-readout-fixed">1953</output></div>
       <div class="seg" id="scaleSeg"><button data-s="log" class="on" data-zh="对数刻度">Log scale</button><button data-s="lin" data-zh="普通刻度">Linear scale</button></div>
-      <div class="card2"><small id="tTag"></small><p id="tHead" style="font-size:18px"></p><div class="sub" id="tText"></div></div>
-      <div id="tRead" class="counters"></div>
-      <div class="muted" id="tSeen" style="font-weight:700;font-size:14px"></div>
+      <div class="card2 playback-caption" id="tCaption">
+        <div class="lab-readout"><small id="tTag"></small><p id="tHead" style="font-size:18px"></p><div class="sub" id="tText"></div></div>
+      </div>
+      <div id="tRead" class="counters lab-readout" style="visibility:hidden">
+        <div class="counter"><b style="color:#2b7bb9"></b><span></span></div>
+        <div class="counter"><b style="color:#e0475b"></b><span></span></div>
+      </div>
+      <div class="muted lab-readout" id="tSeen" style="font-weight:700;font-size:14px"></div>
     </div>
   </div>
   <div class="grid2" style="margin-top:16px">
@@ -188,7 +200,61 @@ const o = (en, zh) => ({en, zh});
 /* ================= page kit (shared by the economics lessons) ================= */
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const fmtL = (obj, v) => Lab.L(obj).replace(/\{(\w+)\}/g, (_, k) => v[k]);
-function fitCanvas(cv){ const r = cv.parentElement.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.max(1, r.width * d); cv.height = Math.max(1, r.height * d); const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return { g, W:r.width, H:r.height }; }
+function fitCanvas(cv){
+  const r = cv.parentElement.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+  const width = Math.max(1, Math.floor(r.width * d)), height = Math.max(1, Math.floor(r.height * d));
+  if (cv.width !== width) cv.width = width;
+  if (cv.height !== height) cv.height = height;
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+  return { g, W:r.width, H:r.height };
+}
+function setText(el, value){
+  const text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+function playTimeline(input, button, stepMs, read, draw = () => {}, onStep){
+  let frame = null, position = +input.value, origin = position, started = 0, lastRead = 0;
+  const redraw = () => draw(position);
+  function sync(){
+    read(Math.floor(position));
+    redraw();
+  }
+  function tick(now){
+    const previous = Math.floor(position), end = +input.max;
+    position = Math.min(end, origin + Math.max(0, now - started) / stepMs);
+    const value = Math.floor(position);
+    if (value !== previous) input.value = value;
+    const refresh = value !== previous && onStep?.(previous, value);
+    if (refresh || now - lastRead >= 250 || value === end){
+      read(value);
+      lastRead = now;
+    }
+    redraw();
+    frame = value < end ? requestAnimationFrame(tick) : null;
+    if (frame === null) setText(button, '▶');
+  }
+  function seek(){
+    position = origin = +input.value;
+    started = lastRead = performance.now();
+    sync();
+  }
+  input.addEventListener('input', seek);
+  button.onclick = () => {
+    if (frame !== null){
+      cancelAnimationFrame(frame);
+      frame = null;
+      setText(button, '▶');
+      sync();
+      return;
+    }
+    if (position >= +input.max){ input.value = input.min; seek(); }
+    origin = position;
+    started = lastRead = performance.now();
+    setText(button, '⏸');
+    frame = requestAnimationFrame(tick);
+  };
+  return { sync, redraw };
+}
 function makeMissions(M, R){
   const S = {}; M.forEach(m => S[m.id] = 0);
   function render(){
@@ -425,9 +491,12 @@ const MS = [
 ];
 const TL = { scale:'log', seen:new Set(), cq:false };
 (function(){
-  const cv = Lab.$('#gdpCv'), box = Lab.$('#gdpBox'), yr = Lab.$('#tYr'); let timer = null;
+  const cv = Lab.$('#gdpCv'), box = Lab.$('#gdpBox'), yr = Lab.$('#tYr');
+  const out = Lab.$('#tOut'), caption = Lab.$('#tCaption'), tag = Lab.$('#tTag'), head = Lab.$('#tHead'), text = Lab.$('#tText');
+  const counters = Lab.$('#tRead'), seen = Lab.$('#tSeen');
+  const fields = [...counters.children].map(el => [el.querySelector('b'), el.querySelector('span')]);
   const SER = [ { k:'USA', c:'#2b7bb9', n:o('United States','美国') }, { k:'CHN', c:'#e0475b', n:o('China','中国') } ];
-  function draw(){
+  function draw(cy){
     const { g, W, H } = fitCanvas(cv); if (W < 10) return; const L = Lab.L, ink = css('--ink'), ink2 = css('--ink-2'), line = css('--line');
     const p = { l:58, r:16, t:34, b:34 }, X = y => p.l + (y - 1978) / (2025 - 1978) * (W - p.l - p.r);
     const Y = TL.scale === 'log' ? v => H - p.b - (Math.log10(v) - 2) / 3 * (H - p.t - p.b) : v => H - p.b - v / 100000 * (H - p.t - p.b);
@@ -436,35 +505,53 @@ const TL = { scale:'log', seen:new Set(), cq:false };
     const ticks = TL.scale === 'log' ? [100, 1000, 10000, 100000] : [0, 20000, 40000, 60000, 80000, 100000];
     ticks.forEach(v => { g.beginPath(); g.moveTo(p.l, Y(v)); g.lineTo(W - p.r, Y(v)); g.stroke(); g.fillStyle = ink2; g.textAlign = 'right'; g.fillText('$' + (v >= 1000 ? v / 1000 + 'k' : v), p.l - 6, Y(v) + 4); });
     g.textAlign = 'center'; for (let y = 1980; y <= 2020; y += 10) g.fillText(y, X(y), H - p.b + 16);
-    const cy = +yr.value;
+    const i = Math.floor(cy) - 1978, frac = cy - Math.floor(cy);
     SER.forEach(s => { const a = GDP[s.k]; g.strokeStyle = s.c; g.lineWidth = 3; g.beginPath(); a.forEach((v, i) => { const x = X(1978 + i), y = Y(v); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
       g.fillStyle = s.c; g.font = '800 12px Nunito, sans-serif'; g.textAlign = 'right'; g.textAlign = 'left'; g.fillText(L(s.n), X(1984), Y(a[6]) + (s.k === 'CHN' && TL.scale === 'log' ? 20 : -10));
-      if (cy >= 1978){ const v = a[cy - 1978]; g.beginPath(); g.arc(X(cy), Y(v), 5.5, 0, 7); g.fill(); } });
+      if (i >= 0){ const y = Y(a[i]) * (1 - frac) + Y(a[Math.min(i + 1, a.length - 1)]) * frac; g.beginPath(); g.arc(X(cy), y, 5.5, 0, 7); g.fill(); } });
     if (cy >= 1978){ g.strokeStyle = ink2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(cy), p.t); g.lineTo(X(cy), H - p.b); g.stroke(); g.setLineDash([]); }
     else { g.fillStyle = ink2; g.font = '800 13px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText(L(o('(chart starts in 1978 — slide on!)','（图表从 1978 年开始——继续拖动！）')), (p.l + W - p.r) / 2, p.t + 20); }
   }
-  function read(){
-    const L = Lab.L, cy = +yr.value; Lab.$('#tOut').textContent = cy;
-    const m = MS.filter(x => x.y <= cy).pop(); if (m) TL.seen.add(m.y);
-    Lab.$('#tTag').textContent = m ? m.y + (m.y === 1979 ? ' (1978)' : '') : ''; Lab.$('#tHead').textContent = m ? L(m.h) : ''; Lab.$('#tText').textContent = m ? L(m.t) : '';
-    Lab.$('#tRead').innerHTML = cy >= 1978 ? SER.map(s => `<div class="counter"><b style="color:${s.c}">$${GDP[s.k][cy - 1978].toLocaleString('en-US')}</b><span>${L(s.n)} · ${cy}</span></div>`).join('') : '';
-    Lab.$('#tSeen').textContent = fmtL(o('Milestones explored: {n}/{t}','已查看的里程碑：{n}/{t}'), { n:TL.seen.size, t:MS.length });
-    Missions.star('m3', (TL.seen.size >= 5 ? 1 : 0) + (TL.seen.size >= MS.length ? 1 : 0) + (TL.cq ? 1 : 0)); draw();
+  const milestoneYear = m => m.y + (m.y === 1979 ? ' (1978)' : '');
+  function read(cy){
+    setText(out, cy);
+    const m = MS.findLast(event => event.y <= cy);
+    TL.seen.add(m.y);
+    setText(tag, milestoneYear(m));
+    setText(head, Lab.L(m.h));
+    setText(text, Lab.L(m.t));
+    const y = Math.max(cy, 1978), visibility = cy >= 1978 ? '' : 'hidden';
+    if (counters.style.visibility !== visibility) counters.style.visibility = visibility;
+    SER.forEach((s, i) => {
+      setText(fields[i][0], '$' + GDP[s.k][y - 1978].toLocaleString('en-US'));
+      setText(fields[i][1], Lab.L(s.n) + ' · ' + y);
+    });
+    setText(seen, fmtL(o('Milestones explored: {n}/{t}','已查看的里程碑：{n}/{t}'), { n:TL.seen.size, t:MS.length }));
+    Missions.star('m3', (TL.seen.size >= 5 ? 1 : 0) + (TL.seen.size >= MS.length ? 1 : 0) + (TL.cq ? 1 : 0));
   }
-  yr.oninput = read;
-  Lab.$('#tPlay').onclick = () => { if (timer){ clearInterval(timer); timer = null; Lab.$('#tPlay').textContent = '▶'; return; } if (+yr.value >= 2025) yr.value = 1953; Lab.$('#tPlay').textContent = '⏸';
-    timer = setInterval(() => { yr.value = +yr.value + 1; read(); if (+yr.value >= 2025){ clearInterval(timer); timer = null; Lab.$('#tPlay').textContent = '▶'; } }, 160); };
-  Lab.$$('#scaleSeg button').forEach(b => b.onclick = () => { TL.scale = b.dataset.s; Lab.$$('#scaleSeg button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  function reserveCaption(){
+    caption.querySelectorAll('[aria-hidden=true]').forEach(el => el.remove());
+    caption.insertAdjacentHTML('beforeend', MS.map(m =>
+      '<div class="lab-readout" aria-hidden="true"><small>' + milestoneYear(m) +
+      '</small><p style="font-size:18px">' + Lab.L(m.h) + '</p><div class="sub">' + Lab.L(m.t) + "</div></div>").join(""));
+  }
+  function visitMilestones(previous, current){
+    const crossed = MS.filter(m => previous < m.y && m.y <= current);
+    crossed.forEach(m => TL.seen.add(m.y));
+    return crossed.length > 0;
+  }
+  const { sync, redraw } = playTimeline(yr, Lab.$('#tPlay'), 160, read, draw, visitMilestones);
+  Lab.$$('#scaleSeg button').forEach(b => b.onclick = () => { TL.scale = b.dataset.s; Lab.$$('#scaleSeg button').forEach(x => x.classList.toggle('on', x === b)); redraw(); });
   function cq(){
     const L = Lab.L, Q = Lab.$('#cqOpts');
     Lab.$('#cqQ').textContent = L(o('China’s GDP per person was $157 in 1978 and $13,293 in 2024. About how many times bigger is that?','中国人均 GDP 1978 年是 157 美元，2024 年是 13,293 美元。大约扩大了多少倍？'));
     Q.innerHTML = Lab.shuffle(['85', '8', '850', '2']).map(a => `<button class="opt" data-a="${a}" ${TL.cq ? 'disabled' : ''}>${L(o('about ','约 '))}${a}×</button>`).join('');
     Q.querySelectorAll('.opt').forEach(b => b.onclick = () => { const ok = b.dataset.a === '85', m = Lab.$('#cqMsg'); b.classList.add(ok ? 'right' : 'wrong');
-      if (ok){ TL.cq = true; Q.querySelectorAll('.opt').forEach(x => x.disabled = true); m.className = 'result good'; m.textContent = L(o('✔ 13,293 ÷ 157 ≈ 85. (These are current dollars, so part of the rise is inflation — but most is real growth.) The US rose about 8× in the same years.','✔ 13,293 ÷ 157 ≈ 85。（这是现价美元，其中一部分来自通货膨胀——但大部分是真实增长。）同期美国大约增长了 8 倍。')); read(); }
+      if (ok){ TL.cq = true; Q.querySelectorAll('.opt').forEach(x => x.disabled = true); m.className = 'result good'; m.textContent = L(o('✔ 13,293 ÷ 157 ≈ 85. (These are current dollars, so part of the rise is inflation — but most is real growth.) The US rose about 8× in the same years.','✔ 13,293 ÷ 157 ≈ 85。（这是现价美元，其中一部分来自通货膨胀——但大部分是真实增长。）同期美国大约增长了 8 倍。')); sync(); }
       else { m.className = 'result bad'; m.textContent = L(o('✘ Divide: 13,293 ÷ 157.','✘ 算一算：13,293 ÷ 157。')); } });
   }
-  new ResizeObserver(() => requestAnimationFrame(draw)).observe(box); addEventListener('labtheme', () => requestAnimationFrame(draw));
-  Lab.onLang(() => { read(); cq(); });
+  new ResizeObserver(() => requestAnimationFrame(redraw)).observe(box); addEventListener('labtheme', () => requestAnimationFrame(redraw));
+  Lab.onLang(() => { reserveCaption(); sync(); cq(); });
 })();
 </script>
 <script>

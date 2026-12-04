@@ -98,6 +98,11 @@
 .war-note .eyebrow{margin-top:4px}
 .war-note .btnrow{align-items:center}
 @media (max-width:560px){.opts2{grid-template-columns:1fr}.web{aspect-ratio:4/4}}
+/* Keep the timeline footprint at the size of its longest localized states. */
+.playback-stack{display:grid;grid-template-columns:minmax(0,1fr)}
+.playback-stack>*{grid-area:1/1}
+.playback-stack>[inert]{visibility:hidden;pointer-events:none}
+.timebar input[type=range]{min-inline-size:0}
 </style>
 </head>
 <body data-subject="worldhistory" data-topic="wh-world-wars">
@@ -170,7 +175,7 @@
     <h2 data-zh="互动地图：第二次世界大战，1937—1945年">Interactive map: World War II, 1937–1945</h2>
     <p data-zh="拖动月份或按 ▶。深灰是轴心国，浅灰是被轴心国占领的地区，蓝色是同盟国（反法西斯国家）。点击圆点看转折点。">Drag the month or press ▶. Dark grey = Axis powers, light grey = areas the Axis occupied, blue = the Allies (the anti-fascist side). Click a dot for the turning points.</p>
   </div>
-  <div style="margin-bottom:12px"><div class="timebar"><button id="playBtn" aria-label="Play">▶</button><input id="mo" type="range" min="0" max="98" step="1" value="0" aria-label="Month"><output id="moOut">1937</output></div></div>
+  <div style="margin-bottom:12px"><div class="timebar"><button id="playBtn" aria-label="Play">▶</button><input id="mo" type="range" min="0" max="98" step="1" value="0" aria-label="Month"><output id="moOut" class="lab-readout lab-readout-fixed" style="--lab-readout-width:6.3em">1937</output></div></div>
   <div class="explorer">
     <div class="stage card" id="mapStage">
       <canvas id="mapCv" class="map"></canvas>
@@ -180,9 +185,9 @@
     <aside class="info card" id="info" aria-live="polite"></aside>
   </div>
   <div class="counters c3" style="margin-top:12px">
-    <div class="counter"><b id="cDays">0</b><span data-zh="中国全面抗战已进行（天）">days since China’s full-scale war began</span></div>
-    <div class="counter"><b id="cEur">—</b><span data-zh="欧洲战场">war in Europe</span></div>
-    <div class="counter"><b id="cPac">—</b><span data-zh="亚洲太平洋战场">war in Asia &amp; the Pacific</span></div>
+    <div class="counter"><b id="cDays" class="lab-readout lab-readout-fixed" style="--lab-readout-width:6ch">0</b><span data-zh="中国全面抗战已进行（天）">days since China’s full-scale war began</span></div>
+    <div class="counter"><b id="cEur" class="lab-readout">—</b><span data-zh="欧洲战场">war in Europe</span></div>
+    <div class="counter"><b id="cPac" class="lab-readout">—</b><span data-zh="亚洲太平洋战场">war in Asia &amp; the Pacific</span></div>
   </div>
   <div class="card cnstrip" id="cnStrip"></div>
 </section>
@@ -288,7 +293,10 @@ const WMap = (() => {
       const pts = []; for (let i = 0; i <= 72; i++){ const lo = a + (c - a) * i / 72; pts.push([lo, b], [lo, e], [lo, (b + e) / 2]); } P.fitExtent(box, { type:'MultiPoint', coordinates:pts }); return P; }
     function layout(){
       const r = stage.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); if (!r.width) return false;
-      cv.width = r.width * d; cv.height = r.height * d; M.W = r.width; M.H = r.height; M.d = d; M.small = r.width < 560;
+      const w = Math.round(r.width * d), h = Math.round(r.height * d);
+      if (cv.width !== w) cv.width = w;
+      if (cv.height !== h) cv.height = h;
+      M.W = r.width; M.H = r.height; M.d = d; M.small = r.width < 560;
       const top = M.small ? (opt.topS ?? opt.top ?? 60) : (opt.top ?? 60), bot = M.small ? (opt.bottomS ?? opt.bottom ?? 50) : (opt.bottom ?? 50);
       proj = fitProj((M.small && opt.extentS) || opt.extent || [[-170, -58], [180, 78]], [[8, top], [r.width - 8, r.height - bot]], opt.rot);
       path = d3.geoPath(proj, g); M.proj = proj; M.path = path;
@@ -306,30 +314,79 @@ const WMap = (() => {
     M.dot = dotWith(M.xy);
     M.inBox = (x, y) => !!(M.I && x >= M.I.box[0] && x <= M.I.box[0] + M.I.box[2] && y >= M.I.box[1] && y <= M.I.box[1] + M.I.box[3]);
     M.view = h => (h && h.inset) ? M.I : M;
-    function countries(pth, P, fillOf, land, ink2){
-      const useCN = !!M.cn, skip = f => useCN && (f.info.name === 'China' || f.info.name === 'Taiwan');
-      M.feats.forEach(f => { if (skip(f)) return; g.beginPath(); pth(f); g.fillStyle = land; g.fill(); const fc = f.info.name === 'Taiwan' ? fillOf(CHINA) : fillOf(f.info); if (fc !== land){ g.fillStyle = fc; g.fill(); } });
-      g.beginPath(); M.feats.forEach(f => { if (!skip(f) && f.info.name !== 'Antarctica') pth(f); }); g.strokeStyle = ink2; g.lineWidth = .5; g.globalAlpha = .7; g.stroke(); g.globalAlpha = 1;
-      if (useCN){ const T = p => P(p), cf = fillOf(CHINA), polys = { features:M.cn.features.filter(f => f.geometry.type !== 'MultiLineString') };
-        g.globalAlpha = .8; ChinaMap.draw2D(g, polys, T, { stroke:ink2, lineWidth:1.1 }); g.globalAlpha = 1; ChinaMap.draw2D(g, polys, T, { fill:land }); if (cf !== land) ChinaMap.draw2D(g, polys, T, { fill:cf });
-        ChinaMap.draw2D(g, { features:M.cn.features.filter(f => f.geometry.type === 'MultiLineString') }, T, { stroke:ink2, lineWidth:.8 }); }
-      if (M.hoverF && M.hoverF !== CHINA){ const hf = M.feats.find(f => f.info === M.hoverF); if (hf){ g.beginPath(); pth(hf); g.strokeStyle = css('--ink'); g.lineWidth = 1.6; g.stroke(); } }
+    // Reuse geographic paths and the detailed province layer across month changes.
+    const geometryByProjection = new WeakMap();
+    function terrain(P){
+      if (!geometryByProjection.has(P)){
+        const projectPath = d3.geoPath(P);
+        const countries = M.feats
+          .filter(f => !M.cn || (f.info.name !== 'China' && f.info.name !== 'Taiwan'))
+          .map(f => ({ info:f.info, path:new Path2D(projectPath(f) || '') }));
+        const borders = new Path2D();
+        for (const country of countries){
+          if (country.info.name !== 'Antarctica') borders.addPath(country.path);
+        }
+        geometryByProjection.set(P, {
+          countries, borders, sphere:new Path2D(projectPath({ type:'Sphere' })),
+          graticule:new Path2D(projectPath(d3.geoGraticule10())), china:null
+        });
+      }
+      return geometryByProjection.get(P);
+    }
+    function drawChina(base, P, fill, land, ink2){
+      const key = [fill, land, ink2].join('|');
+      if (base.china?.key !== key){
+        const canvas = document.createElement('canvas');
+        canvas.width = cv.width; canvas.height = cv.height;
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(M.d, 0, 0, M.d, 0, 0);
+        const polys = { features:M.cn.features.filter(f => f.geometry.type !== 'MultiLineString') };
+        const lines = { features:M.cn.features.filter(f => f.geometry.type === 'MultiLineString') };
+        ctx.globalAlpha = .8;
+        ChinaMap.draw2D(ctx, polys, P, { stroke:ink2, lineWidth:1.1 });
+        ctx.globalAlpha = 1;
+        ChinaMap.draw2D(ctx, polys, P, { fill:land });
+        if (fill !== land) ChinaMap.draw2D(ctx, polys, P, { fill });
+        ChinaMap.draw2D(ctx, lines, P, { stroke:ink2, lineWidth:.8 });
+        base.china = { key, canvas };
+      }
+      g.save();
+      g.resetTransform();
+      g.drawImage(base.china.canvas, 0, 0);
+      g.restore();
+    }
+    function drawCountries(base, P, fillOf, land, ink2){
+      for (const country of base.countries){
+        g.fillStyle = land;
+        g.fill(country.path);
+        const fill = fillOf(country.info.name === 'Taiwan' ? CHINA : country.info);
+        if (fill !== land){ g.fillStyle = fill; g.fill(country.path); }
+      }
+      g.strokeStyle = ink2; g.lineWidth = .5; g.globalAlpha = .7;
+      g.stroke(base.borders); g.globalAlpha = 1;
+      if (M.cn) drawChina(base, P, fillOf(CHINA), land, ink2);
+      const hovered = base.countries.find(country => country.info === M.hoverF);
+      if (hovered){ g.strokeStyle = css('--ink'); g.lineWidth = 1.6; g.stroke(hovered.path); }
     }
     M.draw = () => {
       const r = stage.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
-      if (!M.feats){ cv.width = r.width * d; cv.height = r.height * d; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height); M.W = r.width; M.H = r.height;
+      if (!M.feats){
+        const w = Math.round(r.width * d), h = Math.round(r.height * d);
+        if (cv.width !== w) cv.width = w;
+        if (cv.height !== h) cv.height = h;
+        g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height); M.W = r.width; M.H = r.height;
         M.text(Lab.L(M.failed ? {en:'The map needs an internet connection.', zh:'地图需要联网才能加载。'} : {en:'Loading map…', zh:'地图加载中…'}), r.width / 2, r.height / 2, { s:15, c:css('--ink-2') }); return; }
       if (!proj && !layout()) return;
       g.setTransform(M.d, 0, 0, M.d, 0, 0); g.clearRect(0, 0, M.W, M.H);
       const land = css('--surface') || '#fff', sea = css('--surface-2') || '#eef3f9', ink2 = css('--ink-2') || '#4a5878';
-      g.beginPath(); path({ type:'Sphere' }); g.fillStyle = sea; g.fill();
-      g.beginPath(); path(d3.geoGraticule10()); g.strokeStyle = ink2; g.globalAlpha = .12; g.lineWidth = .6; g.stroke(); g.globalAlpha = 1;
-      const fillOf = info => (opt.fill && opt.fill(info)) || land;
-      countries(path, proj, fillOf, land, ink2);
+      const base = terrain(proj), fillOf = info => (opt.fill && opt.fill(info)) || land;
+      g.fillStyle = sea; g.fill(base.sphere);
+      g.strokeStyle = ink2; g.globalAlpha = .12; g.lineWidth = .6; g.stroke(base.graticule); g.globalAlpha = 1;
+      drawCountries(base, proj, fillOf, land, ink2);
       if (M.I){ const [[a, b], [c, e]] = opt.inset.extent; g.beginPath(); path({ type:'LineString', coordinates:[[a, b], [a, e], [c, e], [c, b], [a, b]] }); g.setLineDash([4, 3]); g.strokeStyle = ink2; g.lineWidth = 1.2; g.stroke(); g.setLineDash([]); }
       if (opt.overlay){ g.save(); opt.overlay(g, M); g.restore(); }
       if (M.I){ const I = M.I, [x, y, w, h] = I.box; g.save(); g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = 10; g.fillStyle = sea; g.fillRect(x, y, w, h); g.restore();
-        g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = sea; g.fillRect(x, y, w, h); countries(I.path, I.proj, fillOf, land, ink2);
+        g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = sea; g.fillRect(x, y, w, h); drawCountries(terrain(I.proj), I.proj, fillOf, land, ink2);
         if (opt.overlay){ g.save(); opt.overlay(g, I); g.restore(); } g.restore();
         g.strokeStyle = ink2; g.lineWidth = 1.2; g.strokeRect(x, y, w, h); g.fillStyle = sea; g.fillRect(x + 1, y + 1, w - 2, 15);
         M.text(Lab.L(opt.inset.label || {en:'Zoom', zh:'放大图'}), x + 6, y + 9, { s:10.5, a:'left', c:ink2, w:800 }); }
@@ -342,7 +399,12 @@ const WMap = (() => {
     cv.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || !M.feats) return; const h = M.hit(e), f = h.f || null; if (f !== M.hoverF){ M.hoverF = f; M.draw(); }
       cv.title = opt.hover ? (opt.hover(f, h) || '') : (f ? Lab.L(f) : ''); });
     cv.addEventListener('pointerleave', () => { if (M.hoverF){ M.hoverF = null; M.draw(); } });
-    new ResizeObserver(() => requestAnimationFrame(() => { proj = null; M.draw(); })).observe(stage);
+    new ResizeObserver(() => requestAnimationFrame(() => {
+      const r = stage.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+      if (proj && M.W === r.width && M.H === r.height && M.d === d) return;
+      proj = null;
+      M.draw();
+    })).observe(stage);
     const redraw = () => setTimeout(M.draw, 60);
     new MutationObserver(redraw).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme', 'lang'] });
     if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
@@ -669,18 +731,69 @@ function renderInfo(){
   Lab.$('#pPrev').onclick = () => jump(-1); Lab.$('#pNext').onclick = () => jump(1);
 }
 registerPanels(Lab.$('#info'), WORDER.map(k => WM[k]), mapPanel);
+function setPlaybackText(id, value){
+  const el = document.getElementById(id), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+// Grid layers reserve the tallest state and reflow with the live slot on resize.
+function reservePlaybackSpace(id, variants){
+  const live = document.getElementById(id);
+  let stack = live.parentElement;
+  if (!stack.classList.contains('playback-stack')){
+    stack = document.createElement('div');
+    stack.className = 'playback-stack';
+    live.before(stack);
+    stack.append(live);
+  }
+  const samples = [...new Set(variants)].map(value => {
+    const sample = live.cloneNode(false);
+    sample.removeAttribute('id');
+    sample.setAttribute('aria-hidden', 'true');
+    sample.inert = true;
+    sample.textContent = value;
+    return sample;
+  });
+  while (live.nextElementSibling) live.nextElementSibling.remove();
+  stack.append(...samples);
+}
+const warStatus = t => ({
+  cEur: Lab.L(t < 1939.67 ? o('not yet','尚未爆发') : t < 1945.35 ? o('at war','战争中') : o('over · 8 May 1945','结束 · 1945年5月8日')),
+  cPac: Lab.L(t < 1941.93 ? o('China vs Japan','中国抗击日本') : t < 1945.66 ? o('across the Pacific','扩大到太平洋') : o('over · 2 Sept 1945','结束 · 1945年9月2日'))
+});
 function renderYear(){
-  const t = tOf(App.m); Lab.$('#mo').value = App.m; Lab.$('#moOut').textContent = fmtT(t);
-  Lab.$('#cDays').textContent = Math.max(0, Math.round((t - 1937.515) * 365.25)).toLocaleString('en-US');
-  Lab.$('#cEur').textContent = Lab.L(t < 1939.67 ? o('not yet','尚未爆发') : t < 1945.35 ? o('at war','战争中') : o('over · 8 May 1945','结束 · 1945年5月8日'));
-  Lab.$('#cPac').textContent = Lab.L(t < 1941.93 ? o('China vs Japan','中国抗击日本') : t < 1945.66 ? o('across the Pacific','扩大到太平洋') : o('over · 2 Sept 1945','结束 · 1945年9月2日'));
-  Lab.$('#playBtn').textContent = App.timer ? '⏸' : '▶'; M.draw();
+  const t = tOf(App.m), statuses = warStatus(t); Lab.$('#mo').value = App.m; setPlaybackText('moOut', fmtT(t));
+  setPlaybackText('cDays', Math.max(0, Math.round((t - 1937.515) * 365.25)).toLocaleString('en-US'));
+  setPlaybackText('cEur', statuses.cEur);
+  setPlaybackText('cPac', statuses.cPac);
+  setPlaybackText('playBtn', App.timer ? '⏸' : '▶'); M.draw();
 }
 function go(m){ App.m = Math.max(0, Math.min(98, m)); renderYear(); }
-function stop(){ if (App.timer){ clearInterval(App.timer); App.timer = null; } }
+function stop(){ if (App.timer){ clearTimeout(App.timer); App.timer = null; } }
 Lab.$('#mo').oninput = e => { stop(); go(+e.target.value); };
-Lab.$('#playBtn').onclick = () => { if (App.timer){ stop(); renderYear(); return; } if (App.m >= 98) App.m = 0; App.timer = setInterval(() => { if (App.m >= 98){ stop(); renderYear(); } else go(App.m + 1); }, 260); renderYear(); };
-Lab.onLang(() => { tip(); renderInfo(); renderYear(); });
+const monthStep = 260;
+function playMonths(){
+  if (App.m >= 98) App.m = 0;
+  const firstMonth = App.m, startedAt = performance.now();
+  function advance(){
+    const now = performance.now();
+    if (App.m === 98){ stop(); renderYear(); return; }
+    const months = Math.floor((now - startedAt) / monthStep);
+    const changed = firstMonth + months > App.m;
+    if (changed) go(firstMonth + months);
+    const next = Math.max(startedAt + (months + 1) * monthStep, changed ? now + 250 : now);
+    App.timer = setTimeout(advance, Math.max(1, Math.ceil(next - performance.now())));
+  }
+  App.timer = setTimeout(advance, monthStep);
+  renderYear();
+}
+Lab.$('#playBtn').onclick = () => { if (App.timer){ stop(); renderYear(); } else playMonths(); };
+Lab.onLang(() => {
+  tip(); renderInfo(); renderYear();
+  for (const id of ['cEur', 'cPac']){
+    const values = [tOf(0), tOf(60), tOf(98)].map(t => warStatus(t)[id]);
+    reservePlaybackSpace(id, values);
+  }
+});
 chinaStrip('#cnStrip', CNS);
 
 /* ================= Deaths chart ================= */

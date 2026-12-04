@@ -84,6 +84,8 @@ table.lab td small{color:var(--ink-2);display:block;font-size:13px}
 .rk.got b{color:var(--brand)}
 @media (max-width:980px){.sz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cmd{grid-template-columns:1fr}.ranks{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:560px){.sz-grid{grid-template-columns:1fr}#bStage{min-height:420px}.barrow{grid-template-columns:84px minmax(0,1fr)}.xread{grid-template-columns:1fr 1fr}}
+#bPhase{min-block-size:calc(2lh + 2px)}
+@media(max-width:560px){#bPhase{min-block-size:calc(5lh + 2px)}}
 </style>
 </head>
 <body data-subject="china" data-topic="strategy-battles">
@@ -128,7 +130,7 @@ table.lab td small{color:var(--ink-2);display:block;font-size:13px}
         <div class="toolbar"><span class="pill" id="bTitle" style="font-family:Fredoka"></span></div>
         <div class="bottombar"><div class="tip" data-zh="示意图：今日省界仅作定位参考；河道与位置为大致示意。">Schematic map: today’s province lines are only for reference; rivers and places are approximate.</div></div>
       </div>
-      <div class="timebar"><button id="bPlay" aria-label="Play">▶</button><input id="bT" type="range" min="0" max="100" value="0" aria-label="Battle time"><output id="bOut">1/5</output></div>
+      <div class="timebar"><button id="bPlay" aria-label="Play">▶</button><input id="bT" type="range" min="0" max="100" value="0" aria-label="Battle time"><output id="bOut" class="lab-readout lab-readout-fixed" style="--lab-readout-width:6ch">1/5</output></div>
       <div class="phase" id="bPhase" aria-live="polite"></div>
     </div>
     <aside class="info card" id="bInfo" aria-live="polite"></aside>
@@ -633,14 +635,41 @@ function drawBattle(now = performance.now()){
   B.fxLive = fxOn.some(f => f.k === 'fire' || f.k === 'clash' || f.k === 'wind');
 }
 function phaseIdx(){ const ph = BATTLES[B.i].phases; let k = 0; ph.forEach((p, i) => { if (B.t >= p.t) k = i; }); return k; }
-function updPhase(){ const bt = BATTLES[B.i], k = phaseIdx(); Lab.$('#bOut').textContent = (k + 1) + '/' + bt.phases.length;
-  Lab.$('#bPhase').innerHTML = `<b>${L(bt.date)}</b> · ${L(bt.phases[k].n)}`; }
-function setT(t){ B.t = Math.max(0, Math.min(1, t)); Lab.$('#bT').value = Math.round(B.t * 100); updPhase(); B.dirty = true; }
+function setText(selector, value){
+  const el = Lab.$(selector), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+let phaseKey = '';
+function updPhase(){
+  const bt = BATTLES[B.i], k = phaseIdx(), key = [Lab.lang, B.i, k].join('/');
+  if (key === phaseKey) return;
+  phaseKey = key;
+  setText('#bOut', (k + 1) + '/' + bt.phases.length);
+  Lab.$('#bPhase').innerHTML = `<b>${L(bt.date)}</b> · ${L(bt.phases[k].n)}`;
+}
+let battleLast = 0, battleReadAt = 0;
+function setT(t, readout = true){
+  B.t = Math.max(0, Math.min(1, t)); B.dirty = true;
+  if (readout){ Lab.$('#bT').value = Math.round(B.t * 100); updPhase(); }
+}
 Lab.$('#bT').oninput = e => { B.play = false; Lab.$('#bPlay').textContent = '▶'; setT(e.target.value / 100); };
-Lab.$('#bPlay').onclick = () => { B.play = !B.play; if (B.play && B.t >= 1) setT(0); Lab.$('#bPlay').textContent = B.play ? '⏸' : '▶'; };
-let lastT = performance.now();
-function loop(now){ const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
-  if (B.play){ setT(B.t + dt / 22); if (B.t >= 1){ B.play = false; Lab.$('#bPlay').textContent = '▶'; } }
+Lab.$('#bPlay').onclick = () => {
+  B.play = !B.play;
+  if (B.play){
+    if (B.t >= 1) setT(0);
+    battleLast = performance.now(); battleReadAt = battleLast;
+  } else setT(B.t);
+  Lab.$('#bPlay').textContent = B.play ? '⏸' : '▶';
+};
+function loop(now){
+  if (B.play){
+    const t = B.t + (now - battleLast) / 22000;
+    const readout = now >= battleReadAt || t >= 1;
+    battleLast = now;
+    if (readout) battleReadAt = now + 250;
+    setT(t, readout);
+    if (B.t >= 1){ B.play = false; Lab.$('#bPlay').textContent = '▶'; }
+  }
   if (B.vis && (B.dirty || B.fxLive)){ B.dirty = false; drawBattle(now); }
   requestAnimationFrame(loop); }
 new IntersectionObserver(es => es.forEach(e => { B.vis = e.isIntersecting; if (B.vis) B.dirty = true; })).observe(Lab.$('#bStage'));

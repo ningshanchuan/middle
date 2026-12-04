@@ -83,6 +83,17 @@
 .cities span.in{background:color-mix(in srgb,var(--bad) 16%,var(--surface));border-color:var(--bad);color:var(--ink)}
 #chart svg{width:100%;max-width:760px;height:auto;display:block;margin:0 auto}
 @media (max-width:760px){.ms .counters{grid-template-columns:1fr 1fr}.pool{grid-template-columns:1fr 1fr}.yc-head b{font-size:34px}}
+  .playback-stack{display:grid;grid-template-columns:minmax(0,1fr);min-inline-size:0}
+  .playback-stack>*{grid-area:1/1;min-inline-size:0}
+  .playback-stack>[aria-hidden="true"]{visibility:hidden;pointer-events:none}
+  #map .timebar input{min-inline-size:0}
+  #map .lab-readout{font-family:Nunito,"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+  #map .explorer{align-items:start}
+  #ycYear{--lab-readout-width:4.5ch}
+  .yc-head .playback-stack{flex:1 1 190px}
+  #info .speak{margin-top:auto}
+  #info .speak+.nav{margin-top:0}
+  #map .playback-stack .info .nav button{flex:1 1 0;min-inline-size:0}
 </style>
 </head>
 <body data-subject="ushistory" data-topic="us-modern">
@@ -113,10 +124,10 @@
     </div>
     <aside class="info card" id="info" aria-live="polite"></aside>
   </div>
-  <div class="timebar"><button id="playBtn" aria-label="Play">▶</button><input id="yr" type="range" min="1945" max="2007" step="1" value="1945" aria-label="Year"><output id="yrOut">1945</output></div>
+  <div class="timebar"><button id="playBtn" aria-label="Play">▶</button><input id="yr" type="range" min="1945" max="2007" step="1" value="1945" aria-label="Year"><output class="lab-readout" id="yrOut">1945</output></div>
   <div class="legendrow" id="legend"></div>
   <div class="card yc" aria-live="polite">
-    <div class="yc-head"><b id="ycYear">1945</b><span class="note" id="ycNote"></span>
+    <div class="yc-head"><b class="lab-readout lab-readout-fixed" id="ycYear">1945</b><span class="note" id="ycNote"></span>
       <div class="btnrow"><button class="btn ghost" id="evPrev" data-zh="◀ 上一件大事">◀ Previous event</button><button class="btn" id="evNext" data-zh="下一件大事 ▶">Next event ▶</button></div></div>
     <div id="ycList" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="cn" id="ycChina"></div>
@@ -512,10 +523,55 @@ const M = USMap.create('#mapStage', '#mapCv', { lower48:true, top:60, bottom:30,
 });
 function tip(m){ Lab.$('#mapTip').textContent = Lab.L(m || o('Click a marker · drag the year', '点击标记 · 拖动年份')); }
 function select(k){ App.sel = k; const p = PL.find(x => x.k === k); if (p && App.year < p.y) App.year = p.y; renderInfo(); renderYear(); }
-function renderInfo(){
-  const box = Lab.$('#info'), p = PL.find(x => x.k === App.sel);
-  if (!p){
-    box.innerHTML = `<span class="tag">${Lab.L(o('How to read the map', '怎样看这张地图'))}</span>
+// Historical steps keep their original cadence even when a callback runs late.
+function playTimeline(period, advance){
+  let deadline = performance.now() + period, timer;
+  const schedule = () => { timer = setTimeout(tick, Math.max(0, deadline - performance.now())); };
+  function tick(){
+    const late = performance.now() - deadline;
+    if (late < 0){ schedule(); return; }
+    const steps = 1 + Math.floor(late / period);
+    deadline += steps * period;
+    if (advance(steps) !== false) schedule();
+  }
+  schedule();
+  return () => clearTimeout(timer);
+}
+const playbackMarkup = new WeakMap();
+function setPlaybackHTML(id, value){
+  const el = Lab.$('#' + id);
+  if (playbackMarkup.get(el) === value) return false;
+  el.innerHTML = value;
+  playbackMarkup.set(el, value);
+  return true;
+}
+function setPlaybackText(id, value){
+  const el = Lab.$('#' + id), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+// Invisible copies size the live slot at the current width, language and font size.
+function reservePlaybackSpace(id, markups){
+  const el = Lab.$('#' + id);
+  let stack = el.parentElement;
+  if (!stack.classList.contains('playback-stack')){
+    stack = document.createElement('div');
+    stack.className = 'playback-stack';
+    el.before(stack);
+    stack.append(el);
+  }
+  const samples = [...new Set(markups)].map(markup => {
+    const sample = el.cloneNode(false);
+    sample.removeAttribute('id');
+    sample.setAttribute('aria-hidden', 'true');
+    sample.inert = true;
+    sample.innerHTML = markup;
+    sample.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    return sample;
+  });
+  while (el.nextElementSibling) el.nextElementSibling.remove();
+  stack.append(...samples);
+}
+const mapGuideMarkup = () => `<span class="tag">${Lab.L(o('How to read the map', '怎样看这张地图'))}</span>
       <h3>${Lab.L(o('Two superpowers, one race', '两个超级大国，一场竞赛'))}</h3>
       <p class="muted" style="margin:0">${Lab.L(o('After 1945 the United States and the Soviet Union (苏联, the USSR) were the two superpowers. They raced to build more weapons, to reach space first and to win friends around the world. Much of the US side of that race happened at these places.', '1945年以后，美国和苏联（Soviet Union）成为两个超级大国。它们竞相制造更多武器、抢先进入太空、在世界各地争取盟友。美国一方的许多故事就发生在这些地方。'))}</p>
       <ul><li>${Lab.L(o('<b>▲ Blue triangles</b> = space race sites.', '<b>▲ 蓝色三角形</b>：太空竞赛的地点。'))}</li>
@@ -523,10 +579,9 @@ function renderInfo(){
       <li>${Lab.L(o('<b>● Red circles</b> = Cold War and security. From 1962, rings show how far missiles in Cuba could reach.', '<b>● 红色圆点</b>：冷战与安全。从1962年起，圆圈表示古巴导弹的射程。'))}</li></ul>
       <div class="memory"><b>${Lab.L(o('🎵 Memory hook', '🎵 记忆口诀'))}</b>${Lab.L(o('Sputnik ’57 → Moon ’69 → Wall falls ’89 → USSR ends ’91 → 9/11 2001.', '卫星五七，登月六九，倒墙八九，解体九一，“9·11”在零一。'))}</div>
       <div class="nav"><button id="startBtn">${Lab.L(o('Start at the Trinity site, 1945 ▶', '从1945年的“三位一体”开始 ▶'))}</button></div>`;
-    Lab.$('#startBtn').onclick = () => select('trinity'); return;
-  }
-  const i = ORDER.indexOf(p.k), extra = p.k === 'arpa' ? ARPA : p.k === 'sep11' ? SEP11 : null;
-  box.innerHTML = `<span class="tag" style="color:${TH[p.th].c};background:color-mix(in srgb,${TH[p.th].c} 15%,transparent)">${TH[p.th].ic} ${Lab.L(TH[p.th].n)}</span>
+function placeInfoMarkup(p){
+  const extra = p.k === 'arpa' ? ARPA : p.k === 'sep11' ? SEP11 : null;
+  return `<span class="tag" style="color:${TH[p.th].c};background:color-mix(in srgb,${TH[p.th].c} 15%,transparent)">${TH[p.th].ic} ${Lab.L(TH[p.th].n)}</span>
     <h3><span class="dot" style="background:${TH[p.th].c}"></span>${Lab.L(p.name)}</h3>
     <div class="date">${Lab.L(p.date)}</div>
     <b class="kh">${Lab.L(o('📌 KEY FACTS', '📌 重要史实'))}</b>
@@ -536,31 +591,54 @@ function renderInfo(){
     <div class="mix"><b>${Lab.L(o('⚠️ Don’t mix up:', '⚠️ 易错点：'))}</b><span>${Lab.L(p.mix)}</span></div>
     <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
     <div class="nav"><button id="pPrev">${Lab.L(o('◀ Previous', '◀ 上一个'))}</button><button id="pNext">${Lab.L(o('Next ▶', '下一个 ▶'))}</button></div>`;
+}
+function renderInfo(){
+  const p = PL.find(x => x.k === App.sel);
+  if (!p){
+    if (!setPlaybackHTML('info', mapGuideMarkup())) return;
+    Lab.$('#startBtn').onclick = () => select('trinity'); return;
+  }
+  const i = ORDER.indexOf(p.k);
+  if (!setPlaybackHTML('info', placeInfoMarkup(p))) return;
   Lab.$('#speakBtn').onclick = () => Lab.speak([Lab.L(p.name), Lab.L(p.date), ...Lab.L(p.facts)].join(Lab.lang === 'zh' ? '。' : '. '));
   Lab.$('#pPrev').onclick = () => select(ORDER[(i - 1 + ORDER.length) % ORDER.length]);
   Lab.$('#pNext').onclick = () => select(ORDER[(i + 1) % ORDER.length]);
 }
 const curY = () => { let c = EYEARS[0]; EYEARS.forEach(y => { if (y <= App.year) c = y; }); return c; };
+const timelineEvents = year => EVW.filter(e => e.y === year).map(e => `<div class="yc-ev" style="border-color:${TH[e.th].c}"><small style="color:${TH[e.th].c}">${TH[e.th].ic} ${Lab.L(TH[e.th].n)}</small><h4>${Lab.L(e.t)}</h4><p>${Lab.L(e.b)}</p></div>`).join('');
+const timelineChina = cn => `<b>🇨🇳 ${cn.y}</b> · ${Lab.L(cn.t)}`;
+const timelineNote = (y, c) => y === c ? '' : Lab.L(o(`Slider at ${y} — the latest big event was in ${c}.`, `滑块在${y}年——最近的一件大事发生在${c}年。`));
 function renderYear(){
   const y = App.year, c = curY();
-  Lab.$('#yr').value = y; Lab.$('#yrOut').textContent = y; Lab.$('#ycYear').textContent = c;
-  Lab.$('#ycNote').textContent = y === c ? '' : Lab.L(o(`Slider at ${y} — the latest big event was in ${c}.`, `滑块在${y}年——最近的一件大事发生在${c}年。`));
-  Lab.$('#ycList').innerHTML = EVW.filter(e => e.y === c).map(e => `<div class="yc-ev" style="border-color:${TH[e.th].c}"><small style="color:${TH[e.th].c}">${TH[e.th].ic} ${Lab.L(TH[e.th].n)}</small><h4>${Lab.L(e.t)}</h4><p>${Lab.L(e.b)}</p></div>`).join('');
+  Lab.$('#yr').value = y; setPlaybackText('yrOut', y); setPlaybackText('ycYear', c);
+  setPlaybackText('ycNote', timelineNote(y, c));
+  setPlaybackHTML('ycList', timelineEvents(c));
   let cn = CHINA[0]; CHINA.forEach(x => { if (x.y <= y) cn = x; });
-  Lab.$('#ycChina').innerHTML = `<b>🇨🇳 ${cn.y}</b> · ${Lab.L(cn.t)}`;
-  Lab.$('#playBtn').textContent = App.timer ? '⏸' : '▶';
+  setPlaybackHTML('ycChina', timelineChina(cn));
+  setPlaybackText('playBtn', App.timer ? '⏸' : '▶');
   M.draw();
 }
 function goYear(y, keep){ App.year = Math.max(1945, Math.min(2007, y)); if (!keep) stopPlay(); const p = PL.find(x => x.y === curY()); if (p && App.layers[p.th]){ App.sel = p.k; renderInfo(); } renderYear(); }
-function stopPlay(){ if (App.timer){ clearInterval(App.timer); App.timer = null; } }
-const stepY = dir => { const c = curY(), i = EYEARS.indexOf(c); return dir > 0 ? EYEARS[Math.min(EYEARS.length - 1, i + 1)] : (App.year > c ? c : EYEARS[Math.max(0, i - 1)]); };
+function stopPlay(){ if (App.timer){ App.timer(); App.timer = null; } }
+const stepY = dir => { const c = curY(), i = EYEARS.indexOf(c); return dir > 0 ? EYEARS[Math.min(EYEARS.length - 1, i + dir)] : (App.year > c ? c : EYEARS[Math.max(0, i - 1)]); };
 Lab.$('#yr').oninput = e => goYear(+e.target.value);
 Lab.$('#evPrev').onclick = () => goYear(stepY(-1));
 Lab.$('#evNext').onclick = () => goYear(stepY(1));
 Lab.$('#playBtn').onclick = () => { if (App.timer){ stopPlay(); renderYear(); return; } if (App.year >= 2007) App.year = 1945;
-  App.timer = setInterval(() => { if (App.year >= 2007){ stopPlay(); renderYear(); } else goYear(stepY(1), true); }, 2200); renderYear(); };
+  App.timer = playTimeline(2200, steps => {
+    if (App.year >= 2007){ stopPlay(); renderYear(); return false; }
+    goYear(stepY(steps), true);
+  });
+  renderYear();
+};
 Lab.$$('[data-layer]').forEach(b => b.onclick = () => { const l = b.dataset.layer; App.layers[l] = !App.layers[l]; b.classList.toggle('on', App.layers[l]); M.draw(); });
 function renderLegend(){ Lab.$('#legend').innerHTML = `<span>▲ ${Lab.L(TH.space.n)}</span><span>■ ${Lab.L(TH.net.n)}</span><span>● ${Lab.L(TH.cw.n)}</span><span>◌ ${Lab.L(o('Missile range rings from Cuba (approx.)', '古巴导弹射程圈（约数）'))}</span>`; }
+Lab.onLang(() => {
+  reservePlaybackSpace('info', [mapGuideMarkup(), ...PL.map(placeInfoMarkup)]);
+  reservePlaybackSpace('ycList', EYEARS.map(timelineEvents));
+  reservePlaybackSpace('ycChina', CHINA.map(timelineChina));
+  reservePlaybackSpace('ycNote', [timelineNote(2006, 2000)]);
+});
 Lab.onLang(() => { tip(); renderInfo(); renderYear(); renderLegend(); });
 
 /* ================= Timeline mission ================= */

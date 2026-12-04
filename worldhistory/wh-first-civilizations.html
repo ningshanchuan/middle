@@ -83,6 +83,14 @@
 .hlabels{display:flex;gap:10px;padding:6px 4px 0}
 .hlabels span{flex:1;font-size:12.5px;font-weight:700;text-align:center;color:var(--ink-2);min-width:0}
 @media (max-width:760px){.readout{grid-template-columns:1fr}.og .counters{grid-template-columns:1fr 1fr}.yc-head b.big{font-size:28px}.outgrid{grid-template-columns:1fr 1fr}.cartouche{font-size:36px}.tablet{font-size:32px}.hbars .hb b{font-size:11px;white-space:normal;text-align:center}.hlabels span{font-size:11px}}
+/* Keep the timeline footprint at the size of its longest localized states. */
+.playback-stack{display:grid;grid-template-columns:minmax(0,1fr)}
+.playback-stack>*{grid-area:1/1}
+.playback-stack>[inert]{visibility:hidden;pointer-events:none}
+.playback-stack>.legend2{align-content:start}
+.timebar input[type=range]{min-inline-size:0}
+#map .info .speak{margin-block-start:auto}
+#map .info .nav{margin-top:0}
 </style>
 </head>
 <body data-subject="worldhistory" data-topic="wh-first-civilizations">
@@ -110,15 +118,15 @@
     </div>
     <aside class="info card" id="info" aria-live="polite"></aside>
   </div>
-  <div class="timebar" style="margin-top:12px"><button id="playBtn" aria-label="Play">▶</button><input id="tm" type="range" min="-3500" max="-30" step="10" value="-3500" aria-label="Year"><output id="tmOut">3500 BCE</output></div>
+  <div class="timebar" style="margin-top:12px"><button id="playBtn" aria-label="Play">▶</button><input id="tm" type="range" min="-3500" max="-30" step="10" value="-3500" aria-label="Year"><output id="tmOut" class="lab-readout lab-readout-fixed" style="--lab-readout-width:6.5em">3500 BCE</output></div>
   <div class="legend2" id="legend"></div>
   <div class="card yc" aria-live="polite">
     <div class="readout">
-      <div class="counter"><b id="roAgo">–</b><span data-zh="距今多少年">years before today</span></div>
-      <div class="counter"><b id="roMeso">–</b><span data-zh="两河流域的统治者">who rules Mesopotamia</span></div>
-      <div class="counter"><b id="roEg">–</b><span data-zh="埃及的统治者">who rules Egypt</span></div>
+      <div class="counter"><b id="roAgo" class="lab-readout lab-readout-fixed" style="--lab-readout-width:6ch">–</b><span data-zh="距今多少年">years before today</span></div>
+      <div class="counter"><b id="roMeso" class="lab-readout">–</b><span data-zh="两河流域的统治者">who rules Mesopotamia</span></div>
+      <div class="counter"><b id="roEg" class="lab-readout">–</b><span data-zh="埃及的统治者">who rules Egypt</span></div>
     </div>
-    <div class="yc-head"><b class="big" id="ycDate">–</b><div class="btnrow" style="margin-left:auto"><button class="btn ghost" id="evPrev" data-zh="◀ 上一件大事">◀ Previous event</button><button class="btn" id="evNext" data-zh="下一件大事 ▶">Next event ▶</button></div></div>
+    <div class="yc-head"><b class="lab-readout lab-readout-fixed big" id="ycDate" style="--lab-readout-width:7.6em">–</b><div class="btnrow" style="margin-left:auto"><button class="btn ghost" id="evPrev" data-zh="◀ 上一件大事">◀ Previous event</button><button class="btn" id="evNext" data-zh="下一件大事 ▶">Next event ▶</button></div></div>
     <div id="ycList" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="cn" id="cnBox"></div>
   </div>
@@ -277,7 +285,10 @@ const WMap = (() => {
     const T = () => M.small ? (opt.topS ?? 96) : (opt.top ?? 56), B = () => M.small ? (opt.bottomS ?? 90) : (opt.bottom ?? 60);
     function layout(){
       const r = stage.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); if (!r.width) return false;
-      cv.width = r.width * d; cv.height = r.height * d; M.W = r.width; M.H = r.height; M.d = d; M.small = r.width < 560;
+      const w = Math.round(r.width * d), h = Math.round(r.height * d);
+      if (cv.width !== w) cv.width = w;
+      if (cv.height !== h) cv.height = h;
+      M.W = r.width; M.H = r.height; M.d = d; M.small = r.width < 560;
       const [[a, b], [c, e]] = opt.extent || [[-20, 0], [140, 60]];
       proj = d3.geoMercator().fitExtent([[8, T()], [r.width - 8, r.height - B()]], { type:'MultiPoint', coordinates:[[a, b], [c, e], [a, e], [c, b], [(a + c) / 2, b], [(a + c) / 2, e]] });
       path = d3.geoPath(proj, g); M.proj = proj; M.path = path; return true;
@@ -294,7 +305,10 @@ const WMap = (() => {
     M.label = (t, ll, o = {}) => { const p = M.xy(ll); if (p) M.text(t, p[0] + (o.dx || 0), p[1] + (o.dy || 0), o); return p; };
     M.draw = () => {
       const r = stage.getBoundingClientRect();
-      if (!M.land){ const d = Math.min(devicePixelRatio || 1, 2); cv.width = r.width * d; cv.height = r.height * d; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height);
+      if (!M.land){ const d = Math.min(devicePixelRatio || 1, 2); const w = Math.round(r.width * d), h = Math.round(r.height * d);
+      if (cv.width !== w) cv.width = w;
+      if (cv.height !== h) cv.height = h;
+        g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height);
         M.W = r.width; M.H = r.height; M.text(Lab.L(M.failed ? {en:'The map needs an internet connection.', zh:'地图需要联网才能加载。'} : {en:'Loading map…', zh:'地图加载中…'}), r.width / 2, r.height / 2, { s:15, c:css('--ink-2') }); return; }
       if (!proj && !layout()) return;
       g.setTransform(M.d, 0, 0, M.d, 0, 0); g.clearRect(0, 0, M.W, M.H);
@@ -308,7 +322,12 @@ const WMap = (() => {
       return { x, y, ll, land: !!(ll && M.land && d3.geoContains(M.land, ll)) }; };
     cv.addEventListener('click', e => { if (!M.land || !opt.click) return; opt.click(M.hit(e), e); });
     cv.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || !M.land || !opt.hover) return; const t = opt.hover(M.hit(e)); cv.title = t || ''; });
-    new ResizeObserver(() => requestAnimationFrame(() => { proj = null; M.draw(); })).observe(stage);
+    new ResizeObserver(() => requestAnimationFrame(() => {
+      const r = stage.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+      if (proj && M.W === r.width && M.H === r.height && M.d === d) return;
+      proj = null;
+      M.draw();
+    })).observe(stage);
     const redraw = () => setTimeout(M.draw, 60);
     new MutationObserver(redraw).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme', 'lang'] });
     if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
@@ -500,9 +519,11 @@ const inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i
 /* ================= Map + time slider ================= */
 const App = { y:-3500, sel:null, timer:null, rivers:true, cities:true, indus:false };
 const live = y => EMP.filter(e => y >= e.from && y <= e.to && (!e.indus || App.indus));
-function mesoRuler(y){ const R = [[-2334,o('Sumerian city-states','苏美尔城邦')],[-2154,o('Akkadian Empire','阿卡德王国')],[-2112,o('City-states again','重新分裂为城邦')],[-2004,o('Third Dynasty of Ur','乌尔第三王朝')],[-1792,o('Rival kingdoms','诸国争雄')],[-1595,o('Babylon (Hammurabi’s dynasty)','古巴比伦王国')],[-911,o('Kassites, Assyria & others','加喜特人、亚述等')],[-609,o('Assyria','亚述')],[-539,o('Neo-Babylonian kingdom','新巴比伦王国')],[-331,o('Persian Empire','波斯帝国')],[-312,o('Alexander & successors','亚历山大及其部将')],[-141,o('Seleucid Empire','塞琉古王国')],[99,o('Parthian Empire','安息帝国')]];
+const mesoRulers = [[-2334,o('Sumerian city-states','苏美尔城邦')],[-2154,o('Akkadian Empire','阿卡德王国')],[-2112,o('City-states again','重新分裂为城邦')],[-2004,o('Third Dynasty of Ur','乌尔第三王朝')],[-1792,o('Rival kingdoms','诸国争雄')],[-1595,o('Babylon (Hammurabi’s dynasty)','古巴比伦王国')],[-911,o('Kassites, Assyria & others','加喜特人、亚述等')],[-609,o('Assyria','亚述')],[-539,o('Neo-Babylonian kingdom','新巴比伦王国')],[-331,o('Persian Empire','波斯帝国')],[-312,o('Alexander & successors','亚历山大及其部将')],[-141,o('Seleucid Empire','塞琉古王国')],[99,o('Parthian Empire','安息帝国')]];
+function mesoRuler(y){ const R = mesoRulers;
   for (const [end, n] of R) if (y < end) return n; return R[R.length - 1][1]; }
-function egRuler(y){ const R = [[-3100,o('Upper & Lower Egypt (two kingdoms)','上埃及与下埃及（两个王国）')],[-2181,o('Old Kingdom pharaohs','古王国法老')],[-2055,o('Split (First Intermediate Period)','分裂（第一中间期）')],[-1650,o('Middle Kingdom pharaohs','中王国法老')],[-1550,o('Hyksos in the north','喜克索斯人占据北部')],[-1069,o('New Kingdom pharaohs','新王国法老')],[-671,o('Late Period pharaohs','后期法老')],[-655,o('Assyria','亚述')],[-525,o('Late Period pharaohs','后期法老')],[-404,o('Persian Empire','波斯帝国')],[-343,o('Egyptian pharaohs again','埃及人法老复国')],[-332,o('Persian Empire','波斯帝国')],[-305,o('Alexander & successors','亚历山大及其部将')],[-30,o('Ptolemaic pharaohs','托勒密王朝')],[99,o('Rome','罗马')]];
+const egyptRulers = [[-3100,o('Upper & Lower Egypt (two kingdoms)','上埃及与下埃及（两个王国）')],[-2181,o('Old Kingdom pharaohs','古王国法老')],[-2055,o('Split (First Intermediate Period)','分裂（第一中间期）')],[-1650,o('Middle Kingdom pharaohs','中王国法老')],[-1550,o('Hyksos in the north','喜克索斯人占据北部')],[-1069,o('New Kingdom pharaohs','新王国法老')],[-671,o('Late Period pharaohs','后期法老')],[-655,o('Assyria','亚述')],[-525,o('Late Period pharaohs','后期法老')],[-404,o('Persian Empire','波斯帝国')],[-343,o('Egyptian pharaohs again','埃及人法老复国')],[-332,o('Persian Empire','波斯帝国')],[-305,o('Alexander & successors','亚历山大及其部将')],[-30,o('Ptolemaic pharaohs','托勒密王朝')],[99,o('Rome','罗马')]];
+function egRuler(y){ const R = egyptRulers;
   for (const [end, n] of R) if (y < end) return n; return R[R.length - 1][1]; }
 const M = WMap.create('#mapStage', '#mapCv', { extent:[[22,17],[72,40]],
   overlay: (g, M) => {
@@ -521,40 +542,100 @@ const M = WMap.create('#mapStage', '#mapCv', { extent:[[22,17],[72,40]],
   hover: h => { const k = hitEmp(h.x, h.y); const e = EMP.find(x => x.k === k); return e ? Lab.L(e.n) : ''; }
 });
 function hitEmp(x, y){ const L = live(App.y).filter(e => !e.hidden).reverse(); for (const e of L){ const P = e.pts.map(M.xy); if (P.every(Boolean) && inPoly(x, y, P)) return e.k; } return null; }
-function renderInfo(){
-  const box = Lab.$('#info'), e = EMP.find(x => x.k === App.sel);
-  if (e){ const fs = Lab.L(e.f);
-    box.innerHTML = `<span class="tag">${Lab.L(o('Kingdom & empire','王国与帝国'))} · ${yl(App.y)}</span><h3><span class="dot" style="background:${e.c}"></span>${Lab.L(e.n)}</h3><div class="date">${Lab.L(e.d)}</div>
-      <ul>${fs.map(x => `<li>${x}</li>`).join('')}</ul>
-      <div class="memory"><b>${Lab.L(o('🎵 Memory hook','🎵 记忆口诀'))}</b>${Lab.L(o('“Sumer starts it, Sargon joins it, Hammurabi writes it, Assyria grows it, Persia takes it all.”','苏美尔开头，萨尔贡统一，汉谟拉比立法，亚述扩张，波斯一统。'))}</div>
-      <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
-      <div class="nav"><button id="backBtn">${Lab.L(o('◀ Map guide','◀ 地图说明'))}</button></div>`;
-    Lab.$('#speakBtn').onclick = () => Lab.speak([Lab.L(e.n), Lab.L(e.d), ...fs].join(Lab.lang === 'zh' ? '。' : '. '));
-    Lab.$('#backBtn').onclick = () => { App.sel = null; renderInfo(); M.draw(); }; return; }
-  box.innerHTML = `<span class="tag">${Lab.L(o('How to read the map','怎样看这张地图'))}</span><h3>${Lab.L(o('Gifts of the rivers','大河的馈赠'))}</h3>
+const mapGuideMarkup = () => `<span class="tag">${Lab.L(o('How to read the map','怎样看这张地图'))}</span><h3>${Lab.L(o('Gifts of the rivers','大河的馈赠'))}</h3>
     <p class="muted" style="margin:0">${Lab.L(o('Every summer the Nile flooded and left a layer of black, fertile mud. The Tigris and Euphrates flooded less predictably, so Mesopotamians dug canals to control the water. Extra food meant cities, kings, priests and scribes.','尼罗河每年夏天定期泛滥，留下一层黑色的肥沃淤泥。底格里斯河和幼发拉底河的泛滥没那么有规律，所以两河流域的人开挖水渠来控制河水。粮食有了剩余，就出现了城市、国王、祭司和书吏。'))}</p>
     <ul><li>${Lab.L(o('<b>Coloured areas</b> = who ruled where (approximate). Gold = Egypt; other colours = Mesopotamian and Persian powers.','<b>彩色区域</b>＝统治范围（大致）。金色＝古埃及；其他颜色＝两河流域和波斯的政权。'))}</li>
     <li>${Lab.L(o('<b>Blue lines</b> = rivers. <b>Dots</b> = cities; <b>gold triangle</b> = the Giza pyramids.','<b>蓝线</b>＝河流。<b>圆点</b>＝城市；<b>金色三角</b>＝吉萨金字塔。'))}</li>
     <li>${Lab.L(o('The Nile flows <b>north</b> — so “Upper Egypt” is the south and “Lower Egypt” is the delta.','尼罗河自南向<b>北</b>流——所以“上埃及”在南部，“下埃及”是北部的三角洲。'))}</li></ul>
     <div class="memory"><b>${Lab.L(o('🎵 Memory hook','🎵 记忆口诀'))}</b>${Lab.L(o('“Nile → pyramids, pharaohs, papyrus. Two Rivers → clay, cuneiform, codes.”','尼罗河：金字塔、法老、纸莎草；两河：泥板、楔形字、法典。'))}</div>
     <div class="nav"><button id="startBtn">${Lab.L(o('Watch it all ▶','从头播放 ▶'))}</button></div>`;
+const selectedInfoMarkup = (e, y) => `<span class="tag">${Lab.L(o('Kingdom & empire','王国与帝国'))} · ${yl(y)}</span><h3><span class="dot" style="background:${e.c}"></span>${Lab.L(e.n)}</h3><div class="date">${Lab.L(e.d)}</div>
+      <ul>${Lab.L(e.f).map(x => `<li>${x}</li>`).join('')}</ul>
+      <div class="memory"><b>${Lab.L(o('🎵 Memory hook','🎵 记忆口诀'))}</b>${Lab.L(o('“Sumer starts it, Sargon joins it, Hammurabi writes it, Assyria grows it, Persia takes it all.”','苏美尔开头，萨尔贡统一，汉谟拉比立法，亚述扩张，波斯一统。'))}</div>
+      <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
+      <div class="nav"><button id="backBtn">${Lab.L(o('◀ Map guide','◀ 地图说明'))}</button></div>`;
+function renderInfo(){
+  const box = Lab.$('#info'), e = EMP.find(x => x.k === App.sel);
+  if (e){ const fs = Lab.L(e.f);
+    box.innerHTML = selectedInfoMarkup(e, App.y);
+    Lab.$('#speakBtn').onclick = () => Lab.speak([Lab.L(e.n), Lab.L(e.d), ...fs].join(Lab.lang === 'zh' ? '。' : '. '));
+    Lab.$('#backBtn').onclick = () => { App.sel = null; renderInfo(); M.draw(); }; return; }
+  box.innerHTML = mapGuideMarkup();
   Lab.$('#startBtn').onclick = () => { setY(-3500); Lab.$('#playBtn').click(); };
 }
-function renderLegend(){
-  const seen = new Set(), items = live(App.y).filter(e => !e.hidden && !seen.has(Lab.L(e.n)) && seen.add(Lab.L(e.n)));
-  Lab.$('#legend').innerHTML = items.map(e => `<span><i style="background:${e.c}"></i>${Lab.L(e.n)}</span>`).join('') || `<span class="muted">${Lab.L(o('No empire yet — only small cities and villages.','还没有帝国——只有小城市和村落。'))}</span>`;
-}
+
 const EYS = EV.map(e => e.y);
 const curE = () => { let c = EYS[0]; EYS.forEach(y => { if (y <= App.y) c = y; }); return c; };
+function setPlaybackText(id, value){
+  const el = document.getElementById(id), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+const playbackMarkup = new WeakMap();
+function setPlaybackMarkup(id, markup){
+  const el = document.getElementById(id);
+  if (playbackMarkup.get(el) !== markup){
+    el.innerHTML = markup;
+    playbackMarkup.set(el, markup);
+  }
+}
+// Grid layers reserve the tallest state and reflow with the live slot on resize.
+function reservePlaybackSpace(id, variants, textOnly = false){
+  const live = document.getElementById(id);
+  let stack = live.parentElement;
+  if (!stack.classList.contains('playback-stack')){
+    stack = document.createElement('div');
+    stack.className = 'playback-stack';
+    live.before(stack);
+    stack.append(live);
+  }
+  const samples = [...new Set(variants)].map(value => {
+    const sample = live.cloneNode(false);
+    sample.removeAttribute('id');
+    sample.removeAttribute('aria-live');
+    sample.setAttribute('aria-hidden', 'true');
+    sample.inert = true;
+    if (textOnly) sample.textContent = value;
+    else {
+      sample.innerHTML = value;
+      sample.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    }
+    return sample;
+  });
+  while (live.nextElementSibling) live.nextElementSibling.remove();
+  stack.append(...samples);
+}
+function timelineReadouts(y){
+  return {
+    roMeso: Lab.L(mesoRuler(y)),
+    roEg: Lab.L(egRuler(y))
+  };
+}
+const eventCaption = c => EV.filter(e => e.y === c).map(e => `<div class="yc-ev"><h4>${Lab.L(e.t)}</h4><p>${Lab.L(e.b)}</p></div>`).join('');
+const chinaCaption = cn => `<small>${Lab.L(o('🇨🇳 Meanwhile in China','🇨🇳 同一时期的中国'))}</small>${Lab.L(cn.t)}`;
+function timelineLegend(y, indus = App.indus){
+  const seen = new Set(), items = EMP.filter(e => y >= e.from && y <= e.to && (!e.indus || indus)).filter(e => !e.hidden && !seen.has(Lab.L(e.n)) && seen.add(Lab.L(e.n)));
+  return items.map(e => `<span><i style="background:${e.c}"></i>${Lab.L(e.n)}</span>`).join('') || `<span class="muted">${Lab.L(o('No empire yet — only small cities and villages.','还没有帝国——只有小城市和村落。'))}</span>`;
+}
+const rulerChanges = entries => entries.map(([year]) => year).filter(year => year <= -30);
+function reserveMapPlaybackSpace(){
+  const legendYears = [-3500, -30, ...EMP.flatMap(e => [e.from, e.to + 1])].filter(y => y >= -3500 && y <= -30);
+  reservePlaybackSpace('legend', legendYears.flatMap(y => [timelineLegend(y, true), timelineLegend(y, false)]));
+  reservePlaybackSpace('ycList', [...new Set(EYS)].map(eventCaption));
+  reservePlaybackSpace('cnBox', CN.map(chinaCaption));
+  const states = [...legendYears, ...EYS, ...rulerChanges(mesoRulers), ...rulerChanges(egyptRulers)].map(timelineReadouts);
+  for (const id of ['roMeso', 'roEg']) reservePlaybackSpace(id, states.map(state => state[id]), true);
+  reservePlaybackSpace('info', [mapGuideMarkup(), ...EMP.filter(e => !e.hidden).map(e => selectedInfoMarkup(e, -3500))]);
+}
 function renderY(){
   const y = App.y, c = curE();
-  Lab.$('#tm').value = y; Lab.$('#tmOut').textContent = yl(y); Lab.$('#ycDate').textContent = ycirca(c);
-  Lab.$('#ycList').innerHTML = EV.filter(e => e.y === c).map(e => `<div class="yc-ev"><h4>${Lab.L(e.t)}</h4><p>${Lab.L(e.b)}</p></div>`).join('');
-  const cn = CN.filter(x => x.y <= y).pop(); Lab.$('#cnBox').innerHTML = `<small>${Lab.L(o('🇨🇳 Meanwhile in China','🇨🇳 同一时期的中国'))}</small>${Lab.L(cn.t)}`;
-  Lab.$('#roAgo').textContent = (2026 - y).toLocaleString('en-US'); Lab.$('#roMeso').textContent = Lab.L(mesoRuler(y)); Lab.$('#roEg').textContent = Lab.L(egRuler(y));
-  Lab.$('#playBtn').textContent = App.timer ? '⏸' : '▶';
+  const values = timelineReadouts(y);
+  Lab.$('#tm').value = y; setPlaybackText('tmOut', yl(y)); setPlaybackText('ycDate', ycirca(c));
+  setPlaybackMarkup('ycList', eventCaption(c));
+  const cn = CN.filter(x => x.y <= y).pop(); setPlaybackMarkup('cnBox', chinaCaption(cn));
+  setPlaybackText('roAgo', (2026 - y).toLocaleString('en-US')); setPlaybackText('roMeso', values.roMeso); setPlaybackText('roEg', values.roEg);
+  setPlaybackText('playBtn', App.timer ? '⏸' : '▶');
   if (App.sel && !live(y).some(e => e.k === App.sel)){ App.sel = null; renderInfo(); }
-  renderLegend(); M.draw();
+  setPlaybackMarkup('legend', timelineLegend(y)); M.draw();
 }
 function setY(y){ App.y = Math.max(-3500, Math.min(-30, y)); renderY(); }
 function stop(){ if (App.timer){ clearInterval(App.timer); App.timer = null; } }
@@ -565,7 +646,7 @@ Lab.$('#evPrev').onclick = () => { stop(); evGo(stepE(-1)); }; Lab.$('#evNext').
 Lab.$('#playBtn').onclick = () => { if (App.timer){ stop(); renderY(); return; } if (App.y >= -30) setY(-3500);
   App.timer = setInterval(() => { if (App.y >= -30){ stop(); renderY(); } else evGo(stepE(1)); }, 2200); renderY(); };
 [['btnRivers','rivers'],['btnCities','cities'],['btnIndus','indus']].forEach(([id, k]) => Lab.$('#' + id).onclick = () => { App[k] = !App[k]; Lab.$('#' + id).classList.toggle('on', App[k]); renderY(); });
-Lab.onLang(() => { Lab.$('#mapTip').textContent = Lab.L(o('Click a coloured area · drag the time','点击彩色区域 · 拖动时间')); renderInfo(); renderY(); });
+Lab.onLang(() => { Lab.$('#mapTip').textContent = Lab.L(o('Click a coloured area · drag the time','点击彩色区域 · 拖动时间')); renderInfo(); renderY(); reserveMapPlaybackSpace(); });
 
 /* ================= Mission 1: city sites ================= */
 const CT = { picked:[], sel:null, flood:false };

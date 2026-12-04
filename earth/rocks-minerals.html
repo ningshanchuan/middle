@@ -22,7 +22,20 @@
 <script src="../shared/lab3d.js"></script>
 <script src="../shared/photos.js"></script>
 <style>
-#tLbl{min-width:120px;display:inline-block}
+#tLbl{--lab-readout-width:192px}
+@media (max-width:560px){
+  #tLbl{--lab-readout-width:145px;display:grid;align-content:center;white-space:normal;block-size:2lh}
+}
+#playBtn{inline-size:40px;flex:none}
+#stage .pill{max-inline-size:100%}
+#grain{min-inline-size:0}
+#info{block-size:560px;min-block-size:0}
+#infoContent{display:flex;flex-direction:column;gap:14px;flex:1;min-block-size:0;overflow:auto;scrollbar-gutter:stable}
+#infoContent>*{flex-shrink:0}
+#infoListen{min-block-size:37px}
+#info .nav{block-size:54px;flex:none}
+#info .nav button{padding-block:4px}
+@media (max-width:980px){#info{block-size:460px}}
 .idlab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:18px}
 #crystal{min-height:330px}
 #crystal .bottombar .pill{font-size:13px}
@@ -88,11 +101,20 @@
         <button class="tbtn" id="resetBtn" data-zh="⌂ 重置">⌂ Reset</button>
       </div>
       <div class="bottombar">
-        <div class="pill"><button class="tbtn" id="playBtn" style="box-shadow:none;padding:4px 10px">▶</button><span id="tLbl">—</span><input id="grain" type="range" min="0" max="1000" value="0"></div>
+        <div class="pill"><button class="tbtn" id="playBtn" style="box-shadow:none;padding:4px 0" aria-pressed="false" aria-label="Play">▶</button><span class="lab-readout lab-readout-fixed" id="tLbl"><span id="tLblText">—</span></span><input id="grain" type="range" min="0" max="1000" value="0"></div>
         <div class="tip" data-zh="拖动旋转 · 滚轮缩放 · 点击地表或剖面">Drag to rotate · Scroll to zoom · Click the land or the cutaway</div>
       </div>
     </div>
-    <aside class="info card" id="info" aria-live="polite"></aside>
+    <aside class="info card" id="info" data-lab-scroll-panel="off">
+      <div class="lab-mode"></div>
+      <div id="infoContent" aria-live="polite" tabindex="0" aria-label="Rock cycle"></div>
+      <div id="infoListen"><button class="speak" id="speakBtn" hidden></button></div>
+      <div class="nav">
+        <button id="startBtn" data-zh="从岩浆开始 ▶">Start with magma ▶</button>
+        <button id="pPrev" data-zh="◀ 上一个" hidden>◀ Previous</button>
+        <button id="pNext" data-zh="下一个 ▶" hidden>Next ▶</button>
+      </div>
+    </aside>
   </div>
   <div class="chips" id="chips"></div>
   <div class="adv adv-box" id="rmAdv" style="margin-top:12px">
@@ -265,7 +287,12 @@ const STORY = [
 
 /* ===== Info panel / selection ===== */
 const App = window.RM = { sel:null, three:null, u:0 };
-App.select = (k, from3D) => { App.sel = k; renderInfo(); renderChips(); if (!from3D && App.three) App.three.focus(k); };
+App.select = (k, from3D) => {
+  App.sel = k;
+  renderInfo();
+  Lab.$$('#chips .chip').forEach(c => c.classList.toggle('on', c.dataset.k === k));
+  if (!from3D && App.three) App.three.focus(k);
+};
 // Use the same read-aloud units for the crawler and the panel's Listen button.
 const PANEL_PARTS = '.tag,h3,h4,.job,p,li,.memory,.mix,figcaption,.quote';
 function panelUnits(el, selector = PANEL_PARTS, visibleOnly = false){
@@ -321,7 +348,7 @@ function registerPanelTexts(host, items, markup, selector){
 }
 function infoMarkup(k){
   const p = PARTS[k];
-  return `<div class="lab-mode"></div><span class="tag">${Lab.L(o('Rock cycle','岩石循环'))}</span>
+  return `<span class="tag">${Lab.L(o('Rock cycle','岩石循环'))}</span>
     <h3><span class="dot" style="background:${p.color}"></span>${Lab.L(p.name)}</h3>
     <div class="job">${Lab.L(p.job)}</div>
     ${p.photo ? LabPhotos.figure(p.photo) : ''}
@@ -329,34 +356,38 @@ function infoMarkup(k){
     <div class="memory"><b>${Lab.L(o('💡 Memory hint','💡 记忆小窍门'))}</b>${Lab.L(p.hint)}</div>
     ${p.mix ? `<div class="mix"><b>${Lab.L(o('⚠️ Common mix-up:','⚠️ 容易混淆：'))}</b><span>${Lab.L(p.mix)}</span></div>` : ''}`;
 }
-registerPanelTexts('#info', ORDER, infoMarkup);
+registerPanelTexts('#infoContent', ORDER, infoMarkup);
 registerStoryTexts(STORY);
 function renderInfo(){
-  const box = Lab.$('#info'), k = App.sel;
+  const box = Lab.$('#infoContent'), k = App.sel;
+  box.scrollTop = 0;
+  Lab.$('#startBtn').hidden = !!k;
+  for (const id of ['#speakBtn', '#pPrev', '#pNext']) Lab.$(id).hidden = !k;
   if (!k){
-    box.innerHTML = `<div class="lab-mode"></div><span class="tag">${Lab.L(o('Rock cycle','岩石循环'))}</span>
+    box.innerHTML = `<span class="tag">${Lab.L(o('Rock cycle','岩石循环'))}</span>
       <h3>${Lab.L(o('Rocks are always changing','岩石一直在变化'))}</h3>
       <p class="muted" style="margin:0">${Lab.L(o('Earth’s heat drives melting and metamorphism from below, while the Sun’s energy drives weathering, erosion and deposition at the surface. Drag the grain slider or click any part of the landscape or the cutaway.','地球内部的热量在地下驱动熔化和变质作用，太阳能在地表驱动风化、侵蚀和沉积作用。拖动“石头的旅程”滑块，或点击地表和剖面的任何部分。'))}</p>
-      <div class="memory"><b>${Lab.L(o('💡 Big idea','💡 核心概念'))}</b>${Lab.L(o('Rocks are classified by HOW they form: igneous (cooling), sedimentary (compaction and cementation), metamorphic (heat and pressure).','岩石按“怎样形成”分类：岩浆岩（冷却凝固）、沉积岩（压实胶结）、变质岩（高温高压）。'))}</div>
-      <div class="nav"><button id="startBtn">${Lab.L(o('Start with magma ▶','从岩浆开始 ▶'))}</button></div>`;
-    Lab.$('#startBtn').onclick = () => App.select('magma');
-    Lab.modes(box); return;
+      <div class="memory"><b>${Lab.L(o('💡 Big idea','💡 核心概念'))}</b>${Lab.L(o('Rocks are classified by HOW they form: igneous (cooling), sedimentary (compaction and cementation), metamorphic (heat and pressure).','岩石按“怎样形成”分类：岩浆岩（冷却凝固）、沉积岩（压实胶结）、变质岩（高温高压）。'))}</div>`;
+    return;
   }
-  const i = ORDER.indexOf(k);
-  box.innerHTML = infoMarkup(k) + `
-    <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
-    <div class="nav"><button id="pPrev">${Lab.L(o('◀ Previous','◀ 上一个'))}</button><button id="pNext">${Lab.L(o('Next ▶','下一个 ▶'))}</button></div>`;
-  Lab.$('#speakBtn').onclick = () => speakPanel(box);
-  Lab.$('#pPrev').onclick = () => App.select(ORDER[(i - 1 + ORDER.length) % ORDER.length]);
-  Lab.$('#pNext').onclick = () => App.select(ORDER[(i + 1) % ORDER.length]);
-  Lab.modes(box);
+  box.innerHTML = infoMarkup(k);
 }
+Lab.$('#startBtn').onclick = () => App.select('magma');
+Lab.$('#speakBtn').onclick = () => speakPanel(Lab.$('#infoContent'));
+Lab.$('#pPrev').onclick = () => App.select(ORDER[(ORDER.indexOf(App.sel) + ORDER.length - 1) % ORDER.length]);
+Lab.$('#pNext').onclick = () => App.select(ORDER[(ORDER.indexOf(App.sel) + 1) % ORDER.length]);
 function renderChips(){
   Lab.$('#chips').innerHTML = ORDER.map(k => `<button class="chip ${App.sel===k?'on':''}" data-k="${k}"><i style="background:${PARTS[k].color}"></i>${Lab.L(PARTS[k].name)}</button>`).join('');
   Lab.$$('#chips .chip').forEach(c => c.onclick = () => App.select(c.dataset.k));
 }
-App.renderTime = () => { Lab.$('#tLbl').textContent = '🪨 ' + Lab.L(PARTS[stageAt(App.u)].name); };
-Lab.onLang(() => { renderInfo(); renderChips(); App.renderTime(); });
+const writeJourney = Lab3D.readout('#tLblText');
+App.renderTime = (immediate = true) => writeJourney('🪨 ' + Lab.L(PARTS[stageAt(App.u)].name), immediate);
+Lab.onLang(() => {
+  Lab.$('#speakBtn').textContent = Lab.L(Lab.UI.listen);
+  Lab.$('#infoContent').setAttribute('aria-label', Lab.L(o('Rock cycle','岩石循环')));
+  Lab.$('#playBtn').setAttribute('aria-label', Lab.L(o('Play rock cycle','播放岩石循环')));
+  renderInfo(); renderChips(); App.renderTime();
+});
 
 /* ===== 🚀 Advanced: cooling time → crystal size, burial → temperature & pressure ===== */
 (function(){
@@ -757,10 +788,20 @@ const grain = new THREE.Mesh(new THREE.SphereGeometry(.16, 20, 14), grainMat); s
 const halo = new THREE.Mesh(new THREE.SphereGeometry(.3, 20, 14), new THREE.MeshBasicMaterial({ color:'#ffffff', transparent:true, opacity:.25, depthWrite:false })); grain.add(halo);
 ctx.pickable(grain, 'grain');
 function grainAt(u){ for (let i = 1; i < PATH.length; i++) if (u <= PATH[i][0]){ const [u0, a] = PATH[i - 1], [u1, b] = PATH[i]; return a.clone().lerp(b, (u - u0) / (u1 - u0)); } return PATH[0][1].clone(); }
-function setU(u, fromUser){
-  App.u = Math.max(0, Math.min(.999, u)); Lab.$('#grain').value = App.u * 1000;
-  grain.position.copy(grainAt(App.u)); const st = stageAt(App.u); grainMat.color.set(grainCol[st]); grainMat.emissive.set(grainCol[st]);
-  App.renderTime(); if (App.sel !== st && (fromUser || playing)) App.select(st, true);
+const grainSlider = Lab.$('#grain');
+let grainStage;
+function setU(u, fromUser, immediate = true){
+  App.u = Math.max(0, Math.min(1, u));
+  const sliderValue = Math.round(App.u * 1000).toString();
+  if (grainSlider.value !== sliderValue) grainSlider.value = sliderValue;
+  grain.position.copy(grainAt(App.u));
+  const st = stageAt(App.u);
+  if (st !== grainStage){
+    grainStage = st;
+    grainMat.color.set(grainCol[st]); grainMat.emissive.set(grainCol[st]);
+    App.renderTime(immediate);
+  }
+  if (App.sel !== st && (fromUser || playing)) App.select(st, true);
 }
 
 /* ---------- picking ---------- */
@@ -790,7 +831,13 @@ Lab.$('#eruptBtn').onclick = () => { erupt = !erupt; Lab.$('#eruptBtn').classLis
 
 /* ---------- play / story ---------- */
 let playing = false;
-function setPlay(on){ playing = on; Lab.$('#playBtn').textContent = on ? '⏸' : '▶'; }
+function setPlay(on){
+  playing = on;
+  const btn = Lab.$('#playBtn'), label = on ? '⏸' : '▶';
+  if (btn.textContent !== label) btn.textContent = label;
+  btn.setAttribute('aria-pressed', on);
+  if (!on) App.renderTime();
+}
 Lab.$('#playBtn').onclick = () => setPlay(!playing);
 Lab.$('#grain').oninput = e => { setPlay(false); if (story.active) story.stop(); setU(e.target.value / 1000, true); };
 const story = Lab3D.story('#stage', STORY, (i, s) => { setPlay(false); setU(s.u); App.select(stageAt(s.u), true); focus(stageAt(s.u)); }, () => ctx.home());
@@ -798,13 +845,16 @@ Lab.$('#storyBtn').onclick = () => story.start();
 Lab.$('#resetBtn').onclick = () => { story.stop(); setPlay(false); setU(0); App.select(null, true); ctx.home(); };
 
 /* ---------- per-frame ---------- */
+let lastFrame = 0;
 ctx.onFrame((dt, t) => {
-  if (playing){ let u = App.u + dt / 30; if (u >= .999) u = 0; setU(u); }
+  const elapsed = dt ? t - lastFrame : 0;
+  lastFrame = t;
+  if (playing && elapsed) setU((App.u + elapsed / 30) % 1, false, false);
   lavaMat.emissiveIntensity = .8 + .3 * Math.sin(t * 5);
   magmaGlow.material.emissiveIntensity = .8 + .25 * Math.sin(t * 2.3);
-  if (erupt){ smoke.P.forEach((p, i) => { p.s = (p.s + dt * .18) % 1; smoke.pos.set([crater.x + p.j * (.2 + p.s), crater.y + p.s * 2.4, crater.z + p.k * (.2 + p.s) - p.s * .6], i * 3); }); smoke.g.attributes.position.needsUpdate = true; }
-  sed.P.forEach((p, i) => { p.s = (p.s + dt * .07) % 1; let x, y, z; if (p.s < .8){ const zz = -2.6 + 4.0 * p.s / .8; x = xr(zz) + p.j * .2; z = zz; y = h(x, z) + .08; } else { const f = (p.s - .8) / .2; x = 3.2 + p.j * 1.2; z = 1.5 + p.k * .7 + f * .3; y = -.02 - f * .25 + Math.max(0, h(x, z) + .02) * 0; } sed.pos.set([x, y, z], i * 3); }); sed.g.attributes.position.needsUpdate = true;
-  rise.P.forEach((p, i) => { p.s = (p.s + dt * .2) % 1; rise.pos.set([VX + p.j * .14, -2.6 + p.s * (h(VX, FZ) + 2.4), FZ + .05], i * 3); }); rise.g.attributes.position.needsUpdate = true;
+  if (erupt){ smoke.P.forEach((p, i) => { p.s = (p.s + elapsed * .18) % 1; smoke.pos.set([crater.x + p.j * (.2 + p.s), crater.y + p.s * 2.4, crater.z + p.k * (.2 + p.s) - p.s * .6], i * 3); }); smoke.g.attributes.position.needsUpdate = true; }
+  sed.P.forEach((p, i) => { p.s = (p.s + elapsed * .07) % 1; let x, y, z; if (p.s < .8){ const zz = -2.6 + 4.0 * p.s / .8; x = xr(zz) + p.j * .2; z = zz; y = h(x, z) + .08; } else { const f = (p.s - .8) / .2; x = 3.2 + p.j * 1.2; z = 1.5 + p.k * .7 + f * .3; y = -.02 - f * .25 + Math.max(0, h(x, z) + .02) * 0; } sed.pos.set([x, y, z], i * 3); }); sed.g.attributes.position.needsUpdate = true;
+  rise.P.forEach((p, i) => { p.s = (p.s + elapsed * .2) % 1; rise.pos.set([VX + p.j * .14, -2.6 + p.s * (h(VX, FZ) + 2.4), FZ + .05], i * 3); }); rise.g.attributes.position.needsUpdate = true;
   halo.scale.setScalar(1 + .25 * Math.sin(t * 4));
   const sel = App.sel; ring.visible = !!sel;
   if (sel){ ring.position.set(...ANC[sel]); ring.quaternion.copy(camera.quaternion); ring.scale.setScalar(1 + .12 * Math.sin(t * 4)); }

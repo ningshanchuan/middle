@@ -66,6 +66,12 @@
 .rulerbox{position:relative;height:112px;background:var(--surface);border-radius:12px;border:1px solid var(--line);margin-top:10px}
 .rulerbox canvas{position:absolute;inset:0;width:100%;height:100%}
 @media (max-width:760px){ .advgrid{grid-template-columns:1fr} }
+#zOut{--lab-readout-width:10ch}
+#zScene{--lab-readout-width:min(25em,100%)}
+#zoom .readout .lab-readout{min-block-size:2lh}
+.zoom-copy{display:grid}
+.zoom-copy>div{grid-area:1/1;display:flex;flex-direction:column;gap:14px;min-width:0}
+.zoom-copy>div[aria-hidden="true"]{visibility:hidden}
 </style>
 </head>
 <body data-subject="astronomy" data-topic="scale-universe">
@@ -88,19 +94,19 @@
         <button class="tbtn" id="zNext" data-zh="下一站 ▶">Next stop ▶</button>
         <button class="tbtn" id="zHome" data-zh="⌂ 回到孩子">⌂ Back to the kid</button>
       </div>
-      <div class="bottombar"><div class="pill" id="zScene">–</div></div>
+      <div class="bottombar"><div class="lab-readout lab-readout-fixed pill" id="zScene">–</div></div>
     </div>
     <aside class="info card" id="info" aria-live="polite"></aside>
   </div>
-  <div class="timebar zoombar"><button id="zPlay" aria-label="Play">▶</button><input type="range" id="zSl" min="0" max="27.2" step="0.01" value="0.4" aria-label="Zoom (power of ten)"><output id="zOut">10⁰ m</output></div>
+  <div class="timebar zoombar"><button id="zPlay" aria-label="Play">▶</button><input type="range" id="zSl" min="0" max="27.2" step="0.01" value="0.4" aria-label="Zoom (power of ten)"><output id="zOut" class="lab-readout lab-readout-fixed">10⁰ m</output></div>
   <div class="scenes" id="sceneChips"></div>
   <div class="readout">
-    <div class="counter"><b id="rM">–</b><span data-zh="视野宽度（米）">view width (meters)</span></div>
-    <div class="counter"><b id="rKm">–</b><span data-zh="千米">kilometers</span></div>
-    <div class="counter"><b id="rMi">–</b><span data-zh="英里">miles</span></div>
-    <div class="counter"><b id="rAu">–</b><span data-zh="天文单位（日地距离 = 1）">astronomical units (Earth–Sun = 1)</span></div>
-    <div class="counter"><b id="rLy">–</b><span data-zh="光年">light-years</span></div>
-    <div class="counter"><b id="rLt">–</b><span data-zh="光穿过这个视野需要">light takes this long to cross the view</span></div>
+    <div class="counter"><b id="rM" class="lab-readout">–</b><span data-zh="视野宽度（米）">view width (meters)</span></div>
+    <div class="counter"><b id="rKm" class="lab-readout">–</b><span data-zh="千米">kilometers</span></div>
+    <div class="counter"><b id="rMi" class="lab-readout">–</b><span data-zh="英里">miles</span></div>
+    <div class="counter"><b id="rAu" class="lab-readout">–</b><span data-zh="天文单位（日地距离 = 1）">astronomical units (Earth–Sun = 1)</span></div>
+    <div class="counter"><b id="rLy" class="lab-readout">–</b><span data-zh="光年">light-years</span></div>
+    <div class="counter"><b id="rLt" class="lab-readout">–</b><span data-zh="光穿过这个视野需要">light takes this long to cross the view</span></div>
   </div>
   <div class="adv adv-box" id="suAdv" style="margin-top:14px">
     <b data-zh="🚀 进阶：天文学家的单位、秒差距和宇宙膨胀">🚀 Advanced: astronomers’ units, parsecs and the expanding universe</b>
@@ -416,7 +422,7 @@ const Z = { z:0.4, play:false };
   const box = Lab.$('#stage'), cv = Lab.$('#zoomCv'), g = cv.getContext('2d'); let W = 0, H = 0, lastScene = -1;
   function resize(){ const b = box.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = b.width; H = b.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); draw(); }
   function pair(z){ let i = 0; while (i < SCENES.length - 1 && SCENES[i + 1].z <= z) i++; if (i === SCENES.length - 1) return [[i, 1]]; const t = (z - SCENES[i].z) / (SCENES[i + 1].z - SCENES[i].z); if (z < SCENES[0].z) return [[0, 1]]; return [[i, 1 - sstep(0.4, 0.62, t)], [i + 1, sstep(0.38, 0.6, t)]]; }
-  function draw(){
+  function draw(animate = false){
     if (!W) return; const z = Z.z; g.setTransform(Math.min(devicePixelRatio || 1, 2), 0, 0, Math.min(devicePixelRatio || 1, 2), 0, 0);
     g.fillStyle = '#05070f'; g.fillRect(0, 0, W, H);
     const K = W / Math.pow(10, z), P = pair(z);
@@ -426,8 +432,8 @@ const Z = { z:0.4, play:false };
     g.globalAlpha = 1; g.strokeStyle = '#eaf0fb'; g.lineWidth = 2; const x0 = 18, y0 = H - 70; g.beginPath(); g.moveTo(x0, y0 - 5); g.lineTo(x0, y0); g.lineTo(x0 + px, y0); g.lineTo(x0 + px, y0 - 5); g.stroke();
     g.font = '800 13px Nunito, sans-serif'; g.fillStyle = '#eaf0fb'; g.textAlign = 'left'; g.fillText(lenText(nice), x0, y0 - 14);
     const best = P.reduce((a, b) => b[1] > a[1] ? b : a, P[0])[0];
-    if (best !== lastScene){ lastScene = best; Z.scene = best; renderInfo(); renderChips(); }
-    readouts();
+    if (best !== lastScene){ lastScene = best; Z.scene = best; renderInfo(); }
+    if (!animate || performance.now() >= nextZoomRead) readouts();
   }
   Z.draw = draw;
   new ResizeObserver(() => requestAnimationFrame(resize)).observe(box);
@@ -439,25 +445,48 @@ function lenText(m){
   if (m < 3e15) return words(m / AU) + (isZh() ? ' 天文单位' : ' AU');
   return words(m / LY) + (isZh() ? ' 光年' : ' ly');
 }
+let nextZoomRead = 0;
+function setText(selector, value){ const el = Lab.$(selector), text = String(value); if (el.textContent !== text) el.textContent = text; }
 function readouts(){
-  const w = Math.pow(10, Z.z);
-  Lab.$('#zOut').innerHTML = '10<sup>' + Z.z.toFixed(1) + '</sup>' + (isZh() ? ' 米' : ' m');
-  Lab.$('#rM').textContent = sci(w, 2) + ' m'; Lab.$('#rKm').textContent = words(w / KM); Lab.$('#rMi').textContent = words(w / MILE);
-  Lab.$('#rAu').textContent = words(w / AU); Lab.$('#rLy').textContent = words(w / LY); Lab.$('#rLt').textContent = dur(w / C_LIGHT);
-  const s = SCENES[Z.scene || 0]; Lab.$('#zScene').textContent = (isZh() ? `第 ${(Z.scene || 0) + 1} 站：` : `Stop ${(Z.scene || 0) + 1}: `) + Ln(s.n);
+  nextZoomRead = performance.now() + 250;
+  const w = Math.pow(10, Z.z), exponent = Z.z.toFixed(1);
+  const out = Lab.$('#zOut'), suffix = isZh() ? ' 米' : ' m';
+  if (out.textContent !== '10' + exponent + suffix) out.innerHTML = '10<sup>' + exponent + '</sup>' + suffix;
+  setText('#rM', sci(w, 2) + ' m'); setText('#rKm', words(w / KM)); setText('#rMi', words(w / MILE));
+  setText('#rAu', words(w / AU)); setText('#rLy', words(w / LY)); setText('#rLt', dur(w / C_LIGHT));
+  const i = Z.scene || 0;
+  setText('#zScene', (isZh() ? '第 ' + (i + 1) + ' 站：' : 'Stop ' + (i + 1) + ': ') + Ln(SCENES[i].n));
 }
-function renderInfo(){
-  const i = Z.scene || 0, s = SCENES[i], box = Lab.$('#info');
-  const mem = i < 7 ? o('Each step of 1 on the slider = 10× wider. Six steps = a million times!','滑块每走 1 格，视野就宽 10 倍。走 6 格就宽 100 万倍！') : i < 14 ? o('1 AU = Earth–Sun distance ≈ 150 million km. Light takes 8 min 20 s to cross 1 AU.','1 天文单位 = 日地距离 ≈ 1.5 亿千米。光走 1 天文单位要 8 分 20 秒。') : o('A light-year is a DISTANCE: how far light goes in a year, 9.46 trillion km (5.88 trillion miles).','光年是“距离”：光一年走过的路程，约 9.46 万亿千米（5.88 万亿英里）。');
+function sceneHint(i){
+  return i < 7 ? o('Each step of 1 on the slider = 10× wider. Six steps = a million times!','滑块每走 1 格，视野就宽 10 倍。走 6 格就宽 100 万倍！') : i < 14 ? o('1 AU = Earth–Sun distance ≈ 150 million km. Light takes 8 min 20 s to cross 1 AU.','1 天文单位 = 日地距离 ≈ 1.5 亿千米。光走 1 天文单位要 8 分 20 秒。') : o('A light-year is a DISTANCE: how far light goes in a year: 9.46 trillion km (5.88 trillion miles).','光年是“距离”：光一年走过的路程，约 9.46 万亿千米（5.88 万亿英里）。');
+}
+function sceneCopy(s, i){
   const mix = s.mix || (i < 14 ? o('Pictures of the solar system are never to scale: if the planets were drawn big enough to see, the orbits would have to be miles wide.','太阳系的图片几乎都不按比例：如果把行星画得大到能看见，轨道就得画几千米宽。') : o('Constellations look flat, but their stars are at very different distances: here you see the real 3D spacing.','星座看起来是平的，但其中的恒星远近差别很大：这里你看到的是它们真实的远近。'));
-  box.innerHTML = `<span class="tag">${isZh() ? `第 ${i + 1} 站 / 共 ${SCENES.length} 站` : `Stop ${i + 1} of ${SCENES.length}`}</span><h3><span class="dot" style="background:var(--brand)"></span>${Ln(s.n)}</h3><div class="job">${Ln(s.job)} · 10<sup>${s.z.toFixed(1)}</sup> m</div>
+  return `<div aria-hidden="true"><span class="tag">${isZh() ? '第 ' + (i + 1) + ' 站 / 共 ' + SCENES.length + ' 站' : 'Stop ' + (i + 1) + ' of ' + SCENES.length}</span><h3><span class="dot" style="background:var(--brand)"></span>${Ln(s.n)}</h3><div class="job">${Ln(s.job)} · 10<sup>${s.z.toFixed(1)}</sup> m</div>
     <ul>${Ln(s.f).map(f => `<li>${f}</li>`).join('')}</ul>
-    <div class="memory"><b>${Ln(o('💡 Memory hint','💡 记忆小窍门'))}</b>${Ln(mem)}</div>
-    <div class="mix"><b>${Ln(o('⚠️ Common mix-up:','⚠️ 容易混淆：'))}</b><span>${Ln(mix)}</span></div>
-    <button class="speak" id="speakBtn">${Ln(Lab.UI.listen)}</button>
-    <div class="nav"><button id="pPrev">${Ln(o('◀ Smaller','◀ 更小'))}</button><button id="pNext">${Ln(o('Bigger ▶','更大 ▶'))}</button></div>`;
-  Lab.$('#speakBtn').onclick = () => Lab.speak([Ln(s.n), Ln(s.job), ...Ln(s.f), Ln(mem)].join('. '));
-  Lab.$('#pPrev').onclick = () => goScene(i - 1); Lab.$('#pNext').onclick = () => goScene(i + 1);
+    <div class="memory"><b>${Ln(o('💡 Memory hint','💡 记忆小窍门'))}</b>${Ln(sceneHint(i))}</div>
+    <div class="mix"><b>${Ln(o('⚠️ Common mix-up:','⚠️ 容易混淆：'))}</b><span>${Ln(mix)}</span></div></div>`;
+}
+let sceneLang, shownScene;
+function renderInfo(){
+  const i = Z.scene || 0, box = Lab.$('#info');
+  if (sceneLang !== Lab.lang){
+    sceneLang = Lab.lang; shownScene = undefined;
+    // Overlap all station captions so the tallest one sets the panel height.
+    box.innerHTML = `<div class="zoom-copy">${SCENES.map(sceneCopy).join('')}</div>
+      <button class="speak" id="speakBtn">${Ln(Lab.UI.listen)}</button>
+      <div class="nav"><button id="pPrev">${Ln(o('◀ Smaller','◀ 更小'))}</button><button id="pNext">${Ln(o('Bigger ▶','更大 ▶'))}</button></div>`;
+    Lab.$('#speakBtn').onclick = () => { const k = Z.scene || 0, s = SCENES[k]; Lab.speak([Ln(s.n), Ln(s.job), ...Ln(s.f), Ln(sceneHint(k))].join('. ')); };
+    Lab.$('#pPrev').onclick = () => goScene((Z.scene || 0) - 1);
+    Lab.$('#pNext').onclick = () => goScene((Z.scene || 0) + 1);
+  }
+  if (shownScene !== i){
+    const panels = box.querySelector('.zoom-copy').children;
+    if (shownScene !== undefined) panels[shownScene].setAttribute('aria-hidden', 'true');
+    panels[i].removeAttribute('aria-hidden');
+    shownScene = i;
+  }
+  Lab.$$('#sceneChips .chip').forEach(c => c.classList.toggle('on', +c.dataset.i === i));
 }
 function renderChips(){
   Lab.$('#sceneChips').innerHTML = SCENES.map((s, i) => `<button class="chip ${i === Z.scene ? 'on' : ''}" data-i="${i}">${i + 1}. ${Ln(s.n)}</button>`).join('');
@@ -465,10 +494,10 @@ function renderChips(){
 }
 let anim = null;
 function goScene(i){ i = clamp(i, 0, SCENES.length - 1); const from = Z.z, to = SCENES[i].z, t0 = performance.now(), dur = Math.min(2600, 500 + Math.abs(to - from) * 260); Z.play = false; Lab.$('#zPlay').textContent = '▶';
-  cancelAnimationFrame(anim); const step = t => { const k = clamp((t - t0) / dur, 0, 1), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; Z.z = from + (to - from) * e; Lab.$('#zSl').value = Z.z; Z.draw(); if (k < 1) anim = requestAnimationFrame(step); }; anim = requestAnimationFrame(step); }
-Lab.$('#zSl').oninput = e => { cancelAnimationFrame(anim); Z.z = +e.target.value; Z.draw(); };
+  cancelAnimationFrame(anim); const step = t => { const k = clamp((t - t0) / dur, 0, 1), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; Z.z = from + (to - from) * e; Lab.$('#zSl').value = Z.z; Z.draw(k < 1); if (k < 1) anim = requestAnimationFrame(step); }; anim = requestAnimationFrame(step); }
+Lab.$('#zSl').oninput = e => { if (!Z.play) cancelAnimationFrame(anim); Z.z = +e.target.value; Z.draw(); };
 Lab.$('#zPrev').onclick = () => goScene((Z.scene || 0) - 1); Lab.$('#zNext').onclick = () => goScene((Z.scene || 0) + 1); Lab.$('#zHome').onclick = () => goScene(0);
-Lab.$('#zPlay').onclick = () => { Z.play = !Z.play; Lab.$('#zPlay').textContent = Z.play ? '⏸' : '▶'; if (Z.play){ cancelAnimationFrame(anim); if (Z.z > 27.1) Z.z = 0; let last = 0; const step = t => { if (!Z.play) return; const dt = last ? Math.min(0.1, (t - last) / 1000) : 0; last = t; Z.z = Math.min(27.2, Z.z + dt * 0.55); Lab.$('#zSl').value = Z.z; Z.draw(); if (Z.z >= 27.2){ Z.play = false; Lab.$('#zPlay').textContent = '▶'; return; } requestAnimationFrame(step); }; requestAnimationFrame(step); } };
+Lab.$('#zPlay').onclick = () => { Z.play = !Z.play; Lab.$('#zPlay').textContent = Z.play ? '⏸' : '▶'; if (Z.play){ cancelAnimationFrame(anim); if (Z.z > 27.1) Z.z = 0; let last = 0; const step = t => { if (!Z.play) return; const dt = last ? (t - last) / 1000 : 0; last = t; Z.z = Math.min(27.2, Z.z + dt * 0.55); Lab.$('#zSl').value = Z.z; Z.draw(Z.z < 27.2); if (Z.z >= 27.2){ Z.play = false; Lab.$('#zPlay').textContent = '▶'; return; } anim = requestAnimationFrame(step); }; anim = requestAnimationFrame(step); } else { cancelAnimationFrame(anim); readouts(); } };
 Lab.onLang(() => { renderInfo(); renderChips(); Z.draw && Z.draw(); });
 /* ===== Light-speed travel ===== */
 const DEST = [

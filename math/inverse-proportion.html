@@ -54,6 +54,12 @@
   .lesson .formula .katex { font-size:1em; }
   .lesson .formula-label { display:block; font-size:13px; font-weight:800; color:var(--ink-2); }
   .lesson .readouts { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #point-value { --lab-readout-width:4.5ch; }
+  #graph .graph-equations { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:.45em; align-items:center; }
+  #graph .graph-equations.advanced-equations { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #graph :is(#point-formula,#area-formula,#graph-substitution,#area-product,#branch-inputs,#branch-difference) {
+    display:block; block-size:1.8em; white-space:nowrap; overflow:auto hidden;
+  }
   .lesson .range { min-height:32px; margin:0; }
   .lesson .timebar { gap:8px; padding:5px 9px; }
   .lesson .timebar button { width:44px; height:44px; }
@@ -100,6 +106,7 @@
     .lesson .plot-title, .lesson .plot-caption { padding:9px 12px; }
     .lesson .plot-body { height:clamp(285px,78vw,390px); }
     .lesson .plot-body.compact { height:clamp(247px,73vw,330px); }
+    #graph .graph-equations.advanced-equations { grid-template-columns:minmax(0,1fr); }
   }
 </style>
 </head>
@@ -136,18 +143,18 @@
       <div class="timebar">
         <button id="play-point" type="button">▶</button>
         <input class="range" id="point-range" type="range" min="1" max="8.5" step=".5" value="4">
-        <output id="point-value" for="point-range">4</output>
+        <output id="point-value" class="lab-readout lab-readout-fixed" for="point-range">4</output>
       </div>
       <div class="btnrow">
         <button class="btn ghost" type="button" id="switch-branch" data-zh="移到另一支">Switch branch</button>
         <button class="btn ghost" type="button" id="flip-k" data-zh="改变 k 的符号">Flip the sign of k</button>
       </div>
       <div class="readouts">
-        <div class="formula"><span class="formula-label" data-zh="点 P 的坐标">Point P</span><span id="point-formula" data-live-math></span></div>
+        <div class="formula"><span class="formula-label" data-zh="点 P 的坐标">Point P</span><span id="point-formula" class="lab-readout" data-live-math></span></div>
         <div class="formula"><span class="formula-label" data-zh="与坐标轴围成的面积">Rectangle area</span><span id="area-formula" data-live-math></span></div>
       </div>
-      <div class="equation-line math-lines"><span id="graph-formula" data-live-math></span><span id="graph-substitution" data-live-math></span></div>
-      <div class="equation-line" id="area-product" data-live-math></div>
+      <div class="equation-line math-lines graph-equations"><span id="graph-formula" data-live-math></span><span id="graph-substitution" class="lab-readout" data-live-math></span></div>
+      <div class="equation-line lab-readout" id="area-product" data-live-math></div>
       <p id="branch-fact" class="compact-text"></p>
       <div class="adv adv-box">
         <div class="advanced-grid">
@@ -155,7 +162,7 @@
           <div data-tex="y_2-y_1=\dfrac{-k(x_2-x_1)}{x_1x_2}">y₂ − y₁ = −k(x₂ − x₁)/(x₁x₂)</div>
           <p class="compact-text" data-zh="同一支上，两个横坐标同号，所以 x₁x₂ ＞ 0。若 x₂ ＞ x₁，函数值之差的符号就与 k 的符号相反。">On one branch, the two x-values have the same sign, so x₁x₂ &gt; 0. If x₂ &gt; x₁, the change in y has the opposite sign to k.</p>
           <p class="compact-text" data-zh="比较同一支上的点 P 和 Q。横坐标较小的是 x₁，较大的是 x₂。">Compare P and Q on the same branch. Call the smaller x-coordinate x₁ and the larger one x₂.</p>
-          <div class="equation-line math-lines"><span id="branch-inputs" data-live-math></span><span id="branch-difference" data-live-math></span></div>
+          <div class="equation-line math-lines graph-equations advanced-equations"><span id="branch-inputs" class="lab-readout" data-live-math></span><span id="branch-difference" class="lab-readout" data-live-math></span></div>
           <p class="compact-text" data-zh="挑战：把 k 设为 −8。在 x ＜ 0 的一支上，从 x = −4 移到 x = −2，预测 y 会怎样变化。">Challenge: set k to −8. On the branch with x &lt; 0, predict how y changes from x = −4 to x = −2.</p>
           <details><summary data-zh="核对预测">Check your prediction</summary><div data-tex="2\longrightarrow 4">2 → 4</div></details>
         </div>
@@ -421,8 +428,8 @@
 
   function localizedLabel(el, label) {
     const value = L(label);
-    el.setAttribute('aria-label', value);
-    el.title = value;
+    if (el.getAttribute('aria-label') !== value) el.setAttribute('aria-label', value);
+    if (el.title !== value) el.title = value;
   }
 
   function fraction(numerator, denominator) {
@@ -557,7 +564,7 @@
   const pointRange = $('point-range');
   const handle = $('point-handle');
   const play = $('play-point');
-  const graph = { k:8, x:4, drag:null, animation:0, playing:false };
+  const graph = { k:8, x:4, drawX:null, drag:null, animation:0, playing:false };
   const half = value => Math.round(value * 2) / 2;
   const minPoint = () => Math.max(1, Math.ceil(2 * Math.abs(graph.k) / 8.5) / 2);
   const clampPoint = x => (x < 0 ? -1 : 1) * Math.min(8.5, Math.max(minPoint(), Math.abs(half(x))));
@@ -568,7 +575,7 @@
   };
 
   const graphPlot = chart($('graph-canvas'), () => cartesian, g => {
-    const { k, x } = graph;
+    const k = graph.k, x = graph.drawX ?? graph.x;
     const y = k / x;
     const { ctx, sx, sy, label, stroke, clipped, reciprocal, axes, point } = g;
     [['II',-7.6,7.6],['I',7.6,7.6],['III',-7.6,-7.6],['IV',7.6,-7.6]].forEach(([name, u, v]) => {
@@ -581,7 +588,7 @@
     stroke([[0,y],[x,y],[x,0]], colors.point, 1.7, [5,4]);
     clipped(() => reciprocal(k));
     if (Lab.adv()) {
-      const q = referenceX(x);
+      const q = referenceX(graph.x);
       const qy = k / q;
       point(q, qy, colors.curve, 5);
       label('Q', sx(q) + Math.sign(q) * 15, sy(qy) - Math.sign(qy) * 13,
@@ -645,6 +652,7 @@
     if (!graph.playing) return;
     cancelAnimationFrame(graph.animation);
     graph.playing = false;
+    graph.drawX = null;
     renderGraph();
   }
 
@@ -702,17 +710,26 @@
     }
     graph.playing = true;
     renderGraph();
-    let started;
+    const started = performance.now();
+    let nextReadout = started + 250;
     function advance(time) {
-      started ??= time;
-      const t = Math.min(1, (time - started) / 2200);
-      const x = sign * half(start + (end - start) * MathAnim.ease.smooth(t));
+      const t = Math.min(1, Math.max(0, (time - started) / 2200));
+      graph.drawX = sign * (start + (end - start) * MathAnim.ease.smooth(t));
+      const x = sign * half(Math.abs(graph.drawX));
       if (graph.x !== x) {
         graph.x = x;
-        renderGraph();
+        pointRange.value = x;
       }
-      if (t < 1) graph.animation = requestAnimationFrame(advance);
-      else stopPoint();
+      if (t === 1) {
+        stopPoint();
+        return;
+      }
+      if (time >= nextReadout) {
+        renderGraph();
+        nextReadout = time + 250;
+      }
+      graphPlot.requestDraw();
+      graph.animation = requestAnimationFrame(advance);
     }
     graph.animation = requestAnimationFrame(advance);
   });

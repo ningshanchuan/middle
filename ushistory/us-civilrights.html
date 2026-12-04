@@ -80,6 +80,16 @@
 .vb{display:flex;flex-direction:column;gap:3px}
 .vb div{height:18px;border-radius:6px;display:flex;align-items:center;padding-left:6px;font-size:12px;font-weight:800;color:#fff;min-width:86px;white-space:nowrap;transition:width .6s}
 @media (max-width:760px){.ms .counters{grid-template-columns:1fr 1fr}.vrow{grid-template-columns:96px 1fr}.meter{grid-template-columns:86px 1fr 46px}.yc-head b{font-size:34px}}
+  .playback-stack{display:grid;grid-template-columns:minmax(0,1fr);min-inline-size:0}
+  .playback-stack>*{grid-area:1/1;min-inline-size:0}
+  .playback-stack>[aria-hidden="true"]{visibility:hidden;pointer-events:none}
+  #map .timebar input{min-inline-size:0}
+  #map .lab-readout{font-family:Nunito,"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+  #map .explorer{align-items:start}
+  #ycYear{--lab-readout-width:4.5ch}
+  #info .speak{margin-top:auto}
+  #info .speak+.nav{margin-top:0}
+  #map .playback-stack .info .nav button{flex:1 1 0;min-inline-size:0}
 </style>
 </head>
 <body data-subject="ushistory" data-topic="us-civilrights">
@@ -110,10 +120,10 @@
     </div>
     <aside class="info card" id="info" aria-live="polite"></aside>
   </div>
-  <div class="timebar"><button id="playBtn" aria-label="Play">▶</button><input id="yr" type="range" min="1954" max="1968" step="1" value="1954" aria-label="Year"><output id="yrOut">1954</output></div>
+  <div class="timebar"><button id="playBtn" aria-label="Play">▶</button><input id="yr" type="range" min="1954" max="1968" step="1" value="1954" aria-label="Year"><output class="lab-readout" id="yrOut">1954</output></div>
   <div class="legendrow" id="legend"></div>
   <div class="card yc" aria-live="polite">
-    <div class="yc-head"><b id="ycYear">1954</b>
+    <div class="yc-head"><b class="lab-readout lab-readout-fixed" id="ycYear">1954</b>
       <div class="btnrow"><button class="btn ghost" id="evPrev" data-zh="◀ 上一年">◀ Previous year</button><button class="btn" id="evNext" data-zh="下一年 ▶">Next year ▶</button></div></div>
     <div id="ycList" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="cn" id="ycChina"></div>
@@ -475,10 +485,55 @@ const M = USMap.create('#mapStage', '#mapCv', { lower48:true, top:60, bottom:30,
 });
 function tip(m){ Lab.$('#mapTip').textContent = Lab.L(m || o('Click a numbered marker or a state', '点击带数字的标记或某个州')); }
 function select(k){ App.sel = k; const e = EV.find(x => x.k === k); if (e && App.year < e.y){ App.year = e.y; } renderInfo(); renderYear(); }
-function renderInfo(){
-  const box = Lab.$('#info'), e = EV.find(x => x.k === App.sel);
-  if (!e){
-    box.innerHTML = `<span class="tag">${Lab.L(o('How to read the map', '怎样看这张地图'))}</span>
+// Historical steps keep their original cadence even when a callback runs late.
+function playTimeline(period, advance){
+  let deadline = performance.now() + period, timer;
+  const schedule = () => { timer = setTimeout(tick, Math.max(0, deadline - performance.now())); };
+  function tick(){
+    const late = performance.now() - deadline;
+    if (late < 0){ schedule(); return; }
+    const steps = 1 + Math.floor(late / period);
+    deadline += steps * period;
+    if (advance(steps) !== false) schedule();
+  }
+  schedule();
+  return () => clearTimeout(timer);
+}
+const playbackMarkup = new WeakMap();
+function setPlaybackHTML(id, value){
+  const el = Lab.$('#' + id);
+  if (playbackMarkup.get(el) === value) return false;
+  el.innerHTML = value;
+  playbackMarkup.set(el, value);
+  return true;
+}
+function setPlaybackText(id, value){
+  const el = Lab.$('#' + id), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+// Invisible copies size the live slot at the current width, language and font size.
+function reservePlaybackSpace(id, markups){
+  const el = Lab.$('#' + id);
+  let stack = el.parentElement;
+  if (!stack.classList.contains('playback-stack')){
+    stack = document.createElement('div');
+    stack.className = 'playback-stack';
+    el.before(stack);
+    stack.append(el);
+  }
+  const samples = [...new Set(markups)].map(markup => {
+    const sample = el.cloneNode(false);
+    sample.removeAttribute('id');
+    sample.setAttribute('aria-hidden', 'true');
+    sample.inert = true;
+    sample.innerHTML = markup;
+    sample.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    return sample;
+  });
+  while (el.nextElementSibling) el.nextElementSibling.remove();
+  stack.append(...samples);
+}
+const mapGuideMarkup = () => `<span class="tag">${Lab.L(o('How to read the map', '怎样看这张地图'))}</span>
       <h3>${Lab.L(o('“Separate” was the law', '“隔离”曾经是法律'))}</h3>
       <p class="muted" style="margin:0">${Lab.L(o('After the Civil War, many states passed “Jim Crow” laws (种族隔离法) that kept Black and white Americans apart — in schools, buses, restaurants, even drinking fountains. In 1896 the Supreme Court allowed it as “separate but equal”. The movement set out to end it.', '南北战争以后，许多州通过了“吉姆·克劳法”（Jim Crow laws），在学校、公交车、餐馆甚至饮水池把黑人和白人分开。1896年，最高法院以“隔离但平等”为由允许了这种做法。民权运动就是要结束它。'))}</p>
       <ul><li>${Lab.L(o('<b>Numbered markers</b> = events, coloured by the strategy used.', '<b>带数字的标记</b>：事件，颜色表示所用的策略。'))}</li>
@@ -486,10 +541,7 @@ function renderInfo(){
       <li>${Lab.L(o('<b>Dashed line</b> = a Freedom Ride route (1961); <b>thick green line</b> = Selma to Montgomery (1965).', '<b>虚线</b>：自由乘车路线（1961年）；<b>粗绿线</b>：塞尔玛至蒙哥马利（1965年）。'))}</li></ul>
       <div class="memory"><b>${Lab.L(o('🎵 Memory hook', '🎵 记忆口诀'))}</b>${Lab.L(o('Court (’54) → Bus (’55) → School (’57) → Counter (’60) → Ride (’61) → March (’63) → Law (’64) → Vote (’65).', '法院五四，公交五五，学校五七，柜台六零，乘车六一，进军六三，法案六四，选票六五。'))}</div>
       <div class="nav"><button id="startBtn">${Lab.L(o('Start with Topeka, 1954 ▶', '从1954年托皮卡开始 ▶'))}</button></div>`;
-    Lab.$('#startBtn').onclick = () => select('topeka'); return;
-  }
-  const i = ORDER.indexOf(e.k);
-  box.innerHTML = `<span class="tag" style="color:${TH[e.th].c};background:color-mix(in srgb,${TH[e.th].c} 15%,transparent)">${TH[e.th].ic} ${Lab.L(TH[e.th].n)}</span>
+const eventInfoMarkup = e => `<span class="tag" style="color:${TH[e.th].c};background:color-mix(in srgb,${TH[e.th].c} 15%,transparent)">${TH[e.th].ic} ${Lab.L(TH[e.th].n)}</span>
     <h3><span class="dot" style="background:${TH[e.th].c}"></span>${Lab.L(e.name)}</h3>
     <div class="date">${Lab.L(e.date)}</div>
     <b class="kh">${Lab.L(o('📌 KEY FACTS', '📌 重要史实'))}</b>
@@ -498,31 +550,53 @@ function renderInfo(){
     <div class="mix"><b>${Lab.L(o('⚠️ Don’t mix up:', '⚠️ 易错点：'))}</b><span>${Lab.L(e.mix)}</span></div>
     <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
     <div class="nav"><button id="pPrev">${Lab.L(o('◀ Previous', '◀ 上一个'))}</button><button id="pNext">${Lab.L(o('Next ▶', '下一个 ▶'))}</button></div>`;
+function renderInfo(){
+  const e = EV.find(x => x.k === App.sel);
+  if (!e){
+    if (!setPlaybackHTML('info', mapGuideMarkup())) return;
+    Lab.$('#startBtn').onclick = () => select('topeka'); return;
+  }
+  const i = ORDER.indexOf(e.k);
+  if (!setPlaybackHTML('info', eventInfoMarkup(e))) return;
   Lab.$('#speakBtn').onclick = () => Lab.speak([Lab.L(e.name), Lab.L(e.date), ...Lab.L(e.facts)].join(Lab.lang === 'zh' ? '。' : '. '));
   Lab.$('#pPrev').onclick = () => select(ORDER[(i - 1 + ORDER.length) % ORDER.length]);
   Lab.$('#pNext').onclick = () => select(ORDER[(i + 1) % ORDER.length]);
 }
+function timelineEvents(year){
+  const list = EV.filter(e => e.y === year).map(e => ({ th:e.th, t:e.name, b:o(e.facts.en[e.facts.en.length - 1], e.facts.zh[e.facts.zh.length - 1]) })).concat(MORE.filter(m => m.y === year));
+  return list.length ? list.map(e => `<div class="yc-ev" style="border-color:${TH[e.th].c}"><small style="color:${TH[e.th].c}">${TH[e.th].ic} ${Lab.L(TH[e.th].n)}</small><h4>${Lab.L(e.t)}</h4><p>${Lab.L(e.b)}</p></div>`).join('')
+    : `<p class="muted" style="margin:0">${Lab.L(o('No marker for this year — the struggle went on in courts, churches and schools. Try the next year.', '这一年没有标记——斗争仍在法庭、教堂和学校里继续。试试下一年。'))}</p>`;
+}
+const timelineChina = c => `<b>🇨🇳 ${c.y}</b> · ${Lab.L(c.t)}`;
 function renderYear(){
   const y = App.year;
-  Lab.$('#yr').value = y; Lab.$('#yrOut').textContent = y; Lab.$('#ycYear').textContent = y;
-  const list = EV.filter(e => e.y === y).map(e => ({ th:e.th, t:e.name, b:o(e.facts.en[e.facts.en.length - 1], e.facts.zh[e.facts.zh.length - 1]) })).concat(MORE.filter(m => m.y === y));
-  Lab.$('#ycList').innerHTML = list.length ? list.map(e => `<div class="yc-ev" style="border-color:${TH[e.th].c}"><small style="color:${TH[e.th].c}">${TH[e.th].ic} ${Lab.L(TH[e.th].n)}</small><h4>${Lab.L(e.t)}</h4><p>${Lab.L(e.b)}</p></div>`).join('')
-    : `<p class="muted" style="margin:0">${Lab.L(o('No marker for this year — the struggle went on in courts, churches and schools. Try the next year.', '这一年没有标记——斗争仍在法庭、教堂和学校里继续。试试下一年。'))}</p>`;
+  Lab.$('#yr').value = y; setPlaybackText('yrOut', y); setPlaybackText('ycYear', y);
+  setPlaybackHTML('ycList', timelineEvents(y));
   let c = CHINA[0]; CHINA.forEach(x => { if (x.y <= y) c = x; });
-  Lab.$('#ycChina').innerHTML = `<b>🇨🇳 ${c.y}</b> · ${Lab.L(c.t)}`;
-  Lab.$('#playBtn').textContent = App.timer ? '⏸' : '▶';
+  setPlaybackHTML('ycChina', timelineChina(c));
+  setPlaybackText('playBtn', App.timer ? '⏸' : '▶');
   M.draw();
 }
 function goYear(y, keep){ App.year = Math.max(1954, Math.min(1968, y)); if (!keep) stopPlay(); const e = EV.find(x => x.y === App.year); if (e){ App.sel = e.k; renderInfo(); } renderYear(); }
-function stopPlay(){ if (App.timer){ clearInterval(App.timer); App.timer = null; } }
+function stopPlay(){ if (App.timer){ App.timer(); App.timer = null; } }
 Lab.$('#yr').oninput = e => goYear(+e.target.value);
 Lab.$('#evPrev').onclick = () => goYear(App.year - 1);
 Lab.$('#evNext').onclick = () => goYear(App.year + 1);
 Lab.$('#playBtn').onclick = () => { if (App.timer){ stopPlay(); renderYear(); return; } if (App.year >= 1968) App.year = 1953;
-  App.timer = setInterval(() => { if (App.year >= 1968){ stopPlay(); renderYear(); } else goYear(App.year + 1, true); }, 1800); goYear(App.year + 1, true); };
+  App.timer = playTimeline(1800, steps => {
+    if (App.year >= 1968){ stopPlay(); renderYear(); return false; }
+    goYear(App.year + steps, true);
+  });
+  goYear(App.year + 1, true);
+};
 Lab.$$('[data-layer]').forEach(b => b.onclick = () => { const l = b.dataset.layer; App.layers[l] = !App.layers[l]; b.classList.toggle('on', App.layers[l]); M.draw(); });
 function renderLegend(){ Lab.$('#legend').innerHTML = Object.values(TH).map(t => `<span><i style="background:${t.c}"></i>${t.ic} ${Lab.L(t.n)}</span>`).join('') +
   `<span><i class="sq" style="background:rgba(192,80,77,.6)"></i>${Lab.L(o('Segregation required (1954)', '法律要求隔离（1954年）'))}</span><span><i class="sq" style="background:rgba(214,160,60,.6)"></i>${Lab.L(o('Allowed locally', '允许地方隔离'))}</span>`; }
+Lab.onLang(() => {
+  reservePlaybackSpace('info', [mapGuideMarkup(), ...EV.map(eventInfoMarkup)]);
+  reservePlaybackSpace('ycList', Array.from({length:15}, (_, i) => 1954 + i).map(timelineEvents));
+  reservePlaybackSpace('ycChina', CHINA.map(timelineChina));
+});
 Lab.onLang(() => { tip(); renderInfo(); renderYear(); renderLegend(); });
 
 /* ================= Case-file mission ================= */

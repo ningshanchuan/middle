@@ -26,6 +26,11 @@
 .readout{font-family:Fredoka;font-weight:600}
 .tbtn.mode.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 .pill input#phase{width:200px}
+#playBtn{min-inline-size:7em}
+#phaseRead{display:grid;grid-template-columns:12.4em 4.7em auto;gap:0 .35em;max-inline-size:100%}
+#phaseCells{--lab-readout-width:1ch}
+#phaseChr{--lab-readout-width:9ch}
+#phaseRead > span:not(#phaseName){white-space:nowrap}
 .phasebar{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .phasebar button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-weight:800;font-size:13px;color:var(--ink-2)}
 .phasebar button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
@@ -61,7 +66,12 @@
 .advt td{font-family:Fredoka;font-weight:600}
 .advt td:first-child{font-family:inherit;font-weight:700;color:var(--ink-2)}
 @media (max-width:980px){.slots,.pool2{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:560px){.pill input#phase{width:120px}}
+@media (max-width:560px){
+  .pill input#phase{width:120px}
+  #phaseRead{grid-template-columns:4.7em auto}
+  #phaseName{grid-column:1/-1}
+  #phaseRead .phase-dot{display:none}
+}
 </style>
 </head>
 <body data-subject="biology" data-topic="cell-division">
@@ -80,14 +90,18 @@
         <div class="lab-mode"></div>
         <button class="tbtn mode on" data-mode="mito" data-zh="有丝分裂">Mitosis</button>
         <button class="tbtn mode" data-mode="meio" data-zh="减数分裂">Meiosis</button>
-        <button class="tbtn" id="playBtn" data-zh="▶ 播放">▶ Play</button>
+        <button class="tbtn" id="playBtn">▶ Play</button>
         <button class="tbtn" id="storyBtn" data-zh="🎬 分步讲解（故事）">🎬 Step by step (story)</button>
         <button class="tbtn" id="labelBtn" data-zh="🏷 标签">🏷 Labels</button>
         <button class="tbtn" id="resetBtn" data-zh="⌂ 重置">⌂ Reset</button>
       </div>
       <div class="bottombar">
         <div class="pill"><span data-zh="⏱ 时期">⏱ Phase</span><input id="phase" type="range" min="0" max="600" value="0" aria-label="Phase timeline"></div>
-        <div class="pill readout" id="phaseRead">—</div>
+        <div class="pill readout lab-readout" id="phaseRead">
+          <span id="phaseName">—</span>
+          <span><span class="phase-dot">· </span><span class="lab-readout lab-readout-fixed" id="phaseCells"></span> <span id="phaseCellLabel"></span></span>
+          <span>· <span id="phaseChrLabel"></span> <span class="lab-readout lab-readout-fixed" id="phaseChr"></span></span>
+        </div>
       </div>
     </div>
     <aside class="info card" id="info" aria-live="polite"></aside>
@@ -309,10 +323,16 @@ const EX = makeExplorer({ info:'#info', chips:'#chips', parts:PARTS, order:ORDER
     big:o('Mitosis: 1 cell → 2 identical body cells (growth & repair). Meiosis: 1 cell → 4 different sex cells with half the chromosomes.','有丝分裂：1 个细胞 → 2 个相同的体细胞（生长和修复）。减数分裂：1 个细胞 → 4 个各不相同、染色体数目减半的生殖细胞。'),
     start:o('Start with chromatin ▶','从染色质开始 ▶') },
   onSelect:(k, from3D) => { if (k === 'homologs' && !from3D && APP.mode !== 'meio' && APP.setMode){ APP.setMode('meio'); APP.setU(2); } } });
+let phasebarKey;
 function renderPhasebar(cur){
   const list = PH[APP.mode];
-  Lab.$('#phasebar').innerHTML = list.map((p, i) => `<button class="${i === cur ? 'on' : ''}" data-i="${i}">${i + 1}. ${Lab.L(p.n)}</button>`).join('');
-  Lab.$$('#phasebar button').forEach(b => b.onclick = () => APP.setU && APP.setU(+b.dataset.i));
+  const key = `${APP.mode}/${Lab.lang}`;
+  if (key !== phasebarKey){
+    phasebarKey = key;
+    Lab.$('#phasebar').innerHTML = list.map((p, i) => `<button data-i="${i}">${i + 1}. ${Lab.L(p.n)}</button>`).join('');
+    Lab.$$('#phasebar button').forEach(b => b.onclick = () => APP.setU && APP.setU(+b.dataset.i));
+  }
+  Lab.$$('#phasebar button').forEach((button, i) => button.classList.toggle('on', i === cur));
 }
 APP.renderPhasebar = renderPhasebar;
 /* ===== Phase-ordering game ===== */
@@ -591,10 +611,28 @@ let labelsOn = false;
 Lab.$('#labelBtn').onclick = () => { labelsOn = !labelsOn; Lab.$('#labelBtn').classList.toggle('on', labelsOn); };
 
 /* =================== state & UI =================== */
-const S = { mode:'mito', u:0, uT:0, play:false, lastPh:-1, capT:0 };
+const S = { mode:'mito', u:0, uT:0, play:false, playStart:0, playFrame:0, lastPh:-1, capT:0 };
 const slider = Lab.$('#phase');
-function setU(i){ S.uT = Math.max(0, Math.min(KF[S.mode].length - 1, i)); slider.value = Math.round(S.uT * 100); }
-function setPlay(on){ S.play = on; Lab.$('#playBtn').textContent = Lab.L(on ? o('⏸ Pause','⏸ 暂停') : o('▶ Play','▶ 播放')); }
+const phaseRate = .32;
+const written = new WeakMap();
+function write(el, text){
+  if (written.get(el) === text) return;
+  written.set(el, text); el.textContent = text;
+}
+function syncPlayClock(){
+  S.playFrame = performance.now() / 1000;
+  S.playStart = S.playFrame - S.uT / phaseRate;
+}
+function setU(i){
+  S.uT = Math.max(0, Math.min(KF[S.mode].length - 1, i)); slider.value = Math.round(S.uT * 100);
+  if (S.play) syncPlayClock();
+}
+function setPlay(on){
+  if (on && !S.play) syncPlayClock();
+  S.play = on;
+  write(Lab.$('#playBtn'), Lab.L(on ? o('⏸ Pause','⏸ 暂停') : o('▶ Play','▶ 播放')));
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.play) syncPlayClock(); });
 function setMode(m){
   stories[S.mode].stop(); S.mode = APP.mode = m; S.u = S.uT = 0; slider.max = (KF[m].length - 1) * 100; slider.value = 0; S.lastPh = -1; setPlay(false);
   Lab.$$('.tbtn.mode').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
@@ -615,15 +653,27 @@ Lab.$('#storyBtn').onclick = () => { ctx.home(); stories[S.mode].start(); };
 
 function readout(i){
   const p = PH[S.mode][i];
-  Lab.$('#phaseRead').textContent = Lab.lang === 'zh' ? `${Lab.L(p.n)} · ${p.cells} 个细胞 · 染色体 ${p.chr}` : `${Lab.L(p.n)} · ${p.cells} cell${p.cells > 1 ? 's' : ''} · chromosomes ${p.chr}`;
+  write(Lab.$('#phaseName'), Lab.L(p.n));
+  write(Lab.$('#phaseCells'), String(p.cells));
+  write(Lab.$('#phaseCellLabel'), Lab.L(o(p.cells > 1 ? 'cells' : 'cell', '个细胞')));
+  write(Lab.$('#phaseChrLabel'), Lab.L(o('chromosomes', '染色体')));
+  write(Lab.$('#phaseChr'), p.chr);
   APP.renderPhasebar(i);
   APP.advTick(i);
 }
 /* =================== per-frame =================== */
 ctx.onFrame((dt, t) => {
   const K = KF[S.mode], n = K.length;
-  if (S.play){ S.uT = Math.min(n - 1, S.uT + dt * .32); slider.value = Math.round(S.uT * 100); if (S.uT >= n - 1) setPlay(false); }
-  const d = S.uT - S.u; if (Math.abs(d) > 1e-4) S.u += Math.sign(d) * Math.min(Math.abs(d), dt * Math.max(.9, Math.abs(d) * 2.5));
+  let phaseDt = dt;
+  if (S.play){
+    phaseDt = Math.max(0, t - S.playFrame);
+    S.playFrame = t;
+    S.uT = Math.max(S.uT, Math.min(n - 1, (t - S.playStart) * phaseRate));
+    const value = Math.round(S.uT * 100);
+    if (+slider.value !== value) slider.value = value;
+    if (S.uT >= n - 1) setPlay(false);
+  }
+  const d = S.uT - S.u; if (Math.abs(d) > 1e-4) S.u += Math.sign(d) * Math.min(Math.abs(d), phaseDt * Math.max(.9, Math.abs(d) * 2.5));
   const ph = Math.round(S.u);
   if (ph !== S.lastPh){ S.lastPh = ph; readout(ph); if (!stories[S.mode].active){ ctx.caption(PH[S.mode][ph].c); S.capT = 5; } }
   if (S.capT > 0){ S.capT -= dt; if (S.capT <= 0 && !stories[S.mode].active) ctx.caption(null); }

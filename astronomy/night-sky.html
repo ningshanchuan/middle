@@ -58,6 +58,7 @@
 .altg canvas{position:absolute;inset:0;width:100%;height:100%}
 #nsStar{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-weight:700}
 @media (max-width:760px){ .advgrid{grid-template-columns:1fr} }
+#timeVal{--lab-readout-width:5ch} #stage #playBtn{inline-size:8.5em;white-space:nowrap}
 </style>
 </head>
 <body data-subject="astronomy" data-topic="night-sky">
@@ -87,7 +88,7 @@
         <button data-dir="N" data-zh="北">N</button><button data-dir="E" data-zh="东">E</button><button data-dir="S" data-zh="南">S</button><button data-dir="W" data-zh="西">W</button><button data-dir="U">⬆</button>
       </div>
       <div class="bottombar">
-        <div class="pill"><span data-zh="🕘 时间">🕘 Time</span><input id="timeSl" type="range" min="0" max="720" step="5" value="180"><span class="tval" id="timeVal">21:00</span></div>
+        <div class="pill"><span data-zh="🕘 时间">🕘 Time</span><input id="timeSl" type="range" min="0" max="720" step="5" value="180"><span class="lab-readout lab-readout-fixed tval" id="timeVal">21:00</span></div>
         <div class="pill"><span data-zh="📅">📅</span><select id="monthSel"></select></div>
         <div class="pill basic-only"><span data-zh="📍">📍</span><select id="locSel"></select></div>
       </div>
@@ -96,10 +97,10 @@
   </div>
   <div class="chips" id="chips"></div>
   <div class="readout">
-    <div class="counter"><b id="rTime">–</b><span data-zh="当地时间">local time</span></div>
-    <div class="counter"><b id="rTurn">–</b><span data-zh="傍晚 6 点以来星空转过的角度">sky has turned since 6 PM</span></div>
-    <div class="counter"><b id="rPol">–</b><span data-zh="北极星的高度（地平线以上）">Polaris height above horizon</span></div>
-    <div class="counter"><b id="rVis">–</b><span data-zh="地平线以上的星座">constellations above the horizon</span></div>
+    <div class="counter"><b id="rTime" class="lab-readout">–</b><span data-zh="当地时间">local time</span></div>
+    <div class="counter"><b id="rTurn" class="lab-readout">–</b><span data-zh="傍晚 6 点以来星空转过的角度">sky has turned since 6 PM</span></div>
+    <div class="counter"><b id="rPol" class="lab-readout">–</b><span data-zh="北极星的高度（地平线以上）">Polaris height above horizon</span></div>
+    <div class="counter"><b id="rVis" class="lab-readout">–</b><span data-zh="地平线以上的星座">constellations above the horizon</span></div>
   </div>
   <div class="vislist" id="visList"></div>
   <div class="adv adv-box" id="nsAdv" style="margin-top:14px">
@@ -381,7 +382,7 @@ SKY.solarHour = () => 18 + SKY.min / 60;
 SKY.lst = () => { const raSun = ((DOY[SKY.month] - 80) / 365.25 * 24 + 48) % 24; return ((raSun + SKY.solarHour() - 12) % 24 + 24) % 24; };
 SKY.sunDec = () => 23.44 * Math.sin(2 * Math.PI * (DOY[SKY.month] - 80) / 365.25);
 SKY.sunRA = () => ((DOY[SKY.month] - 80) / 365.25 * 24 + 48) % 24;
-SKY.clock = () => { const h = Math.floor(SKY.solarHour()) % 24, m = SKY.min % 60; return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
+SKY.clock = () => { const h = Math.floor(SKY.solarHour()) % 24, m = Math.floor(SKY.min) % 60; return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
 /* ===== Story: why do the stars move? ===== */
 const STORY = [
   o('1 · Earth spins from west to east once a day, so the whole sky seems to turn the other way: stars rise in the east and set in the west, about 15° every hour.','1 · 地球每天自西向东自转一周，所以整个天空看起来向相反方向转动：星星东升西落，每小时约转 15°。'),
@@ -467,7 +468,7 @@ function renderInfo(){
   }
   const i = ORDER.indexOf(k);
   box.innerHTML = infoMarkup(k) + `
-    <div class="btnrow"><button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button><span class="muted" id="altTxt" style="font-size:13px;font-weight:700;align-self:center"></span></div>
+    <div class="btnrow"><button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button><span class="lab-readout muted" id="altTxt" style="font-size:13px;font-weight:700;align-self:center"></span></div>
     <div class="nav"><button id="pPrev">${Lab.L(o('◀ Previous','◀ 上一个'))}</button><button id="pNext">${Lab.L(o('Next ▶','下一个 ▶'))}</button></div>`;
   Lab.$('#speakBtn').onclick = () => speakPanel(box);
   Lab.$('#pPrev').onclick = () => SKY.select(ORDER[(i - 1 + ORDER.length) % ORDER.length]);
@@ -477,8 +478,10 @@ function renderInfo(){
 function updateAltTxt(){
   const el = Lab.$('#altTxt'); if (!el || !SKY.sel || !SKY.altOf) return;
   const a = SKY.altOf(SKY.sel);
-  el.textContent = a > 0 ? (Lab.lang === 'zh' ? `此刻在地平线以上 ${a.toFixed(0)}°` : `Now ${a.toFixed(0)}° above the horizon`) : (Lab.lang === 'zh' ? '此刻在地平线以下（看不见）' : 'Now below the horizon (not visible)');
-  el.style.color = a > 0 ? 'var(--good)' : 'var(--bad)';
+  const text = a > 0 ? (Lab.lang === 'zh' ? `此刻在地平线以上 ${a.toFixed(0)}°` : `Now ${a.toFixed(0)}° above the horizon`) : (Lab.lang === 'zh' ? '此刻在地平线以下（看不见）' : 'Now below the horizon (not visible)');
+  setText('#altTxt', text);
+  const color = a > 0 ? 'var(--good)' : 'var(--bad)';
+  if (el.style.color !== color) el.style.color = color;
 }
 function renderChips(){
   Lab.$('#chips').innerHTML = ORDER.map(k => `<button class="chip ${SKY.sel===k?'on':''}" data-k="${k}"><i style="background:${SEASON[CONS[k].season].c}"></i>${Lab.L(CONS[k].name)}</button>`).join('')
@@ -489,12 +492,13 @@ function fillSelects(){
   Lab.$('#monthSel').innerHTML = MONTHS.map((m, i) => `<option value="${i}" ${i === SKY.month ? 'selected' : ''}>${Lab.L(m)}</option>`).join('');
   Lab.$('#locSel').innerHTML = LOCS.map((l, i) => `<option value="${i}" ${i === SKY.loc ? 'selected' : ''}>${Lab.L(l.n)}</option>`).join('');
 }
+function setText(selector, value){ const el = Lab.$(selector), text = String(value); if (el.textContent !== text) el.textContent = text; }
 /* readouts (called by the 3D scene whenever time/place changes) */
 SKY.renderReadout = (vis, polAlt) => {
-  Lab.$('#timeVal').textContent = SKY.clock(); Lab.$('#rTime').textContent = SKY.clock();
-  Lab.$('#rTurn').textContent = (SKY.min / 60 * 15.04).toFixed(0) + '°';
-  Lab.$('#rPol').textContent = polAlt > 0 ? polAlt.toFixed(0) + '°' : Lab.L(o('below horizon','地平线以下'));
-  Lab.$('#rVis').textContent = vis.length + ' / ' + ORDER.length;
+  const clock = SKY.clock(); setText('#timeVal', clock); setText('#rTime', clock);
+  setText('#rTurn', (SKY.min / 60 * 15.04).toFixed(0) + '°');
+  setText('#rPol', polAlt > 0 ? polAlt.toFixed(0) + '°' : Lab.L(o('below horizon','地平线以下')));
+  setText('#rVis', vis.length + ' / ' + ORDER.length);
   const sig = Lab.lang + vis.join(); if (sig === SKY._visSig) return updateAltTxt(); SKY._visSig = sig;
   Lab.$('#visList').innerHTML = `<span>${Lab.L(o('Above the horizon now:','此刻地平线以上：'))}</span>` + vis.map(k => `<button class="chip" data-k="${k}"><i style="background:${SEASON[CONS[k].season].c}"></i>${Lab.L(CONS[k].name)}</button>`).join('');
   Lab.$$('#visList .chip').forEach(c => c.onclick = () => SKY.select(c.dataset.k));
@@ -1066,7 +1070,7 @@ Lab.$$('#compass button').forEach(b => b.onclick = () => { const d = b.dataset.d
 /* ---------- toolbar / sliders ---------- */
 let playing = false, linesOn = true, labelsOn = true;
 function setPlayLabel(){ Lab.$('#playBtn').textContent = playing ? Lab.L(o('⏸ Pause','⏸ 暂停')) : Lab.L(o('▶ Play night','▶ 播放夜晚')); Lab.$('#playBtn').classList.toggle('on', playing); }
-function setPlaying(on){ playing = on; setPlayLabel(); }
+function setPlaying(on){ playing = on; setPlayLabel(); dirty = true; }
 function setTrails(on){ trails.visible = on; Lab.$('#trailBtn').classList.toggle('on', on); dirty = true; }
 Lab.$('#playBtn').onclick = () => { if (!playing && SKY.min >= 720) SKY.min = 0; setPlaying(!playing); };
 Lab.$('#trailBtn').onclick = () => setTrails(!trails.visible);
@@ -1093,10 +1097,22 @@ const story = Lab3D.story('#stage', STORY, i => {
 Lab.$('#storyBtn').onclick = () => story.start();
 
 /* ---------- per-frame ---------- */
+let previousFrame;
 ctx.onFrame((dt, t) => {
-  if (playing){ SKY.min += dt * 60; if (SKY.min >= 720){ SKY.min = 720; if (story.active) SKY.min = 0; else setPlaying(false); } dirty = true; }
-  if (dirty){ applySky(); dirty = false; readT += 1; }
-  readT += dt; if (readT > .2){ readT = 0; refreshReadout(); }
+  const elapsed = dt && previousFrame !== undefined ? t - previousFrame : 0;
+  previousFrame = t;
+  let refreshNow = dirty;
+  if (playing){
+    SKY.min += elapsed * 60;
+    if (SKY.min >= 720){
+      if (story.active) SKY.min %= 720;
+      else { SKY.min = 720; setPlaying(false); refreshNow = true; }
+    }
+    dirty = true;
+  }
+  if (dirty){ applySky(); dirty = false; }
+  readT += elapsed;
+  if (refreshNow || (playing && readT >= .25)){ readT = 0; refreshReadout(); }
   const sel = SKY.sel;
   for (const k in CO){ const m = CO[k].mat; if (!m) continue; const on = sel === k; m.color.set(on ? '#ffd166' : '#7aa2ff'); m.opacity = on ? .75 + .25 * Math.sin(t * 4) : sel ? .3 : .5; CO[k].lab.el.style.color = on ? '#ffd166' : ''; }
   for (const it of LABS){

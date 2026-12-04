@@ -60,7 +60,10 @@
   .ill-range input,.ill-time input { flex:1; min-width:0; min-height:40px }
   .ill-range output,.ill-time output { white-space:nowrap; font-variant-numeric:tabular-nums }
   .ill-time { gap:8px; padding:2px 8px; margin-top:8px }
-  .ill-time button { width:auto; min-width:66px; min-height:44px; flex:none; white-space:nowrap }
+  .ill-time button { inline-size:5.5em; min-height:44px; flex:none; white-space:nowrap }
+  #dayRead { --lab-readout-width:5em; }
+  .ill-stats .lab-readout-fixed { --lab-readout-width:5ch; }
+  #sirUnits { min-block-size:3lh; }
   .ill-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:12px 0 }
   .ill-links div { border-left:2px solid var(--brand); padding:4px 9px; background:var(--surface-2); border-radius:0 9px 9px 0 }
   .ill-links b { display:block }
@@ -145,12 +148,12 @@
       <div class="timebar ill-time" data-noread>
         <button class="btn ghost" id="playDays" type="button"></button>
         <input type="range" id="modelDay" min="0" max="60" value="0">
-        <output for="modelDay" id="dayRead"></output>
+        <output for="modelDay" id="dayRead" class="lab-readout lab-readout-fixed"></output>
       </div>
       <dl class="ill-stats" id="plotText">
-        <div><dt data-zh="易感人数 S">Susceptible S</dt><dd id="susCount"></dd></div>
-        <div><dt data-zh="有传染性人数 I">Infectious I</dt><dd id="infCount"></dd></div>
-        <div><dt data-zh="R 组人数">People in R</dt><dd id="remCount"></dd></div>
+        <div><dt data-zh="易感人数 S">Susceptible S</dt><dd id="susCount" class="lab-readout lab-readout-fixed"></dd></div>
+        <div><dt data-zh="有传染性人数 I">Infectious I</dt><dd id="infCount" class="lab-readout lab-readout-fixed"></dd></div>
+        <div><dt data-zh="R 组人数">People in R</dt><dd id="remCount" class="lab-readout lab-readout-fixed"></dd></div>
       </dl>
     </div>
     <div class="card ill-card">
@@ -171,8 +174,8 @@
           <input type="range" id="outbreakCoverage" min="0" max="95" step="5" value="50" disabled>
           <output id="outbreakCoverageRead" for="outbreakCoverage"></output>
         </div>
-        <p class="ill-math" id="liveSIR" data-noread></p>
-        <p class="ill-small" id="sirUnits"></p>
+        <p class="ill-math lab-readout" id="liveSIR" data-noread></p>
+        <p class="ill-small lab-readout" id="sirUnits"></p>
         <details>
           <summary data-zh="例题 · 计算 I 的变化">Worked example · Change in I</summary>
           <p data-zh="已知：关闭所有措施，第 1 天模型估计新增感染 0.496 人、康复 0.167 人。求：I 的净变化。解：用新增感染人数减去康复人数。">With all measures off, the day 1 model estimates 0.496 new infections and 0.167 recoveries. Subtract recoveries from new infections to find the net change in I.</p>
@@ -472,7 +475,8 @@
   const active = new Set();
   const daySlider = $('#modelDay'), playDays = $('#playDays'), coverageSlider = $('#outbreakCoverage');
   const effects = {isolation:.45, washing:.85, masks:.60};
-  let day = 0, timer = 0;
+  let day = 0, plotDay = 0, frame = null, playStart, nextReadout;
+  const dayDuration = 150;
 
   // Fictional classroom values. Each update transfers the same quantity out of one group and into the next.
   function simulate(beta, protectedAtStart) {
@@ -515,30 +519,33 @@
     for (const d of [0, 15, 30, 45, 60]) g.fillText(d, x(d), H - 17);
     g.textAlign = 'right';
     g.fillText(L(bi('Days', '天数')), right, H - 3);
-    line(g, [[x(day), top], [x(day), bottom]], muted, 1, [2, 4]);
+    line(g, [[x(plotDay), top], [x(plotDay), bottom]], muted, 1, [2, 4]);
     const curves = [
       [outbreak, 'S', '#327cb9', 2, []],
       [outbreak, 'R', color('--good'), 2, [2, 4]],
       [baseline, 'I', muted, 2, [6, 5]],
       [outbreak, 'I', color('--bad'), 3, []]
     ];
+    const before = Math.floor(plotDay), after = Math.ceil(plotDay), fraction = plotDay - before;
     curves.forEach(([data, key, ink, width, dash]) => {
       line(g, data.map((p, d) => [x(d), y(p[key])]), ink, width, dash);
-      disk(g, x(day), y(data[day][key]), 3.5, ink);
+      const value = data[before][key] + (data[after][key] - data[before][key]) * fraction;
+      disk(g, x(plotDay), y(value), 3.5, ink);
     });
   });
 
   function updatePlayLabel() {
-    const label = timer ? bi('Pause', '暂停') : bi('Play', '播放');
+    const label = frame !== null ? bi('Pause', '暂停') : bi('Play', '播放');
     write(playDays, L(label));
   }
 
-  function showDay() {
+  function showDay(position = day) {
+    plotDay = position;
     const {S, I, R, fresh, leaving} = outbreak[day];
-    daySlider.value = day;
     const label = L(bi('Day ' + day, '第 ' + day + ' 天'));
     write($('#dayRead'), label);
-    daySlider.setAttribute('aria-valuetext', label);
+    if (+daySlider.value !== day) daySlider.value = day;
+    if (daySlider.getAttribute('aria-valuetext') !== label) daySlider.setAttribute('aria-valuetext', label);
     write($('#susCount'), S.toFixed(1));
     write($('#infCount'), I.toFixed(1));
     write($('#remCount'), R.toFixed(1));
@@ -583,9 +590,20 @@
   }
 
   function pauseDays() {
-    clearInterval(timer);
-    timer = 0;
+    cancelAnimationFrame(frame);
+    frame = null;
     updatePlayLabel();
+  }
+
+  function playDayFrame(now) {
+    plotDay = Math.max(day, Math.min(lastDay, (now - playStart) / dayDuration));
+    day = Math.floor(plotDay);
+    if (now >= nextReadout || day === lastDay) {
+      nextReadout = now + 250;
+      showDay(plotDay);
+    } else drawOutbreak();
+    if (day === lastDay) pauseDays();
+    else frame = requestAnimationFrame(playDayFrame);
   }
 
   measures.forEach(button => button.addEventListener('click', () => {
@@ -601,14 +619,13 @@
     showDay();
   });
   playDays.addEventListener('click', () => {
-    if (timer) return pauseDays();
+    if (frame !== null) { pauseDays(); showDay(); return; }
     if (day === lastDay) day = 0;
     showDay();
-    timer = setInterval(() => {
-      day++;
-      showDay();
-      if (day === lastDay) pauseDays();
-    }, 150);
+    const now = performance.now();
+    playStart = now - day * dayDuration;
+    nextReadout = now + 250;
+    frame = requestAnimationFrame(playDayFrame);
     updatePlayLabel();
   });
   $('#resetOutbreak').addEventListener('click', () => {
@@ -1169,7 +1186,7 @@
     const footer = $('.lab-footer > p');
     if (footer) footer.innerHTML = '<span data-zh="课程对应：人教版八年级上册 · 健康地生活；佐治亚州 S7L2.c">Curriculum · PEP Grade 8 (first semester), Healthy Living · Georgia S7L2.c</span>';
   });
-  $('#katexLib').addEventListener('load', renderFormulas, {once:true});
+  $('#katexLib')?.addEventListener('load', renderFormulas, {once:true});
   Lab.readAll(() => [...defenses.map(stage => stage.text), ...bindingText]
     .flatMap(caption => [[caption.en, 'en'], [caption.zh, 'zh']]));
   Lab.onMode(rebuildOutbreak);

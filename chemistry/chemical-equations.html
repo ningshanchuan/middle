@@ -51,13 +51,16 @@
 .chem .apparatus h3{font-size:clamp(.98rem,2.1vw,1.28rem);margin:0}
 .chem .apparatus small{color:#bed1dd}
 .chem .apparatus svg{display:block;width:min(100%,235px);height:auto;margin:-4px 0 -2px}
-.chem .readout{display:block;font:800 clamp(1.2rem,3.1vw,1.9rem)/1.25 Nunito,sans-serif;font-variant-numeric:tabular-nums}
+.chem .readout{font:800 clamp(1.2rem,3.1vw,1.9rem)/1.25 Nunito,sans-serif;--lab-readout-width:7ch}
 .chem .closed .readout{color:#a4f1db}
 .chem .open .readout{color:#ffe0a1}
 .chem .weigh .timebar{margin:12px 0;color:var(--ink);padding:7px 9px;gap:8px}
 .chem .timebar button{width:44px;height:44px}
-.chem .timebar output{font-size:1rem;min-width:3.3em}
+.chem .timebar output{font-size:1rem;--lab-readout-width:3.3em}
 .chem .weigh .timebar input{accent-color:#158477}
+.chem .gas-summary{display:grid}
+.chem .gas-summary>*{grid-area:1/1}
+.chem .gas-summary>.reserve{visibility:hidden}
 .chem .equation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.3em .5em;text-align:center;font-weight:800;font-size:clamp(.98rem,2vw,1.22rem);line-height:1.4}
 .chem .equation .side{display:flex;align-items:center;justify-content:center;gap:.25em .38em;flex-wrap:wrap}
 .chem .equation .side>span{white-space:nowrap}
@@ -172,22 +175,25 @@
         <div class="apparatus closed">
           <h3 data-zh="密闭容器">Sealed vessel</h3>
           <svg id="sealed-vessel" viewBox="0 0 240 208" aria-hidden="true"></svg>
-          <output class="readout" id="sealed-reading">100.0 g</output>
+          <output class="readout lab-readout lab-readout-fixed" id="sealed-reading">100.0 g</output>
           <small data-zh="天平读数">Balance reading</small>
         </div>
         <div class="apparatus open">
           <h3 data-zh="敞口容器">Open vessel</h3>
           <svg id="open-vessel" viewBox="0 0 240 208" aria-hidden="true"></svg>
-          <output class="readout" id="open-reading">100.0 g</output>
+          <output class="readout lab-readout lab-readout-fixed" id="open-reading">100.0 g</output>
           <small data-zh="天平读数">Balance reading</small>
         </div>
       </div>
       <div class="timebar">
         <button id="play-mass" type="button">▶</button>
         <input id="progress" type="range" min="0" max="100" step="1" value="0">
-        <output id="progress-label" for="progress">0%</output>
+        <output id="progress-label" class="lab-readout lab-readout-fixed" for="progress">0%</output>
       </div>
-      <div id="gas-account" class="mathline"></div>
+      <div class="gas-summary mathline lab-readout">
+        <div class="reserve" aria-hidden="true" data-zh="敞口容器读数 100.0 g ＋ 逸出的 CO₂ 0.0 g ＝ 100.0 g">100.0 g on the open balance + 0.0 g escaped CO₂ = 100.0 g</div>
+        <div id="gas-account"></div>
+      </div>
     </div>
     <aside class="bench card">
       <h3 data-zh="把气体也算上">Account for the gas</h3>
@@ -531,7 +537,7 @@
 
   const vessels = [drawVessel($('#sealed-vessel'), true), drawVessel($('#open-vessel'), false)];
   const progress = $('#progress');
-  let previousProgress = -1;
+  const openReading = $('#open-reading'), progressLabel = $('#progress-label'), gasAccount = $('#gas-account');
   let playFrame = null;
   const playMass = $('#play-mass');
 
@@ -553,26 +559,25 @@
     });
   }
 
-  function showMass(force = false) {
-    const percentage = Number(progress.value);
-    const phase = percentage / 100;
-    if (percentage === previousProgress && !force) return;
-    previousProgress = percentage;
-    drawGas(phase);
-    const lost = gasAtEnd * phase;
+  function writeText(el, text) {
+    if (el.textContent !== text) el.textContent = text;
+  }
+
+  function showMass(percentage = Number(progress.value)) {
+    const lost = gasAtEnd * percentage / 100;
     const left = (initialMass - lost).toFixed(1) + ' g';
     const escaped = lost.toFixed(1) + ' g';
-    $('#open-reading').textContent = left;
-    $('#progress-label').textContent = percentage + '%';
-    $('#gas-account').textContent = say(
+    writeText(openReading, left);
+    writeText(progressLabel, percentage + '%');
+    writeText(gasAccount, say(
       left + ' on the open balance + ' + escaped + ' escaped CO₂ = 100.0 g',
       '敞口容器读数 ' + left + ' ＋ 逸出的 CO₂ ' + escaped + ' ＝ 100.0 g'
-    );
+    ));
   }
 
   function playLabel() {
     const running = playFrame !== null;
-    playMass.textContent = running ? '⏸' : '▶';
+    writeText(playMass, running ? '⏸' : '▶');
     playMass.setAttribute('aria-label', running ? say('Pause reaction', '暂停反应') : say('Play reaction', '播放反应'));
   }
 
@@ -580,19 +585,28 @@
     if (playFrame !== null) cancelAnimationFrame(playFrame);
     playFrame = null;
     playLabel();
+    drawGas(massPosition / 100);
+    showMass();
   }
 
-  progress.addEventListener('input', () => { pauseMass(); showMass(); });
+  progress.addEventListener('input', () => { massPosition = Number(progress.value); pauseMass(); });
+  let massPosition = Number(progress.value);
+  drawGas(massPosition / 100);
   playMass.addEventListener('click', () => {
     if (playFrame !== null) { pauseMass(); return; }
-    if (Number(progress.value) === 100) progress.value = 0;
-    const from = Number(progress.value);
+    if (massPosition === 100) progress.value = massPosition = 0;
+    const from = massPosition;
     const start = performance.now();
+    let lastReadout = start;
+    showMass();
     function tick(now) {
-      progress.value = Math.min(100, from + Math.floor((now - start) / 53));
-      showMass();
-      if (Number(progress.value) < 100) playFrame = requestAnimationFrame(tick);
-      else pauseMass();
+      massPosition = Math.min(100, from + Math.max(0, now - start) / 53);
+      const percentage = Math.floor(massPosition);
+      if (Number(progress.value) !== percentage) progress.value = percentage;
+      if (percentage === 100) { pauseMass(); return; }
+      drawGas(massPosition / 100);
+      if (now - lastReadout >= 250) { showMass(percentage); lastReadout = now; }
+      playFrame = requestAnimationFrame(tick);
     }
     playFrame = requestAnimationFrame(tick);
     playLabel();
@@ -1258,7 +1272,7 @@
     balancePhoto.license = say('Public domain', '公有领域');
     progress.setAttribute('aria-label', say('Reaction progress','反应进度'));
     playLabel();
-    showMass(true);
+    showMass();
     $('#mass-equation').innerHTML = equation(reactions.carbonate);
     problemOptions();
     showBalance();

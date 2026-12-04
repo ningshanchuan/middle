@@ -85,6 +85,19 @@
 .pv-row .opts3 button.wrong{border-color:var(--bad)}
 .pv-row .why{grid-column:1/-1;font-size:14.5px;color:var(--ink-2)}
 @media (max-width:760px){.wg .counters{grid-template-columns:repeat(3,minmax(0,1fr))}.store{grid-template-columns:1fr}.bar{grid-template-columns:110px minmax(0,1fr) 78px;font-size:13px}.readout{grid-template-columns:1fr 1fr 1fr}.pv-row{grid-template-columns:1fr}.yc-head b.big{font-size:32px}}
+  .playback-stack{display:grid;grid-template-columns:minmax(0,1fr);min-inline-size:0}
+  .playback-stack>*{grid-area:1/1;min-inline-size:0}
+  .playback-stack>[aria-hidden="true"]{visibility:hidden;pointer-events:none}
+  #map .timebar input{min-inline-size:0}
+  #map .lab-readout{font-family:Nunito,"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+  #ycYear{--lab-readout-width:4.5ch}
+  #info .speak{margin-top:auto}
+  #info .speak+.nav{margin-top:0}
+  #map .playback-stack .info .nav button{flex:1 1 0;min-inline-size:0}
+  @media (max-width:560px){
+    #map .readout{grid-template-columns:minmax(0,1.43fr) repeat(2,minmax(0,.785fr))}
+    #map .readout .counter b{font-size:clamp(15px,5.5vw,26px)}
+  }
 </style>
 </head>
 <body data-subject="ushistory" data-topic="us-expansion">
@@ -113,15 +126,15 @@
     </div>
     <aside class="info card" id="info" aria-live="polite"></aside>
   </div>
-  <div class="timebar" style="margin-top:12px"><button id="playBtn" aria-label="Play">▶</button><input id="yr" type="range" min="1783" max="1853" step="1" value="1783" aria-label="Year"><output id="yrOut">1783</output></div>
+  <div class="timebar" style="margin-top:12px"><button id="playBtn" aria-label="Play">▶</button><input id="yr" type="range" min="1783" max="1853" step="1" value="1783" aria-label="Year"><output class="lab-readout" id="yrOut">1783</output></div>
   <div class="chips" id="acqChips"></div>
   <div class="card yc" aria-live="polite">
     <div class="readout">
-      <div class="counter"><b id="roArea">–</b><span data-zh="美国面积（平方英里）">US area (sq mi)</span></div>
-      <div class="counter"><b id="roKm">–</b><span data-zh="约合（万平方千米）">≈ million km²</span></div>
-      <div class="counter"><b id="roStates">–</b><span data-zh="州的数量">states</span></div>
+      <div class="counter"><b class="lab-readout" id="roArea">–</b><span data-zh="美国面积（平方英里）">US area (sq mi)</span></div>
+      <div class="counter"><b class="lab-readout" id="roKm">–</b><span data-zh="约合（万平方千米）">≈ million km²</span></div>
+      <div class="counter"><b class="lab-readout" id="roStates">–</b><span data-zh="州的数量">states</span></div>
     </div>
-    <div class="yc-head"><b class="big" id="ycYear">1783</b><div class="btnrow" style="margin-left:auto"><button class="btn ghost" id="evPrev" data-zh="◀ 上一件大事">◀ Previous event</button><button class="btn" id="evNext" data-zh="下一件大事 ▶">Next event ▶</button></div></div>
+    <div class="yc-head"><b class="lab-readout lab-readout-fixed big" id="ycYear">1783</b><div class="btnrow" style="margin-left:auto"><button class="btn ghost" id="evPrev" data-zh="◀ 上一件大事">◀ Previous event</button><button class="btn" id="evNext" data-zh="下一件大事 ▶">Next event ▶</button></div></div>
     <div id="ycList" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="cn" id="cnBox"></div>
   </div>
@@ -483,18 +496,60 @@ function keyAt(f, ll){ if (!ll) return null; for (const k of DRAW_ORDER.slice().
   if (f && a.states.includes(f.ab)) return k; if (a.polys.some(p => d3.geoContains(ringF(p), ll))) return k; } return null; }
 const tip = m => Lab.$('#mapTip').textContent = Lab.L(m || (App.mode === 'land' ? o('Click any coloured land · drag the year','点击有颜色的土地 · 拖动年份') : o('Blue = free state, orange = slave state (around 1850)','蓝色＝自由州，橙色＝蓄奴州（约1850年）')));
 function select(k){ App.sel = k; renderInfo(); renderChips(); M.draw(); }
-function renderInfo(){
-  const box = Lab.$('#info'), k = App.sel;
-  if (!k){
-    box.innerHTML = `<span class="tag">${Lab.L(o('How to read the map','怎样看这张地图'))}</span><h3>${Lab.L(o('Eight pieces of a puzzle','八块拼图'))}</h3>
+// Historical steps keep their original cadence even when a callback runs late.
+function playTimeline(period, advance){
+  let deadline = performance.now() + period, timer;
+  const schedule = () => { timer = setTimeout(tick, Math.max(0, deadline - performance.now())); };
+  function tick(){
+    const late = performance.now() - deadline;
+    if (late < 0){ schedule(); return; }
+    const steps = 1 + Math.floor(late / period);
+    deadline += steps * period;
+    if (advance(steps) !== false) schedule();
+  }
+  schedule();
+  return () => clearTimeout(timer);
+}
+const playbackMarkup = new WeakMap();
+function setPlaybackHTML(id, value){
+  const el = Lab.$('#' + id);
+  if (playbackMarkup.get(el) === value) return false;
+  el.innerHTML = value;
+  playbackMarkup.set(el, value);
+  return true;
+}
+function setPlaybackText(id, value){
+  const el = Lab.$('#' + id), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+// Invisible copies size the live slot at the current width, language and font size.
+function reservePlaybackSpace(id, markups){
+  const el = Lab.$('#' + id);
+  let stack = el.parentElement;
+  if (!stack.classList.contains('playback-stack')){
+    stack = document.createElement('div');
+    stack.className = 'playback-stack';
+    el.before(stack);
+    stack.append(el);
+  }
+  const samples = [...new Set(markups)].map(markup => {
+    const sample = el.cloneNode(false);
+    sample.removeAttribute('id');
+    sample.setAttribute('aria-hidden', 'true');
+    sample.inert = true;
+    sample.innerHTML = markup;
+    sample.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    return sample;
+  });
+  while (el.nextElementSibling) el.nextElementSibling.remove();
+  stack.append(...samples);
+}
+const mapGuideMarkup = () => `<span class="tag">${Lab.L(o('How to read the map','怎样看这张地图'))}</span><h3>${Lab.L(o('Eight pieces of a puzzle','八块拼图'))}</h3>
       <p class="muted" style="margin:0">${Lab.L(o('Between 1783 and 1853 the US got land from four countries — Britain, France, Spain and Mexico — by treaty, purchase, annexation and war. Every piece was already home to Native nations.','1783—1853年间，美国通过条约、购买、兼并和战争，从英国、法国、西班牙和墨西哥四个国家得到土地。而每一块土地上原本都生活着印第安人。'))}</p>
       <ul><li>${Lab.L(o('<b>Colours</b> = when and how each piece became American.','<b>颜色</b>：每块土地什么时候、怎样成为美国的。'))}</li><li>${Lab.L(o('<b>Grey labels</b> = who claimed the land before.','<b>灰色文字</b>：此前声称拥有这块土地的国家。'))}</li><li>${Lab.L(o('<b>Lines</b> = explorers’ routes, trails and the Erie Canal.','<b>线条</b>：探险路线、移民小道和伊利运河。'))}</li></ul>
       <div class="memory"><b>${Lab.L(o('🎵 Memory hook','🎵 记忆口诀'))}</b>${Lab.L(o('“Paris, Purchase, Florida, Texas, Oregon, Mexico, Gadsden” — 1783, 1803, 1819, 1845, 1846, 1848, 1853.','巴黎和约、路易斯安那、佛罗里达、得克萨斯、俄勒冈、墨西哥割让地、加兹登：1783、1803、1819、1845、1846、1848、1853。'))}</div>
       <div class="nav"><button id="startBtn">${Lab.L(o('Start with 1783 ▶','从1783年开始 ▶'))}</button></div>`;
-    Lab.$('#startBtn').onclick = () => select('t1783'); return;
-  }
-  const a = ACQ[k], i = CHRON.indexOf(k);
-  box.innerHTML = `<span class="tag">${Lab.L(o('Land gained','获得的土地'))} · ${a.y}</span>
+const landInfoMarkup = a => `<span class="tag">${Lab.L(o('Land gained','获得的土地'))} · ${a.y}</span>
     <h3><span class="dot" style="background:${a.c}"></span>${Lab.L(a.name)}</h3>
     <div class="date">${Lab.L(a.how)}</div>
     <div class="job">💰 ${Lab.L(a.cost)} · 📐 ${Lab.lang === 'zh' ? '约' + Math.round(a.area / 1000) / 10 + '万平方英里（约' + Math.round(a.area * 2.59 / 10000) + '万平方千米）' : 'about ' + Math.round(a.area / 1000) + ',000 sq mi (' + Math.round(a.area * 2.59 / 1000) + ',000 km²)'}</div>
@@ -504,41 +559,64 @@ function renderInfo(){
     <div class="mix"><b>${Lab.L(o('⚠️ Don’t mix up:','⚠️ 易错点：'))}</b><span>${Lab.L(a.mix)}</span></div>
     <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
     <div class="nav"><button id="pPrev">${Lab.L(o('◀ Previous','◀ 上一块'))}</button><button id="pNext">${Lab.L(o('Next ▶','下一块 ▶'))}</button></div>`;
+function renderInfo(){
+  const k = App.sel;
+  if (!k){
+    if (!setPlaybackHTML('info', mapGuideMarkup())) return;
+    Lab.$('#startBtn').onclick = () => select('t1783'); return;
+  }
+  const a = ACQ[k], i = CHRON.indexOf(k);
+  if (!setPlaybackHTML('info', landInfoMarkup(a))) return;
   Lab.$('#speakBtn').onclick = () => Lab.speak([Lab.L(a.name), Lab.L(a.how), Lab.L(a.cost), ...Lab.L(a.facts)].join(Lab.lang === 'zh' ? '。' : '. '));
   const go = j => { const n = CHRON[(j + CHRON.length) % CHRON.length]; if (App.year < ACQ[n].y) setYear(ACQ[n].y); select(n); };
   Lab.$('#pPrev').onclick = () => go(i - 1); Lab.$('#pNext').onclick = () => go(i + 1);
 }
 function renderChips(){
-  Lab.$('#acqChips').innerHTML = CHRON.map(k => `<button class="chip ${App.sel === k ? 'on' : ''} ${visible(k) ? '' : 'off'}" data-k="${k}"><i style="background:${ACQ[k].c}"></i>${ACQ[k].y} ${Lab.L(ACQ[k].short)}</button>`).join('');
-  Lab.$$('#acqChips .chip').forEach(b => b.onclick = () => { const k = b.dataset.k; if (!visible(k)) setYear(ACQ[k].y); select(k); });
+  const changed = setPlaybackHTML('acqChips', CHRON.map(k => `<button class="chip ${App.sel === k ? 'on' : ''} ${visible(k) ? '' : 'off'}" data-k="${k}"><i style="background:${ACQ[k].c}"></i>${ACQ[k].y} ${Lab.L(ACQ[k].short)}</button>`).join(''));
+  if (changed) Lab.$$('#acqChips .chip').forEach(b => b.onclick = () => { const k = b.dataset.k; if (!visible(k)) setYear(ACQ[k].y); select(k); });
 }
 const curY = () => { let c = EYEARS[0]; EYEARS.forEach(y => { if (y <= App.year) c = y; }); return c; };
+const timelineEvents = year => EV.filter(e => e.y === year).map(e => `<div class="yc-ev" ${e.k ? `style="border-color:${ACQ[e.k].c}"` : ''}><h4>${Lab.L(e.t)}</h4><p>${Lab.L(e.b)}</p></div>`).join('');
+const timelineChina = cn => `<small>${Lab.L(o('🇨🇳 Meanwhile in China','🇨🇳 同一时期的中国'))}</small>${Lab.L(cn.t)}`;
 function renderYear(){
   const y = App.year, c = curY();
-  Lab.$('#yr').value = y; Lab.$('#yrOut').textContent = y; Lab.$('#ycYear').textContent = c;
-  Lab.$('#ycList').innerHTML = EV.filter(e => e.y === c).map(e => `<div class="yc-ev" ${e.k ? `style="border-color:${ACQ[e.k].c}"` : ''}><h4>${Lab.L(e.t)}</h4><p>${Lab.L(e.b)}</p></div>`).join('');
+  Lab.$('#yr').value = y; setPlaybackText('yrOut', y); setPlaybackText('ycYear', c);
+  setPlaybackHTML('ycList', timelineEvents(c));
   const cn = CN.filter(x => x.y <= y).pop();
-  Lab.$('#cnBox').innerHTML = `<small>${Lab.L(o('🇨🇳 Meanwhile in China','🇨🇳 同一时期的中国'))}</small>${Lab.L(cn.t)}`;
+  setPlaybackHTML('cnBox', timelineChina(cn));
   const area = CHRON.filter(visible).reduce((s, k) => s + ACQ[k].area, 0);
-  Lab.$('#roArea').textContent = area.toLocaleString('en-US'); Lab.$('#roKm').textContent = Lab.lang === 'zh' ? Math.round(area * 2.59 / 10000) : (area * 2.59 / 1e6).toFixed(2);
-  Lab.$('#roStates').textContent = Object.values(ADM).filter(a => a <= y).length;
-  Lab.$('#playBtn').textContent = App.timer ? '⏸' : '▶';
+  setPlaybackText('roArea', area.toLocaleString('en-US')); setPlaybackText('roKm', Lab.lang === 'zh' ? Math.round(area * 2.59 / 10000) : (area * 2.59 / 1e6).toFixed(2));
+  setPlaybackText('roStates', Object.values(ADM).filter(a => a <= y).length);
+  setPlaybackText('playBtn', App.timer ? '⏸' : '▶');
   renderChips(); M.draw();
 }
 function setYear(y){ App.year = Math.max(1783, Math.min(1853, y)); renderYear(); }
-function stop(){ if (App.timer){ clearInterval(App.timer); App.timer = null; } }
-const stepY = d => { const c = curY(), i = EYEARS.indexOf(c); return d > 0 ? EYEARS[Math.min(EYEARS.length - 1, i + 1)] : (App.year > c ? c : EYEARS[Math.max(0, i - 1)]); };
+function stop(){ if (App.timer){ App.timer(); App.timer = null; } }
+const stepY = d => { const c = curY(), i = EYEARS.indexOf(c); return d > 0 ? EYEARS[Math.min(EYEARS.length - 1, i + d)] : (App.year > c ? c : EYEARS[Math.max(0, i - 1)]); };
 const evGo = y => { stop(); setYear(y); const e = EV.filter(e => e.y === curY() && e.k).pop(); if (e){ App.sel = e.k; renderInfo(); renderChips(); M.draw(); } };
 Lab.$('#yr').oninput = e => { stop(); setYear(+e.target.value); };
 Lab.$('#evPrev').onclick = () => evGo(stepY(-1)); Lab.$('#evNext').onclick = () => evGo(stepY(1));
 Lab.$('#playBtn').onclick = () => { if (App.timer){ stop(); renderYear(); return; } if (App.year >= 1853) setYear(1783);
-  App.timer = setInterval(() => { if (App.year >= 1853){ stop(); renderYear(); } else { const y = stepY(1); setYear(y); const e = EV.filter(e => e.y === y && e.k).pop(); if (e){ App.sel = e.k; renderInfo(); } } }, 2200); renderYear(); };
+  App.timer = playTimeline(2200, steps => {
+    if (App.year >= 1853){ stop(); renderYear(); return false; }
+    const y = stepY(steps);
+    const e = EV.filter(e => e.y === y && e.k).pop();
+    if (e){ App.sel = e.k; renderInfo(); }
+    setYear(y);
+  });
+  renderYear();
+};
 Lab.$$('[data-mode]').forEach(b => b.onclick = () => { App.mode = b.dataset.mode; Lab.$$('[data-mode]').forEach(x => x.classList.toggle('on', x === b)); tip(); M.draw(); });
 Lab.$('#trailBtn').onclick = () => { App.trails = !App.trails; Lab.$('#trailBtn').classList.toggle('on', App.trails); M.draw(); };
 function renderBars(){
   const max = 888685;
   Lab.$('#bars').innerHTML = CHRON.map(k => { const a = ACQ[k]; return `<div class="bar"><span class="bl">${a.y} ${Lab.L(a.short)}</span><div class="bt"><i style="width:${(a.area / max * 100).toFixed(1)}%;background:${a.c}"></i></div><span class="bv">${Lab.lang === 'zh' ? (a.area / 10000).toFixed(1) + '万' : Math.round(a.area / 1000) + 'k'} · ${k === 't1783' ? '—' : Lab.L(o({lp:'$15M',rr:'treaty',fl:'$5M',tx:'annexed',or:'treaty',mc:'$15M',gd:'$10M'}[k], {lp:'1500万美元',rr:'条约',fl:'500万美元',tx:'兼并',or:'条约',mc:'1500万美元',gd:'1000万美元'}[k]))}</span></div>`; }).join('');
 }
+Lab.onLang(() => {
+  reservePlaybackSpace('info', [mapGuideMarkup(), ...Object.values(ACQ).map(landInfoMarkup)]);
+  reservePlaybackSpace('ycList', EYEARS.map(timelineEvents));
+  reservePlaybackSpace('cnBox', CN.map(timelineChina));
+});
 Lab.onLang(() => { tip(); renderInfo(); renderYear(); renderBars(); });
 
 /* ================= Wagon train game ================= */

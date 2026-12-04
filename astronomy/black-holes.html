@@ -34,6 +34,12 @@
 .cvbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #calcBox{height:250px;margin-top:12px}
 #orbBox{min-height:460px}
+#orbStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#orbStats .lab-readout{display:block;min-block-size:1.5em}
+#orbStats small{min-block-size:2.6em}
+#orbMsg{min-block-size:7lh}
+#gwTOut{--lab-readout-width:9ch}
+@media (max-width:560px){#orbMsg{min-block-size:8lh}}
 #gwBox{min-height:440px}
 #figMass{height:400px}
 #figLigo{height:400px}
@@ -176,7 +182,7 @@
       <div class="memory"><b data-zh="💡 记忆小窍门">💡 Memory hint</b><span data-zh="越近 → 越快 → 音调越高、信号越强。质量越大，合并时的音调越低。">Closer → faster → higher pitch and stronger signal. Heavier pairs merge at a lower pitch.</span></div>
     </div>
   </div>
-  <div class="timebar" style="margin-top:12px"><button id="gwPlay" aria-label="Play or pause">▶</button><input type="range" id="gwT" min="0" max="1000" value="0" aria-label="Time"><output id="gwTOut">–</output></div>
+  <div class="timebar" style="margin-top:12px"><button id="gwPlay" aria-label="Play or pause">▶</button><input type="range" id="gwT" min="0" max="1000" value="0" aria-label="Time"><output id="gwTOut" class="lab-readout lab-readout-fixed">–</output></div>
   <p class="figcap" data-zh="简化模型：旋进阶段用开普勒定律加上引力波辐射的主导项（“啁啾质量”公式），合并后用衰减振荡（“铃宕”）近似。真实的合并需要超级计算机求解爱因斯坦方程。强度按 GW150914 的距离（约 13 亿光年）估算，为近似值。">Simplified model: the inspiral uses Kepler’s law plus the leading gravitational-wave term (the “chirp mass” formula), and the merger is approximated by a fading “ringdown”. Real mergers need supercomputers solving Einstein’s equations. Strain is estimated for GW150914’s distance (about 1.3 billion light-years) and is approximate.</p>
 </section>
 
@@ -357,7 +363,8 @@ const acc = r => OB.model === 'pw' ? .5 / Math.pow(r - 1, 2) : .5 / (r * r);
 const vCirc = r => OB.model === 'pw' ? Math.sqrt(.5 * r) / (r - 1) : Math.sqrt(.5 / r);
 const OPRE = { stable:{ r0:10, v:'c', a:0, n:o('Stable orbit','稳定轨道') }, plunge:{ r0:8, v:.1, a:0, n:o('Plunge','坠入') }, sling:{ r0:30, v:.3, a:-70, n:o('Slingshot','弹弓') }, inner:{ r0:2.8, v:'c', a:0, n:o('Circle at 2.8 r<sub>s</sub>','在 2.8 r<sub>s</sub> 处绕圈') } };
 const COLS = ['#ffb347', '#7fd4ff', '#ff8fb0', '#9dff9d', '#c8a8ff', '#ffe066'];
-let runN = 0;
+const OB_TICK = 1 / 120;
+let runN = 0, obDebt = 0, obNextReadout = 0;
 function obLabels(){ Lab.$('#r0Out').innerHTML = `${sig(+Lab.$('#r0').value, 3)} r<sub>s</sub>`; Lab.$('#v0Out').textContent = zh() ? `光速的 ${sig(+Lab.$('#v0').value * 100, 3)}%` : `${sig(+Lab.$('#v0').value * 100, 3)}% of light speed`;
   const a = +Lab.$('#ang').value; Lab.$('#angOut').textContent = a === 0 ? Lab.L(o('sideways (0°)','横向（0°）')) : a > 0 ? Lab.L(o(`${a}° outward`, `向外 ${a}°`)) : Lab.L(o(`${-a}° inward`, `向内 ${-a}°`)); }
 function obPresets(){
@@ -368,17 +375,18 @@ function obPresets(){
 }
 function obLaunch(){
   const r0 = +Lab.$('#r0').value, v = +Lab.$('#v0').value, a = +Lab.$('#ang').value * Math.PI / 180;
-  const p = { x:r0, y:0, vx:v * Math.sin(a), vy:v * Math.cos(a), trail:[[r0, 0]], swept:0, th:0, rmin:r0, r0, t:0, state:'fly', col:COLS[runN++ % COLS.length], orbited:false };
-  OB.runs.push(p); if (OB.runs.length > 6) OB.runs.shift(); OB.cur = p; obMsg(null);
+  const p = { x:r0, y:0, vx:v * Math.sin(a), vy:v * Math.cos(a), trail:[[r0, 0, 0]], prevX:r0, prevY:0, prevT:0, swept:0, th:0, rmin:r0, r0, t:0, state:'fly', col:COLS[runN++ % COLS.length], orbited:false };
+  OB.runs.push(p); if (OB.runs.length > 6) OB.runs.shift(); OB.cur = p; obDebt = 0; obMsg(null); obStats(); obNextReadout = performance.now() + 250;
 }
 function obStep(p, h){ let r = Math.hypot(p.x, p.y), k = -acc(r) / r; const ax = k * p.x, ay = k * p.y;
   p.x += p.vx * h + .5 * ax * h * h; p.y += p.vy * h + .5 * ay * h * h; r = Math.hypot(p.x, p.y); k = -acc(r) / r; p.vx += .5 * (ax + k * p.x) * h; p.vy += .5 * (ay + k * p.y) * h; return r; }
 function obSim(dt){
-  const p = OB.cur; if (!p || p.state === 'done') return; let T = dt * 45 * Math.pow(Math.max(1, p.r0 / 10), 1.5), n = 0;
+  const p = OB.cur; if (!p || p.state === 'done') return; p.prevX = p.x; p.prevY = p.y; p.prevT = p.t;
+  let T = dt * 45 * Math.pow(Math.max(1, p.r0 / 10), 1.5), n = 0;
   while (T > 0 && n++ < 40000){ const r = Math.hypot(p.x, p.y), h = Math.min(T, .5, .02 * Math.pow(Math.max(r - .95, .05), 1.5)); const rn = obStep(p, h); T -= h; p.t += h;
     const th = Math.atan2(p.y, p.x); let d = th - p.th; d -= Math.round(d / TAU) * TAU; p.swept += d; p.th = th; p.rmin = Math.min(p.rmin, rn);
-    const last = p.trail[p.trail.length - 1]; if (Math.hypot(p.x - last[0], p.y - last[1]) > .03 * Math.max(1, rn * .3)) { p.trail.push([p.x, p.y]); if (p.trail.length > 5000) p.trail.shift(); }
-    if (rn <= 1){ p.state = 'done'; p.trail.push([p.x, p.y]); obMsg('plunge'); return; }
+    const last = p.trail[p.trail.length - 1]; if (Math.hypot(p.x - last[0], p.y - last[1]) > .03 * Math.max(1, rn * .3)) { p.trail.push([p.x, p.y, p.t]); if (p.trail.length > 5000) p.trail.shift(); }
+    if (rn <= 1){ p.state = 'done'; p.trail.push([p.x, p.y, p.t]); obMsg('plunge'); return; }
     if (!p.orbited && Math.abs(p.swept) >= TAU){ p.orbited = true; obMsg('orbit'); }
     const v2 = p.vx * p.vx + p.vy * p.vy, E = v2 / 2 - (OB.model === 'pw' ? .5 / (rn - 1) : .5 / rn);
     if (rn > 90){ p.state = 'done'; obMsg(E > 0 ? (p.rmin < .5 * p.r0 ? 'sling' : 'escape') : 'far'); return; } }
@@ -387,15 +395,40 @@ const OMSG = { plunge:['bad', o('🕳️ Plunge! It crossed the event horizon. F
   orbit:['good', o('🔄 Orbit: it went all the way around without falling in.','🔄 轨道：它绕了一整圈，没有掉进去。')],
   sling:['good', o('🪃 Slingshot: it swung around the black hole and was flung back out into space.','🪃 弹弓：它绕过黑洞，又被甩回太空。')],
   escape:['good', o('🚀 Escaped: it was moving fast enough to get away.','🚀 逃逸：它的速度足够快，逃走了。')], far:['good', o('It flew far away on a huge orbit.','它沿着一个巨大的轨道飞远了。')] };
-function obMsg(k){ OB.msg = k; const el = Lab.$('#orbMsg'); if (!k){ el.className = 'result'; el.textContent = ''; return; } el.className = 'result ' + OMSG[k][0]; el.textContent = Lab.L(OMSG[k][1]);
-  if (k === 'plunge' && OB.model === 'pw' && OB.cur && OB.cur.r0 < 3 && OB.cur.rmin > .9) el.textContent += Lab.L(o(' Inside 3 rs no circular orbit is stable: the tiniest nudge sends it in. Try “Newton only” to compare.', ' 在 3 rs 以内没有稳定的圆轨道：一点点扰动就会让它掉进去。试试“只用牛顿引力”比较一下。')); }
-function obStats(){
-  const p = OB.cur, b = BHS[OB.bh], rsKm = RS_SUN_KM * b.M, tUnit = rsKm / 299792.458, r = p ? Math.hypot(p.x, p.y) : +Lab.$('#r0').value, v = p ? Math.hypot(p.vx, p.vy) : +Lab.$('#v0').value;
-  const tt = p ? p.t * tUnit : 0, tStr = tt < 1 ? (zh() ? `${sig(tt * 1000, 3)} 毫秒` : `${sig(tt * 1000, 3)} ms`) : tt < 7200 ? (zh() ? `${sig(tt, 3)} 秒` : `${sig(tt, 3)} s`) : (zh() ? `${sig(tt / 3600, 3)} 小时` : `${sig(tt / 3600, 3)} hours`);
-  Lab.$('#orbStats').innerHTML = statRow(o('Distance now','现在的距离'), `${sig(Math.max(r, 1), 3)} r<sub>s</sub> = ${km(Math.max(r, 1) * rsKm)}`, true) + statRow(o('Speed','速度'), zh() ? `光速的 ${sig(Math.min(v, .99) * 100, 2)}%` : `${sig(Math.min(v, .99) * 100, 2)}% of c`)
-    + statRow(o('Closest approach','最近距离'), p ? `${sig(Math.max(1, p.rmin), 3)} r<sub>s</sub>` : '–') + statRow(o('Time for this black hole','对这个黑洞来说的时间'), tStr) + statRow(o('1 r<sub>s</sub> for this black hole','这个黑洞的 1 r<sub>s</sub>'), km(rsKm));
+const obInnerNote = o(' Inside 3 rs no circular orbit is stable: the tiniest nudge sends it in. Try “Newton only” to compare.', ' 在 3 rs 以内没有稳定的圆轨道：一点点扰动就会让它掉进去。试试“只用牛顿引力”比较一下。');
+function obMsg(k){
+  OB.msg = k;
+  const el = Lab.$('#orbMsg'), entry = OMSG[k];
+  const extra = k === 'plunge' && OB.model === 'pw' && OB.cur?.r0 < 3 && OB.cur.rmin > .9;
+  const text = entry ? Lab.L(entry[1]) + (extra ? Lab.L(obInnerNote) : '') : '';
+  el.className = entry ? 'result ' + entry[0] : 'result';
+  if (el.textContent !== text) el.textContent = text;
 }
-function drawOrb(){
+const obFields = [
+  o('Distance now','现在的距离'), o('Speed','速度'), o('Closest approach','最近距离'),
+  o('Time for this black hole','对这个黑洞来说的时间'), o('1 r<sub>s</sub> for this black hole','这个黑洞的 1 r<sub>s</sub>')
+];
+const obStatsEl = Lab.$('#orbStats');
+obStatsEl.innerHTML = obFields.map((label, i) => statRow(label, '<span class="lab-readout"></span>', i === 0)).join('');
+const obValues = [...obStatsEl.querySelectorAll('.lab-readout')], obNames = [...obStatsEl.querySelectorAll('small')];
+function obStats(){
+  const p = OB.cur, rsKm = RS_SUN_KM * BHS[OB.bh].M, tUnit = rsKm / 299792.458;
+  const r = p ? Math.hypot(p.x, p.y) : +Lab.$('#r0').value, v = p ? Math.hypot(p.vx, p.vy) : +Lab.$('#v0').value;
+  const tt = p ? p.t * tUnit : 0;
+  const values = [
+    `${sig(Math.max(r, 1), 3)} r<sub>s</sub> = ${km(Math.max(r, 1) * rsKm)}`,
+    zh() ? `光速的 ${sig(Math.min(v, .99) * 100, 2)}%` : `${sig(Math.min(v, .99) * 100, 2)}% of c`,
+    p ? `${sig(Math.max(1, p.rmin), 3)} r<sub>s</sub>` : '–',
+    tt < 1 ? `${sig(tt * 1000, 3)} ${zh() ? '毫秒' : 'ms'}` : tt < 7200 ? `${sig(tt, 3)} ${zh() ? '秒' : 's'}` : `${sig(tt / 3600, 3)} ${zh() ? '小时' : 'hours'}`,
+    km(rsKm)
+  ];
+  obValues.forEach((el, i) => {
+    const label = Lab.L(obFields[i]);
+    if (obNames[i].innerHTML !== label) obNames[i].innerHTML = label;
+    if (el.innerHTML !== values[i]) el.innerHTML = values[i];
+  });
+}
+function drawOrb(alpha){
   const F = fit(Lab.$('#orbBox'), Lab.$('#orbCv')); if (!F) return; const { g, W, H } = F;
   g.fillStyle = '#05070f'; g.fillRect(0, 0, W, H);
   const r0 = +Lab.$('#r0').value, view = Math.max(7, r0 * 1.25), S = Math.min(W, H) / 2 / view, cx = W / 2, cy = H / 2, X = x => cx + x * S, Y = y => cy - y * S;
@@ -406,9 +439,21 @@ function drawOrb(){
   const gl = g.createRadialGradient(cx, cy, S * .9, cx, cy, S * 1.6); gl.addColorStop(0, 'rgba(255,190,110,.55)'); gl.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, S * 1.6, 0, TAU); g.fill();
   g.fillStyle = '#000'; g.beginPath(); g.arc(cx, cy, S, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,200,140,.9)'; g.lineWidth = 1.5; g.stroke();
   if (S > 22){ g.fillStyle = '#c9d3ea'; g.textAlign = 'center'; g.fillText(Lab.L(o('event horizon','事件视界')), cx, cy + 4); }
-  OB.runs.forEach(p => { g.strokeStyle = p.col; g.globalAlpha = p === OB.cur ? 1 : .45; g.lineWidth = 2; g.beginPath(); p.trail.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); if (p.state !== 'done') g.lineTo(X(p.x), Y(p.y)); g.stroke(); });
+  const p = OB.cur, active = p?.state === 'fly';
+  const x = active ? p.prevX + (p.x - p.prevX) * alpha : 0;
+  const y = active ? p.prevY + (p.y - p.prevY) * alpha : 0;
+  const drawT = active ? p.prevT + (p.t - p.prevT) * alpha : 0;
+  OB.runs.forEach(run => {
+    g.strokeStyle = run.col; g.globalAlpha = run === p ? 1 : .45; g.lineWidth = 2; g.beginPath();
+    run.trail.forEach(([px, py, t], i) => {
+      if (run === p && active && t > drawT) return;
+      if (i) g.lineTo(X(px), Y(py)); else g.moveTo(X(px), Y(py));
+    });
+    if (run === p && active) g.lineTo(X(x), Y(y));
+    g.stroke();
+  });
   g.globalAlpha = 1;
-  const p = OB.cur; if (p && p.state !== 'done'){ g.fillStyle = '#fff'; g.beginPath(); g.arc(X(p.x), Y(p.y), 5, 0, TAU); g.fill(); }
+  if (active){ g.fillStyle = '#fff'; g.beginPath(); g.arc(X(x), Y(y), 5, 0, TAU); g.fill(); }
   /* launch preview */
   const v = +Lab.$('#v0').value, a = +Lab.$('#ang').value * Math.PI / 180, L = 20 + v * 160;
   g.strokeStyle = '#3ed596'; g.fillStyle = '#3ed596'; g.lineWidth = 2.5; const sx = X(r0), sy = Y(0), ex = sx + Math.sin(a) * L, ey = sy - Math.cos(a) * L;
@@ -423,9 +468,23 @@ Lab.$('#launchBtn').onclick = obLaunch;
 Lab.$('#orbClear').onclick = () => { OB.runs = []; OB.cur = null; obMsg(null); obStats(); };
 Lab.$$('#gravSeg button').forEach(b => b.onclick = () => { OB.model = b.dataset.v; Lab.$$('#gravSeg button').forEach(x => x.classList.toggle('on', x === b)); if (OB.sel && OPRE[OB.sel].v === 'c') Lab.$('#v0').value = vCirc(OPRE[OB.sel].r0) * (OB.sel === 'inner' ? .999 : 1); obLabels(); });
 Lab.onLang(() => { obLabels(); obPresets(); obStats(); if (OB.msg) obMsg(OB.msg); });
-let obLast = performance.now(), obVis = false, obT = 0;
-new IntersectionObserver(es => obVis = es[0].isIntersecting).observe(Lab.$('#orbBox'));
-(function obLoop(now){ const dt = Math.min(.05, (now - obLast) / 1000); obLast = now; if (obVis){ obSim(dt); drawOrb(); if ((obT += dt) > .25){ obT = 0; obStats(); } } requestAnimationFrame(obLoop); })(performance.now());
+let obLast = performance.now(), obVis = false;
+new IntersectionObserver(([entry]) => { obVis = entry.isIntersecting; obLast = performance.now(); }).observe(Lab.$('#orbBox'));
+document.addEventListener('visibilitychange', () => { obLast = performance.now(); gwLast = obLast; });
+function obLoop(now){
+  const dt = Math.max(0, (now - obLast) / 1000); obLast = now;
+  if (obVis){
+    const p = OB.cur;
+    if (p?.state === 'fly'){
+      obDebt += dt;
+      while (obDebt >= OB_TICK && p.state === 'fly'){ obSim(OB_TICK); obDebt -= OB_TICK; }
+    }
+    drawOrb(Math.min(1, obDebt / OB_TICK));
+    if (p && now >= obNextReadout){ obNextReadout = now + 250; obStats(); }
+  }
+  requestAnimationFrame(obLoop);
+}
+requestAnimationFrame(obLoop);
 
 /* ======================= 4. GRAVITATIONAL WAVES (simplified chirp) ======================= */
 const TSUN = 4.925e-6;   // G·M_sun / c^3 in seconds
@@ -451,7 +510,8 @@ function gwOutputs(){
 function gwPresets(){ Lab.$('#gwPresets').innerHTML = Object.entries(GPRE).map(([k, p]) => `<button class="chip ${GW.sel === k ? 'on' : ''}" data-k="${k}">${Lab.L(p.n)}</button>`).join('');
   Lab.$$('#gwPresets .chip').forEach(c => c.onclick = () => { const p = GPRE[c.dataset.k]; GW.sel = c.dataset.k; Lab.$('#m1').value = p.m1; Lab.$('#m2').value = p.m2; GW.t = 0; gwOutputs(); drawGW(); }); }
 ['#m1', '#m2'].forEach(s => Lab.$(s).addEventListener('input', () => { GW.sel = null; gwOutputs(); drawGW(); }));
-function drawGW(){
+const gwReadout = Lab3D.readout('#gwTOut');
+function drawGW(immediate = true){
   const F = fit(Lab.$('#gwBox'), Lab.$('#gwCv')); if (!F) return; const { g, W, H } = F, m = gwModel();
   g.fillStyle = '#05070f'; g.fillRect(0, 0, W, H);
   const t = m.t0 + GW.t * (m.t1 - m.t0), cur = m.hAt(t), oh = H * .56, cx = W / 2, cy = oh / 2 + 8;
@@ -480,14 +540,14 @@ function drawGW(){
   draw(m.t1, '#7f8db0', .35); draw(t, '#ffb347', 1);
   g.strokeStyle = '#fff'; g.lineWidth = 1; g.beginPath(); g.moveTo(X(t), P.y); g.lineTo(X(t), P.y + P.h); g.stroke();
   if (m.inband > .5){ g.fillStyle = '#a6b3cf'; g.textAlign = 'left'; g.fillText(Lab.L(o(`(the chirp actually started ${sig(m.inband, 2)} s before merger; showing the last 0.5 s)`, `（啁啾其实在合并前 ${sig(m.inband, 2)} 秒就开始了；这里只显示最后 0.5 秒）`)), P.x, P.y + 12); }
-  Lab.$('#gwTOut').textContent = `${t < 0 ? '−' : '+'}${sig(Math.abs(t), 2)} s`;
+  gwReadout(`${t < 0 ? '−' : '+'}${sig(Math.abs(t), 2)} s`, immediate);
 }
 Lab.$('#gwPlay').onclick = () => { if (!GW.playing && GW.t >= 1) GW.t = 0; GW.playing = !GW.playing; Lab.$('#gwPlay').textContent = GW.playing ? '⏸' : '▶'; };
 Lab.$('#gwT').oninput = e => { GW.playing = false; Lab.$('#gwPlay').textContent = '▶'; GW.t = +e.target.value / 1000; drawGW(); };
 let gwLast = performance.now(), gwVis = false;
-new IntersectionObserver(es => gwVis = es[0].isIntersecting).observe(Lab.$('#gwBox'));
-(function gwLoop(now){ const dt = Math.min(.05, (now - gwLast) / 1000); gwLast = now;
-  if (gwVis && GW.playing){ GW.t = Math.min(1, GW.t + dt / 7); Lab.$('#gwT').value = GW.t * 1000; if (GW.t >= 1){ GW.playing = false; Lab.$('#gwPlay').textContent = '▶'; } drawGW(); }
+new IntersectionObserver(([entry]) => { gwVis = entry.isIntersecting; gwLast = performance.now(); }).observe(Lab.$('#gwBox'));
+(function gwLoop(now){ const dt = Math.max(0, (now - gwLast) / 1000); gwLast = now;
+  if (gwVis && GW.playing){ GW.t = Math.min(1, GW.t + dt / 7); Lab.$('#gwT').value = GW.t * 1000; if (GW.t >= 1){ GW.playing = false; Lab.$('#gwPlay').textContent = '▶'; } drawGW(!GW.playing); }
   requestAnimationFrame(gwLoop); })(performance.now());
 /* synthesized chirp (user-initiated only) */
 let actx = null;
@@ -500,7 +560,7 @@ function playChirp(k){
   GW.t = Math.max(0, (start - m.t0) / (m.t1 - m.t0)); GW.playing = true; Lab.$('#gwPlay').textContent = '⏸';
 }
 Lab.$('#hear1').onclick = () => playChirp(1); Lab.$('#hear4').onclick = () => playChirp(4);
-new ResizeObserver(() => requestAnimationFrame(drawGW)).observe(Lab.$('#gwBox'));
+new ResizeObserver(() => requestAnimationFrame(() => drawGW())).observe(Lab.$('#gwBox'));
 Lab.onLang(() => { gwPresets(); gwOutputs(); drawGW(); });
 
 

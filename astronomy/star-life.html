@@ -96,6 +96,17 @@ h2.sub2{font-size:clamp(22px,2.8vw,30px);margin:34px 0 6px}
 @media (max-width:760px){.advgrid{grid-template-columns:1fr}}
 @media (max-width:980px){ .lifegrid,.elgrid,.cgame{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:560px){ #hrBox{min-height:470px} #lifeHRw{height:360px} #lifeStarBox{height:300px} #bbBox{height:320px} }
+#lifeOut{--lab-readout-width:15ch}
+#stageNote{display:grid}
+#stageNote>div{grid-area:1/1}
+#stageNote>[aria-hidden="true"]{visibility:hidden}
+#lifeStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lifeStats .stat{overflow-wrap:anywhere}
+#lifeStats .stat:first-child{min-block-size:calc(3lh + 12px)}
+#lifeStats .stat:nth-child(3),#lifeStats .stat:nth-child(4){min-block-size:calc(4lh + 12px)}
+@media (width > 980px){
+  #hrInfo{--lab-scroll-enabled:1}
+}
 </style>
 </head>
 <body data-subject="astronomy" data-topic="star-life">
@@ -115,14 +126,14 @@ h2.sub2{font-size:clamp(22px,2.8vw,30px);margin:34px 0 6px}
   </div>
   <div class="explorer">
     <div>
-      <div class="simbox card" id="hrBox"><canvas id="hrCv" aria-label="Hertzsprung–Russell diagram of 52 real stars"></canvas></div>
+      <div class="simbox card" id="hrBox"><canvas id="hrCv" data-lab-scroll-stage aria-label="Hertzsprung–Russell diagram of 52 real stars"></canvas></div>
       <div class="hrtools">
         <div class="chips" id="hrChips" style="margin:0"></div>
         <select id="hrFind" aria-label="Find a star"></select>
       </div>
       <p class="figcap" data-zh="数据：温度和光度取自公开的恒星星表和文献（主要经维基百科汇总），均为近似值；有些恒星（例如参宿四、天津四）的距离和光度至今仍有较大不确定性。半径由光度和温度用斯特藩–玻尔兹曼定律算出。阴影区域是示意。">Data: temperatures and luminosities from published star catalogues and papers (mostly as compiled on Wikipedia); all approximate, and some (like Betelgeuse and Deneb) are still uncertain because their distances are hard to measure. Radii are calculated from luminosity and temperature with the Stefan–Boltzmann law. Shaded regions are schematic.</p>
     </div>
-    <aside class="info card" id="hrInfo" aria-live="polite"></aside>
+    <aside class="info card" id="hrInfo" data-lab-scroll-panel aria-live="polite"></aside>
   </div>
 </section>
 
@@ -137,10 +148,10 @@ h2.sub2{font-size:clamp(22px,2.8vw,30px);margin:34px 0 6px}
     <div class="simbox card" id="lifeStarBox" style="background:#03050c"><canvas id="lifeStar" aria-label="The star at this stage"></canvas></div>
   </div>
   <div class="card lifectl">
-    <label class="ctl"><span><span data-zh="恒星质量">Star’s mass</span>: <b id="massOut"></b></span><input id="mass" type="range" min="0" max="1" step="0.001" value="0.3843"></label>
+    <label class="ctl"><span><span data-zh="恒星质量">Star’s mass</span>: <b id="massOut" class="lab-readout"></b></span><input id="mass" type="range" min="0" max="1" step="0.001" value="0.3843"></label>
     <div class="massrow" id="massBtns"></div>
     <div class="stagebar" id="stageBar"></div>
-    <div class="timebar"><button id="lifePlay" aria-label="Play">▶</button><input id="lifeT" type="range" min="0" max="1" step="0.001" value="0.24" aria-label="Time"><output id="lifeOut"></output></div>
+    <div class="timebar"><button id="lifePlay" aria-label="Play">▶</button><input id="lifeT" type="range" min="0" max="1" step="0.001" value="0.24" aria-label="Time"><output id="lifeOut" class="lab-readout lab-readout-fixed"></output></div>
     <div class="stagenote" id="stageNote"></div>
     <div class="stats" id="lifeStats"></div>
     <div class="memory"><b data-zh="💡 记忆小窍门">💡 Memory hint</b><span data-zh="质量越大，活得越短，死得越壮烈。小恒星“细水长流”，大恒星“挥霍无度”：质量是太阳 10 倍的恒星，燃料只有 10 倍，却要以几千倍的速度烧掉它。">Bigger stars live fast and die young. A star 10 times the Sun’s mass has 10 times the fuel but burns it thousands of times faster.</span></div>
@@ -513,19 +524,35 @@ function lifeState(){
   return { k, p, f, T:Math.pow(10, lT), L:Math.pow(10, lL), age, inf:!isFinite(p.dur) };
 }
 const fateOf = kind => ({ rd:o('Red dwarf → (very far future) white dwarf','红矮星 →（极遥远的未来）白矮星'), wd:o('Planetary nebula + white dwarf','行星状星云 + 白矮星'), ns:o('Supernova → neutron star','超新星 → 中子星'), bh:o('Supernova → black hole','超新星 → 黑洞') }[kind]);
+function setText(selector, value){ const el = Lab.$(selector), text = String(value); if (el.textContent !== text) el.textContent = text; }
+let nextLifeRead = 0, noteTrack, noteLang, notePhase;
+function setLifeHTML(id, html){
+  const el = Lab.$(id);
+  if (el.dataset.rendered !== html){ el.dataset.rendered = html; el.innerHTML = html; }
+}
 function lifeUI(){
+  nextLifeRead = performance.now() + 250;
   const tr = LIFE.track, st = lifeState(), M = tr.M, stat = (l, v, w) => `<div class="stat${w ? ' wide' : ''}"><small>${Lab.L(l)}</small>${v}</div>`;
-  Lab.$('#massOut').textContent = `${M < 1 ? M.toFixed(2) : M < 10 ? M.toFixed(1) : Math.round(M)} × ${zh() ? '太阳质量' : 'the Sun’s mass'}`;
+  setText('#massOut', `${M < 1 ? M.toFixed(2) : M < 10 ? M.toFixed(1) : Math.round(M)} × ${zh() ? '太阳质量' : 'the Sun’s mass'}`);
   const remnant = ['ns', 'bh', 'sn'].includes(st.p.id), R = radius(st.L, st.T);
-  Lab.$('#lifeOut').textContent = st.p.id === 'sn' ? Lab.L(o('boom!','爆炸！')) : fmtYears(st.age);
-  Lab.$('#stageNote').innerHTML = `<b style="color:${st.p.c === '#5a5a6e' ? 'inherit' : ''}">${Lab.L(st.p.n)}</b>${Lab.L(st.p.d)}`;
-  Lab.$('#lifeStats').innerHTML = stat(o('Age of the star','恒星的年龄'), st.p.id === 'sn' ? Lab.L(o('the explosion lasts weeks','爆炸持续几周')) : fmtYears(st.age) + (st.inf ? Lab.L(o(' (and counting)','（还在继续）')) : ''))
+  setText('#lifeOut', st.p.id === 'sn' ? Lab.L(o('boom!','爆炸！')) : fmtYears(st.age));
+  const note = Lab.$('#stageNote');
+  if (noteTrack !== tr || noteLang !== Lab.lang){
+    noteTrack = tr; noteLang = Lab.lang; notePhase = -1;
+    note.innerHTML = tr.P.map(p => `<div aria-hidden="true"><b style="color:${p.c === '#5a5a6e' ? 'inherit' : ''}">${Lab.L(p.n)}</b>${Lab.L(p.d)}</div>`).join('');
+  }
+  if (notePhase !== st.k){
+    if (notePhase >= 0) note.children[notePhase].setAttribute('aria-hidden', 'true');
+    note.children[st.k].removeAttribute('aria-hidden');
+    notePhase = st.k;
+  }
+  setLifeHTML('#lifeStats', stat(o('Age of the star','恒星的年龄'), st.p.id === 'sn' ? Lab.L(o('the explosion lasts weeks','爆炸持续几周')) : fmtYears(st.age) + (st.inf ? Lab.L(o(' (and counting)','（还在继续）')) : ''))
     + stat(o('Main-sequence lifetime (≈ 10¹⁰ × M⁻²·⁵ years)','主序寿命（≈ 10¹⁰ × M⁻²·⁵ 年）'), fmtYears(tMS(M)))
     + (remnant ? stat(o('Size','大小'), Lab.L(st.p.id === 'ns' ? o('about 20 km across','直径约 20 千米') : st.p.id === 'bh' ? o('event horizon ≈ 60 km across for a black hole of 10 Suns','10 个太阳质量的黑洞，事件视界直径约 60 千米') : o('expanding at ~10,000 km/s','以约每秒 1 万千米膨胀')))
       : stat(o('Temperature · color','温度 · 颜色'), `${nf(+st.T.toPrecision(2))} K · ${Lab.L(colorName(st.T))}`) + stat(o('Luminosity','光度'), `${fmtL(st.L)} × ${zh() ? '太阳' : 'Sun'}`) + stat(o('Radius','半径'), R >= .1 ? `${sig(R, 2)} × ${zh() ? '太阳' : 'Sun'}` : (zh() ? `约 ${sig(R * RSUN_KM / 6371, 2)} 个地球宽` : `about ${sig(R * RSUN_KM / 6371, 2)} × Earth`)))
     + stat(o('Fate','结局'), Lab.L(fateOf(tr.kind)), true)
-    + (tr.kind === 'rd' ? stat(o('Has any star like this died yet?','这样的恒星死过吗？'), Lab.L(o('No: its main-sequence life is longer than the age of the universe (13.8 billion years).','没有：它的主序寿命比宇宙的年龄（138 亿年）还长。')), true) : '');
-  Lab.$('#stageBar').innerHTML = tr.P.map((p, i) => `<i title="${Lab.L(p.n)}" style="flex:${p.w};background:${p.c};${i === st.k ? 'box-shadow:inset 0 0 0 2px var(--ink)' : 'opacity:.55'}"></i>`).join('');
+    + (tr.kind === 'rd' ? stat(o('Has any star like this died yet?','这样的恒星死过吗？'), Lab.L(o('No: its main-sequence life is longer than the age of the universe (13.8 billion years).','没有：它的主序寿命比宇宙的年龄（138 亿年）还长。')), true) : ''));
+  setLifeHTML('#stageBar', tr.P.map((p, i) => `<i title="${Lab.L(p.n)}" style="flex:${p.w};background:${p.c};${i === st.k ? 'box-shadow:inset 0 0 0 2px var(--ink)' : 'opacity:.55'}"></i>`).join(''));
   Lab.$$('#massBtns .tbtn').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.m - M) / M < .03));
 }
 function setMass(M, keepS){ LIFE.track = buildTrack(M); massEl.value = vOf(M); if (!keepS) LIFE.s = clamp(LIFE.s, 0, 1); lifeUI(); drawLifeHR(); drawLifeT(); }
@@ -585,8 +612,8 @@ let bgStars = null;
 function seedStars(g, W, H){ if (!bgStars || bgStars.W !== W){ let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; bgStars = { W, p:Array.from({ length:90 }, () => [r() * W, r() * H, r() * .6 + .2]) }; }
   bgStars.p.forEach(([x, y, a]) => { g.fillStyle = `rgba(220,230,255,${a})`; g.fillRect(x, y, 1.2, 1.2); }); }
 new IntersectionObserver(es => LIFE.vis = es[0].isIntersecting).observe(Lab.$('#lifeStarBox'));
-(function lifeLoop(now){ const dt = Math.min(.05, (now - LIFE.last) / 1000); LIFE.last = now;
-  if (LIFE.playing){ LIFE.s = Math.min(1, LIFE.s + dt * .045); lifeTEl.value = LIFE.s; if (LIFE.s >= 1){ LIFE.playing = false; Lab.$('#lifePlay').textContent = '▶'; } lifeUI(); drawLifeHR(); }
+(function lifeLoop(now){ const dt = (now - LIFE.last) / 1000; LIFE.last = now;
+  if (LIFE.playing){ LIFE.s = Math.min(1, LIFE.s + dt * .045); lifeTEl.value = LIFE.s; if (LIFE.s >= 1){ LIFE.playing = false; Lab.$('#lifePlay').textContent = '▶'; } if (!LIFE.playing || now >= nextLifeRead) lifeUI(); drawLifeHR(); }
   if (LIFE.vis) drawLifeStar(dt); requestAnimationFrame(lifeLoop); })(performance.now());
 new ResizeObserver(() => requestAnimationFrame(drawLifeHR)).observe(Lab.$('#lifeHRw'));
 

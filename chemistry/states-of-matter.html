@@ -25,13 +25,22 @@
 /* page-specific styles */
 #stage .lab-caption{left:16px;transform:none;max-width:calc(100% - 260px);text-align:left}
 #stage .tip{display:none}
+#stage{align-self:start}
 #stage .storybar{bottom:68px}
+#stage .storybar [data-a=next]{min-inline-size:7em}
 .readout{position:absolute;right:12px;top:60px;z-index:4;width:224px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:6px}
-.readout .temp{font-family:Fredoka;font-size:38px;font-weight:700;line-height:1}
-.readout .phase{font-weight:800;font-size:15px;border-radius:999px;padding:3px 10px;align-self:flex-start;color:#1b2333}
+.readout .temp{font-family:Fredoka;font-size:38px;font-weight:700;line-height:38px;white-space:nowrap}
+.readout .phase{--lab-readout-width:min(100%,16ch);text-align:center;font-weight:800;font-size:15px;border-radius:999px;padding:3px 10px;align-self:flex-start;color:#1b2333}
 .readout .mini{position:relative;height:96px;background:var(--surface-2);border-radius:10px;overflow:hidden}
 .readout .mini canvas{position:absolute;inset:0;width:100%;height:100%}
 .readout small{color:var(--ink-2);font-weight:700;font-size:12px}
+#rNote{min-block-size:2lh}
+:lang(zh) .readout .phase{min-block-size:36px;align-content:center}
+:lang(zh) #rNote{min-block-size:calc(2lh + 10px)}
+#runBtn{min-inline-size:7.5em}
+.curve-result{display:grid}
+.curve-result>*{grid-area:1/1}
+.curve-result>.reserve{visibility:hidden}
 .pill.heat{gap:8px;flex-wrap:wrap}
 .pill.heat input[type=range]{width:180px}
 .pill.heat button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px}
@@ -63,7 +72,7 @@
 .btn.sm{padding:6px 10px;font-size:13px;border-radius:10px}
 @media (max-width:760px){.advgrid{grid-template-columns:1fr}}
 @media (max-width:980px){.statecards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.readout{width:140px;padding:8px;top:96px}.readout .mini,.readout small{display:none}.readout .temp{font-size:28px}#stage .lab-caption{max-width:calc(100% - 170px)}.pill.heat input[type=range]{width:120px}.statecards{grid-template-columns:1fr}}
+@media (max-width:560px){.readout{width:140px;padding:8px;top:96px}.readout .mini,.readout small{display:none}.readout .temp{font-size:28px;line-height:28px}.readout .temp.plasma-temp{font-size:23px}#stage .lab-caption{max-width:calc(100% - 170px)}.pill.heat input[type=range]{width:120px}.statecards{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-subject="chemistry" data-topic="states-of-matter">
@@ -105,10 +114,10 @@
           <button class="btn ghost sm" data-p="2" data-zh="高压锅 ≈2 atm">Pressure cooker ≈2 atm</button>
         </div>
         <div class="counters">
-          <div class="counter"><b id="aBP">100 °C</b><span data-zh="此气压下的沸点">boiling point at this pressure</span></div>
-          <div class="counter"><b id="aV">—</b><span data-zh="水分子的平均速率">average speed of a water molecule</span></div>
+          <div class="counter"><b id="aBP" class="lab-readout">100 °C</b><span data-zh="此气压下的沸点">boiling point at this pressure</span></div>
+          <div class="counter"><b id="aV" class="lab-readout">—</b><span data-zh="水分子的平均速率">average speed of a water molecule</span></div>
         </div>
-        <div class="fml" id="aF"></div>
+        <div class="fml lab-readout" id="aF"></div>
         <div><b data-zh="🎯 挑战">🎯 Challenge</b> <span id="aChQ"></span> <button class="btn ghost sm" id="aChNew" data-zh="换一个 ↻">New ↻</button></div>
         <div class="result" id="aCh"></div>
       </div>
@@ -162,10 +171,13 @@
       <label class="ctl"><span><span data-zh="加热器功率">Heater power</span>: <b id="powV">200</b> W</span><input id="pow" type="range" min="50" max="500" step="10" value="200"></label>
       <div class="btnrow"><button class="btn" id="runBtn" data-zh="▶ 开始">▶ Start</button><button class="btn ghost" id="rstBtn" data-zh="重来">Reset</button></div>
       <div class="counters">
-        <div class="counter"><b id="cvT">—</b><span data-zh="温度（°C）">temperature (°C)</span></div>
-        <div class="counter"><b id="cvTime">0</b><span data-zh="时间（s）">time (s)</span></div>
+        <div class="counter"><b id="cvT" class="lab-readout lab-readout-fixed" style="--lab-readout-width:6ch">—</b><span data-zh="温度（°C）">temperature (°C)</span></div>
+        <div class="counter"><b id="cvTime" class="lab-readout lab-readout-fixed" style="--lab-readout-width:4ch">0</b><span data-zh="时间（s）">time (s)</span></div>
       </div>
-      <div class="result" id="cvMsg"></div>
+      <div class="curve-result">
+        <div class="reserve result lab-readout" aria-hidden="true" data-zh="100 °C 处出现平台:液化中!热量用来让粒子彼此分开,所以温度保持不变。">Plateau at 100 °C: condensing! Heat goes into separating particles, so the temperature stays flat.</div>
+        <div class="result lab-readout" id="cvMsg"></div>
+      </div>
       <div class="memory"><b data-zh="💡 记忆小窍门">💡 Memory hint</b><span data-zh="平台 = 物态正在变化。斜线 = 温度在变化。热量在平台上被用来“拆开”粒子之间的吸引力。">Flat = changing state. Slope = changing temperature. On a plateau, the heat is used to pull particles apart, not to speed them up.</span></div>
     </div>
   </div>
@@ -179,10 +191,10 @@
       <label class="ctl"><span><span data-zh="体积（活塞位置）">Volume (piston)</span>: <b id="volV">100</b>%</span><input id="vol" type="range" min="30" max="100" value="100"></label>
       <label class="ctl"><span><span data-zh="温度">Temperature</span>: <b id="gtV">25</b> °C</span><input id="gt" type="range" min="-100" max="300" value="25"></label>
       <div class="counters">
-        <div class="counter"><b id="pV">1.00</b><span data-zh="压强（相对值）">pressure (relative)</span></div>
-        <div class="counter"><b id="hitV">0</b><span data-zh="每秒撞击器壁次数">wall hits per second</span></div>
+        <div class="counter"><b id="pV" class="lab-readout lab-readout-fixed" style="--lab-readout-width:6ch">1.00</b><span data-zh="压强（相对值）">pressure (relative)</span></div>
+        <div class="counter"><b id="hitV" class="lab-readout lab-readout-fixed" style="--lab-readout-width:5ch">0</b><span data-zh="每秒撞击器壁次数">wall hits per second</span></div>
       </div>
-      <div class="adv fml" id="gasLaw"></div>
+      <div class="adv fml lab-readout" id="gasLaw"></div>
       <div class="result" id="gasMsg"></div>
     </div>
   </div>
@@ -252,6 +264,22 @@ LabPhotos.render('#gallery', [RP.meltVideo, RP.lava, RP.boiling, RP.bottle, RP.f
   sub:{en:'The particle box shows what the molecules are doing. This is what you actually see when matter changes state. Click a picture to enlarge it; the video plays only when you press play.', zh:'粒子盒让你看到分子在做什么。而物态变化时，你真正能看到的是这些。点击图片可放大；视频只有按下播放键才会播放。'} });
 /* ===== end real photos ===== */
 const o = (en, zh) => ({en, zh});
+const HUD_INTERVAL = 250;
+const MODEL_STEP = 1 / 120;
+const lerp = (a, b, mix) => a + (b - a) * mix;
+const lastText = new WeakMap();
+function writeText(el, value){
+  const text = String(value);
+  // The Chinese pinyin pass adds ruby text to the displayed value.
+  if (lastText.get(el) === text) return;
+  lastText.set(el, text);
+  if (el.textContent !== text) el.textContent = text;
+}
+function writeResult(el, text, style = ''){
+  writeText(el, text);
+  el.classList.toggle('good', style === 'good');
+  el.classList.toggle('bad', style === 'bad');
+}
 /* ===== Water heating data (per gram): ice from −40 °C to steam at 150 °C ===== */
 const W = { c_ice:2.09, c_liq:4.18, c_gas:2.01, Lf:334, Lv:2260, T0:-40, T1:150 };
 /* Boiling point BP and heat of vaporization LV depend on the air pressure PATM (🚀 Advanced mode only; Basic is always 1 atm → 100 °C, 2260 J/g) */
@@ -398,18 +426,25 @@ function renderChips(){
 Lab.$$('.phasemap .pc').forEach(g => g.addEventListener('click', () => { SOM.select(g.dataset.k); Lab.$('#explore').scrollIntoView({ behavior:'smooth' }); }));
 
 /* ===== Readout card with a live mini heating curve ===== */
-Lab.$('#readout').innerHTML = `<div class="temp" id="rT"></div><span class="phase" id="rP"></span><small id="rE"></small><div class="mini"><canvas id="miniCv"></canvas></div><small id="rNote"></small>`;
+Lab.$('#readout').innerHTML = `<div class="temp lab-readout" id="rT"></div><span class="phase lab-readout lab-readout-fixed" id="rP"></span><small class="lab-readout" id="rE"></small><div class="mini"><canvas id="miniCv"></canvas></div><small class="lab-readout" id="rNote"></small>`;
 function curvePts(){ const pts = []; for (let i = 0; i <= 200; i++){ const E = i / 200 * EMAX; pts.push([E, phaseAt(E).T]); } return pts; }
 let CURVE = curvePts();
+const tempReadout = Lab.$('#rT'), phaseReadout = Lab.$('#rP'), energyReadout = Lab.$('#rE'), noteReadout = Lab.$('#rNote');
+const miniCv = Lab.$('#miniCv');
+let lastPhase;
 function renderReadout(){
   const p = SOM.state(), key = SOM.plasma ? 'plasma' : p.phase;
-  Lab.$('#rT').textContent = SOM.plasma ? '> 10 000 °C' : `${p.T.toFixed(p.T % 1 && Math.abs(p.T) < 100 ? 1 : 0)} °C`;
-  const pe = Lab.$('#rP'); pe.textContent = SOM.sub > 0 && !SOM.plasma ? Lab.L(SOM.subTarget >= SOM.sub ? PARTS.sublimation.name : PARTS.deposition.name) : Lab.L(phaseName[key]); pe.style.background = phaseCol[key];
-  Lab.$('#rE').textContent = Lab.L(o('Heat added: ','已加入热量：')) + Math.round(SOM.E) + ' J/g';
+  writeText(tempReadout, SOM.plasma ? '> 10 000 °C' : `${p.T.toFixed(p.T % 1 && Math.abs(p.T) < 100 ? 1 : 0)} °C`);
+  tempReadout.classList.toggle('plasma-temp', SOM.plasma);
+  writeText(phaseReadout, SOM.sub > 0 && !SOM.plasma ? Lab.L(SOM.subTarget >= SOM.sub ? PARTS.sublimation.name : PARTS.deposition.name) : Lab.L(phaseName[key]));
+  if (key !== lastPhase){ phaseReadout.style.background = phaseCol[key]; lastPhase = key; }
+  writeText(energyReadout, Lab.L(o('Heat added: ','已加入热量：')) + Math.round(SOM.E) + ' J/g');
   const note = SOM.plasma ? o('Electrons torn off: ions + free electrons','电子被剥离：离子 + 自由电子') : p.phase === 'melting' ? o(`Plateau! ${Math.round(p.f * 100)}% melted, still 0 °C`, `平台!已熔化 ${Math.round(p.f * 100)}%,仍为 0 °C`) : p.phase === 'boiling' ? o(`Plateau! ${Math.round(p.f * 100)}% boiled away, still ${+BP.toFixed(1)} °C`, `平台!已汽化 ${Math.round(p.f * 100)}%,仍为 ${+BP.toFixed(1)} °C`) : o('Temperature rising or falling with heat','温度随热量升高或降低');
-  Lab.$('#rNote').textContent = Lab.L(note);
-  const cv = Lab.$('#miniCv'), b = cv.getBoundingClientRect(); if (!b.width) return;
-  const d = Math.min(devicePixelRatio || 1, 2); if (cv.width !== Math.round(b.width * d)){ cv.width = Math.round(b.width * d); cv.height = Math.round(b.height * d); }
+  writeText(noteReadout, Lab.L(note));
+}
+function drawMini(p){
+  const cv = miniCv, b = cv.getBoundingClientRect(); if (!b.width) return;
+  const d = Math.min(devicePixelRatio || 1, 2); if (cv.width !== Math.round(b.width * d) || cv.height !== Math.round(b.height * d)){ cv.width = Math.round(b.width * d); cv.height = Math.round(b.height * d); }
   const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, b.width, b.height);
   const css = getComputedStyle(document.documentElement), X = E => 6 + E / EMAX * (b.width - 12), Y = T => b.height - 8 - (T - W.T0) / (W.T1 - W.T0) * (b.height - 16);
   g.strokeStyle = css.getPropertyValue('--line').trim(); g.setLineDash([3, 3]); [0, BP].forEach(T => { g.beginPath(); g.moveTo(4, Y(T)); g.lineTo(b.width - 4, Y(T)); g.stroke(); }); g.setLineDash([]);
@@ -419,22 +454,28 @@ function renderReadout(){
 }
 /* ===== Energy loop (auto heat/cool, chip animations, sublimation demo) ===== */
 (function(){
-  let last = performance.now();
+  let last, lastReadout = -Infinity;
+  document.addEventListener('visibilitychange', () => { last = undefined; });
   function loop(now){
     requestAnimationFrame(loop);
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const dt = last === undefined ? 0 : (now - last) / 1000; last = now;
     if (SOM.auto){ SOM.E = Math.max(0, Math.min(EMAX, SOM.E + SOM.auto * EMAX / 28 * dt)); if (SOM.E <= 0 || SOM.E >= EMAX) setAuto(0); }
     else if (SOM.target != null){ const d = SOM.target - SOM.E, step = SOM.rate * dt; if (Math.abs(d) <= step){ SOM.E = SOM.target; SOM.target = null; } else SOM.E += Math.sign(d) * step; }
     if (SOM.sub !== SOM.subTarget){ const d = SOM.subTarget - SOM.sub; SOM.sub += Math.sign(d) * Math.min(Math.abs(d), dt * .12); if (SOM.sub <= 0 && SOM.subTarget === 0) SOM.sub = 0; }
-    if (document.activeElement !== slider) slider.value = Math.round(SOM.E / EMAX * 1000);
-    renderReadout();
-    if (Lab.adv() && (++advTick % 6) === 0) renderAdv();
+    const position = Math.round(SOM.E / EMAX * 1000);
+    if (document.activeElement !== slider && Number(slider.value) !== position) slider.value = position;
+    drawMini(SOM.state());
+    if (now - lastReadout >= HUD_INTERVAL){
+      lastReadout = now;
+      renderReadout();
+      if (Lab.adv()) renderAdv();
+    }
   }
   requestAnimationFrame(loop);
 })();
 
 /* ===== 🚀 Advanced: air pressure → boiling point, phase diagram, molecule speed, energy bookkeeping ===== */
-let advTick = 0, chTarget = 70;
+let chTarget = 70, lastFormula;
 const aP = Lab.$('#aP'), num = (x, dp) => (+x.toFixed(dp)).toLocaleString('en-US');
 function setPressure(atm){
   PATM = atm; BP = atm === 1 ? 100 : Math.round(bpAt(atm) * 10) / 10;
@@ -451,24 +492,25 @@ function newChallenge(){ chTarget = CH[(CH.indexOf(chTarget) + 1) % CH.length]; 
 Lab.$('#aChNew').onclick = newChallenge;
 function renderAdv(){
   const p = SOM.state(), T = p.T;
-  Lab.$('#aBP').textContent = num(BP, 1) + ' °C';
+  writeText(Lab.$('#aBP'), num(BP, 1) + ' °C');
   const TK = T + 273.15, v = Math.sqrt(3 * 8.314 * TK / 0.018);
-  Lab.$('#aV').textContent = SOM.plasma ? '—' : '≈ ' + Math.round(v) + ' m/s';
+  writeText(Lab.$('#aV'), SOM.plasma ? '—' : '≈ ' + Math.round(v) + ' m/s');
   // energy per gram so far: Q = c·ΔT for warming, Q = L for changing state
   const t1 = `2.09×${p.phase === 'solid' ? num(T - W.T0, 1) : 40}`, parts = [t1];
   if (p.phase !== 'solid') parts.push(p.phase === 'melting' ? `334×${p.f.toFixed(2)}` : '334');
   if (['liquid', 'boiling', 'gas'].includes(p.phase)) parts.push(`4.18×${p.phase === 'liquid' ? num(T, 1) : num(BP, 1)}`);
   if (p.phase === 'boiling') parts.push(`${LV}×${p.f.toFixed(2)}`);
   if (p.phase === 'gas') parts.push(`${LV} + 2.01×${num(T - BP, 1)}`);
-  Lab.$('#aF').innerHTML = SOM.plasma ? Lab.L(o('Plasma: above about 10 000 °C, collisions knock electrons off the atoms.','等离子体：温度高于约 10 000 °C 时，碰撞会把电子从原子上撞下来。')) :
+  const formula = SOM.plasma ? Lab.L(o('Plasma: above about 10 000 °C, collisions knock electrons off the atoms.','等离子体：温度高于约 10 000 °C 时，碰撞会把电子从原子上撞下来。')) :
     `${Lab.L(o('Heat per gram','每克吸收的热量'))}: Q = ${parts.join(' + ')} ≈ ${Math.round(SOM.E)} J/g<br>` +
     `<span class="muted">${Lab.L(o('warming: Q = c·m·Δt · changing state: Q = L·m (m = 1 g)','升温：Q = c·m·Δt · 物态变化：Q = L·m（m = 1 g）'))}</span><br>` +
     `${Lab.L(o('Speed','速率'))}: v = √(3RT/M) = √(3×8.31×${num(TK, 0)} K ÷ 0.018 kg/mol) ≈ ${Math.round(v)} m/s`;
-  Lab.$('#aChQ').textContent = Lab.L(o(`Make the water boil at about ${chTarget} °C: set the pressure, then heat it.`, `让水在约 ${chTarget} °C 时沸腾：先调气压，再加热。`));
+  if (formula !== lastFormula){ Lab.$('#aF').innerHTML = formula; lastFormula = formula; }
+  writeText(Lab.$('#aChQ'), Lab.L(o(`Make the water boil at about ${chTarget} °C: set the pressure, then heat it.`, `让水在约 ${chTarget} °C 时沸腾：先调气压，再加热。`)));
   const r = Lab.$('#aCh');
-  if (SOM.plasma || SOM.sub > 0 || p.phase !== 'boiling'){ r.textContent = Lab.L(o(`Not boiling yet. Boiling point now: ${num(BP, 1)} °C.`, `还没有沸腾。现在的沸点：${num(BP, 1)} °C。`)); r.className = 'result'; }
-  else if (Math.abs(BP - chTarget) <= 2){ r.textContent = Lab.L(o(`✅ Boiling at ${num(BP, 1)} °C under ${PATM.toFixed(2)} atm. ${chTarget < 100 ? 'Lower pressure → lower boiling point (mountain cooking is slow!).' : 'Higher pressure → higher boiling point (that is how a pressure cooker cooks faster).'}`, `✅ 在 ${PATM.toFixed(2)} atm 下于 ${num(BP, 1)} °C 沸腾。${chTarget < 100 ? '气压越低，沸点越低（高山上煮饭不容易熟）。' : '气压越高，沸点越高（高压锅就是这样把饭煮熟得更快）。'}`)); r.className = 'result good'; }
-  else { const up = BP < chTarget; r.textContent = Lab.L(o(`Boiling at ${num(BP, 1)} °C, not ${chTarget} °C. ${up ? 'Raise' : 'Lower'} the pressure.`, `现在在 ${num(BP, 1)} °C 沸腾，不是 ${chTarget} °C。把气压调${up ? '高' : '低'}一些。`)); r.className = 'result bad'; }
+  if (SOM.plasma || SOM.sub > 0 || p.phase !== 'boiling'){ writeResult(r, Lab.L(o(`Not boiling yet. Boiling point now: ${num(BP, 1)} °C.`, `还没有沸腾。现在的沸点：${num(BP, 1)} °C。`))); }
+  else if (Math.abs(BP - chTarget) <= 2){ writeResult(r, Lab.L(o(`✅ Boiling at ${num(BP, 1)} °C under ${PATM.toFixed(2)} atm. ${chTarget < 100 ? 'Lower pressure → lower boiling point (mountain cooking is slow!).' : 'Higher pressure → higher boiling point (that is how a pressure cooker cooks faster).'}`, `✅ 在 ${PATM.toFixed(2)} atm 下于 ${num(BP, 1)} °C 沸腾。${chTarget < 100 ? '气压越低，沸点越低（高山上煮饭不容易熟）。' : '气压越高，沸点越高（高压锅就是这样把饭煮熟得更快）。'}`)), 'good'); }
+  else { const up = BP < chTarget; writeResult(r, Lab.L(o(`Boiling at ${num(BP, 1)} °C, not ${chTarget} °C. ${up ? 'Raise' : 'Lower'} the pressure.`, `现在在 ${num(BP, 1)} °C 沸腾，不是 ${chTarget} °C。把气压调${up ? '高' : '低'}一些。`)), 'bad'); }
   drawPD(p);
 }
 function drawPD(p){
@@ -518,20 +560,26 @@ function renderCards(){
     <dl>${['shape','vol','space','move','ex'].map(f => `<dt>${Lab.L(lab[f])}</dt><dd>${Lab.L(c[f])}</dd>`).join('')}</dl></div>`).join('');
 }
 (function cardLoop(){
+  const elapsed = CARDS.map(() => 0), previous = CARDS.map(() => undefined);
+  const reflect = (x, min) => { const span = 1 - min; const p = ((x - min) % (2 * span) + 2 * span) % (2 * span); return min + Math.min(p, 2 * span - p); };
   const P = CARDS.map((c, i) => Array.from({length:c.k === 'solid' ? 30 : c.k === 'liquid' ? 26 : 12}, (_, j) => ({ x:Math.random(), y:Math.random(), vx:(Math.random() - .5), vy:(Math.random() - .5), j })));
   function draw(t){
     requestAnimationFrame(draw);
     Lab.$$('#statecards canvas').forEach(cv => {
-      const b = cv.getBoundingClientRect(); if (!b.width || b.bottom < 0 || b.top > innerHeight) return;
-      const d = Math.min(devicePixelRatio || 1, 2); if (cv.width !== Math.round(b.width * d)){ cv.width = Math.round(b.width * d); cv.height = Math.round(b.height * d); }
-      const g = cv.getContext('2d'), i = +cv.dataset.i, k = CARDS[i].k, W2 = b.width, H2 = b.height, r = 6; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W2, H2);
+      const i = +cv.dataset.i, b = cv.getBoundingClientRect();
+      if (!b.width || b.bottom < 0 || b.top > innerHeight){ previous[i] = undefined; return; }
+      if (previous[i] !== undefined) elapsed[i] += Math.min(.1, (t - previous[i]) / 1000);
+      previous[i] = t;
+      const d = Math.min(devicePixelRatio || 1, 2); if (cv.width !== Math.round(b.width * d) || cv.height !== Math.round(b.height * d)){ cv.width = Math.round(b.width * d); cv.height = Math.round(b.height * d); }
+      const g = cv.getContext('2d'), k = CARDS[i].k, W2 = b.width, H2 = b.height, r = 6; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W2, H2);
       P[i].forEach(p => {
         let x, y;
         if (k === 'solid'){ const cols = 10, cx = p.j % cols, cy = p.j / cols | 0; x = W2 / 2 - cols * 6.5 + cx * 13 + 6 + Math.sin(t / 90 + p.j) * 1.5; y = H2 - 14 - cy * 13 + Math.cos(t / 80 + p.j * 2) * 1.5; }
         else {
           const sp = k === 'liquid' ? .25 : k === 'gas' ? 1.1 : 1.8, floor = k === 'liquid' ? .55 : 0;
-          p.x += p.vx * sp * .016; p.y += p.vy * sp * .016; if (p.x < 0 || p.x > 1) p.vx *= -1; if (p.y < floor || p.y > 1) p.vy *= -1; p.x = Math.max(0, Math.min(1, p.x)); p.y = Math.max(floor, Math.min(1, p.y));
-          x = r + p.x * (W2 - 2 * r); y = r + p.y * (H2 - 2 * r);
+          const px = reflect(p.x + p.vx * sp * elapsed[i], 0);
+          const py = reflect(Math.max(floor, p.y) + p.vy * sp * elapsed[i], floor);
+          x = r + px * (W2 - 2 * r); y = r + py * (H2 - 2 * r);
         }
         g.fillStyle = k === 'plasma' ? (p.j % 2 ? '#ffd6ff' : COL.plasma) : COL[k]; g.beginPath(); g.arc(x, y, k === 'plasma' && p.j % 2 ? 2.5 : r, 0, 6.283); g.fill();
         if (k === 'plasma' && !(p.j % 2)){ g.fillStyle = 'rgba(199,125,255,.25)'; g.beginPath(); g.arc(x, y, r * 2, 0, 6.283); g.fill(); }
@@ -540,7 +588,7 @@ function renderCards(){
   }
   requestAnimationFrame(draw);
 })();
-Lab.onLang(() => { renderInfo(); renderChips(); renderCards(); });
+Lab.onLang(() => { renderInfo(); renderChips(); renderCards(); renderReadout(); if (Lab.adv()) renderAdv(); });
 
 /* ===== Quiz ===== */
 Lab.quiz(Lab.$('#quiz'), [
@@ -624,23 +672,31 @@ const onScreen = el => { const b = el.getBoundingClientRect(); return b.bottom >
   }
   function report(){
     const last = S.pts[S.pts.length - 1], s = SUBS[S.sub];
-    Lab.$('#cvT').textContent = last ? last[1].toFixed(1) : (S.dir === 'cool' ? s.hi : s.lo);
-    Lab.$('#cvTime').textContent = Math.round(S.t);
+    writeText(Lab.$('#cvT'), last ? last[1].toFixed(1) : (S.dir === 'cool' ? s.hi : s.lo));
+    writeText(Lab.$('#cvTime'), Math.round(S.t));
     const m = Lab.$('#cvMsg');
-    if (!last){ m.textContent = Lab.L(o(`Sample: 10 g of ${s.name.en}, starting at ${S.dir === 'cool' ? s.hi : s.lo} °C.`, `样品:10 g ${s.name.zh},起始温度 ${S.dir === 'cool' ? s.hi : s.lo} °C。`)); m.className = 'result'; return; }
+    if (!last){ writeResult(m, Lab.L(o(`Sample: 10 g of ${s.name.en}, starting at ${S.dir === 'cool' ? s.hi : s.lo} °C.`, `样品:10 g ${s.name.zh},起始温度 ${S.dir === 'cool' ? s.hi : s.lo} °C。`))); return; }
     const k = last[2], cool = S.dir === 'cool';
-    if (k === 'melt' || k === 'boil'){ const nm = cool ? kindNameCool[k] : kindName[k]; m.textContent = Lab.L(o(`Plateau at ${last[1]} °C: ${nm.en}! ${cool ? 'Heat is being released' : 'Heat goes into separating particles'}, so the temperature stays flat.`, `${last[1]} °C 处出现平台:${nm.zh}!${cool ? '物质正在放出热量' : '热量用来让粒子彼此分开'},所以温度保持不变。`)); m.className = 'result good'; }
-    else { m.textContent = Lab.L(o(`The ${kindName[k].en} is ${cool ? 'cooling down' : 'warming up'}: particles are ${cool ? 'slowing down' : 'speeding up'}.`, `${kindName[k].zh}物质正在${cool ? '降温' : '升温'}:粒子运动正在${cool ? '变慢' : '加快'}。`)); m.className = 'result'; }
+    if (k === 'melt' || k === 'boil'){ const nm = cool ? kindNameCool[k] : kindName[k]; writeResult(m, Lab.L(o(`Plateau at ${last[1]} °C: ${nm.en}! ${cool ? 'Heat is being released' : 'Heat goes into separating particles'}, so the temperature stays flat.`, `${last[1]} °C 处出现平台:${nm.zh}!${cool ? '物质正在放出热量' : '热量用来让粒子彼此分开'},所以温度保持不变。`)), 'good'); }
+    else { writeResult(m, Lab.L(o(`The ${kindName[k].en} is ${cool ? 'cooling down' : 'warming up'}: particles are ${cool ? 'slowing down' : 'speeding up'}.`, `${kindName[k].zh}物质正在${cool ? '降温' : '升温'}:粒子运动正在${cool ? '变慢' : '加快'}。`))); }
   }
   const runBtn = Lab.$('#runBtn');
-  function setRunLabel(){ runBtn.textContent = S.run ? Lab.L(o('⏸ Pause','⏸ 暂停')) : S.t > 0 && S.t < total() ? Lab.L(o('▶ Resume','▶ 继续')) : Lab.L(o('▶ Start','▶ 开始')); }
+  function setRunLabel(){ writeText(runBtn, S.run ? Lab.L(o('⏸ Pause','⏸ 暂停')) : S.t > 0 && S.t < total() ? Lab.L(o('▶ Resume','▶ 继续')) : Lab.L(o('▶ Start','▶ 开始'))); }
   runBtn.onclick = () => { if (S.t >= total()) reset(); S.run = !S.run; setRunLabel(); };
   Lab.$('#rstBtn').onclick = reset;
   Lab.$$('#subSeg button').forEach(b => b.onclick = () => { S.sub = b.dataset.s; Lab.$$('#subSeg button').forEach(x => x.classList.toggle('on', x === b)); reset(); });
   Lab.$$('#dirSeg button').forEach(b => b.onclick = () => { S.dir = b.dataset.d; Lab.$$('#dirSeg button').forEach(x => x.classList.toggle('on', x === b)); reset(); });
   Lab.$('#pow').oninput = e => { S.P = +e.target.value; Lab.$('#powV').textContent = S.P; reset(); };
-  let last = performance.now(), tick = 0;
-  function loop(now){ requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; if (!onScreen(cv)) return; step(dt); draw(); if ((tick = (tick + 1) % 5) === 0) report(); }
+  let last, lastReport = -Infinity;
+  document.addEventListener('visibilitychange', () => { last = undefined; });
+  function loop(now){
+    requestAnimationFrame(loop);
+    if (!onScreen(cv)){ last = undefined; return; }
+    const dt = last === undefined ? 0 : (now - last) / 1000; last = now;
+    const wasRunning = S.run;
+    step(dt); draw();
+    if ((wasRunning && !S.run) || now - lastReport >= HUD_INTERVAL){ report(); lastReport = now; }
+  }
   Lab.onLang(() => { setRunLabel(); report(); });
   requestAnimationFrame(loop);
 })();
@@ -648,8 +704,9 @@ const onScreen = el => { const b = el.getBoundingClientRect(); return b.bottom >
 /* ===== Gas in a piston: pressure from wall collisions ===== */
 (function(){
   const cv = Lab.$('#gasCv'), N = 60;
-  const S = { vol:1, T:25, ps:[], hits:0, imp:0, hitRate:0, P:1, P0:null, acc:0 };
+  const S = { vol:1, T:25, ps:[], hits:0, imp:0, hitRate:0, P:1, prevP:1, acc:0 };
   for (let i = 0; i < N; i++){ const a = Math.random() * 6.283; S.ps.push({ x:Math.random() * .9 + .05, y:Math.random() * .9 + .05, vx:Math.cos(a), vy:Math.sin(a) }); }
+  S.ps.forEach(p => { p.prevX = p.x; p.prevY = p.y; });
   const speed = () => .55 * Math.sqrt((S.T + 273.15) / 298.15);
   const dims = (W, H) => ({ cw:W - 48 - 70, ch:H - 48 });
   function step(dt, W, H){
@@ -657,48 +714,64 @@ const onScreen = el => { const b = el.getBoundingClientRect(); return b.bottom >
     S.ps.forEach(p => {
       const s = Math.hypot(p.vx, p.vy) || 1; p.vx = p.vx / s * v; p.vy = p.vy / s * v;      // every particle moves at the thermal speed
       if (p.x > boxW) p.x = boxW * Math.random();
+      p.prevX = p.x; p.prevY = p.y;
       p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.x < 0){ p.x = -p.x; p.vx = Math.abs(p.vx); S.hits++; S.imp += Math.abs(p.vx); }
       if (p.x > boxW){ p.x = 2 * boxW - p.x; p.vx = -Math.abs(p.vx); S.hits++; S.imp += Math.abs(p.vx); if (p.x < 0) p.x = boxW / 2; }
       if (p.y < 0){ p.y = -p.y; p.vy = Math.abs(p.vy); S.hits++; S.imp += Math.abs(p.vy); }
       if (p.y > 1){ p.y = 2 - p.y; p.vy = -Math.abs(p.vy); S.hits++; S.imp += Math.abs(p.vy); }
     });
+    S.prevP = S.P;
     S.acc += dt;
-    if (S.acc > .5){
+    if (S.acc >= .5 - 1e-6){
       const perim = 2 * (boxW + 1), P = S.imp / S.acc / perim;           // momentum per time per wall length
       const P0 = N * .55 * .55 / (4 * A); S.P = S.P * .6 + (P / P0) * .4;  /* P0 = ideal-gas value at full volume, 25 °C */ S.hitRate = S.hitRate * .6 + (S.hits / S.acc) * .4;
-      S.hits = 0; S.imp = 0; S.acc = 0; report();
+      S.hits = 0; S.imp = 0; S.acc = 0;
     }
   }
-  function draw(){
+  function draw(mix){
     const { g, W, H } = fitCanvas(cv), pad = 24, cw = W - 2 * pad - 70, ch = H - 2 * pad, x0 = pad, y0 = pad, xr = x0 + cw * S.vol;
     g.fillStyle = TOK.surface; g.fillRect(0, 0, W, H);
     g.fillStyle = TOK['surface-2']; g.fillRect(x0, y0, xr - x0, ch);
     g.strokeStyle = TOK.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(xr, y0); g.lineTo(x0, y0); g.lineTo(x0, y0 + ch); g.lineTo(xr, y0 + ch); g.stroke();
     g.fillStyle = '#8a97ad'; g.fillRect(xr, y0 - 6, 12, ch + 12); g.fillRect(xr + 12, y0 + ch / 2 - 6, W - xr - 12 - pad - 40, 12);
     const hot = Math.max(0, Math.min(1, (S.T + 100) / 400));
-    S.ps.forEach(p => { g.fillStyle = `hsl(${220 - hot * 200}, 85%, 58%)`; g.beginPath(); g.arc(x0 + p.x * ch, y0 + p.y * ch, 5, 0, 6.283); g.fill(); });
+    S.ps.forEach(p => { g.fillStyle = `hsl(${220 - hot * 200}, 85%, 58%)`; g.beginPath(); g.arc(Math.min(xr, x0 + lerp(p.prevX, p.x, mix) * ch), y0 + lerp(p.prevY, p.y, mix) * ch, 5, 0, 6.283); g.fill(); });
     // pressure gauge
-    const gx = W - pad - 26, gy = pad + 30, r = 24, a = Math.PI * (.75 + Math.min(1.5, S.P / 4 * 1.5));
+    const gx = W - pad - 26, gy = pad + 30, r = 24, a = Math.PI * (.75 + Math.min(1.5, lerp(S.prevP, S.P, mix) / 4 * 1.5));
     g.fillStyle = TOK['surface-2']; g.strokeStyle = TOK.ink; g.lineWidth = 2; g.beginPath(); g.arc(gx, gy, r, 0, 6.283); g.fill(); g.stroke();
     g.strokeStyle = '#e0475b'; g.lineWidth = 3; g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + Math.cos(a) * (r - 5), gy + Math.sin(a) * (r - 5)); g.stroke();
     g.fillStyle = TOK['ink-2']; g.font = '800 11px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText(Lab.L(o('pressure','压强')), gx, gy + r + 14);
   }
+  let lastGasLaw;
   function report(){
-    Lab.$('#pV').textContent = S.P.toFixed(2); Lab.$('#hitV').textContent = Math.round(S.hitRate);
+    writeText(Lab.$('#pV'), S.P.toFixed(2));
+    writeText(Lab.$('#hitV'), Math.round(S.hitRate));
     if (Lab.adv()){ const TK = S.T + 273.15, kPa = 101.3 / S.vol * TK / 298.15;   // ideal gas, starting at 101.3 kPa, 100 %, 25 °C
-      Lab.$('#gasLaw').innerHTML = `🚀 ${Lab.L(o('Gas law','气体定律'))}: p₂ = p₁ × V₁/V₂ × T₂/T₁<br>= 101.3 kPa × 100/${Math.round(S.vol * 100)} × ${TK.toFixed(0)} K/298 K ≈ <b>${kPa.toFixed(0)} kPa</b> (${(kPa / 101.3).toFixed(2)} atm)<br><span class="muted">${Lab.L(o('T in kelvin: K = °C + 273. The counter above comes from counting particle hits in a simple 2D model, so it only roughly follows this.','T 用开尔文温度：K = °C + 273。上面的压强数值来自简化二维模型中粒子撞击的计数，只大致符合这个结果。'))}</span>`; }
+      const formula = `🚀 ${Lab.L(o('Gas law','气体定律'))}: p₂ = p₁ × V₁/V₂ × T₂/T₁<br>= 101.3 kPa × 100/${Math.round(S.vol * 100)} × ${TK.toFixed(0)} K/298 K ≈ <b>${kPa.toFixed(0)} kPa</b> (${(kPa / 101.3).toFixed(2)} atm)<br><span class="muted">${Lab.L(o('T in kelvin: K = °C + 273. The counter above comes from counting particle hits in a simple 2D model, so it only roughly follows this.','T 用开尔文温度：K = °C + 273。上面的压强数值来自简化二维模型中粒子撞击的计数，只大致符合这个结果。'))}</span>`;
+      if (formula !== lastGasLaw){ Lab.$('#gasLaw').innerHTML = formula; lastGasLaw = formula; }
+    }
     const m = Lab.$('#gasMsg');
-    if (S.vol < .95 && S.T > 60){ m.textContent = Lab.L(o('Smaller AND hotter: particles are faster and the walls are closer, so pressure soars!','体积更小、温度更高：粒子更快、器壁更近，压强大幅升高！')); m.className = 'result bad'; }
-    else if (S.vol < .95){ m.textContent = Lab.L(o('Less space: particles hit the walls more often, so the pressure goes up.','空间变小：粒子撞击器壁更频繁，所以压强增大。')); m.className = 'result good'; }
-    else if (S.T > 40){ m.textContent = Lab.L(o('Hotter: particles move faster and hit the walls harder and more often, so the pressure goes up.','温度升高：粒子运动更快，撞击器壁更猛、更频繁，所以压强增大。')); m.className = 'result good'; }
-    else if (S.T < 10){ m.textContent = Lab.L(o('Colder: particles slow down, so the pressure drops.','温度降低：粒子变慢，所以压强减小。')); m.className = 'result'; }
-    else { m.textContent = Lab.L(o('Push the piston in or heat the gas.','推动活塞或给气体加热试试。')); m.className = 'result'; }
+    if (S.vol < .95 && S.T > 60){ writeResult(m, Lab.L(o('Smaller AND hotter: particles are faster and the walls are closer, so pressure soars!','体积更小、温度更高：粒子更快、器壁更近，压强大幅升高！')), 'bad'); }
+    else if (S.vol < .95){ writeResult(m, Lab.L(o('Less space: particles hit the walls more often, so the pressure goes up.','空间变小：粒子撞击器壁更频繁，所以压强增大。')), 'good'); }
+    else if (S.T > 40){ writeResult(m, Lab.L(o('Hotter: particles move faster and hit the walls harder and more often, so the pressure goes up.','温度升高：粒子运动更快，撞击器壁更猛、更频繁，所以压强增大。')), 'good'); }
+    else if (S.T < 10){ writeResult(m, Lab.L(o('Colder: particles slow down, so the pressure drops.','温度降低：粒子变慢，所以压强减小。'))); }
+    else { writeResult(m, Lab.L(o('Push the piston in or heat the gas.','推动活塞或给气体加热试试。'))); }
   }
   Lab.$('#vol').oninput = e => { S.vol = +e.target.value / 100; Lab.$('#volV').textContent = e.target.value; };
   Lab.$('#gt').oninput = e => { S.T = +e.target.value; Lab.$('#gtV').textContent = S.T; };
-  let last = performance.now();
-  function loop(now){ requestAnimationFrame(loop); const dt = Math.min(.04, (now - last) / 1000); last = now; if (!onScreen(cv)) return; const b = cv.getBoundingClientRect(); for (let k = 0; k < 2; k++) step(dt / 2, b.width, b.height); draw(); }
+  let last, debt = 0, lastReport = -Infinity;
+  document.addEventListener('visibilitychange', () => { last = undefined; });
+  function loop(now){
+    requestAnimationFrame(loop);
+    if (!onScreen(cv)){ last = undefined; return; }
+    const dt = last === undefined ? 0 : (now - last) / 1000; last = now;
+    const b = cv.getBoundingClientRect();
+    debt += Math.min(.1, dt);
+    while (debt >= MODEL_STEP){ step(MODEL_STEP, b.width, b.height); debt -= MODEL_STEP; }
+    draw(debt / MODEL_STEP);
+    if (now - lastReport >= HUD_INTERVAL){ report(); lastReport = now; }
+  }
   Lab.onLang(report);
   requestAnimationFrame(loop);
 })();
@@ -737,18 +810,18 @@ const OM = new THREE.InstancedMesh(new THREE.SphereGeometry(.2, 16, 12), OMat, N
 const A = .62, SLOTS = [];
 for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) SLOTS.push(new V((i - 2) * A, Y0 + .32 + j * A, (k - 2) * A));
 const slotFree = SLOTS.map(() => true), slotQ = SLOTS.map((s, n) => new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (n % 2) * Math.PI / 2, ((n >> 1) % 2) * .4)));
-const M = Array.from({length:N}, (_, i) => ({ st:0, slot:i, pos:SLOTS[i].clone(), vel:new V(), q:slotQ[i].clone(), w:new V() }));
+const M = Array.from({length:N}, (_, i) => ({ st:0, slot:i, pos:SLOTS[i].clone(), vel:new V(), q:slotQ[i].clone(), w:new V(), prevPos:SLOTS[i].clone(), prevQ:slotQ[i].clone() }));
 M.forEach(m => slotFree[m.slot] = false);
 const H1 = new V(.19, .147, 0), H2 = new V(-.19, .147, 0);
 
 /* electrons for plasma */
-const eGeo = new THREE.BufferGeometry(), ePos = new Float32Array(N * 3), eVel = [];
+const eGeo = new THREE.BufferGeometry(), ePos = new Float32Array(N * 3), prevEPos = new Float32Array(N * 3), eDraw = new Float32Array(N * 3), eVel = [];
 for (let i = 0; i < N; i++){ ePos[i*3] = (Math.random() - .5) * 4; ePos[i*3+1] = Math.random() * 4 - 2; ePos[i*3+2] = (Math.random() - .5) * 4; eVel.push(new V().randomDirection().multiplyScalar(6)); }
-eGeo.setAttribute('position', new THREE.BufferAttribute(ePos, 3));
+prevEPos.set(ePos); eDraw.set(ePos);
+eGeo.setAttribute('position', new THREE.BufferAttribute(eDraw, 3));
 const electrons = new THREE.Points(eGeo, new THREE.PointsMaterial({ color:0x7fd3ff, size:.12, transparent:true, opacity:.95 })); electrons.visible = false; electrons.frustumCulled = false; world.add(electrons);
 
 /* ---------- phase bookkeeping: move molecules between solid / liquid / gas ---------- */
-const center = new V(0, 0, 0);
 function counts(){ const c = [0, 0, 0]; M.forEach(m => c[m.st]++); return c; }
 function pick(st, score){ let best = null, bs = -Infinity; M.forEach(m => { if (m.st === st){ const s = score(m); if (s > bs){ bs = s; best = m; } } }); return best; }
 function toSolid(m){ let bi = -1, bs = Infinity; SLOTS.forEach((s, i) => { if (slotFree[i]){ const sc = s.y * 10 + Math.hypot(s.x, s.z) + s.distanceTo(m.pos) * .3; if (sc < bs){ bs = sc; bi = i; } } }); if (bi < 0) return; m.st = 0; m.slot = bi; slotFree[bi] = false; }
@@ -799,17 +872,48 @@ function physics(dt, p){
   return amp;
 }
 const mtx = new THREE.Matrix4(), qd = new THREE.Quaternion(), one = new V(1, 1, 1), zero = new V(0, 0, 0), hp = new V();
-function writeInstances(t, amp, plasma){
+const drawPos = new V(), drawQ = new THREE.Quaternion();
+const electronMin = [-BX + .1, Y0 + .1, -BX + .1], electronMax = [BX - .1, Y1 - .1, BX - .1];
+function advanceParticles(t, p){
+  const amp = physics(MODEL_STEP, p);
   for (let i = 0; i < N; i++){
     const m = M[i];
     if (m.st === 0){
-      const s = SLOTS[m.slot]; tmp.set(s.x + Math.sin(t * 13 + i) * amp, s.y + Math.sin(t * 11 + i * 2.1) * amp, s.z + Math.cos(t * 12 + i * 1.3) * amp);
-      m.pos.lerp(tmp, .15); m.q.slerp(slotQ[m.slot], .1);
-    } else { qd.setFromAxisAngle(tmp.copy(m.w).normalize(), m.w.length() * .016); m.q.multiply(qd); }
-    mtx.compose(m.pos, m.q, one); OM.setMatrixAt(i, mtx);
-    [H1, H2].forEach((h, k) => { hp.copy(h).applyQuaternion(m.q).add(m.pos); mtx.compose(hp, m.q, plasma ? zero : one); HM.setMatrixAt(i * 2 + k, mtx); });
+      const s = SLOTS[m.slot];
+      tmp.set(s.x + Math.sin(t * 13 + i) * amp, s.y + Math.sin(t * 11 + i * 2.1) * amp, s.z + Math.cos(t * 12 + i * 1.3) * amp);
+      m.pos.lerp(tmp, 1 - Math.pow(.85, MODEL_STEP * 60));
+      m.q.slerp(slotQ[m.slot], 1 - Math.pow(.9, MODEL_STEP * 60));
+    } else {
+      qd.setFromAxisAngle(tmp.copy(m.w).normalize(), m.w.length() * MODEL_STEP);
+      m.q.multiply(qd);
+    }
+  }
+  if (!p.plasma) return;
+  prevEPos.set(ePos);
+  for (let i = 0; i < N; i++){
+    const v = eVel[i];
+    for (let axis = 0; axis < 3; axis++){
+      const index = i * 3 + axis, lo = electronMin[axis], hi = electronMax[axis];
+      ePos[index] += v.getComponent(axis) * MODEL_STEP;
+      if (ePos[index] < lo || ePos[index] > hi){
+        v.setComponent(axis, -v.getComponent(axis));
+        ePos[index] = clamp(ePos[index], lo, hi);
+      }
+    }
+  }
+}
+function writeInstances(mix, plasma){
+  for (let i = 0; i < N; i++){
+    const m = M[i];
+    drawPos.lerpVectors(m.prevPos, m.pos, mix);
+    drawQ.slerpQuaternions(m.prevQ, m.q, mix);
+    mtx.compose(drawPos, drawQ, one); OM.setMatrixAt(i, mtx);
+    [H1, H2].forEach((h, k) => { hp.copy(h).applyQuaternion(drawQ).add(drawPos); mtx.compose(hp, drawQ, plasma ? zero : one); HM.setMatrixAt(i * 2 + k, mtx); });
   }
   OM.instanceMatrix.needsUpdate = HM.instanceMatrix.needsUpdate = true;
+  if (!plasma) return;
+  for (let i = 0; i < eDraw.length; i++) eDraw[i] = lerp(prevEPos[i], ePos[i], mix);
+  eGeo.attributes.position.needsUpdate = true;
 }
 
 /* ---------- picking ---------- */
@@ -834,15 +938,26 @@ Lab.$('#storyBtn').onclick = () => story.start();
 SOM.three = { storyActive:() => story.active, stopStory:() => story.stop() };
 
 /* ---------- per-frame ---------- */
-let lastE = SOM.E;
-ctx.onFrame((dt, t) => {
-  if (spin) world.rotation.y += dt * .3;
-  const p = rebalance();
-  let amp = 0; for (let k = 0; k < 2; k++) amp = physics(dt / 2, p);
-  writeInstances(t, amp, p.plasma);
+let lastE = SOM.E, lastTime, simTime, debt = 0;
+document.addEventListener('visibilitychange', () => { lastTime = undefined; });
+ctx.onFrame((_, t) => {
+  // Bound catch-up work after a stall and blend the two most recent physics poses.
+  const elapsed = lastTime === undefined ? 0 : Math.min(.1, t - lastTime);
+  lastTime = t;
+  simTime ??= t;
+  debt += elapsed;
+  if (spin) world.rotation.y += elapsed * .3;
+  let p = SOM.state();
+  while (debt >= MODEL_STEP){
+    for (const m of M){ m.prevPos.copy(m.pos); m.prevQ.copy(m.q); }
+    p = rebalance();
+    simTime += MODEL_STEP;
+    advanceParticles(simTime, p);
+    debt -= MODEL_STEP;
+  }
+  writeInstances(debt / MODEL_STEP, p.plasma);
   // plasma look
   electrons.visible = p.plasma; OMat.color.set(p.plasma ? '#c77dff' : '#e5484d'); OMat.emissive.set(OMat.color); OMat.emissiveIntensity = p.plasma ? .8 + .3 * Math.sin(t * 9) : (SOM.sel === 'particle' ? .3 + .2 * Math.sin(t * 5) : 0);
-  if (p.plasma){ for (let i = 0; i < N; i++){ const v = eVel[i]; for (let a = 0; a < 3; a++){ const lim = a === 1 ? [Y0 + .1, Y1 - .1] : [-BX + .1, BX - .1]; ePos[i*3+a] += v.getComponent(a) * dt; if (ePos[i*3+a] < lim[0] || ePos[i*3+a] > lim[1]){ v.setComponent(a, -v.getComponent(a)); ePos[i*3+a] = clamp(ePos[i*3+a], lim[0], lim[1]); } } } eGeo.attributes.position.needsUpdate = true; }
   // thermometer + heater glow
   column.scale.y = tY(p.plasma ? 999 : p.T);
   const dE = SOM.E - lastE; lastE = SOM.E;

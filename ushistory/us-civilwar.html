@@ -78,6 +78,17 @@
 .cards button.sel{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand) inset}
 .cards button.bad{border-color:var(--bad);animation:labshake .35s}
 @media (max-width:760px){.og-pool{grid-template-columns:1fr 1fr}.readout{grid-template-columns:1fr 1fr}.rrow{grid-template-columns:1fr}.amd{grid-template-columns:1fr}.og .counters{grid-template-columns:1fr 1fr}.yc-head b.big{font-size:30px}}
+  .playback-stack{display:grid;grid-template-columns:minmax(0,1fr);min-inline-size:0}
+  .playback-stack>*{grid-area:1/1;min-inline-size:0}
+  .playback-stack>[aria-hidden="true"]{visibility:hidden;pointer-events:none}
+  #map .timebar input{min-inline-size:0}
+  #map .lab-readout{font-family:Nunito,"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+  #tmOut,#ycDate{--lab-readout-width:8.25ch}
+  :lang(zh) :is(#tmOut,#ycDate){--lab-readout-width:9.5ch}
+  #info .speak{margin-top:auto}
+  #info .speak+.nav{margin-top:0}
+  #map .playback-stack .info .nav button{flex:1 1 0;min-inline-size:0}
+  #map .counter .playback-stack>span{display:block}
 </style>
 </head>
 <body data-subject="ushistory" data-topic="us-civilwar">
@@ -106,17 +117,17 @@
     </div>
     <aside class="info card" id="info" aria-live="polite"></aside>
   </div>
-  <div class="timebar" style="margin-top:12px"><button id="playBtn" aria-label="Play">▶</button><input id="tm" type="range" min="0" max="197" step="1" value="0" aria-label="Month"><output id="tmOut">Nov 1860</output></div>
+  <div class="timebar" style="margin-top:12px"><button id="playBtn" aria-label="Play">▶</button><input id="tm" type="range" min="0" max="197" step="1" value="0" aria-label="Month"><output class="lab-readout lab-readout-fixed" id="tmOut">Nov 1860</output></div>
   <div class="legend2" id="legend"></div>
   <div class="chips" id="batChips"></div>
   <div class="card yc" aria-live="polite">
     <div class="readout">
-      <div class="counter"><b id="roU">–</b><span data-zh="联邦（北方）州">Union states</span></div>
-      <div class="counter"><b id="roC">–</b><span id="roCl">Confederate states</span></div>
-      <div class="counter"><b id="roB">–</b><span data-zh="边境蓄奴州">border slave states</span></div>
-      <div class="counter"><b id="roR">–</b><span data-zh="已重新加入联邦">readmitted</span></div>
+      <div class="counter"><b class="lab-readout" id="roU">–</b><span data-zh="联邦（北方）州">Union states</span></div>
+      <div class="counter"><b class="lab-readout" id="roC">–</b><span id="roCl">Confederate states</span></div>
+      <div class="counter"><b class="lab-readout" id="roB">–</b><span data-zh="边境蓄奴州">border slave states</span></div>
+      <div class="counter"><b class="lab-readout" id="roR">–</b><span data-zh="已重新加入联邦">readmitted</span></div>
     </div>
-    <div class="yc-head"><b class="big" id="ycDate">–</b><div class="btnrow" style="margin-left:auto"><button class="btn ghost" id="evPrev" data-zh="◀ 上一件大事">◀ Previous event</button><button class="btn" id="evNext" data-zh="下一件大事 ▶">Next event ▶</button></div></div>
+    <div class="yc-head"><b class="lab-readout lab-readout-fixed big" id="ycDate">–</b><div class="btnrow" style="margin-left:auto"><button class="btn ghost" id="evPrev" data-zh="◀ 上一件大事">◀ Previous event</button><button class="btn" id="evNext" data-zh="下一件大事 ▶">Next event ▶</button></div></div>
     <div id="ycList" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="cn" id="cnBox"></div>
   </div>
@@ -463,14 +474,69 @@ const M = USMap.create('#mapStage', '#mapCv', { lower48:true,
 const tip = m => Lab.$('#mapTip').textContent = Lab.L(m || o('Click a state or a battle · drag the time','点击州或战役 · 拖动时间'));
 function selectBattle(k){ App.sel = k; App.state = null; renderInfo(); renderChips(); M.draw(); }
 function selectState(f){ App.sel = null; App.state = f; renderInfo(); renderChips(); M.draw(); }
-function renderInfo(){
-  const box = Lab.$('#info');
-  if (App.sel){ const b = BAT[App.sel], i = BORDER_ORDER.indexOf(App.sel);
-    box.innerHTML = `<span class="tag">${Lab.L(o('Battle & event','战役与事件'))}</span><h3><span class="dot" style="background:${b.w === 'u' ? '#1f4f9a' : b.w === 'c' ? '#9a4a1f' : 'var(--ink)'}"></span>${Lab.L(b.n)}</h3>
+// Historical steps keep their original cadence even when a callback runs late.
+function playTimeline(period, advance){
+  let deadline = performance.now() + period, timer;
+  const schedule = () => { timer = setTimeout(tick, Math.max(0, deadline - performance.now())); };
+  function tick(){
+    const late = performance.now() - deadline;
+    if (late < 0){ schedule(); return; }
+    const steps = 1 + Math.floor(late / period);
+    deadline += steps * period;
+    if (advance(steps) !== false) schedule();
+  }
+  schedule();
+  return () => clearTimeout(timer);
+}
+const playbackMarkup = new WeakMap();
+function setPlaybackHTML(id, value){
+  const el = Lab.$('#' + id);
+  if (playbackMarkup.get(el) === value) return false;
+  el.innerHTML = value;
+  playbackMarkup.set(el, value);
+  return true;
+}
+function setPlaybackText(id, value){
+  const el = Lab.$('#' + id), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+// Invisible copies size the live slot at the current width, language and font size.
+function reservePlaybackSpace(id, markups){
+  const el = Lab.$('#' + id);
+  let stack = el.parentElement;
+  if (!stack.classList.contains('playback-stack')){
+    stack = document.createElement('div');
+    stack.className = 'playback-stack';
+    el.before(stack);
+    stack.append(el);
+  }
+  const samples = [...new Set(markups)].map(markup => {
+    const sample = el.cloneNode(false);
+    sample.removeAttribute('id');
+    sample.setAttribute('aria-hidden', 'true');
+    sample.inert = true;
+    sample.innerHTML = markup;
+    sample.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    return sample;
+  });
+  while (el.nextElementSibling) el.nextElementSibling.remove();
+  stack.append(...samples);
+}
+const mapGuideMarkup = () => `<span class="tag">${Lab.L(o('How to read the map','怎样看这张地图'))}</span><h3>${Lab.L(o('One nation, split in two','一个国家，一分为二'))}</h3>
+    <p class="muted" style="margin:0">${Lab.L(o('The Civil War (南北战争, 1861–1865) was fought between the Union (the United States) and the Confederacy, eleven Southern states that seceded to protect slavery.','南北战争（Civil War，1861—1865年，又称美国内战）是联邦（Union，即美国）与南部同盟（Confederacy）之间的战争。南部同盟由为维护奴隶制而脱离联邦的11个南方州组成。'))}</p>
+    <ul><li>${Lab.L(o('<b>Blue</b> = Union states · <b>tan</b> = Confederate · <b>purple</b> = border slave states that stayed · <b>green</b> = readmitted after the war.','<b>蓝色</b>＝联邦州 · <b>棕黄色</b>＝南部同盟 · <b>紫色</b>＝留在联邦的边境蓄奴州 · <b>绿色</b>＝战后重新加入。'))}</li>
+    <li>${Lab.L(o('<b>Dots</b> = battles (blue = Union win, brown = Confederate win). <b>Stars</b> = the two capitals, only about 100 miles apart.','<b>圆点</b>＝战役（蓝色为联邦获胜，棕色为南军获胜）。<b>星号</b>＝双方首都，相距只有约160千米（100英里）。'))}</li></ul>
+    <div class="memory"><b>${Lab.L(o('🎵 Memory hook','🎵 记忆口诀'))}</b>${Lab.L(o('“7 before Sumter, 4 after” — 11 Confederate states.','“萨姆特堡前7个，之后4个”——南部同盟共11个州。'))}</div>
+    <div class="grid2" style="gap:8px">${PEOPLE.map(p => `<details class="peek"><summary>${Lab.L(p.n)}</summary><p><b>${Lab.L(p.r)}</b> — ${Lab.L(p.t)}</p></details>`).join('')}</div>
+    <div class="nav"><button id="startBtn">${Lab.L(o('Start at Fort Sumter ▶','从萨姆特堡开始 ▶'))}</button></div>`;
+const battleInfoMarkup = b => `<span class="tag">${Lab.L(o('Battle & event','战役与事件'))}</span><h3><span class="dot" style="background:${b.w === 'u' ? '#1f4f9a' : b.w === 'c' ? '#9a4a1f' : 'var(--ink)'}"></span>${Lab.L(b.n)}</h3>
       <div class="date">${Lab.L(b.d)}</div><div class="job">${Lab.L(b.r)}</div><b class="kh">${Lab.L(o('📌 KEY FACTS','📌 重要史实'))}</b><ul>${Lab.L(b.f).map(x => `<li>${x}</li>`).join('')}</ul>
       <div class="memory"><b>${Lab.L(o('🎵 Memory hook','🎵 记忆口诀'))}</b>${Lab.L(o('“Sumter starts it, Gettysburg + Vicksburg turn it, Atlanta + the March break it, Appomattox ends it.”','萨姆特堡开战，葛底斯堡、维克斯堡转折，亚特兰大、向海洋进军击垮南方，阿波马托克斯结束。'))}</div>
       <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
       <div class="nav"><button id="pPrev">${Lab.L(o('◀ Previous','◀ 上一个'))}</button><button id="pNext">${Lab.L(o('Next ▶','下一个 ▶'))}</button></div>`;
+function renderInfo(){
+  if (App.sel){ const b = BAT[App.sel], i = BORDER_ORDER.indexOf(App.sel);
+    if (!setPlaybackHTML('info', battleInfoMarkup(b))) return;
     Lab.$('#speakBtn').onclick = () => Lab.speak([Lab.L(b.n), Lab.L(b.d), Lab.L(b.r), ...Lab.L(b.f)].join(Lab.lang === 'zh' ? '。' : '. '));
     const go = j => { const k = BORDER_ORDER[(j + BORDER_ORDER.length) % BORDER_ORDER.length]; if (App.t < BAT[k].m) setT(BAT[k].m); selectBattle(k); };
     Lab.$('#pPrev').onclick = () => go(i - 1); Lab.$('#pNext').onclick = () => go(i + 1); return; }
@@ -481,48 +547,59 @@ function renderInfo(){
     if (f.ab === 'WV') lines.push(o('Its western counties refused to secede with Virginia and became a new state on 20 June 1863.','这里的西部各县拒绝随弗吉尼亚脱离联邦，于1863年6月20日成立新州。'));
     if (f.ab === 'GA') lines.push(o('Georgia: Sherman captured Atlanta and marched to Savannah in 1864. It was the last state readmitted, in July 1870.','佐治亚：1864年谢尔曼攻占亚特兰大并进军萨凡纳。它是最后一个重新加入联邦的州（1870年7月）。'));
     if (FREE[f.ab] != null && FREE[f.ab] > 0) lines.push(o(`Became a state in ${mlabelEn(FREE[f.ab])}.`, `${mlabelZh(FREE[f.ab])}建州。`));
-    box.innerHTML = `<span class="tag">${Lab.L(o('State','州'))} · ${mlabel(App.t)}</span><h3><span class="dot" style="background:${COL[s] || 'var(--surface-2)'}"></span>${Lab.L(o(f.en, f.zh))}</h3>
+    if (!setPlaybackHTML('info', `<span class="tag">${Lab.L(o('State','州'))} · ${mlabel(App.t)}</span><h3><span class="dot" style="background:${COL[s] || 'var(--surface-2)'}"></span>${Lab.L(o(f.en, f.zh))}</h3>
       <div class="job">${Lab.L(STLAB[s])}</div><ul>${lines.map(x => `<li>${Lab.L(x)}</li>`).join('') || `<li>${Lab.L(o('Not a state during the war years.','战争期间尚未建州。'))}</li>`}</ul>
       <div class="mix"><b>${Lab.L(o('⚠️ Don’t mix up:','⚠️ 易错点：'))}</b><span>${Lab.L(o('“Border states” allowed slavery but fought for the Union. Not every slave state joined the Confederacy.','“边境州”允许奴隶制，却站在联邦一边。并不是所有蓄奴州都加入了南部同盟。'))}</span></div>
-      <div class="nav"><button id="backBtn">${Lab.L(o('◀ Map guide','◀ 地图说明'))}</button></div>`;
+      <div class="nav"><button id="backBtn">${Lab.L(o('◀ Map guide','◀ 地图说明'))}</button></div>`)) return;
     Lab.$('#backBtn').onclick = () => { App.state = null; renderInfo(); }; return; }
-  box.innerHTML = `<span class="tag">${Lab.L(o('How to read the map','怎样看这张地图'))}</span><h3>${Lab.L(o('One nation, split in two','一个国家，一分为二'))}</h3>
-    <p class="muted" style="margin:0">${Lab.L(o('The Civil War (南北战争, 1861–1865) was fought between the Union (the United States) and the Confederacy, eleven Southern states that seceded to protect slavery.','南北战争（Civil War，1861—1865年，又称美国内战）是联邦（Union，即美国）与南部同盟（Confederacy）之间的战争。南部同盟由为维护奴隶制而脱离联邦的11个南方州组成。'))}</p>
-    <ul><li>${Lab.L(o('<b>Blue</b> = Union states · <b>tan</b> = Confederate · <b>purple</b> = border slave states that stayed · <b>green</b> = readmitted after the war.','<b>蓝色</b>＝联邦州 · <b>棕黄色</b>＝南部同盟 · <b>紫色</b>＝留在联邦的边境蓄奴州 · <b>绿色</b>＝战后重新加入。'))}</li>
-    <li>${Lab.L(o('<b>Dots</b> = battles (blue = Union win, brown = Confederate win). <b>Stars</b> = the two capitals, only about 100 miles apart.','<b>圆点</b>＝战役（蓝色为联邦获胜，棕色为南军获胜）。<b>星号</b>＝双方首都，相距只有约160千米（100英里）。'))}</li></ul>
-    <div class="memory"><b>${Lab.L(o('🎵 Memory hook','🎵 记忆口诀'))}</b>${Lab.L(o('“7 before Sumter, 4 after” — 11 Confederate states.','“萨姆特堡前7个，之后4个”——南部同盟共11个州。'))}</div>
-    <div class="grid2" style="gap:8px">${PEOPLE.map(p => `<details class="peek"><summary>${Lab.L(p.n)}</summary><p><b>${Lab.L(p.r)}</b> — ${Lab.L(p.t)}</p></details>`).join('')}</div>
-    <div class="nav"><button id="startBtn">${Lab.L(o('Start at Fort Sumter ▶','从萨姆特堡开始 ▶'))}</button></div>`;
+  if (!setPlaybackHTML('info', mapGuideMarkup())) return;
   Lab.$('#startBtn').onclick = () => { setT(BAT.fs.m); selectBattle('fs'); };
 }
 const mlabelEn = i => mlabel(i, "en");
 const mlabelZh = i => mlabel(i, "zh");
 function renderChips(){
-  Lab.$('#batChips').innerHTML = BORDER_ORDER.map(k => `<button class="chip ${App.sel === k ? 'on' : ''} ${App.t >= BAT[k].m ? '' : 'off'}" data-k="${k}"><i style="background:${BAT[k].w === 'u' ? '#1f4f9a' : BAT[k].w === 'c' ? '#9a4a1f' : 'var(--ink)'}"></i>${Lab.L(BAT[k].n).replace(/ \(.*\)|（.*）/, '')}</button>`).join('');
-  Lab.$$('#batChips .chip').forEach(b => b.onclick = () => { const k = b.dataset.k; if (App.t < BAT[k].m) setT(BAT[k].m); selectBattle(k); });
-  Lab.$('#legend').innerHTML = [['u'],['c'],['b'],['r']].map(([k]) => `<span><i style="background:${COL[k]}"></i>${Lab.L(STLAB[k])}</span>`).join('') + `<span><i style="background:#e8cfa8"></i>${Lab.L(o('Slave state, before seceding','脱离联邦前的蓄奴州'))}</span>`;
+  const changed = setPlaybackHTML('batChips', BORDER_ORDER.map(k => `<button class="chip ${App.sel === k ? 'on' : ''} ${App.t >= BAT[k].m ? '' : 'off'}" data-k="${k}"><i style="background:${BAT[k].w === 'u' ? '#1f4f9a' : BAT[k].w === 'c' ? '#9a4a1f' : 'var(--ink)'}"></i>${Lab.L(BAT[k].n).replace(/ \(.*\)|（.*）/, '')}</button>`).join(''));
+  if (changed) Lab.$$('#batChips .chip').forEach(b => b.onclick = () => { const k = b.dataset.k; if (App.t < BAT[k].m) setT(BAT[k].m); selectBattle(k); });
+  setPlaybackHTML('legend', [['u'],['c'],['b'],['r']].map(([k]) => `<span><i style="background:${COL[k]}"></i>${Lab.L(STLAB[k])}</span>`).join('') + `<span><i style="background:#e8cfa8"></i>${Lab.L(o('Slave state, before seceding','脱离联邦前的蓄奴州'))}</span>`);
 }
 const curM = () => { let c = EMS[0]; EMS.forEach(m => { if (m <= App.t) c = m; }); return c; };
+const timelineEvents = month => EV.filter(e => e.m === month).map(e => `<div class="yc-ev"><h4>${Lab.L(e.t)}</h4><p>${Lab.L(e.b)}</p></div>`).join('');
+const timelineChina = cn => `<small>${Lab.L(o('🇨🇳 Meanwhile in China','🇨🇳 同一时期的中国'))}</small>${Lab.L(cn.t)}`;
+const confederateLabel = t => Lab.L(t >= WAR_END ? o("former Confederate, not yet readmitted","尚未重新加入的前南部同盟州") : o("Confederate states","南部同盟州"));
 function renderT(){
   const t = App.t, c = curM();
-  Lab.$('#tm').value = t; Lab.$('#tmOut').textContent = mlabel(t); Lab.$('#ycDate').textContent = mlabel(c);
-  Lab.$('#ycList').innerHTML = EV.filter(e => e.m === c).map(e => `<div class="yc-ev"><h4>${Lab.L(e.t)}</h4><p>${Lab.L(e.b)}</p></div>`).join('');
-  const cn = CN.filter(x => x.m <= t).pop(); Lab.$('#cnBox').innerHTML = `<small>${Lab.L(o('🇨🇳 Meanwhile in China','🇨🇳 同一时期的中国'))}</small>${Lab.L(cn.t)}`;
+  Lab.$('#tm').value = t; setPlaybackText('tmOut', mlabel(t)); setPlaybackText('ycDate', mlabel(c));
+  setPlaybackHTML('ycList', timelineEvents(c));
+  const cn = CN.filter(x => x.m <= t).pop(); setPlaybackHTML('cnBox', timelineChina(cn));
   const all = Object.keys(USMap.ST).filter(id => id !== '11' && id !== '02' && id !== '15').map(id => USMap.ST[id][0]), cnt = s => all.filter(a => status(a, t) === s).length;
-  Lab.$('#roU').textContent = cnt('u'); Lab.$('#roC').textContent = cnt('c'); Lab.$('#roB').textContent = cnt('b'); Lab.$('#roR').textContent = cnt('r'); Lab.$("#roCl").textContent = Lab.L(t >= WAR_END ? o("former Confederate, not yet readmitted","尚未重新加入的前南部同盟州") : o("Confederate states","南部同盟州"));
-  Lab.$('#playBtn').textContent = App.timer ? '⏸' : '▶';
+  setPlaybackText('roU', cnt('u')); setPlaybackText('roC', cnt('c')); setPlaybackText('roB', cnt('b')); setPlaybackText('roR', cnt('r')); setPlaybackText('roCl', confederateLabel(t));
+  setPlaybackText('playBtn', App.timer ? '⏸' : '▶');
   renderChips(); M.draw();
 }
 function setT(t){ App.t = Math.max(0, Math.min(197, t)); renderT(); }
-function stop(){ if (App.timer){ clearInterval(App.timer); App.timer = null; } }
-const stepM = d => { const c = curM(), i = EMS.indexOf(c); return d > 0 ? EMS[Math.min(EMS.length - 1, i + 1)] : (App.t > c ? c : EMS[Math.max(0, i - 1)]); };
+function stop(){ if (App.timer){ App.timer(); App.timer = null; } }
+const stepM = d => { const c = curM(), i = EMS.indexOf(c); return d > 0 ? EMS[Math.min(EMS.length - 1, i + d)] : (App.t > c ? c : EMS[Math.max(0, i - 1)]); };
 const evGo = m => { stop(); setT(m); const e = EV.filter(e => e.m === curM() && e.k).pop(); if (e) selectBattle(e.k); };
 Lab.$('#tm').oninput = e => { stop(); setT(+e.target.value); };
 Lab.$('#evPrev').onclick = () => evGo(stepM(-1)); Lab.$('#evNext').onclick = () => evGo(stepM(1));
 Lab.$('#playBtn').onclick = () => { if (App.timer){ stop(); renderT(); return; } if (App.t >= 197) setT(0);
-  App.timer = setInterval(() => { if (App.t >= 197){ stop(); renderT(); } else { const m = stepM(1); setT(m); const e = EV.filter(e => e.m === m && e.k).pop(); if (e){ App.sel = e.k; App.state = null; renderInfo(); renderChips(); M.draw(); } } }, 2000); renderT(); };
+  App.timer = playTimeline(2000, steps => {
+    if (App.t >= 197){ stop(); renderT(); return false; }
+    const m = stepM(steps);
+    const e = EV.filter(e => e.m === m && e.k).pop();
+    if (e){ App.sel = e.k; App.state = null; renderInfo(); }
+    setT(m);
+  });
+  renderT();
+};
 [['btnBattles','battles'],['btnSherman','sherman'],['btnBlockade','blockade']].forEach(([id, k]) => Lab.$('#' + id).onclick = () => { App[k] = !App[k]; Lab.$('#' + id).classList.toggle('on', App[k]); M.draw(); });
 Lab.$('#speakGA').onclick = () => Lab.speak(Lab.$('.speech blockquote').textContent);
+Lab.onLang(() => {
+  reservePlaybackSpace('info', [mapGuideMarkup(), ...Object.values(BAT).map(battleInfoMarkup)]);
+  reservePlaybackSpace('ycList', EMS.map(timelineEvents));
+  reservePlaybackSpace('cnBox', CN.map(timelineChina));
+  reservePlaybackSpace('roCl', [confederateLabel(0), confederateLabel(WAR_END)]);
+});
 Lab.onLang(() => { tip(); renderInfo(); renderT(); Lab.$('#speakGA').textContent = Lab.L(Lab.UI.listen); });
 
 /* ================= Turning points game ================= */

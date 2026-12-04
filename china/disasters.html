@@ -81,6 +81,9 @@
 .sandbox{min-height:400px}
 .sandbox canvas{cursor:crosshair}
 @media (max-width:560px){.qmap{min-height:330px}.shake{min-height:380px}.tymap{min-height:470px}.rainmap{min-height:330px}.sandbox{min-height:300px}.bar{grid-template-columns:84px 1fr 52px}.cal td{height:24px}}
+#tOut{font-size:18px}
+#tStatus{min-block-size:calc(6lh + 20px)}
+@media(max-width:560px){#tOut{font-size:16px}#tStatus{min-block-size:calc(7lh + 20px)}}
 </style>
 </head>
 <body data-subject="china" data-topic="disasters">
@@ -192,7 +195,7 @@
   <div class="sim">
     <div class="card simbox tymap" id="tbox"><canvas id="tcv"></canvas><div class="mapmsg"></div></div>
     <div class="card simside">
-      <div class="timebar"><button id="tPlay" aria-label="Play">▶</button><input id="tTime" type="range" min="0" max="3672" value="0" aria-label="Season time"><output id="tOut"></output></div>
+      <div class="timebar"><button id="tPlay" aria-label="Play">▶</button><input id="tTime" type="range" min="0" max="3672" value="0" aria-label="Season time"><output id="tOut" class="lab-readout lab-readout-fixed" style="--lab-readout-width:15ch"></output></div>
       <div class="stagecard verdict" id="tStatus"></div>
       <label class="ctl"><span data-zh="你的预报：副热带高压（弱 ↔ 强）">Your forecast: subtropical high (weak ↔ strong)</span><input id="tSteer" type="range" min="0" max="100" value="50"></label>
       <div class="rules"><span style="background:#4f8fe0;color:#fff" data-zh="蓝 ≥6 级">Blue ≥ force 6</span><span style="background:#f3cf36" data-zh="黄 ≥8 级">Yellow ≥ 8</span><span style="background:#f39233" data-zh="橙 ≥10 级">Orange ≥ 10</span><span style="background:#d83a33;color:#fff" data-zh="红 ≥12 级">Red ≥ 12</span><small class="muted" style="font-weight:700" data-zh="（24 小时内预计风力）">(winds expected within 24 h)</small></div>
@@ -448,11 +451,14 @@ SMIS.forEach(m => { let best = Infinity; [[0,0],[1,0],[0,1],[1,1]].forEach(([b, 
       if (SH.brace){ g.strokeStyle = '#c0392b'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 - bw / 2, y0); g.lineTo(x1 + bw / 2, y1); g.moveTo(x0 + bw / 2, y0); g.lineTo(x1 - bw / 2, y1); g.stroke(); }
       if (broke && i < Math.max(2, f / 3)){ g.strokeStyle = '#2b2b2b'; g.lineWidth = 1.6; g.beginPath(); const sx = (x0 + x1) / 2 - bw * .2; g.moveTo(sx, y1 + 2); g.lineTo(sx + 8, y1 + fh * .4); g.lineTo(sx + 2, y1 + fh * .7); g.lineTo(sx + 12, y0 - 2); g.stroke(); } }
     g.fillStyle = ink; g.textAlign = 'left'; g.font = '800 12px Nunito,"PingFang SC","Microsoft YaHei",sans-serif';
-    const q = QK[SMIS[SH.mis].q]; g.fillText(Lab.L(o(`Test quake: magnitude ${q.M.toFixed(1)}`, `测试地震：${q.M.toFixed(1)} 级`)) + (R && !R.done ? '  ⏱ ' + R.frame[0].toFixed(1) + ' s' : ''), 10, 18);
+    const q = QK[SMIS[SH.mis].q]; g.fillText(Lab.L(o(`Test quake: magnitude ${q.M.toFixed(1)}`, `测试地震：${q.M.toFixed(1)} 级`)) + (fr ? '  ⏱ ' + fr[0].toFixed(1) + ' s' : ''), 10, 18);
     g.fillStyle = ink2; g.fillText(Lab.L(o(`Building sways once every ${(.1 * f * (SH.brace ? .7 : 1)).toFixed(1)} s · motion exaggerated`, `楼的摆动周期约 ${(.1 * f * (SH.brace ? .7 : 1)).toFixed(1)} 秒 · 晃动幅度已放大`)), 10, 36);
   }
   function loop(ms){ const R = SH.run; if (!R) return; if (!R.t0) R.t0 = ms; const t = (ms - R.t0) / 1000, i = Math.min(R.out.length - 1, Math.floor(t / (.004 * 5)));
-    R.frame = R.out[i]; draw(); if (i >= R.out.length - 1){ R.done = true; R.frame = null; finish(); draw(); return; } raf = requestAnimationFrame(loop); }
+    if (i >= R.out.length - 1){ R.done = true; R.frame = null; finish(); draw(); return; }
+    const a = R.out[i], b = R.out[i + 1], fraction = t / .02 - i;
+    R.frame = a.map((value, k) => value + (b[k] - value) * fraction);
+    draw(); raf = requestAnimationFrame(loop); }
   function finish(){ const R = SH.run, m = SMIS[SH.mis], ok = SH.floors >= m.minF && R.D < m.limit, cost = shCost(SH.floors, SH.brace, SH.iso), el = Lab.$('#sRes');
     Lab.$('#dmg').textContent = Math.round(R.D * 100) + '%';
     const state = R.D < .6 ? o('Barely a scratch — fully usable.','几乎无损——可以正常使用。') : R.D < 1 ? o('Cracks, but it stands; everyone gets out safely. Repairable.','出现裂缝，但没有倒塌，人员能安全撤离，可以修复。') : o('Badly damaged — unsafe to stay in. Redesign!','严重损坏——不能再使用。重新设计！');
@@ -551,9 +557,23 @@ function tick(){   // advance one game step
   TY.hist[h] = { lv:TY.lv.slice() }; REG.forEach((r, ri) => { TY.cost += [0, .02, .06, .15, .3][TY.lv[ri]] * r.pop / 24; });
   if (h + 1 >= S.track.length){ endStorm(); stopTy(); renderTy(); return false; }
   TY.H++; return true; }
-function stopTy(){ clearInterval(TY.timer); TY.timer = 0; Lab.$('#tPlay').textContent = '▶'; }
-Lab.$('#tPlay').onclick = () => { if (TY.timer) return stopTy(); if (TY.phase === 'end') newSeason(); if (TY.phase === 'verdict') { TY.phase = 'idle'; TY.msg = null; } if (TY.phase === 'storm') TY.msg = null;
-  Lab.$('#tPlay').textContent = '⏸'; TY.timer = setInterval(() => { if (tick()) renderTy(true); }, 90); };
+function stopTy(){ cancelAnimationFrame(TY.timer); TY.timer = 0; Lab.$('#tPlay').textContent = '▶'; }
+Lab.$('#tPlay').onclick = () => { if (TY.timer){ stopTy(); renderTy(true); return; } if (TY.phase === 'end') newSeason(); if (TY.phase === 'verdict') { TY.phase = 'idle'; TY.msg = null; } if (TY.phase === 'storm') TY.msg = null;
+  Lab.$('#tPlay').textContent = '⏸';
+  TY.frameStart = performance.now();
+  let nextStep = TY.frameStart + 90, nextReadout = nextStep;
+  renderTy(true);
+  function play(now){
+    while (now >= nextStep){
+      TY.frameStart = nextStep; nextStep += 90;
+      if (!tick()) return;
+    }
+    if (now >= nextReadout){ renderTy(true); nextReadout = now + 250; }
+    TY.timer = requestAnimationFrame(play);
+  }
+  TY.timer = requestAnimationFrame(play);
+};
+
 Lab.$('#tTime').oninput = e => { const target = +e.target.value; if (target <= TY.H || TY.phase === 'end'){ e.target.value = TY.H; return; } stopTy(); if (TY.phase === 'verdict'){ TY.phase = 'idle'; TY.msg = null; }
   let n = 0; while (TY.H < target && n++ < 4000){ if (!tick()) break; } renderTy(); };
 Lab.$('#tSteer').oninput = e => { TY.steer = +e.target.value / 100; renderTy(true); };
@@ -578,7 +598,11 @@ const tmap = MapView(Lab.$('#tbox'), {
     [24, 48, 72].forEach(k => { if (!fc[k]) return; const s = V.toS([fc[k].lon, fc[k].lat]), rr = (.35 + k * .012) * kpx; c.beginPath(); c.arc(s[0], s[1], rr, 0, 7); c.fillStyle = V.dark ? 'rgba(255,255,255,.08)' : 'rgba(30,60,120,.08)'; c.fill(); c.strokeStyle = V.dark ? 'rgba(255,255,255,.35)' : 'rgba(30,60,120,.35)'; c.lineWidth = 1; c.stroke();
       V.text(c, k + 'h', [fc[k].lon, fc[k].lat], { size:10.5 }); });
     V.path(c, fc.map(p => [p.lon, p.lat])); c.setLineDash([7, 6]); c.strokeStyle = V.dark ? '#eaf0fb' : '#14213d'; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
-    const p = tr[tr.length - 1], s = V.toS([p.lon, p.lat]), R = 8 + (p.v - 17) * .45, t = performance.now() / 1000;
+    const a = tr[tr.length - 1], b = S.track[h + 1] || a;
+    const fraction = TY.timer ? clamp((performance.now() - TY.frameStart) / 90, 0, 1) : 0;
+    const p = { lon:a.lon + (b.lon - a.lon) * fraction, lat:a.lat + (b.lat - a.lat) * fraction,
+      v:a.v + (b.v - a.v) * fraction, th:a.th + (b.th - a.th) * fraction };
+    const s = V.toS([p.lon, p.lat]), R = 8 + (p.v - 17) * .45, t = performance.now() / 1000;
     c.save(); c.translate(s[0], s[1]); c.rotate(-t * 2); c.strokeStyle = CLSC(p.v); c.lineWidth = 3.2;
     for (let a = 0; a < 3; a++){ c.beginPath(); for (let u = 0; u < 1; u += .05){ const ang = a * 2.09 + u * 2.4, rr = R * (.25 + u); u ? c.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr) : c.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr); } c.stroke(); }
     c.beginPath(); c.arc(0, 0, 3.5, 0, 7); c.fillStyle = '#fff'; c.fill(); c.restore();
@@ -586,8 +610,13 @@ const tmap = MapView(Lab.$('#tbox'), {
   click(lon, lat, x, y){ let best = -1, bd = 24; REG.forEach((r, ri) => { const s = tmap.toS(r.p), d = Math.hypot(s[0] - x, s[1] - y); if (d < bd){ bd = d; best = ri; } }); if (best >= 0) cycle(best); }
 });
 VIEWS.push(tmap);
+function setText(selector, value){
+  const el = Lab.$(selector), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+let lastStormStatus;
 function renderTy(light){
-  Lab.$('#tTime').value = TY.H; Lab.$('#tOut').textContent = dateOf(TY.H);
+  Lab.$('#tTime').value = TY.H; setText('#tOut', dateOf(TY.H));
   const st = Lab.$('#tStatus'); let html = '';
   if (TY.cur >= 0){ const S = TY.storms[TY.cur], h = TY.H - S.t0, p = S.track[h];
     html = `<b>${Lab.L(o(`Storm ${S.i + 1}`, `第 ${S.i + 1} 号台风`))} · ${Lab.L(CLS(p.v))}</b><br>${Lab.L(o(`Max wind ${Math.round(p.v)} m/s (force ${bft(p.v)}) · ${p.lat.toFixed(1)}°N ${p.lon.toFixed(1)}°E · ${h} h since it formed`, `中心附近最大风力 ${bft(p.v)} 级（${Math.round(p.v)} 米/秒）· 北纬 ${p.lat.toFixed(1)}° 东经 ${p.lon.toFixed(1)}° · 生成后 ${h} 小时`))}`;
@@ -596,7 +625,7 @@ function renderTy(light){
   else if (TY.phase === 'end'){ const pct = TY.protE ? TY.protP / TY.protE : 1, s = TY.seasonStars || 0;
     html = `<b>${Lab.L(o(`Season over! Protected ${Math.round(pct * 100)}% of people in harm’s way. Season rating: ${'★'.repeat(s)}${'☆'.repeat(3 - s)}`, `台风季结束！受影响人口中 ${Math.round(pct * 100)}% 得到保护。本季评价：${'★'.repeat(s)}${'☆'.repeat(3 - s)}`))}</b><br>${Lab.L(o('Press ▶ to start a new season with new storms.','按 ▶ 开始一个有新台风的新季节。'))}`; }
   else html = Lab.L(o(`No storm right now. Storms this season: ${TY.storms.filter(S => S.done).length} of 5 done. Press ▶ to let the season run.`, `目前没有台风。本季已过去 ${TY.storms.filter(S => S.done).length} / 5 个台风。按 ▶ 让台风季继续。`));
-  st.innerHTML = html;
+  if (lastStormStatus !== html){ lastStormStatus = html; st.innerHTML = html; }
   let fc = null; if (TY.cur >= 0){ const S = TY.storms[TY.cur]; fc = forecast(S, TY.H - S.t0); }
   if (!light || !Lab.$('#regs').children.length || TY.regsDirty){ TY.regsDirty = false;
     Lab.$('#regs').innerHTML = REG.map((r, ri) => `<div class="reg"><div><b>${Lab.L(r.n)}</b><small data-f="${ri}"></small></div><button class="lvl l${TY.lv[ri]}" data-r="${ri}"></button><button class="evac" data-e="${ri}">🚌</button></div>`).join('');
@@ -693,8 +722,10 @@ const dustDays = Y => Math.max(1, Math.round(20 * dustAt(Y).tot / DUST0));
     g.font = '800 11.5px Nunito,"PingFang SC","Microsoft YaHei",sans-serif'; g.fillStyle = ink; g.fillText(Lab.L(o('Beijing','北京')), bx + 2, G.top + G.ch * GW.rows / 2 + 10); g.fillText(dd + Lab.L(o(' days',' 天')), bx + 2, G.top + G.ch * GW.rows / 2 + 26);
     g.textAlign = 'left'; g.fillStyle = dk ? '#a6b3cf' : '#4a5878'; g.fillText(Lab.L(o('Desert & dry steppe','荒漠和干旱草原')), G.left, H - 10); g.textAlign = 'right'; g.fillText(Lab.L(o('Schematic, not a map','示意图，不是地图')), Wd - 8, H - 10);
   }
-  function loop(ms){ raf = 0; if (!vis) return; parts.forEach(p => { p.x += p.s * .016 * 3; if (p.x > 1){ p.x = 0; p.r = Math.floor(Math.random() * GW.rows); } }); draw(ms / 1000); raf = requestAnimationFrame(loop); }
-  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !raf) raf = requestAnimationFrame(loop); }).observe(box);
+  let last = 0;
+  function loop(ms){ raf = 0; if (!vis) return; const dt = last ? (ms - last) / 1000 : 0; last = ms;
+    parts.forEach(p => { p.x += p.s * dt * 3; if (p.x > 1){ p.x %= 1; p.r = Math.floor(Math.random() * GW.rows); } }); draw(ms / 1000); raf = requestAnimationFrame(loop); }
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (!vis) last = 0; if (vis && !raf) raf = requestAnimationFrame(loop); }).observe(box);
   cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(), G = geom(), c = Math.floor((e.clientX - r.left - G.left) / G.cw), row = Math.floor((e.clientY - r.top - G.top) / G.ch);
     if (c < 0 || c >= GW.cols || row < 0 || row >= GW.rows) return; const key = c + ',' + row, P = GW.plant[key];
     if (P) GW.budget += COST[P.t]; delete GW.plant[key];

@@ -24,11 +24,29 @@
 <style>
 /* page-specific styles */
 .modeseg{pointer-events:auto}
+#tVal,#hVal{--lab-readout-width:5em}
+#playBtn{inline-size:94px;padding-inline:0}
+#wPlay{inline-size:105px;padding-inline:0}
+:lang(zh) #playBtn{inline-size:82px}
+:lang(zh) #wPlay{inline-size:88px}
+.sky-copy{display:grid;flex:1;min-inline-size:0}
+.sky-copy>*{grid-area:1/1}
+.sky-sizer{visibility:hidden}
+.sky .em{flex:0 0 1.25em;text-align:center}
+#dewState{min-block-size:4lh}
+#dewFormula{min-block-size:5lh}
+#dewNums .counter span{display:block;min-block-size:3lh}
+#dewNums .counter b{min-block-size:2lh}
+@media (max-width:760px){
+  #dewState{min-block-size:5lh}
+  #dewFormula{min-block-size:9lh}
+}
 .hidden{display:none!important}
 .am .ico{font-size:30px}
 .am .tagline{font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin:2px 0 6px}
 .inst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .inst .counter b{font-size:22px}
+@media (max-width:560px){.inst .counter:nth-child(2) b{min-block-size:2lh}}
 .inst .counter small{display:block;font-size:12px;color:var(--ink-2);font-weight:700}
 .sky{display:flex;gap:12px;align-items:center;background:var(--surface-2);border-radius:14px;padding:10px 14px;font-weight:800}
 .sky .em{font-size:34px;line-height:1}
@@ -75,7 +93,7 @@
         <button class="tbtn" id="playBtn" data-zh="▶ 播放">▶ Play</button>
       </div>
       <div class="bottombar">
-        <div class="pill" id="pillTime"><span data-zh="⏱ 时间">⏱ Time</span><input id="tSlider" type="range" min="0" max="100" step="0.1" value="15"><b id="tVal"></b></div>
+        <div class="pill" id="pillTime"><span data-zh="⏱ 时间">⏱ Time</span><input id="tSlider" type="range" min="0" max="100" step="0.1" value="15"><b id="tVal" class="lab-readout lab-readout-fixed">9 h</b></div>
         <div class="pill hidden" id="pillSst"><span data-zh="🌡 海水温度">🌡 Ocean temp</span><input id="sst" type="range" min="24" max="31" step="0.1" value="29"><b id="sstVal">29 °C</b></div>
         <div class="pill hidden" id="pillCat"><b id="catVal"></b></div>
         <div class="tip" data-zh="拖动旋转 · 滚轮缩放 · 点击气团、锋面或云">Drag to rotate · Scroll to zoom · Click an air mass, front or cloud</div>
@@ -104,9 +122,9 @@
     <div class="card simbox" style="min-height:470px"><canvas id="wmap"></canvas></div>
     <div class="card simside">
       <div class="lab-mode"></div>
-      <label class="ctl"><span><span data-zh="🕒 时间">🕒 Time</span>: <b id="hVal">0 h</b></span><input id="hour" type="range" min="0" max="48" step="0.1" value="0"></label>
+      <label class="ctl"><span><span data-zh="🕒 时间">🕒 Time</span>: <b id="hVal" class="lab-readout lab-readout-fixed">0 h</b></span><input id="hour" type="range" min="0" max="48" step="0.1" value="0"></label>
       <div class="btnrow"><button class="btn" id="wPlay" data-zh="▶ 播放">▶ Play</button><button class="btn ghost" id="wReset" data-zh="↺ 重新开始">↺ Restart</button></div>
-      <div class="sky"><span class="em" id="skyEm">🌤</span><span id="skyTxt"></span></div>
+      <div class="sky"><span class="em" id="skyEm">🌤</span><span class="sky-copy"><span id="skyTxt"></span></span></div>
       <div class="inst" id="inst"></div>
     </div>
   </div>
@@ -117,7 +135,7 @@
         <div class="counters" id="dewNums"></div>
         <label class="ctl"><span><span data-zh="❄️ 让城市的空气降温">❄️ Cool the town’s air by</span>: <b id="coolVal">0 °C</b></span><input id="cool" type="range" min="0" max="20" step="0.5" value="0"></label>
         <div class="result" id="dewState" style="font-size:14px"></div>
-        <p class="muted" id="dewFormula" style="margin:0;font-size:13.5px;line-height:1.5"></p>
+        <p class="muted lab-readout" id="dewFormula" style="margin:0;font-size:13.5px;line-height:1.5"></p>
       </div>
       <div class="dewcv" data-nofs><canvas id="dewCv"></canvas></div>
     </div>
@@ -158,7 +176,7 @@
 /* ===== helpers ===== */
 const o = (en, zh) => ({en, zh});
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-function fit(cv){ const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.max(1, r.width * d); cv.height = Math.max(1, r.height * d); const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, r.width, r.height]; }
+function fit(cv){ const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h; const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, r.width, r.height]; }
 const sig = x => 1 / (1 + Math.exp(-x));
 const es = T => 6.112 * Math.exp(17.67 * T / (T + 243.5));          // saturation vapor pressure, hPa (Bolton 1980)
 const dewPt = (T, rh) => { const g = Math.log(Math.max(1, rh) / 100) + 17.67 * T / (T + 243.5); return 243.5 * g / (17.67 - g); };
@@ -310,7 +328,27 @@ Lab.onLang(renderSyms);
 
 /* ===== Weather station simulation ===== */
 (function(){
-  const cv = Lab.$('#wmap'); let t = 0, playing = false;
+  const cv = Lab.$('#wmap'), slider = Lab.$('#hour'), skyText = Lab.$('#skyTxt');
+  let t = 0, playing = false, frame = 0, playSince = 0, startHour = 0, nextReadout = 0;
+  const displayed = new WeakMap();
+  function write(el, text, markup = false){
+    if (displayed.get(el) === text) return;
+    displayed.set(el, text);
+    if (markup) el.innerHTML = text;
+    else if (el.textContent !== text) el.textContent = text;
+  }
+  function writeSlider(){
+    const value = (Math.round(t * 10) / 10).toString();
+    if (slider.value !== value) slider.value = value;
+  }
+  function counterRows(container, rows, instrument = false){
+    if (!container.firstElementChild){
+      container.innerHTML = rows.map(() => instrument
+        ? '<div class="counter"><small></small><b class="lab-readout"></b><span></span></div>'
+        : '<div class="counter"><span></span><b class="lab-readout"></b></div>').join('');
+    }
+    rows.forEach((row, i) => row.forEach((text, j) => write(container.children[i].children[j], text)));
+  }
   const Lx = h => -12 + h * .45, LY = 2, TOWN = [0, -1.5];
   const WD = [Math.cos(-35 * Math.PI / 180), Math.sin(-35 * Math.PI / 180)], CD = (() => { const v = [-.33, -1], m = Math.hypot(...v); return [v[0] / m, v[1] / m]; })();
   const xW = h => Lx(h) + (TOWN[1] - LY) / WD[1] * WD[0], xC = h => Lx(h) + (TOWN[1] - LY) / CD[1] * CD[0];
@@ -338,8 +376,9 @@ Lab.onLang(renderSyms);
   function rainTotal(h){ let s = 0; for (let x = 0; x < h; x += .1) s += wx(x).rate * .1; return s; }
   function side(){
     const w = wx(t), w2 = wx(Math.max(0, t - .5)), trend = w.pres - w2.pres;
-    Lab.$('#hVal').textContent = t.toFixed(0) + (Lab.lang === 'zh' ? ' 小时' : ' h');
-    Lab.$('#skyEm').textContent = SKY[w.zone][0]; Lab.$('#skyTxt').textContent = Lab.L(SKY[w.zone][1]);
+    write(Lab.$('#hVal'), t.toFixed(0) + (Lab.lang === 'zh' ? ' 小时' : ' h'));
+    write(Lab.$('#skyEm'), SKY[w.zone][0]);
+    write(skyText, Lab.L(SKY[w.zone][1]));
     const I = [
       ['🌡️', o('Thermometer','温度计'), Math.round(w.temp) + ' °C', o('air temperature','气温')],
       ['⏲️', o('Barometer','气压计'), Math.round(w.pres) + ' hPa ' + (Math.abs(trend) < .05 ? '→' : trend < 0 ? '↓' : '↑'), o('air pressure','气压')],
@@ -348,7 +387,7 @@ Lab.onLang(renderSyms);
       ['🌀', o('Anemometer','风速计'), Math.round(w.spd) + ' km/h', o('wind speed','风速')],
       ['🌧️', o('Rain gauge','雨量器'), rainTotal(t).toFixed(1) + ' mm', o('total rainfall','累计降雨量')]
     ];
-    Lab.$('#inst').innerHTML = I.map(([ic, n, v, d]) => `<div class="counter"><small>${ic} ${Lab.L(n)}</small><b>${v}</b><span>${Lab.L(d)}</span></div>`).join('');
+    counterRows(Lab.$('#inst'), I.map(([ic, n, v, d]) => [ic + ' ' + Lab.L(n), v, Lab.L(d)]), true);
     if (Lab.adv()) dewUpdate();
   }
   function frontPath(g, P, x0, y0, dir, len, color, kind){
@@ -402,29 +441,63 @@ Lab.onLang(renderSyms);
       g.fillStyle = '#16a34a'; g.fillText('-- ' + Lab.L(o('dew point','露点')), left + 180, top + 14);
     }
   }
-  let last = performance.now();
-  (function loop(){ requestAnimationFrame(loop); const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (playing){ t += dt * 4; if (t >= 48){ t = 48; playing = false; lbl(); } Lab.$('#hour').value = t; side(); draw(); } })();
-  const lbl = () => Lab.$('#wPlay').textContent = Lab.L(playing ? o('⏸ Pause','⏸ 暂停') : o('▶ Play','▶ 播放'));
-  Lab.$('#hour').oninput = e => { t = +e.target.value; side(); draw(); };
-  Lab.$('#wPlay').onclick = () => { if (t >= 48) t = 0; playing = !playing; lbl(); };
-  Lab.$('#wReset').onclick = () => { t = 0; playing = false; Lab.$('#hour').value = 0; lbl(); side(); draw(); };
+  const lbl = () => {
+    const el = Lab.$('#wPlay'), label = Lab.L(playing ? o('⏸ Pause','⏸ 暂停') : o('▶ Play','▶ 播放'));
+    if (el.textContent !== label) el.textContent = label;
+  };
+  function loop(now){
+    t = Math.min(48, startHour + Math.max(0, now - playSince) * .004);
+    writeSlider(); draw();
+    if (t === 48){ playing = false; lbl(); }
+    if (!playing || now >= nextReadout){ side(); nextReadout = now + 250; }
+    else if (Lab.adv()) dewUpdate(false);
+    frame = playing ? requestAnimationFrame(loop) : 0;
+  }
+  function startClock(){
+    startHour = t; playSince = performance.now(); nextReadout = playSince + 250;
+    frame = requestAnimationFrame(loop);
+  }
+  slider.oninput = e => {
+    t = +e.target.value;
+    if (playing){ startHour = t; playSince = performance.now(); }
+    side(); draw();
+  };
+  Lab.$('#wPlay').onclick = () => {
+    playing = !playing;
+    if (playing){
+      if (t >= 48){ t = 0; writeSlider(); side(); draw(); }
+      startClock();
+    } else { cancelAnimationFrame(frame); side(); }
+    lbl();
+  };
+  Lab.$('#wReset').onclick = () => {
+    cancelAnimationFrame(frame); t = 0; playing = false;
+    writeSlider(); lbl(); side(); draw();
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (!playing) return;
+    if (document.hidden) cancelAnimationFrame(frame);
+    else startClock();
+  });
   addEventListener('resize', draw); addEventListener('labtheme', draw);
   /* 🚀 Advanced: humidity & dew point */
-  function dewUpdate(){
+  function dewUpdate(showText = true){
     const w = wx(t), T0 = w.temp, e = es(T0) * w.hum / 100, Td = dewPt(T0, w.hum), c = +Lab.$('#cool').value, T = T0 - c;
     const sat = T <= Td + 1e-9, eNow = sat ? es(T) : e, rh = sat ? 100 : e / es(T) * 100, zh = Lab.lang === 'zh', f = n => n.toFixed(1);
-    Lab.$('#coolVal').textContent = c.toFixed(1) + ' °C';
-    const N = [[o('🌡️ Air temperature','🌡️ 气温'), f(T) + ' °C'], [o('💧 Relative humidity','💧 相对湿度'), Math.round(rh) + '%'],
-      [o('🌫️ Dew point','🌫️ 露点'), f(Td) + ' °C'], [o('♨️ Water vapor / most it can hold','♨️ 实际水汽压 / 饱和水汽压'), f(eNow) + ' / ' + f(es(T)) + ' hPa']];
-    Lab.$('#dewNums').innerHTML = N.map(([n, v]) => `<div class="counter"><span>${Lab.L(n)}</span><b>${v}</b></div>`).join('');
-    const st = Lab.$('#dewState');
-    st.className = 'result' + (sat ? ' good' : '');
-    st.textContent = sat ? Lab.L(o('💧 Saturated! The air cooled to its dew point, so the extra water vapor condenses into dew, fog or cloud droplets (about ' + f(e - eNow) + ' hPa of vapor condensed).', '💧 饱和了！空气降温到露点，多余的水汽凝结成露、雾或云滴（约 ' + f(e - eNow) + ' hPa 的水汽凝结了）。'))
-      : Lab.L(o('Cool it ' + f(T - Td) + ' °C more and dew forms.', '再降温 ' + f(T - Td) + ' °C 就会结露。'));
-    Lab.$('#dewFormula').innerHTML = zh
-      ? `饱和水汽压 e<sub>s</sub>(T) ≈ 6.11 × e<sup>17.67T/(T+243.5)</sup> hPa（气温越高，空气能容纳的水汽越多）<br>e<sub>s</sub>(${f(T)} °C) ≈ ${f(es(T))} hPa · 相对湿度 = e ÷ e<sub>s</sub> = ${f(eNow)} ÷ ${f(es(T))} ≈ ${Math.round(rh)}%<br>露点 = 使 e<sub>s</sub> 等于 e（${f(e)} hPa）的温度 ≈ ${f(Td)} °C`
-      : `Most vapor the air can hold: e<sub>s</sub>(T) ≈ 6.11 × e<sup>17.67T/(T+243.5)</sup> hPa (warmer air holds more)<br>e<sub>s</sub>(${f(T)} °C) ≈ ${f(es(T))} hPa · RH = e ÷ e<sub>s</sub> = ${f(eNow)} ÷ ${f(es(T))} ≈ ${Math.round(rh)}%<br>Dew point = the temperature where e<sub>s</sub> equals e (${f(e)} hPa) ≈ ${f(Td)} °C`;
+    if (showText){
+      write(Lab.$('#coolVal'), c.toFixed(1) + ' °C');
+      const N = [[o('🌡️ Air temperature','🌡️ 气温'), f(T) + ' °C'], [o('💧 Relative humidity','💧 相对湿度'), Math.round(rh) + '%'],
+        [o('🌫️ Dew point','🌫️ 露点'), f(Td) + ' °C'], [o('♨️ Water vapor / most it can hold','♨️ 实际水汽压 / 饱和水汽压'), f(eNow) + ' / ' + f(es(T)) + ' hPa']];
+      counterRows(Lab.$('#dewNums'), N.map(([n, v]) => [Lab.L(n), v]));
+      const st = Lab.$('#dewState');
+      st.classList.toggle('good', sat);
+      write(st, sat ? Lab.L(o('💧 Saturated! The air cooled to its dew point, so the extra water vapor condenses into dew, fog or cloud droplets (about ' + f(e - eNow) + ' hPa of vapor condensed).', '💧 饱和了！空气降温到露点，多余的水汽凝结成露、雾或云滴（约 ' + f(e - eNow) + ' hPa 的水汽凝结了）。'))
+        : Lab.L(o('Cool it ' + f(T - Td) + ' °C more and dew forms.', '再降温 ' + f(T - Td) + ' °C 就会结露。')));
+      const formula = zh
+        ? `饱和水汽压 e<sub>s</sub>(T) ≈ 6.11 × e<sup>17.67T/(T+243.5)</sup> hPa（气温越高，空气能容纳的水汽越多）<br>e<sub>s</sub>(${f(T)} °C) ≈ ${f(es(T))} hPa · 相对湿度 = e ÷ e<sub>s</sub> = ${f(eNow)} ÷ ${f(es(T))} ≈ ${Math.round(rh)}%<br>露点 = 使 e<sub>s</sub> 等于 e（${f(e)} hPa）的温度 ≈ ${f(Td)} °C`
+        : `Most vapor the air can hold: e<sub>s</sub>(T) ≈ 6.11 × e<sup>17.67T/(T+243.5)</sup> hPa (warmer air holds more)<br>e<sub>s</sub>(${f(T)} °C) ≈ ${f(es(T))} hPa · RH = e ÷ e<sub>s</sub> = ${f(eNow)} ÷ ${f(es(T))} ≈ ${Math.round(rh)}%<br>Dew point = the temperature where e<sub>s</sub> equals e (${f(e)} hPa) ≈ ${f(Td)} °C`;
+      write(Lab.$('#dewFormula'), formula, true);
+    }
     dewDraw(T0, T, e, Td, eNow);
   }
   function dewDraw(T0, T, e, Td, eNow){
@@ -456,9 +529,19 @@ Lab.onLang(renderSyms);
     m.textContent = ok ? Lab.L(o('✅ Yes! About ' + calc + '. ' + (base < 500 ? 'Very low clouds: rain or fog is likely.' : 'Now move the time slider: when are the clouds lowest?'), '✅ 对了！约 ' + calc.replace(' m', ' 米') + '。' + (base < 500 ? '云底很低，很可能下雨或起雾。' : '再拖动时间滑块：什么时候云底最低？')))
       : Lab.L(o('❌ Not quite. Use the air temperature and dew point above (set extra cooling to 0): 125 × (T − dew point).', '❌ 还不对。用上面的气温和露点（降温滑块设为 0）计算：125 ×（气温 − 露点）。'));
   };
-  Lab.onMode(adv => { requestAnimationFrame(() => { draw(); if (adv) dewUpdate(); }); });
+  Lab.onMode(adv => { if (adv) dewUpdate(); requestAnimationFrame(draw); });
   addEventListener('resize', () => { if (Lab.adv()) requestAnimationFrame(dewUpdate); });
-  Lab.onLang(() => { lbl(); side(); draw(); });
+  Lab.onLang(() => {
+    // Reserve the height of the longest localized forecast at the current width.
+    const sizing = SKY.map(([, label]) => {
+      const el = document.createElement('span');
+      el.className = 'sky-sizer'; el.setAttribute('aria-hidden', 'true');
+      el.textContent = Lab.L(label);
+      return el;
+    });
+    skyText.parentElement.replaceChildren(skyText, ...sizing);
+    lbl(); side(); draw();
+  });
 })();
 
 /* ===== Forecast challenge ===== */
@@ -637,7 +720,15 @@ function rainSystem(n, color, len){
 const rainHeavy = rainSystem(320, '#60a5fa', .45), rainLight = rainSystem(380, '#93c5fd', .25); FG.add(rainHeavy, rainLight);
 function stepRain(ls, dt, spawn){
   const { drops, len } = ls.userData, a = ls.geometry.attributes.position.array;
-  drops.forEach((d, i) => { d.y -= d.v * dt; if (d.y < 0){ spawn(d); d.y = d.top * Math.random(); } a.set([d.x, d.y, d.z, d.x, d.y + len, d.z], i * 6); });
+  drops.forEach((d, i) => {
+    d.y -= d.v * dt;
+    if (d.y < 0){
+      const overdue = d.v ? -d.y / d.v : 0;
+      spawn(d);
+      d.y = (d.top * (1 + Math.random()) - (overdue * d.v) % d.top) % d.top;
+    }
+    a.set([d.x, d.y, d.z, d.x, d.y + len, d.z], i * 6);
+  });
   ls.geometry.attributes.position.needsUpdate = true;
 }
 /* lightning */
@@ -687,11 +778,18 @@ function updateFronts(){
   A.coldFront.position.set(xc, .2, 5.4); A.warmFront.position.set(xw, .2, 5.4); A.occluded.position.set(xj ?? 0, .2, 5.4);
   A.cumulonimbus.position.set(cbx, 7.3, 3.3); A.stratus.position.set(xw + 3.5, 2.6, 4.4); A.cirrus.position.set(Math.min(10.5, xw + 2), 6.5, 4.4);
   A.low.position.copy(signL.position).add(new V(0, 1.1, 0)); A.high.position.copy(signH.position).add(new V(0, 1.1, 0));
-  fLabels.forEach(L => { L.el.dataset.occ = ''; });
-  Lab.$('#tVal').textContent = Math.round(P * .6) + (Lab.lang === 'zh' ? ' 小时' : ' h');
   return occ;
 }
+let lastFrontHours;
+const frontSlider = Lab.$('#tSlider'), writeFrontHours = Lab3D.readout('#tVal');
+function updateFrontTime(immediate = false){
+  const value = (Math.round(P * 10) / 10).toString();
+  if (frontSlider.value !== value) frontSlider.value = value;
+  const time = Math.round(P * .6) + (Lab.lang === 'zh' ? ' 小时' : ' h');
+  if (time !== lastFrontHours || immediate){ writeFrontHours(time, immediate); lastFrontHours = time; }
+}
 let occNow = updateFronts();
+updateFrontTime(true);
 
 /* =================================================================== HURRICANE */
 const HG = new THREE.Group(); scene.add(HG); HG.visible = false;
@@ -757,10 +855,20 @@ function setLabels(on){ labelsOn = on; Lab.$('#labelBtn').classList.toggle('on',
   fLabels.forEach(L => L.visible = on && App.mode === 'fronts' && (L.k === 'occluded' ? occNow : !(occNow && (L.k === 'coldFront' || L.k === 'warmFront'))));
   hLabels.forEach(L => L.visible = on && App.mode === 'hurricane'); }
 Lab.$('#labelBtn').onclick = () => setLabels(!labelsOn);
-const setPlay = on => { playing = on; Lab.$('#playBtn').textContent = Lab.L(on ? o('⏸ Pause','⏸ 暂停') : o('▶ Play','▶ 播放')); };
+const setPlay = on => {
+  playing = on;
+  const btn = Lab.$('#playBtn'), label = Lab.L(on ? o('⏸ Pause','⏸ 暂停') : o('▶ Play','▶ 播放'));
+  if (btn.textContent !== label) btn.textContent = label;
+  if (!on) updateFrontTime(true);
+};
 Lab.$('#playBtn').onclick = () => { if (story.active) story.stop(); setPlay(!playing); };
-Lab.onLang(() => { setPlay(playing); updateHurricane(); Lab.$('#tVal').textContent = Math.round(P * .6) + (Lab.lang === 'zh' ? ' 小时' : ' h'); });
-Lab.$('#tSlider').oninput = e => { if (story.active) story.stop(); setPlay(false); Pt = P = +e.target.value; occNow = updateFronts(); setLabels(labelsOn); };
+Lab.onLang(() => { setPlay(playing); updateHurricane(); updateFrontTime(true); });
+frontSlider.oninput = e => {
+  if (story.active) story.stop();
+  Pt = P = +e.target.value;
+  setPlay(false);
+  occNow = updateFronts(); setLabels(labelsOn);
+};
 Lab.$('#sst').oninput = e => { if (story.active) story.stop(); sst = +e.target.value; updateHurricane(); };
 function setMode(m, keepStory){
   if (!keepStory && story.active) story.stop();
@@ -817,24 +925,37 @@ function makeStory(m){
 Lab.$('#storyBtn').onclick = () => { makeStory(App.mode); story.start(); };
 
 /* =================================================================== PER FRAME */
+let lastFrame = 0;
 ctx.onFrame((dt, t) => {
+  const elapsed = dt ? t - lastFrame : 0;
+  lastFrame = t;
   if (App.mode === 'fronts'){
-    if (playing){ Pt = (Pt + dt * 7) % 100; P = Pt; Lab.$('#tSlider').value = P; const o2 = updateFronts(); if (o2 !== occNow){ occNow = o2; setLabels(labelsOn); } }
-    else if (Math.abs(Pt - P) > .05){ P += (Pt - P) * Math.min(1, dt * 2.5); Lab.$('#tSlider').value = P; const o2 = updateFronts(); if (o2 !== occNow){ occNow = o2; setLabels(labelsOn); } }
+    const previous = P;
+    if (playing) P = Pt = (Pt + elapsed * 7) % 100;
+    else if (P !== Pt){
+      const remaining = (Pt - P) * Math.exp(-elapsed * 2.5);
+      P = Math.abs(remaining) <= .05 ? Pt : Pt - remaining;
+    }
+    if (P !== previous){
+      const occluded = updateFronts();
+      if (occluded !== occNow){ occNow = occluded; setLabels(labelsOn); }
+      updateFrontTime(P === Pt && !playing);
+    }
     const cbx = cbG.position.x;
-    stepRain(rainHeavy, dt, d => { d.x = cbx - .4 + Math.random() * 1.9; d.z = rnd(-4.8, 4.8); d.top = 1.3; d.v = rnd(7, 9); });
-    stepRain(rainLight, dt, d => { d.x = Math.min(11.8, xw + .8 + Math.random() * 5.6); d.z = rnd(-4.8, 4.8); d.top = Math.max(.6, Hk(d.x) + .9); d.v = rnd(3.5, 4.5); });
-    for (const s of [signL, signH]){ s.userData.plate.quaternion.copy(camera.quaternion); s.userData.ring.rotation.y += dt * (s === signL ? .8 : -.8); }
+    stepRain(rainHeavy, elapsed, d => { d.x = cbx - .4 + Math.random() * 1.9; d.z = rnd(-4.8, 4.8); d.top = 1.3; d.v = rnd(7, 9); });
+    stepRain(rainLight, elapsed, d => { d.x = Math.min(11.8, xw + .8 + Math.random() * 5.6); d.z = rnd(-4.8, 4.8); d.top = Math.max(.6, Hk(d.x) + .9); d.v = rnd(3.5, 4.5); });
+    for (const s of [signL, signH]){ s.userData.plate.quaternion.copy(camera.quaternion); s.userData.ring.rotation.y += elapsed * (s === signL ? .8 : -.8); }
+    boltT -= elapsed;
     if (t > nextBolt){ boltT = .18; nextBolt = t + rnd(1.6, 3.6); const z = [-3.3, 0, 3.3][Math.random() * 3 | 0], pts = []; for (let i = 0; i < 9; i++) pts.push(new V(cbx + (i ? rnd(-.35, .35) : 0), 1.3 - i * .162, z + rnd(-.15, .15))); bolt.geometry.setFromPoints(pts); flash.position.set(cbx, 3, z); }
-    boltT -= dt; bolt.visible = boltT > 0; flash.intensity = boltT > 0 ? 40 : 0;
+    bolt.visible = boltT > 0; flash.intensity = boltT > 0 ? 40 : 0;
   } else {
-    HC.rotation.y += dt * (.12 + k * .55);
+    HC.rotation.y += elapsed * (.12 + k * .55);
     const a = oceanGeo.attributes.position.array, amp = .06 + k * .14;
     for (let i = 0; i < a.length; i += 3){ const x = oBase[i], z = oBase[i + 2]; a[i + 1] = amp * (Math.sin(x * .8 + t * 1.6) + Math.cos(z * .7 + t * 1.3)); }
     oceanGeo.attributes.position.needsUpdate = true; oceanGeo.computeVertexNormals();
-    wP.forEach((p, i) => { p.u = (p.u + dt * (.04 + k * .09) * p.s) % 1; wPos.set(windPos(p), i * 3); });
+    wP.forEach((p, i) => { p.u = (p.u + elapsed * (.04 + k * .09) * p.s) % 1; wPos.set(windPos(p), i * 3); });
     windPts.geometry.attributes.position.needsUpdate = true;
-    stepRain(hRain, dt, d => { const r = 1.7 + Math.random() * 1.1, th = Math.random() * Math.PI * 2; d.x = r * Math.cos(th); d.z = -r * Math.sin(th); d.top = 1.2; d.v = rnd(5, 7); });
+    stepRain(hRain, elapsed, d => { const r = 1.7 + Math.random() * 1.1, th = Math.random() * Math.PI * 2; d.x = r * Math.cos(th); d.z = -r * Math.sin(th); d.top = 1.2; d.v = rnd(5, 7); });
     hRain.visible = k > .15; eyeMat.opacity = App.sel === 'eye' ? .22 + .1 * Math.sin(t * 5) : .07;
   }
   for (const key in glowMats){ const on = App.sel === key; for (const m of glowMats[key]){

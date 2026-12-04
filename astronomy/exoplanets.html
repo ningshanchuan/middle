@@ -65,6 +65,10 @@
 .mrv canvas{position:absolute;inset:0;width:100%;height:100%}
 @media (max-width:760px){ .advgrid{grid-template-columns:1fr} }
 @media (max-width:560px){ .pill input[type=range]{width:84px} #lcBox{height:420px} #huntBox{height:240px} .qrow>span{min-width:0;width:100%} #figYear{height:330px} #figScatter{height:380px} }
+#rvTOut{--lab-readout-width:12ch}
+#rvValue,#rvUnit{display:inline-block;text-align:left}
+#rvValue{min-inline-size:5ch;text-align:right}
+#rvUnit{min-inline-size:5ch}
 </style>
 </head>
 <body data-subject="astronomy" data-topic="exoplanets">
@@ -170,7 +174,7 @@
       <div class="mix"><b data-zh="⚠️ 容易混淆：">⚠️ Common mix-up:</b><span data-zh="“红移”不是说恒星变红了。谱线只移动了极其微小的一点（这里放大了上百万倍），肉眼根本看不出颜色变化。">“Redshift” doesn’t mean the star turns red. The lines move by a tiny fraction of a nanometer (exaggerated here about a million times); you could never see the color change by eye.</span></div>
     </div>
   </div>
-  <div class="timebar" style="margin-top:12px"><button id="rvPlay" aria-label="Play or pause">⏸</button><input type="range" id="rvT" min="0" max="1000" value="0" aria-label="Time"><output id="rvTOut">0 d</output></div>
+  <div class="timebar" style="margin-top:12px"><button id="rvPlay" aria-label="Play or pause">⏸</button><input type="range" id="rvT" min="0" max="1000" value="0" aria-label="Time"><output id="rvTOut" class="lab-readout lab-readout-fixed"><span id="rvValue">0</span> <span id="rvUnit">d</span></output></div>
 </section>
 
 <section class="wrap" id="hz" data-nav="Habitable zone" data-nav-zh="宜居带">
@@ -460,7 +464,7 @@ function drawLC(){
 /* if the 3D scene can't load (offline), keep the light curve running */
 let lcLast = performance.now(), lcVis = true;
 new IntersectionObserver(es => lcVis = es[0].isIntersecting).observe(Lab.$('#lcBox'));
-(function lcLoop(now){ const dt = Math.min(.05, (now - lcLast) / 1000); lcLast = now; if (!EXO.three) EXO.advance(dt); if (lcVis) drawLC(); requestAnimationFrame(lcLoop); })(performance.now());
+(function lcLoop(now){ const dt = (now - lcLast) / 1000; lcLast = now; if (!EXO.three) EXO.advance(dt); if (lcVis) drawLC(); requestAnimationFrame(lcLoop); })(performance.now());
 
 
 /* ======================= 2. PLANET HUNTER (generated light curves) ======================= */
@@ -591,9 +595,15 @@ function rvOutputs(){
 function rvPresets(){ Lab.$('#rvPresets').innerHTML = Object.entries(RV_PRESETS).map(([k, p]) => `<button class="chip ${RV.sel === k ? 'on' : ''}" data-k="${k}">${Lab.L(p.n)}</button>`).join('');
   Lab.$$('#rvPresets .chip').forEach(c => c.onclick = () => { const p = RV_PRESETS[c.dataset.k]; RV.sel = c.dataset.k; Lab.$('#rvM').value = Math.log10(p.m); Lab.$('#rvA').value = Math.log10(p.a); Lab.$('#rvS').value = p.s; RV.t = 0; rvOutputs(); }); }
 ['#rvM', '#rvA', '#rvS'].forEach(s => Lab.$(s).addEventListener('input', () => { RV.sel = null; rvOutputs(); }));
-Lab.$('#rvPlay').onclick = () => { RV.playing = !RV.playing; Lab.$('#rvPlay').textContent = RV.playing ? '⏸' : '▶'; };
-Lab.$('#rvT').oninput = e => { RV.playing = false; Lab.$('#rvPlay').textContent = '▶'; RV.t = +e.target.value / 1000 * 2; };
-Lab.onLang(() => { rvPresets(); rvOutputs(); });
+const writeRVValue = Lab3D.readout('#rvValue'), writeRVUnit = Lab3D.readout('#rvUnit');
+function rvTime(immediate){
+  const [value, unit] = fmtP(RV.t * rvVals().P).replace(' hours', ' h').split(' ');
+  writeRVValue(value, immediate);
+  writeRVUnit(unit, immediate);
+}
+Lab.$('#rvPlay').onclick = () => { RV.playing = !RV.playing; Lab.$('#rvPlay').textContent = RV.playing ? '⏸' : '▶'; rvTime(true); };
+Lab.$('#rvT').oninput = e => { RV.playing = false; Lab.$('#rvPlay').textContent = '▶'; RV.t = +e.target.value / 1000 * 2; rvTime(true); };
+Lab.onLang(() => { rvPresets(); rvOutputs(); rvTime(true); });
 function drawRV(){
   const F = fit(Lab.$('#rvBox'), Lab.$('#rvCv')); if (!F) return; const { g, W, H } = F, C = ink(), v = rvVals();
   g.fillStyle = '#070b1a'; g.fillRect(0, 0, W, H);
@@ -641,8 +651,8 @@ function drawRV(){
 }
 let rvLast = performance.now(), rvVis = false;
 new IntersectionObserver(es => rvVis = es[0].isIntersecting).observe(Lab.$('#rvBox'));
-(function rvLoop(now){ const dt = Math.min(.05, (now - rvLast) / 1000); rvLast = now;
-  if (rvVis){ if (RV.playing){ RV.t = (RV.t + dt / 6) % 2; Lab.$('#rvT').value = RV.t / 2 * 1000; } const P = rvVals().P; Lab.$('#rvTOut').textContent = fmtP(RV.t * P).replace(' hours', ' h'); drawRV(); }
+(function rvLoop(now){ const dt = (now - rvLast) / 1000; rvLast = now;
+  if (rvVis){ if (RV.playing){ RV.t = (RV.t + dt / 6) % 2; Lab.$('#rvT').value = RV.t / 2 * 1000; } rvTime(false); drawRV(); }
   requestAnimationFrame(rvLoop); })(performance.now());
 
 /* ======================= 4. HABITABLE ZONE ======================= */
@@ -997,8 +1007,11 @@ const labels = { star:ctx.label({ en:'Star', zh:'恒星' }, star, { offset:[0, 1
 ctx.hoverText(k => Lab.L(E.INFO[k].name));
 ctx.onPick(k => { if (k){ if (story.active) story.stop(); E.selectInfo(k); } });
 /* per frame */
-ctx.onFrame(dt => {
-  const { G, V, phiVis } = E.advance(dt);
+let previousFrame;
+ctx.onFrame((dt, t) => {
+  const elapsed = dt && previousFrame !== undefined ? t - previousFrame : 0;
+  previousFrame = t;
+  const { G, V, phiVis } = E.advance(elapsed);
   const col = E.bbColor(G.T), c = new THREE.Color(`rgb(${col[0]},${col[1]},${col[2]})`);
   star.scale.setScalar(V.sv); star.material.color.copy(c); glow.material.color.copy(c); glow.scale.setScalar(V.sv * 4.2); sunL.color.copy(c);
   const type = TR.rp < 2 ? 'rock' : TR.rp < 6 ? 'ice' : 'gas'; if (type !== pType){ pType = type; planet.material.map = TEX[type]; planet.material.needsUpdate = true; }

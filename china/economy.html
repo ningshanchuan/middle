@@ -53,6 +53,10 @@
 .pick button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
 @media (max-width:980px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.scen{font-size:18px}.pick button{font-size:12px;padding:8px 2px}.pill input[type=range]{width:96px}}
+#cap{display:grid;grid-template-columns:minmax(0,1fr)}
+#cap>span{grid-area:1/1}
+#cap>[aria-hidden=true]{visibility:hidden;pointer-events:none}
+#yearPill .mini{min-inline-size:38px}
 </style>
 </head>
 <body data-subject="china" data-topic="economy">
@@ -79,7 +83,7 @@
         </div>
         <div class="mapmsg" id="mapMsg"></div>
         <div class="bottombar">
-          <div class="pill" id="yearPill"><span data-zh="年份">Year</span><input id="yIn" type="range" min="2008" max="2023" step="1" value="2008" aria-label="Year"><output id="yOut">2008</output><button class="mini" id="playBtn">▶</button></div>
+          <div class="pill" id="yearPill"><span data-zh="年份">Year</span><input id="yIn" type="range" min="2008" max="2023" step="1" value="2008" aria-label="Year"><output id="yOut" class="lab-readout lab-readout-fixed" style="--lab-readout-width:5ch">2008</output><button class="mini" id="playBtn">▶</button></div>
           <div class="tip" data-zh="点击线路、地区或圆点查看详情">Click a line, a region or a dot for details</div>
         </div>
       </div>
@@ -506,10 +510,28 @@ const LAYER_CAPTIONS = {
   ind:o('Factories follow transport: the coast, the Yangtze River and the main railways. Circles are the four great industrial bases.','工业沿海、沿江、沿铁路线分布。圆圈是四大工业基地。')
 };
 readPanelItems('#cap', Object.values(LAYER_CAPTIONS), Lab.L);
-function renderStrip(){
-  const L = App.layer, sw = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`, y = App.year, km = KM[y];
+function railCaption(y){
+  const km = KM[y];
   const fresh = HSR.filter(s => s.y === y).map(s => { const a = s.s.split(' '); return Lab.lang === 'zh' ? C[a[0]][3] + '—' + C[a[a.length - 1]][3] : C[a[0]][2] + '–' + C[a[a.length - 1]][2]; }).join(Lab.lang === 'zh' ? '、' : ', ');
-  Lab.$('#cap').textContent = L === 'hsr' ? Lab.L(o(`${y}: about ${km.toLocaleString('en')} km (${(Math.round(km * .621 / 100) * 100).toLocaleString('en')} mi) of high-speed rail. New this year: ${fresh}.`, `${y} 年：全国高铁里程约 ${km} 千米。当年新通车：${fresh}。`)) : Lab.L(LAYER_CAPTIONS[L]);
+  return Lab.L(o(`${y}: about ${km.toLocaleString('en')} km (${(Math.round(km * .621 / 100) * 100).toLocaleString('en')} mi) of high-speed rail. New this year: ${fresh}.`, `${y} 年：全国高铁里程约 ${km} 千米。当年新通车：${fresh}。`));
+}
+function setText(selector, value){
+  const el = Lab.$(selector), text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+const captionText = document.createElement('span');
+const cap = Lab.$('#cap');
+function reserveCaptions(){
+  const variants = Object.keys(KM).map(Number).map(railCaption);
+  cap.replaceChildren(...variants.map(value => {
+    const line = document.createElement('span'); line.ariaHidden = 'true'; line.textContent = value; return line;
+  }), captionText);
+}
+Lab.onLang(reserveCaptions);
+function renderStrip(){
+  const L = App.layer, sw = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`, y = App.year;
+  const caption = L === 'hsr' ? railCaption(y) : Lab.L(LAYER_CAPTIONS[L]);
+  if (captionText.textContent !== caption) captionText.textContent = caption;
   Lab.$('#legend').innerHTML = L === 'hsr' ? sw(COL.fresh, Lab.L(o('opened this year','当年新通车'))) + sw(COL.old, Lab.L(o('opened earlier','此前已通车'))) + (App.plan ? sw(COL.v, Lab.L(o('8 north–south corridors (plan)','“八纵”通道（规划）'))) + sw(COL.h, Lab.L(o('8 east–west corridors (plan)','“八横”通道（规划）'))) : '')
     : L === 'rail' ? sw(COL.v, Lab.L(o('north–south (“vertical”) line','纵向干线'))) + sw(COL.h, Lab.L(o('east–west (“horizontal”) line','横向干线'))) + sw('#e0475b', Lab.L(o('hub','铁路枢纽')))
     : L === 'farm' ? sw(COL.past, Lab.L(o('four pastoral regions','四大牧区'))) + sw(COL.wheat, Lab.L(o('dry fields: wheat','旱地：小麦'))) + sw(COL.rice, Lab.L(o('paddies: rice','水田：水稻'))) + sw('#c98a22', Lab.L(o('commercial grain base','商品粮基地')))
@@ -518,7 +540,7 @@ function renderStrip(){
   cr.innerHTML = CORR.map((k, i) => `<button class="chip ${App.corr === k ? 'on' : ''}" data-i="${i}"><i style="background:${COL[k.d]}"></i>${Lab.L(k.n)}</button>`).join('');
   Lab.$$('#corr .chip').forEach(b => b.onclick = () => pickCorr(CORR[+b.dataset.i]));
   Lab.$('#here').textContent = App.here ? Lab.L(App.here) : Lab.L(o('Tip: click the map.','提示：点击地图。'));
-  Lab.$('#yOut').textContent = y; Lab.$('#yearPill').style.visibility = L === 'hsr' ? 'visible' : 'hidden';
+  setText('#yOut', y); Lab.$('#yearPill').style.visibility = L === 'hsr' ? 'visible' : 'hidden';
   Lab.$('#planBtn').hidden = L !== 'hsr'; Lab.$('#planBtn').classList.toggle('on', App.plan);
   Lab.$$('#layerSeg button').forEach(b => b.classList.toggle('on', b.dataset.l === L));
 }
