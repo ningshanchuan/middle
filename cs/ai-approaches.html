@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rules, Search, Prediction &amp; Learning · 人工智能的几种实现方式 | Genius Classroom 天才课堂</title>
+  <meta name="description" content="Dispatch a digital school shuttle. Compare route search, rule-based reasoning, and predictions from data. 调度虚拟校车，比较路线搜索、规则推理和基于数据的预测。">
+  <meta property="og:title" content="Rules, Search, Prediction &amp; Learning · 人工智能的几种实现方式">
+  <meta property="og:url" content="https://shanchuan.org/middle/cs/ai-approaches.html">
+  <link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/cs/ai-approaches.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/cs/ai-approaches.html?lang=zh">
+  <link rel="alternate" hreflang="x-default" href="https://shanchuan.org/middle/cs/ai-approaches.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/lab.css">
+  <link rel="stylesheet" href="ai-approaches/dispatch.css">
+  <script src="../shared/catalog.js"></script>
+  <script src="../shared/lab.js"></script>
+</head>
+<body data-subject="cs" data-topic="ai-approaches">
+<div id="lab-nav"></div>
+
+<header class="hero wrap ai-hero">
+  <span class="eyebrow" data-zh="信息科技 · 人工智能">Computer science · AI</span>
+  <h1 data-zh-html="人工智能的<em>几种实现方式</em>">Rules, Search, <em>Prediction &amp; Learning</em></h1>
+  <p class="lead" data-zh="一辆校车，三个任务：找出最快的路线，判断要不要发提醒，再预测会晚点几分钟。切换时刻表，看看哪些结果会变。">One shuttle, three jobs. Find the quickest route, decide whether to send an alert, and predict how many minutes late the shuttle might be. Then try a revised timetable and see what changes.</p>
+</header>
+
+<main>
+  <section class="wrap" id="dispatch" data-nav="Shuttle lab" data-nav-zh="校车实验">
+    <div class="ai-console card">
+      <div class="ai-toolbar">
+        <div class="ai-console-title">
+          <span class="ai-signal" aria-hidden="true"></span>
+          <div>
+            <h2 data-zh="青溪校车调度台">Willow Creek shuttle desk</h2>
+            <p data-zh="虚拟校车线路">Fictional school shuttle network</p>
+          </div>
+        </div>
+        <div class="ai-day">
+          <span id="timetableLabel" data-zh="时刻表">Timetable</span>
+          <div id="aiTimetable" class="ai-toggle" role="group" aria-labelledby="timetableLabel">
+            <button type="button" data-action="day" data-value="usual" aria-pressed="true" data-zh="常规">Usual</button>
+            <button type="button" data-action="day" data-value="changed" aria-pressed="false" data-zh="调整后">Revised</button>
+          </div>
+        </div>
+      </div>
+      <div class="ai-notice" id="aiNotice" aria-live="polite"></div>
+      <div class="ai-modes" id="aiModes" role="group" aria-labelledby="modeLabel">
+        <span id="modeLabel" class="ai-sr" data-zh="选择调度任务">Choose a dispatch task</span>
+        <button type="button" data-action="mode" data-value="search" aria-controls="aiPanel" aria-pressed="true"><span class="ai-mode-mark" aria-hidden="true"></span><span data-zh="搜索路线">Search</span></button>
+        <button type="button" data-action="mode" data-value="rules" aria-controls="aiPanel" aria-pressed="false"><span class="ai-mode-mark" aria-hidden="true"></span><span data-zh="规则推理">Rules</span></button>
+        <button type="button" data-action="mode" data-value="forecast" aria-controls="aiPanel" aria-pressed="false"><span class="ai-mode-mark" aria-hidden="true"></span><span data-zh="预测晚点">Predict</span></button>
+      </div>
+      <div class="ai-workspace" id="aiWorkspace">
+        <div class="ai-map-card">
+          <figure>
+            <div class="ai-map-head">
+              <span data-zh="校车线路图">Shuttle map</span>
+              <span data-zh="箭头表示行驶方向">Arrows show direction</span>
+            </div>
+            <div class="ai-map" id="aiMap" aria-hidden="true" data-nofs></div>
+            <figcaption id="aiMapCaption" class="ai-map-caption"></figcaption>
+          </figure>
+          <details class="ai-road-times">
+            <summary data-zh="查看各路段用时">Read the road times</summary>
+            <ul id="aiRoadTimes"></ul>
+          </details>
+        </div>
+        <div class="ai-workbench" id="aiPanel"></div>
+      </div>
+      <p id="aiLive" class="ai-sr" role="status"></p>
+    </div>
+
+    <div class="ai-log card">
+      <div class="ai-log-head">
+        <div>
+          <h3 id="aiLogTitle" data-zh="对照实验记录">Compare your runs</h3>
+          <p data-zh="切换时刻表，再运行同一项任务。这里记录每种时刻表下各项任务最近一次的结果。">Switch timetables and run the same task again. This board keeps the latest result for each task under each timetable.</p>
+        </div>
+        <button type="button" id="aiReset" class="ai-plain" data-zh="清空实验">Reset lab</button>
+      </div>
+      <p id="aiResetStatus" class="ai-reset-status" role="status"></p>
+      <div id="aiLog"></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="mechanics" data-nav="How it works" data-nav-zh="方法原理">
+    <div class="sec-head"><h2 data-zh="三道题，要看三种证据">Three questions, three kinds of evidence</h2></div>
+    <div class="ai-ideas">
+      <article class="card ai-idea" data-kind="search">
+        <span class="ai-mode-mark" aria-hidden="true"></span>
+        <h3 data-zh="搜索：哪个方案最快？">Search for the quickest option</h3>
+        <p data-zh="用点表示站点，用带箭头的线表示路段，并标出每段的用时。搜索算法分别计算每条可行路线的总用时，再找出用时最短的路线。路段用时变了，就用更新后的地图再搜一次。">Use points for stops and arrows for road segments, with a travel time for each segment. This search calculates each allowed route’s total separately and finds the lowest one. If a road time changes, search again with the updated map.</p>
+      </article>
+      <article class="card ai-idea" data-kind="rules">
+        <span class="ai-mode-mark" aria-hidden="true"></span>
+        <h3 data-zh="推理：按规定该怎么做？">Reason from a rule</h3>
+        <p data-zh="已知预计到校时间和截止时间，就能按“如果……就……”规则推断是否该发提醒。截止时间变了，把新时间代入同一条规则即可。">Given the expected arrival and the cutoff, one if–then rule can decide whether to send an alert. If the cutoff changes, apply the same rule with the new time.</p>
+      </article>
+      <article class="card ai-idea" data-kind="forecast">
+        <span class="ai-mode-mark" aria-hidden="true"></span>
+        <h3 data-zh="学习：从记录中估计尚未知晓的结果">Learn from records to make an estimate</h3>
+        <p data-zh="训练时，模型分别算出有雨和无雨时的平均晚点时间。预测时，它根据下一班车遇到的天气，选用对应的平均值。用未参与训练的班次检验预测，看看它偏高、偏低，还是正好吻合。平均值只能显示规律，晚点的原因还需要别的证据。">During training, the model calculates the average delay for rainy trips and for dry trips. To make a prediction, it looks up the average for the next trip’s weather. Test on a separate trip to see whether the estimate is high, low, or exact. The averages show a pattern. Explaining what causes the delays takes more evidence.</p>
+      </article>
+    </div>
+    <div class="ai-foundation card">
+      <h3 data-zh="数据、算法和算力各做什么？">What do data, algorithms, and compute each do?</h3>
+      <dl>
+        <div><dt data-zh="数据">Data</dt><dd data-zh="给计算机的信息，例如路段用时、预计到达时间、历史天气和晚点记录。">The information a computer uses, such as road times, expected arrival, and past weather and delays.</dd></div>
+        <div><dt data-zh="算法">Algorithm</dt><dd data-zh="解决问题的步骤，例如把路段用时相加、比较两个时间，或按天气分组求平均。">The steps for solving a problem, such as adding road times, comparing two clock times, or averaging delays by weather.</dd></div>
+        <div><dt data-zh="算力">Compute</dt><dd data-zh="设备执行这些步骤的能力。小地图和几条记录在浏览器里就能算完。线路更多、数据更大时，计算量可能会增加。">The processing power that runs those steps. A browser can handle this small map and a few records. Bigger networks and datasets can require more work.</dd></div>
+      </dl>
+    </div>
+    <details class="card ai-foundation ai-standards" id="forecast-model-card">
+      <summary data-zh="查看校车预测模型卡">Read the shuttle forecast model card</summary>
+      <dl>
+        <div>
+          <dt data-zh="用途">Intended use</dt>
+          <dd data-zh="估计集市路线的校车晚点几分钟。这些班次的计划行驶时间都是 11 分钟。提醒练习另用调度员给出的预计到校时间。">Estimate delay in minutes on the Market route, where trips are scheduled to take 11 minutes. The alert activity uses a separate arrival estimate from the dispatcher.</dd>
+        </div>
+        <div>
+          <dt data-zh="训练与测试">Training and testing</dt>
+          <dd data-zh="每套时刻表都有一份虚构的训练记录，各含三个有雨班次和三个无雨班次。每套时刻表还为两种天气各留出一个测试班次，训练时不使用这些班次。">Each timetable has a fictional training log with three rainy trips and three dry trips. It also has a separate test trip for each weather group. Those test trips stay out of training.</dd>
+        </div>
+        <div>
+          <dt data-zh="适用范围">Limits</dt>
+          <dd data-zh="模型只区分有雨和无雨，未考虑雨势或实时路况。切换到调整后的时刻表，用两份训练记录分别预测同一个雨天测试班次。再用同样的方法比较无雨班次。哪份记录在各自的测试中误差更小？还需要哪些班次来检验？">The model uses only rainy or dry weather. It has no information about rainfall intensity or live traffic. On the revised timetable, compare both training logs on the same rainy test trip. Then compare them on the dry trip. Which log gives a smaller error in each case? What other trips would you test?</dd>
+        </div>
+      </dl>
+    </details>
+    <article class="card ai-transfer" id="aiTransfer">
+      <h3 id="aiTransferTitle" data-zh="换个场景：图书车怎么安排？">Try it on a library van</h3>
+      <p data-zh="流动图书车要找最快的路线，还要估计下一站会有多少人来。按图书馆的规定，停靠点关闭时要发通知。你会怎么设计？">A library van needs the quickest route, an estimate of how many visitors will come, and a notice whenever a stop is officially closed. How would you design it?</p>
+      <div id="aiTransferChoices" class="ai-choice-list" role="group" aria-labelledby="aiTransferTitle"></div>
+      <div id="aiTransferFeedback" class="ai-output" role="status"></div>
+    </article>
+  </section>
+
+  <section class="wrap" id="media" data-nav="Real-world examples" data-nav-zh="真实案例">
+    <div class="sec-head"><h2 data-zh="看看真实世界里的数据和模型">Data and models in the real world</h2></div>
+    <div class="ai-media-grid">
+      <figure class="card ai-media">
+        <img id="aiStation" src="ai-approaches/millbrook-station.jpg" width="960" height="720" alt="An instrument tower and a wooden enclosure in a grassy clearing." loading="lazy" decoding="async">
+        <figcaption>
+          <h3 data-zh="气象观测站怎样记录数据？">How does a station record weather?</h3>
+          <p data-zh="照片里是美国纽约州米尔布鲁克的一座气候观测站。这类观测站会测量降水量等数据。要研究雨天的校车晚点，还需要把天气读数和同一时间、同一路段的行车记录对上。">This climate station is in Millbrook, New York. Stations like it measure conditions such as rainfall. To study shuttle delays in rain, you’d also need travel records matched to the weather in the same place and time.</p>
+          <p class="ai-credit" data-zh="照片：Brent French／NOAA，来自维基共享资源。CC BY 2.0，已缩小尺寸。">Photo by Brent French / NOAA, via Wikimedia Commons. CC BY 2.0, resized.</p>
+          <div class="ai-links"><a href="https://commons.wikimedia.org/wiki/File:Wea03444_-_Flickr_-_NOAA_Photo_Library.jpg" data-zh="照片来源">Photo source</a><a href="https://creativecommons.org/licenses/by/2.0/" data-zh="许可条款">License</a><a href="https://www.ncei.noaa.gov/news/what-is-a-uscrn-station" data-zh="NOAA 观测站介绍">NOAA station guide</a></div>
+        </figcaption>
+      </figure>
+      <article class="card ai-media ai-poster">
+        <div class="ai-media-copy">
+          <h3 data-zh="人工智能的五大理念">Five Big Ideas in AI</h3>
+          <ol class="ai-poster-ideas">
+            <li data-zh="感知">Perception</li>
+            <li data-zh="表示与推理">Representation and reasoning</li>
+            <li data-zh="机器学习">Learning</li>
+            <li data-zh="人机交互">Natural interaction</li>
+            <li data-zh="社会影响">Societal impact</li>
+          </ol>
+          <p data-zh="打开 AI4K12 的图解海报，找到第 2 项“表示与推理”和第 3 项“机器学习”。线路图、提醒规则和晚点预测分别体现了哪个理念？">Find idea 2, Representation and Reasoning, and idea 3, Learning, on the AI4K12 poster. Which idea fits the route map, the alert rule, and the delay forecast?</p>
+          <p class="ai-credit" data-zh="海报来自 AI4K12，中文翻译由 ReadyAI 提供。">Poster by AI4K12. Chinese translation by ReadyAI.</p>
+          <div class="ai-links"><a href="https://ai4k12.org/wp-content/uploads/AI4K12_Five_Big_Ideas_Poster_v2.pdf" data-zh="英文海报">English poster</a><a href="https://ai4k12.org/wp-content/uploads/2020/07/AI4K12_Five_Big_Ideas_Poster_Chinese.pdf" data-zh="中文海报">Chinese poster</a><a href="https://ai4k12.org/resources/big-ideas-poster/" data-zh="海报来源">Poster source</a></div>
+        </div>
+      </article>
+      <figure class="card ai-media">
+        <video id="aiVideo" class="ai-video" controls playsinline preload="none" poster="https://i.ytimg.com/vi/x2mRoFNm22g/hqdefault.jpg" aria-labelledby="aiVideoLabel" data-nofs>
+          <source src="https://contentful-videos.code.org/90t6bu6vlf76/RDlu9sZfdQPEojHL9IgOc/2d98d959793bf7358272ab0d95a5b8ae/ai-03-training-data.mp4" type="video/mp4">
+        </video>
+        <figcaption>
+          <h3 id="aiVideoLabel" data-zh="训练数据与偏差">Training data and bias</h3>
+          <p data-zh="训练数据很少覆盖的情况，模型往往更难预测。如果调整后的记录全来自无雨天气，就算不出有雨时的平均晚点时间。可以先收集有雨时的记录，再用留出的雨天班次检验预测。">A model can struggle with situations that rarely appear in its training data. If the revised records are all from dry days, this model has no rainy-day average. Collect rainy-day records, then use separate rainy trips to test the prediction.</p>
+          <p class="ai-credit" data-zh="英语视频及缩略图来自 CodeAI（Code.org）。">English video and thumbnail by CodeAI (Code.org).</p>
+          <p id="aiVideoError" class="ai-media-error" role="status" hidden data-zh="播放器未能载入视频。可以试试下方的 YouTube 链接。">The player could not load the video. Try the YouTube link below.</p>
+          <div class="ai-links">
+            <a href="https://www.youtube.com/watch?v=x2mRoFNm22g" data-zh="在 YouTube 观看（可开启字幕）">Watch with captions on YouTube</a>
+            <a href="https://code.org/en-US/artificial-intelligence" data-zh="视频系列来源">Video series source</a>
+          </div>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap" id="check" data-nav="Quiz" data-nav-zh="测验">
+    <div class="sec-head"><h2 data-zh="检查你的理解">Check your understanding</h2><p data-zh="选出最合适的答案，再看看解析。共八题。">Choose the best answer and read the explanation. There are eight questions.</p></div>
+    <div class="card game ai-quiz" id="aiQuiz"></div>
+    <div class="ai-after">
+      <div>
+        <h3 data-zh="继续探索">Keep exploring</h3>
+        <div class="ai-links"><a data-lab-link href="cs-ai.html" data-zh="人工智能与机器学习">Artificial Intelligence &amp; Machine Learning</a><a data-lab-link href="cs-algorithms.html" data-zh="算法：排序与查找">Algorithms: Sorting &amp; Searching</a></div>
+      </div>
+      <details class="card ai-standards">
+        <summary data-zh="课程对应">Curriculum connections</summary>
+        <p id="aiCurriculum" data-zh="中国义务教育信息科技第四学段（7–9 年级）“人工智能与智慧社会”：比较搜索、推理、预测和机器学习，认识数据、算法和算力的作用。">China’s Information Technology curriculum, grades 7–9, covers AI and Smart Society. This lesson compares search, reasoning, prediction and machine learning, and examines the roles of data, algorithms and computing power.</p>
+        <p data-zh="美国 CSTA 2026 初中阶段：MS-ALG-PS-04 对应选择方法并解释理由，MS-ALG-ML-06 对应推测模型会怎样预测，MS-ALG-ML-08 对应结合模型卡和独立测试分析模型的用途与局限。">U.S. CSTA 2026 middle school. MS-ALG-PS-04 connects to choosing and justifying an approach, MS-ALG-ML-06 to proposing how a model will predict, and MS-ALG-ML-08 to judging its uses and limits with a model card and a held-out test.</p>
+        <div class="ai-links"><a href="https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582361024968.pdf#page=47" data-zh="教育部信息科技课程标准（2022 年版）">China Ministry of Education Information Technology Standards (2022)</a><a href="https://csteachers.org/pk12standards/view/" data-zh="CSTA 计算机科学课程标准（2026 年版）">CSTA Computer Science Standards (2026)</a></div>
+      </details>
+    </div>
+  </section>
+</main>
+<div id="lab-footer"></div>
+<script src="ai-approaches/dispatch.js"></script>
+</body>
+</html>
