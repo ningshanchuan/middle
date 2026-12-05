@@ -130,6 +130,13 @@
 #dayFig svg{display:block;width:100%;height:auto;max-width:780px;margin:auto}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dl-ch i.ping{color:color-mix(in srgb,var(--brand) 45%,#fff)}}
 :root[data-theme="dark"] .dl-ch i.ping{color:color-mix(in srgb,var(--brand) 45%,#fff)}
+@media (width > 980px){
+  #cyInfo,div.jq-side{--lab-scroll-enabled:1}
+  /* Keep the idle card height on the grid so the panel can be measured at its natural height. */
+  #cyInfo{min-height:0}
+  #chengyu > .explorer:has(> #cyInfo:not([data-lab-scroll-active])){min-height:560px}
+  #chengyu > .explorer:has(> #cyInfo[data-lab-scroll-active]) > #cyGrid{align-self:start}
+}
 @media (max-width:980px){.dl-wrap,.jq-wrap{grid-template-columns:1fr}.fest-strip{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media (max-width:560px){.cy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fest-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.dl-ch{min-width:26px}.dl-ch b{font-size:22px}.judge-btns button{min-width:0;flex:1}}
 </style>
@@ -151,8 +158,8 @@
     <p data-zh="大多数成语有出处：一本古书里的一个故事。点开卡片，看故事、意思、用法和易错点。读6张完成任务。">Most 成语 come from a story in an ancient book — like Aesop’s fables (“sour grapes”, “the boy who cried wolf”). Open a card for its story, meaning, an example and the common mistake. Read 6 cards to complete the mission.</p>
   </div>
   <div class="explorer">
-    <div class="card cy-grid" id="cyGrid" data-nopy></div>
-    <aside class="info card" id="cyInfo" aria-live="polite"></aside>
+    <div class="card cy-grid" id="cyGrid" data-lab-scroll-stage data-nopy></div>
+    <aside class="info card" id="cyInfo" data-lab-scroll-panel aria-live="polite"></aside>
   </div>
   <div class="card ywg" style="margin-top:18px">
     <h3 data-zh="⚖️ 任务二：成语“判官”——用得对不对？">⚖️ Mission 2: idiom judge — used right or wrong?</h3>
@@ -207,11 +214,11 @@
     <p data-zh="古人观察太阳在一年中的位置，把一年分成24段，每段约15天，用来安排农事。拖动滑块看太阳走一年；点轮上的节气看介绍。再玩“找节气”：根据提示点出正确的节气，10题答对8题完成任务。">Ancient farmers tracked the Sun through the year and split it into 24 parts of about 15 days — a farming calendar. Drag the slider to move the Sun through the year, or click any term. Then play “find the term”: click the right sector for each clue — 8 of 10 completes the mission.</p>
   </div>
   <div class="jq-wrap">
-    <div>
+    <div data-lab-scroll-stage>
       <div class="card jq-wheel" id="jqWheel" data-nopy></div>
       <div class="timebar" style="margin-top:10px"><button id="jqPlay" aria-label="Play">▶</button><input id="jqT" type="range" min="0" max="364" step="1" value="35" aria-label="Day of year"><output id="jqOut" class="lab-readout lab-readout-fixed" data-nopy></output></div>
     </div>
-    <div class="card jq-side">
+    <div class="card jq-side" data-lab-scroll-panel>
       <div id="jqInfo"></div>
       <div class="jq-song kai" id="jqSong" data-nopy></div>
       <div class="jq-game">
@@ -422,7 +429,7 @@ const storySpeech = (x, lang) => lang === 'zh' ? x.c + '。' + x.story.zh + x.me
 const CYS = { cur:null, seen:new Set() };
 function cyGrid(){
   Lab.$('#cyGrid').innerHTML = CY.map((x, i) => `<button data-i="${i}" class="${CYS.cur === i ? 'on' : ''} ${CYS.seen.has(i) ? 'seen' : ''}"><b class="kai">${x.c}</b><small>${Lab.lang === 'zh' ? x.py : x.en}</small></button>`).join('');
-  Lab.$$('#cyGrid button').forEach(b => b.onclick = () => { CYS.cur = +b.dataset.i; CYS.seen.add(CYS.cur); if (CYS.seen.size >= 6) YW.done('m1'); cyGrid(); cyInfo(); });
+  Lab.$$('#cyGrid button').forEach(b => b.onclick = () => { CYS.cur = +b.dataset.i; CYS.seen.add(CYS.cur); if (CYS.seen.size >= 6) YW.done('m1'); cyDraw(); });
 }
 function cyInfo(){
   const box = Lab.$('#cyInfo');
@@ -438,7 +445,12 @@ function cyInfo(){
   Lab.$('#cySay').onclick = () => YW.zh(x.c);
   Lab.$('#cyStory').onclick = () => Lab.lang === 'zh' ? YW.zh(storySpeech(x, 'zh')) : Lab.speak(storySpeech(x, 'en'));
 }
-Lab.onLang(() => { cyGrid(); cyInfo(); });
+function cyDraw(){
+  cyGrid(); cyInfo();
+  // The grid can keep its height when a new story or translation needs scrolling.
+  if (matchMedia('(width > 980px)').matches) window.dispatchEvent(new Event('resize'));
+}
+Lab.onLang(cyDraw);
 
 /* ===== Mission 2: idiom judge ===== */
 const JD = [

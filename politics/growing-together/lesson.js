@@ -250,24 +250,19 @@
     const pick = scene.replies[index];
     const view = state.views[stage];
     const availability = scene.availability?.[state.picks[0]];
-    return `<h3 id="grow-scene-title" tabindex="-1">${html(scene.title)}</h3>
-      <div class="grow-scene-grid">
-        <div class="grow-chat">
-          <p class="grow-context">${html(scene.context)}</p>
-          ${availability ? `<p class="grow-context">${html(availability)}</p>` : ''}
-          ${message(scene.other, scene.message)}
-          ${pick ? message(mei, pick.line, true) : ''}
-        </div>
-        <div>
-          <div class="grow-replies" role="group" aria-labelledby="grow-replies-title">
-            <h4 id="grow-replies-title">${html(pick ? labels.revise : labels.choose)}</h4>
-            ${scene.replies.map((item, i) => `<button class="grow-option" type="button" data-choice="${i}"
-              aria-pressed="${i === index}">${html(item.line)}</button>`).join('')}
-          </div>
-          ${pick ? renderReplay(scene, pick, view) : ''}
-        </div>
+    // The shared scroll observers stay attached to these columns as scenes change.
+    $('#grow-scene-title').innerHTML = html(scene.title);
+    $('.grow-chat').innerHTML = `<p class="grow-context">${html(scene.context)}</p>
+      ${availability ? `<p class="grow-context">${html(availability)}</p>` : ''}
+      ${message(scene.other, scene.message)}
+      ${pick ? message(mei, pick.line, true) : ''}`;
+    $('#grow-scene [data-lab-scroll-panel]').innerHTML = `<div class="grow-replies" role="group" aria-labelledby="grow-replies-title">
+        <h4 id="grow-replies-title">${html(pick ? labels.revise : labels.choose)}</h4>
+        ${scene.replies.map((item, i) => `<button class="grow-option" type="button" data-choice="${i}"
+          aria-pressed="${i === index}">${html(item.line)}</button>`).join('')}
       </div>
-      <div class="grow-actions">
+      ${pick ? renderReplay(scene, pick, view) : ''}`;
+    $('.grow-scene-tail').innerHTML = `<div class="grow-actions">
         ${pick ? button('advance', stage === comparison - 1 ? labels.compare : labels.next) : ''}
         ${button('read', labels.read)}
       </div>
@@ -279,7 +274,7 @@
       <h5>${html(label)}</h5><p>${html(pick.line)}</p>${metrics(pick)}
     </div>`;
     return `<div class="grow-summary">
-      <h3 id="grow-scene-title" tabindex="-1">${html(labels.compare)}</h3>
+      <h3 id="grow-comparison-title" tabindex="-1">${html(labels.compare)}</h3>
       <p class="grow-note">${html(labels.compareNote)}</p>
       ${scenes.map((scene, index) => {
         const changed = state.first[index] !== state.picks[index];
@@ -298,8 +293,19 @@
 
   function render(focus) {
     renderSteps();
-    $('#grow-scene').innerHTML = state.stage === comparison ? renderComparison() : renderScene();
-    if (focus) $(focus)?.focus({ preventScroll: focus !== '#grow-scene-title' });
+    const comparing = state.stage === comparison;
+    $('#grow-scene-title').hidden = comparing;
+    $('.grow-scene-grid').hidden = comparing;
+    if (comparing) $('.grow-scene-tail').innerHTML = renderComparison();
+    else renderScene();
+    if (focus === '#grow-scene-title') {
+      $('#grow-scene [data-lab-scroll-panel]').scrollTop = 0;
+      $(comparing ? '#grow-comparison-title' : focus).focus();
+    } else if (focus) {
+      const control = $(focus);
+      control?.focus({ preventScroll: true });
+      if (control?.closest('[data-lab-scroll-active]')) control.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   function plain(node) {

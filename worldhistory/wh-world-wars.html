@@ -103,6 +103,13 @@
 .playback-stack>*{grid-area:1/1}
 .playback-stack>[inert]{visibility:hidden;pointer-events:none}
 .timebar input[type=range]{min-inline-size:0}
+  @media (width > 860px){
+    #web > .two > [data-lab-scroll-panel]{--lab-scroll-enabled:1}
+  }
+  @media (width <= 860px){
+    #web .playback-stack{display:contents}
+    #web .playback-stack > [inert]{display:none}
+  }
 </style>
 </head>
 <body data-subject="worldhistory" data-topic="wh-world-wars">
@@ -123,11 +130,11 @@
     <p data-zh="蓝线是协约国的关系，灰线是同盟国的关系。按“下一张骨牌”，看一个国家的宣战怎样引发另一个。">Blue lines link the Triple Entente, grey lines the Triple Alliance. Press “Next domino” and watch one declaration of war trigger the next.</p>
   </div>
   <div class="two">
-    <div class="card">
+    <div class="card" data-lab-scroll-stage>
       <div class="web"><svg id="webSvg" viewBox="0 0 800 500" role="img" aria-label="Alliance web 1914"></svg></div>
       <div class="btnrow"><button class="btn" id="webNext" data-zh="▶ 下一张骨牌">▶ Next domino</button><button class="btn ghost" id="webBack" data-zh="◀ 上一步">◀ Back</button><button class="btn ghost" id="webReset" data-zh="↻ 重来">↻ Reset</button></div>
     </div>
-    <div class="card">
+    <div class="card" data-lab-scroll-panel>
       <div class="counters">
         <div class="counter"><b id="wDate" class="pline">June 1914</b><span data-zh="日期">date</span></div>
         <div class="counter"><b id="wAt">0</b><span data-zh="参战国家">countries at war</span></div>
@@ -481,6 +488,19 @@ const STEPS = [
 ];
 (function(){
   const svg = Lab.$('#webSvg'); let i = 0;
+  const panel = Lab.$('#web [data-lab-scroll-panel]');
+  panel.addEventListener('keydown', event => {
+    if (event.target !== panel || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+        !panel.hasAttribute('data-lab-scroll-active')) return;
+    const page = panel.clientHeight;
+    const distance = {
+      ArrowUp:-40, ArrowDown:40, PageUp:-page, PageDown:page,
+      Home:-panel.scrollHeight, End:panel.scrollHeight, ' ':event.shiftKey ? -page : page
+    }[event.key];
+    if (typeof distance !== 'number') return;
+    event.preventDefault();
+    panel.scrollBy({top:distance, behavior:'instant'});
+  });
   const wDateMarkup = s => Lab.L(s.d);
   registerPanels(Lab.$('#wDate'), STEPS, wDateMarkup);
   const webReadMarkup = (s, i) => `<span data-noread><b>${i}/${STEPS.length - 1}</b> · </span>${Lab.L(s.t)}`;
@@ -509,7 +529,11 @@ const STEPS = [
   Lab.$('#webBack').onclick = () => { if (i > 0){ i--; draw(); } };
   Lab.$('#webReset').onclick = () => { i = 0; draw(); };
   new MutationObserver(() => setTimeout(draw, 60)).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
-  Lab.onLang(draw);
+  Lab.onLang(() => {
+    reservePlaybackSpace('wDate', STEPS.map(wDateMarkup));
+    reservePlaybackSpace('webRead', STEPS.map(webReadMarkup), true);
+    draw();
+  });
 })();
 
 /* ================= Trench mission ================= */
@@ -736,7 +760,7 @@ function setPlaybackText(id, value){
   if (el.textContent !== text) el.textContent = text;
 }
 // Grid layers reserve the tallest state and reflow with the live slot on resize.
-function reservePlaybackSpace(id, variants){
+function reservePlaybackSpace(id, variants, markup = false){
   const live = document.getElementById(id);
   let stack = live.parentElement;
   if (!stack.classList.contains('playback-stack')){
@@ -748,9 +772,11 @@ function reservePlaybackSpace(id, variants){
   const samples = [...new Set(variants)].map(value => {
     const sample = live.cloneNode(false);
     sample.removeAttribute('id');
+    sample.removeAttribute('aria-live');
     sample.setAttribute('aria-hidden', 'true');
     sample.inert = true;
-    sample.textContent = value;
+    if (markup) sample.innerHTML = value;
+    else sample.textContent = value;
     return sample;
   });
   while (live.nextElementSibling) live.nextElementSibling.remove();

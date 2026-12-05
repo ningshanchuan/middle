@@ -153,6 +153,7 @@
 @media (max-width:980px){.obs,.plan,.fcwrap,.res{grid-template-columns:1fr}}
 @media (max-width:700px){.jb{grid-template-columns:repeat(3,minmax(0,1fr))}.jb .cat{font-size:12px}.tstart,.sbins{grid-template-columns:1fr}.boxes span{font-size:10px}}
 @media (max-width:560px){.fc{height:330px}}
+@media (width > 560px){#tmap > [data-lab-scroll-panel]{--lab-scroll-enabled:1}}
 </style>
 </head>
 <body data-subject="biology" data-topic="cells-review">
@@ -323,12 +324,22 @@ const RATE = jget('cr_rate', {});
 function lastTest(){ return jget('cr_last', null); }
 function renderMap(){
   const lt = lastTest();
-  Lab.$('#tmap').innerHTML = TOPICS.map((t, i) => { const r = RATE[t.id], sc = lt && lt.topics && lt.topics[t.id] != null ? Math.round(lt.topics[t.id]) : null;
-    return `<div class="card topic" style="--c:${t.c}"><h3><span class="n">${i + 1}</span><span>${t.ico} ${Lab.L(t.t)}</span></h3>
+  const map = Lab.$('#tmap');
+  // Keep the cards in place so the shared scroll observer survives re-renders.
+  if (!map.children.length){
+    map.innerHTML = TOPICS.map((t, i) => {
+      const marker = [' data-lab-scroll-stage', ' data-lab-scroll-panel'][i] || '';
+      return `<div class="card topic" style="--c:${t.c}"${marker}></div>`;
+    }).join('');
+  }
+  TOPICS.forEach((t, i) => {
+    const r = RATE[t.id], sc = lt && lt.topics && lt.topics[t.id] != null ? Math.round(lt.topics[t.id]) : null;
+    map.children[i].innerHTML = `<h3><span class="n">${i + 1}</span><span>${t.ico} ${Lab.L(t.t)}</span></h3>
       <ul>${t.k.map(x => `<li>${Lab.L(x)}</li>`).join('')}</ul>
       <div class="links">${t.links.map(lessonLink).join('')}</div>
       ${sc != null ? `<div class="score">${Lab.L(o(`Last practice test: ${sc}%`, `上次模拟测试：${sc}%`))} ${sc >= 80 ? '✅' : sc >= 60 ? '🟡' : '🔴'}</div>` : ''}
-      <div class="rate"><span>${Lab.L(o('I feel:','我觉得：'))}</span>${[['2', '😀'], ['1', '😐'], ['0', '😟']].map(([v, e]) => `<button data-t="${t.id}" data-v="${v}" class="${r === +v ? 'on' : ''}" title="${v === '2' ? 'got it' : v === '1' ? 'sort of' : 'not yet'}">${e}</button>`).join('')}<button class="speak" data-say="${t.id}" style="margin-left:auto">🔊</button></div></div>`; }).join('');
+      <div class="rate"><span>${Lab.L(o('I feel:','我觉得：'))}</span>${[['2', '😀'], ['1', '😐'], ['0', '😟']].map(([v, e]) => `<button data-t="${t.id}" data-v="${v}" class="${r === +v ? 'on' : ''}" title="${v === '2' ? 'got it' : v === '1' ? 'sort of' : 'not yet'}">${e}</button>`).join('')}<button class="speak" data-say="${t.id}" style="margin-left:auto">🔊</button></div>`;
+  });
   Lab.$$('#tmap .rate [data-v]').forEach(b => b.onclick = () => { const id = b.dataset.t, v = +b.dataset.v; RATE[id] = RATE[id] === v ? undefined : v; if (RATE[id] === undefined) delete RATE[id]; store.set('cr_rate', JSON.stringify(RATE)); renderMap(); });
   Lab.$$('#tmap [data-say]').forEach(b => b.onclick = () => { const t = TOP(b.dataset.say); Lab.speak(Lab.L(t.t) + '. ' + t.k.map(Lab.L).join(' ')); });
   renderPlan();

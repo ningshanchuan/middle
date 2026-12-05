@@ -89,6 +89,14 @@
 .chainbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .chain .slot small{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);min-width:68px}
 @media (max-width:760px){.chainbox{grid-template-columns:1fr}}
+  @media (width > 860px){
+    #steam > .two > [data-lab-scroll-panel]{--lab-scroll-enabled:1}
+    #steam .steam-readout{display:grid;grid-template-columns:minmax(0,1fr)}
+    #steam .steam-readout > *{grid-area:1/1}
+    #steam .steam-readout > [inert]{display:block;visibility:hidden}
+  }
+  .steam-readout{display:contents}
+  .steam-readout > [inert]{display:none}
 </style>
 </head>
 <body data-subject="worldhistory" data-topic="wh-revolutions">
@@ -138,7 +146,7 @@
     <p data-zh="先开纽科门机（1712年）：每冲程都要往汽缸里喷冷水，汽缸一冷一热，白白浪费煤。再换成瓦特机：蒸汽被引到旁边单独的冷凝器里，汽缸一直保持热的。比比烧了多少煤！">First run Newcomen’s engine (1712): every stroke sprays cold water into the cylinder, so it cools and must be heated again — burning coal for nothing. Then switch to Watt’s engine: the steam goes to a separate, always-cold condenser, so the cylinder stays hot. Compare the coal!</p>
   </div>
   <div class="two">
-    <div class="card">
+    <div class="card" data-lab-scroll-stage>
       <div class="engine"><canvas id="engCv"></canvas></div>
       <div class="ctlrow">
         <div class="seg" id="engSeg"><button class="on" data-k="new" data-zh="纽科门 1712">Newcomen 1712</button><button data-k="watt" data-zh="瓦特 1769—1785">Watt 1769–1785</button></div>
@@ -147,7 +155,7 @@
       </div>
       <div class="phase" id="engPhase" aria-live="polite"></div>
     </div>
-    <div class="card">
+    <div class="card" data-lab-scroll-panel>
       <div class="counters">
         <div class="counter"><b id="eStrokes">0</b><span data-zh="冲程数（做功）">strokes (work done)</span></div>
         <div class="counter"><b id="eCoal">0</b><span data-zh="已铲的煤（铲）">coal shoveled (shovels)</span></div>
@@ -493,8 +501,44 @@ Lab.$$('[data-layer]').forEach(b => b.onclick = () => { const l = b.dataset.laye
 Lab.onLang(() => { tip(); renderInfo(); renderYear(); });
 chinaStrip('#cnStrip', CNS);
 
+// Reserve space for the longest localized readout in each desktop slot.
+function reserveSteamReadout(id, variants){
+  const live = document.getElementById(id);
+  let stack = live.parentElement;
+  if (!stack.classList.contains('steam-readout')){
+    stack = document.createElement('div');
+    stack.className = 'steam-readout';
+    live.before(stack);
+    stack.append(live);
+  }
+  const samples = variants.map(markup => {
+    const sample = live.cloneNode(false);
+    sample.removeAttribute('id');
+    sample.removeAttribute('aria-live');
+    sample.setAttribute('aria-hidden', 'true');
+    sample.inert = true;
+    sample.innerHTML = markup;
+    return sample;
+  });
+  while (live.nextElementSibling) live.nextElementSibling.remove();
+  stack.append(...samples);
+}
+
 /* ================= Steam engine lab ================= */
 (function(){
+  const panel = Lab.$('#steam [data-lab-scroll-panel]');
+  panel.addEventListener('keydown', event => {
+    if (event.target !== panel || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+        !panel.hasAttribute('data-lab-scroll-active')) return;
+    const page = panel.clientHeight;
+    const distance = {
+      ArrowUp:-40, ArrowDown:40, PageUp:-page, PageDown:page,
+      Home:-panel.scrollHeight, End:panel.scrollHeight, ' ':event.shiftKey ? -page : page
+    }[event.key];
+    if (typeof distance !== 'number') return;
+    event.preventDefault();
+    panel.scrollBy({top:distance, behavior:'instant'});
+  });
   const cv = Lab.$('#engCv'), g = cv.getContext('2d'), E = { mode:'new', ph:0, strokes:0, coal:0, heat:1, last:0, run:false };
   const EFF = { new:o('≈ 1%','约1%'), watt:o('≈ 2–3%','约2%—3%') };
   const PH = { new:[o('① Steam from the boiler fills the cylinder; the heavy pump rod pulls the piston UP.','① 锅炉的蒸汽充满汽缸，沉重的抽水杆把活塞拉上去。'), o('② A jet of cold water is sprayed INSIDE the cylinder: the steam condenses into a few drops → almost a vacuum.','② 冷水直接喷进汽缸里：蒸汽凝结成几滴水，汽缸里几乎成了真空。'), o('③ Air pressure pushes the piston DOWN — the power stroke lifts water out of the mine. But now the cylinder is cold and must be re-heated: wasted coal!','③ 大气压把活塞压下去——这是做功冲程，把矿井里的水抽上来。可汽缸也被冷水浇凉了，下次得重新加热：白白浪费煤！')],
@@ -562,7 +606,12 @@ chinaStrip('#cnStrip', CNS);
   }
   cv.addEventListener('click', () => { E.run = !E.run; });
   Lab.$$('#engSeg button').forEach(b => b.onclick = () => { E.mode = b.dataset.k; Lab.$$('#engSeg button').forEach(x => x.classList.toggle('on', x === b)); E.strokes = 0; E.coal = 0; E.heat = 1; E.run = true; updateRead(); });
-  Lab.onLang(() => { updateRead(); draw(); });
+  Lab.onLang(() => {
+    reserveSteamReadout('engPhase', Object.values(PH).flat().map(text => Lab.L(text)));
+    reserveSteamReadout('engRead', Object.keys(EFF).map(engineReadout));
+    updateRead();
+    draw();
+  });
   requestAnimationFrame(frame);
 })();
 /* coal chart */
@@ -584,7 +633,10 @@ chinaStrip('#cnStrip', CNS);
   cv.addEventListener('click', e => { const x = e.clientX - cv.getBoundingClientRect().left, b = bars.find(b => x >= b.x0 && x < b.x1); if (b){ sel = b.y; draw(); } });
   new ResizeObserver(() => requestAnimationFrame(draw)).observe(cv.parentElement);
   new MutationObserver(() => setTimeout(draw, 60)).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
-  Lab.onLang(draw);
+  Lab.onLang(() => {
+    reserveSteamReadout('coalRead', yrs.map(coalReadMarkup));
+    draw();
+  });
 })();
 
 /* ================= Chain mission ================= */

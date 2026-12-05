@@ -142,11 +142,24 @@ header.sheet.hero .lead{max-width:38ch;font-size:clamp(16px,1.75vw,20px)}
   .sheet-chapter{margin-top:5mm}
   .formula-grid{display:block;columns:2;column-gap:5mm}
   .formula-card{break-inside:avoid;display:inline-block;width:100%;margin:0 0 3mm;padding:3mm;box-shadow:none;border-radius:2mm}
+  .formula-card[data-lab-scroll-active]{position:static;max-height:none;overflow:visible}
   .fx-visual,.sheet-testing .formula-card .fx-visual{display:block;margin:0}
   .fx-math{font-size:13pt;text-align:left;overflow:visible}
   .sheet-testing .formula-card:not(.fx-shown) .fx-full,.sheet-testing .formula-card:not(.fx-shown) .fx-note{display:block}
   .sheet-testing .formula-card:not(.fx-shown) .fx-symbols{display:grid}
   .fx-symbols{font-size:9pt}.fx-note{font-size:8.5pt;margin-bottom:0}
+}
+@media screen and (width > 560px) {
+  [data-lab-scroll-panel] { --lab-scroll-enabled: 1; }
+  #fx-pulley-weight[data-lab-scroll-active] .fx-field[data-pulley-scroll] {
+    align-self:start;
+    max-height:var(--pulley-field-height);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:var(--ink-2) transparent;
+  }
+  #fx-pulley-weight[data-lab-scroll-active] .fx-field[data-pulley-scroll]:focus-visible { outline-offset:-3px; }
 }
 </style>
 </head>
@@ -1079,6 +1092,22 @@ function renderMath(root=document){
 function lessonLink(lesson,description){
   return local('a',description,'data-lab-link href="'+esc(lesson)+'"');
 }
+const scrollStageCards = new Set([
+  'extra-work', 'float', 'absolute', 'weight', 'voltage-divider',
+  'speed', 'pulley-distance', 'electric-work', 'gas-fuel', 'heat-balance',
+  'temperature', 'contact', 'resistor-voltage-power', 'force-power', 'meter-reading',
+  'mirror-distance', 'acceleration', 'current', 'series-resistance', 'parallel-voltage',
+  'wave-speed', 'kinetic', 'work', 'pulley-force', 'echo',
+  'electric-power', 'series-current'
+]);
+const scrollPanelCards = new Set([
+  'advantage', 'apparent', 'archimedes', 'balance', 'current-divider',
+  'density', 'efficiency', 'electric-energy', 'engine', 'fuel',
+  'heat', 'hydro', 'joule', 'lever', 'meter-pulses',
+  'mirror-height', 'newton', 'ohm', 'parallel-current', 'parallel-resistance',
+  'period', 'potential', 'power', 'pulley-weight', 'reflection',
+  'resistor-current-power', 'series-voltage'
+]);
 function cardHTML(card){
   const {id,title,left,right,variables,extension}=card;
   const name=local('h4',title,'id="name-'+id+'"');
@@ -1094,7 +1123,9 @@ function cardHTML(card){
   const speaker=local('button',Lab.UI.listen,'class="speak fx-say" type="button"');
   const calculator='<details class="fx-calculator-box fx-study">'+local('summary',both('Open calculator','打开计算器'))+
     '<div class="fx-calculator"></div></details>';
-  return '<article class="formula-card card" id="fx-'+id+'" aria-labelledby="name-'+id+'">'+category+name+
+  const scrollStage=scrollStageCards.has(id)?' data-lab-scroll-stage':'';
+  const scrollPanel=scrollPanelCards.has(id)?' data-lab-scroll-panel':'';
+  return '<article class="formula-card card" id="fx-'+id+'" aria-labelledby="name-'+id+'"'+scrollStage+scrollPanel+'>'+category+name+
     '<div class="fx-visual">'+full+blank+diagram+'</div>'+symbolsBlock+action+note+calculator+
     '<div class="fx-links fx-study">'+lesson+speaker+'</div></article>';
 }
@@ -1197,6 +1228,37 @@ function fillOptions(select,choices,selected){
   select.replaceChildren(...choices.map(({q,i})=>new Option(symbolName(q),i)));
   select.value=selected;
 }
+// K1 skips a panel inside another scrollport. Keep the pulley field usable
+// when the enclosing formula card is itself scrolling.
+function setupPulleyFieldScroll(card,details,stage,panel){
+  if(!window.ResizeObserver)return;
+  const desktop=matchMedia('screen and (width > 560px)');
+  function refresh(){
+    const align=stage.style.alignSelf;
+    stage.style.alignSelf='start';
+    const left=stage.getBoundingClientRect(),right=panel.getBoundingClientRect();
+    stage.style.alignSelf=align;
+    const limit=Math.floor(left.height);
+    const scrolls=desktop.matches && details.open && card.hasAttribute('data-lab-scroll-active') &&
+      left.width>0 && right.width>0 && right.left>=left.right-1 &&
+      Math.max(right.height,panel.scrollHeight)>limit+1;
+    if(scrolls){
+      panel.style.setProperty('--pulley-field-height',limit+'px');
+      panel.setAttribute('tabindex','0');
+      panel.setAttribute('data-pulley-scroll','');
+    }else if(panel.hasAttribute('data-pulley-scroll')){
+      panel.style.removeProperty('--pulley-field-height');
+      panel.removeAttribute('tabindex');
+      panel.removeAttribute('data-pulley-scroll');
+    }
+  }
+  const observer=new ResizeObserver(refresh);
+  observer.observe(stage);
+  observer.observe(panel);
+  new MutationObserver(refresh).observe(card,{attributeFilter:['data-lab-scroll-active']});
+  details.addEventListener('toggle',refresh);
+  desktop.addEventListener('change',refresh);
+}
 function calculator(card){
   const el=$('#fx-'+card.id),root=$('.fx-calculator',el),diagram=$('canvas',el),details=$('details',el);
   const vars=card.variables,withKnown=card.calculate===equalChain,choices=vars.map((q,i)=>({q,i}));
@@ -1218,6 +1280,12 @@ function calculator(card){
     '<p class="fx-axis-caption" data-nopy></p></div>'+
     (challenge?'<div class="adv-box">'+local('strong',both('Challenge','挑战'))+' '+local('span',challenge)+'</div>':'')+'</div>';
   state.fields=$$('.fx-field',root).map(row=>({row,input:$('input',row),unit:$('select',row)}));
+  if(card.id==='pulley-weight'){
+    const stage=state.fields[1].row,panel=state.fields[2].row;
+    stage.setAttribute('data-lab-scroll-stage','');
+    panel.setAttribute('data-lab-scroll-panel','');
+    setupPulleyFieldScroll(el,details,stage,panel);
+  }
   state.output=$('.fx-result',root);
   state.outputUnits=$('.fx-output-unit',root);
   state.steps=$('.fx-steps',root);

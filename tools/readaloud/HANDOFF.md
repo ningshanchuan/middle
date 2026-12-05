@@ -299,3 +299,69 @@ export (`tools/tts/gen.ps1`):
   Codex's sandbox cannot start headless Chromium (each try opened a "chrome-headless-shell.exe - Application Error"
   dialog), so browser tests run outside the sandbox with the installed Chrome (`channel="chrome"` in Playwright).
 - Never delete folders recursively (`rm -rf`); list them for the user to delete.
+
+## Home TTS server backend
+
+The home worker uses the MOSS-TTS v1.5 8B server at `http://10.0.0.31:8000`.
+The operator sets server batch size to 1 and authorizes real requests via the reviewer's
+`F:\labtmp_home\SERVER_OK` file. The recorder and comparison hold the same process lock.
+Keep other clients off the endpoint during either run. Startup checks all three IDs at
+`GET /v1/voices` and reads `batch.in_use` from `GET /health`. The client caps in-flight
+requests at `min(1, batch.in_use)` and refuses synthesis if capacity is zero or invalid.
+Each take is one speech POST with `chunk_chars: 300` and Colab's pause markers. The
+worker logs clips over 300 characters or containing a blank line as `needs splitting at the source`
+and continues to the next clip. A missing or unexpected `X-Chunks` value fails the clip
+without retrying it. The expected value is `1`.
+
+Run from the `science-lab` checkout on the content PC.
+
+```powershell
+$env:UV_PYTHON_INSTALL_DIR = 'F:\labtmp_uv\py'
+$env:TEMP = 'F:\labtmp_uv\tmp'
+$env:TMP = $env:TEMP
+$uv = 'C:\Users\Shanchuan\.local\bin\uv.exe'
+$deps = @('--no-project', '--cache-dir', 'F:\labtmp_uv\home-cache', '--python', '3.12',
+  '--with', 'faster-whisper', '--with', 'librosa', '--with', 'imageio-ffmpeg',
+  '--with', 'opencc-python-reimplemented', '--with', 'whisper-normalizer')
+& $uv run --offline @deps python -B tools/readaloud/home_test.py
+& $uv run @deps python tools/readaloud/home_worker.py --lesson worldhistory/wh-crusades --langs zh,en --dry-run
+```
+
+After the operator authorizes recording, this records one lesson in Chinese then English
+and leaves the audio and status updates in the local checkouts.
+
+```powershell
+& $uv run @deps python tools/readaloud/home_worker.py --lesson worldhistory/wh-crusades --langs zh,en --no-push
+```
+
+The worker uses five QA rounds by default, each with a distinct seed. `send_tokens` in
+`home_settings.json` defaults to true. It enables poem and prose duration targets and
+the configured `moss_item` duration retries. The server accepts integer `tokens` from
+1 to 4000 for a single piece and computes the generation budget as `min(4096, tokens + 87)`.
+The client sends the voice ID without a reference transcript. It requests 24 kHz mono WAV
+with `response_format: "wav"` and `postprocess: false`. QA and Colab's −16 LUFS MP3 writer
+receive the same untrimmed PCM. The upstream worker also writes manifests, `timing.js`,
+the ledger and `qa_review.tsv`.
+
+The client times out after 15 minutes, honors `Retry-After` on HTTP 503, and waits
+5 minutes after a drop, timeout or GPU error. It refreshes `GET /health` after each
+failed request and any required back-off. All checks count toward the comparison's HTTP
+ceiling. Three failures within an hour stop the worker.
+The recovery record persists across restarts. `F:\labtmp_home\worker.log` records failures,
+wall-clock throughput and throughput computed from `X-Gen-Seconds`.
+
+Run the comparison with the same setup. With no `SERVER_OK` it measures the live baseline
+only. Use `--baseline-only` to measure the baseline regardless of the file.
+
+```powershell
+& $uv run @deps python tools/readaloud/home_compare.py --max-http-requests 20
+```
+
+Open `F:\labtmp_home\compare\index.html` for 8 Chinese explanation clips, 4 Chinese poems,
+and 8 English clips selected from the live manifests and the matching `serena moss8b`
+ledger rows. The page shows durations, pace, median F0, LUFS, edge silence and CPU Whisper
+transcripts and errors, including raw WAV edge silence when available. Whisper large-v3-turbo
+uses the existing model under `F:\labtmp_uv\whisper-large-v3-turbo` when present.
+The first failed synthesis stops the comparison. A local journal prevents accidental replay.
+The default 20-HTTP-request ceiling includes health and voice preflight. A full 20-pair
+comparison requires operator authorization for 22 HTTP requests with `--max-http-requests 22`.
