@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-Driving Cars · 自动驾驶 | Genius Classroom 天才课堂</title>
+<meta name="description" content="Look through three kinds of sensors, train a tiny detector, and test a self-driving car at a crossing. 比较三种传感器、训练目标检测器、测试自动驾驶汽车怎样通过路口。">
+<link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/cs/self-driving.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/cs/self-driving.html?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://shanchuan.org/middle/cs/self-driving.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Self-Driving Cars · 自动驾驶">
+<meta property="og:url" content="https://shanchuan.org/middle/cs/self-driving.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Self-Driving Cars: How a Car Learns to See and Decide","alternateName":"自动驾驶：汽车怎样看路、怎样做决定","url":"https://shanchuan.org/middle/cs/self-driving.html","inLanguage":["en","zh-Hans"],"educationalLevel":"Grades 6–9","learningResourceType":"Interactive lesson","isAccessibleForFree":true}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="self-driving/lesson.css">
+<script src="../shared/catalog.js"></script>
+<script src="../shared/lab.js"></script>
+<script src="../shared/photos.js"></script>
+</head>
+<body data-subject="cs" data-topic="self-driving">
+<a class="drive-skip" href="#drive-main" data-zh="跳到互动内容">Skip to activities</a>
+<div id="lab-nav"></div>
+<header class="hero wrap drive-hero">
+  <h1 data-zh="自动驾驶">Self-Driving Cars</h1>
+  <p class="lead" data-zh="雾里有个骑车人。汽车能发现吗？">There’s a cyclist in the fog. Can the car spot them?</p>
+</header>
+<main id="drive-main" tabindex="-1">
+<section class="wrap" id="sensors" data-nav="Sensors" data-nav-zh="传感器" aria-label="Sensors" data-zh-aria-label="传感器">
+  <div class="drive-grid" data-fs>
+    <figure class="drive-figure">
+      <canvas id="street" class="drive-canvas" width="768" height="480" role="img" aria-labelledby="streetTag streetCaption"></canvas>
+      <div class="scene-tag"><span class="scene-dot" aria-hidden="true"></span><span id="streetTag"></span></div>
+      <figcaption id="streetCaption"></figcaption>
+    </figure>
+    <div class="drive-panel" id="sensorPanel">
+      <h2 data-zh="雾中找一找">See through the fog</h2>
+      <p id="sensorQuestion" data-zh="起雾后，摄像头还能看清骑车人吗？">Will the camera still show the cyclist clearly in fog?</p>
+      <div class="drive-actions" id="fogGuess" role="group" aria-labelledby="sensorQuestion">
+        <button type="button" class="drive-btn" data-action="fog-clear" data-zh="能看清">Yes, clearly</button>
+        <button type="button" class="drive-btn" data-action="fog-faint" data-zh="会变模糊">They’ll fade</button>
+      </div>
+      <div id="sensorControls" hidden>
+        <div class="drive-segment" role="group" aria-label="Sensor view" data-zh-aria-label="传感器视图">
+          <button type="button" data-action="camera" aria-pressed="true" data-zh="摄像头">Camera</button>
+          <button type="button" data-action="lidar" aria-pressed="false" data-zh="激光雷达">Lidar</button>
+          <button type="button" data-action="radar" aria-pressed="false" data-zh="毫米波雷达">Radar</button>
+        </div>
+        <details class="drive-more" id="sensorWeather">
+          <summary data-zh="换个天气或时间">Change the conditions</summary>
+          <div class="drive-segment drive-conditions" role="group" aria-label="Street conditions" data-zh-aria-label="街道环境">
+          <button type="button" data-action="day" aria-pressed="false" data-zh="晴天">Clear</button>
+          <button type="button" data-action="fog" aria-pressed="true" data-zh="雾天">Fog</button>
+          <button type="button" data-action="night" aria-pressed="false" data-zh="夜晚">Night</button>
+          </div>
+        </details>
+        <label class="drive-range" id="lidarControl" hidden>
+          <span data-zh="旋转三维点云">Rotate the 3D point cloud</span><output id="lidarAngle" for="lidarRotate"></output>
+          <input id="lidarRotate" type="range" min="-60" max="60" step="10" value="0">
+        </label>
+      </div>
+      <div class="drive-live" role="status"><p id="sensorFeedback" class="drive-feedback" hidden></p></div>
+      <p id="lidarHelp" class="drive-note" hidden></p>
+      <p id="fusionNote" class="drive-note" hidden data-zh="★ 你看过三种传感器的读数了。把这些线索合起来，叫传感器融合。">★ You tried all three views. Putting their clues together is called sensor fusion.</p>
+      <div class="drive-actions">
+        <button type="button" class="drive-btn quiet" id="sensorReset" data-action="sensor-reset" hidden data-zh="重置">Reset</button>
+        <a class="drive-btn next" id="toLabels" href="#label" hidden data-zh="给物体贴标签 →">Label what you see →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="label" data-nav="Detection" data-nav-zh="目标检测">
+  <div class="sec-head"><h2 data-zh="教汽车认物体">Teach the car what it sees</h2></div>
+  <div class="drive-grid" data-fs>
+    <figure class="drive-figure">
+      <div class="draw-stage" id="drawStage">
+        <canvas id="labelCanvas" class="drive-canvas" width="768" height="480" role="img" aria-labelledby="labelTag labelCaption"></canvas>
+        <div id="boxLayer" aria-hidden="true"></div>
+      </div>
+      <div class="scene-tag"><span class="scene-dot" aria-hidden="true"></span><span id="labelTag"></span></div>
+      <figcaption id="labelCaption"></figcaption>
+    </figure>
+    <div class="drive-panel" id="labelPanel">
+      <h3 id="labelTitle"></h3>
+      <p id="labelPrompt"></p>
+      <div class="drive-actions" id="labelStart" role="group" aria-labelledby="labelPrompt">
+        <button type="button" class="drive-btn" data-action="test-person" data-zh="会认成行人">A person</button>
+        <button type="button" class="drive-btn" data-action="test-other" data-zh="会认成别的东西">Something else</button>
+      </div>
+      <div class="drive-actions" id="labelNames" role="group" aria-label="Object labels" data-zh-aria-label="物体标签" hidden>
+        <button type="button" class="drive-btn quiet" data-action="label-person" data-zh="行人">Person</button>
+        <button type="button" class="drive-btn quiet" data-action="label-bike" data-zh="自行车">Bike</button>
+        <button type="button" class="drive-btn quiet" data-action="label-car" data-zh="汽车">Car</button>
+        <button type="button" class="drive-btn quiet" data-action="label-sign" data-zh="停车标志">Stop sign</button>
+      </div>
+      <div class="drive-live" role="status"><div id="labelResult" class="drive-feedback" hidden>
+        <p id="labelMessage"></p><p id="labelDetail" hidden></p>
+      </div></div>
+      <div class="drive-actions">
+        <button type="button" class="drive-btn quiet" id="autoBox" data-action="auto-box" hidden data-zh="用参考框">Use guide box</button>
+        <button type="button" class="drive-btn" id="labelAdvance" data-action="label-advance" hidden></button>
+        <button type="button" class="drive-btn quiet" id="labelCompare" data-action="label-compare" hidden></button>
+        <button type="button" class="drive-btn quiet" id="labelReset" data-action="label-reset" hidden data-zh="重置">Reset</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="junction" data-nav="Junction" data-nav-zh="路口">
+  <div class="sec-head"><h2 data-zh="谁会先到路口？">Who gets to the crossing first?</h2></div>
+  <div class="drive-grid" data-fs>
+    <figure class="drive-figure">
+      <canvas id="junctionCanvas" class="drive-canvas" width="768" height="480" role="img" aria-labelledby="junctionTag junctionCaption"></canvas>
+      <div class="scene-tag"><span class="scene-dot" aria-hidden="true"></span><span id="junctionTag"></span></div>
+      <figcaption id="junctionCaption"></figcaption>
+    </figure>
+    <div class="drive-panel" id="junctionPanel">
+      <h3 id="junctionTitle"></h3>
+      <p id="junctionPrompt"></p>
+      <div class="drive-actions" id="junctionGuess" role="group" aria-labelledby="junctionPrompt">
+        <button type="button" class="drive-btn" data-action="guess-car" data-zh="汽车先到">Car first</button>
+        <button type="button" class="drive-btn" data-action="guess-rider" data-zh="骑车人先到">Cyclist first</button>
+      </div>
+      <div class="drive-actions" id="junctionActions" hidden>
+        <button type="button" class="drive-btn" id="runJunction" data-action="run-junction" data-zh="运行测试">Run test</button>
+        <button type="button" class="drive-btn quiet" data-action="reset-junction" data-zh="重置">Reset</button>
+      </div>
+      <div id="junctionTools" hidden>
+        <div class="drive-segment" role="group" aria-label="Planning rule" data-zh-aria-label="规划规则">
+          <button type="button" data-action="look-now" aria-pressed="true" data-zh="只看眼前">Check now</button>
+          <button type="button" data-action="look-ahead" aria-pressed="false" data-zh="预测路线">Look ahead</button>
+        </div>
+        <details class="drive-more" id="junctionMore">
+          <summary data-zh="挑战：换路况或调整间距">Challenge: change the scene or gap</summary>
+          <label class="drive-range" id="marginControl" hidden>
+          <span data-zh="最少要留多远？">How much space should we aim for?</span>
+          <output id="marginValue" for="margin"></output>
+          <input type="range" id="margin" min="1" max="4" step="1" value="2">
+          </label>
+          <p id="marginHelp" class="drive-note"></p>
+          <div class="drive-segment drive-conditions" role="group" aria-label="Road scene" data-zh-aria-label="路况">
+            <button type="button" data-action="cross-bike" aria-pressed="true" data-zh="骑车人">Cyclist</button>
+            <button type="button" data-action="cross-person" aria-pressed="false" data-zh="行人">Pedestrian</button>
+            <button type="button" data-action="cross-car" aria-pressed="false" data-zh="来车">Other car</button>
+          </div>
+          <p data-zh="选“预测路线”，用同一个目标间距试完三种路况。每次都能达到目标吗？">Use Look ahead and keep the same target gap. Can you meet it in all three scenes?</p>
+          <p data-zh="这里用圆形估算车和通行者的大小。他们沿固定路线匀速移动。">This model treats vehicles and people as circles. They follow fixed paths at constant speeds.</p>
+        </details>
+      </div>
+      <div class="drive-live" role="status"><div class="drive-feedback" id="junctionResult" hidden>
+        <p id="junctionMessage"></p><p id="junctionDetail"></p>
+      </div><div class="gap-meter" id="gapMeter" hidden>
+        <p id="gapReadout"></p><div class="gap-track" aria-hidden="true"><i id="gapFill"></i></div>
+      </div></div>
+      <p id="junctionStar" class="drive-star" hidden data-zh="★ 同样的规则和间距，三种路况都过关了。">★ Same rule, same target. You passed all three scenes.</p>
+      <p id="junctionNextHint" class="drive-note" hidden data-zh="切换到“预测路线”，再跑一次，看看能不能留出更多空间。">Switch to Look ahead. Run it again and see if the gap grows.</p>
+    </div>
+  </div>
+  <div class="drive-loop" id="driveLoop" role="group" aria-label="The driving loop" data-zh-aria-label="自动驾驶循环" hidden>
+    <p data-drive-combined><b data-zh="感知">Sense</b> <span data-zh="用传感器找出周围有什么。">Use sensors to tell what’s nearby.</span></p>
+    <p data-drive-combined><b data-zh="规划">Plan</b> <span data-zh="预测其他人的路线，再选自己的路线。">Predict other people’s paths and choose one for the car.</span></p>
+    <p data-drive-combined><b data-zh="执行">Act</b> <span data-zh="转向、制动或加速，然后重新感知。">Steer, brake, or speed up, then sense again.</span></p>
+  </div>
+</section>
+
+<section class="wrap" id="levels" data-nav="Automation" data-nav-zh="自动化分级">
+  <div class="sec-head"><h2 data-zh="谁在开车？">Who’s driving?</h2></div>
+  <div class="drive-grid">
+    <div class="level-stage" id="levelStage">
+      <div class="level-road" aria-hidden="true">
+        <div class="level-windows"></div><div class="level-road-glow"></div><div class="level-car"><i></i><b></b></div>
+      </div>
+      <div class="level-display"><strong id="levelNumber"></strong><p id="levelRole"></p></div>
+    </div>
+    <div class="drive-panel">
+      <p id="levelQuestion" data-zh="在 4 级无人驾驶出租车里，乘客需要准备接管吗？">In a Level 4 robotaxi, must a passenger be ready to take over?</p>
+      <div class="drive-actions" id="levelGuess" role="group" aria-labelledby="levelQuestion">
+        <button type="button" class="drive-btn" data-action="level-human" data-zh="需要">Yes</button>
+        <button type="button" class="drive-btn" data-action="level-system" data-zh="不需要">No</button>
+      </div>
+      <div class="drive-live" role="status"><p id="levelReply" class="drive-feedback" hidden></p></div>
+      <div id="levelControls" hidden>
+      <label class="drive-range level-range">
+        <span data-zh="滑动查看 0 到 5 级">Explore Levels 0–5</span><output id="levelValue" for="levelSlider"></output>
+        <input id="levelSlider" type="range" min="0" max="5" step="1" value="2">
+      </label>
+      <div class="drive-actions">
+        <button type="button" class="drive-btn quiet" id="levelCompare" data-action="level-compare"></button>
+        <button type="button" class="drive-btn quiet" data-action="level-reset" data-zh="重置">Reset</button>
+      </div>
+      <div class="drive-feedback" role="status"><p id="levelExample"></p><p id="levelWhy"></p></div>
+      <p class="drive-note" data-zh="分级针对正在使用的功能。一辆车可以有多种功能。">A level describes the feature in use. One car can have several features.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="decisions" data-nav="Safety" data-nav-zh="安全思考">
+  <div class="sec-head"><h2 data-zh="把难题交给你">Make the call</h2></div>
+  <div class="drive-case">
+    <div class="case-art" id="caseArt" aria-hidden="true"><span></span><i></i><b></b></div>
+    <div class="drive-panel">
+      <p id="caseProgress" class="drive-note"></p>
+      <h3 id="caseTitle"></h3>
+      <p id="caseQuestion"></p>
+      <div class="drive-actions" id="caseChoices" role="group" aria-labelledby="caseQuestion">
+        <button type="button" class="drive-btn quiet" data-action="case-0"></button>
+        <button type="button" class="drive-btn quiet" data-action="case-1"></button>
+      </div>
+      <div class="drive-live" role="status"><p id="caseMessage" class="drive-feedback" hidden></p></div>
+      <div class="drive-actions">
+        <button type="button" class="drive-btn next" id="caseNext" data-action="case-next" hidden></button>
+        <button type="button" class="drive-btn quiet" id="caseReset" data-action="case-reset" hidden data-zh="重置">Reset</button>
+      </div>
+    </div>
+  </div>
+  <p id="crossingTip" class="drive-note crossing-tip" hidden data-zh="现实中过街时，请走斑马线，留意各个方向。过街前确认来车已经停稳。">On real streets, use a crosswalk and look in every direction. Wait for approaching cars to stop fully.</p>
+</section>
+
+<section class="wrap" id="real" data-nav="Real cars" data-nav-zh="实拍与视频">
+  <div class="sec-head"><h2 data-zh="到真实街道上看看">Spot the sensors on real streets</h2></div>
+  <div id="driveGallery"></div>
+  <dialog id="driveMedia" class="drive-media" aria-labelledby="mediaCaption">
+    <button type="button" class="drive-btn quiet" id="closeMedia" data-action="media-close" data-zh="关闭">Close</button>
+    <div id="mediaFrame"></div>
+    <p id="mediaCaption"></p>
+    <p id="mediaCredit"></p>
+    <p id="mediaHelp" hidden></p>
+    <p id="mediaImageError" hidden></p>
+    <a class="drive-btn quiet" id="mediaSource" target="_blank" rel="noopener"></a>
+  </dialog>
+  <p class="drive-note" data-zh="视频由相关公司发布。它们展示了汽车的功能。">The companies made these videos to show what their cars can do.</p>
+  <div class="drive-city">
+    <p data-drive-combined><span data-zh="美国：Waymo 在菲尼克斯和旧金山湾区等地的指定区域提供无人驾驶载客服务。">US · Waymo offers driverless rides in parts of Phoenix and the San Francisco Bay Area.</span> <a href="https://support.google.com/waymo/answer/9059119?hl=en" target="_blank" rel="noopener" data-zh="Waymo 服务区域">Waymo service areas</a></p>
+    <p data-drive-combined><span data-zh="中国 · 2026 年，萝卜快跑恢复了武汉部分地区的预约。">China · Apollo Go bookings resumed in parts of Wuhan in 2026.</span> <a href="https://avwhere.com/cities/cn-hubei-wuhan/" target="_blank" rel="noopener" data-zh="武汉运营记录">Wuhan service record</a></p>
+  </div>
+  <details class="drive-more drive-sources">
+    <summary data-zh="资料来源与课程对应">Sources and curriculum connections</summary>
+    <ul>
+      <li><a href="https://saemobilus.sae.org/standards/j3016_202609-taxonomy-definitions-terms-related-driving-automation-systems-road-motor-vehicles" target="_blank" rel="noopener" data-zh="SAE J3016：自动驾驶分级">SAE J3016: driving automation levels</a></li>
+      <li><a href="https://waymo.com/waymo-driver/" target="_blank" rel="noopener" data-zh="Waymo：车载传感器与行驶规划">Waymo: vehicle sensors and planning</a></li>
+      <li><a href="https://www.nhtsa.gov/road-safety/pedestrian-safety" target="_blank" rel="noopener" data-zh="美国国家公路交通安全管理局：行人安全">NHTSA: pedestrian safety</a></li>
+      <li><a href="https://group.mercedes-benz.com/technology/autonomous-driving/driving/drive-pilot-95-kmh.html" target="_blank" rel="noopener" data-zh="梅赛德斯-奔驰：德国的 3 级驾驶功能">Mercedes-Benz: Level 3 operation in Germany</a></li>
+      <li><a href="https://english.wuhan.gov.cn/H_1/NWP/202212/t20221227_2120473.shtml" target="_blank" rel="noopener" data-zh="武汉市政府：2022 年萝卜快跑运营情况">Wuhan Municipal Government: Apollo Go’s 2022 deployment</a></li>
+    </ul>
+    <p><a href="https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582361024968.pdf#page=53" target="_blank" rel="noopener" data-zh="中国 · 义务教育信息科技课程标准：人工智能与物联网拓展">China · Information technology enrichment on AI and the Internet of Things</a></p>
+    <p data-drive-combined><a href="https://ai4k12.org/resources/big-ideas-poster/" target="_blank" rel="noopener" data-zh="美国 AI4K12 五大理念">US AI4K12 Five Big Ideas</a> <span data-zh="：感知、表征与推理、学习、自然交互、社会影响。">cover perception, representation and reasoning, learning, natural interaction, and societal impact.</span></p>
+    <p data-drive-combined><a href="https://csteachers.org/wp-content/uploads/2025/03/2017-csta-k12-computer-science-standards-al.pdf#page=17" target="_blank" rel="noopener" data-zh="美国 CSTA 2-AP-17（2017 年）">US CSTA 2-AP-17 (2017)</a> <span data-zh="：设计多种测试情境，检验并改进程序。">calls for testing and refining programs with a range of cases.</span></p>
+  </details>
+</section>
+
+<section class="wrap" id="quiz-section" data-nav="Quiz" data-nav-zh="测验">
+  <div class="sec-head"><h2 data-zh="自动驾驶小测验">Self-driving quiz</h2></div>
+  <div class="game card drive-quiz" id="quiz"></div>
+  <button class="drive-btn quiet quiz-restart" type="button" id="quizRestart" data-zh="重开测验" hidden>Restart quiz</button>
+  <div class="drive-links">
+    <a href="robotics-control.html" data-lab-link data-zh="机器人反馈控制">Robot feedback</a>
+    <a href="neural-networks.html" data-lab-link data-zh="神经网络">Neural networks</a>
+    <a href="ai-agents.html" data-lab-link data-zh="AI 智能体">AI agents</a>
+    <a href="../physics/light.html" data-lab-link data-zh="光与反射">Light and reflection</a>
+    <a href="../physics/waves.html" data-lab-link data-zh="波的世界">Waves</a>
+  </div>
+</section>
+</main>
+<div id="lab-footer"></div>
+<script src="self-driving/visuals.js"></script>
+<script src="self-driving/lesson.js"></script>
+</body>
+</html>

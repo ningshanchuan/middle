@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choreography Studio: Make the Dancers Move · 编舞工作室：让舞者动起来 | Genius Classroom 天才课堂</title>
+<meta name="description" content="Choreograph eight counts, send an arm wave across the stage, and draw paths for your dancers. 给舞者编排八拍动作，掀起接力式的手臂波浪，再设计走位路线。">
+<link rel="canonical" href="https://shanchuan.org/middle/art/choreo-studio.html">
+<link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/art/choreo-studio.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/art/choreo-studio.html?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://shanchuan.org/middle/art/choreo-studio.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Choreography Studio · 编舞工作室">
+<meta property="og:description" content="Build and play your own eight-count dance. 编出自己的八拍舞段。">
+<meta property="og:url" content="https://shanchuan.org/middle/art/choreo-studio.html">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="choreo-studio/studio.css">
+<script src="../shared/catalog.js"></script>
+<script>
+  // Let the shared shell identify this lesson when its direct URL is opened before release.
+  {
+    const art = window.LAB_CATALOG?.find(subject => subject.id === 'art');
+    const topic = art?.soon?.find(entry => entry.id === 'choreo-studio');
+    if (topic && !art.topics.some(entry => entry.id === topic.id)) art.topics = [...art.topics, topic];
+  }
+</script>
+<script src="../shared/lab.js"></script>
+<script defer src="choreo-studio/stage.js"></script>
+<script defer src="choreo-studio/studio.js"></script>
+</head>
+<body data-subject="art" data-topic="choreo-studio">
+<div id="lab-nav"></div>
+<header class="hero wrap cs-hero">
+  <h1 data-zh="编舞工作室">Choreography Studio</h1>
+  <p class="lead" data-zh="先让手臂波浪传遍舞台，再编一段自己的八拍舞。">Send a wave across the stage. Then make an eight-count dance of your own.</p>
+</header>
+<main>
+<section class="wrap" id="studio" data-nav="Studio" data-nav-zh="工作室">
+  <div class="cs-studio card">
+    <div class="cs-stage-column">
+      <figure class="cs-figure">
+        <div class="cs-stage" id="stageBox" data-fs>
+          <canvas id="stageCanvas" aria-hidden="true"></canvas>
+          <div class="cs-marks" id="stageMarks" role="group" hidden></div>
+          <div class="cs-stage-top">
+            <span id="viewLabel">Audience view</span>
+            <span id="stageCount">Count 1</span>
+          </div>
+          <span class="cs-edge" id="audienceEdge" data-zh="观众席 ↓" hidden>Audience ↓</span>
+        </div>
+        <figcaption id="stageCaption">Watch which pair lifts first.</figcaption>
+      </figure>
+      <div class="cs-transport" id="transport" hidden>
+        <button class="cs-btn cs-primary" id="play" type="button">▶ Play dance</button>
+        <button class="cs-btn" id="sound" type="button" aria-pressed="false">Sound off</button>
+        <div class="cs-views" role="group" id="views">
+          <button class="cs-btn" type="button" data-view="audience" data-zh="观众席" aria-pressed="true">Audience</button>
+          <button class="cs-btn" type="button" data-view="overhead" data-zh="俯视" aria-pressed="false">Overhead</button>
+        </div>
+      </div>
+      <div class="cs-timeline" id="timeline" role="group" hidden></div>
+    </div>
+    <div class="cs-controls">
+      <div id="introPanel">
+        <h2 data-zh="波浪会怎么传？">Will the wave travel?</h2>
+        <p data-zh="就像看台上的人浪。猜猜舞者会怎么抬手，再看结果。">Think of a wave in the stands. Tap a guess to see what happens.</p>
+        <div class="cs-stack">
+          <button class="cs-btn cs-choice" type="button" data-guess="together" data-zh="大家一起抬">All at once</button>
+          <button class="cs-btn cs-choice" type="button" data-guess="ripple" data-zh="一组接一组">One pair after another</button>
+        </div>
+        <p class="cs-note" id="introNote" role="status" hidden></p>
+        <div class="cs-row">
+          <button class="cs-btn" id="compare" type="button" hidden></button>
+          <button class="cs-btn cs-quiet" id="openEditor" type="button" data-zh="自己编一段 →">Make my own →</button>
+        </div>
+      </div>
+      <div id="editorPanel" hidden>
+        <div class="cs-editor-heading">
+          <h2 data-zh="编你的八拍">Make eight counts</h2>
+          <button class="cs-btn cs-quiet" id="reset" type="button" data-zh="↺ 重置">↺ Reset</button>
+        </div>
+        <div class="cs-editor-tabs">
+          <button class="cs-btn" type="button" data-panel="moves" data-zh="动作" aria-controls="movesPanel">Moves</button>
+          <button class="cs-btn" type="button" data-panel="space" data-zh="走位" aria-controls="spacePanel">Spacing</button>
+          <button class="cs-btn" type="button" data-panel="timing" data-zh="节奏" aria-controls="timingPanel">Timing</button>
+        </div>
+        <div id="challengeGuide" hidden>
+          <p class="cs-note" id="activeChallenge" role="status"></p>
+          <div class="cs-row">
+            <button class="cs-btn cs-primary" id="repairPath" type="button" data-zh="在第 2 拍试试 V 形" hidden>Try a V on count 2</button>
+            <button class="cs-btn cs-quiet" id="leaveChallenge" type="button" data-zh="↶ 返回我的舞段">↶ Back to my dance</button>
+          </div>
+        </div>
+        <p class="cs-note" id="editNotice" role="status" hidden></p>
+        <div class="cs-panel" id="movesPanel">
+          <p id="editCount" class="cs-panel-title"></p>
+          <div id="levelQuick" hidden>
+            <p data-zh="猜猜哪个姿势更像过山车俯冲？点一下看看。">Which pose feels like a coaster dropping? Pick a height and see.</p>
+            <div class="cs-row">
+              <button class="cs-btn" type="button" data-quick-level="low" data-zh="蹲低一点">Crouch lower</button>
+              <button class="cs-btn" type="button" data-quick-level="high" data-zh="站高一点">Reach higher</button>
+            </div>
+          </div>
+          <div class="cs-palette" id="moves" role="group"></div>
+          <p class="cs-note" id="moveNote" role="status"></p>
+          <details class="cs-details" id="moreMoves">
+            <summary data-zh="试试更多动作">Try more moves</summary>
+            <div class="cs-palette" id="extraMoves"></div>
+          </details>
+          <details class="cs-details" id="poseTools">
+            <summary data-zh="换高度和朝向">Change level and facing</summary>
+            <p data-zh="高度是身体的高低。朝向是舞者面朝的方向。">Level means how high the body is. Facing means which way the dancer looks.</p>
+            <div class="cs-fields">
+              <label><span data-zh="高度">Level</span><select id="level"></select></label>
+              <label><span data-zh="朝向">Facing</span><select id="facing"></select></label>
+            </div>
+          </details>
+        </div>
+        <div class="cs-panel" id="spacePanel" hidden>
+          <p id="spaceCount" class="cs-panel-title"></p>
+          <div id="pathGuess" hidden>
+            <p data-zh="留意第 1 拍通往第 2 拍的虚线。两位舞者会在中途相遇吗？">Look at the dashed routes from count 1 to 2. Will two dancers meet halfway?</p>
+            <div class="cs-row">
+              <button class="cs-btn cs-choice" data-path-guess="meet" type="button" data-zh="会碰面">They’ll meet</button>
+              <button class="cs-btn cs-choice" data-path-guess="clear" type="button" data-zh="能错开">They’ll miss</button>
+            </div>
+          </div>
+          <div id="spaceTools">
+            <div class="cs-row" id="formations"></div>
+            <details class="cs-details">
+              <summary data-zh="试试更多队形">Try more shapes</summary>
+              <div class="cs-row" id="extraFormations"></div>
+            </details>
+            <p class="cs-note" id="routeNote" role="status"></p>
+            <button class="cs-btn" id="findCrossing" type="button" data-zh="定位拥挤路线 ↗" hidden>Find the crowded route ↗</button>
+          </div>
+          <details class="cs-details" id="spacingTools">
+            <summary data-zh="微调站位与人数">Fine-tune positions and cast</summary>
+            <p data-zh="可以拖动编号。也可以选一个编号，再用方向键移动。">Drag a number, or select one and move it with the arrows.</p>
+            <p data-zh="这里检查的是地面站位之间的距离。排练时还要给身体和手脚留空间。">This checks floor marks. Real dancers also need room for their bodies and limbs.</p>
+            <div class="cs-row" id="dancerPicker"></div>
+            <div class="cs-row cs-nudges" id="nudges"></div>
+            <label class="cs-cast"><span data-zh="舞者人数">Dancers</span><select id="cast">
+              <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+            </select></label>
+          </details>
+        </div>
+        <div class="cs-panel" id="timingPanel" hidden>
+          <div class="cs-row">
+            <button class="cs-btn" type="button" data-timing="unison" data-zh="一起跳">Move together</button>
+            <button class="cs-btn" type="button" data-timing="canon" data-zh="接力跳">Send a ripple</button>
+          </div>
+          <p class="cs-note" id="timingNote" role="status"></p>
+          <details class="cs-details">
+            <summary data-zh="试试镜像和变速">Try a mirror or change speed</summary>
+            <button class="cs-btn" type="button" id="mirror" data-zh="左右翻转">Flip left and right</button>
+            <p id="mirrorNote" hidden data-zh="像照镜子一样，右半场舞者的动作左右翻转。">The dancers on the right flip their moves, like a reflection.</p>
+            <label class="cs-track"><span data-zh="伴奏">Backing track</span><select id="track"></select></label>
+            <button class="cs-btn" id="slow" type="button" data-zh="半速">Half speed</button>
+            <p class="cs-speed" id="rate" role="status"></p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+  <noscript><p><span lang="en">Enable JavaScript to play.</span> <span lang="zh-Hans">请启用 JavaScript 后再玩。</span></p></noscript>
+</section>
+
+<section class="wrap" id="missions" data-nav="Challenges" data-nav-zh="挑战">
+  <div class="sec-head">
+    <h2 data-zh="舞台挑战">Stage challenges</h2>
+  </div>
+  <div class="cs-missions">
+    <article class="card cs-mission">
+      <div class="cs-mission-art cs-ripple-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <h3 data-zh="把波浪传下去">Send a ripple</h3>
+      <p data-zh="让一个动作像人浪一样传遍舞台。">Make one move travel like a wave in the stands.</p>
+      <button class="cs-btn" type="button" data-challenge="canon" data-zh="挑战波浪接力 →">Try the ripple →</button>
+      <p class="cs-mission-status" id="canonStatus" hidden></p>
+    </article>
+    <article class="card cs-mission">
+      <div class="cs-mission-art cs-route-art" aria-hidden="true"><i></i><i></i></div>
+      <h3 data-zh="错开路线">Make room</h3>
+      <p data-zh="就像在球场上跑位。能让大家顺利换位吗？">Picture players crossing a court. Can everyone switch places with room to spare?</p>
+      <button class="cs-btn" type="button" data-challenge="paths" data-zh="试试交叉走位 →">Try the crossing →</button>
+      <p class="cs-mission-status" id="pathsStatus" hidden></p>
+    </article>
+    <article class="card cs-mission">
+      <div class="cs-mission-art cs-level-art" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h3 data-zh="用上三个高度">Use three levels</h3>
+      <p data-zh="让舞段像过山车一样，有起有伏。">Make the dance rise and fall like a roller coaster.</p>
+      <button class="cs-btn" type="button" data-challenge="levels" data-zh="挑战高低变化 →">Try three heights →</button>
+      <p class="cs-mission-status" id="levelsStatus" hidden></p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap" id="learn" data-nav="Dance along" data-nav-zh="跟跳">
+  <div class="cs-practice card">
+    <figure class="cs-figure">
+      <div class="cs-stage cs-solo-stage" data-fs>
+        <canvas id="soloCanvas" aria-hidden="true"></canvas>
+        <div class="cs-stage-top"><span data-zh="1 号舞者">Dancer 1</span><span id="soloCount">Count 1</span></div>
+      </div>
+      <figcaption data-zh="留意 1 号舞者每拍的动作。也可以只用手跟跳。">Watch Dancer 1 on each count. You can follow with just your hands.</figcaption>
+    </figure>
+    <div class="cs-practice-content">
+      <h2 data-zh="你的回合">Your turn to move</h2>
+      <div class="cs-row">
+        <button class="cs-btn cs-primary" id="practice" type="button">▶ Count me in</button>
+        <button class="cs-btn" id="practiceNext" type="button" data-zh="下一拍 →">Next count →</button>
+      </div>
+      <p id="practiceCue" class="cs-note"></p>
+      <p data-zh="先清出手臂能活动的空间。坐稳，动作做小一点。">Clear space around your arms. Sit steadily and keep your moves small.</p>
+      <button class="cs-btn cs-quiet" id="practiceReset" type="button" data-zh="↺ 回到第 1 拍">↺ Back to count 1</button>
+      <p class="cs-note" id="voiceNote" role="status" hidden></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="watch" data-nav="Watch" data-nav-zh="看表演">
+  <div class="sec-head"><h2 data-zh="真实舞台上的队形">Look at a real stage</h2></div>
+  <div class="cs-gallery">
+    <figure class="card cs-media">
+      <img src="choreo-studio/dunhuang.jpg" width="2268" height="1512" alt="Dunhuang performers at two heights, with kneeling dancers in front." data-alt-zh="敦煌舞演出中，前排舞者跪地，后排舞者站立。" loading="lazy">
+      <figcaption>
+        <h3 data-zh="敦煌舞台上的高低错落">Levels on a stage in Dunhuang</h3>
+        <details class="cs-details">
+          <summary data-zh="找一找：谁跪着，谁站着？">Spot it: Who kneels? Who stands?</summary>
+          <p data-zh="前排两位舞者跪着。后排舞者的手臂从她们头顶上方伸出。">Two dancers kneel in front. The standing dancers’ arms show above them.</p>
+        </details>
+        <small><a href="https://commons.wikimedia.org/wiki/File:DunhuangHistorisierendeTanzauff%C3%BChrung.jpg">ArishG</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <span data-zh="维基共享资源">Wikimedia Commons</span></small>
+      </figcaption>
+    </figure>
+    <figure class="card cs-media">
+      <img src="choreo-studio/swan-lake.jpg" width="628" height="435" alt="Swan Lake dancers reach up in three parallel files." data-alt-zh="《天鹅湖》的舞者排成三列，手臂向上伸展。" loading="lazy">
+      <figcaption>
+        <h3 data-zh="《天鹅湖》里的三列纵队">Three columns in Swan Lake</h3>
+        <details class="cs-details">
+          <summary data-zh="找一找：从上面看是什么形状？">Spot it: What shape would you see from above?</summary>
+          <p data-zh="舞者从舞台前方往后排成三列。想象三列平行的点。">The dancers make three columns from front to back. Picture three parallel rows of dots.</p>
+        </details>
+        <small><a href="https://commons.wikimedia.org/wiki/File:Swanlake015.jpg">Paata Vardanashvili</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · <span data-zh="维基共享资源（裁剪版）">Wikimedia Commons (cropped)</span></small>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="cs-watch card">
+    <h3 data-zh="看两段舞，找两个细节">Two clips, two things to spot</h3>
+    <div class="cs-row">
+      <a class="cs-btn cs-primary" href="https://www.youtube.com/watch?v=GrNfZ6pCn9M" target="_blank" rel="noopener" data-zh="《飞行模式》· 英国皇家歌剧院 ↗">Flight Pattern · Royal Ballet and Opera ↗</a>
+      <a class="cs-btn" href="https://www.youtube.com/watch?v=UdOur7Lwmpg" target="_blank" rel="noopener" data-zh="《启示录》· 肯尼迪中心 ↗">Revelations · The Kennedy Center ↗</a>
+    </div>
+    <p data-zh="在克丽丝特尔·派特编创的《飞行模式》中，看看你的目光何时转向两位舞者。">In Crystal Pite’s Flight Pattern, notice when your eyes settle on two dancers.</p>
+    <p data-zh="在艾尔文·艾利美国舞蹈剧团的《启示录》中，找一处你想跟着跳的齐舞。">In Alvin Ailey American Dance Theater’s Revelations, spot a moment of unison.</p>
+  </div>
+</section>
+
+<section class="wrap" id="check" data-nav="Quiz" data-nav-zh="测验">
+  <div class="sec-head"><h2 data-zh="编舞小挑战">Think like a choreographer</h2></div>
+  <div class="quiz card" id="quiz"></div>
+</section>
+
+<section class="wrap" id="related">
+  <div class="cs-related card">
+    <h2 data-zh="继续探索">Keep exploring</h2>
+    <div class="cs-row">
+      <a class="cs-btn" data-lab-link href="dance-movement-lab.html" data-zh="编创双人舞段">Build a duet phrase</a>
+      <a class="cs-btn" data-lab-link href="dance-context.html" data-zh="舞蹈与文化">Dance and culture</a>
+      <a class="cs-btn" data-lab-link href="../music/music-rhythm.html" data-zh="玩转节拍与节奏">Play with beats and rhythm</a>
+      <a class="cs-btn" data-lab-link href="../music/world-grooves.html" data-zh="环球节奏之旅">World Grooves</a>
+      <a class="cs-btn" data-lab-link href="film-shot-language.html" data-zh="电影里的视角">Camera angles in film</a>
+    </div>
+    <details class="cs-details" id="alignment">
+      <summary data-zh="课程关联与来源">Curriculum and sources</summary>
+      <p data-zh="中国艺术拓展：在舞蹈编创中尝试动作、节奏和队形。">China arts enrichment. Explore movement, timing, and formations through dance making.</p>
+      <p data-zh="美国舞蹈课程标准。尝试把想法变成动作（DA:Cr1）。组织、修改舞段（DA:Cr2）。">U.S. dance standards. Explore movement ideas (DA:Cr1). Arrange and revise a phrase (DA:Cr2).</p>
+      <p data-zh="在表演中运用空间和节拍（DA:Pr4）。">Perform with space and timing (DA:Pr4).</p>
+      <a href="https://nationalartsstandards.org/content/dance" data-zh="美国国家核心艺术标准 · 舞蹈">National Core Arts Standards · Dance</a>
+      <a href="https://ausdance.org.au/articles/details/safe-spaces-for-dance" data-zh="澳大利亚舞蹈协会 · 安全舞蹈空间">Ausdance · Safe spaces for dance</a>
+    </details>
+  </div>
+</section>
+</main>
+<div id="lab-footer"></div>
+</body>
+</html>

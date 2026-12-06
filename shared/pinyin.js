@@ -223,7 +223,7 @@
   '水浒传':'Shuǐhǔ Zhuàn','蔺相如':'Lìn Xiàngrú','朱自清':'Zhū Zìqīng','茅盾':'Máo Dùn','彷徨':'pánghuáng','作揖':'zuòyī',
   '芭蕉扇':'bājiāoshàn','懿行':'yìxíng','愧怍':'kuìzuò','寒噤':'hánjìn','臃肿':'yōngzhǒng','颧骨':'quángǔ','凫水':'fúshuǐ',
   '蜷伏':'quánfú','芦荻':'lúdí','画舫':'huàfǎng','茴香':'huíxiāng','阔绰':'kuòchuò','咸亨':'Xiánhēng','簌簌':'sùsù',
-  '晌午':'shǎngwǔ','作坊':'zuōfang','琢磨':'zuómo','雕琢':'diāozhuó','寒暄':'hánxuān','窸窣':'xīsū','趔趄':'lièqie','吝啬':'lìnsè',
+  '晌午':'shǎngwǔ','作坊':'zuōfang','工作坊':'','琢磨':'zuómo','雕琢':'diāozhuó','寒暄':'hánxuān','窸窣':'xīsū','趔趄':'lièqie','吝啬':'lìnsè',
   '谬误':'miùwù','祈使句':'qíshǐjù','抒情':'shūqíng','主旨':'zhǔzhǐ','欲扬先抑':'yù yáng xiān yì','煽情':'shānqíng',
   '短小精悍':'duǎnxiǎo jīnghàn','戛然而止':'jiárán ér zhǐ','前倨后恭':'qián jù hòu gōng','磅礴':'pángbó','朦胧':'ménglóng',
   '混淆':'hùnxiáo','私塾':'sīshú','镂':'lòu','吴伯箫':'Wú Bóxiāo','刘成章':'Liú Chéngzhāng','杜小康':'Dù Xiǎokāng',
@@ -370,7 +370,7 @@ ruby.lpy{line-height:2}
     const text = node.nodeValue; if (!text || !CJK.test(text)) return;
     RE.lastIndex = 0; let m, last = 0, frag = null;
     while ((m = RE.exec(text))){
-      const w = m[0]; if (seen.has(w)) continue;
+      const w = m[0]; if (seen.has(w) || !DICT[w]) continue;   // '' = a longer word that must stay plain (e.g. 工作坊 contains 作坊 but reads zuò)
       seen.add(w); frag = frag || document.createDocumentFragment();
       if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
       const r = document.createElement('ruby'); r.className = 'lpy'; r.appendChild(document.createTextNode(w));

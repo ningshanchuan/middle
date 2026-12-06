@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion Capture Dance · 动作捕捉舞蹈 | Genius Classroom 天才课堂</title>
+<meta name="description" content="Move a puppet, match poses, and replay a dance on three characters. 拖动木偶、挑战舞姿，把同一支舞交给三个角色。">
+<link rel="canonical" href="https://shanchuan.org/middle/art/motion-dance.html">
+<link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/art/motion-dance.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/art/motion-dance.html?lang=zh">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Motion Capture Dance · 动作捕捉舞蹈">
+<meta property="og:description" content="Make a robot dance. Then give its moves to a panda. 让机器人跳舞，再把动作交给熊猫。">
+<meta property="og:url" content="https://shanchuan.org/middle/art/motion-dance.html">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="motion-dance/studio.css">
+<script src="../shared/catalog.js"></script>
+<script src="../shared/lab.js"></script>
+</head>
+<body data-subject="art" data-topic="motion-dance">
+<div id="lab-nav"></div>
+<header class="hero wrap md-hero">
+  <h1 data-zh="动作捕捉舞蹈">Motion Capture Dance</h1>
+  <p class="lead" data-zh="抬起木偶的手，看看机器人怎么动。熊猫也能跳同一支舞吗？">Lift the puppet’s hand. Watch the robot. Could a panda dance the same moves?</p>
+</header>
+<main id="main">
+<section class="wrap md-section" id="studio" data-nav="Dance studio" data-nav-zh="舞蹈实验室">
+  <div class="md-studio card">
+    <div class="md-studio-head">
+      <h2 data-zh="舞蹈实验室">Dance studio</h2>
+      <button class="md-button md-light" id="md-reset" type="button" data-zh="重置实验室">Reset studio</button>
+    </div>
+    <div class="md-tabs" role="group" id="md-modes">
+      <button class="md-button" type="button" data-mode="mirror" aria-controls="md-mirror-panel" aria-pressed="true" data-zh="跟着我动">Mirror</button>
+      <button class="md-button" type="button" data-mode="match" aria-controls="md-match-panel" aria-pressed="false" data-zh="模仿舞姿">Match a pose</button>
+      <button class="md-button" type="button" data-mode="record" aria-controls="md-record-panel" aria-pressed="false" data-zh="换个角色">Swap dancers</button>
+    </div>
+    <div class="md-workspace">
+      <figure class="md-stage" aria-labelledby="md-stage-caption">
+        <div class="md-stage-grid">
+          <div class="md-stage-side">
+            <div class="md-stage-label" id="md-left-label"></div>
+            <div class="md-puppet">
+              <canvas id="md-input" aria-hidden="true"></canvas>
+              <div id="md-handles"></div>
+            </div>
+          </div>
+          <div class="md-stage-side">
+            <div class="md-stage-label" id="md-right-label"></div>
+            <canvas id="md-output" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <figcaption id="md-stage-caption"></figcaption>
+      </figure>
+      <div class="md-controls">
+        <div class="md-panel" id="md-mirror-panel" data-panel="mirror">
+          <button class="md-button md-primary" type="button" id="md-demo" data-zh="试试挥手">Try a wave</button>
+          <div class="md-note" id="md-mirror-why" hidden>
+            <p data-zh="手肘、手腕这些能活动的连接处叫关节。把表示关节的点连起来，就成了数字骨架。">Elbows and wrists are joints, where bones meet. Connect the dots to build a digital skeleton.</p>
+            <p data-zh="动作捕捉记录这些点是怎么动的。">Motion capture records how these points move.</p>
+          </div>
+        </div>
+        <div class="md-panel" id="md-match-panel" data-panel="match" hidden>
+          <h3 id="md-pose-name"></h3>
+          <p id="md-pose-prompt"></p>
+          <p id="md-pose-count"></p>
+          <div class="md-pose-progress" aria-hidden="true" id="md-pose-progress"><span></span><span></span><span></span></div>
+          <div class="md-row">
+            <button class="md-button md-primary" type="button" id="md-check" data-zh="检查舞姿">Check my pose</button>
+            <button class="md-button" type="button" id="md-next" data-zh="下一种舞姿" hidden>Next pose</button>
+            <button class="md-button" type="button" id="md-retry" data-zh="再玩一次" hidden>Play again</button>
+          </div>
+          <p class="md-feedback" id="md-match-note" role="status"></p>
+          <details class="md-fold" id="md-beat-options" hidden>
+            <summary data-zh="挑战：跟着节拍做">Challenge: play to a beat</summary>
+            <p data-zh="每秒一拍，就像秒针走一格。按下检查后，下一拍会比较舞姿。">One beat per second, like a ticking clock. Check to compare your pose on the next beat.</p>
+            <button class="md-button" id="md-beat" type="button"></button>
+            <div class="md-beats" aria-hidden="true" id="md-beats"><span></span><span></span><span></span><span></span></div>
+          </details>
+        </div>
+        <div class="md-panel" id="md-record-panel" data-panel="record" hidden>
+          <button class="md-button md-primary" type="button" id="md-play"></button>
+          <button class="md-button" type="button" id="md-stop-preview" data-zh="结束逐帧预览" hidden>Exit step-by-step replay</button>
+          <div class="md-take" id="md-take" hidden>
+            <progress id="md-timebar" max="10" value="0" aria-labelledby="md-time-label"></progress>
+            <span id="md-time-label" data-zh="片段时间">Clip time</span>
+            <output id="md-time" aria-live="off"></output>
+          </div>
+          <div class="md-predict" id="md-timing-guess" role="group" aria-labelledby="md-timing-question" hidden>
+            <h3 id="md-timing-question" data-zh="熊猫跳这支舞，节奏会变吗？">Will the panda dance at the same speed?</h3>
+            <div class="md-row">
+              <button class="md-button" type="button" data-timing="same" aria-pressed="false" data-zh="节奏一样">Same speed</button>
+              <button class="md-button" type="button" data-timing="change" aria-pressed="false" data-zh="节奏会变">Different speed</button>
+            </div>
+          </div>
+          <div class="md-cast" role="group" id="md-cast" hidden>
+            <button class="md-button" type="button" data-character="robot" aria-pressed="true"><span aria-hidden="true">◇</span><span data-zh="机器人">Robot</span></button>
+            <button class="md-button" type="button" data-character="panda" aria-pressed="false"><span aria-hidden="true">●</span><span data-zh="熊猫">Panda</span></button>
+            <button class="md-button" type="button" data-character="dancer" aria-pressed="false"><span aria-hidden="true">✦</span><span data-zh="舞者">Dancer</span></button>
+          </div>
+          <p class="md-feedback" id="md-take-note" role="status"></p>
+          <p class="md-note" id="md-take-why" hidden data-zh="把同一套动作交给不同角色，叫作动作重定向。">Retargeting means giving one character’s moves to another.</p>
+          <details class="md-fold" id="md-record-options">
+            <summary data-zh="挑战：录一段自己的舞">Challenge: record your own move</summary>
+            <p data-zh="试试挥两次手。最长录 10 秒，相当于钟表走 10 格。">Try two waves. You have up to ten seconds, about ten clock ticks.</p>
+            <div class="md-row">
+              <button class="md-button" type="button" id="md-record"></button>
+              <button class="md-button" type="button" id="md-clear" data-zh="清除录制" hidden>Clear recording</button>
+            </div>
+          </details>
+        </div>
+        <details class="md-fold" id="md-key-help">
+          <summary data-zh="不用拖动也能玩">Play without dragging</summary>
+          <p data-zh="按 Tab 键选中圆环，再按方向键移动。按住 Shift 可以迈大步。按回车键可以抬高。">Tab to a ring and use the arrow keys. Hold Shift for bigger steps. Press Enter to lift it.</p>
+          <label for="md-joint-picker" data-zh="选一个部位，再点木偶图中的目标位置。">Choose a body point, then tap its new spot on the puppet side.</label>
+          <select id="md-joint-picker"></select>
+        </details>
+      </div>
+    </div>
+    <div class="md-camera">
+      <p id="md-camera-state" role="status"></p>
+      <button class="md-button" type="button" id="md-camera-stop" data-zh="关闭摄像头" hidden>Turn camera off</button>
+      <details id="md-camera-options">
+        <summary data-zh="用摄像头试试（可选）">Try the camera (optional)</summary>
+        <p id="md-consent" data-zh="经你允许，页面才会开启摄像头。浏览器下载模型，在本机分析画面。页面不会保存或上传影像，也不会打开麦克风。">You choose whether to enable the camera. A downloaded model reads frames on your device. Video stays off the network and the microphone stays off.</p>
+        <p data-zh="录舞只保存关节的位置和时间。清除录制或离开本页，片段就会消失。">Recordings keep joint positions and timing in memory. Clear your recording or leave the page to erase it.</p>
+        <p id="md-camera-space" data-zh="清理周围的空间，小幅度做动作。只让自己入镜。">Clear space around you and keep your moves small. Keep other people out of view.</p>
+        <button class="md-button md-primary" type="button" id="md-camera-start" aria-describedby="md-consent md-camera-space" data-zh="开启摄像头">Enable camera</button>
+      </details>
+      <video id="md-camera-video" muted playsinline hidden></video>
+    </div>
+  </div>
+</section>
+
+<section class="wrap md-section" id="tracking" data-nav="How tracking works" data-nav-zh="动作怎样被捕捉">
+  <div class="md-section-head">
+    <h2 data-zh="手腕藏起来了">The missing wrist</h2>
+  </div>
+  <div class="md-tracking card">
+    <figure class="md-vision">
+      <canvas id="md-vision" aria-hidden="true"></canvas>
+      <figcaption id="md-vision-caption"></figcaption>
+    </figure>
+    <div class="md-panel">
+      <h3 id="md-wrist-question" data-zh="从这个镜头能看到手腕吗？">Can this camera see the wrist?</h3>
+      <div class="md-row" role="group" aria-labelledby="md-wrist-question">
+        <button class="md-button" type="button" data-guess="yes" aria-pressed="false" data-zh="看得见">It can see it</button>
+        <button class="md-button" type="button" data-guess="no" aria-pressed="false" data-zh="手腕被挡住了">The wrist is hidden</button>
+      </div>
+      <p class="md-feedback" id="md-vision-note" role="status"></p>
+      <div class="md-row" id="md-vision-tools" hidden>
+        <button class="md-button md-primary" type="button" id="md-vision-switch"></button>
+        <button class="md-button" type="button" id="md-vision-reset" data-zh="重新猜一次">Guess again</button>
+      </div>
+      <p class="md-note" id="md-vision-why" hidden data-zh="遮挡就是有东西挡住了视线。AI 可以尝试估计手腕的位置。换个角度，就可能看清手腕。">Occlusion means something blocks the view. AI can guess where the wrist is. Another view may show it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap md-section" id="behind-scenes" data-nav="Behind the scenes" data-nav-zh="幕后现场">
+  <div class="md-section-head"><h2 data-zh="走进动作捕捉片场">Inside a capture studio</h2></div>
+  <div class="md-photo-grid">
+    <figure class="card md-photo">
+      <img src="motion-dance/capture-suit.jpg" loading="lazy" width="960" height="640" alt="An actor wears a dark suit covered in small markers." data-alt-en="An actor wears a dark suit covered in small markers." data-alt-zh="演员身穿深色动捕服，上面有许多小标记。">
+      <figcaption>
+        <h3 data-zh="找一找演员身上的小圆点">Spot the dots on the suit</h3>
+        <p data-zh="这种光学动捕用摄像机追踪反光标记。多角度画面能算出点的三维位置，也就是带深度的位置。">This type of optical capture tracks reflective markers. Several views locate the dots in 3D, including their depth.</p>
+        <small><a href="https://commons.wikimedia.org/wiki/File:Aktor_motion_capture.jpg" data-zh="维基共享资源">Wikimedia Commons</a> · <span data-zh="摄影：加布里埃拉·齐布尔斯卡">Photo by Gabriela Cybulska</span> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" data-zh="署名—相同方式共享 4.0">CC BY-SA 4.0</a></small>
+      </figcaption>
+    </figure>
+    <figure class="card md-photo">
+      <img src="motion-dance/capture-stage.jpg" loading="lazy" width="960" height="640" alt="Cameras surround an open motion capture stage." data-alt-en="Cameras surround an open motion capture stage." data-alt-zh="摄像机围绕着空旷的动作捕捉场地。">
+      <figcaption>
+        <h3 data-zh="找找片场里的摄像机">Look around the capture stage</h3>
+        <p data-zh="这里的手机模式只用一个镜头。AI 从画面估计关节的位置。这叫姿态估计。">This phone demo has one view. AI estimates where the joints appear on screen. That’s pose estimation.</p>
+        <small><a href="https://commons.wikimedia.org/wiki/File:Bones_Studio_hala.jpg" data-zh="维基共享资源">Wikimedia Commons</a> · <span data-zh="摄影：加布里埃拉·齐布尔斯卡">Photo by Gabriela Cybulska</span> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" data-zh="署名—相同方式共享 4.0">CC BY-SA 4.0</a></small>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="md-film card">
+    <a href="https://www.youtube.com/watch?v=pQWwpndeMdE" target="_blank" rel="noopener noreferrer">
+      <span class="md-play-icon" aria-hidden="true">▶</span>
+      <span><strong data-zh="找找原版舞姿和数字角色的舞姿">Spot the same moves on two dancers</strong>
+      <small data-zh="3DCG Dance Studio ACT · 4 分 38 秒 · YouTube">3DCG Dance Studio ACT · 4 min 38 sec · YouTube</small></span>
+    </a>
+    <a href="https://www.youtube.com/watch?v=JWS_sUjTC-g" target="_blank" rel="noopener noreferrer">
+      <span class="md-play-icon" aria-hidden="true">▶</span>
+      <span><strong data-zh="《猩球崛起：新世界》里，猿猴怎样跟着演员动？">How do the apes copy their actors?</strong>
+      <small data-zh="维塔特效 ·《猩球崛起：新世界》· 2 分 54 秒 · YouTube">Wētā FX · Kingdom of the Planet of the Apes · 2 min 54 sec · YouTube</small></span>
+    </a>
+  </div>
+  <div class="md-uses">
+    <p><strong data-zh="电影">Film</strong><span data-zh="把演员的一举一动交给数字角色。">Give a digital character an actor’s gestures.</span></p>
+    <p><strong data-zh="游戏">Games</strong><span data-zh="中国游戏《黑神话：悟空》用动作捕捉让《西游记》中的角色动起来。">China’s Black Myth: Wukong used motion capture for characters inspired by Journey to the West.</span></p>
+    <p><strong data-zh="运动">Sports</strong><span data-zh="对比跳投和跳绳时，膝盖是怎么弯的。">Compare bent knees in a jump shot and a jump-rope landing.</span></p>
+  </div>
+</section>
+
+<section class="wrap md-section" id="games" data-nav="Quiz" data-nav-zh="测验">
+  <div class="md-section-head"><h2 data-zh="试试你记住了什么">What stuck?</h2></div>
+  <div class="game card md-quiz"><div id="md-quiz"></div></div>
+  <details class="peek md-sources">
+    <summary data-zh="资料与课程关联">Sources and curriculum</summary>
+    <p data-zh="中国课外拓展：艺术（舞蹈）与信息科技（人工智能应用）。">China enrichment: arts (dance) and information technology (AI applications).</p>
+    <p data-zh="美国课外拓展：练习清晰地摆出舞姿，对应舞蹈标准 DA:Pr5。观察 AI 如何从画面识别关节，对应 AI4K12 大概念 1「感知」。">US enrichment. Practise clear poses (NCAS DA:Pr5). Explore how AI finds joints in images (AI4K12 Big Idea 1, Perception).</p>
+    <p data-zh="节拍声由浏览器合成。舞台和角色是为本页绘制的。">The browser synthesizes the beat. The stage and characters were drawn for this lesson.</p>
+    <ul>
+      <li><a href="https://www.moe.gov.cn/srcsite/A26/s8001/202204/t20220420_619921.html" data-zh="教育部：义务教育课程标准（2022年版）">Ministry of Education: Compulsory Education Curriculum Standards (2022)</a></li>
+      <li><a href="https://www.nationalartsstandards.org/index.php/content/national-core-arts-standards-anchor-standards" data-zh="美国国家核心艺术标准 · 舞蹈">National Core Arts Standards in Dance</a></li>
+      <li><a href="https://ai4k12.org/big-idea-1-overview/" data-zh="AI4K12：大概念 1「感知」">AI4K12 Big Idea 1: Perception</a></li>
+      <li><a href="https://blog.tensorflow.org/2021/05/next-generation-pose-detection-with-movenet-and-tensorflowjs.html" data-zh="TensorFlow：MoveNet 姿态估计">TensorFlow: Pose detection with MoveNet</a></li>
+      <li><a href="https://www.ehangzhou.gov.cn/2024-08/26/c_290840.htm" data-zh="杭州：《黑神话：悟空》的动作捕捉演员">Hangzhou: Meet the motion capture artist behind Black Myth: Wukong</a></li>
+      <li><a href="motion-dance/movenet/NOTICE.txt" data-zh="MoveNet 模型署名">MoveNet model credits</a> · <a href="motion-dance/movenet/LICENSE.txt" data-zh="Apache 2.0 许可证">Apache 2.0 license</a></li>
+    </ul>
+  </details>
+  <nav class="md-related" aria-labelledby="md-related-title">
+    <h3 id="md-related-title" data-zh="接着探索">Keep exploring</h3>
+    <a href="choreo-studio.html" data-related data-zh="编舞工作室">Choreography Studio</a>
+    <a href="dance-movement-lab.html" data-related data-zh="舞蹈编创">Build a Dance Phrase</a>
+    <a href="../cs/neural-networks.html" data-related data-zh="神经网络">Neural Networks</a>
+    <a href="../cs/cs-ai.html" data-related data-zh="人工智能">Artificial Intelligence</a>
+    <a href="film-editing-studio.html" data-related data-zh="电影剪辑工作室">Film Editing Studio</a>
+  </nav>
+</section>
+</main>
+<div id="lab-footer"></div>
+<script src="motion-dance/stage.js"></script>
+<script src="motion-dance/studio.js"></script>
+<script src="motion-dance/lesson.js"></script>
+</body>
+</html>
