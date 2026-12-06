@@ -1,10 +1,11 @@
-import { $, words } from './core.js';
+import { $, nextRound, words } from './core.js';
 import { setupConstruction, constructionNarration } from './construction.js';
 import { setupComplex, explorerNarration } from './explorer.js';
 import { setupGallery, galleryNarration } from './gallery.js';
 import { setupMeasure } from './measure.js';
 import { setupPlants, plantNarration } from './plants.js';
 import { setupSponge } from './sponge.js';
+import { predictionNarration } from './predict.js';
 
 setupGallery();
 setupConstruction();
@@ -25,7 +26,7 @@ const questions = [
     ['Zoom in and the triangles and gaps line up with the whole pattern.', '放大后，小角里的三角形和空隙排布与整体相同。']),
   question(['How many triangles remain after two rounds of cutting out the middle?', '挖去中间的小三角形，两轮以后还剩几个？'],
     ['Nine triangles','九个三角形'], ['Three triangles','三个三角形'], ['Six triangles','六个三角形'], ['Sixteen triangles','十六个三角形'],
-    ['The first round leaves three triangles. Each of those leaves three, so the second round leaves nine.','第一轮留下三个三角形，每个又留下三个，所以第二轮剩下九个。']),
+    ['The first round leaves three triangles. Each one leaves three more. That makes nine.','第一轮留下三个三角形，每个又留下三个，所以第二轮剩下九个。']),
   question(['Which entries do you light up in Pascal’s triangle to see the fractal?', '在杨辉三角里点亮哪些数，就能看见分形图案？'],
     ['Odd numbers','奇数'], ['Even numbers','偶数'], ['All numbers','所有的数'], ['Only the number two','只有数字二'],
     ['The odd numbers mark the three small corners of each repeating triangle.','奇数正好出现在每个重复三角形的三个小角上。']),
@@ -50,10 +51,10 @@ const questions = [
     ['It breaks into dust-like points.','它会散成像尘埃一样的小点。'],
     ['It becomes a filled square.','它变成实心正方形。'], ['It stays connected.','它依然连成一片。'],
     ['It becomes a single line.','它变成一条直线。'],
-    ['Outside the Mandelbrot set, the orbit from zero escapes and the Julia set breaks apart.','在曼德博集合外，从零出发的轨道会逃远，朱利亚集合也会散开。']),
+    ['Outside the Mandelbrot set, the orbit from zero escapes. The Julia set breaks apart.','在曼德博集合外，从零出发的轨道会逃远，朱利亚集合也会散开。']),
   question(['Which shape has a dimension between one and two?', '哪个图形的维数在一和二之间？'],
     ['A Koch curve','科赫曲线'], ['A straight line','直线'], ['A filled square','实心正方形'], ['A single point','一个点'],
-    ['A Koch curve takes up more boxes than a line as the grid shrinks, but fewer than a filled square.','方格变小时，科赫曲线碰到的格子比直线多，又比实心正方形少。'])
+    ['As the grid shrinks, a Koch curve touches more boxes than a line. It touches fewer than a filled square.','方格变小时，科赫曲线碰到的格子比直线多，又比实心正方形少。'])
 ];
 Lab.quiz($('practice-quiz'), questions, { count: questions.length });
 
@@ -90,6 +91,7 @@ Lab.onLang(() => {
 
 const extraSpeech = [
   ...galleryNarration(), ...explorerNarration(), ...constructionNarration(), ...plantNarration(), Lab.UI.nextQ, Lab.UI.again,
+  ...predictionNarration(), nextRound, words('Add 250 dots', '再画 250 个点'),
   words('Play zoom','播放放大动画'), words('Pause zoom','暂停放大'), words('Zoom one step','逐步放大'),
   words('Loop the zoom','循环放大顶角'), words('Animate growth','播放生长过程'), words('Pause growth','暂停生长过程'),
   words('Play dots','开始画点'), words('Pause dots','暂停画点'), words('Replay orbit','重播轨道'), words('Pause orbit','暂停轨道')

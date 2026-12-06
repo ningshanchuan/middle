@@ -1,5 +1,6 @@
-import { $, background, digits, listenRange, path, rng, surface, text } from './core.js';
+import { $, background, digits, listenRange, path, rng, surface, text, words } from './core.js';
 import { branchSegments, drawSierpinski, koch, line, sierpinski, triangle } from './geometry.js';
+import { predict } from './predict.js';
 
 const coastTurn = (level, index) => ((Math.imul(index + 7, 17431) ^ (index >>> 1) ^ (level * 59)) & 4) ? 1 : -1;
 const modelCoast = depth => koch([[.07,.50],[.93,.50]], depth, coastTurn);
@@ -40,14 +41,26 @@ function coastPicture(scene, level, rulers) {
 }
 function setupCoast() {
   const scene = surface('coast-view');
-  listenRange('coast-level', level => {
+  const ruler = listenRange('coast-level', level => {
     const size = 243 / 3 ** level;
     const count = 4 ** level;
     coastPicture(scene, level, true);
     text('coast-ruler', size);
     text('coast-count', digits.format(count));
     text('coast-length', digits.format(size * count));
-  }, level => String(243 / 3 ** level)).update();
+  }, level => String(243 / 3 ** level));
+  ruler.update();
+  function show(level) {
+    ruler.input.value = level;
+    ruler.update();
+  }
+  predict('coast', {
+    answer: 1, test: () => show(1), resetView: () => show(0),
+    confirm: words('The total grows from 243 to 324 units. The short ruler follows more bends.',
+      '总长从 243 增加到 324 个模型单位。短尺能沿着更多弯道量。'),
+    rethink: words('Follow the ruler marks. Four short steps go around bends that one long step skips.',
+      '沿着尺子的标记看看。四段短尺绕进了长尺一跨就过去的弯道。')
+  });
 }
 
 const boxSizes = [4, 8, 16, 32, 64, 128];
@@ -115,8 +128,8 @@ function setupBoxes() {
     text('box-slope', lineFit.slope.toFixed(2));
   }
   input.addEventListener('change', render);
-  listenRange('box-level', value => { level = value; render(); }, value => String(2 ** value));
-  Lab.onLang(render);
+  listenRange('box-level', value => { level = value; render(); }, value => String(2 ** value)).update();
+  new ResizeObserver(render).observe(chart.canvas);
 }
 
 function drawBoxes(scene, shape, {n, cells}) {
@@ -142,12 +155,14 @@ function drawBoxes(scene, shape, {n, cells}) {
 }
 
 function drawChart(scene, samples, { slope, offset }, active) {
-  const {g,w,h} = scene;
+  const {canvas,g,w,h} = scene;
+  if (!canvas.clientWidth) return;
   background(scene, '#293c59');
   const left = 74, right = w - 42, top = 25, bottom = h - 63;
   const sx = n => left + (n - 1) / 7 * (right - left);
   const sy = n => bottom - n / 15 * (bottom - top);
-  g.font = '16px system-ui'; g.fillStyle = '#e0e9f6';
+  const size = Math.max(16, 14 * w / canvas.clientWidth);
+  g.font = `${size}px system-ui`; g.fillStyle = '#e0e9f6';
   g.textBaseline = 'middle';
   for (let n = 0; n <= 14; n += 2) {
     line(g, [[left,sy(n)],[right,sy(n)]], '#c0d4f12b');
@@ -159,7 +174,7 @@ function drawChart(scene, samples, { slope, offset }, active) {
     g.fillText(x, sx(x), bottom + 17);
   }
   line(g, [[left,top],[left,bottom],[right,bottom]], '#dce7f8a8', 1.2);
-  g.font = 'bold 18px system-ui';
+  g.font = `bold ${Math.max(18, size)}px system-ui`;
   g.fillText('log₂(1/s)', (left + right) / 2, h - 18);
   g.save(); g.translate(22, (top + bottom) / 2); g.rotate(-Math.PI / 2);
   g.fillText('log₂ N(s)', 0, 0); g.restore();

@@ -1,5 +1,6 @@
-import { $, background, clamp, digits, fit, growth, listenRange, localize, path, rng, surface, text } from './core.js';
+import { $, background, clamp, digits, fit, growth, listenRange, localize, path, rng, surface, text, words } from './core.js';
 import { branchSegments, line } from './geometry.js';
+import { feedback } from './predict.js';
 
 const radians = degrees => degrees * Math.PI / 180;
 
@@ -188,6 +189,11 @@ function setupTree() {
   const { g, w, h } = scene;
   const angle = $('tree-angle');
   const ratio = $('tree-ratio');
+  const goal = words('Try a branch angle of 20° or less.', '试试把分枝角度调到 20° 或更小。');
+  const complete = words('✓ Tall and narrow. The branches now grow closer to the trunk.',
+    '✓ 又高又瘦。树枝现在更贴近树干生长。');
+  const showGoal = feedback($('tree-feedback').parentElement, [goal, complete]);
+  let reachedGoal;
   let depth;
   function draw(target = scene) {
     const full = branchSegments(11, radians(angle.valueAsNumber), ratio.valueAsNumber / 100);
@@ -209,7 +215,14 @@ function setupTree() {
     }
     text('tree-tips', digits.format(2 ** (depth - 1)));
   }
-  const angleControl = listenRange('tree-angle', () => draw(), value => value + '°');
+  function updateGoal() {
+    const reached = angle.valueAsNumber <= 20;
+    if (reached === reachedGoal) return;
+    reachedGoal = reached;
+    showGoal(reached ? complete : goal);
+  }
+  updateGoal();
+  const angleControl = listenRange('tree-angle', () => { draw(); updateGoal(); }, value => value + '°');
   const ratioControl = listenRange('tree-ratio', () => draw(), value => (value / 100).toFixed(2));
   const tree = growth('tree', step => { depth = step; draw(); }, 300);
   function configure(angleValue, ratioValue, depthValue) {

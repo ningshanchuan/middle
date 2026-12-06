@@ -1,5 +1,6 @@
 import { $, animation, background, clamp, digits, fit, growth, listenRange, path, playState, reduced, rng, surface, text, words } from './core.js';
 import { SQRT3, drawSierpinski, koch, line, triangle } from './geometry.js';
+import { predict } from './predict.js';
 
 const mint = '#9ce3bd';
 const gold = '#ffdda3';
@@ -54,8 +55,11 @@ function setupCorner() {
   function zoom(z, readout = true, moving = false) {
     draw(z, moving);
     if (readout) {
-      $('scale-zoom').value = z * 100;
-      text('scale-zoom-value', z.toFixed(2) + '×');
+      const slider = $('scale-zoom');
+      slider.value = z * 100;
+      const value = z.toFixed(2) + '×';
+      slider.setAttribute('aria-valuetext', value);
+      text('scale-zoom-value', value);
     }
   }
   const timer = animation(canvas, (dt, now) => {
@@ -66,7 +70,8 @@ function setupCorner() {
   });
   function play(on) {
     timer.playing = on;
-    playState(button, on, words('Loop the zoom', '循环放大顶角'), words('Pause zoom', '暂停放大'));
+    const start = reduced.matches ? words('Zoom one step', '逐步放大') : words('Loop the zoom', '循环放大顶角');
+    playState(button, on, start, words('Pause zoom', '暂停放大'));
     if (!on) zoom(2 ** phase);
   }
   button.addEventListener('click', () => {
@@ -75,17 +80,27 @@ function setupCorner() {
   });
   $('scale-step').addEventListener('click', () => {
     const view = $('scale-zoom').valueAsNumber < 150 ? 2 : 1;
+    show(view);
+  });
+  function show(view) {
     play(false);
     phase = Math.log2(view);
     zoom(view);
-  });
+  }
   listenRange('scale-zoom', percent => {
     timer.playing = false;
     phase = Math.log2(percent / 100);
     play(false);
   }, value => (value / 100).toFixed(2) + '×');
-  reduced.addEventListener('change', () => { if (reduced.matches) play(false); });
-  draw(1);
+  reduced.addEventListener('change', () => play(false));
+  predict('scale', {
+    answer: 0, test: () => show(2), resetView: () => show(1),
+    confirm: words('The gaps line up at 2×. This repeating look is called self-similarity.',
+      '放大到两倍，空隙的位置就对上了。小部分像整体，这叫自相似。'),
+    rethink: words('Look again at 2×. The gaps line up with the whole. That’s self-similarity.',
+      '放大到两倍再看看。空隙的位置和整体一样，这就叫自相似。')
+  });
+  play(false);
 }
 
 function setupCutout() {
@@ -148,23 +163,43 @@ function setupChaos() {
   });
   function play(on) {
     timer.playing = on;
-    playState(button, on, words('Play dots', '开始画点'), words('Pause dots', '暂停画点'));
+    const start = reduced.matches ? words('Add 250 dots', '再画 250 个点') : words('Play dots', '开始画点');
+    playState(button, on, start, words('Pause dots', '暂停画点'));
     if (!on) text('chaos-count', digits.format(count));
   }
   button.addEventListener('click', () => {
     if (count >= limit) reset(0);
+    if (reduced.matches) {
+      add(Math.min(250, limit - count));
+      text('chaos-count', digits.format(count));
+      return;
+    }
     play(!timer.playing);
   });
   $('chaos-reset').addEventListener('click', () => { play(false); reset(0); });
   listenRange('chaos-speed', value => { speed = value; }, value => digits.format(value)).update();
-  reduced.addEventListener('change', () => { if (reduced.matches) play(false); });
-  reset(2500);
+  reduced.addEventListener('change', () => play(false));
+  reset(0);
+  play(false);
+  predict('chaos', {
+    answer: 1,
+    test: () => { play(false); reset(2500); },
+    resetView: () => { play(false); reset(0); },
+    confirm: words('Gaps stay empty. The halfway jumps keep the center empty, even with random corners.',
+      '空隙还在。即使顶点是随机选的，每次只跳一半也会让中央空着。'),
+    rethink: words('See the hole in the middle? Every halfway jump lands in a corner triangle.',
+      '看到中间的洞了吗？每次朝顶点跳一半，都会落在角上的小三角形里。')
+  });
 }
 
 function setupPascal() {
   const scene = surface('pascal-view');
-  const { g, w, h } = scene;
-  growth('pascal', step => {
+  const { canvas, g, w, h } = scene;
+  const stepInput = $('pascal-step');
+  let showOdds = false;
+  stepInput.addEventListener('input', () => { showOdds = true; });
+  $('pascal-play').addEventListener('click', () => { showOdds = true; });
+  function render(step) {
     const n = 2 ** step, dy = (h - 52) / n, dx = dy * 1.09;
     background(scene, '#1c413f');
     let last = [];
@@ -177,14 +212,21 @@ function setupPascal() {
         current.push(n <= 8 ? value : value % 2);
         const x = w / 2 + (col - row / 2) * dx;
         const y = 30 + (row + .4) * dy;
-        const r = Math.max(.75, Math.min(18, dy * .40));
+        const r = Math.max(.75, Math.min(22, dy * .47));
         g.beginPath();
         g.arc(x, y, r, 0, Math.PI * 2);
-        g.fillStyle = odd ? (n <= 16 ? gold : mint) : '#9fd2c217';
-        g.fill();
+        const filled = !showOdds || odd;
+        if (filled) {
+          g.fillStyle = showOdds ? (n <= 16 ? gold : mint) : '#c8dedb';
+          g.fill();
+        } else if (n <= 32) {
+          g.strokeStyle = '#a6c1bcaa';
+          g.lineWidth = 1.2;
+          g.stroke();
+        }
         if (n <= 8) {
-          g.fillStyle = odd ? '#132631' : '#abc0bb';
-          g.font = '700 15px system-ui';
+          g.fillStyle = filled ? '#132631' : '#e1f0ed';
+          g.font = `700 ${Math.max(27, 14 * w / (canvas.clientWidth || w))}px system-ui`;
           g.textAlign = 'center';
           g.textBaseline = 'middle';
           g.fillText(value, x, y);
@@ -193,6 +235,17 @@ function setupPascal() {
       last = current;
     }
     text('pascal-rows', n);
+  }
+  const pascal = growth('pascal', render);
+  new ResizeObserver(() => render(stepInput.valueAsNumber)).observe(canvas);
+  predict('pascal', {
+    answer: 0,
+    test: () => { showOdds = true; pascal.stop(); pascal.set(5); },
+    resetView: () => { showOdds = false; pascal.stop(); pascal.set(Number(stepInput.min)); },
+    confirm: words('There are holes! Above a hole, two odd numbers can add to an even number.',
+      '果然有空洞！空洞上方的两个奇数相加，可以得到一个偶数。'),
+    rethink: words('See the gaps? Two odd numbers add to an even number, so those spots stay hollow.',
+      '看到空隙了吗？两个奇数相加会得到偶数，所以那些位置没有填满。')
   });
 }
 
@@ -238,7 +291,9 @@ function setupDragon() {
       for (const [x,y] of points.slice(1, -1)) { g.beginPath(); g.arc(x, y, 2.5, 0, Math.PI * 2); g.fill(); }
     }
     openingControl.value = Math.round(opening);
-    text('dragon-open-value', Math.round(opening) + '°');
+    const value = Math.round(opening) + '°';
+    openingControl.setAttribute('aria-valuetext', value);
+    text('dragon-open-value', value);
   }
   growth('dragon', (level, playing) => {
     folds = level;
@@ -271,7 +326,7 @@ function setupKoch() {
     for (const value of values) row.insertCell().textContent = value;
     return row;
   });
-  growth('koch', step => {
+  const snowflake = growth('koch', step => {
     background(scene, '#2b3a5c');
     const shift = center - (42 + 250 * SQRT3 / 3);
     const points = koch(original, step).map(([x, y]) => [x, y + shift]);
@@ -294,5 +349,19 @@ function setupKoch() {
       if (i === step) row.setAttribute('aria-current', 'step');
       else row.removeAttribute('aria-current');
     });
+    const [perimeter, area] = kochValues(step);
+    text('koch-perimeter', perimeter + ' cm');
+    text('koch-area', area + '×');
   }, 620);
+  function show(step) {
+    snowflake.stop();
+    snowflake.set(step);
+  }
+  predict('koch', {
+    answer: 1, test: () => show(1), resetView: () => show(0),
+    confirm: words('The string grows from 9 cm to 12 cm. Three equal pieces become four.',
+      '细绳从 9 厘米变成 12 厘米。三个等长小段变成了四个。'),
+    rethink: words('Trace the detour. The bump adds one more piece per side: 12 cm altogether.',
+      '沿着尖角绕一绕。每条边多走一小段，周长就变成了 12 厘米。')
+  });
 }

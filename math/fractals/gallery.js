@@ -4,7 +4,7 @@ import { branchSegments, drawSierpinski, koch, line } from './geometry.js';
 const entries = [
   ["4/4f/Fractal_Broccoli.jpg",0,"Romanesco","罗马花椰菜","Little cones grow on bigger cones.","大花球上长着小花球。","Jon Sullivan","pd"],
   ["6/6e/Closeup_of_very_large_fern_frond.jpg",0,"Fern frond","蕨叶","Small leaflets branch off larger stalks.","大叶轴上分出一片片小叶。",["Phyzome (United States Botanic Garden)","Phyzome（美国国家植物园）"],"by-sa/3.0"],
-  ["f/fb/Lena_River_Delta_-_Landsat_2000.jpg",960,"Lena River Delta","勒拿河三角洲","In this false-colour satellite image, Siberia’s Lena River splits into hundreds of channels.","这张假彩色卫星图像中，西伯利亚的勒拿河分成数百条水道。","NASA/USGS Landsat 7","pd"],
+  ["f/fb/Lena_River_Delta_-_Landsat_2000.jpg",960,"Lena River Delta","勒拿河三角洲","The satellite picture uses false color to make details stand out. Siberia’s Lena River splits into hundreds of channels.","卫星图用假彩色突出细节。西伯利亚的勒拿河分成了数百条水道。","NASA/USGS Landsat 7","pd"],
   ["c/c0/Cloud-to-ground_lightning_strike.jpg",960,"Lightning","闪电","Thin forks split off brighter bolts.","粗亮的电光分出细小的叉。","The Modern Polymath","by/4.0"],
   ["9/9d/Aerial_view_of_the_Dengie_Coastline_-_geograph.org.uk_-_2165462.jpg",0,"Dengie coast","登吉海岸","Small bends line the bigger bends.","海岸的大弯里还有小弯。","terry joyce","by-sa/2.0"],
   ["c/cf/Lungs_cast_preparation.jpg",500,"Human lung cast","人体肺部铸型","Wide airways split into narrower tubes.","粗气道层层分岔，变成细气道。","Tiia Monto","by-sa/3.0"],
@@ -53,6 +53,7 @@ export function setupGallery() {
   dialog.append(pic,standIn,panel);
   document.body.append(dialog);
   standIn.width = 540; standIn.height = 385;
+  standIn.setAttribute('aria-hidden','true');
   credit.setAttribute('data-noread','');
   let current = 0;
   let returnTo;

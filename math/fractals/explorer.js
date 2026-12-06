@@ -1,4 +1,5 @@
 import { $, animation, background, clamp, digits, listenRange, playState, reduced, surface, text, watch, words } from './core.js';
+import { predict } from './predict.js';
 import { orbit } from './escape.js';
 import { line } from './geometry.js';
 import { createRenderer } from './renderer.js';
@@ -22,10 +23,11 @@ const inside = { x: -.12256, y: .74486 };
 const outside = { x: .36, y: .51 };
 const noEscape = words('Still nearby at the step limit.', '算到步数上限时，轨道仍未逃远。');
 const didEscape = words('The orbit crossed the escape circle.', '轨道已越过逃逸圆。');
+const orbitStep = words('Next orbit step', '查看轨道下一步');
 const startDiveLabel = words('Deep dive', '深入探索');
 const stopDiveLabel = words('Stop dive', '停止探索');
 
-export function explorerNarration() { return [noEscape, didEscape, startDiveLabel, stopDiveLabel]; }
+export function explorerNarration() { return [noEscape, didEscape, orbitStep, startDiveLabel, stopDiveLabel]; }
 
 export function setupComplex() {
   setupHero();
@@ -125,7 +127,7 @@ function setupExplorer() {
   let palette = $('palette').value;
   let mandel, julia, frame = 0, pendingM = false, pendingJ = false, moving = false, settle = 0;
   let response = orbit(c, iterations), orbitIterations = iterations;
-  let orbitElapsed = 0;
+  let orbitElapsed = 0, orbitStepIndex = -1;
   let diveElapsed, diveLastDraw;
   const dive = animation(stage, (dt, now) => {
     if (!mandel || mandel.busy) return;
@@ -153,19 +155,27 @@ function setupExplorer() {
   });
   function playOrbit(on) {
     orbitAnimation.playing = on;
-    playState(orbitButton, on, words('Replay orbit', '重播轨道'), words('Pause orbit', '暂停轨道'));
+    const start = reduced.matches ? orbitStep : words('Replay orbit', '重播轨道');
+    playState(orbitButton, on, start, words('Pause orbit', '暂停轨道'));
   }
   orbitButton.addEventListener('click', () => {
-    if (reduced.matches) { drawOrbit(orbitScene, response); return; }
+    if (reduced.matches) {
+      const end = response.escaped ? response.points.length - 1 : Math.min(response.points.length - 1, 64);
+      orbitStepIndex = orbitStepIndex < end ? orbitStepIndex + 1 : 0;
+      drawOrbit(orbitScene, response, orbitStepIndex);
+      return;
+    }
     if (!orbitAnimation.playing) orbitElapsed = 0;
     playOrbit(!orbitAnimation.playing);
   });
   reduced.addEventListener('change', () => {
-    if (reduced.matches) { playOrbit(false); drawOrbit(orbitScene, response); }
+    playOrbit(false);
+    drawOrbit(orbitScene, response);
   });
 
   function showOrbit() {
     playOrbit(false);
+    orbitStepIndex = -1;
     orbitIterations = iterations;
     response = orbit(c, iterations);
     drawOrbit(orbitScene, response);
@@ -227,6 +237,7 @@ function setupExplorer() {
       iterationInput.value = iterations;
     }
     text('iterations-value', iterations);
+    iterationInput.setAttribute('aria-valuetext', String(iterations));
     autoButton.setAttribute('aria-pressed', String(!manualIterations));
   }
   function stopDive() {
@@ -298,6 +309,13 @@ function setupExplorer() {
   $('mandel-out').addEventListener('click', () => zoom(1 / .55));
   $('julia-in').addEventListener('click', () => reset(inside));
   $('julia-out').addEventListener('click', () => reset(outside));
+  predict('julia', {
+    answer: 1, test: () => reset(outside), resetView: () => reset(inside),
+    confirm: words('The bridges disappear. Inside points give connected Julia sets. Outside points give specks like dust.',
+      '细桥消失了。集合内的点会画出相连的朱利亚集合。集合外的点会画出尘埃般的小点。'),
+    rethink: words('Look for specks where bridges used to be. Moving outside breaks the Julia set apart.',
+      '看看原来有细桥的地方。选到集合外的点时，朱利亚集合就散成了小点。')
+  });
   $('julia-pick').addEventListener('click', event => {
     pickMode = !pickMode;
     event.currentTarget.setAttribute('aria-pressed', String(pickMode));

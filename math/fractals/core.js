@@ -71,7 +71,9 @@ export function listenRange(id, change, format = String) {
   const input = $(id);
   function update() {
     const value = input.valueAsNumber;
-    text(id + '-value', format(value));
+    const formatted = format(value);
+    text(id + '-value', formatted);
+    input.setAttribute('aria-valuetext', formatted);
     change(value);
   }
   input.addEventListener('input', update);
@@ -80,6 +82,7 @@ export function listenRange(id, change, format = String) {
 
 const animateGrowth = words('Animate growth', '播放生长过程');
 const pauseGrowth = words('Pause growth', '暂停生长过程');
+export const nextRound = words('Next round', '下一轮');
 export function growth(id, draw, interval = 540) {
   const input = $(id + '-step');
   const button = $(id + '-play');
@@ -93,7 +96,7 @@ export function growth(id, draw, interval = 540) {
   });
   function play(on) {
     timer.playing = on;
-    playState(button, on, animateGrowth, pauseGrowth);
+    playState(button, on, reduced.matches ? nextRound : animateGrowth, pauseGrowth);
   }
   function set(step) {
     input.value = step;
@@ -102,12 +105,18 @@ export function growth(id, draw, interval = 540) {
   }
   input.addEventListener('input', () => { play(false); set(input.valueAsNumber); });
   button.addEventListener('click', () => {
+    if (reduced.matches) {
+      set(input.valueAsNumber < Number(input.max) ? input.valueAsNumber + 1 : Number(input.min));
+      return;
+    }
     if (timer.playing) { play(false); return; }
     elapsed = 0;
     play(true);
-    set(Number(input.min));
+    const first = Number(input.min);
+    set(input.valueAsNumber === first ? first + 1 : first);
   });
-  reduced.addEventListener('change', () => { if (reduced.matches) play(false); });
+  reduced.addEventListener('change', () => play(false));
+  play(false);
   set(input.valueAsNumber);
   return { set, stop: () => play(false) };
 }

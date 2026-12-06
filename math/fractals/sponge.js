@@ -56,7 +56,7 @@ export function setupSponge() {
   const stage = $('sponge-stage');
   const scene = surface('sponge-view');
   const { canvas, g, w, h } = scene;
-  let pose = { ...home }, level = 2, keep, quads, n;
+  let pose = { ...home }, level = $('sponge-level').valueAsNumber, keep, quads, n;
   let lab, mesh, loading = false, frame = 0;
   let interacted = false, paintAt = 0;
   const turntable = animation(canvas, (dt, now) => {
