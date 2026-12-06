@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a 3D Printer Turns Code into Objects · 3D打印机是怎样把代码变成实物的 | Genius Classroom 天才课堂</title>
+<meta name="description" content="Slice a model, trace the nozzle, and test printing settings. 切开模型、追踪喷嘴，动手试验3D打印设置。">
+<link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/labor/how-3d-printers-work.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/labor/how-3d-printers-work.html?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://shanchuan.org/middle/labor/how-3d-printers-work.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="how-3d-printers-work/workshop.css">
+<script src="../shared/catalog.js"></script>
+<script src="../shared/lab.js"></script>
+<script src="../shared/audio-sources.js"></script>
+<script defer src="how-3d-printers-work/geometry.js"></script>
+<script defer src="how-3d-printers-work/workshop.js"></script>
+</head>
+<body data-subject="labor" data-topic="how-3d-printers-work">
+<a class="print-skip" href="#lesson" data-zh="跳到实验">Skip to the lab</a>
+<div id="lab-nav"></div>
+
+<header class="hero wrap print-hero">
+  <span class="eyebrow" data-zh="劳动与技术 · 3D打印">Labor &amp; Technology · 3D printing</span>
+  <h1 data-zh-html="3D打印机怎样<br><em>把代码变成实物？</em>">How a 3D printer turns <br><em>code into objects</em></h1>
+</header>
+
+<main class="print-lesson" id="lesson" tabindex="-1">
+<section class="wrap" id="slicer" data-nav="Slicer lab" data-nav-zh="切片实验室">
+  <div class="print-bench card">
+    <div class="print-tabs" aria-label="Slicer lab steps" data-zh-aria-label="切片实验步骤" role="group">
+      <button type="button" data-step="slice" aria-pressed="true"><span aria-hidden="true">01</span><b data-zh="切开模型">Slice it</b></button>
+      <button type="button" data-step="print" aria-pressed="false"><span aria-hidden="true">02</span><b data-zh="开始打印">Print it</b></button>
+      <button type="button" data-step="tune" aria-pressed="false"><span aria-hidden="true">03</span><b data-zh="调整设置">Tune it</b></button>
+    </div>
+    <div class="print-bench-grid">
+      <figure class="print-stage" data-nofs>
+        <div class="print-stage-top"><b id="model-name"></b><span id="stage-state"></span></div>
+        <div class="print-viewport">
+          <canvas id="model-art" width="1100" height="700" aria-hidden="true"></canvas>
+        </div>
+        <div id="slice-window" class="print-slice-window" hidden>
+          <canvas id="slice-art" width="208" height="208" aria-hidden="true"></canvas>
+          <span id="slice-window-label"></span>
+        </div>
+        <figcaption id="model-caption"></figcaption>
+      </figure>
+      <div class="print-desk">
+        <div id="step-slice">
+          <h2 id="slice-title"></h2>
+          <p id="slice-intro"></p>
+          <div id="slice-choices" class="print-answers">
+            <button class="btn ghost" type="button" data-guess="disk" aria-pressed="false"><i class="print-disk" aria-hidden="true"></i><span data-zh="实心圆">Solid circle</span></button>
+            <button class="btn ghost" type="button" data-guess="ring" aria-pressed="false"><i class="print-ring" aria-hidden="true"></i><span data-zh="圆环">Ring</span></button>
+          </div>
+          <div id="shape-choices" class="print-answers" hidden>
+            <button class="btn ghost" type="button" data-shape-guess="same" aria-pressed="false" data-zh="一样">Same shape</button>
+            <button class="btn ghost" type="button" data-shape-guess="different" aria-pressed="false" data-zh="不一样">Different shapes</button>
+          </div>
+          <p class="print-note" id="slice-why" role="status" hidden></p>
+          <div id="slice-controls" hidden>
+            <label class="print-range" for="cut"><span data-zh="切面高度">Slice height</span><output id="cut-value" for="cut"></output></label>
+            <input id="cut" type="range" min="1" max="60" value="30">
+            <div class="print-actions">
+              <button class="btn print-primary" type="button" data-jump="print" data-zh="看喷嘴一层层画出来">See the nozzle draw</button>
+              <button class="btn ghost" type="button" id="reset-slice" data-zh="重置切面">Reset slice</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="step-print" hidden>
+          <h2 data-zh="让喷嘴动起来">Follow the nozzle</h2>
+          <p data-zh="喷嘴就像一支立体画笔。先打印一层，或者看看整个过程。">The nozzle is like a pen that can draw in 3D.</p>
+          <div class="print-actions">
+            <button class="btn print-primary" type="button" id="play-print"></button>
+            <button class="btn ghost" type="button" id="next-layer" data-zh="打印一层">Print one layer</button>
+            <button class="btn ghost" type="button" id="reset-print" data-zh="回到起点">Start over</button>
+          </div>
+          <p class="print-note" id="print-feedback" role="status"></p>
+          <details id="code-peek">
+            <summary data-zh="看看机器读到的 G 代码">Peek at the G-code</summary>
+            <p data-zh="G 代码是一行行给机器的指令。猜猜高亮的指令会不会让喷嘴挤出塑料。">G-code gives the machine instructions. Will the highlighted move leave a line of plastic?</p>
+            <div class="print-code" id="code-lines" aria-label="Example commands" data-zh-aria-label="指令示例"></div>
+            <div class="print-actions"><button class="btn ghost" id="next-code" type="button" data-zh="执行一条指令">Step one command</button></div>
+            <p class="print-note" id="code-feedback" role="status" hidden></p>
+            <p data-zh="X、Y 是平面位置，Z 是高度。M83 让 E 表示每一步送入的线材长度。">X and Y locate the nozzle. Z sets its height. M83 makes E the filament length for each move.</p>
+            <p data-zh="橙色实线表示挤出塑料。白色虚线表示只移动。坐标单位是毫米，F 的单位是毫米/分钟。">Solid orange deposits plastic. Dashed white shows travel. Positions use millimeters. F is the speed in millimeters per minute.</p>
+            <p data-zh="这些指令只是演示片段。">These commands are excerpts from the demo.</p>
+          </details>
+        </div>
+
+        <div id="step-tune" hidden>
+          <h2 data-zh="加密里面的网纹">Pack the pattern tighter</h2>
+          <p data-zh="里面的网纹叫填充。如果网纹更密，喷嘴要走的路会变长吗？">The pattern inside is called infill. Will the nozzle travel farther if the lines are closer?</p>
+          <div class="print-answers" id="tune-choices">
+            <button class="btn ghost" type="button" data-tune-guess="longer" aria-pressed="false" data-zh="会变长">Farther</button>
+            <button class="btn ghost" type="button" data-tune-guess="same" aria-pressed="false" data-zh="差不多">About the same</button>
+          </div>
+          <div id="tune-controls" hidden>
+            <label class="print-range" for="infill"><span data-zh="填充率">Infill density</span><output id="infill-value" for="infill"></output></label>
+            <input id="infill" type="range" min="10" max="60" step="5" value="20">
+            <p class="print-note" id="compare" role="status"></p>
+            <button class="btn ghost" type="button" id="reset-tune" data-zh="重做实验">Reset test</button>
+            <details id="tune-more" hidden>
+              <summary data-zh="再试一种变化">Try one more change</summary>
+              <div class="print-fields">
+                <label for="walls"><span data-zh="外壁圈数">Wall count</span><select id="walls"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
+                <label for="pattern"><span data-zh="填充图案">Infill pattern</span><select id="pattern"><option value="lines" data-zh="交替线条">Alternating lines</option><option value="grid" data-zh="方格">Grid</option></select></label>
+              </div>
+              <details>
+                <summary data-zh="把斜面放大看看">Zoom in on the slope</summary>
+                <p data-zh="想象用纸叠楼梯。每层薄一点，台阶会变多还是变少？">Picture stairs made of paper. If each layer gets thinner, will there be more steps?</p>
+                <div class="print-answers" id="finish-choices">
+                  <button class="btn ghost" type="button" data-finish-guess="more" aria-pressed="false" data-zh="台阶变多">More steps</button>
+                  <button class="btn ghost" type="button" data-finish-guess="fewer" aria-pressed="false" data-zh="台阶变少">Fewer steps</button>
+                </div>
+                <figure class="print-finish">
+                  <svg id="finish-art" viewBox="0 0 300 72" aria-hidden="true"></svg>
+                  <figcaption id="finish-caption"></figcaption>
+                </figure>
+                <div class="print-fields" id="finish-controls" hidden>
+                  <label for="height"><span data-zh="层高">Layer height</span><select id="height"><option value="0.1" data-zh="0.10 毫米">0.10 mm</option><option value="0.2" selected data-zh="0.20 毫米">0.20 mm</option><option value="0.3" data-zh="0.30 毫米">0.30 mm</option></select></label>
+                </div>
+                <p class="print-note" id="finish-why" role="status" hidden></p>
+              </details>
+            </details>
+          </div>
+        </div>
+
+        <details id="model-picker">
+          <summary data-zh="换一个模型">Try another model</summary>
+          <div class="print-models" role="group" aria-label="Models" data-zh-aria-label="可选模型">
+            <button class="btn ghost" type="button" data-model="cup" data-zh="笔筒">Pencil cup</button>
+            <button class="btn ghost" type="button" data-model="gear" data-zh="玩具齿轮">Toy gear</button>
+            <button class="btn ghost" type="button" data-model="bridge" data-zh="小桥">Mini bridge</button>
+            <button class="btn ghost" type="button" data-model="blocks" data-zh="方块拼搭">Build with blocks</button>
+          </div>
+          <div id="builder" hidden>
+            <p data-zh="点小格，叠高方块。到 8 毫米后，再点就清空。">Tap tiles to stack blocks. After 8 mm, a tap clears the tile.</p>
+            <div id="tiles" class="print-tiles"></div>
+            <p id="build-feedback" role="status" hidden data-zh="留一个方块，模型才有东西可切。">Keep one block so there’s something to slice.</p>
+            <button class="btn ghost" type="button" id="reset-blocks" data-zh="恢复方块">Reset blocks</button>
+          </div>
+        </details>
+        <button class="speak" type="button" id="bench-read" data-zh="朗读实验台">Read this panel</button>
+      </div>
+    </div>
+    <div class="print-metrics" id="print-metrics" hidden>
+      <div><span id="layer-stat-label"></span><strong id="layer-stat"></strong></div>
+      <div><span data-zh="估算用时">Estimated time</span><strong id="time-stat"></strong></div>
+      <div id="strength-metric"><span data-zh="模拟抗压分">Crush-test score</span><strong id="strength-stat"></strong></div>
+      <div id="finish-metric"><span data-zh="层高">Layer height</span><strong id="finish-stat"></strong></div>
+    </div>
+    <div class="print-chart" id="tradeoff" hidden>
+      <div class="print-chart-copy">
+        <h3 data-zh="更结实，要多花多久？">How much time buys more strength?</h3>
+        <p data-zh="把打印件想象成盒子。外壁是盒壳，填充是里面的撑条。">Picture a box. Walls form the shell. Infill braces the inside.</p>
+        <p data-zh="每个点对应一种填充率。两条线代表两种外壁圈数。">Each dot shows one fill setting. The two lines compare wall counts.</p>
+        <p data-zh="这个模拟分只看外壁圈数和填充率。实际强度也受材料、受力方向和层间黏合影响。">This demo score uses wall count and fill. Real strength also depends on material, load direction, and how layers bond.</p>
+        <button class="btn ghost" type="button" id="save-baseline" data-zh="把当前设置记作起点">Save as new starting point</button>
+        <p id="saved-feedback" role="status" hidden></p>
+        <details>
+          <summary data-zh="挑战：让打印件更结实，也更快">Challenge: find a stronger, faster print</summary>
+          <p data-zh="存下当前设置。试试多加一圈外壁，再降低填充率。">Save a starting point. Try adding a wall and lowering infill.</p>
+          <p data-zh="能更快，也拿到更高的分数吗？允许斜面粗一点的话，还可以试试更厚的层。">Can you beat both numbers? Try thicker layers if a rougher finish is okay.</p>
+        </details>
+      </div>
+      <figure class="print-chart-figure" aria-labelledby="chart-caption">
+        <div class="chart-y" data-zh="模拟抗压分（0–100）">Crush-test score (0–100)</div>
+        <svg id="chart-art" viewBox="0 0 370 173" aria-hidden="true"></svg>
+        <div class="chart-x" data-zh="估算打印时间（分钟）">Estimated print time (minutes)</div>
+        <div class="print-chart-key"><span id="chart-solid"></span><span id="chart-dashed"></span></div>
+        <figcaption id="chart-caption" data-zh="空心点是当前设置，方点是记下的起点。用时只作参考，未计入支撑。">The ring is your setting. The square is the starting point. Estimated times exclude supports.</figcaption>
+        <details>
+          <summary data-zh="看图表数据">See chart data</summary>
+          <table class="print-data"><thead><tr><th scope="col" data-zh="设置">Setting</th><th scope="col" data-zh="填充率">Infill</th><th scope="col" data-zh="外壁">Walls</th><th scope="col" data-zh="分钟">Min</th><th scope="col" data-zh="分数">Score</th></tr></thead><tbody id="chart-rows"></tbody></table>
+        </details>
+      </figure>
+    </div>
+  </div>
+  <details class="print-pipeline card">
+    <summary data-zh="从模型到电机，发生了什么？">What happens between the model and the motors?</summary>
+    <ol>
+      <li><b data-zh="模型">Model</b><span data-zh="数字形状，像游戏里的道具。">A digital shape, like a game prop.</span></li>
+      <li><b data-zh="切片">Slices</b><span data-zh="软件把模型切成一叠薄层。">Software cuts the shape into thin layers.</span></li>
+      <li><b data-zh="走线路径">Toolpaths</b><span data-zh="每层都规划出喷嘴要走的路线。">The slicer plans a route for each layer.</span></li>
+      <li><b data-zh="G 代码">G-code</b><span data-zh="路线变成机器能读懂的指令。">The routes become machine-readable commands.</span></li>
+      <li><b data-zh="电机">Motors</b><span data-zh="控制器让电机移动部件、输送塑料线材。">The controller tells motors to move parts and feed filament, a strand of plastic.</span></li>
+    </ol>
+  </details>
+</section>
+
+<section class="wrap" id="overhang" data-nav="Overhangs" data-nav-zh="悬垂与支撑">
+  <div class="sec-head"><h2 data-zh="喷嘴能在半空画线吗？">Can a nozzle draw in midair?</h2></div>
+  <div class="print-split card">
+    <figure class="print-stage support-stage" data-nofs>
+      <div class="print-stage-top"><b data-zh="挂钩的侧面">The hook, from the side</b></div>
+      <canvas id="overhang-art" width="1100" height="552" aria-hidden="true"></canvas>
+      <figcaption id="overhang-caption" data-zh="先找找，哪里下面是空的？">Look for the part with empty air below it.</figcaption>
+    </figure>
+    <div class="print-desk">
+      <h3 data-zh="预测一下">Make a prediction</h3>
+      <p data-zh="挂钩立着放。伸出去的那一段能直接打印吗？">The hook is upright. Could the ledge print with only air underneath?</p>
+      <div class="print-actions" id="support-prediction">
+        <button class="btn ghost" type="button" data-support-guess="air" aria-pressed="false" data-zh="能直接打印">It can print as is</button>
+        <button class="btn ghost" type="button" data-support-guess="base" aria-pressed="false" data-zh="下面需要托住">It needs help underneath</button>
+      </div>
+      <p class="print-note" id="support-why" role="status" hidden></p>
+      <div id="support-controls" hidden>
+        <label class="print-range" for="tilt"><span data-zh="旋转挂钩">Tilt the hook</span><output id="tilt-value" for="tilt"></output></label>
+        <input id="tilt" type="range" min="0" max="90" step="5" value="0">
+        <div class="print-actions">
+          <button class="btn ghost" type="button" id="support-toggle" aria-pressed="false" data-zh="临时支撑">Temporary supports</button>
+          <button class="btn ghost" type="button" id="support-reset" data-zh="重来">Reset</button>
+        </div>
+        <p id="support-result" role="status"></p>
+        <details>
+          <summary data-zh="小桥为什么有时不用支撑？">How do short bridges get across?</summary>
+          <p data-zh="短桥两头都有落脚点。挂钩伸出的那一段只有一头托住。">A short bridge has an anchor at each end. The shelf has just one.</p>
+          <p data-zh="模型标出与水平面夹角小于 45° 的悬空下表面。实际情况取决于材料、冷却和设置。">This demo flags floating undersides less than 45° from horizontal. Real limits depend on material, cooling, and settings.</p>
+        </details>
+      </div>
+      <button class="speak" type="button" id="support-read" data-zh="朗读悬垂实验">Read the overhang test</button>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="materials" data-nav="Printer match" data-nav-zh="打印方式配对">
+  <div class="sec-head"><h2 data-zh="给这个任务选台打印机">Pick a printer for the job</h2></div>
+  <div class="print-split card" id="job-card">
+    <figure class="print-job" data-nofs>
+      <div class="print-stage-top"><b id="job-count"></b></div>
+      <canvas id="job-art" width="900" height="520" aria-hidden="true"></canvas>
+      <figcaption id="job-caption"></figcaption>
+    </figure>
+    <div class="print-desk">
+      <h3 id="job-name"></h3><p id="job-clue"></p>
+      <div id="job-choices" class="print-models" role="group" aria-label="Printing methods" data-zh-aria-label="打印方式"></div>
+      <div id="job-feedback" class="print-note" role="status" hidden><p id="job-result"></p><p id="job-why"></p><a id="job-source" target="_blank" rel="noopener"></a></div>
+      <div class="print-actions">
+        <button class="btn print-primary" type="button" id="another-job" hidden data-zh="下一个任务">Next job</button>
+        <button class="btn ghost" type="button" id="reset-jobs" hidden data-zh="重新配对">Start again</button>
+      </div>
+      <button class="speak" type="button" id="job-read" data-zh="朗读配对任务">Read this job</button>
+    </div>
+  </div>
+
+  <div class="print-media">
+    <figure class="card">
+      <img src="how-3d-printers-work/nozzle.jpg" width="2027" height="1522" loading="lazy" alt="A metal nozzle laying plastic onto a print bed" data-zh-alt="金属喷嘴把塑料挤到打印平台上">
+      <figcaption><b data-zh="熔融沉积成型（FDM）">Fused deposition modeling (FDM)</b><p data-zh="看喷嘴下方，塑料线条正一层层叠起来。">Look beneath the nozzle for the stacked lines of plastic.</p><small data-zh-html="图片：David Elliott · &lt;a href='https://creativecommons.org/licenses/by/2.0/'&gt;CC BY 2.0&lt;/a&gt; · &lt;a href='https://commons.wikimedia.org/wiki/File:3D_printer_nozzle_extruding_plastic_(15425519178).jpg'&gt;来源&lt;/a&gt;">Photo: David Elliott · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · <a href="https://commons.wikimedia.org/wiki/File:3D_printer_nozzle_extruding_plastic_(15425519178).jpg">source</a></small></figcaption>
+    </figure>
+    <figure class="card">
+      <img src="how-3d-printers-work/resin.jpg" width="1024" height="683" loading="lazy" alt="A large industrial stereolithography machine" data-zh-alt="大型工业光固化打印设备">
+      <figcaption><b data-zh="激光光固化成型（SLA）">Stereolithography (SLA)</b><p data-zh="这台大型设备用激光让液态树脂逐层固化。">This large machine uses a laser to harden liquid resin in layers.</p><small data-zh-html="图片：Materialise NV（Phaneza）· &lt;a href='https://creativecommons.org/licenses/by-sa/3.0/'&gt;CC BY-SA 3.0&lt;/a&gt; · &lt;a href='https://commons.wikimedia.org/wiki/File:Mammoth_Stereolithography.jpg'&gt;来源&lt;/a&gt;">Photo: Materialise NV (Phaneza) · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Mammoth_Stereolithography.jpg">source</a></small></figcaption>
+    </figure>
+    <figure class="card">
+      <img src="how-3d-printers-work/metal.jpg" width="720" height="479" loading="lazy" alt="A NASA engineer beside a metal rocket injector" data-zh-alt="美国航天局工程师和金属火箭喷注器">
+      <figcaption><b data-zh="金属粉末激光熔融（SLM）">Laser-melted metal powder (SLM)</b><p data-zh="美国航天局用逐层熔合的金属粉末制造了火箭发动机喷注器。">NASA fused layers of metal powder to make a rocket engine injector.</p><small data-zh-html="图片：NASA/MSFC/Emmett Given · 公有领域 · &lt;a href='https://commons.wikimedia.org/wiki/File:3-D_Printed_Rocket_Injector_Prepped_for_Hot_Fire_Test.jpg'&gt;来源&lt;/a&gt;">Photo: NASA/MSFC/Emmett Given · Public domain · <a href="https://commons.wikimedia.org/wiki/File:3-D_Printed_Rocket_Injector_Prepped_for_Hot_Fire_Test.jpg">source</a></small></figcaption>
+    </figure>
+  </div>
+  <div class="print-watch card">
+    <h3 data-zh="看真实的打印机">Watch real printers at work</h3>
+    <div class="print-watch-links">
+      <a href="https://www.youtube.com/watch?v=OwFQIhJDkeM" target="_blank" rel="noopener"><b data-zh="看一层就够：喷嘴怎样来回走？">Watch one layer. How does the nozzle move?</b><span data-zh="Prusa 3D · YouTube ↗">Prusa 3D · YouTube ↗</span></a>
+      <a href="https://www.youtube.com/watch?v=rKyxjELGYlc" target="_blank" rel="noopener"><b data-zh="换了材料，要注意哪些安全问题？">What changes when the material changes?</b><span data-zh="美国疾控中心职业安全卫生研究所 · YouTube ↗">CDC / NIOSH · YouTube ↗</span></a>
+    </div>
+    <details class="print-safety">
+      <summary data-zh="在真实打印机旁怎样保护自己？">How do you stay safe around a real printer?</summary>
+      <p data-zh="打印可能释放微小颗粒和气体。请在受过培训的成人指导下，使用带局部排风等防护措施的设备。">Printing can release tiny particles and gases. Work with a trained adult. Use equipment with controls such as local exhaust.</p>
+      <p data-zh="手要远离热喷嘴、热平台和运动部件。别用裸手接触未固化的树脂。">Keep hands away from hot nozzles, hot beds, and moving parts. Keep uncured resin off bare skin.</p>
+    </details>
+    <a href="https://www.cdc.gov/niosh/docs/2024-103/" target="_blank" rel="noopener" data-zh="美国疾控中心职业安全卫生研究所安全指南 ↗">CDC / NIOSH safety guide ↗</a>
+  </div>
+</section>
+
+<section class="wrap" id="check" data-nav="Quiz" data-nav-zh="小测验">
+  <div class="sec-head"><h2 data-zh="试试你的打印直觉">Test your printing instincts</h2></div>
+  <div class="quiz card" id="print-quiz"></div>
+  <button class="speak print-quiz-read" type="button" id="quiz-read" data-zh="朗读题目和反馈">Read the question and feedback</button>
+</section>
+
+<section class="wrap" id="related" data-nav="Keep exploring" data-nav-zh="继续探索">
+  <div class="sec-head"><h2 data-zh="继续探索">Keep exploring</h2></div>
+  <div class="print-watch-links">
+    <a class="card" href="prototype-with-3d-printing.html" data-lab-link><b data-zh="用3D打印做原型">Prototype with 3D printing</b><span data-zh="设计零件并用量规验收。">Design a part and test it with a gauge.</span></a>
+    <a class="card" href="../math/projections-three-views.html" data-lab-link><b data-zh="投影与三视图">Projections and three views</b><span data-zh="换个方向看同一个物体。">Look at the same object from another direction.</span></a>
+    <a class="card" href="../math/volume-solids.html" data-lab-link><b data-zh="立体图形的体积">Volume of solids</b><span data-zh="用一层层的截面理解体积。">Build up volume from layers.</span></a>
+  </div>
+  <details class="print-pipeline card">
+    <summary data-zh="资料来源与课程联系">Sources and curriculum connections</summary>
+    <ul class="print-source-list">
+      <li><a href="https://www.nist.gov/additive-manufacturing/research-areas/technologies" data-zh="美国国家标准与技术研究院：增材制造技术">NIST · Additive manufacturing technologies</a></li>
+      <li><a href="https://help.prusa3d.com/article/layers-and-perimeters_1748" data-zh="Prusa：层高和外壁">Prusa · Layers and perimeters</a> · <a href="https://help.prusa3d.com/article/infill_42" data-zh="填充">Infill</a> · <a href="https://help.prusa3d.com/article/support-material_1698" data-zh="支撑材料">Support material</a></li>
+      <li><a href="https://marlinfw.org/docs/gcode/G000-G001.html" data-zh="Marlin 固件：G0 和 G1 直线移动">Marlin firmware · G0 and G1 moves</a> · <a href="https://marlinfw.org/docs/gcode/M083.html" data-zh="M83 相对挤出">M83 relative extrusion</a></li>
+      <li><a href="https://www.nextgenscience.org/dci-arrangement/ms-ets1-engineering-design" data-zh="美国新一代科学教育标准 MS-ETS1-4">NGSS MS-ETS1-4</a><span data-zh=" · 用模拟数据逐次调整设计。"> · Use model data to revise a design over several trials.</span></li>
+      <li><a href="https://csteachers.org/k12standards/" data-zh="美国计算机科学教师协会 2-CS">CSTA 2-CS</a><span data-zh=" · 观察切片软件、控制器与电机如何协作。"> · Trace how slicer software, controllers, and motors work together.</span></li>
+      <li data-zh="中国课程拓展 · 劳动（新技术体验与应用）、信息科技、三视图。">China curriculum links · Labor (exploring and using new technology), information technology, and three-view drawings.</li>
+    </ul>
+  </details>
+</section>
+</main>
+<div id="lab-footer"></div>
+</body>
+</html>

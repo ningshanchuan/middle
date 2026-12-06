@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Big Ideas of Calculus: Change and Accumulation · 微积分的大思想：变化与累积 | Genius Classroom 天才课堂</title>
+<meta name="description" content="Drive a model car, zoom in on its distance graph, and add thin strips to recover the trip. 探索小车的速度与路程，体验刘徽割圆术和祖暅原理。">
+<link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/math/calculus-ideas.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/math/calculus-ideas.html?lang=zh">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="calculus-ideas/lesson.css">
+<script src="../shared/catalog.js"></script>
+<script>
+  // Let the shared breadcrumb recognize this lesson during local preview, before the publish pass clears its flag.
+  {
+    const math = window.LAB_CATALOG?.find(subject => subject.id === 'math');
+    const lesson = math?.all?.find(topic => topic.id === 'calculus-ideas');
+    if (lesson?.soon) math.topics = math.all.filter(topic => !topic.soon || topic === lesson);
+  }
+</script>
+<script src="../shared/lab.js"></script>
+<script src="calculus-ideas/lesson.js" defer></script>
+</head>
+<body data-subject="math" data-topic="calculus-ideas">
+<div id="lab-nav"></div>
+<header class="hero wrap">
+  <div class="calc-hero">
+    <div>
+      <h1 data-zh-html="微积分的两个大问题<em>这一刻有多快？一共走了多远？</em>">The Big Ideas of Calculus<em>How fast? How far?</em></h1>
+      <p class="lead" data-zh="开一圈玩具车，再把曲线放大，看看它怎么变得像直线。">Take a toy car for a spin. Then zoom in until a curve looks straight.</p>
+      <a class="hero-jump" href="#drive" data-zh="去开车 ↓">Take the wheel ↓</a>
+    </div>
+    <div class="hero-art" aria-hidden="true"><div class="hero-slope"></div><div class="hero-point"></div></div>
+  </div>
+</header>
+
+<main>
+<section class="wrap" id="drive" tabindex="-1" data-nav="Drive" data-nav-zh="开小车">
+  <div class="sec-head"><h2 data-zh="开进落日">Race the sunset</h2></div>
+  <div class="card calc-card" data-fs>
+    <figure class="road-figure">
+      <div class="cockpit">
+        <canvas id="road" role="img" aria-labelledby="road-caption"></canvas>
+        <dl class="telemetry"><div><dt data-zh="时间（秒）">Time (s)</dt><dd><output id="tripTime" aria-live="off"></output></dd></div><div><dt data-zh="路程（米）">Distance (m)</dt><dd class="distance-ink"><output id="tripDistance" aria-live="off"></output></dd></div><div><dt data-zh="速率（米/秒）">Speed (m/s)</dt><dd class="speed-ink"><output id="tripSpeed" aria-live="off"></output></dd></div></dl>
+      </div>
+      <figcaption id="road-caption" class="plot-unit" data-zh="留意玩具车和速率表。">Watch the toy car and its speedometer.</figcaption>
+    </figure>
+    <div class="prediction" data-prediction="trip">
+  <p id="trip-question" class="prediction-question" data-zh="玩具车什么时候跑得更快？">When will the toy car be faster?</p>
+  <div class="calc-buttons choices" role="group" aria-labelledby="trip-question">
+    <button type="button" data-guess="0" aria-pressed="false" data-zh="刚出发时">At the start</button>
+    <button type="button" data-guess="1" aria-pressed="false" data-zh="到终点时">At the finish</button>
+  </div>
+  <div class="calc-buttons test-actions">
+    <button type="button" class="calc-primary" data-test="trip" hidden data-zh="开车！">Drive!</button>
+    <button type="button" data-reset="trip" class="reset" hidden data-zh="重置">Reset</button>
+  </div>
+  <p class="result-note" id="trip-feedback" role="status"></p>
+</div>
+    <details class="calc-more" id="trip-more" hidden>
+  <summary data-zh="试试图像和油门">Try the graphs and pedal</summary>
+  <div class="more-body">
+      <div class="trip-controls">
+        <div class="trip-control">
+          <strong id="pedal-label" data-zh="全程油门档位">Pedal for the whole trip</strong>
+          <div class="calc-buttons" role="group" aria-labelledby="pedal-label">
+            <button type="button" data-pedal="0" aria-pressed="false" data-zh="匀速">Coast</button>
+            <button type="button" data-pedal="1" aria-pressed="false" data-zh="轻踩">Light</button>
+            <button type="button" data-pedal="2" aria-pressed="true" data-zh="中档">Medium</button>
+            <button type="button" data-pedal="3" aria-pressed="false" data-zh="重踩">Full</button>
+          </div>
+          <p class="fine"><span data-zh="每秒增加的速率">Speed gained each second</span> <output id="acceleration" aria-live="off"></output> <span data-zh="米/秒">m/s</span></p>
+        </div>
+        <div class="trip-control"><label class="range-row" for="time"><span data-zh="查看旅程中的时刻">Scrub through the trip</span><output id="time-value" aria-live="off"></output>
+  <input type="range" id="time" min="0" max="12" step="0.01" value="0"></label></div>
+      </div>
+      <div class="graph-pair">
+        <figure class="graph">
+  <div id="distance-plot-title" class="graph-heading" data-zh="路程（米）">Distance (m)</div>
+  <canvas id="distance-plot" class="plot drag-plot" role="img" aria-labelledby="distance-plot-title" aria-describedby="distance-plot-caption"></canvas>
+  <figcaption id="distance-plot-caption" class="plot-unit" data-zh="时间（秒）。拖动圆点，也可以用时间滑块。">Time (s). Drag the dot or use the time slider.</figcaption>
+</figure>
+        <figure class="graph">
+  <div id="speed-plot-title" class="graph-heading" data-zh="速率（米/秒）">Speed (m/s)</div>
+  <canvas id="speed-plot" class="plot " role="img" aria-labelledby="speed-plot-title" aria-describedby="speed-plot-caption"></canvas>
+  <figcaption id="speed-plot-caption" class="plot-unit" data-zh="时间（秒）。圆点的高度就是速率表的读数。">Time (s). The dot’s height matches the speedometer.</figcaption>
+</figure>
+      </div>
+      <div class="calc-note">
+        <p data-zh="斜率说的是直线有多陡。虚线是切线，方向和曲线在圆点处的方向相同。">Slope means how steep a line is. The dashed tangent follows the curve’s direction at the dot.</p>
+        <p data-zh="切线的斜率说明那一刻路程增加得有多快。这个瞬时变化率就是导数。">That slope tells how fast distance changes at that instant. This rate of change is a derivative.</p>
+      </div>
+      <div class="calc-buttons"><button type="button" class="speak" data-read-metrics="trip" data-zh="🔊 听旅程读数">🔊 Hear trip readings</button></div></div>
+</details>
+  </div>
+</section>
+
+<section class="wrap" id="zoom" tabindex="-1" data-nav="Zoom" data-nav-zh="放大">
+  <div class="sec-head"><h2 data-zh="曲线能像直线吗？">Can a curve look straight?</h2></div>
+  <div class="card calc-card" data-fs>
+    <figure class="graph">
+  <div id="zoom-plot-title" class="graph-heading" data-zh="放大看小车的路程图像">A close-up of the distance graph</div>
+  <canvas id="zoom-plot" class="plot " role="img" aria-labelledby="zoom-plot-title" aria-describedby="zoom-plot-caption"></canvas>
+  <figcaption id="zoom-plot-caption" class="plot-unit" data-zh="留意两个圆点之间的弯曲部分。">Watch the bend between the two dots.</figcaption>
+</figure>
+    <div class="prediction" data-prediction="lens">
+  <p id="lens-question" class="prediction-question" data-zh="想想手机照片。像放大手机照片那样放大图线。它会不会看起来更直？">Zoom in like you would on a phone photo. Will the line look straighter?</p>
+  <div class="calc-buttons choices" role="group" aria-labelledby="lens-question">
+    <button type="button" data-guess="0" aria-pressed="false" data-zh="看起来一样">Looks the same</button>
+    <button type="button" data-guess="1" aria-pressed="false" data-zh="接近直线">Almost straight</button>
+  </div>
+  <div class="calc-buttons test-actions">
+    <button type="button" class="calc-primary" data-test="lens" hidden data-zh="放大看看">Zoom in</button>
+    <button type="button" data-reset="lens" class="reset" hidden data-zh="重置">Reset</button>
+  </div>
+  <p class="result-note" id="lens-feedback" role="status"></p>
+</div>
+    <details class="calc-more" id="lens-more" hidden>
+  <summary data-zh="试试不同倍数">Try different zoom levels</summary>
+  <div class="more-body">
+      <div class="calc-buttons" role="group" aria-labelledby="zoom-label">
+        <span class="calc-sr" id="zoom-label" data-zh="放大倍数">Zoom level</span>
+        <button type="button" data-zoom="1" aria-pressed="true">1×</button>
+        <button type="button" data-zoom="4" aria-pressed="false">4×</button>
+        <button type="button" data-zoom="16" aria-pressed="false">16×</button>
+        <button type="button" data-zoom="64" aria-pressed="false">64×</button>
+      </div>
+      <dl class="calc-metrics"><div><dt data-zh="两点相隔（秒）">Dot gap (s)</dt><dd><output id="gap" aria-live="off"></output></dd></div><div><dt data-zh="实线斜率（米/秒）">Solid line slope (m/s)</dt><dd class="approx-ink"><output id="secant" aria-live="off"></output></dd></div><div><dt data-zh="虚线斜率（米/秒）">Dashed line slope (m/s)</dt><dd class="distance-ink"><output id="tangent" aria-live="off"></output></dd></div></dl>
+      <div class="calc-note">
+        <p data-zh="穿过两个圆点的实线叫割线。它的斜率就是这段时间内的平均速率。">The solid line through both dots is a secant. Its slope gives the average speed between them.</p>
+        <p data-zh="继续放大，割线斜率越来越接近切线斜率。曲线在一小段内看起来接近直线，这叫局部线性。">Zoom still closer. The secant’s slope approaches the tangent’s slope. The curve looking straight nearby is called local linearity.</p>
+      </div>
+      <p class="fine" data-zh="挑战：在小车实验中选匀速档。放大时比较两条线的斜率。">Challenge: Choose Coast in the car lab. Compare both slopes as you zoom.</p>
+      <div class="calc-buttons"><button type="button" class="speak" data-read-metrics="lens" data-zh="🔊 听放大图读数">🔊 Hear zoom readings</button></div></div>
+</details>
+  </div>
+</section>
+
+<section class="wrap" id="accumulate" tabindex="-1" data-nav="Strips" data-nav-zh="细条">
+  <div class="sec-head"><h2 data-zh="用细条拼出一段路">Pack the trip into strips</h2></div>
+  <div class="card calc-card area-card" data-fs>
+    <figure class="graph">
+  <div id="area-plot-title" class="graph-heading" data-zh="速率（米/秒）">Speed (m/s)</div>
+  <canvas id="area-plot" class="plot drag-plot" role="img" aria-labelledby="area-plot-title" aria-describedby="area-plot-caption"></canvas>
+  <figcaption id="area-plot-caption" class="plot-unit" data-zh="时间（秒）。找一找台阶和图线之间的空隙。">Time (s). Find the gaps between the steps and the line.</figcaption>
+</figure>
+    <div class="prediction" data-prediction="area">
+  <p id="area-question" class="prediction-question" data-zh="用四条细条拼一拼。换成更细的细条，会贴得更紧吗？">Start with four strips. Will thinner strips fit the line more closely?</p>
+  <div class="calc-buttons choices" role="group" aria-labelledby="area-question">
+    <button type="button" data-guess="0" aria-pressed="false" data-zh="贴得更紧">Closer fit</button>
+    <button type="button" data-guess="1" aria-pressed="false" data-zh="不会更贴合">No closer</button>
+  </div>
+  <div class="calc-buttons test-actions">
+    <button type="button" class="calc-primary" data-test="area" hidden data-zh="切成 8 条">Slice into 8</button>
+    <button type="button" data-reset="area" class="reset" hidden data-zh="重置">Reset</button>
+  </div>
+  <p class="result-note" id="area-feedback" role="status"></p>
+</div>
+    <dl id="area-metrics" data-after="area" class="calc-metrics area-metrics" hidden><div><dt data-zh="终点时刻（秒）">End time (s)</dt><dd><output id="area-end" aria-live="off"></output></dd></div><div><dt data-zh="细条估算（米）">Strip total (m)</dt><dd><output id="estimate" aria-live="off"></output></dd></div><div><dt data-zh="实际路程（米）">Actual distance (m)</dt><dd><output id="actual" aria-live="off"></output></dd></div><div><dt data-zh="估算相差（米）">Gap in estimate (m)</dt><dd class="approx-ink"><output id="error" aria-live="off"></output></dd></div></dl>
+    <details class="calc-more" id="area-more" hidden>
+  <summary data-zh="试试更多细条">Try more strips</summary>
+  <div class="more-body">
+      <div class="area-controls">
+        <label class="range-row" for="area-time"><span data-zh="这段旅程的终点">End of this part of the trip</span><output id="area-time-value" aria-live="off"></output>
+  <input type="range" id="area-time" min="0" max="12" step="0.01" value="6"></label>
+        <strong id="strips-label" data-zh="细条数量">Number of strips</strong>
+        <div class="calc-buttons" role="group" aria-labelledby="strips-label">
+          <button type="button" data-strips="4" aria-pressed="true">4</button>
+          <button type="button" data-strips="8" aria-pressed="false">8</button>
+          <button type="button" data-strips="64" aria-pressed="false">64</button>
+          <button type="button" data-strips="1000" aria-pressed="false">1,000</button>
+        </div>
+        <strong id="sample-label" data-zh="用哪一端的速率定高度？">Which edge sets the height?</strong>
+        <div class="calc-buttons" role="group" aria-labelledby="sample-label">
+          <button type="button" data-sample="left" aria-pressed="true" data-zh="左端">Left edge</button>
+          <button type="button" data-sample="right" aria-pressed="false" data-zh="右端">Right edge</button>
+        </div>
+      </div>
+      <p class="area-example" id="area-example"><strong data-zh="最后一条">Last strip</strong>
+        <span><output id="sample-speed" aria-live="off"></output> <span data-zh="米/秒">m/s</span> × <output id="strip-width" aria-live="off"></output> <span data-zh="秒">s</span> ≈ <output id="sample-distance" aria-live="off"></output> <span data-zh="米">m</span></span>
+      </p>
+      <p id="area-insight" class="fine"></p>
+      <div class="calc-note">
+        <p data-zh="每条细条都用速率乘时间，估算一小段路程。">Each strip uses speed times time to estimate a piece of the trip.</p>
+        <p data-zh="细条的总面积越来越接近速率图下的面积。图线下的面积就是路程，也就是速率对时间的积分。">The total approaches the area under the speed graph. That area is distance. This is an integral.</p>
+      </div>
+      <details class="calc-more inner-more">
+        <summary data-zh="挑战：找回路程图">Challenge: Get back to the distance graph</summary>
+        <div class="more-body">
+          <p data-zh="试试 1000 条。中档开 6 秒，走过的路约等于两个 28 米长的篮球场。">Try 1,000 strips. The total after 6 seconds in Medium is about two 28-meter basketball courts.</p>
+          <p data-zh="用梯形面积核对。先求起点和终点速率的平均值。再乘经过的时间。">Check by finding the trapezoid’s area. Average the start and end speeds. Multiply by the elapsed time.</p>
+          <p data-zh="路程图的斜率给出速率。速率图下的面积给出路程。这就是微积分基本定理在这段旅程中的样子。">Distance graph → slope → speed. Speed graph → area → distance traveled. That’s the fundamental theorem of calculus at work.</p>
+        </div>
+      </details>
+      <div class="calc-buttons"><button type="button" class="speak" data-read-metrics="area" data-zh="🔊 听细条读数">🔊 Hear strip readings</button></div></div>
+</details>
+  </div>
+</section>
+
+<section class="wrap" id="geometry" tabindex="-1" data-nav="Circles & slices" data-nav-zh="割圆与截面">
+  <div class="sec-head"><h2 data-zh="比萨边与错层纸叠">Pizza edges and shifting stacks</h2></div>
+  <div class="history-grid">
+    <article class="card calc-card history-card" data-fs>
+      <h3 id="polygon-title" data-zh="把比萨填得更满">Fill the pizza</h3>
+      <figure>
+        <canvas id="circle-plot" class="history-plot" role="img" aria-labelledby="polygon-title" aria-describedby="circle-caption"></canvas>
+        <figcaption class="plot-unit" id="circle-caption" data-zh="试着填上饼边颜色的空隙。">Look for the gaps just inside the crust.</figcaption>
+      </figure>
+      <div class="prediction" data-prediction="polygon">
+  <p id="polygon-question" class="prediction-question" data-zh="在同一个比萨里把图形的边数加倍，空隙会怎样？">Double the sides inside the same pizza. What happens to the gaps?</p>
+  <div class="calc-buttons choices" role="group" aria-labelledby="polygon-question">
+    <button type="button" data-guess="0" aria-pressed="false" data-zh="变小">They shrink</button>
+    <button type="button" data-guess="1" aria-pressed="false" data-zh="变大">They grow</button>
+  </div>
+  <div class="calc-buttons test-actions">
+    <button type="button" class="calc-primary" data-test="polygon" hidden data-zh="边数加倍">Double the sides</button>
+    <button type="button" data-reset="polygon" class="reset" hidden data-zh="重置">Reset</button>
+  </div>
+  <p class="result-note" id="polygon-feedback" role="status"></p>
+</div>
+      <details class="calc-more" id="polygon-more" hidden>
+  <summary data-zh="一路加到 3072 条边">Go all the way to 3,072 sides</summary>
+  <div class="more-body">
+        <div class="calc-buttons">
+          <button type="button" id="polygon-back" data-zh="退一步">One step back</button>
+          <button type="button" id="polygon-next" data-zh="再加倍">Double again</button>
+          <button type="button" id="polygon-play"></button>
+        </div>
+        <dl class="calc-metrics"><div><dt data-zh="边数">Sides</dt><dd><output id="sides" aria-live="off"></output></dd></div><div><dt data-zh="填满的面积（平方厘米）">Filled area (cm²)</dt><dd><output id="polygon-area" aria-live="off"></output></dd></div><div><dt data-zh="空隙（平方厘米）">Gap (cm²)</dt><dd class="approx-ink"><output id="polygon-gap" aria-live="off"></output></dd></div></dl>
+        <div class="calc-note">
+          <p data-zh="公元 263 年，刘徽在《九章算术》注中介绍了这种割圆术。">In 263 CE, Liu Hui wrote notes on The Nine Chapters on the Mathematical Art. He used shapes like these.</p>
+          <p data-zh="模型里圆的半径是 1 厘米，面积是 π 平方厘米。">In this model, the circle’s radius is 1 centimeter. Its area is π square centimeters.</p>
+        </div>
+        <p data-zh="传世注文里给出了 3.14 和更接近圆周率的 3.1416。">Liu Hui gave 3.14. The surviving notes also give a closer estimate of 3.1416.</p>
+        <p data-zh="后来，祖冲之把 π 夹在 3.1415926 和 3.1415927 之间。他给出的密率是 355/113。">Later, Zu Chongzhi put π between 3.1415926 and 3.1415927. His close fraction was 355/113.</p>
+        <div class="calc-buttons"><button type="button" class="speak" data-read-metrics="polygon" data-zh="🔊 听割圆读数">🔊 Hear pizza readings</button></div></div>
+</details>
+    </article>
+    <article class="card calc-card history-card" data-fs>
+      <h3 id="slice-title" data-zh="同样的纸叠，不同的形状">Same stack, different shape</h3>
+      <figure>
+        <canvas id="slice-plot" class="history-plot" role="img" aria-labelledby="slice-title" aria-describedby="slice-caption"></canvas>
+        <figcaption class="plot-unit" id="slice-caption" data-zh="比较同一高度上高亮的两个薄层。">Compare the two highlighted layers at the same height.</figcaption>
+      </figure>
+      <div class="prediction" data-prediction="slice">
+  <p id="slice-question" class="prediction-question" data-zh="把纸一层层往旁边挪。哪一叠的纸更多？">Slide layers sideways. Which stack now holds more paper?</p>
+  <div class="calc-buttons choices" role="group" aria-labelledby="slice-question">
+    <button type="button" data-guess="0" aria-pressed="false" data-zh="直直的那一叠">The straight stack</button>
+    <button type="button" data-guess="1" aria-pressed="false" data-zh="两叠一样多">Both the same</button>
+  </div>
+  <div class="calc-buttons test-actions">
+    <button type="button" class="calc-primary" data-test="slice" hidden data-zh="挪动纸层">Slide the layers</button>
+    <button type="button" data-reset="slice" class="reset" hidden data-zh="重置">Reset</button>
+  </div>
+  <p class="result-note" id="slice-feedback" role="status"></p>
+</div>
+      <div id="slice-controls" data-after="slice" hidden>
+        <label class="range-row" for="height"><span data-zh="上下移动截面">Move the cut up or down</span><output id="height-value" aria-live="off"></output>
+  <input type="range" id="height" min="0" max="8" step="0.1" value="4"></label>
+        <dl class="calc-metrics slice-metrics"><div><dt data-zh="左截面（平方厘米）">Left cut (cm²)</dt><dd><output id="left-area" aria-live="off"></output></dd></div><div><dt data-zh="右截面（平方厘米）">Right cut (cm²)</dt><dd><output id="right-area" aria-live="off"></output></dd></div></dl>
+      </div>
+      <details class="calc-more" id="slice-more" hidden>
+  <summary data-zh="为什么两叠一样多？">Why do the stacks match?</summary>
+  <div class="more-body">
+        <div class="calc-note">
+          <p data-zh="用一个平面去切立体，切出来的图形叫截面。这里的水平截面都是正方形。">A cross-section is the shape you see where a plane cuts a solid. Every cut here is square.</p>
+          <p data-zh="两个立体等高，同一高度的横截面积处处相等，体积就相等。这就是祖暅原理。">Same height and equal cross-sectional areas at every level mean equal volumes. This is Zu Geng’s principle.</p>
+        </div>
+        <p data-zh="挑战：找到一个高度，使两个截面积都是 9 平方厘米。">Challenge: Find a height where each cut is 9 square centimeters.</p>
+        <div class="calc-buttons"><button type="button" class="speak" data-read-metrics="slice" data-zh="🔊 听截面读数">🔊 Hear slice readings</button></div></div>
+</details>
+    </article>
+  </div>
+</section>
+
+<section class="wrap" id="media" tabindex="-1" data-nav="Photo & videos" data-nav-zh="照片与视频">
+  <div class="sec-head"><h2 data-zh="看动画里的微积分">See calculus in motion</h2></div>
+  <div class="media-grid">
+    <figure class="card calc-photo">
+      <a href="https://commons.wikimedia.org/wiki/File:%E6%98%86%E5%B1%B1%E4%BA%AD%E6%9E%97%E5%85%AC%E5%9B%AD%E7%A5%96%E5%86%B2%E4%B9%8B%E5%83%8F.jpg">
+        <img id="zu-photo" src="calculus-ideas/zu-chongzhi.jpg" loading="lazy" width="2000" height="1125" alt="A statue of Zu Chongzhi on a stone pedestal in Tinglin Park, Kunshan">
+      </a>
+      <figcaption>
+        <span data-zh="江苏昆山亭林公园里的祖冲之像。">A statue of Zu Chongzhi in Tinglin Park, Kunshan, Jiangsu.</span>
+        <small><span data-zh="摄影：">Photo by</span> <span data-zh="Gisling">Gisling</span> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a data-zh="维基共享资源" href="https://commons.wikimedia.org/wiki/File:%E6%98%86%E5%B1%B1%E4%BA%AD%E6%9E%97%E5%85%AC%E5%9B%AD%E7%A5%96%E5%86%B2%E4%B9%8B%E5%83%8F.jpg">Wikimedia Commons</a></small>
+      </figcaption>
+    </figure>
+    <div class="video-grid">
+      <article class="card video-card">
+        <h3 data-zh="导数的悖论">The Paradox of the Derivative</h3>
+        <p data-zh="观察 3Blue1Brown 怎样用一辆小车说明瞬时速率。">Watch how 3Blue1Brown uses a moving car to explain speed at an instant.</p>
+        <div class="video-links"><a href="https://www.youtube.com/watch?v=9vKqVkMQHKk" data-zh="YouTube · 英语">YouTube · English</a><a href="https://www.bilibili.com/video/BV1Lx411m7Vj/" data-zh="哔哩哔哩 · 中文字幕">Bilibili · Chinese subtitles</a></div>
+      </article>
+      <article class="card video-card">
+        <h3 data-zh="积分与微积分基本定理">Integration and the Fundamental Theorem</h3>
+        <p data-zh="看 3Blue1Brown 把速率图下的一条条面积加起来。总面积就是路程。">See how 3Blue1Brown adds thin strips under a speed graph to find distance.</p>
+        <div class="video-links"><a href="https://www.youtube.com/watch?v=rfG8ce4nNh0" data-zh="YouTube · 英语">YouTube · English</a><a href="https://www.bilibili.com/video/BV14x411Y7B5/" data-zh="哔哩哔哩 · 中文字幕">Bilibili · Chinese subtitles</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="games" tabindex="-1" data-nav="Quiz" data-nav-zh="测验">
+  <div class="sec-head">
+    <h2 data-zh="来几道图像挑战">Try the quiz</h2>
+  </div>
+  <div id="quiz" class="quiz card calc-card"></div>
+</section>
+
+<section class="wrap" id="links" tabindex="-1" data-nav="Related lessons" data-nav-zh="相关课程">
+  <div class="sec-head"><h2 data-zh="相关课程">Related lessons</h2></div>
+  <ul class="lesson-links">
+    <li><a href="slope.html" data-lab-link data-zh="斜率">Slope</a></li>
+    <li><a href="linear-functions.html" data-lab-link data-zh="一次函数">Linear functions</a></li>
+    <li><a href="quadratic-functions.html" data-lab-link data-zh="二次函数">Quadratic functions</a></li>
+    <li><a href="../physics/motion.html" data-lab-link data-zh="运动">Motion</a></li>
+    <li><a href="circles.html" data-lab-link data-zh="圆">Circles</a></li>
+    <li id="infinity-link"><a href="infinity.html" data-lab-link data-zh="无穷大与无穷小">Infinity</a></li>
+  </ul>
+  <details class="calc-more">
+    <summary data-zh="资料与课程衔接">Sources and curriculum</summary>
+    <div class="more-body">
+        <p data-zh="本课是课外拓展，联系一次函数、二次函数和机械运动。美国 Common Core 八年级标准 8.F.B.4–5 涉及线性变化率和函数图像特征。">This enrichment lesson builds on linear functions, quadratic functions, and motion. Common Core 8.F.B.4–5 covers linear rates and graph shapes.</p>
+      <ul class="source-links">
+        <li><a href="https://www.thecorestandards.org/Math/Content/F/" data-zh="Common Core：八年级函数标准">Common Core · Grade 8 Functions</a></li>
+        <li><a href="https://openstax.org/books/calculus-volume-1/pages/5-1-approximating-areas" data-zh="OpenStax：估算面积">OpenStax on approximating areas</a></li>
+        <li><a href="https://openstax.org/books/calculus-volume-1/pages/5-3-the-fundamental-theorem-of-calculus" data-zh="OpenStax：微积分基本定理">OpenStax on the fundamental theorem</a></li>
+        <li><a href="https://mathshistory.st-andrews.ac.uk/Biographies/Liu_Hui/" data-zh="圣安德鲁斯大学数学史档案：刘徽">MacTutor on Liu Hui</a></li>
+        <li><a href="https://www.cdstm.cn/museum/zphc/hxzg2017x/art/2017/art_ab597c13859f46419105c59582a0ea2b.html" data-zh="中国科学技术馆：圆周率的计算">China Science and Technology Museum on calculating π</a></li>
+        <li><a href="https://mathshistory.st-andrews.ac.uk/Biographies/Zu_Chongzhi/" data-zh="圣安德鲁斯大学数学史档案：祖冲之">MacTutor on Zu Chongzhi</a></li>
+        <li><a href="https://math.fudan.edu.cn/_upload/article/files/aa/15/6c4809a740b286d876f9f514130f/654b4e16-b6f0-4ad8-acab-b996e11c95d5.pdf#page=2" data-zh="复旦大学：祖暅原理">Fudan University on Zu Geng’s principle</a></li>
+      </ul>
+    </div>
+  </details>
+</section>
+</main>
+<div id="lab-footer"></div>
+</body>
+</html>

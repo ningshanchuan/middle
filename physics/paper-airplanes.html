@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Airplanes: The Science of a Perfect Glide · 纸飞机里的科学 | Genius Classroom 天才课堂</title>
+<meta name="description" content="Fly a virtual paper airplane, fold three real designs, and test what makes them glide. 试飞纸飞机，动手折三种机型，再用实验找出平稳滑翔的秘诀。">
+<link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/physics/paper-airplanes.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/physics/paper-airplanes.html?lang=zh">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="paper-airplanes/flight.css">
+<script src="../shared/catalog.js"></script>
+<script src="../shared/lab.js"></script>
+<script defer src="paper-airplanes/model.js"></script>
+<script defer src="paper-airplanes/field.js"></script>
+<script defer src="paper-airplanes/folds.js"></script>
+<script defer src="paper-airplanes/flight.js"></script>
+</head>
+<body data-subject="physics" data-topic="paper-airplanes">
+<div id="lab-nav"></div>
+<header class="hero wrap paper-hero">
+  <div>
+    <h1 data-zh-html="纸飞机<em>试飞场</em>">Paper airplane <em>runway</em></h1>
+  </div>
+</header>
+<main class="wrap paper-main">
+  <section id="runway" data-nav="Runway" data-nav-zh="试飞">
+    <div class="runway card">
+      <figure class="flight-figure">
+        <div class="flight-window">
+          <canvas id="airfield" role="img" aria-describedby="flightCaption flightResult"></canvas>
+          <div class="scene-top">
+            <div class="scene-tag"><i aria-hidden="true"></i><span id="sceneStatus" class="pline"></span></div>
+            <button class="paper-button view-button" id="view" type="button" hidden></button>
+          </div>
+          <div class="landing-note pline" id="landingNote" hidden data-zh="目标着陆区：7–8 米">Landing zone · 7–8 m</div>
+        </div>
+        <figcaption id="flightCaption" data-zh="盯住机头，看它离手后怎样变化。">Watch what happens to the nose after release.</figcaption>
+        <p id="traceKey" class="trace-key" hidden></p>
+        <div class="scene-key" id="forceLegend" hidden>
+          <span class="lift" data-zh="升力">Lift</span><span class="weight" data-zh="重力">Weight</span><span class="drag" data-zh="阻力">Drag</span>
+        </div>
+        <dl class="metric-bank" id="flightMetrics" hidden>
+          <div><dt data-zh="模拟距离">Model distance</dt><dd id="rangeMetric">—</dd></div>
+          <div><dt data-zh="滞空时间">Time aloft</dt><dd id="timeMetric">—</dd></div>
+          <div><dt data-zh="最高点">Peak height</dt><dd id="heightMetric">—</dd></div>
+        </dl>
+        <label class="replay-row tool-label" id="replayRow" hidden><span data-zh="拖动回看飞行">Scrub the replay</span><output id="replayTime" for="replay"></output><input id="replay" type="range" min="0" max="1000" value="1000"></label>
+      </figure>
+      <div class="flight-console">
+        <h2 id="flightHeading"></h2>
+        <p id="flightPrompt" class="prompt"></p>
+        <div id="predictions" class="paper-actions" role="group" aria-labelledby="flightPrompt">
+          <button class="paper-button" type="button" data-predict="glide" data-zh="平稳滑翔">Smooth glide</button>
+          <button class="paper-button" type="button" data-predict="dive" data-zh="机头下扎">Nose dive</button>
+        </div>
+        <div class="paper-actions" id="steepPredictions" role="group" aria-labelledby="flightPrompt" hidden>
+          <button class="paper-button" type="button" data-steep="farther" data-zh="飞得更远">Farther</button>
+          <button class="paper-button" type="button" data-steep="shorter" data-zh="飞得更近">Shorter</button>
+        </div>
+        <div class="paper-actions launch-actions" id="launchActions" hidden>
+          <button class="paper-button primary launch-button" id="launch" type="button"><span aria-hidden="true">↗</span> <span id="launchLabel" class="pline"></span></button>
+          <button class="paper-button" id="resetFlight" type="button" data-zh="重置">Reset</button>
+        </div>
+        <div id="flightResult" class="flight-result" role="status" aria-atomic="true"></div>
+        <p id="landingGoal" class="landing-goal" hidden data-zh="挑战：试着落在 7–8 米处，约三个乒乓球桌的长度。">Challenge: land 7–8 m away, about three table-tennis tables end to end.</p>
+        <details id="trimOptions" hidden>
+          <summary data-zh="改一处，再飞一次">Change one thing and fly again</summary>
+          <div class="tuning">
+            <label class="tool-label"><span data-zh="出手角度">Launch angle</span><output id="angleOutput" for="angle"></output><input id="angle" type="range" min="-15" max="40" step="1" value="5"></label>
+            <label class="tool-label"><span data-zh="离手速度">Launch speed</span><output id="speedOutput" for="speed"></output><input id="speed" type="range" min="3" max="9" step="0.5" value="5.5"></label>
+            <p data-zh="0° 是水平出手。约 5 米/秒，相当于骑自行车的速度。">At 0°, the throw is level. About 5 m/s feels like bicycling.</p>
+            <details class="more">
+              <summary data-zh="试试更多机翼和配重设置">Try more wing and weight settings</summary>
+              <div class="tuning">
+                <label class="tool-label"><span data-zh="机型">Plane</span><select id="flightDesign"></select></label>
+                <label class="tool-label"><span data-zh="机头回形针">Nose clips</span><output id="clipsOutput" for="clips"></output><input id="clips" type="range" min="0" max="3" step="1" value="0"></label>
+                <label class="tool-label"><span data-zh="后缘微调">Rear-edge trim</span><output id="trimOutput" for="trim"></output><input id="trim" type="range" min="-12" max="16" step="2" value="0"></label>
+                <p data-zh="微调就是轻轻弯动两侧机翼后缘。正角度表示上弯。">Trim means gently bending both wing edges at the back. Positive angles bend them up.</p>
+                <label class="tool-label"><span data-zh="机翼面积">Wing area</span><output id="areaOutput" for="area"></output><input id="area" type="range" min="0.75" max="1.35" step="0.05" value="1"></label>
+                <p data-zh="100% 是这款机型原本的机翼面积。">100% is this design’s original wing area.</p>
+                <label class="tool-label"><span data-zh="机翼上反角">Wing tilt (dihedral)</span><output id="dihedralOutput" for="dihedral"></output><input id="dihedral" type="range" min="0" max="20" step="2" value="8"></label>
+                <p data-zh="两翼向上翘成浅 V 形，角度叫上反角。用立体视图比较阵风后的回正。">Dihedral tilts both wings up into a V. Use 3D to compare recovery after a gust.</p>
+              </div>
+            </details>
+            <button class="paper-button primary" id="launchTuned" type="button" data-zh="用这组设置试飞">Fly with these settings</button>
+          </div>
+        </details>
+      </div>
+    </div>
+    <details class="paper-detail">
+      <summary data-zh="为什么松手后还能飞？">Why does it fly after release?</summary>
+      <div class="detail-content">
+        <button class="paper-button" type="button" id="forces" aria-pressed="false" data-zh="在回放中标出受力方向">Show force arrows in replay</button>
+        <p id="forceStatus" role="status"></p>
+        <p data-zh="手只在出手时给飞机向前的推力。纸飞机离手后主要受下面三个力。">Your hand supplies thrust, the forward push. After release, three main forces act.</p>
+        <div class="force-notes">
+          <p><strong data-zh="升力">Lift</strong> <span data-zh="来自机翼周围流动的空气，方向垂直于飞机相对空气的运动方向。">comes from air flowing around the wings. It acts across the path through the air.</span></p>
+          <p><strong data-zh="重力">Weight</strong> <span data-zh="总是竖直向下。">pulls straight down.</span></p>
+          <p><strong data-zh="阻力">Drag</strong> <span data-zh="阻碍飞机在空气中前进。">opposes motion through the air.</span></p>
+        </div>
+        <p data-zh="平稳滑翔时，飞机向前飞，同时慢慢下降。模拟器用来比较趋势。">A steady glide carries the plane forward as it loses height. Use this model to compare trends.</p>
+        <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/three-forces-on-a-glider/" target="_blank" rel="noopener" data-zh="NASA：滑翔机的三个力">NASA · Three forces on a glider</a>
+      </div>
+    </details>
+  </section>
+
+  <section id="fold" data-nav="Fold" data-nav-zh="折纸">
+    <div class="paper-section-head"><h2 data-zh="一张纸，三种机型">One sheet, three planes</h2></div>
+    <div class="fold-card card">
+      <div id="foldChoices" class="fold-choices" role="group" aria-labelledby="foldTitle"></div>
+      <div class="fold-layout">
+        <figure class="fold-figure">
+          <div id="foldArt" class="fold-art" aria-hidden="true"></div>
+          <figcaption data-zh="从左图折成右图。沿橙色虚线折，箭头指示方向。">Before and after. Fold along the dashed line in the direction of the arrows.</figcaption>
+        </figure>
+        <div class="fold-instructions">
+          <h3 id="foldTitle"></h3>
+          <p id="foldStep" class="fold-step"></p>
+          <p id="foldDirection" aria-live="polite"></p>
+          <progress id="foldProgress" value="1" max="5" aria-labelledby="foldStep"></progress>
+          <div class="paper-actions">
+            <button class="paper-button" id="foldBack" type="button" data-zh="上一步">Back</button>
+            <button class="paper-button primary" id="foldNext" type="button"></button>
+          </div>
+          <p id="foldDone" class="fold-step" role="status"></p>
+          <button class="paper-button" id="tryDesign" type="button" hidden data-zh="试飞这架飞机">Fly this design</button>
+          <details class="fold-tools">
+            <summary data-zh="重播、打印和视频">Replay, print and video</summary>
+            <div class="paper-actions">
+              <button class="paper-button" id="foldReplay" type="button" data-zh="重播这一步">Replay this fold</button>
+              <button class="paper-button" id="foldPlay" type="button"></button>
+              <button class="paper-button" id="foldPrint" type="button" data-zh="打印折法">Print guide</button>
+            </div>
+            <div class="paper-actions fold-links">
+              <a id="foldSource" target="_blank" rel="noopener" data-zh="Fold ’N Fly 原版折法照片">Fold ’N Fly reference photos</a>
+              <a id="foldVideo" target="_blank" rel="noopener" data-zh="▶ Fold ’N Fly 折纸视频（英语）">▶ Fold ’N Fly video (English)</a>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="balance" data-nav="Balance" data-nav-zh="配重">
+    <div class="paper-section-head"><h2 data-zh="一枚回形针，能把平衡点移到哪儿？">Where will it balance?</h2></div>
+    <div class="balance-card card">
+      <figure class="balance-figure">
+        <div class="balance-art" aria-hidden="true">
+          <svg viewBox="0 0 300 132">
+            <path d="M28 65 L250 20 L278 57 L130 77 L278 97 L250 130 Z" class="paper-under"/>
+            <path d="M28 65 L250 20 L278 57 L130 77 Z" class="paper-wing"/>
+            <path d="M28 65 L130 77 L278 97 L250 130 Z" class="paper-wing2"/>
+            <path d="M29 65 L130 77 L250 75" class="paper-crease"/>
+            <line id="neutralLine" x1="158" x2="158" y1="35" y2="114" class="neutral-line" visibility="hidden"/>
+            <g id="clipMark"><path d="M0 60 v-17 a5 5 0 0 1 10 0 v19 a3 3 0 0 1-6 0 v-15" class="clip-mark"/></g>
+            <g id="oldCg" visibility="hidden"><circle cy="75" r="9" class="old-cg"/></g>
+            <g id="cgMark"><circle cy="75" r="7" class="cg-mark"/><path d="M0 86 L-10 106 H10 Z" class="cg-marker"/></g>
+          </svg>
+        </div>
+        <figcaption><span class="dot-key" data-zh="现在的平衡点">Balance point</span><span class="ring-key" id="oldCgKey" hidden data-zh="原来的平衡点">Starting point</span><span class="dash-key" id="neutralKey" hidden data-zh="稳定性参考线">Stability reference</span></figcaption>
+      </figure>
+      <div class="balance-controls">
+        <p id="balancePrompt" data-zh="把回形针移向机头，平衡点会往哪儿移？">Slide the clip toward the nose. Where will the balance point go?</p>
+        <div id="balancePredictions" class="paper-actions" role="group" aria-labelledby="balancePrompt">
+          <button class="paper-button" type="button" data-balance="nose" data-zh="向机头">Toward the nose</button>
+          <button class="paper-button" type="button" data-balance="tail" data-zh="向机尾">Toward the tail</button>
+        </div>
+        <div id="balanceWhy" class="flight-result" role="status" aria-atomic="true"></div>
+        <div id="balanceTry" hidden>
+          <label class="tool-label"><span data-zh="回形针离机头的距离">Clip distance from nose</span><output id="balanceValue" for="balanceSlide"></output><input id="balanceSlide" type="range" min="1" max="19" value="16"></label>
+          <button class="paper-button" id="balanceReset" type="button" data-zh="重置配重">Reset balance</button>
+        </div>
+      </div>
+    </div>
+    <details class="paper-detail">
+      <summary data-zh="挑战：怎样救回下扎、失速和滚转？">Challenge · rescue a dive, stall, or roll</summary>
+      <div class="detail-content">
+        <p data-zh="用两根指尖托住真飞机的机翼，直到它差不多水平。指尖所在的位置就是重心。">Balance a real plane on two fingertips. Your fingers mark its center of gravity.</p>
+        <p data-zh="找一处空旷、没人经过的地方，轻轻试飞。每次只做一种调整。">Try a gentle throw in a clear space away from people. Make one change per flight.</p>
+        <ul>
+          <li data-zh="机头总往下扎？试着把两侧后缘稍稍向上弯，让机头抬高一点。">Nose diving? Bend both rear edges slightly up to nudge the nose up.</li>
+          <li data-zh="机头抬起后突然掉下来？这可能是失速。把后缘压平一点，再轻轻平抛。">Nose rises, then drops? It may have stalled. Flatten the rear bends and try a level toss.</li>
+          <li data-zh="摇摇晃晃地向一边滚转？先检查两翼是否对称，再把两翼略向上抬成浅浅的 V 形。">Rolling to one side? Check symmetry first. Then raise both wings into a shallow V.</li>
+        </ul>
+        <p data-zh="这个 V 的角度叫上反角。飞机侧滑时，上反角有助于两翼恢复水平。">That angle is called dihedral. It can help the wings level out when the plane slips sideways.</p>
+        <p data-zh="图里的参考线代表这个例子的中性点。重心在它前方时，机头偏转后更容易回正。不同机型的中性点不同。">The dashed line marks this example’s neutral point. A balance point ahead of it helps the nose recover. Where the line belongs depends on the design.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="experiment" data-nav="Test" data-nav-zh="实验">
+    <div class="paper-section-head"><h2 data-zh="最远的一次，就能决定胜负吗？">Does one great flight win?</h2></div>
+    <div class="experiment-card card">
+      <div class="sample-intro" id="sampleIntro">
+        <p id="samplePrompt" data-zh="这是练习数据。最远的一飞夹了一枚回形针。你猜哪组平均飞得更远？">In this practice set, the longest flight used one clip. Which group flew farther on average?</p>
+        <div class="paper-actions" role="group" aria-labelledby="samplePrompt">
+          <button type="button" class="paper-button" data-sample="0" aria-pressed="false" data-zh="不夹回形针">No clip</button>
+          <button type="button" class="paper-button" data-sample="1" aria-pressed="false" data-zh="夹一枚">One clip</button>
+        </div>
+        <div id="sampleFeedback" class="flight-result" role="status" aria-atomic="true"></div>
+        <button type="button" class="paper-button" id="sampleReset" hidden data-zh="重玩练习">Reset practice</button>
+        <button type="button" class="paper-button primary" id="openLog" data-zh="记录我自己的飞行">Log my own flights</button>
+      </div>
+      <div class="experiment-input" id="experimentInput" hidden>
+        <button type="button" class="paper-button" id="openSample" data-zh="返回练习">Back to practice</button>
+        <p data-zh="在空旷处轻抛，别对着人、动物或马路。每次只改变一项。">Toss gently in a clear space, away from people, animals, and roads. Change one thing per test.</p>
+        <label class="tool-label"><span data-zh="只改变这一项">Change only this</span><select id="variable"></select></label>
+        <form id="trialForm" novalidate>
+          <div class="trial-fields">
+            <label class="tool-label"><span id="settingLabel"></span><input id="setting" type="number" inputmode="decimal" required></label>
+            <label class="tool-label"><span data-zh="距离（米）">Distance (m)</span><input id="distance" type="number" inputmode="decimal" min="0" max="200" step="any" required></label>
+            <label class="tool-label"><span data-zh="滞空时间（秒）">Time aloft (s)</span><input id="airtime" type="number" inputmode="decimal" min="0.01" max="120" step="any" required></label>
+          </div>
+          <button type="submit" class="paper-button primary" id="addTrial" data-zh="记录一次试飞">Add a trial</button>
+        </form>
+        <p id="trialStatus" class="small-note" role="status"></p>
+      </div>
+      <figure class="chart-figure">
+        <canvas id="trialChart" role="img" aria-describedby="chartCaption averages"></canvas>
+        <p class="chart-axis" id="chartAxis"></p>
+        <p class="sr-only" id="sampleData"></p>
+        <figcaption id="chartCaption"></figcaption>
+      </figure>
+      <div class="trial-results" id="trialResults" hidden>
+        <div class="table-scroll"><table class="paper-table">
+          <caption data-zh="实飞记录">Measured flights</caption>
+          <thead><tr><th scope="col" data-zh="设置">Setting</th><th scope="col" data-zh="距离（米）">Distance (m)</th><th scope="col" data-zh="滞空（秒）">Time (s)</th><th scope="col" data-zh="操作">Action</th></tr></thead>
+          <tbody id="trialRows"></tbody>
+        </table></div>
+        <div id="averages"></div>
+      </div>
+    </div>
+    <details class="paper-detail">
+      <summary data-zh="怎样做一次公平的实验？">Plan a fair test</summary>
+      <div class="detail-content">
+        <p data-zh="用同一架飞机，从同一条线、同一高度出手。加回形针前先夹牢。">Use the same plane, line, and release height. Secure any clips before throwing.</p>
+        <p data-zh="从起飞线量到首次落地点。从离手计时，到首次触地停表。">Measure from the starting line to first contact. Time from release to first contact.</p>
+        <p data-zh="两种设置交替试飞，每种至少飞三次。飞得远的设置也能在空中留得更久吗？">Alternate settings and fly each at least three times. Does the farthest setting also stay up longest?</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="records" data-nav="Records" data-nav-zh="纪录">
+    <div class="paper-section-head"><h2 data-zh="一张纸能飞多远？">How far can one sheet go?</h2></div>
+    <div class="records-card card">
+      <figure class="record-photo">
+        <img src="paper-airplanes/paper.jpg" width="960" height="640" loading="lazy" alt="An angled white paper airplane casts a dark shadow" data-alt-zh="白色纸飞机斜放在桌面上，投下深色影子">
+        <figcaption><span data-zh="照片：纸飞机（2021）">Photo · Paper aircraft (2021)</span> · <a href="https://commons.wikimedia.org/wiki/File:Papierflieger_--_2021_--_7215.jpg" target="_blank" rel="noopener" data-zh="Dietmar Rabich / 维基共享资源">Dietmar Rabich / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></figcaption>
+      </figure>
+      <div class="record-game">
+        <h3 id="recordQuestion" data-zh="距离纪录接近哪个数字？">Which is closest to the distance record?</h3>
+        <div class="paper-actions" role="group" aria-labelledby="recordQuestion">
+          <button class="paper-button" type="button" data-record="28" aria-pressed="false" data-zh="28 米">28 m</button>
+          <button class="paper-button" type="button" data-record="98" aria-pressed="false" data-zh="98 米">98 m</button>
+          <button class="paper-button" type="button" data-record="200" aria-pressed="false" data-zh="200 米">200 m</button>
+        </div>
+        <p id="recordFeedback" role="status"></p>
+        <div id="recordReveal" hidden>
+          <div class="record-numbers">
+            <div><strong data-zh="98.43 米">98.43 m</strong><p data-zh="刘力文与队友 · 中国上海 · 2025 年">Liu Liwen and team · Shanghai, China · 2025</p><a id="distanceSource" href="https://www.guinnessworldrecords.com/world-records/farthest-flight-by-a-paper-aircraft" target="_blank" rel="noopener" data-zh="吉尼斯距离纪录">Guinness distance record</a></div>
+            <div><strong data-zh="31.2 秒">31.2 s</strong><p data-zh="饶翀逸、刘力文等七人 · 中国昆山 · 2026 年">Seven teammates · Kunshan, China · 2026</p><a id="timeSource" href="https://www.guinnessworldrecords.com/world-records/longest-time-flying-a-paper-aircraft" target="_blank" rel="noopener" data-zh="吉尼斯滞空纪录">Guinness time record</a></div>
+          </div>
+        </div>
+        <button class="paper-button" type="button" id="recordsReset" hidden data-zh="重新猜距离">Guess again</button>
+        <a class="video-link" href="https://www.youtube.com/watch?v=Cbh1cNA0W2A" target="_blank" rel="noopener" data-zh="▶ 2022 年美国团队飞出 88.31 米（吉尼斯少儿频道，英语）">▶ US team’s 88.31 m flight, 2022 (Guinness World Records Kids, English)</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="check" data-nav="Quiz" data-nav-zh="测验">
+    <div class="paper-section-head"><h2 data-zh="飞行员小测">Flight check</h2></div>
+    <div class="paper-quiz card" id="quiz"></div>
+  </section>
+  <section id="related" aria-labelledby="relatedTitle">
+    <div class="paper-section-head"><h2 id="relatedTitle" data-zh="接着探索">Keep exploring</h2></div>
+    <div class="related-row">
+      <a class="card" href="forces.html" data-lab-link data-zh="力">Forces</a>
+      <a class="card" href="pressure.html" data-lab-link data-zh="压强与流速">Pressure and flow speed</a>
+      <a class="card" href="newtons-laws.html" data-lab-link data-zh="牛顿运动定律">Newton’s laws</a>
+      <a class="card" id="relatedFlight" href="flight.html" data-lab-link data-zh="飞行器怎样飞起来">How things fly</a>
+      <a class="card" href="../projects/iterate-prototype.html" data-lab-link data-zh="工程设计：改进原型">Engineering · Iterate a prototype</a>
+    </div>
+    <details class="paper-detail">
+      <summary data-zh="课程关联与资料">Curriculum and sources</summary>
+      <div class="detail-content">
+        <p data-zh="中国八年级下册拓展：力与运动、流体压强与流速。美国 NGSS MS-PS2-2 涉及力、质量与运动变化。MS-ETS1-3 和 MS-ETS1-4 涉及分析数据、用模型检验设计。">China Grade 8 enrichment connects forces, motion, fluid pressure, and flow speed. US NGSS MS-PS2-2 connects changes in motion to force and mass. MS-ETS1-3 and MS-ETS1-4 connect data analysis and models to testing designs.</p>
+        <ul>
+          <li><a href="https://www.nextgenscience.org/topic-arrangement/msforces-and-interactions" target="_blank" rel="noopener" data-zh="NGSS：力与相互作用">NGSS · Forces and interactions</a></li>
+          <li><a href="https://www.nextgenscience.org/dci-arrangement/ms-ets1-engineering-design" target="_blank" rel="noopener" data-zh="NGSS：工程设计">NGSS · Engineering design</a></li>
+          <li><a href="https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak" target="_blank" rel="noopener" data-zh="美国联邦航空管理局：飞行稳定性与操纵">FAA · Stability and flight controls</a></li>
+        </ul>
+      </div>
+    </details>
+  </section>
+</main>
+<div id="lab-footer"></div>
+<section id="printGuide" class="print-guide" aria-hidden="true"></section>
+</body>
+</html>

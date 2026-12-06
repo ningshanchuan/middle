@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside a Neural Network: How Machines Learn · 走进神经网络：机器是怎样学会的 | Genius Classroom 天才课堂</title>
+<meta name="description" content="Bend a decision boundary and train a neural network on your drawings. 动手改变决策边界，用自己画的图形训练神经网络。 Free bilingual middle school lesson.">
+<link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/cs/neural-networks.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/cs/neural-networks.html?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://shanchuan.org/middle/cs/neural-networks.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Inside a Neural Network: How Machines Learn · 走进神经网络：机器是怎样学会的">
+<meta property="og:url" content="https://shanchuan.org/middle/cs/neural-networks.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Inside a Neural Network: How Machines Learn","alternateName":"走进神经网络：机器是怎样学会的","url":"https://shanchuan.org/middle/cs/neural-networks.html","inLanguage":["en","zh-Hans"],"educationalLevel":"Middle school (grades 6–9)","learningResourceType":"Interactive lesson","isAccessibleForFree":true}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="neural-networks/lesson.css">
+<script src="../shared/catalog.js"></script>
+<script>
+  // Enable this lesson’s shared breadcrumb while the hub still marks it as coming soon.
+  (() => {
+    const subject = window.LAB_CATALOG?.find(entry => entry.id === 'cs');
+    const lesson = subject?.all?.find(entry => entry.id === 'neural-networks');
+    if (lesson?.soon) subject.topics = subject.all.filter(entry => !entry.soon || entry === lesson);
+  })();
+</script>
+<script src="../shared/lab.js"></script>
+</head>
+<body data-subject="cs" data-topic="neural-networks" class="nn-page">
+<div id="lab-nav"></div>
+<header class="hero wrap nn-hero">
+  <p class="nn-kicker" data-zh="信息科技 · 课外拓展">Computer science · Enrichment</p>
+  <h1 data-zh-html="走进<ruby class='nn-py'>神经网络<rt>shénjīng wǎngluò</rt></ruby><br><em>机器是怎样学会的</em>">Inside a Neural Network<br><em>How Machines Learn</em></h1>
+  <p class="lead" data-zh="点亮街机靶心。弯一条直线。教机器认出你画的图形。">Light an arcade target. Bend a straight line. Teach a bot to read your doodles.</p>
+</header>
+<main>
+  <section class="wrap nn-section" id="neuron" data-nav="Light the target" data-nav-zh="点亮靶心">
+    <div class="nn-lab nn-lab-first">
+      <figure class="nn-visual nn-dark">
+        <div class="nn-target" id="nn-target" data-lit="waiting">
+          <svg viewBox="0 0 400 220" aria-hidden="true" focusable="false">
+            <defs>
+              <radialGradient id="nn-halo"><stop stop-color="#5ff4d0" stop-opacity=".6"/><stop offset="1" stop-color="#3bceba" stop-opacity="0"/></radialGradient>
+              <pattern id="nn-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#9ed7d3" opacity=".28"/></pattern>
+            </defs>
+            <rect x="0" y="0" width="400" height="220" fill="url(#nn-dots)"/>
+            <path d="M25 61H106Q130 61 144 85L158 110H183" class="nn-wire nn-aim-wire"/>
+            <path d="M25 159H106Q130 159 144 135L158 110" class="nn-wire nn-power-wire"/>
+            <path d="M25 61H106Q130 61 144 85L158 110H183M25 159H106Q130 159 144 135L158 110" class="nn-signal"/>
+            <path d="M269 110h106M226 27v33m0 100v33m-83-83h32m102 0h32" class="nn-cross"/>
+            <circle cx="25" cy="61" r="7" fill="#66dfd0"/><circle cx="25" cy="159" r="7" fill="#ffc180"/>
+            <circle cx="226" cy="110" r="91" fill="url(#nn-halo)" class="nn-halo"/>
+            <circle cx="226" cy="110" r="67" fill="none" stroke="#33746f" stroke-dasharray="2 7"/>
+            <circle cx="226" cy="110" r="51" class="nn-shell"/>
+            <circle cx="226" cy="110" r="38" class="nn-ring"/>
+            <circle cx="226" cy="110" r="25" class="nn-core"/>
+            <path class="nn-star" d="m226 94 4.6 11.4 12.4 4.6-12.4 4.6-4.6 11.4-4.6-11.4-12.4-4.6 12.4-4.6z"/>
+            <circle cx="375" cy="110" r="6" class="nn-indicator"/>
+          </svg>
+          <p class="nn-state" id="neuron-state"></p>
+        </div>
+        <figcaption data-zh="两条线路各送来一条线索。看看靶心会不会亮。">Two wires carry two clues. Watch the target light.</figcaption>
+      </figure>
+      <div class="nn-console">
+        <h2 data-zh="靶心会亮吗？">Will the target light?</h2>
+        <p id="neuron-prompt" data-zh="这一球瞄准得了 6 分，力度得了 4 分。靶心会亮吗？">This shot has 6 aim points and 4 power points. Will it light?</p>
+        <div class="nn-actions" id="neuron-predict">
+          <button type="button" class="nn-btn nn-primary" data-predict="lit" data-zh="会亮">It lights</button>
+          <button type="button" class="nn-btn" data-predict="dim" data-zh="不会亮">It stays dark</button>
+        </div>
+        <p class="nn-feedback" id="neuron-feedback" role="status" hidden></p>
+        <div id="neuron-more" hidden>
+          <p data-zh="瞄准一分抵得上力度两分。调调看，靶心什么时候亮？">One aim point counts as much as two power points. Change a score and watch.</p>
+          <div class="nn-sliders">
+            <label class="nn-slider"><span class="pline" data-zh="瞄准分">Aim points</span><output id="aim-value" for="aim"></output><input id="aim" type="range" min="0" max="10" value="6"></label>
+            <label class="nn-slider"><span class="pline" data-zh="力度分">Power points</span><output id="power-value" for="power"></output><input id="power" type="range" min="0" max="10" value="4"></label>
+          </div>
+          <details class="nn-details" id="neuron-rule">
+            <summary><span class="pline" data-zh="拆开街机：调权重">Open the arcade and tune its weights</span></summary>
+            <p data-zh="这条规则就是一个人工神经元。每项分数乘以权重，再相加。">This rule is an artificial neuron. It multiplies each score by a weight, then adds the results.</p>
+            <div class="nn-sliders">
+              <label class="nn-slider"><span class="pline" data-zh="瞄准权重">Aim weight</span><output id="weight-a-value" for="weight-a"></output><input id="weight-a" type="range" min="-2" max="2" step=".25" value="1"></label>
+              <label class="nn-slider"><span class="pline" data-zh="力度权重">Power weight</span><output id="weight-b-value" for="weight-b"></output><input id="weight-b" type="range" min="-2" max="2" step=".25" value=".5"></label>
+            </div>
+            <p class="nn-equation" id="neuron-score"></p>
+            <figure class="nn-plot">
+              <canvas id="neuron-map" role="img" aria-labelledby="neuron-map-caption"></canvas>
+              <figcaption id="neuron-map-caption" data-zh="向右是瞄准，向上是力度。有短线的区域能点亮靶心。">Aim goes right. Power goes up. The striped region lights the target.</figcaption>
+            </figure>
+            <details class="nn-details" id="neuron-bias">
+              <summary><span class="pline" data-zh="挑战：让灯更容易亮">Challenge the cutoff</span></summary>
+              <p data-zh="偏置是加在总分上的固定分数。阈值是过关的门槛。这里达到零分，灯就亮。">The bias adds a fixed number of points. The threshold is the cutoff. Here, zero points lights the target.</p>
+              <label class="nn-slider"><span class="pline" data-zh-html="<ruby class='nn-py'>偏置<rt>piānzhì</rt></ruby>（分）">Bias points</span><output id="bias-value" for="bias"></output><input id="bias" type="range" min="-15" max="10" step=".5" value="-9"></label>
+            </details>
+          </details>
+          <button class="nn-btn nn-quiet" id="neuron-reset" type="button" data-zh="重置靶心">Reset target</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap nn-section" id="boundary" data-nav="Bend a border" data-nav-zh="弯曲边界">
+    <div class="nn-lab">
+      <figure class="nn-visual nn-map">
+        <div class="nn-legend">
+          <span><i class="nn-mark nn-diamond" aria-hidden="true"></i><span class="pline" data-zh="菱形">Diamonds</span></span>
+          <span><i class="nn-mark nn-dot" aria-hidden="true"></i><span class="pline" data-zh="圆点">Dots</span></span>
+        </div>
+        <canvas id="net-map" role="img" aria-labelledby="net-caption" aria-describedby="net-description"></canvas>
+        <figcaption id="net-caption"></figcaption>
+        <p class="nn-sr" id="net-description"></p>
+      </figure>
+      <div class="nn-console">
+        <h2 data-zh="让边界弯起来">Make the border bend</h2>
+        <p id="net-prompt" data-zh="把菱形和圆点分到两边。你会选哪种边界？">Fence the diamonds off from the dots. Which border would you choose?</p>
+        <div id="net-predict" class="nn-actions">
+          <button class="nn-btn" type="button" data-border="straight" data-zh="一条直线">A straight line</button>
+          <button class="nn-btn" type="button" data-border="loop" data-zh="弯成一圈">A loop</button>
+        </div>
+        <p class="nn-feedback" id="net-feedback" role="status" hidden></p>
+        <div id="net-tools" hidden>
+          <div class="nn-actions">
+            <button class="nn-btn nn-primary" type="button" id="net-train"></button>
+            <button class="nn-btn nn-primary" type="button" id="net-bend" data-zh="加一层，让边界弯起来" hidden>Add a layer and bend it</button>
+            <button class="nn-btn nn-quiet" type="button" id="net-reset" data-zh="重置地图">Reset map</button>
+          </div>
+          <div class="nn-baseline" id="net-baseline" hidden>
+            <span data-zh="直线分对的样本">Straight border matches</span>
+            <strong id="net-before"></strong>
+          </div>
+          <figure class="nn-loss">
+            <canvas id="net-loss" role="img" aria-labelledby="loss-caption"></canvas>
+            <figcaption id="loss-caption" data-zh="损失衡量预测偏离正确答案的程度。曲线越低，模型越贴合这些样本。">Loss measures prediction error. A lower curve means a closer fit to these examples.</figcaption>
+          </figure>
+          <dl class="nn-metrics">
+            <div><dt data-zh="更新次数">Updates</dt><dd id="net-steps"></dd></div>
+            <div><dt data-zh="损失">Loss</dt><dd id="net-cost"></dd></div>
+            <div><dt data-zh="分对的训练样本">Training matches</dt><dd id="net-accuracy"></dd></div>
+          </dl>
+          <details class="nn-details" id="net-more" hidden>
+            <summary><span class="pline" data-zh="挑战：换一张图，再加一层">Challenge: change the map and add a layer</span></summary>
+            <div class="nn-selects">
+              <label><span class="pline" data-zh="样本图案">Dot pattern</span><select id="net-data">
+                <option value="ring" data-zh="内外两圈">Inner and outer rings</option>
+                <option value="clusters" data-zh="两团">Two clusters</option>
+                <option value="spiral" data-zh="双螺旋">Double spiral</option>
+              </select></label>
+              <label><span class="pline" data-zh="隐藏层数">Hidden layers</span><select id="net-depth"><option>0</option><option>1</option><option>2</option></select></label>
+              <label><span class="pline" data-zh="每层神经元数">Neurons per layer</span><select id="net-width"><option>2</option><option>4</option><option selected>8</option><option>16</option></select></label>
+            </div>
+            <figure class="nn-architecture">
+              <svg id="net-architecture" viewBox="0 0 330 96" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"></svg>
+              <figcaption id="net-layers"></figcaption>
+            </figure>
+            <p data-zh="隐藏层在输入和输出之间。改变信号的方式能让边界弯起来。">Hidden layers sit between input and output. The way they reshape signals lets the border bend.</p>
+            <p data-zh="试试用两层，每层十六个神经元，找出双螺旋中间的弯路。">Try two layers of sixteen neurons. Can the border snake between both spirals?</p>
+            <p data-zh="训练方法叫 Adam。它根据近期的梯度调整每一步。">This trainer uses Adam. It adapts each step using recent gradients.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap nn-section" id="downhill" data-nav="Walk downhill" data-nav-zh="下坡实验">
+    <div class="nn-lab">
+      <figure class="nn-visual nn-dark nn-hill">
+        <canvas id="hill-map" role="img" aria-labelledby="hill-caption" aria-describedby="hill-feedback"></canvas>
+        <figcaption id="hill-caption" data-zh="看橙色小球落在哪里。薄荷绿的圆圈标着谷底。">Watch where the orange ball lands. The mint ring marks the valley floor.</figcaption>
+      </figure>
+      <div class="nn-console">
+        <h2 data-zh="让小球下坡">Send the ball downhill</h2>
+        <p id="hill-prompt" data-zh="小球要朝谷底迈一大步。它会落在更低处，还是冲到更高处？">The ball takes one huge step toward the valley. Will it land lower or higher?</p>
+        <div class="nn-actions" id="hill-predict">
+          <button type="button" class="nn-btn" data-hill="lower" data-zh="落在更低处">Lands lower</button>
+          <button type="button" class="nn-btn" data-hill="higher" data-zh="反而冲到更高处">Overshoots uphill</button>
+        </div>
+        <p class="nn-feedback" id="hill-feedback" role="status" hidden></p>
+        <div id="hill-tools" hidden>
+          <p data-zh="把步子调短一些。试着让小球到达谷底。">Shorten the step. Can you reach the valley floor?</p>
+          <label class="nn-slider"><span class="pline" data-zh="步长倍数（学习率）">Step multiplier (learning rate)</span><output id="hill-rate-value" for="hill-rate"></output><input id="hill-rate" type="range" min=".05" max="2.25" value="2.2" step=".05"></label>
+          <div class="nn-actions">
+            <button type="button" class="nn-btn nn-primary" id="hill-step" data-zh="走一步">Take one step</button>
+            <button type="button" class="nn-btn" id="hill-play" hidden></button>
+            <button type="button" class="nn-btn nn-quiet" id="hill-reset" data-zh="回到坡上">Back uphill</button>
+          </div>
+          <dl class="nn-metrics nn-two">
+            <div><dt data-zh="步数">Steps</dt><dd id="hill-steps"></dd></div>
+            <div><dt data-zh="高度（损失）">Height (loss)</dt><dd id="hill-loss"></dd></div>
+          </dl>
+          <details class="nn-details" id="hill-more">
+            <summary><span class="pline" data-zh="为什么会冲过头？">Why does it overshoot?</span></summary>
+            <p data-zh-html="梯度指出上坡最快的方向。<ruby class='nn-py'>梯度下降<rt>tīdù xiàjiàng</rt></ruby>就朝反方向走。学习率让这一步变长或变短。">The gradient points up the steepest slope. Gradient descent steps the other way. The learning rate scales that step.</p>
+            <p data-zh="位置代表模型的一组设置。高度代表损失。真实网络的损失曲面可能更复杂。">Position stands for model settings. Height stands for loss. Real networks can have more complicated loss surfaces.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap nn-section" id="sketch" data-nav="Teach a sketchbot" data-nav-zh="教机器认图">
+    <div class="nn-lab">
+      <div class="nn-visual nn-paper">
+        <figure class="nn-drawing">
+          <canvas id="sketch-pad" tabindex="0" role="application" aria-labelledby="sketch-pad-name" aria-describedby="sketch-keys sketch-caption"></canvas>
+          <figcaption id="sketch-caption" data-zh="左边是画板。右边的小格子显示机器看到的图。">Draw on the left. The little grid on the right shows what the bot sees.</figcaption>
+        </figure>
+        <div class="nn-pad-tools">
+          <span class="nn-sr" id="sketch-pad-name" data-zh="图形画板">Sketch pad</span>
+          <button type="button" class="nn-btn" id="sketch-clear" data-zh="擦掉画板">Clear drawing</button>
+          <details class="nn-details nn-key-help"><summary><span class="pline" data-zh="键盘画法">Keyboard drawing</span></summary>
+            <p id="sketch-keys" data-zh="用方向键移动笔尖。按空格落笔，再按一次抬笔。按 Tab 离开画板。">Move with arrow keys. Space lowers or lifts the pencil. Tab leaves the pad.</p>
+          </details>
+        </div>
+      </div>
+      <div class="nn-console">
+        <h2 data-zh="教机器认图">Teach a sketchbot</h2>
+        <div id="sketch-teaching">
+          <p data-zh="给机器看几张涂鸦。它能认出没见过的图吗？">Give the bot a few doodles. Can it name one it has never seen?</p>
+          <div class="nn-actions">
+            <button type="button" class="nn-btn nn-primary" id="sketch-starter" data-zh="用 6 张涂鸦训练">Train with six doodles</button>
+          </div>
+          <details class="nn-details" id="sketch-own">
+            <summary><span class="pline" data-zh="挑战：用自己的画来教">Teach it with your own art</span></summary>
+            <p data-zh="画一个图形，再点它的名字。每种存一张，就能训练。">Draw a shape and tap its name. Save one of each to train.</p>
+            <div class="nn-actions nn-shapes" id="sketch-labels">
+              <button type="button" class="nn-btn" data-shape="0"><i class="nn-shape nn-shape-circle" aria-hidden="true"></i><span data-zh="圆形">Circle</span></button>
+              <button type="button" class="nn-btn" data-shape="1"><i class="nn-shape nn-shape-triangle" aria-hidden="true"></i><span data-zh="三角形">Triangle</span></button>
+              <button type="button" class="nn-btn" data-shape="2"><i class="nn-shape nn-shape-line" aria-hidden="true"></i><span data-zh="线段">Line</span></button>
+            </div>
+            <p class="nn-tally"><span data-zh="已存的练习图">Saved practice drawings</span></p>
+            <ul class="nn-tally nn-counts">
+              <li><span data-zh="圆形">Circle</span> <strong id="sketch-count-0"></strong></li>
+              <li><span data-zh="三角形">Triangle</span> <strong id="sketch-count-1"></strong></li>
+              <li><span data-zh="线段">Line</span> <strong id="sketch-count-2"></strong></li>
+            </ul>
+            <button type="button" class="nn-btn nn-primary" id="sketch-train" disabled data-zh="用已存的图训练">Train with saved drawings</button>
+          </details>
+        </div>
+        <div id="sketch-testing" hidden>
+          <p id="sketch-test-prompt"></p>
+          <div class="nn-actions nn-shapes" id="sketch-predict">
+            <button type="button" class="nn-btn" data-guess="0" data-zh="圆形">Circle</button>
+            <button type="button" class="nn-btn" data-guess="1" data-zh="三角形">Triangle</button>
+            <button type="button" class="nn-btn" data-guess="2" data-zh="线段">Line</button>
+          </div>
+          <div class="nn-actions">
+            <button type="button" class="nn-btn nn-primary" id="sketch-deal" data-zh="下一张测试图" hidden>Next test doodle</button>
+            <button type="button" class="nn-btn" id="sketch-own-test" data-zh="自己画一张">Draw a test doodle</button>
+          </div>
+          <div id="sketch-bars" hidden>
+            <dl class="nn-bars">
+              <div><dt data-zh="圆形">Circle</dt><dd><meter min="0" max="1" value="0" aria-hidden="true"></meter><span></span></dd></div>
+              <div><dt data-zh="三角形">Triangle</dt><dd><meter min="0" max="1" value="0" aria-hidden="true"></meter><span></span></dd></div>
+              <div><dt data-zh="线段">Line</dt><dd><meter min="0" max="1" value="0" aria-hidden="true"></meter><span></span></dd></div>
+            </dl>
+            <p data-zh="机器把图居中、缩放，再读 12 × 12 像素的小网格。分数最高的也可能猜错。">The bot centers and resizes the sketch on a 12 × 12 pixel grid. Its top score can still be wrong.</p>
+          </div>
+        </div>
+        <p class="nn-feedback" id="sketch-guess-feedback" role="status" hidden></p>
+        <p class="nn-feedback" id="sketch-feedback" role="status"></p>
+        <div class="nn-actions">
+          <button type="button" class="nn-btn" id="sketch-teach" data-zh="再教几张" hidden>Teach it more</button>
+          <button type="button" class="nn-btn" id="sketch-test" data-zh="回到测试" hidden>Return to testing</button>
+          <button type="button" class="nn-btn nn-quiet" id="sketch-reset" data-zh="重置图形实验" hidden>Reset sketchbot</button>
+        </div>
+        <p class="nn-note" data-zh-html="手机也得认出“7”和“七”的各种写法。">A phone also has to read many ways of writing 7 or <span lang="zh-Hans">七</span>.</p>
+        <p class="nn-note" data-zh="图形只在这个页面里处理，刷新后就会清除。">Drawings stay on this page. Reloading clears them.</p>
+      </div>
+    </div>
+    <div class="nn-compare card">
+      <figure class="nn-practice">
+        <canvas id="compare-art" role="img" aria-labelledby="compare-caption"></canvas>
+        <figcaption id="compare-caption" data-zh="左边的线条角度相近，右边的线条朝向各异。">The lines on the left tilt alike. The lines on the right point different ways.</figcaption>
+      </figure>
+      <div>
+        <h3 data-zh="哪台机器更会认新图？">Which bot can handle a new doodle?</h3>
+        <p data-zh="每台机器都用 18 张图练习。哪台更会认歪着画的图？">Each bot practices on 18 drawings. Which bot will handle tilted shapes better?</p>
+        <div class="nn-actions" id="compare-guess">
+          <button type="button" class="nn-btn" data-compare="narrow" data-zh="常见画法组">Familiar styles</button>
+          <button type="button" class="nn-btn" data-compare="varied" data-zh="多种画法组">Varied styles</button>
+        </div>
+      </div>
+      <div id="compare-results" hidden>
+        <table class="nn-comparison">
+          <thead><tr><th scope="col" data-zh="练习画法">Practice style</th><th scope="col" data-zh="练习图">Training</th><th scope="col" data-zh="新图">New drawings</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" data-zh="常见">Familiar</th><td id="narrow-train"></td><td class="nn-match-meter" id="narrow-test"></td></tr>
+            <tr><th scope="row" data-zh="多样">Varied</th><td id="varied-train"></td><td class="nn-match-meter" id="varied-test"></td></tr>
+          </tbody>
+        </table>
+        <p class="nn-feedback" id="compare-feedback" role="status"></p>
+        <p data-zh="两台机器用同样的 24 张新图做测试。多样的练习图有时能帮上忙。">Both bots faced the same 24 new drawings. Varied practice can help.</p>
+        <p data-zh="过拟合就像只会做练过的题，换个题就卡住。">Overfitting is like acing practice questions and getting stuck on fresh ones.</p>
+        <button type="button" class="nn-btn nn-quiet" id="compare-reset" data-zh="重新比较">Reset comparison</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap nn-section" id="media" data-nav="See it in action" data-nav-zh="看看真实例子">
+    <div class="sec-head"><h2 data-zh="从图形到手写数字">From sketches to handwritten digits</h2></div>
+    <div class="nn-media">
+      <figure class="card nn-media-card nn-commons">
+        <div class="nn-diagram">
+          <div class="nn-diagram-labels">
+            <span class="pline" data-zh="输入">Input</span>
+            <span class="pline" data-zh="隐藏层">Hidden layer</span>
+            <span class="pline" data-zh="输出">Output</span>
+          </div>
+          <svg viewBox="0 0 330 381" aria-hidden="true" focusable="false">
+            <defs>
+              <clipPath id="nn-diagram-art">
+                <rect y="16" width="330" height="31"/>
+                <rect x="60" y="47" width="270" height="16"/>
+                <rect y="63" width="330" height="32"/>
+                <rect y="95" width="264" height="19"/>
+                <rect y="114" width="330" height="283"/>
+              </clipPath>
+            </defs>
+            <g transform="translate(0 -16)">
+              <image href="neural-networks/colored-neural-network.png" width="330" height="397" clip-path="url(#nn-diagram-art)"/>
+            </g>
+          </svg>
+        </div>
+        <figcaption data-zh="找一找：左边接收输入，中间改变信号，右边给出输出。">Trace a path from the inputs on the left to the outputs on the right.</figcaption>
+        <p class="nn-note"><span data-zh="原图由 Glosser.ca 改编自 Cburnett 的作品。本页替换了图中的标签。">Diagram by Glosser.ca, based on Cburnett’s work. This page replaces the original labels.</span> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener" data-zh="CC BY-SA 3.0">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Colored_neural_network.svg" target="_blank" rel="noopener" data-zh="维基共享资源">Wikimedia Commons</a></p>
+      </figure>
+      <article class="card nn-media-card">
+        <div class="nn-film nn-film-digits" aria-hidden="true"><span>2</span><span>7</span><span>9</span></div>
+        <h3 data-zh="机器怎样认出手写数字？">How do machines read handwritten digits?</h3>
+        <p data-zh="找一找：输入的一格像素，对应网络里的哪一个点？">Spot where one pixel enters the network.</p>
+        <div class="nn-actions">
+          <a class="nn-btn" href="https://www.youtube.com/watch?v=aircAruvnKk" target="_blank" rel="noopener" data-zh="YouTube（英语）">YouTube (English)</a>
+          <a class="nn-btn" href="https://www.bilibili.com/video/BV1bx411M7Zx/" target="_blank" rel="noopener" data-zh="哔哩哔哩（双语字幕）">Bilibili (bilingual captions)</a>
+        </div>
+        <p class="nn-note" data-zh="视频来自 3Blue1Brown 官方频道。">Video from the official 3Blue1Brown channel.</p>
+      </article>
+      <article class="card nn-media-card">
+        <div class="nn-film nn-film-slope" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <h3 data-zh="看看神经网络怎样下坡">See a network learn by going downhill</h3>
+        <p data-zh="留意山谷的画面，想想谷底代表什么。">Watch for the valley. What does its bottom represent?</p>
+        <div class="nn-actions">
+          <a class="nn-btn" href="https://www.youtube.com/watch?v=IHZwWFHWa-w" target="_blank" rel="noopener" data-zh="YouTube（英语）">YouTube (English)</a>
+          <a class="nn-btn" href="https://www.bilibili.com/video/BV1Ux411j7ri/" target="_blank" rel="noopener" data-zh="哔哩哔哩（双语字幕）">Bilibili (bilingual captions)</a>
+        </div>
+        <p class="nn-note" data-zh="视频来自 3Blue1Brown 官方频道。">Video from the official 3Blue1Brown channel.</p>
+      </article>
+    </div>
+    <details class="nn-details nn-sources">
+      <summary><span class="pline" data-zh="课程对应与资料来源">Curriculum connections and sources</span></summary>
+      <p data-zh="中国义务教育信息科技课程的拓展内容，联系机器学习。">This extends machine learning in China’s Information Technology curriculum.</p>
+      <p data-zh="联系 CSTA 2017 版 2-AP（算法与程序设计）。参考 AI4K12 理念 3（学习）。也联系理念 2（表示与推理）。">US connections include CSTA 2017 Level 2 Algorithms and Programming. AI4K12 names Learning as Idea 3. Representation &amp; Reasoning is Idea 2.</p>
+      <ul>
+        <li><a href="https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582361024968.pdf" data-zh="义务教育信息科技课程标准（2022 年版）">China’s Information Technology Curriculum Standards (2022)</a></li>
+        <li><a href="https://csteachers.org/2017standards/interactive/" data-zh="CSTA 计算机科学课程标准（2017 年版）">CSTA Computer Science Standards (2017)</a></li>
+        <li><a href="https://ai4k12.org/gradeband-progression-charts/" data-zh="AI4K12 分学段指南">AI4K12 grade-band progression charts</a></li>
+        <li><a href="https://developers.google.com/machine-learning/crash-course/neural-networks" data-zh="Google 机器学习速成课程：神经网络">Google Machine Learning Crash Course: neural networks</a></li>
+        <li><a href="https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent" data-zh="Google 机器学习速成课程：梯度下降">Google Machine Learning Crash Course: gradient descent</a></li>
+        <li><a href="https://developers.google.com/machine-learning/crash-course/overfitting/overfitting" data-zh="Google 机器学习速成课程：过拟合">Google Machine Learning Crash Course: overfitting</a></li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="wrap nn-section" id="check" data-nav="Quick quiz" data-nav-zh="小测验">
+    <div class="sec-head"><h2 data-zh="你会调这台机器了吗？">Can you tune the machine?</h2></div>
+    <div class="nn-ending">
+      <div class="game card"><div id="nn-quiz"></div></div>
+      <aside class="card nn-more">
+        <h3 data-zh="继续探索">Keep exploring</h3>
+        <ul>
+          <li><a href="cs-ai.html" data-lab-link data-zh="人工智能：从例子中学习">AI: learn from examples</a></li>
+          <li><a href="ai-approaches.html" data-lab-link data-zh="人工智能的几种实现方式">Rules, search, prediction and learning</a></li>
+          <li><a href="ai-public-audit.html" data-lab-link data-zh="怎样审核人工智能">How to audit AI</a></li>
+          <li><a href="../math/linear-algebra.html" data-lab-link data-zh="线性代数：让整个网格动起来">Linear algebra: move the whole grid</a></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+</main>
+<div id="lab-footer"></div>
+<script src="neural-networks/core.js"></script>
+<script src="neural-networks/labs.js"></script>
+<script src="neural-networks/sketch.js"></script>
+<script src="neural-networks/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fourier: Draw Sound with Circles · 傅里叶：用圆画出声音 | Genius Classroom 天才课堂</title>
+<meta name="description" content="Mix sine waves, see the frequencies in a note, and make rotating circles trace your drawing. 混合正弦波，读懂声音的频谱，再用转动的圆画出自己的图案。">
+<link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/math/fourier.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/math/fourier.html?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://shanchuan.org/middle/math/fourier.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Genius Classroom 天才课堂">
+<meta property="og:title" content="Fourier: Draw Sound with Circles · 傅里叶：用圆画出声音">
+<meta property="og:description" content="Mix sine waves and draw with rotating circles. 混合正弦波，用转动的圆画画。">
+<meta property="og:url" content="https://shanchuan.org/middle/math/fourier.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Fourier: Draw Sound with Circles","alternateName":"傅里叶：用圆画出声音","url":"https://shanchuan.org/middle/math/fourier.html","inLanguage":["en","zh-Hans"],"educationalLevel":"Middle school (grades 6–9)","learningResourceType":"Interactive lesson","isAccessibleForFree":true,"about":"Fourier series · 傅里叶级数"}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="fourier/lesson.css">
+<script src="../shared/catalog.js"></script>
+<script>
+  // Enable shared lesson navigation on this page while the catalog still marks it as coming soon.
+  (() => {
+    const math = window.LAB_CATALOG?.find(subject => subject.id === 'math');
+    const lesson = math?.all?.find(topic => topic.id === 'fourier');
+    if (lesson?.soon) math.topics = math.all.filter(topic => !topic.soon || topic === lesson);
+  })();
+</script>
+<script src="../shared/lab.js"></script>
+<script src="../shared/audio-sources.js"></script>
+<script>
+  // A catalog preview uses shared recordings and browser speech until the lesson is published.
+  (() => {
+    const math = window.LAB_CATALOG?.find(subject => subject.id === 'math');
+    if (!math?.all?.find(topic => topic.id === 'fourier')?.soon || !window.LAB_AUDIO_SOURCES) return;
+    const id = Lab.lessonId;
+    try {
+      Lab.lessonId = '';
+      Lab.recordings();
+    } finally {
+      Lab.lessonId = id;
+    }
+  })();
+</script>
+<script defer src="fourier/lesson.js"></script>
+</head>
+<body class="fourier" data-subject="math" data-topic="fourier">
+<a class="fq-button fq-primary fq-skip" href="#lesson-main" data-zh="跳到互动实验">Skip to the activities</a>
+<div id="lab-nav"></div>
+<header class="hero wrap">
+  <div class="fq-cover" data-nofs>
+    <canvas id="cover-art" aria-hidden="true"></canvas>
+    <div class="fq-cover-copy">
+      <p class="fq-kicker" data-zh="数学 · 课外拓展">Mathematics · Enrichment</p>
+      <h1 data-zh-html="<ruby class='fq-ruby'>傅里叶<rt>Fùlǐyè</rt></ruby><span>用圆画出声音</span>">Fourier <span>Draw Sound with Circles</span></h1>
+      <p class="fq-lead" data-zh="给一个音加点变化。让一串转动的圆画出星星。">Give a note a new sound. Make a chain of circles draw a star.</p>
+      <a class="fq-button fq-primary" href="#mixer" data-zh="开始混合波形 ↓">Start mixing ↓</a>
+    </div>
+  </div>
+</header>
+
+<main id="lesson-main" tabindex="-1">
+  <section class="wrap" id="mixer" data-nav="Wave mixer" data-nav-zh="波形混合">
+    <div class="fq-heading">
+      <h2 data-zh="把简单的波叠起来">Mix simple waves</h2>
+    </div>
+    <div class="fq-workbench" data-fs>
+      <div class="fq-stage fq-mixer-stage">
+        <figure>
+          <figcaption class="fq-plot-head">
+            <strong data-zh="波形 · 随时间变化">Waveform · over time</strong>
+            <span><i class="fq-key fq-sum"></i><span data-zh="叠加结果">Sum</span></span>
+            <span id="target-key" hidden><i class="fq-key fq-target"></i><span data-zh="目标波形">Target</span></span>
+          </figcaption>
+          <canvas id="wave-plot" class="fq-wave" role="img" aria-labelledby="wave-caption"></canvas>
+          <p class="fq-axis" id="wave-caption" data-zh="从左往右，看波形多了几个小波峰。横轴是时间（毫秒），纵轴是相对振幅。">Watch for extra bumps. Time is in milliseconds. Height is relative amplitude.</p>
+        </figure>
+        <figure>
+          <figcaption class="fq-plot-head">
+            <strong data-zh="频谱 · 把波拆开看">Spectrum · one bar per wave</strong>
+            <span data-zh="最低频率是 220 赫兹">Lowest frequency · 220 Hz</span>
+          </figcaption>
+          <div class="fq-bars" id="mix-spectrum" role="img"></div>
+          <p class="fq-axis" data-zh="越靠右的波振动越快。柱子越高，这个波的振幅越大。">Waves on the right repeat faster. Taller bars mean larger waves.</p>
+        </figure>
+      </div>
+      <div class="fq-panel">
+        <div id="mix-guess" class="fq-prompt">
+          <h3 data-zh="加一个更快的波，会多出小波峰吗？">Will a faster wave add extra bumps?</h3>
+          <div class="fq-actions">
+            <button type="button" class="fq-button" data-pick="yes" data-zh="会，试试看">Yes, try it</button>
+            <button type="button" class="fq-button" data-pick="no" data-zh="不会，试试看">No, try it</button>
+          </div>
+        </div>
+        <p class="fq-note fq-discovery" id="mix-note" role="status" hidden></p>
+        <div id="manual-controls" hidden><div id="quick-harmonic" class="fq-sliders"></div></div>
+        <div id="series-controls" hidden>
+          <div id="ripple-guess" class="fq-prompt" hidden>
+            <h3 data-zh="方波快拼成了。再加些波，波纹会消失吗？">Will more waves flatten the ripple?</h3>
+            <div class="fq-actions">
+              <button type="button" class="fq-button" data-pick="yes" data-zh="会，试试看">Yes, try it</button>
+              <button type="button" class="fq-button" data-pick="no" data-zh="不会，试试看">No, try it</button>
+            </div>
+          </div>
+          <p class="fq-note" id="series-rule" role="status"></p>
+          <label class="fq-range">
+            <span data-zh="叠加几个正弦波">Sine waves to add</span><output for="series-count" id="series-value">4</output>
+            <input id="series-count" type="range" value="4" min="1" max="16">
+          </label>
+          <label class="fq-toggle">
+            <input type="checkbox" id="wave-zoom">
+            <span data-zh="放大波形的跳变处">Zoom in on the jump</span>
+          </label>
+        </div>
+        <div class="fq-actions fq-transport">
+          <button type="button" class="fq-button fq-primary" id="mix-play" aria-pressed="false"></button>
+          <button type="button" class="fq-button fq-quiet" id="pure-tone" data-zh="重置">Reset</button>
+        </div>
+        <p class="fq-note" data-zh="播放前先调低设备音量。">Start with your device volume low.</p>
+        <p class="fq-note fq-status" id="mix-status" role="status" hidden></p>
+        <details class="fq-more" id="mix-extra">
+          <summary data-zh="试试更多波形">Try more waves</summary>
+          <div class="fq-actions fq-segment" id="mix-modes" role="group" aria-labelledby="mix-label">
+            <span class="fq-sr" id="mix-label" data-zh="混合方式">Mix type</span>
+            <button type="button" class="fq-button" data-mode="manual" data-zh="自由混合">Free mix</button>
+            <button type="button" class="fq-button" data-mode="square" data-zh="方波">Square</button>
+            <button type="button" class="fq-button" data-mode="saw" data-zh="锯齿波">Sawtooth</button>
+          </div>
+          <div class="fq-sliders" id="harmonics"></div>
+          <button type="button" class="fq-button fq-quiet" id="mix-read" data-zh="朗读最高柱的数据">Read tallest bar aloud</button>
+        </details>
+      </div>
+    </div>
+    <details class="fq-details">
+      <summary data-zh="为什么能用简单的波拼出复杂波形？">Why can simple waves build complex shapes?</summary>
+      <p data-zh="正弦波是平滑起伏、不断重复的波。像荡秋千一样，每往返一趟就是一个周期。">A sine wave is a smooth repeating wiggle. Think of a swing making one round trip per cycle.</p>
+      <p data-zh="谐波的频率是基频的整数倍。这里每秒振动 220 次，所以第 3 次谐波每秒振动 660 次。波离中线越远，振幅就越大。">Harmonics repeat at whole-number multiples of the base rate. Here the third harmonic makes 660 cycles per second, three times 220. Amplitude is the wave’s largest distance from its middle line.</p>
+      <p data-zh="这样叠加简单波，叫傅里叶级数。还可以移动每个波的起点，并加上平均值。方波在跳变处取两侧数值的平均值。">A sum like this is called a Fourier series. You can shift each wave’s starting point and add an average level. At a square wave’s jump, the series approaches the midpoint.</p>
+    </details>
+  </section>
+
+  <section class="wrap" id="timbre" data-nav="Sound prints" data-nav-zh="声音频谱">
+    <div class="fq-heading">
+      <h2 data-zh="同一个音，不同的音色">Same note, different sound</h2>
+    </div>
+    <div class="fq-workbench">
+      <div class="fq-stage fq-tone-stage">
+        <figure>
+          <figcaption class="fq-plot-head"><strong id="tone-title"></strong><span data-zh="同一个音高 · 220 赫兹">Same pitch · 220 Hz</span></figcaption>
+          <div class="fq-bars" id="tone-spectrum" role="img"></div>
+          <p class="fq-axis" data-zh="切换声音，看看第一根柱保持不变时，哪些柱子会变。">Switch sounds. Look for changing bars while the first one stays put.</p>
+        </figure>
+      </div>
+      <div class="fq-panel">
+        <h3 id="tone-choice" data-zh="选择一种音色">Choose a sound</h3>
+        <div class="fq-actions fq-segment" id="tone-modes" role="group" aria-labelledby="tone-choice">
+          <button type="button" class="fq-button" data-tone="flute" data-zh="长笛">Flute</button>
+          <button type="button" class="fq-button" data-tone="piano" data-zh="钢琴">Piano</button>
+          <button type="button" class="fq-button" data-tone="voice" hidden data-zh="人声">Voice</button>
+        </div>
+        <div class="fq-actions fq-transport">
+          <button type="button" class="fq-button fq-primary" id="tone-play" aria-pressed="false"></button>
+          <button type="button" class="fq-button fq-quiet" id="tone-reset" data-zh="重置">Reset</button>
+        </div>
+        <p class="fq-note" data-zh="播放前先调低设备音量。">Start with your device volume low.</p>
+        <p class="fq-note fq-status" id="tone-status" role="status" hidden></p>
+        <p id="tone-note" class="fq-note" role="status" hidden></p>
+        <details class="fq-more" id="tone-extra">
+          <summary data-zh="挑战：只留下第一根柱">Challenge: keep just the first bar</summary>
+          <div id="tone-guess" class="fq-prompt">
+            <h3 data-zh="三个声音会变得一样吗？">Will all three sound the same?</h3>
+            <div class="fq-actions">
+              <button type="button" class="fq-button" data-pick="yes" data-zh="会，试试看">Yes, try it</button>
+              <button type="button" class="fq-button" data-pick="no" data-zh="不会，试试看">No, try it</button>
+            </div>
+          </div>
+          <label class="fq-toggle" id="base-control" hidden><input type="checkbox" id="base-only"><span data-zh="只保留第一根柱">Keep just the first bar</span></label>
+          <button type="button" class="fq-button fq-quiet" id="tone-read" data-zh="朗读最高柱的数据">Read tallest bar aloud</button>
+        </details>
+      </div>
+    </div>
+    <details class="fq-details">
+      <summary data-zh="为什么同一个音能有不同的声音？">Why can one note sound different?</summary>
+      <p data-zh="音高是声音听起来有多高或多低。音色是声音的特色。谐波的强弱搭配会影响音色。">Pitch is how high or low a sound seems. Timbre is its character. The mix of harmonics helps shape timbre.</p>
+      <p data-zh="声音怎样响起、怎样减弱，也会影响音色。这里的合成音采用相同的起音和收音。">How a note starts and fades matters too. These models use the same start and fade.</p>
+    </details>
+    <details class="fq-details" id="mic-details">
+      <summary data-zh="用麦克风看看自己的声音（可选）">Look at your own sound with a microphone (optional)</summary>
+      <p data-zh="试着轻轻哼一个音，再哼高一点。你的声音只在此设备上实时分析，不会录音或上传。">Try a quiet hum, then hum a higher note. Sound is analyzed on this device. There is no recording or upload.</p>
+      <button type="button" class="fq-button" id="mic-toggle" aria-pressed="false"></button>
+      <p class="fq-note fq-status" id="mic-status" role="status"></p>
+      <figure class="fq-stage fq-mic-stage" id="mic-display" data-nofs hidden>
+        <figcaption class="fq-plot-head" data-zh="麦克风实时频谱">Live microphone spectrum</figcaption>
+        <canvas id="mic-plot" class="fq-wave" role="img" aria-labelledby="mic-caption"></canvas>
+        <p class="fq-axis" id="mic-caption" data-zh="哼高一点时，留意峰值往右移。横轴是频率（赫兹），纵轴是相对电平（分贝）。">Watch the peaks move right as you hum higher. Frequency is in hertz. Relative level is in decibels.</p>
+      </figure>
+    </details>
+  </section>
+
+  <section class="wrap" id="draw" data-nav="Circle drawing" data-nav-zh="转圆作画">
+    <div class="fq-heading">
+      <h2 data-zh="让转动的圆来画画">Draw with spinning circles</h2>
+    </div>
+    <div class="fq-workbench fq-drawing" data-fs>
+      <figure class="fq-stage fq-draw-stage" id="draw-stage">
+        <figcaption class="fq-plot-head">
+          <strong id="shape-title"></strong>
+          <span><i class="fq-key fq-sum"></i><span data-zh="画出的轨迹">Trace</span></span>
+          <span><i class="fq-key fq-target"></i><span data-zh="原图轮廓">Outline</span></span>
+        </figcaption>
+        <canvas id="draw-plot" role="img" aria-labelledby="shape-title draw-description"></canvas>
+        <p id="draw-description" class="fq-axis" data-zh="跟着金色笔尖看。它正沿着虚线轮廓描画。">Follow the gold pen tip as it traces the dotted outline.</p>
+        <p id="draw-keys" class="fq-axis" hidden data-zh="在画板上拖动，或用方向键画线。也可以用按钮添加示例线条。">Drag on the board or use arrow keys. You can also add a sample stroke.</p>
+      </figure>
+      <div class="fq-panel">
+        <div id="drawing-controls" hidden>
+          <div class="fq-actions">
+            <button type="button" class="fq-button fq-primary" id="use-drawing" data-zh="用圆重画" disabled>Redraw with circles</button>
+            <button type="button" class="fq-button" id="sample-drawing" data-zh="添加示例线条">Add a sample stroke</button>
+            <button type="button" class="fq-button" id="clear-drawing" data-zh="清空画板" disabled>Clear</button>
+          </div>
+        </div>
+        <div id="circle-controls">
+          <div class="fq-actions fq-transport">
+            <button type="button" class="fq-button fq-primary" id="draw-play" aria-pressed="false"></button>
+            <button type="button" class="fq-button" id="draw-reset" data-zh="回到起点">Restart trace</button>
+          </div>
+        </div>
+        <p id="shape-note" class="fq-note" role="status" hidden></p>
+        <details class="fq-more" id="draw-extra">
+          <summary data-zh="试试别的轮廓，挑战拐角">Try another shape or a corner challenge</summary>
+          <div class="fq-actions fq-segment" id="shape-modes" role="group" aria-labelledby="shape-choice">
+            <span class="fq-sr" id="shape-choice" data-zh="选择轮廓">Choose an outline</span>
+            <button type="button" class="fq-button" data-shape="heart" data-zh="爱心">Heart</button>
+            <button type="button" class="fq-button" data-shape="star" data-zh="星星">Star</button>
+            <button type="button" class="fq-button" data-shape="mountain" data-zh="山字">Mountain character</button>
+            <button type="button" class="fq-button" data-shape="custom" data-zh="自己画">Draw your own</button>
+          </div>
+          <div id="circle-extra">
+            <div id="draw-guess" class="fq-prompt" hidden>
+              <h3 data-zh="多加几个圆，星星的角会变尖吗？">Will more circles sharpen the star’s points?</h3>
+              <div class="fq-actions">
+                <button type="button" class="fq-button" data-pick="yes" data-zh="会，试试看">Yes, try it</button>
+                <button type="button" class="fq-button" data-pick="no" data-zh="不会，试试看">No, try it</button>
+              </div>
+            </div>
+            <label class="fq-range fq-scrub">
+              <span data-zh="圆的个数">Number of circles</span><output for="circle-count" id="circle-value">5</output>
+              <input id="circle-count" type="range" min="1" max="32" value="5">
+            </label>
+            <label class="fq-range fq-scrub">
+              <span data-zh="一圈的进度">Progress around one lap</span><output for="draw-phase" id="phase-value">100%</output>
+              <input id="draw-phase" type="range" min="0" max="100" value="100">
+            </label>
+            <button type="button" class="fq-button fq-quiet" id="draw-read" data-zh="朗读当前画面">Read this scene aloud</button>
+          </div>
+        </details>
+      </div>
+    </div>
+    <details class="fq-details" id="wheel-lab" data-nofs>
+      <summary data-zh="转一转：圆也能画出波形吗？">Spin it: can a circle make a wave?</summary>
+        <figure class="fq-stage fq-projection">
+          <canvas id="wheel-plot" role="img" aria-labelledby="wheel-caption"></canvas>
+          <figcaption class="fq-axis" id="wheel-caption" data-zh="两个金色点一样高。左边的点转动，右边的点画出波形。">The two gold dots share a height. The left dot spins. The right dot traces the wave.</figcaption>
+        </figure>
+        <div class="fq-prompt" id="wheel-guess">
+          <h3 data-zh="从右边出发，逆时针转四分之一圈，小点会到哪里？">Where is the dot after a quarter turn counterclockwise?</h3>
+          <div class="fq-actions">
+            <button type="button" class="fq-button" data-pick="yes" data-zh="最高处，试试看">At the top, try it</button>
+            <button type="button" class="fq-button" data-pick="no" data-zh="最低处，试试看">At the bottom, try it</button>
+          </div>
+        </div>
+        <p class="fq-discovery" id="wheel-note" role="status" hidden></p>
+        <div id="wheel-controls" hidden>
+          <label class="fq-range fq-scrub"><span data-zh="转过的角度">Angle turned</span><output for="wheel-phase" id="wheel-angle">0°</output><input id="wheel-phase" type="range" min="0" max="360" value="0"></label>
+          <button type="button" class="fq-button fq-quiet" id="wheel-reset" data-zh="重置">Reset</button>
+        </div>
+    </details>
+    <details class="fq-details">
+      <summary data-zh="为什么一串圆能画出轮廓？">Why can a chain of circles draw an outline?</summary>
+      <p data-zh="箭头首尾相接，最后一支箭头的尖端就是笔尖。每画一圈，笔尖的左右和上下位置都会重复。">The arrows join tip to tail. The last tip is the pen. Its left-right and up-down movements repeat each lap.</p>
+    </details>
+  </section>
+
+  <section class="wrap" id="uses" data-nav="Uses &amp; media" data-nav-zh="应用与影像">
+    <div class="fq-heading"><h2 data-zh="照片能缩小多少？">How small can a photo get?</h2></div>
+    <div class="fq-workbench fq-photo">
+      <figure class="fq-stage">
+        <figcaption class="fq-plot-head"><strong id="photo-view"></strong><span id="photo-size"></span></figcaption>
+        <div class="fq-photo-window">
+          <img id="photo-clear" src="fourier/fork-clear.jpg" alt="" width="160" height="104" aria-labelledby="photo-view photo-caption">
+          <img id="photo-compressed" src="fourier/fork-small.jpg" alt="" width="160" height="104" aria-labelledby="photo-view photo-caption" hidden>
+        </div>
+        <p class="fq-axis" id="photo-caption" data-zh="盯住音叉边缘，比较压缩前后。">Compare the edges of the tuning fork in both versions.</p>
+      </figure>
+      <div class="fq-panel">
+        <div class="fq-prompt" id="photo-guess">
+          <h3 data-zh="把照片压得很小，边缘还会一样清楚吗？">Will the edges stay sharp if we shrink the file?</h3>
+          <div class="fq-actions">
+            <button type="button" class="fq-button" data-pick="yes" data-zh="会，试试看">Yes, try it</button>
+            <button type="button" class="fq-button" data-pick="no" data-zh="不会，试试看">No, try it</button>
+          </div>
+        </div>
+        <label class="fq-toggle" id="photo-control" hidden><input type="checkbox" id="photo-small"><span data-zh="显示压缩后的照片">Show the compressed photo</span></label>
+        <p class="fq-note fq-discovery" id="photo-note" role="status" hidden></p>
+        <button type="button" class="fq-button fq-quiet" id="photo-reset" hidden data-zh="重置">Reset</button>
+      </div>
+    </div>
+    <div class="fq-uses">
+      <article><h3 data-zh="JPEG 照片">JPEG photos</h3><p data-zh="常见的 JPEG 把图像分成小方块。离散余弦变换描述每个方块里颜色变化的快慢。压缩很强时，边缘可能出现方块或波纹。">JPEG usually divides a picture into small blocks. A discrete cosine transform describes slow and fast changes within each block. Strong compression can leave blocky or rippled edges.</p></article>
+      <article><h3 data-zh="音乐与 MP3">Music and MP3</h3><p data-zh="MP3 用类似的办法，把短短一段声音拆成不同频率的成分。那些容易被其他声音掩盖的细节，可以用更少的数据保存。">MP3 uses related math to split short slices of sound by frequency. It saves space on details that louder sounds can mask.</p></article>
+      <article><h3 data-zh="手机信号">Phone signals</h3><p data-zh="一些 4G 和 5G 信号用间隔很小的频率同时传送数据。手机可以用快速傅里叶变换分开这些频率。">Some 4G and 5G signals carry data on closely spaced frequencies. The phone can separate them with a fast Fourier transform.</p></article>
+    </div>
+    <div class="fq-media">
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Tuning_fork_on_resonator.jpg" target="_blank" rel="noopener" aria-labelledby="fork-caption"><img src="fourier/tuning-fork.jpg" alt="" loading="lazy" width="900" height="893"></a>
+        <figcaption id="fork-caption"><b data-zh="音叉与共鸣箱">Tuning fork on a resonator</b><span data-zh="音叉发出的持续振动接近纯音。">A tuning fork’s sustained vibration is close to a pure tone.</span><small><span data-zh="照片（演示图经裁切和压缩）">Photo (cropped and recompressed in the demo)</span> · Brian0918 · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Tuning_fork_on_resonator.jpg" target="_blank" rel="noopener" data-zh="维基共享资源">Wikimedia Commons</a></small></figcaption>
+      </figure>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Fourier_Series.svg" target="_blank" rel="noopener" aria-labelledby="series-caption"><img src="fourier/fourier-series.svg" alt="" loading="lazy" width="316" height="562"></a>
+        <figcaption id="series-caption"><b data-zh="叠加出的方波">Building a square wave</b><span data-zh="从上往下，叠加的正弦波越来越多，合成波也越来越接近方波。">From top to bottom, adding more sine waves brings the sum closer to a square wave.</span><small><span data-zh="图示">Diagram</span> · Jim.belk · <span data-zh="公有领域">Public domain</span> · <a href="https://commons.wikimedia.org/wiki/File:Fourier_Series.svg" target="_blank" rel="noopener" data-zh="维基共享资源">Wikimedia Commons</a></small></figcaption>
+      </figure>
+      <figure class="fq-video">
+        <a href="https://www.youtube.com/watch?v=r6sGWTCMz2k" target="_blank" rel="noopener" aria-labelledby="video-caption"><img src="fourier/circle-video.jpg" alt="" loading="lazy" width="480" height="360"><span class="fq-video-play" aria-hidden="true">▶</span></a>
+        <figcaption id="video-caption"><b data-zh="从热传导到转圆作画">From heat flow to drawing with circles</b><span data-zh="3Blue1Brown 原创视频（英语）。留意片中一串转动的圆怎样画出复杂的线条。">Original 3Blue1Brown video (in English). Look for the chain of circles tracing a complex drawing.</span><a href="https://www.youtube.com/watch?v=r6sGWTCMz2k" target="_blank" rel="noopener" data-zh="在 YouTube 观看 ↗">Watch on YouTube ↗</a></figcaption>
+      </figure>
+    </div>
+    <div class="fq-related">
+      <h3 data-zh="继续探索">Keep exploring</h3>
+      <ul>
+        <li><a href="../physics/sound.html" data-lab-link data-zh="声音的基本原理">The physics of sound</a></li>
+        <li><a href="../physics/waves.html" data-lab-link data-zh="波长、频率和波速">Wavelength, frequency, and wave speed</a></li>
+        <li><a href="../music/music-pitch.html" data-lab-link data-zh="音高与音程">Pitch and intervals</a></li>
+        <li><a href="../music/music-instruments.html" data-lab-link data-zh="乐器如何发声">How instruments make sound</a></li>
+      </ul>
+    </div>
+    <details class="fq-details">
+      <summary data-zh="课程联系与资料来源">Curriculum connections and sources</summary>
+      <p data-zh="本课是课外拓展，联系初中物理的声与波、数学函数和三角函数初步。美国 CCSS 8.F.B.5 的联系是用图像描述量如何变化。美国 NGSS HS-PS4-1 的联系是频率、波长与波速：在波速相同的介质中，660 赫兹声波的波长是 220 赫兹声波的三分之一。">This enrichment lesson connects to Chinese middle-school sound, waves, and introductory functions and trigonometry. It extends CCSS 8.F.B.5 through describing change on a graph. For a preview of NGSS HS-PS4-1, compare sound waves traveling at the same speed in air. A 660 Hz wave has one-third the wavelength of a 220 Hz wave.</p>
+      <ul>
+        <li><a href="https://www2.cde.ca.gov/cacs/math?c0=0%2C32%2C10" data-zh="加州教育部：共同核心标准八年级函数">California Department of Education · Common Core Grade 8 Functions</a> · <a href="https://www.nextgenscience.org/pe/hs-ps4-1-waves-and-their-applications-technologies-information-transfer" data-zh="美国下一代科学标准：频率、波长与波速">NGSS · Frequency, Wavelength, and Wave Speed</a></li>
+        <li><a href="https://openstax.org/books/physics/pages/14-4-sound-interference-and-resonance" data-zh="OpenStax：声音的干涉与共振">OpenStax: Sound Interference and Resonance</a></li>
+        <li><a href="https://live.ocw.mit.edu/courses/es-1803-differential-equations-spring-2024/mites_1803_s24_topic22.pdf#page=6" data-zh="麻省理工学院开放课程：傅里叶级数与吉布斯现象">MIT OpenCourseWare: Fourier Series and the Gibbs Phenomenon</a></li>
+        <li><a href="https://www.3blue1brown.com/lessons/fourier-series/" data-zh="3Blue1Brown：用傅里叶级数画图">3Blue1Brown: Drawing with Fourier Series</a></li>
+        <li><a href="https://loc.gov/preservation/digital/formats/fdd/fdd000012.shtml" data-zh="美国国会图书馆：MP3 音频编码">Library of Congress · MP3 Audio Encoding</a></li>
+        <li><a href="https://arxiv.org/abs/2202.02515" data-zh="Yli-Kaakinen 等：LTE 与 5G 的正交频分复用和快速傅里叶变换">Yli-Kaakinen and colleagues · OFDM and Fast Fourier Transforms in LTE and 5G</a></li>
+        <li><a href="https://loc.gov/preservation/digital/formats/fdd/fdd000149.shtml" data-zh="美国国会图书馆：JPEG 的离散余弦变换压缩">Library of Congress: JPEG DCT Compression</a></li>
+        <li><a href="https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening" data-zh="世界卫生组织：安全聆听">World Health Organization: Safe Listening</a></li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="wrap" id="check" data-nav="Quiz" data-nav-zh="小测验">
+    <div class="fq-heading"><h2 data-zh="傅里叶小挑战">Fourier challenge</h2></div>
+    <div class="card quiz fq-quiz" id="fourier-quiz">
+      <p class="fq-quiz-count" id="quiz-count"></p>
+      <div class="qprog" aria-hidden="true"><div id="quiz-bar"></div></div>
+      <h3 class="qtext" id="quiz-question" tabindex="-1"></h3>
+      <div class="opts" id="quiz-options" role="group" aria-labelledby="quiz-question"></div>
+      <div id="quiz-result" role="status">
+        <p class="feedback" id="quiz-feedback" hidden></p>
+        <p class="explain" id="quiz-explain" hidden></p>
+      </div>
+      <button type="button" class="fq-button fq-primary" id="quiz-next" hidden></button>
+    </div>
+  </section>
+</main>
+<div id="lab-footer"></div>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the Machine: How a Computer Is Organized · 计算机是怎样组织起来的：原理与架构 | Genius Classroom 天才课堂</title>
+<meta name="description" content="Follow a game controller signal, run a tiny CPU, and race two pixel painters. 跟踪手柄信号、操作迷你 CPU，再来一场像素绘画赛。">
+<link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/cs/computer-architecture.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/cs/computer-architecture.html?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://shanchuan.org/middle/cs/computer-architecture.html">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="computer-architecture/architecture.css">
+<script src="../shared/catalog.js"></script>
+<script src="../shared/lab.js"></script>
+<script src="computer-architecture/architecture.js" defer></script>
+</head>
+<body data-subject="cs" data-topic="computer-architecture">
+<div id="lab-nav"></div>
+<header class="hero wrap arch-hero">
+  <span class="eyebrow" data-zh="计算机科学 · 课外拓展">Computer science · Enrichment</span>
+  <h1 data-zh="走进电脑内部">Inside the Machine</h1>
+  <p class="lead" data-zh="让游戏角色跳一下。跟着手柄信号钻进电脑。">Make your game character jump. Follow the controller signal inside.</p>
+</header>
+<main class="arch">
+<section class="wrap" id="board-lab" data-nav="Motherboard" data-nav-zh="主板">
+  <div class="arch-card board-card">
+    <div class="board-intro">
+      <h2 data-zh="一次跳跃的旅程">The journey of a jump</h2>
+      <p id="board-prompt" data-zh="你按下跳跃键。游戏先把这次按键交给谁处理？">You press Jump. Which chip handles the game’s input first?</p>
+    </div>
+    <div class="board-layout">
+      <figure class="board-figure">
+        <div class="board-map" id="board-map">
+          <svg class="traces" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <g class="trace-extra">
+              <path d="M4 5H40L46 12H92 M4 8H37L42 14H96 M4 12H27L33 18H94 M4 15H22L29 22H94 M95 65H77L70 75V96 M96 69H79L74 76V96 M94 74H82L78 78V96 M4 66H34L39 72H59L65 78V96 M4 70H31L37 76H56L61 81V96 M4 94H24L35 82H51"/>
+              <path d="M7 55H28L33 62H51L58 53V23 M7 57H26L33 66H54L61 55V23 M7 59H24L33 70H55L64 57V23 M93 46H73L69 41V23 M93 49H72L67 43V24 M90 54H78L71 59H44L41 53V41"/>
+            </g>
+            <path class="track" id="trace-input" d="M18 34H45"/>
+            <path class="track" id="trace-memory" d="M45 34H82"/>
+            <path class="track" id="trace-storage" d="M18 79H29L32 73V51L39 43V34H82"/>
+            <path class="track" id="trace-gpu" d="M45 34V62L50 71V79"/>
+            <path class="track" id="trace-screen" d="M50 79H83"/>
+          </svg>
+          <span id="signal" class="signal" aria-hidden="true" hidden></span>
+          <div class="board-label" data-zh="主板">Motherboard</div>
+          <button type="button" class="board-node node-input" data-part="input"><i aria-hidden="true"></i><span data-zh="手柄">Controller</span></button>
+          <button type="button" class="board-node node-cpu" data-part="cpu"><i aria-hidden="true"></i><span data-zh="CPU">CPU</span></button>
+          <button type="button" class="board-node node-ram" data-part="ram"><i aria-hidden="true"></i><span data-zh="内存">RAM</span></button>
+          <button type="button" class="board-node node-ssd" data-part="ssd"><i aria-hidden="true"></i><span data-zh="SSD">SSD</span></button>
+          <button type="button" class="board-node node-gpu" data-part="gpu"><i aria-hidden="true"></i><span data-zh="GPU">GPU</span></button>
+          <button type="button" class="board-node node-screen" data-part="screen"><i aria-hidden="true"><span></span></i><span data-zh="屏幕">Screen</span></button>
+        </div>
+        <figcaption id="board-caption"></figcaption>
+      </figure>
+      <div class="board-side">
+        <div class="arch-controls" id="board-guesses" role="group" aria-labelledby="board-prompt">
+          <button type="button" data-board-guess="cpu" data-zh="CPU（中央处理器）">CPU (processor)</button>
+          <button type="button" data-board-guess="gpu" data-zh="GPU（图形处理器）">GPU (graphics chip)</button>
+        </div>
+        <p class="signal-status" id="board-status" role="status" tabindex="-1"></p>
+        <div class="board-detail" id="board-detail" role="status" hidden>
+          <div id="part-art" class="part-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <h3 id="part-title"></h3>
+          <p id="part-text"></p>
+        </div>
+        <div class="arch-controls">
+          <button type="button" id="board-replay" data-zh="重播跳跃" hidden>Replay jump</button>
+          <button type="button" id="board-reset" data-zh="重来" hidden>Reset</button>
+          <button type="button" class="arch-listen" data-listen="board" data-zh="朗读" hidden>Listen</button>
+        </div>
+      </div>
+    </div>
+    <details class="arch-details" id="board-extra" hidden>
+      <summary data-zh="再试两条路线">Try two more routes</summary>
+      <div class="arch-controls">
+        <button type="button" data-route="load" data-zh="载入存档">Load a save</button>
+        <button type="button" data-route="score" data-zh="显示比分">Show the score</button>
+      </div>
+      <p data-zh="试着设计一条路线。选一种输入，想想程序会用哪些数据，再选一种输出。">Design a route. Pick an input, the data your program needs, and an output.</p>
+    </details>
+  </div>
+</section>
+
+<section class="wrap" id="cpu-lab" data-nav="Tiny CPU" data-nav-zh="迷你 CPU">
+  <div class="sec-head">
+    <h2 data-zh="给球场记分">Run a scoreboard</h2>
+  </div>
+  <div class="arch-card arch-pad">
+    <div class="cpu-layout">
+      <div class="cpu-console">
+        <div class="cpu-screen">
+          <div class="score-preview" id="cpu-preview" aria-hidden="true"></div>
+          <span id="cpu-screen-label" data-zh="记分牌屏幕">Scoreboard display</span>
+          <output id="cpu-output" aria-live="polite">—</output>
+        </div>
+        <div class="arch-controls cpu-guesses" id="cpu-guesses" role="group"></div>
+        <div class="arch-controls">
+          <button type="button" id="cpu-step" class="arch-action" hidden></button>
+          <button type="button" id="cpu-instruction" hidden></button>
+          <button type="button" id="cpu-show" hidden></button>
+          <button type="button" id="cpu-reset" data-zh="重来" hidden>Reset</button>
+          <button type="button" class="arch-listen" data-listen="cpu" data-zh="朗读" hidden>Listen</button>
+        </div>
+      </div>
+      <div class="cpu-work">
+        <ol class="cpu-stages" id="cpu-stages" hidden></ol>
+        <p class="arch-feedback" id="cpu-status" role="status"></p>
+      </div>
+    </div>
+    <details class="arch-details" id="cpu-memory" hidden>
+      <summary data-zh="深入看看：从代码到指令">Go deeper: from code to instructions</summary>
+      <p id="cpu-source"></p>
+      <p data-zh="编译器把源代码翻译成机器指令。这里演示一种极简的翻译方式。">A compiler translates source code into machine instructions. Here’s one tiny example.</p>
+      <p data-zh="指令和数据放在同一块内存里。这是冯·诺依曼架构的一个特点。">Instructions and data share memory. That’s a feature of the von Neumann architecture.</p>
+      <p data-zh="寄存器是 CPU 里用来暂存少量数据的位置。">A register is a tiny holding spot inside the CPU.</p>
+      <div class="cpu-registers" id="cpu-registers"></div>
+      <div id="cpu-table"></div>
+    </details>
+    <details class="arch-details" id="cpu-extra" hidden>
+      <summary data-zh="挑战：换个程序">Challenge: try another program</summary>
+      <label for="cpu-program" data-zh="选择程序">Choose a program</label>
+      <select id="cpu-program"></select>
+    </details>
+  </div>
+</section>
+
+<section class="wrap" id="memory-lab" data-nav="Memory waits" data-nav-zh="存取时间">
+  <div class="sec-head">
+    <h2 data-zh="找数据要等多久？">Wait for it…</h2>
+  </div>
+  <div class="arch-card arch-pad">
+    <p id="memory-prompt" data-zh="游戏要从内存取个数。假如 CPU 一拍变成一秒，你要等多久？">Your game needs a number from RAM. If each CPU tick lasts a second, how long will you wait?</p>
+    <div class="arch-controls" id="memory-guesses" role="group" aria-labelledby="memory-prompt">
+      <button type="button" data-memory-guess="4" data-zh="约 4 秒">About 4 seconds</button>
+      <button type="button" data-memory-guess="400" data-zh="约 7 分钟">About 7 minutes</button>
+    </div>
+    <div class="memory-map" id="memory-map" role="group"></div>
+    <p id="memory-status" class="arch-feedback" role="status"></p>
+    <div class="arch-controls">
+      <button type="button" id="memory-reset" data-zh="重来" hidden>Reset</button>
+      <button type="button" class="arch-listen" data-listen="memory" data-zh="朗读" hidden>Listen</button>
+    </div>
+    <details class="arch-details" id="memory-more" hidden>
+      <summary data-zh="加上更远的一站">Add a farther stop</summary>
+      <p id="network-prompt" data-zh="试想游戏要从另一大洲的服务器取数据。来回一趟要多久？">Imagine your game asks a server on another continent. How long is the round trip?</p>
+      <div class="arch-controls" id="network-control" role="group" aria-labelledby="network-prompt">
+        <button type="button" data-network-guess="day" data-zh="约一天">About a day</button>
+        <button type="button" data-network-guess="years" data-zh="好多年">Many years</button>
+      </div>
+      <p id="network-status" role="status"></p>
+      <p data-zh="横条每增加一格，等待时间就变成原来的十倍。">Each equal step along a bar means a tenfold wait.</p>
+      <p data-zh="这里用 4 吉赫举例，每拍 0.25 纳秒。实际延迟随设备和任务而变。">At 4 gigahertz, one tick takes 0.25 nanoseconds. Real waits vary by device and task.</p>
+      <p data-zh="一级缓存约 1 纳秒，内存约 100 纳秒。固态硬盘随机读取 4 千字节约需 20 微秒。">An L1 cache hit takes about 1 nanosecond. A RAM read takes about 100 nanoseconds. A random 4-kilobyte SSD read takes about 20 microseconds.</p>
+      <p><a href="https://sre.google/static/pdf/rule-of-thumb-latency-numbers-a4.pdf" data-zh="延迟示例：Google SRE">Example latencies from Google SRE</a></p>
+    </details>
+  </div>
+</section>
+
+<section class="wrap" id="work-lab" data-nav="Work in parallel" data-nav-zh="并行工作">
+  <div class="sec-head">
+    <h2 id="work-heading">Three loads of laundry</h2>
+    <p id="work-intro"></p>
+  </div>
+  <div class="arch-card arch-pad">
+    <div class="arch-controls" id="work-guesses" role="group" aria-labelledby="work-intro"></div>
+    <div class="work-races" id="work-races"></div>
+    <p class="arch-sr" id="work-live" role="status"></p>
+    <p id="work-status" class="arch-feedback" role="status"></p>
+    <div class="arch-controls">
+      <button type="button" class="arch-action" id="work-step" hidden></button>
+      <button type="button" id="work-finish" data-zh="看到结束">See the finish</button>
+      <button type="button" id="work-reset" data-zh="重来" hidden>Reset</button>
+      <button type="button" class="arch-listen" data-listen="work" data-zh="朗读" hidden>Listen</button>
+    </div>
+    <details class="arch-details" id="work-more" hidden>
+      <summary data-zh="下一关：三份点心">Next challenge: three snacks</summary>
+      <button type="button" id="work-mode"></button>
+    </details>
+  </div>
+</section>
+
+<section class="wrap" id="gpu-lab" data-nav="Pixel race" data-nav-zh="像素赛">
+  <div class="sec-head">
+    <h2 data-zh="画出一片月夜">Paint a moonlit sky</h2>
+    <p id="paint-prompt"></p>
+  </div>
+  <div class="arch-card arch-pad">
+    <div class="arch-controls" id="paint-guesses" role="group" aria-labelledby="paint-prompt">
+      <button type="button" data-paint-guess="cpu" data-zh="4 位快画手">4 fast painters</button>
+      <button type="button" data-paint-guess="gpu" data-zh="16 位慢画手">16 slower painters</button>
+    </div>
+    <div class="paint-race">
+      <figure class="paint-lane">
+        <h3 data-zh="CPU · 4 个快画手">CPU · 4 fast painters</h3>
+        <div class="pixel-grid" id="cpu-pixels" aria-hidden="true"></div>
+        <figcaption id="cpu-paint-count"></figcaption>
+      </figure>
+      <figure class="paint-lane">
+        <h3 data-zh="GPU · 16 个慢画手">GPU · 16 slower painters</h3>
+        <div class="pixel-grid" id="gpu-pixels" aria-hidden="true"></div>
+        <figcaption id="gpu-paint-count"></figcaption>
+      </figure>
+    </div>
+    <p class="arch-sr" id="paint-live" role="status"></p>
+    <p id="paint-status" class="arch-feedback" role="status"></p>
+    <div class="arch-controls">
+      <button type="button" class="arch-action" id="paint-step" hidden></button>
+      <button type="button" id="paint-reset" data-zh="重来" hidden>Reset</button>
+      <button type="button" class="arch-listen" data-listen="paint" data-zh="朗读" hidden>Listen</button>
+    </div>
+    <details class="arch-details" id="paint-more" hidden>
+      <summary data-zh="挑战：像素必须排队时">Challenge: when pixels have to wait in line</summary>
+      <p data-zh="猜猜看：如果每个像素都要等前一个算完呢？">What if each pixel needs the previous pixel’s result?</p>
+      <button type="button" id="paint-mode"></button>
+    </details>
+  </div>
+</section>
+
+<section class="wrap" id="real" data-nav="Real hardware" data-nav-zh="真实硬件">
+  <div class="sec-head">
+    <h2 data-zh="打开真正的电脑">Inside a real computer</h2>
+  </div>
+  <p class="hardware-prompt" data-zh="猜猜两块芯片在哪儿，再按照片找答案。">Where are the two chips? Look closely, then choose a photo to check.</p>
+  <div id="arch-gallery" class="arch-gallery">
+    <figure>
+      <button type="button" class="photo-button" data-photo="motherboard" aria-labelledby="photo-motherboard">
+        <img src="computer-architecture/motherboard.jpg" width="960" height="720" loading="lazy" alt="">
+      </button>
+      <figcaption>
+        <b id="photo-motherboard" data-zh="找出 CPU">Find the CPU</b>
+        <small><a href="https://commons.wikimedia.org/wiki/File:ASUS_MainBoard_with_CPU_and_CPU_cooler_and_Memories.JPG">Porsche 911GT2</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></small>
+      </figcaption>
+    </figure>
+    <figure>
+      <button type="button" class="photo-button" data-photo="graphics" aria-labelledby="photo-graphics">
+        <img src="computer-architecture/graphics-card.jpg" width="960" height="720" loading="lazy" alt="">
+      </button>
+      <figcaption>
+        <b id="photo-graphics" data-zh="找出 GPU">Find the GPU</b>
+        <small><a href="https://commons.wikimedia.org/wiki/File:Graficboard_0015.jpg">Hannes Grobe</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small>
+      </figcaption>
+    </figure>
+  </div>
+  <dialog id="photo-viewer" aria-labelledby="photo-title">
+    <div class="photo-head">
+      <h3 id="photo-title"></h3>
+      <button type="button" id="photo-close" data-zh="关闭">Close</button>
+    </div>
+    <figure>
+      <div class="photo-focus"><img id="photo-full" src="computer-architecture/motherboard.jpg" width="960" height="720" loading="lazy" alt=""><span aria-hidden="true"></span></div>
+      <figcaption id="photo-answer"></figcaption>
+    </figure>
+  </dialog>
+  <details class="arch-details" id="arch-video">
+    <summary data-zh="观看 Code.org 短片：电脑如何处理信息（英语）">Watch Code.org: CPU, Memory, Input &amp; Output (English)</summary>
+    <video id="lesson-video" controls playsinline preload="none" data-source="https://contentful-videos.code.org/90t6bu6vlf76/3qelAbres7Sr8cXUc4EjPo/19df37a99ff7ef8319c705a014b87584/05_CPUMemoryIO_sm.mp4"></video>
+    <p id="video-status" role="status" hidden></p>
+    <p data-zh="短片要点：输入设备送来数据。CPU 执行存放在内存里的指令。屏幕等输出设备呈现结果。">In the video: input devices send data. The CPU follows instructions from memory. Output devices show the result.</p>
+    <div class="arch-controls">
+      <a href="https://www.youtube.com/watch?v=DKGZlaPlVLY" data-zh="在 YouTube 观看（可选中文字幕）">Watch on YouTube with captions</a>
+      <a href="https://contentful-videos.code.org/90t6bu6vlf76/3qelAbres7Sr8cXUc4EjPo/19df37a99ff7ef8319c705a014b87584/05_CPUMemoryIO_sm.mp4" data-zh="打开 Code.org 视频文件">Open Code.org’s video file</a>
+      <a href="https://www.khanacademy.org/partner-content/code-org/how-computers-work/v/khan-academy-and-codeorg-cpu-memory-input-output" data-zh="阅读英文字幕稿">Read the English transcript</a>
+    </div>
+  </details>
+  <div class="linkgrid arch-links">
+    <a class="linkcard" href="cs-computers.html" data-lab-link><b data-zh="计算机基础">Computing basics</b><span data-zh="用灯泡学二进制，用逻辑门搭加法器。">Count with binary lights and build a logic-gate adder.</span></a>
+    <a class="linkcard" href="cs-coding.html" data-lab-link><b data-zh="编程入门">Start coding</b><span data-zh="把一个想法变成可以运行的程序。">Turn an idea into a program you can run.</span></a>
+    <a class="linkcard" href="neural-networks.html" data-lab-link><b data-zh="神经网络">Neural networks</b><span data-zh="看看人工智能怎样用大量数字来学习。">See how AI learns by working with lots of numbers.</span></a>
+  </div>
+</section>
+
+<section class="wrap" id="check" data-nav="Quiz" data-nav-zh="测验">
+  <div class="sec-head"><h2 data-zh="机器里的秘密，你发现了多少？">What did you find inside?</h2></div>
+  <div class="arch-card arch-pad game" id="arch-quiz"></div>
+  <details class="arch-details arch-sources">
+    <summary data-zh="资料来源与课程衔接">Sources and curriculum</summary>
+    <ul>
+      <li><a href="https://diveintosystems.org/book/C5-Arch/von.html" data-zh="《Dive Into Systems》：存储程序模型">Dive Into Systems · stored programs</a></li>
+      <li><a href="https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c15/c15s1/" data-zh="麻省理工学院开放课程：处理器流水线">MIT OpenCourseWare · processor pipelines</a></li>
+      <li><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/" data-zh="英伟达 CUDA 指南：GPU 并行计算">NVIDIA CUDA guide · parallel computing</a></li>
+      <li><a href="https://sre.google/static/pdf/rule-of-thumb-latency-numbers-a4.pdf" data-zh="Google SRE：存取延迟参考">Google SRE · example latency figures</a></li>
+      <li><a href="https://code.org/en-US/resources/videos" data-zh="Code.org 官方视频库">Code.org’s official video library</a></li>
+      <li><a href="https://csteachers.org/2017standards/interactive/" data-zh="美国课程参考：CSTA 2-CS-02（2017 版）">US curriculum connection · CSTA 2-CS-02 (2017)</a><p data-zh="课外拓展：设计输入到输出的路线，练习让软硬件配合收集和交换数据。">Enrichment: design an input-to-output route that combines hardware and software to collect and exchange data.</p></li>
+      <li data-zh="中国课程：信息科技课外拓展，延伸学习计算机系统。">China curriculum: information technology enrichment on computer systems.</li>
+    </ul>
+  </details>
+</section>
+</main>
+<div id="lab-footer"></div>
+</body>
+</html>
