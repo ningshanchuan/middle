@@ -20,26 +20,14 @@
     $(`#${id}`).hidden = !message;
     put(id, message);
   };
-  const guesses = (id, test) => {
-    $$(`#${id} [data-pick]`).forEach(button => {
-      button.onclick = () => test(button.dataset.pick === 'yes');
-    });
-  };
-
   const copy = {
     playSound: pair('▶ Play sound', '▶ 播放声音'),
     stopSound: pair('■ Stop sound', '■ 停止播放'),
     playNote: pair('▶ Play note', '▶ 播放这个音'),
     muted: pair('All amplitudes are zero. Raise a slider to hear a sound.', '各次谐波的振幅都是零。调高一个滑块就能听到声音。'),
     soundError: pair('Audio is unavailable in this browser. You can still compare the graphs.', '当前浏览器无法播放声音，仍可比较图像。'),
-    mixYes: pair('★ You spotted it! The faster wave adds bumps between the big peaks.', '★ 猜对啦！较快的波在大波峰之间添了小波峰。'),
-    mixNo: pair('★ Look at those bumps! The faster wave wiggles between the big peaks.', '★ 看看新冒出来的小波峰！较快的波在大波峰之间起伏。'),
-    square: pair('Square waves use only odd harmonics. Compare the mint line with the dashed target.', '方波只用奇数次谐波。比较浅绿色曲线和虚线目标。'),
+    square: pair('Square waves use only odd harmonics. Add waves and zoom in on a jump.', '方波只用奇数次谐波。增加谐波，再放大跳变处。'),
     saw: pair('The sawtooth has a bar at every included frequency. Each higher one is smaller.', '锯齿波的各次谐波连续排列。次数越高，柱子越矮。'),
-    rippleYes: pair('★ Look closer. The ripple gets narrower, but still pokes above the target. That’s the Gibbs phenomenon.', '★ 放大看。波纹变窄了，却仍高过目标线。这叫吉布斯现象。'),
-    rippleNo: pair('★ You saw the trick! The ripple narrows, but still pokes above the target. That’s the Gibbs phenomenon.', '★ 被你看出来了！波纹变窄，却仍高过目标线。这叫吉布斯现象。'),
-    baseYes: pair('★ You called it! With the same single wave, all three models sound alike.', '★ 猜对啦！只剩下同一个波时，三个合成音听起来一样。'),
-    baseNo: pair('★ Here’s the surprise. With just the same first bar, the three models sound alike.', '★ 有意思吧！只剩下相同的第一根柱时，三个合成音听起来一样。'),
     drawPlay: pair('▶ Trace a lap', '▶ 画一圈'),
     drawPause: pair('Ⅱ Pause trace', 'Ⅱ 暂停作画'),
     drawResume: pair('▶ Continue trace', '▶ 继续作画'),
@@ -47,16 +35,10 @@
     drawPrompt: pair('Make one continuous stroke. The dotted line joins its ends.', '一笔画出轮廓。虚线会把两端连起来。'),
     drawReady: pair('Your stroke is ready. Ask the circles to redraw it.', '线条画好了。试试让圆把它重新画出来。'),
     drawShort: pair('Try a longer stroke so the circles have a shape to follow.', '请把线画长一些，让圆有一个可沿着画的轮廓。'),
-    drawYes: pair('★ Sharper points! The extra circles fill in small bends.', '★ 角变尖啦！后来加上的圆补出了细小的转折。'),
-    drawNo: pair('★ Compare the corners now. The extra circles fill in small bends.', '★ 现在再看拐角。后来加上的圆补出了细小的转折。'),
     drawStart: pair('Ready at the start. Trace a lap or move the progress slider.', '已经回到起点。可以画一圈，也可以拖动进度滑块。'),
+    starDetail: pair('★ The extra circles bring the sharp points into view.', '★ 加上小圆，星星的尖角更清楚了。'),
+    baseSound: pair('Each model now plays the same 220 Hz sine wave.', '现在三个模型都只播放同一个 220 赫兹正弦波。'),
     drawOwn: pair('Your drawing', '你的图案'),
-    wheelYes: pair('★ At the top! The dot’s changing height traces a sine wave.', '★ 到最高处啦！小点上下移动，画出一条正弦波。'),
-    wheelNo: pair('★ The dot reaches the top first. Its changing height traces a sine wave.', '★ 小点先到最高处。它上下移动，画出一条正弦波。'),
-    photoClear: pair('Clear crop', '清晰版局部'),
-    photoSmall: pair('Strong compression', '强压缩版'),
-    photoYes: pair('★ Look closely at the edge. Less data leaves visible blocks.', '★ 仔细看边缘。数据少了，能看出一块块的痕迹。'),
-    photoNo: pair('★ You spotted it! The smaller file leaves blocks around the edge.', '★ 猜对啦！文件小了，边缘留下了一块块的痕迹。'),
     quizYes: pair('★ You got it.', '★ 答对啦。'),
     quizNo: pair('Good try. The marked answer shows the pattern.', '再想想。标出的答案能帮你看出规律。'),
     quizCorrectOption: pair('Correct answer', '正确答案'),
@@ -176,56 +158,9 @@
     ctx.stroke();
   }
 
-  function paintCover() {
-    const view = stage($('#cover-art'));
-    if (!view) return;
-    const { ctx, width: w, height: h } = view;
-    const compact = matchMedia('(max-width: 900px)').matches;
-    const x = compact ? w * .21 : w * .64;
-    const y = compact ? h - 58 : h * .50;
-    const r = compact ? 34 : Math.min(h * .26, w * .094);
-    const glow = ctx.createRadialGradient(x + r * .8, y, 0, x + r * .8, y, w * .57);
-    glow.addColorStop(0, '#24545a');
-    glow.addColorStop(1, '#10252c00');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, w, h);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(compact ? 0 : x - r * 1.65, compact ? y - 54 : 0, w, compact ? 108 : h);
-    ctx.clip();
-    for (let j = -13; j < 22; j++) {
-      const step = compact ? 17 : 25;
-      line(ctx, [[x + j * step, 0], [x + j * step, h]], '#a8dec414');
-      line(ctx, [[0, y + j * step], [w, y + j * step]], '#a8dec414');
-    }
-    for (const radius of [r * .47, r, r * 1.38]) circle(ctx, x, y, radius, '#9af1d044');
-    const tip = [x + r * .76, y - r * .65];
-    const small = [tip[0] + r * .19, tip[1] + r * .28];
-    const join = x + r * 1.6;
-    line(ctx, [[x, y], tip, small], MINT, 2);
-    circle(ctx, tip[0], tip[1], r * .34, '#ffd199aa');
-    line(ctx, [small, [join, small[1]]], GOLD, 1, [4, 4]);
-    const offset = Math.asin(.37 / .72);
-    const trace = (amplitude, phase, cycles) => Array.from({ length: 181 }, (_, i) => {
-      const t = i / 180;
-      return [join + t * (w - join), y - amplitude * r * Math.sin(phase + cycles * TAU * t)];
-    });
-    line(ctx, trace(.49, .5, 3.1), '#c6b7ff82', 1.2);
-    line(ctx, trace(.31, 2.2, 4.2), '#ffd1996c', 1.2);
-    line(ctx, trace(.72, offset, 1.4), MINT, 2.3);
-    dot(ctx, x, y, 3, MINT);
-    dot(ctx, small[0], small[1], 4, GOLD);
-    ctx.restore();
-  }
-
   let mixMode = 'manual';
-  const manualLevels = [1, 0, 0, 0, 0, 0, 0, 0];
-  let mixTried = false;
-  let mixMessage = null;
-  let rippleMessage = null;
+  const manualLevels = [1, 0, .35, 0, 0, 0, 0, 0];
   let toneId = 'flute';
-  let toneTried = false;
-  let baseMessage = null;
   const harmonicNames = manualLevels.map((_, i) => i === 0 ? pair('Base wave · 220 Hz', '基频波 · 220 赫兹') :
     i === 2 ? pair('Faster wave · 660 Hz', '较快的波 · 660 赫兹') :
     pair(`Wave ${i + 1} · ${BASE_HZ * (i + 1)} Hz`, `第 ${i + 1} 个波 · ${BASE_HZ * (i + 1)} 赫兹`));
@@ -429,15 +364,11 @@
 
   function syncMix() {
     const manual = mixMode === 'manual';
-    $('#mix-guess').hidden = !manual || mixTried;
-    $('#manual-controls').hidden = !manual || !mixTried;
-    $('#harmonics').hidden = !manual;
+    $('#manual-controls').hidden = !manual;
     $('#series-controls').hidden = manual;
-    $('#ripple-guess').hidden = mixMode !== 'square' || Boolean(rippleMessage);
     $('#target-key').hidden = manual;
     $$('#mix-modes [data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mixMode)));
-    put('series-rule', mixMode === 'square' ? rippleMessage || copy.square : copy.saw);
-    reveal('mix-note', manual ? mixMessage : null);
+    put('series-rule', mixMode === 'square' ? copy.square : copy.saw);
     $('#series-value').value = $('#series-count').value;
     manualLevels.forEach((value, i) => {
       const input = $(`#harmonic-${i + 1}`);
@@ -459,10 +390,7 @@
   function syncTone() {
     $$('#tone-modes [data-tone]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tone === toneId)));
     put('tone-title', tones[toneId].title);
-    $('[data-tone="voice"]').hidden = !toneTried;
-    $('#tone-guess').hidden = Boolean(baseMessage);
-    $('#base-control').hidden = !baseMessage;
-    reveal('tone-note', $('#base-only').checked ? baseMessage : toneTried ? tones[toneId].note : null);
+    put('tone-note', $('#base-only').checked ? copy.baseSound : tones[toneId].note);
     spectrum($('#tone-spectrum'), toneLevels());
     if (audioOwner === 'tone') setGains(toneLevels());
   }
@@ -479,44 +407,20 @@
       };
     });
     Lab.translate($('#mixer'));
-    guesses('mix-guess', yes => {
-      mixTried = true;
-      mixMessage = yes ? copy.mixYes : copy.mixNo;
-      manualLevels[2] = .7;
-      syncMix();
-      focus('harmonic-3');
-    });
-    guesses('ripple-guess', yes => {
-      rippleMessage = yes ? copy.rippleYes : copy.rippleNo;
-      $('#series-count').value = 16;
-      $('#wave-zoom').checked = true;
-      syncMix();
-      focus('series-count');
-    });
     $$('#mix-modes [data-mode]').forEach(b => b.onclick = () => {
       mixMode = b.dataset.mode;
-      if (mixMode === 'manual') mixTried = true;
-      else {
-        $('#series-count').value = 4;
-        $('#wave-zoom').checked = false;
-        rippleMessage = null;
-      }
       syncMix();
-      if (mixMode === 'square') $('[data-pick]', $('#ripple-guess')).focus();
-      if (mixMode === 'saw') $('#series-count').focus();
     });
     $('#pure-tone').onclick = () => {
-      stopTone();
+      if (audioOwner === 'mix') stopTone();
       setAudioStatus('mix', null);
       mixMode = 'manual';
-      mixTried = false;
-      mixMessage = null;
-      rippleMessage = null;
       manualLevels.fill(0);
       manualLevels[0] = 1;
-      $('#mix-extra').open = false;
+      manualLevels[2] = .35;
+      $('#series-count').value = 4;
+      $('#wave-zoom').checked = false;
       syncMix();
-      $('[data-pick]', $('#mix-guess')).focus();
     };
     $('#series-count').oninput = syncMix;
     $('#wave-zoom').onchange = paintWave;
@@ -526,25 +430,14 @@
     $('#tone-read').onclick = () => readSpectrum(toneLevels());
     $$('#tone-modes [data-tone]').forEach(b => b.onclick = () => {
       toneId = b.dataset.tone;
-      toneTried = true;
       syncTone();
-    });
-    guesses('tone-guess', yes => {
-      baseMessage = yes ? copy.baseYes : copy.baseNo;
-      toneTried = true;
-      $('#base-only').checked = true;
-      syncTone();
-      focus('base-only');
     });
     $('#base-only').onchange = syncTone;
     $('#tone-reset').onclick = () => {
-      stopTone();
+      if (audioOwner === 'tone') stopTone();
       setAudioStatus('tone', null);
       toneId = 'flute';
-      toneTried = false;
-      baseMessage = null;
       $('#base-only').checked = false;
-      $('#tone-extra').open = false;
       syncTone();
     };
   }
@@ -590,9 +483,9 @@
   };
 
   const drawState = {
-    shape: 'heart', count: 5, phase: 1, running: false, editing: false,
+    shape: 'star', count: 16, phase: 1, running: false, editing: false,
     samples: [], origin: [0, 0], terms: [], trace: [], draft: [],
-    frame: 0, pointer: null, note: null, cornerTried: false
+    frame: 0, pointer: null, note: null, demo: !motion.matches
   };
   const drawCanvas = $('#draw-plot');
 
@@ -669,12 +562,8 @@
     const view = stage(drawCanvas);
     if (!view) return;
     const { ctx, width: w, height: h } = view;
-    const spacing = w > 460 ? 24 : 19;
-    const scale = Math.min(w, h) * .365;
+    const scale = Math.min(w, h) * .45;
     const centerX = w / 2, centerY = h / 2;
-    for (let x = centerX % spacing; x < w; x += spacing) {
-      for (let y = centerY % spacing; y < h; y += spacing) dot(ctx, x, y, .8, '#a9c4c333');
-    }
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     if (drawState.editing) {
@@ -685,7 +574,7 @@
       return;
     }
     const at = ([x, y]) => [centerX + x * scale, centerY + y * scale];
-    line(ctx, [...drawState.samples, drawState.samples[0]].map(at), GOLD, 1.25, [4, 5]);
+    line(ctx, [...drawState.samples, drawState.samples[0]].map(at), '#ffd199a8', 1.3, [4, 6]);
     const pen = chain(drawState.phase, (x, y, endX, endY, radius, i) => {
       if (radius * scale < 1.2) return;
       const start = at([x, y]);
@@ -699,15 +588,17 @@
       }
     });
     const past = drawState.trace.slice(0, Math.floor(drawState.phase * TRACE_STEPS) + 1);
-    line(ctx, [...past, pen].map(at), MINT, 2.65);
+    const trail = [...past, pen].map(at);
+    line(ctx, trail, '#9af1d022', 8);
+    line(ctx, trail, MINT, 2.8);
     dot(ctx, ...at(pen), 7, '#ffd19938');
     dot(ctx, ...at(pen), 3.5, GOLD);
   }
 
   function paintPhase() {
     const percent = Math.round(drawState.phase * 100);
-    $('#draw-phase').value = percent;
-    $('#phase-value').value = `${percent}%`;
+    if ($('#draw-phase').value !== String(percent)) $('#draw-phase').value = percent;
+    if ($('#phase-value').value !== `${percent}%`) $('#phase-value').value = `${percent}%`;
     paintDrawing();
   }
 
@@ -722,8 +613,6 @@
     $('#draw-keys').hidden = !editing;
     $('#drawing-controls').hidden = !editing;
     $('#circle-controls').hidden = editing;
-    $('#circle-extra').hidden = editing;
-    $('#draw-guess').hidden = shape !== 'star' || drawState.cornerTried;
     $('#use-drawing').disabled = draft.length < 4 || drawState.pointer != null;
     $('#clear-drawing').disabled = !draft.length;
     put('shape-title', shapeTitles[shape]);
@@ -742,47 +631,60 @@
 
   function chooseShape(shape) {
     stopDrawing();
+    drawState.demo = false;
     drawState.pointer = null;
     drawState.shape = shape;
     drawState.editing = shape === 'custom';
     drawState.phase = 1;
-    drawState.count = shape === 'star' ? 3 : 5;
-    drawState.cornerTried = false;
     drawState.note = drawState.editing ? drawState.draft.length >= 4 ? copy.drawReady : copy.drawPrompt : null;
-    if (!drawState.editing) prepareTrace(presets[shape]);
-    syncDrawing();
-    if (drawState.editing) drawCanvas.focus();
+    if (drawState.editing) {
+      syncDrawing();
+      drawCanvas.focus();
+    } else {
+      prepareTrace(presets[shape]);
+      startDrawing();
+    }
   }
 
-  function playDrawing() {
-    if (drawState.running) {
-      stopDrawing();
-      syncDrawing();
-      return;
-    }
+  function startDrawing(loop = false) {
     if (motion.matches) {
       drawState.phase = 1;
-      drawState.note = copy.drawGuide;
-      $('#draw-extra').open = true;
       syncDrawing();
       return;
     }
     if (drawState.phase >= 1) drawState.phase = 0;
     drawState.running = true;
-    const start = performance.now() - drawState.phase * 6500;
+    const lapTime = 6200;
+    const holdTime = 1700;
+    const start = performance.now() - drawState.phase * lapTime;
     function frame(now) {
-      drawState.phase = clamp((now - start) / 6500, 0, 1);
-      if (drawState.phase === 1) {
+      const elapsed = now - start;
+      const phase = Math.min(1, (loop ? elapsed % (lapTime + holdTime) : elapsed) / lapTime);
+      if (phase === 1 && !loop) {
+        drawState.phase = 1;
         stopDrawing();
-        drawState.note = copy.drawGuide;
+        if (drawState.shape === 'custom') drawState.note = copy.drawGuide;
         syncDrawing();
         return;
       }
-      paintPhase();
+      if (phase !== drawState.phase) {
+        drawState.phase = phase;
+        paintPhase();
+      }
       drawState.frame = requestAnimationFrame(frame);
     }
     syncDrawing();
     drawState.frame = requestAnimationFrame(frame);
+  }
+
+  function playDrawing() {
+    drawState.demo = false;
+    if (drawState.running) {
+      stopDrawing();
+      syncDrawing();
+    } else {
+      startDrawing();
+    }
   }
 
   function saveDraftPoint(event) {
@@ -795,27 +697,31 @@
   }
 
   function setupDrawing() {
-    prepareTrace(presets.heart);
+    prepareTrace(presets.star);
     $$('#shape-modes [data-shape]').forEach(b => b.onclick = () => chooseShape(b.dataset.shape));
-    guesses('draw-guess', yes => {
-      stopDrawing();
-      drawState.count = 24;
-      drawState.phase = 1;
-      drawState.note = yes ? copy.drawYes : copy.drawNo;
-      drawState.cornerTried = true;
-      rebuildTrace();
-      syncDrawing();
-      focus('circle-count');
-    });
     $('#draw-play').onclick = playDrawing;
     $('#draw-reset').onclick = () => {
+      drawState.demo = false;
       stopDrawing();
       drawState.phase = 0;
       drawState.note = copy.drawStart;
       syncDrawing();
     };
-    $('#circle-count').oninput = e => { drawState.count = +e.target.value; rebuildTrace(); syncDrawing(); };
-    $('#draw-phase').oninput = e => { stopDrawing(); drawState.phase = +e.target.value / 100; syncDrawing(); };
+    $('#circle-count').oninput = event => {
+      drawState.demo = false;
+      stopDrawing();
+      drawState.count = +event.target.value;
+      drawState.phase = 1;
+      drawState.note = drawState.shape === 'star' && drawState.count >= 24 ? copy.starDetail : null;
+      rebuildTrace();
+      syncDrawing();
+    };
+    $('#draw-phase').oninput = event => {
+      drawState.demo = false;
+      stopDrawing();
+      drawState.phase = +event.target.value / 100;
+      syncDrawing();
+    };
     $('#draw-read').onclick = () => {
       const { count, phase } = drawState;
       speakParts([shapeTitles[drawState.shape], circleText(count), progressText(Math.round(phase * 100))]);
@@ -825,8 +731,8 @@
       prepareTrace(drawState.draft.map(([x, y]) => [x * bounds.width, y * bounds.height]));
       drawState.editing = false;
       drawState.phase = 0;
-      drawState.note = copy.drawStart;
-      syncDrawing();
+      drawState.note = null;
+      startDrawing();
       focus('draw-play');
     };
     $('#clear-drawing').onclick = () => {
@@ -884,8 +790,8 @@
     const view = stage($('#wheel-plot'));
     if (!view) return;
     const { ctx, width: w, height: h } = view;
-    const x = Math.min(53, w * .19), y = h / 2, r = Math.min(x - 7, y - 10);
-    const start = 2 * x + 12, end = w - 7;
+    const x = Math.min(77, w * .16), y = (h - 23) / 2, r = Math.min(x - 7, y - 9);
+    const start = 2 * x + 18, end = w - 21;
     const angle = +$('#wheel-phase').value;
     const phase = angle / 360;
     const at = t => [start + t * (end - start), y - r * Math.sin(TAU * t)];
@@ -899,31 +805,21 @@
     line(ctx, [tip, at(phase)], GOLD, 1, [3, 4]);
     dot(ctx, ...tip, 3.4, GOLD);
     dot(ctx, ...at(phase), 3.4, GOLD);
+    ctx.font = '14px system-ui, sans-serif';
+    ctx.fillStyle = MUTED;
+    ctx.textAlign = 'center';
+    for (const tick of [0, 90, 180, 270, 360]) {
+      ctx.fillText(tick + '°', at(tick / 360)[0], h - 5);
+    }
     $('#wheel-angle').value = `${angle}°`;
     $('#wheel-phase').setAttribute('aria-valuetext', L(pair(`${angle} degrees`, `${angle} 度`)));
   }
 
-  let wheelMessage = null;
-  function syncWheel() {
-    $('#wheel-guess').hidden = Boolean(wheelMessage);
-    $('#wheel-controls').hidden = !wheelMessage;
-    reveal('wheel-note', wheelMessage);
-    paintWheel();
-  }
-
   function setupWheel() {
     $('#wheel-phase').oninput = paintWheel;
-    guesses('wheel-guess', yes => {
-      wheelMessage = yes ? copy.wheelYes : copy.wheelNo;
-      $('#wheel-phase').value = 90;
-      syncWheel();
-      focus('wheel-phase');
-    });
     $('#wheel-reset').onclick = () => {
-      wheelMessage = null;
       $('#wheel-phase').value = 0;
-      syncWheel();
-      $('[data-pick]', $('#wheel-guess')).focus();
+      paintWheel();
     };
   }
 
@@ -1018,34 +914,17 @@
     }
   }
 
-  const photoSizes = [pair('4.93 kB', '4.93 千字节'), pair('1.03 kB', '1.03 千字节')];
-  let photoMessage = null;
-
   function syncPhoto() {
-    const compressed = $('#photo-small').checked;
-    $('#photo-clear').hidden = compressed;
-    $('#photo-compressed').hidden = !compressed;
-    $('#photo-control').hidden = !photoMessage;
-    $('#photo-reset').hidden = !photoMessage;
-    $('#photo-guess').hidden = Boolean(photoMessage);
-    put('photo-view', compressed ? copy.photoSmall : copy.photoClear);
-    put('photo-size', photoSizes[Number(compressed)]);
-    reveal('photo-note', photoMessage);
+    const percent = $('#photo-split').value;
+    $('.fq-photo-window').style.setProperty('--split', percent + '%');
+    $('#photo-value').value = percent + '%';
   }
 
   function setupPhoto() {
-    guesses('photo-guess', yes => {
-      photoMessage = yes ? copy.photoYes : copy.photoNo;
-      $('#photo-small').checked = true;
-      syncPhoto();
-      focus('photo-small');
-    });
-    $('#photo-small').onchange = syncPhoto;
+    $('#photo-split').oninput = syncPhoto;
     $('#photo-reset').onclick = () => {
-      photoMessage = null;
-      $('#photo-small').checked = false;
+      $('#photo-split').value = 50;
       syncPhoto();
-      $('[data-pick]', $('#photo-guess')).focus();
     };
   }
 
@@ -1119,26 +998,24 @@
   }
 
   function registerReadAloud() {
-    const staticCopy = $$('main [data-zh], main [data-zh-html], .fq-cover [data-zh], .fq-cover [data-zh-html], main [data-nav], .fq-skip').map(el => {
-      if (el.dataset.nav) return pair(el.dataset.nav, el.dataset.navZh);
-      if (!el.dataset.zhHtml) return pair(el.dataset.en ?? el.textContent, el.dataset.zh);
-      const markupText = html => {
-        const parsed = new DOMParser().parseFromString(`<!doctype html><html><body>${html.replace(/<span>/g, ' <span>')}</body></html>`, 'text/html');
-        parsed.querySelectorAll('rt').forEach(el => el.remove());
-        return parsed.body.textContent.trim();
-      };
-      return pair(markupText(el.dataset.enHtml ?? el.innerHTML), markupText(el.dataset.zhHtml));
-    });
+    const staticCopy = $$('main [data-zh], main [data-zh-html], main [data-nav], .fq-skip')
+      .filter(el => !el.closest('[data-noread]'))
+      .map(el => {
+        if (el.dataset.nav) return pair(el.dataset.nav, el.dataset.navZh);
+        if (!el.dataset.zhHtml) return pair(el.dataset.en ?? el.textContent, el.dataset.zh);
+        const markupText = html => {
+          const parsed = new DOMParser().parseFromString(`<!doctype html><html><body>${html.replace(/<span>/g, ' <span>')}</body></html>`, 'text/html');
+          parsed.querySelectorAll('rt').forEach(el => el.remove());
+          return parsed.body.textContent.trim();
+        };
+        return pair(markupText(el.dataset.enHtml ?? el.innerHTML), markupText(el.dataset.zhHtml));
+      });
     const panelCopy = Object.values(tones).flatMap(tone => [tone.title, tone.note]);
-    const credits = [
-      pair('Photo (cropped and recompressed in the demo) · Brian0918 · CC BY-SA 3.0 · Wikimedia Commons', '照片（演示图经裁切和压缩） · Brian0918 · CC BY-SA 3.0 · 维基共享资源'),
-      pair('Diagram · Jim.belk · Public domain · Wikimedia Commons', '图示 · Jim.belk · 公有领域 · 维基共享资源')
-    ];
     function values(length, format) {
       return Array.from({ length }, (_, n) => format(n));
     }
     const readouts = [
-      ...photoSizes, pair('Tallest bar.', '最高的柱。'),
+      pair('Tallest bar.', '最高的柱。'),
       pair('Full screen', '全屏'), pair('Exit full screen', '退出全屏'),
       ...values(MAX_HARMONIC, n => frequencyText(BASE_HZ * (n + 1))),
       ...values(133, n => amplitudeText((n / 100).toFixed(2))),
@@ -1153,7 +1030,7 @@
       ...values(quiz.length + 1, scoreText)
     ];
     Lab.readAll(() => rows([
-      ...Object.values(copy), ...Object.values(shapeTitles), ...panelCopy, ...credits, ...staticCopy, ...readouts
+      ...Object.values(copy), ...Object.values(shapeTitles), ...panelCopy, ...staticCopy, ...readouts
     ]));
     if (Lab.collectAll) Lab.registerPool(rows(quiz.flatMap(q => [q.q, ...q.options, q.explain])));
   }
@@ -1179,7 +1056,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) suspendLabs(); });
 
     Lab.onLang(() => {
-      document.title = L(pair('Fourier: Draw Sound with Circles · Genius Classroom', '傅里叶：用圆画出声音 · 天才课堂'));
+      document.title = L(pair('Fourier: When Circles Draw · Genius Classroom', '傅里叶：转动的圆，会画画 · 天才课堂'));
       const breadcrumb = $('.lab-nav .crumb .t span');
       if (breadcrumb) breadcrumb.textContent = L(copy.breadcrumb);
       const footer = $('.lab-footer > p');
@@ -1189,26 +1066,47 @@
       syncDrawing();
       syncAudioButtons();
       syncMic();
-      syncWheel();
+      paintWheel();
       syncPhoto();
       syncQuiz();
       renderAudioStatus('mix');
       renderAudioStatus('tone');
     });
 
-    paintCover();
-    const painters = new Map([[$('#cover-art'), paintCover], [$('#wave-plot'), paintWave], [drawCanvas, paintDrawing], [$('#wheel-plot'), paintWheel]]);
+    const painters = new Map([[$('#wave-plot'), paintWave], [drawCanvas, paintDrawing], [$('#wheel-plot'), paintWheel]]);
     if ('ResizeObserver' in window) {
       const observer = new ResizeObserver(entries => entries.forEach(entry => painters.get(entry.target)()));
       painters.forEach((_, canvas) => observer.observe(canvas));
     } else {
       window.addEventListener('resize', () => painters.forEach(paint => paint()));
     }
-    $('#wheel-lab').addEventListener('toggle', paintWheel);
+    if ('IntersectionObserver' in window) {
+      const visibility = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          if (drawState.demo && !drawState.running && !document.hidden) startDrawing(true);
+        } else if (drawState.running) {
+          stopDrawing();
+          syncDrawing();
+        }
+      });
+      visibility.observe(drawCanvas);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && drawState.demo && !drawState.running) {
+          const bounds = drawCanvas.getBoundingClientRect();
+          if (bounds.bottom > 0 && bounds.top < window.innerHeight) startDrawing(true);
+        }
+      });
+    } else if (drawState.demo) {
+      startDrawing(true);
+    }
     motion.addEventListener('change', () => {
-      if (motion.matches && drawState.running) {
-        stopDrawing();
-        syncDrawing();
+      if (motion.matches) {
+        drawState.demo = false;
+        if (!drawState.editing) {
+          stopDrawing();
+          drawState.phase = 1;
+          syncDrawing();
+        }
       }
     });
   });

@@ -16,58 +16,25 @@
     if (el.textContent !== value) el.textContent = value;
   };
   const show = (id, visible) => { $(id).hidden = !visible; };
-  function sayStatus(id, copy, tone = '') {
-    set(id, copy);
-    $(id).dataset.tone = tone;
-  }
   function animate(node, frames, duration = 330) {
     node.getAnimations?.().forEach(animation => animation.cancel());
     if (!motion.matches) node.animate?.(frames, { duration, easing: 'cubic-bezier(.22,.7,.28,1)' });
   }
 
+
   const trips = [
-    {
-      title: pair('One guest at the door', '门口来了一位客人'),
-      prompt: pair('Room numbers go on forever. Which plan makes room?', '房间号永远数不完。哪个办法能腾出一间？'),
-      options: [pair('Try putting both guests in Room 1', '让两位客人都住 1 号房'), pair('Move everyone one door down', '让每位原住客向后搬一间')],
-      answer: 1, collision: 1,
-      hint: pair('Room 1 already has a guest. Try moving that guest to Room 2.', '1 号房已经有人了。试着让这位客人搬去 2 号房。'),
-      success: pair('Room 1 opened up! The new guest moves in.', '1 号房空出来了！新客人可以入住。'),
-      rule: pair('Room n → n + 1. You can always add one, so there’s no last room.', '原住客从 n 号房搬到 n + 1 号房。房号总能再加 1，所以没有最后一间。'),
-      next: pair('Next: a whole bus', '接下来：一整辆巴士')
-    },
-    {
-      title: pair('A bus with no last seat', '一辆座位数不完的巴士'),
-      prompt: pair('Every seat is full, all the way down. How can we free enough rooms?', '巴士的座位永远数不完，而且全坐满了。怎么腾出足够的房间？'),
-      options: [pair('Double each old room number', '让原住客搬到房号是原来两倍的房间'), pair('Move everyone one door down again', '让原住客再向后搬一间')],
-      answer: 0, collision: 2,
-      hint: pair('Only Room 1 opens. The second passenger still needs a room.', '只空出了 1 号房。第 2 位乘客还没有房间。'),
-      success: pair('The old guests take even rooms. Every bus passenger gets an odd room.', '原住客住偶数号房。每位乘客各住一间奇数号房。'),
-      rule: pair('Old room n → 2n. Bus seat s → 2s − 1.', '原住客：n → 2n。巴士乘客：座位 s → 房间 2s − 1。'),
-      next: pair('Next: buses without end', '接下来：无穷多辆巴士')
-    },
-    {
-      title: pair('Buses as far as you can count', '来了无穷多辆巴士'),
-      prompt: pair('Now the buses go on forever, too. What should we use for each assignment?', '现在连巴士也数不完了。分房时要看哪些编号？'),
-      options: [pair('The seat number alone', '只看座位号'), pair('The bus number and the seat number', '既看巴士编号，又看座位号')],
-      answer: 1, collision: 1,
-      hint: pair('Every bus has a Seat 1. Those passengers would clash at the same door.', '每辆巴士都有 1 号座位。这些乘客会挤到同一间房。'),
-      success: pair('Everyone fits! Old guests take odd rooms. Bus 1 gets 2, 6, 10, and so on.', '人人都有房！原住客住奇数号房。1 号巴士用 2、6、10、……号房。'),
-      rule: pair('Old room n → 2n − 1. Bus b, seat s → 2ᵇ × (2s − 1).', '原住客：n → 2n − 1。第 b 辆车的 s 号座位 → 房间 2ᵇ × (2s − 1)。')
-    }
+    pair('Everyone moves one door down. Room 1 opens for the new guest.', '原住客各往后搬一间，腾出 1 号房。'),
+    pair('Original guests take even rooms. Passengers take odd rooms.', '原住客住偶数号房，巴士乘客住奇数号房。'),
+    pair('Original guests take odd rooms. Bus 1 takes Rooms 2, 6, 10, and so on.', '原住客住奇数号房。1 号巴士住 2、6、10、……号房。')
   ];
   const hotelCopy = {
-    score: pair('{n} of 3 arrivals solved', '已解决 {n} / 3 种入住情况'),
-    inspect: pair('Tap a door to see who’s inside.', '点一扇门，看看里面住着谁。'),
-    replay: pair('Replay the move', '重看换房'),
-    before: pair('Show rooms before the move', '查看换房前的客房'),
-    after: pair('Show rooms after the move', '查看换房后的客房'),
-    original: pair('Before the move, each guest is still in their original room.', '换房之前，每位客人都还在原来的房间。'),
-    current: pair('Room {room} · From room {seat}', '{room} 号房 · 原住在 {seat} 号房'),
+    inspect: pair('Select a door to see who’s inside.', '点一扇门，看看里面住着谁。'),
+    original: pair('Before the move, every guest is in their original room.', '换房前，每位客人都还住在原来的房间。'),
+    current: pair('Room {room} · From Room {seat}', '{room} 号房 · 原住在 {seat} 号房'),
     newGuest: pair('Room 1 · The guest who just arrived', '1 号房 · 刚到的那位客人'),
-    bus: pair('Room {room} · Bus {bus}, seat {seat}', '{room} 号房 · {bus} 号巴士的 {seat} 号座位')
+    bus: pair('Room {room} · Bus {bus}, Seat {seat}', '{room} 号房 · {bus} 号巴士的 {seat} 号座位')
   };
-  const hotel = { trip: 0, choice: -1, room: 0, before: false };
+  const hotel = { trip: 0, room: 0, before: true, touched: false };
   const roomNumbers = range(8, 1);
 
   // Invert each assignment to find the single occupant for a numbered room.
@@ -84,207 +51,131 @@
     if (!guest.seat) return hotelCopy.newGuest;
     return fill(guest.bus ? hotelCopy.bus : hotelCopy.current, { room, ...guest });
   }
-  const solvedHotel = () => hotel.choice === trips[hotel.trip].answer;
-  const displayedTrip = () => solvedHotel() && !hotel.before ? hotel.trip : -1;
-  function showRoomInfo() {
-    set('#roomInfo', hotel.room ? roomDescription(hotel.room, occupant(hotel.room, displayedTrip())) : hotel.before ? hotelCopy.original : hotelCopy.inspect);
-  }
   const rooms = roomNumbers.map(room => {
     const door = document.createElement('button');
     door.type = 'button';
     door.className = 'room';
     door.innerHTML = '<span class="room-number" aria-hidden="true">' + room + '</span><span class="room-tag" aria-hidden="true"></span>';
     door.addEventListener('click', () => {
+      hotel.touched = true;
       hotel.room = room;
-      rooms.forEach((button, i) => button.setAttribute('aria-pressed', i + 1 === room));
-      showRoomInfo();
+      renderHotel();
     });
     $('#rooms').append(door);
     return door;
   });
-  function renderRooms(action) {
+  function renderHotel(action) {
     const tags = rooms.map(door => $('.room-tag', door));
-    const solved = solvedHotel();
-    const animateMove = action && solved && !motion.matches;
-    const starts = animateMove ? new Map(tags.map((tag, i) =>
+    const trip = hotel.before ? -1 : hotel.trip;
+    const starts = action && !motion.matches ? new Map(tags.map((tag, i) =>
       [action === 'replay' ? '0:' + (i + 1) : tag.dataset.guest, tag.getBoundingClientRect()]
     )) : null;
     roomNumbers.forEach((room, i) => {
-      const guest = occupant(room, displayedTrip());
-      const tag = tags[i];
-      const key = guest.bus + ':' + guest.seat;
-      const collision = !solved && hotel.choice !== -1 && room === trips[hotel.trip].collision;
-      rooms[i].classList.toggle('collision', collision);
+      const guest = occupant(room, trip);
       rooms[i].setAttribute('aria-label', L(roomDescription(room, guest)));
       rooms[i].setAttribute('aria-pressed', room === hotel.room);
-      tag.className = 'room-tag ' + (guest.bus ? 'arriving' : 'returning');
-      tag.textContent = guest.bus ? (guest.seat ? '✦ ' + guest.bus + '·' + guest.seat : '✦') : '● ' + guest.seat;
-      tag.dataset.guest = key;
-      if (action && collision) {
-        animate(rooms[i], [{ transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'none' }], 230);
-      }
+      tags[i].className = 'room-tag ' + (guest.bus ? 'arriving' : 'returning');
+      tags[i].textContent = guest.bus ? (guest.seat ? '✦ ' + guest.bus + '·' + guest.seat : '✦') : '● ' + guest.seat;
+      tags[i].dataset.guest = guest.bus + ':' + guest.seat;
     });
-    if (animateMove) {
+    if (starts) {
       tags.forEach(tag => {
+        // Layout offsets stay fixed while a previous replay is still easing.
         const from = starts.get(tag.dataset.guest);
+        tag.getAnimations().forEach(animation => animation.cancel());
         const to = tag.getBoundingClientRect();
         const transform = from ? 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px)' : 'translateY(10px) scale(.85)';
-        animate(tag, [{ transform, opacity: from ? .75 : .15 }, { transform: 'none', opacity: 1 }], 440);
+        animate(tag, [{ transform, opacity: from ? .8 : .15 }, { transform: 'none', opacity: 1 }], 500);
       });
     }
-    showRoomInfo();
+    set('#roomInfo', hotel.room ? roomDescription(hotel.room, occupant(hotel.room, trip)) : hotelCopy.inspect);
+    set('#hotelRule', hotel.before ? hotelCopy.original : trips[hotel.trip]);
+    $('#hotelBefore').setAttribute('aria-pressed', hotel.before);
+    $$('[data-trip]').forEach(button => button.setAttribute('aria-pressed', +button.dataset.trip === hotel.trip));
   }
-  function renderHotel(action) {
-    const trip = trips[hotel.trip];
-    const solved = solvedHotel();
-    set('#hotelTitle', trip.title);
-    set('#hotelPrompt', trip.prompt);
-    set('#hotelScore', fill(hotelCopy.score, { n: hotel.trip + Number(solved) }));
-    show('#hotelScore', Boolean(hotel.trip || solved));
-    $$('[data-plan]').forEach(button => {
-      const i = +button.dataset.plan;
-      if (button.textContent !== L(trip.options[i])) button.textContent = L(trip.options[i]);
-      button.setAttribute('aria-disabled', solved);
-      button.classList.toggle('picked', solved && i === hotel.choice);
-      button.classList.toggle('wrong-pick', !solved && i === hotel.choice);
-    });
-    sayStatus('#hotelFeedback', solved ? trip.success : hotel.choice !== -1 ? trip.hint : null, solved ? 'success' : 'hint');
-    set('#hotelRule', trip.rule);
-    set('#hotelNext', trip.next);
-    show('#hotelNext', solved && Boolean(trip.next));
-    show('#hotelRule', solved);
-    show('#hotelLegend', solved);
-    set('#hotelReplay', motion.matches ? (hotel.before ? hotelCopy.after : hotelCopy.before) : hotelCopy.replay);
-    show('#hotelReplay', solved);
-    show('#hotelReset', Boolean(hotel.trip) || hotel.choice !== -1);
-    show('#hotelMatching', hotel.trip > 1 || (hotel.trip === 1 && solved));
-    show('#hotelProof', hotel.trip === 2 && solved);
-    renderRooms(action);
-  }
-  $$('[data-plan]').forEach(button => button.addEventListener('click', () => {
-    if (solvedHotel()) return;
-    hotel.choice = +button.dataset.plan;
-    renderHotel('try');
+  $$('[data-trip]').forEach(button => button.addEventListener('click', () => {
+    Object.assign(hotel, { trip: +button.dataset.trip, before: false, touched: true });
+    renderHotel('move');
   }));
-  $('#hotelNext').addEventListener('click', () => {
-    if (!solvedHotel() || hotel.trip === trips.length - 1) return;
-    Object.assign(hotel, { trip: hotel.trip + 1, choice: -1, room: 0, before: false });
-    renderHotel();
-    $('[data-plan="0"]').focus();
-  });
-  $('#hotelReset').addEventListener('click', () => {
-    Object.assign(hotel, { trip: 0, choice: -1, room: 0, before: false });
-    $$('#hotel details').forEach(detail => { detail.open = false; });
-    renderHotel();
-    $('[data-plan="0"]').focus();
+  $('#hotelBefore').addEventListener('click', () => {
+    hotel.touched = true;
+    hotel.before = !hotel.before;
+    renderHotel('move');
   });
   $('#hotelReplay').addEventListener('click', () => {
-    if (!solvedHotel()) return;
-    if (motion.matches) {
-      hotel.before = !hotel.before;
-      hotel.room = 0;
-      renderHotel();
-    } else {
-      renderRooms('replay');
-    }
+    Object.assign(hotel, { before: false, touched: true });
+    renderHotel('replay');
   });
-  motion.addEventListener?.('change', () => {
-    hotel.before = false;
-    renderHotel();
-  });
+  if ('IntersectionObserver' in window) {
+    const preview = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      preview.disconnect();
+      if (hotel.touched) return;
+      hotel.before = false;
+      renderHotel('move');
+    }, { threshold: .4 });
+    preview.observe($('.hotel-board'));
+  }
 
   const lists = [
     ['18407', '32701', '95139', '76324', '08231'],
     ['27015', '01530', '48226', '80714', '63252'],
     ['10316', '12971', '63288', '47420', '19001']
   ];
-  const diagonal = { list: 0, digits: [], verdict: null };
+  const diagonal = { list: 0, n: 2 };
   const diagonalCopy = {
-    step: pair('Row {row}: the highlighted digit is {digit}.', '第 {row} 行：高亮的数字是 {digit}。'),
     place: pair('Decimal place {n}', '小数点后第 {n} 位'),
-    progress: pair('{n} of 5 rows ruled out', '已排除 {n} / 5 行'),
-    choice: pair('Use digit {n}', '选数字 {n}'),
-    wrong: pair('That matches. Switch to the other digit to rule out this row.', '这两个数字一样。换另一个，就能排除这一行。'),
-    correct: pair('Row {row} is out! Your decimal differs in place {row}.', '排除第 {row} 行！两个小数的第 {row} 位不同。'),
-    done: pair('You cracked the lock! Your decimal differs from all five rows.', '破解成功！你的新小数和这五行都不同。'),
-    continuation: pair('Keep going diagonally for a list of any length.', '沿着对角线继续做，清单多长都能用。'),
-    empty: pair('Your new decimal is blank.', '你的新小数还没填。'),
-    digitRun: pair('Your new decimal starts 0.{digits}.', '你的新小数以 0.{digits} 开头。'),
-    rowValue: pair('Row {row} starts 0.{digits}.', '第 {row} 行以 0.{digits} 开头。')
+    progress: pair('{n} of 5 rows crossed off', '已划掉 {n} / 5 行'),
+    ready: pair('Start at the first digit in Row 1.', '从第 1 行的第 1 位开始。'),
+    flipped: pair('Row {row}, place {row}: {from} changes to {to}.', '第 {row} 行第 {row} 位：把 {from} 换成 {to}。'),
+    empty: pair('The new decimal is blank.', '新小数还没填。'),
+    digitRun: pair('The new decimal starts 0.{digits}.', '新小数以 0.{digits} 开头。'),
+    rowValue: pair('Row {row} starts 0.{digits}.', '第 {row} 行以 0.{digits} 开头。'),
+    rowCrossed: pair('Row {row} starts 0.{digits}. Crossed off.', '第 {row} 行以 0.{digits} 开头。该行已划掉。')
   };
-  function diagonalLine(row, list = lists[diagonal.list]) {
-    return fill(diagonalCopy.rowValue, { row: row + 1, digits: list[row] });
+  const flipDigit = digit => digit === '1' ? '2' : '1';
+  function diagonalLine(row, list, crossed) {
+    return fill(crossed ? diagonalCopy.rowCrossed : diagonalCopy.rowValue, { row: row + 1, digits: list[row] });
   }
-  function diagonalValue(digits) {
-    return digits.length ? fill(diagonalCopy.digitRun, { digits: digits.join('') }) : diagonalCopy.empty;
+  function diagonalValue(list, n) {
+    const digits = list.slice(0, n).map((row, i) => flipDigit(row[i])).join('');
+    return { digits, copy: n ? fill(diagonalCopy.digitRun, { digits }) : diagonalCopy.empty };
+  }
+  function diagonalStep(list, n) {
+    if (!n) return diagonalCopy.ready;
+    const from = list[n - 1][n - 1];
+    return fill(diagonalCopy.flipped, { row: n, from, to: flipDigit(from) });
   }
   function renderDiagonal(changed = false) {
     const list = lists[diagonal.list];
-    const next = diagonal.digits.length;
-    const done = next === list.length;
+    const n = diagonal.n;
     const headers = list.map((_, i) =>
       '<th scope="col" aria-label="' + L(fill(diagonalCopy.place, { n: i + 1 })) + '">' + (i + 1) + '</th>'
     ).join('');
     const rows = list.map((digits, row) => {
       const cells = Array.from(digits, (digit, col) => {
-        const diagonalCell = row === col;
-        const state = !diagonalCell ? '' : row < next ? 'on-diagonal matched' : row === next ? 'on-diagonal current' : 'on-diagonal';
-        return '<td class="' + state + '"' + (diagonalCell && row === next ? ' aria-current="true"' : '') + '>' + digit + '</td>';
+        const state = row !== col ? '' : row < n ? 'on-diagonal matched' : row === n ? 'on-diagonal current' : 'on-diagonal';
+        return '<td class="' + state + '">' + digit + '</td>';
       }).join('');
-      return '<tr><th scope="row" aria-label="' + L(diagonalLine(row)) + '">' + (row + 1) + '</th><td class="dec-prefix">0.</td>' + cells + '<td class="dec-tail">…</td></tr>';
+      return '<tr><th scope="row" aria-label="' + L(diagonalLine(row, list, row < n)) + '">' + (row + 1) + '</th><td class="dec-prefix">0.</td>' + cells + '<td class="dec-tail">…</td></tr>';
     }).join('');
     $('#decimalTable').innerHTML = '<thead><tr><td></td><td></td>' + headers + '<td></td></tr></thead><tbody>' + rows + '</tbody>';
     const result = $('#diagonalResult');
-    result.textContent = '0.' + diagonal.digits.join('') + '□'.repeat(list.length - next) + '…';
-    result.setAttribute('aria-label', L(diagonalValue(diagonal.digits)));
-    set('#diagonalProgress', fill(diagonalCopy.progress, { n: next }));
-    set('#diagonalStep', done ? diagonalCopy.continuation : fill(diagonalCopy.step, { row: next + 1, digit: list[next][next] }));
-    const outcome = done ? diagonalCopy.done : diagonal.verdict === 'wrong' ? diagonalCopy.wrong :
-      diagonal.verdict === 'right' ? fill(diagonalCopy.correct, { row: next }) : null;
-    sayStatus('#diagonalFeedback', outcome, diagonal.verdict === 'wrong' ? 'hint' : 'success');
-    show('#diagonalList', done);
-    show('#diagonalProof', done);
-    show('#diagonalReset', next > 0 || diagonal.verdict !== null);
-    $$('[data-digit]').forEach(button => {
-      button.setAttribute('aria-disabled', done);
-      button.setAttribute('aria-label', L(fill(diagonalCopy.choice, { n: button.dataset.digit })));
-    });
-    if (changed) {
-      const target = diagonal.verdict === 'wrong' ? $('.decimal-grid .current') : result;
-      animate(target, [{ transform: 'scale(.94)' }, { transform: 'none' }], 230);
-    }
+    const value = diagonalValue(list, n);
+    result.textContent = '0.' + value.digits + '□'.repeat(list.length - n) + '…';
+    result.setAttribute('aria-label', L(value.copy));
+    set('#diagonalProgress', fill(diagonalCopy.progress, { n }));
+    set('#diagonalStep', diagonalStep(list, n));
+    if (changed) animate(result, [{ transform: 'scale(.95)' }, { transform: 'none' }], 230);
   }
-  $$('[data-digit]').forEach(button => button.addEventListener('click', () => {
-    const row = diagonal.digits.length;
-    const list = lists[diagonal.list];
-    if (row >= list.length) return;
-    const digit = button.dataset.digit;
-    diagonal.verdict = digit === list[row][row] ? 'wrong' : 'right';
-    if (diagonal.verdict === 'right') diagonal.digits.push(digit);
-    renderDiagonal(true);
-  }));
-  function clearDigits() {
-    diagonal.digits = [];
-    diagonal.verdict = null;
-    $('#diagonalProof').open = false;
-    renderDiagonal();
-    $('[data-digit="1"]').focus();
-  }
-  $('#diagonalReset').addEventListener('click', clearDigits);
   $('#diagonalList').addEventListener('click', () => {
     diagonal.list = (diagonal.list + 1) % lists.length;
-    clearDigits();
+    renderDiagonal(true);
   });
 
-  const cut = { guess: null, n: 0, explored: false };
-  const cutRange = $('#cutRange');
-  const cutMax = +cutRange.max;
+  const cut = { n: 3 };
   const cutCopy = {
-    ready: pair('Prediction saved. Try three cuts.', '记下你的猜测了。动手切三次试试。'),
-    step: pair('Cut {n}: {total} chi taken, {part} chi left.', '第 {n} 次切分：已取走 {total} 尺，还剩 {part} 尺。'),
-    yes: pair('You called it! There’s still an eighth of a chi left.', '猜中了！还剩八分之一尺。'),
-    no: pair('Surprise! There’s still an eighth of a chi left.', '没想到吧！还剩八分之一尺。'),
-    last: pair('You reached the last cut on screen. There’s still a piece to halve.', '演示到最后一刀了。剩下的一小段还可以再对半分。')
+    step: pair('Cuts: {n}. Taken: {total} chi. Left: {part} chi.', '切了 {n} 次。已取走 {total} 尺，还剩 {part} 尺。')
   };
   const tileColors = ['#e0cffc', '#bca5ee', '#eee0fc', '#c8b4f3', '#f6d4ac'];
   function cutValues(n) {
@@ -302,7 +193,6 @@
   }
   function renderCuts(changed = false) {
     const n = cut.n;
-    const values = cutValues(n);
     const square = $('#cutSquare');
     const stick = $('#cutStick');
     square.replaceChildren();
@@ -322,51 +212,17 @@
       addTile(stick, k, used, 0, length, 100, false, newest);
       used += length;
     }
-    cutRange.value = n;
+    const values = cutValues(n);
     set('#cutTotal', values.total);
     set('#cutRemaining', values.part);
-    set('#cutNumber', String(n));
-    show('#cutGuesses', !cut.guess);
-    show('#cutNext', Boolean(cut.guess));
-    show('#cutReset', Boolean(cut.guess));
-    show('#cutStats', n > 0 || cut.explored);
-    show('#cutTools', cut.explored);
-    show('#cutProof', cut.explored);
-    $('#cutNext').setAttribute('aria-disabled', n === cutMax);
-    const outcome = n === cutMax ? cutCopy.last : n === 3 ? cutCopy[cut.guess] :
-      n ? fill(cutCopy.step, values) : cut.guess ? cutCopy.ready : null;
-    sayStatus('#cutFeedback', outcome, n >= 3 ? 'success' : '');
-    set('#cutMeasures', cut.explored && (!n || n === 3 || n === cutMax) ? fill(cutCopy.step, values) : null);
+    set('#cutMeasures', fill(cutCopy.step, values));
   }
-  $$('[data-cut-guess]').forEach(button => button.addEventListener('click', () => {
-    cut.guess = button.dataset.cutGuess;
-    renderCuts();
-    $('#cutNext').focus();
-  }));
-  cutRange.addEventListener('input', () => { cut.n = +cutRange.value; renderCuts(true); });
-  $('#cutNext').addEventListener('click', () => {
-    if (!cut.guess || cut.n === cutMax) return;
-    cut.n += 1;
-    if (cut.n >= 3) cut.explored = true;
-    renderCuts(true);
-  });
-  $('#cutReset').addEventListener('click', () => {
-    Object.assign(cut, { guess: null, n: 0, explored: false });
-    $('#cutTools').open = $('#cutProof').open = false;
-    renderCuts();
-    $('[data-cut-guess="yes"]').focus();
-  });
 
-  const nine = { guess: null, n: 0 };
-  const nineMax = 6;
+  const nine = { n: 2 };
   const nineCopy = {
-    scale: pair('Showing the whole runway', '显示整条跑道'),
-    close: pair('Gap from the previous step ×{scale}', '将上一步的空隙放大 {scale} 倍'),
-    ready: pair('Prediction saved. Add a 9 and watch the gap.', '记下你的猜测了。添一个 9，看看空隙。'),
-    gap: pair('Gap to 1: {gap}.', '离 1 还差 {gap}。'),
-    yes: pair('With endless nines, the gap has a limit of zero.', '空隙缩得真快！如果 9 无限重复，差的极限就是 0。'),
-    no: pair('You called it! With endless nines the gap has a limit of zero.', '猜中了！9 无限重复时，差的极限就是 0。'),
-    last: pair('Six nines fit on this runway. Imagine keeping the pattern going.', '演示停在第六个 9。想一想，还能怎样继续？')
+    scale: pair('Whole runway', '整条跑道'),
+    close: pair('{scale}× view', '放大 {scale} 倍'),
+    gap: pair('Gap to 1: {gap}.', '离 1 还差 {gap}。')
   };
   function nineValues(n) {
     return {
@@ -376,133 +232,96 @@
     };
   }
   function renderNines(changed = false) {
-    const n = nine.n;
-    const values = nineValues(n);
-    set('#nineScale', n > 1 ? fill(nineCopy.close, values) : nineCopy.scale);
+    const values = nineValues(nine.n);
+    set('#nineScale', values.scale > 1 ? fill(nineCopy.close, values) : nineCopy.scale);
     set('#nineValue', values.value);
+    set('#nineFeedback', fill(nineCopy.gap, values));
     const runway = $('#runway');
-    runway.classList.toggle('has-nine', n > 0);
-    if (changed) animate(runway, [{ transform: 'scaleX(.96)', opacity: .52 }, { transform: 'none', opacity: 1 }]);
-    show('#nineGuesses', !nine.guess);
-    show('#nineNext', Boolean(nine.guess));
-    show('#nineReset', Boolean(nine.guess));
-    show('#nineProof', n >= 3);
-    $('#nineNext').setAttribute('aria-disabled', n >= nineMax);
-    sayStatus('#nineFeedback', n ? fill(nineCopy.gap, values) : nine.guess ? nineCopy.ready : null, n >= 3 ? 'success' : '');
-    set('#nineNotice', n === nineMax ? nineCopy.last : n >= 3 ? nineCopy[nine.guess] : null);
+    runway.classList.toggle('has-nine', nine.n > 0);
+    if (changed) animate(runway, [{ transform: 'scaleX(.9)', opacity: .6 }, { transform: 'none', opacity: 1 }]);
   }
-  $$('[data-nine-guess]').forEach(button => button.addEventListener('click', () => {
-    nine.guess = button.dataset.nineGuess;
-    renderNines();
-    $('#nineNext').focus();
-  }));
-  $('#nineNext').addEventListener('click', () => {
-    if (!nine.guess || nine.n >= nineMax) return;
-    nine.n += 1;
-    renderNines(true);
-  });
-  $('#nineReset').addEventListener('click', () => {
-    Object.assign(nine, { guess: null, n: 0 });
-    $('#nineProof').open = false;
-    renderNines();
-    $('[data-nine-guess="yes"]').focus();
-  });
 
+  function wireSteps(state, rangeId, countId, nextId, resetId, render) {
+    const slider = $(rangeId);
+    const next = $(nextId);
+    function update(n) {
+      state.n = n;
+      slider.value = n;
+      set(countId, String(n));
+      next.setAttribute('aria-disabled', n === +slider.max);
+      render(true);
+    }
+    slider.addEventListener('input', () => update(+slider.value));
+    next.addEventListener('click', () => {
+      if (state.n < +slider.max) update(state.n + 1);
+    });
+    $(resetId).addEventListener('click', () => update(0));
+    set(countId, slider.value);
+    next.setAttribute('aria-disabled', slider.value === slider.max);
+  }
+  wireSteps(diagonal, '#diagonalRange', '#diagonalCount', '#diagonalNext', '#diagonalReset', renderDiagonal);
+  wireSteps(cut, '#cutRange', '#cutNumber', '#cutNext', '#cutReset', renderCuts);
+  wireSteps(nine, '#nineRange', '#nineCount', '#nineNext', '#nineReset', renderNines);
 
-  const zoom = { guess: null, history: [0], mode: false, tried: false, result: null };
+  const zoom = { history: [0], hunt: false };
   const zoomMax = 6;
+  const huntDepth = 5;
+  const target = Math.SQRT2 - 1;
   const zoomCopy = {
     level: pair('{scale}× magnification', '放大 {scale} 倍'),
-    ends: pair('From {left} to {right}.', '左端点 {left}，右端点 {right}。'),
     midpoint: pair('From {left} to {right}. Midpoint: {mid}.', '左端点 {left}，右端点 {right}。中点是 {mid}。'),
-    width: pair('The interval is {width} of the original width.', '区间长度是原来的 {width}。'),
-    ready: pair('Prediction saved. Pick either half.', '记下你的猜测了。选一半放大试试。'),
-    yes: pair('You called it! Every half has a new midpoint.', '猜中了！每个半段也都有自己的中点。'),
-    no: pair('There it is! Even a smaller interval has a midpoint.', '看，新中点出现了！再小的区间也有中点。'),
-    last: pair('You reached the last zoom on screen. The midpoint rule keeps working.', '演示放大到最后一级了。找中点的方法还可以一直用下去。'),
-    challenge: pair('Challenge: find a hidden point', '挑战：寻找隐藏的点'),
-    free: pair('Return to free zoom', '回到自由放大'),
-    target: pair('Trap √2 − 1 in a window 1/32 as wide. Which half holds it?', '把 √2 − 1 夹在长度为 1/32 的区间里。它在哪一半？'),
-    clue: pair('Square one plus the midpoint. Below 2 means go right. Above 2 means left.', '把中点对应的数加 1，再平方。结果小于 2 就选右边，大于 2 就选左边。'),
-    goLeft: pair('Try left. The midpoint is too big: (1 + {mid})² is above 2.', '试试左半段。中点数值偏大，因为 (1 + {mid})² 大于 2。'),
-    goRight: pair('Try right. The midpoint is too small: (1 + {mid})² is below 2.', '试试右半段。中点数值偏小，因为 (1 + {mid})² 小于 2。'),
-    closer: pair('The target’s still inside. Keep narrowing the window.', '目标还在区间内。继续缩小范围吧。'),
-    win: pair('You trapped it! The window is just 1/32 of its starting width.', '找到了！现在的区间只有原来长度的 1/32。')
+    width: pair('Window width: {width} of the original.', '区间宽度是原来的 {width}。'),
+    invitation: pair('Follow the diamond down to a window 1/32 as wide.', '跟着菱形，把区间缩小到原来的 1/32。'),
+    left: pair('The diamond is in the left half.', '菱形在左半段。'),
+    right: pair('The diamond is in the right half.', '菱形在右半段。'),
+    outside: pair('The diamond is outside this window. Go back to see it.', '菱形在区间外。退回上一层就能寻找它。'),
+    win: pair('★ You framed the diamond in a window 1/32 as wide.', '★ 你用原来 1/32 宽的区间圈住了菱形。')
   };
   function interval(level, a) {
     const scale = 2 ** level;
     return { scale, left: a / scale, right: (a + 1) / scale, mid: (2 * a + 1) / (2 * scale), width: level ? '1/' + scale : '1' };
   }
   const zoomLevel = () => zoom.history.length - 1;
-  const currentInterval = () => interval(zoomLevel(), zoom.history.at(-1));
-  const zoomLimit = () => zoom.mode ? 5 : zoomMax;
-  const middleSide = ({ mid }) => (1 + mid) ** 2 > 2 ? 0 : 1;
   function renderZoom(direction) {
     const level = zoomLevel();
-    const values = currentInterval();
-    const revealed = Boolean(level || zoom.mode);
-    const maxed = level >= zoomLimit();
+    const values = interval(level, zoom.history.at(-1));
+    const maxed = level >= (zoom.hunt ? huntDepth : zoomMax);
+    const inFrame = target >= values.left && target <= values.right;
+    const marker = $('#zoomMarker');
+    show('#zoomMarker', zoom.hunt && inFrame);
+    if (zoom.hunt && inFrame) marker.style.setProperty('--target-position', ((target - values.left) * values.scale * 100) + '%');
     set('#zoomLeftValue', String(values.left));
     set('#zoomRightValue', String(values.right));
-    set('#zoomMidValue', revealed ? String(values.mid) : '?');
+    set('#zoomMidValue', String(values.mid));
     set('#zoomLevel', fill(zoomCopy.level, values));
-    set('#zoomReport', fill(revealed ? zoomCopy.midpoint : zoomCopy.ends, values));
-    set('#zoomWidth', revealed ? fill(zoomCopy.width, values) : null);
-    const outcome = zoom.result === 'miss' ? fill(middleSide(values) === 0 ? zoomCopy.goLeft : zoomCopy.goRight, values)
-      : maxed ? (zoom.mode ? zoomCopy.win : zoomCopy.last)
-        : zoom.result === 'closer' ? zoomCopy.closer : level === 1 && !zoom.mode ? zoomCopy[zoom.guess]
-          : !level && zoom.guess && !zoom.mode ? zoomCopy.ready : null;
-    sayStatus('#zoomNotice', outcome, zoom.result === 'miss' ? 'hint' : outcome === zoomCopy.ready ? '' : 'success');
-    show('#zoomGuesses', !zoom.guess);
-    show('#zoomControls', Boolean(zoom.guess));
-    show('#zoomBack', level > 0);
-    show('#zoomReset', Boolean(zoom.guess));
-    show('#zoomMode', zoom.tried);
-    show('#zoomProof', zoom.tried);
-    show('#zoomChallenge', zoom.mode);
-    set('#zoomMode', zoom.mode ? zoomCopy.free : zoomCopy.challenge);
+    set('#zoomReport', fill(zoomCopy.midpoint, values));
+    set('#zoomWidth', fill(zoomCopy.width, values));
+    const notice = !zoom.hunt ? zoomCopy.invitation : !inFrame ? zoomCopy.outside
+      : maxed ? zoomCopy.win : target < values.mid ? zoomCopy.left : zoomCopy.right;
+    set('#zoomNotice', notice);
+    $('#zoomMode').setAttribute('aria-pressed', zoom.hunt);
+    $('#zoomBack').setAttribute('aria-disabled', level === 0);
     $$('#zoomControls button').forEach(button => button.setAttribute('aria-disabled', maxed));
     if (direction !== undefined) {
       const from = direction === 0 ? '-24%' : '24%';
       animate($('.line-track'), [{ transform: 'translateX(' + from + ') scaleX(.52)', opacity: .35 }, { transform: 'none', opacity: 1 }]);
     }
   }
-  $$('[data-zoom-guess]').forEach(button => button.addEventListener('click', () => {
-    zoom.guess = button.dataset.zoomGuess;
-    renderZoom();
-    $('[data-zoom="0"]').focus();
-  }));
   $$('[data-zoom]').forEach(button => button.addEventListener('click', () => {
-    if (!zoom.guess || zoomLevel() >= zoomLimit()) return;
+    if (button.getAttribute('aria-disabled') === 'true') return;
     const direction = +button.dataset.zoom;
-    if (zoom.mode && direction !== middleSide(currentInterval())) {
-      zoom.result = 'miss';
-      renderZoom();
-      animate($('.line-mid'), [{ transform: 'scale(.93)' }, { transform: 'none' }], 240);
-      return;
-    }
     zoom.history.push(zoom.history.at(-1) * 2 + direction);
-    zoom.tried = true;
-    zoom.result = zoom.mode ? 'closer' : null;
     renderZoom(direction);
   }));
   $('#zoomBack').addEventListener('click', () => {
     if (zoomLevel()) zoom.history.pop();
-    zoom.result = null;
     renderZoom();
-    if (!zoomLevel()) $('[data-zoom="0"]').focus();
   });
-  $('#zoomReset').addEventListener('click', () => {
-    const inChallenge = zoom.mode;
-    Object.assign(zoom, { history: [0], result: null, guess: inChallenge ? zoom.guess : null, tried: inChallenge });
-    $('#zoomProof').open = false;
-    renderZoom();
-    $(inChallenge ? '[data-zoom="0"]' : '[data-zoom-guess="yes"]').focus();
-  });
+  $('#zoomReset').addEventListener('click', () => { zoom.history = [0]; renderZoom(); });
   $('#zoomMode').addEventListener('click', () => {
-    Object.assign(zoom, { mode: !zoom.mode, history: [0], result: null });
+    zoom.hunt = !zoom.hunt;
+    zoom.history = [0];
     renderZoom();
-    $('[data-zoom="0"]').focus();
   });
 
   const chromeCopy = {
@@ -538,14 +357,14 @@
     $('#videoFrame').append(iframe);
     show('#videoFrame', true);
     show('#videoPlay', false);
-    show('#videoClose', true);
+    $('#videoClose').hidden = false;
     $('#videoPlay').setAttribute('aria-expanded', 'true');
     $('#videoClose').focus();
   });
   $('#videoClose').addEventListener('click', () => {
     $('#videoFrame').replaceChildren();
     show('#videoFrame', false);
-    show('#videoClose', false);
+    $('#videoClose').hidden = true;
     show('#videoPlay', true);
     $('#videoPlay').setAttribute('aria-expanded', 'false');
     $('#videoPlay').focus();
@@ -613,28 +432,24 @@
 
 
   function registerReadAloud() {
-    const plain = html => {
-      const holder = document.createElement('template');
-      holder.innerHTML = html;
-      return holder.content.textContent;
-    };
-    const fixed = $$('.infinity-hero [data-zh], .infinity-hero [data-zh-html], main [data-zh]')
-      .map(el => pair(el.textContent.trim(), el.dataset.zh ?? plain(el.dataset.zhHtml)));
-    fixed.push(pair('½ + ¼ + ⅛ + … = 1', '½ + ¼ + ⅛ + … = 1'));
+    const fixed = $$(':is(.infinity-hero, main) :is([data-zh], [data-zh-html])')
+      .map(el => {
+        const holder = document.createElement('template');
+        holder.innerHTML = el.dataset.zhHtml ?? '';
+        return pair(el.textContent.trim(), el.dataset.zh ?? holder.content.textContent);
+      });
     const roomStates = [-1, 0, 1, 2].flatMap(trip => roomNumbers.map(room => roomDescription(room, occupant(room, trip))));
-    const hotelStates = trips.flatMap(t => [t.title, t.prompt, ...t.options, t.hint, t.success, t.rule, t.next].filter(Boolean));
-    const decimalStates = lists.flatMap(list => {
-      const path = list.map((digits, i) => digits[i] === '1' ? '2' : '1');
-      return [
-        ...list.flatMap((digits, i) => [diagonalLine(i, list), fill(diagonalCopy.step, { row: i + 1, digit: digits[i] })]),
-        ...range(6).map(n => diagonalValue(path.slice(0, n)))
-      ];
+    const decimalStates = lists.flatMap(list => [
+      ...list.flatMap((_, i) => [diagonalLine(i, list, false), diagonalLine(i, list, true)]),
+      ...range(list.length + 1).flatMap(n => [
+        diagonalValue(list, n).copy, diagonalStep(list, n), fill(diagonalCopy.progress, { n })
+      ])
+    ]);
+    const cutStates = range(+$('#cutRange').max + 1).flatMap(n => {
+      const values = cutValues(n);
+      return [fill(cutCopy.step, values), pair(values.total, values.total), pair(values.part, values.part), pair(String(n), String(n))];
     });
-    const cutStates = range(cutMax + 1).flatMap(n => {
-      const { total, part } = cutValues(n);
-      return [fill(cutCopy.step, { n, total, part }), pair(total, total), pair(part, part), pair(String(n), String(n))];
-    });
-    const nineStates = range(nineMax + 1).flatMap(n => {
+    const nineStates = range(+$('#nineRange').max + 1).flatMap(n => {
       const values = nineValues(n);
       return [fill(nineCopy.gap, values), fill(nineCopy.close, values), pair(values.value, values.value)];
     });
@@ -645,25 +460,12 @@
         ...range(scale).map(a => fill(zoomCopy.midpoint, interval(level, a)))
       ];
     });
-    let challengeIndex = 0;
-    for (const level of range(5)) {
-      const values = interval(level, challengeIndex);
-      const side = middleSide(values);
-      zoomStates.push(fill(side ? zoomCopy.goRight : zoomCopy.goLeft, values));
-      challengeIndex = challengeIndex * 2 + side;
-    }
     Lab.readAll(() => both([
-      ...fixed, ...hotelStates, ...roomStates, hotelCopy.inspect, hotelCopy.replay, hotelCopy.before, hotelCopy.after, hotelCopy.original,
-      ...range(4).map(n => fill(hotelCopy.score, { n })),
-      ...decimalStates, diagonalCopy.wrong, diagonalCopy.done, diagonalCopy.continuation,
-      ...range(6).map(n => fill(diagonalCopy.progress, { n })),
-      ...range(5, 1).flatMap(n => [fill(diagonalCopy.correct, { row: n }), fill(diagonalCopy.place, { n })]),
-      ...range(2, 1).map(n => fill(diagonalCopy.choice, { n })),
-      ...cutStates, cutCopy.ready, cutCopy.yes, cutCopy.no, cutCopy.last,
-      ...nineStates, nineCopy.scale, nineCopy.ready, nineCopy.yes, nineCopy.no, nineCopy.last,
-      ...zoomStates, fill(zoomCopy.ends, interval(0, 0)),
-      zoomCopy.ready, zoomCopy.yes, zoomCopy.no, zoomCopy.last, zoomCopy.challenge, zoomCopy.free,
-      zoomCopy.target, zoomCopy.clue, zoomCopy.closer, zoomCopy.win, videoTitle, chromeCopy.footer, chromeCopy.voice
+      ...fixed, ...trips, ...roomStates, hotelCopy.inspect, hotelCopy.original,
+      ...decimalStates, ...range(5, 1).map(n => fill(diagonalCopy.place, { n })),
+      ...cutStates, ...nineStates, nineCopy.scale,
+      ...zoomStates, zoomCopy.invitation, zoomCopy.left, zoomCopy.right, zoomCopy.outside, zoomCopy.win,
+      videoTitle, chromeCopy.footer, chromeCopy.voice
     ]));
     if (Lab.collectAll) {
       const { q: counter, done, nextQ, again, right, wrong } = Lab.UI;
@@ -679,13 +481,15 @@
     }
   }
 
+
+
   function wireReadAloud() {
     const groups = {
-      '#hotelListen': ['#hotelTitle', '#hotelPrompt', '#hotelOptions button', '#hotelFeedback', '#hotelRule', '#roomInfo', '#hotelScore'],
-      '#diagonalListen': ['#diagonalStep', '#diagonalFeedback', '#diagonalProgress'],
-      '#cutListen': ['#halving .inf-panel h3', '#cutFeedback', '#cutMeasures'],
-      '#nineListen': ['#nines .inf-panel h3', '#nineValue', '#nineScale', '#nineFeedback', '#nineNotice'],
-      '#zoomListen': ['#zoomLevel', '#zoomReport', '#zoomWidth', '#zoomNotice', '#zoomChallenge p']
+      '#hotelListen': ['#hotelTitle', '#hotelRule', '#roomInfo'],
+      '#diagonalListen': ['#diagonalStep', '#diagonalProgress'],
+      '#cutListen': ['#halving .inf-panel h3', '#cutMeasures'],
+      '#nineListen': ['#nines .inf-panel h3', '#nineValue', '#nineScale', '#nineFeedback'],
+      '#zoomListen': ['#zoomLevel', '#zoomReport', '#zoomWidth', '#zoomNotice']
     };
     let active = null;
     function unpress() {
@@ -706,7 +510,8 @@
           return clean.textContent.trim();
         }));
         if (id === '#diagonalListen') {
-          parts.push(L(diagonalValue(diagonal.digits)), ...lists[diagonal.list].map((_, i) => L(diagonalLine(i))));
+          const list = lists[diagonal.list];
+          parts.push(L(diagonalValue(list, diagonal.n).copy), ...list.map((_, i) => L(diagonalLine(i, list, i < diagonal.n))));
         }
         const session = active = { button };
         button.setAttribute('aria-pressed', 'true');
@@ -727,11 +532,9 @@
   Lab.onLang(() => {
     renderPageChrome();
     $('meta[name="description"]').content = L(pair(
-      'Make room in a full hotel, crack a decimal lock, and see what happens when you keep halving.',
-      '给住满的旅馆腾出空间，解开小数密码，看看不断取走一半会发生什么。'
+      'Move guests through an endless hotel, build a missing decimal, and zoom in on infinity.',
+      '给无穷旅馆的客人换房，造出清单之外的小数，再把数轴一步步放大。'
     ));
-    set('#zoomTarget', zoomCopy.target);
-    set('#zoomClue', zoomCopy.clue);
     renderHotel();
     renderDiagonal();
     renderCuts();

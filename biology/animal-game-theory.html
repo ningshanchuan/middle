@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Theory in Nature · 动物世界里的博弈 | Genius Classroom</title>
+<meta name="description" content="Play the hawk–dove game, share a meal with vampire bats, and spot a cuckoo egg. 动手探索鹰鸽博弈、吸血蝠互助和杜鹃的拟态卵。">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="animal-game-theory/lesson.css">
+<script src="../shared/catalog.js"></script>
+<script src="../shared/lab.js"></script>
+<script src="../shared/pinyin.js"></script>
+</head>
+<body data-subject="biology" data-topic="animal-game-theory">
+<div id="lab-nav"></div>
+<header class="hero wrap wild-hero">
+  <h1 id="wild-title" data-zh-html="动物世界里的博弈">Game theory in <em>nature</em></h1>
+  <p class="lead" data-zh="草地上，两只鸟为一堆种子相遇。一场场相遇，能改变整个种群。">Two birds meet over a pile of seeds. Encounter by encounter, the whole flock changes.</p>
+</header>
+
+<main>
+  <section class="wrap wild-section" id="meadow" data-nav="Meadow" data-nav-zh="草地">
+    <div class="card field-card population" id="population">
+      <figure class="meadow-scene" id="meadow-scene">
+        <canvas id="landscape" aria-hidden="true"></canvas>
+        <figcaption class="meadow-caption">
+          <h2 data-zh="草地上的两种活法">Two ways to live in a meadow</h2>
+          <p data-zh="留意方形和圆形标记。每过一代，鸟群的组成就可能改变。">Watch the square and round marks. The flock can change with each generation.</p>
+        </figcaption>
+        <div class="perch perch-left" aria-hidden="true"><canvas width="320" height="240"></canvas></div>
+        <div class="perch perch-right" aria-hidden="true"><canvas width="320" height="240"></canvas></div>
+        <div class="seed-pile" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="flock" id="flock" aria-hidden="true"></div>
+      </figure>
+      <div class="field-body pop-picture">
+        <div class="population-top">
+          <div><span data-zh="世代">Generation</span><output id="generation" aria-live="off">0</output></div>
+          <div><span data-zh="■ 鹰派">■ Hawks</span><output id="hawk-percent" aria-live="off">80%</output></div>
+          <div><span data-zh="● 鸽派">● Doves</span><output id="dove-percent" aria-live="off">20%</output></div>
+        </div>
+        <div class="wild-actions playback">
+          <button class="wild-btn primary" id="run-pop" type="button">Play</button>
+          <button class="wild-btn" id="step-pop" type="button" data-zh="前进一代">Step one generation</button>
+          <button class="wild-btn" id="reset-pop" type="button" data-zh="回到第 0 代">Back to generation 0</button>
+        </div>
+        <figure class="wild-chart">
+          <figcaption data-zh="沿实线看鹰派比例的变化。虚线标出模型的长期平衡。">Follow the solid line for hawk share. The dashed line marks the model’s long-term balance.</figcaption>
+          <div class="chart-key"><span data-zh="鹰派比例">Hawk share</span><span id="target-key"></span></div>
+          <div class="chart-grid">
+            <div class="chart-axis"><span>100%</span><span>50%</span><span>0%</span></div>
+            <canvas id="population-chart" aria-hidden="true"></canvas>
+            <div class="chart-time"><span>0</span><span data-zh="世代">Generation</span><span>36</span></div>
+          </div>
+        </figure>
+        <p id="population-announcement" class="wild-sr" role="status"></p>
+      </div>
+      <div class="field-body pop-controls">
+        <h3 data-zh="改变草地的条件">Change the meadow</h3>
+        <p data-zh="把受伤代价调高，看看虚线落在哪里。调节任一滑块，都会从第一批鸟重新开始。">Raise the cost of injury and watch the dashed line. Each slider starts a fresh flock.</p>
+        <div class="wild-sliders meadow-sliders">
+          <label><span id="food-label" data-zh="食物价值">Food value</span><output for="food" id="food-value" aria-live="off"></output><input id="food" type="range" min="2" max="10" step="1" value="4" aria-labelledby="food-label"></label>
+          <label><span id="cost-label" data-zh="受伤代价">Injury cost</span><output for="cost" id="cost-value" aria-live="off"></output><input id="cost" type="range" min="2" max="16" step="1" value="10" aria-labelledby="cost-label"></label>
+          <label><span id="start-label" data-zh="起始鹰派比例">Starting hawks</span><output for="start" id="start-value" aria-live="off"></output><input id="start" type="range" min="10" max="90" step="5" value="80" aria-labelledby="start-label"></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card field-card duel-card">
+      <div class="field-body">
+        <h3 data-zh="把镜头拉近：两只鸟，一堆种子">Zoom in on one seed pile</h3>
+        <p data-zh="鹰派会争抢。鸽派遇到鹰派就退让，遇到鸽派就平分。试着给两只鸟换策略。">Hawks fight. Doves yield to hawks and split with doves. Switch either bird’s strategy to see the outcome.</p>
+        <div class="duel-controls">
+          <fieldset>
+            <legend data-zh="左边的鸟">Left bird</legend>
+            <div class="wild-actions">
+              <button class="wild-btn" type="button" data-side="left" data-strategy="hawk" aria-pressed="true" data-zh="鹰派">Hawk</button>
+              <button class="wild-btn" type="button" data-side="left" data-strategy="dove" aria-pressed="false" data-zh="鸽派">Dove</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend data-zh="右边的鸟">Right bird</legend>
+            <div class="wild-actions">
+              <button class="wild-btn" type="button" data-side="right" data-strategy="hawk" aria-pressed="false" data-zh="鹰派">Hawk</button>
+              <button class="wild-btn" type="button" data-side="right" data-strategy="dove" aria-pressed="true" data-zh="鸽派">Dove</button>
+            </div>
+          </fieldset>
+        </div>
+        <figure class="duel-figure">
+          <div class="duel-birds" aria-hidden="true">
+            <canvas width="320" height="240"></canvas>
+            <div class="seed-pile"><i></i><i></i><i></i><i></i><i></i></div>
+            <canvas width="320" height="240"></canvas>
+          </div>
+          <figcaption data-zh="看两只鸟靠近还是退开，再比较各自的平均得分。">Watch the birds approach or yield, then compare their average scores.</figcaption>
+        </figure>
+        <div class="duel-score">
+          <p id="left-score"></p><p id="right-score"></p>
+        </div>
+        <p class="wild-result" id="duel-result" role="status"></p>
+      </div>
+      <div class="field-body">
+        <table class="payoff">
+          <caption data-zh="每次相遇的平均净得分">Average payoff in one encounter</caption>
+          <thead><tr><th scope="col" data-zh="本方／对方">Bird / rival</th><th scope="col" data-zh="鹰派">Hawk</th><th scope="col" data-zh="鸽派">Dove</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" data-zh="鹰派">Hawk</th><td id="pay-hh"></td><td id="pay-hd"></td></tr>
+            <tr><th scope="row" data-zh="鸽派">Dove</th><td id="pay-dh"></td><td id="pay-dd"></td></tr>
+          </tbody>
+        </table>
+        <p data-zh="看左边的行，找本方策略。看上方的列，找对方策略。净得分是收益减去代价。">Read the bird’s strategy down the left and its rival’s across the top. Payoff means benefit minus cost.</p>
+        <p data-zh="例如：食物值 4 分，受伤扣 10 分。两只鹰派相遇，各有一半机会赢。平均得分是（4 − 10）÷ 2 = −3 分。">Say food is worth 4 points and injury costs 10. Each hawk has an equal chance to win. Its average is (4 − 10) ÷ 2 = −3 points.</p>
+      </div>
+    </div>
+
+    <div class="wild-explain">
+      <div>
+        <h3 data-zh="少数派也有优势">The advantage of being rare</h3>
+        <p data-zh="鹰派和鸽派是同一种鸟的两种策略。策略就是一套行动规则。博弈论研究彼此的行动怎样影响各自的收益。">Hawk and dove are strategies in the same species. A strategy is a rule for acting. Game theory studies how those rules affect each player’s gains and costs.</p>
+        <p data-zh="模型里的鸟随机配对。鹰派少时，常遇到会退让的鸽派。鹰派多时，常遇到别的鹰派，受伤的机会也多。">Birds pair at random. Rare hawks usually meet doves that yield. Common hawks meet more hawks and risk more injuries.</p>
+        <p data-zh="鸟的后代继承亲代的策略。平均收益较高的鸟留下更多后代。这就是自然选择在模型中的作用。">In this model, offspring inherit a parent’s strategy. Birds with higher average payoffs leave more offspring. That is natural selection at work.</p>
+      </div>
+      <div>
+        <h3 data-zh="从两端走向同一个平衡">One balance, two starting points</h3>
+        <p data-zh="食物值 4 分，受伤扣 10 分时，平衡点是 4 ÷ 10 = 40%。低于这个比例，鹰派占优。高于这个比例，鸽派占优。">With food worth 4 and injury costing 10, the balance is 4 ÷ 10 = 40%. Below it, hawks gain. Above it, doves gain.</p>
+        <p data-zh="试着分别从 20% 和 80% 的鹰派起步，用同样的食物价值和受伤代价跑两次。">Try runs starting at 20% and 80% hawks with those same food and injury values.</p>
+        <p class="wild-badge" id="meadow-badge" role="status" hidden data-zh="★ 两次起点不同，终点都接近 40%。">★ Both runs reached about 40% hawks.</p>
+        <details class="wild-details">
+          <summary data-zh="深入一步：进化稳定策略">Go deeper · Evolutionarily stable strategy</summary>
+          <p data-zh="进化稳定策略能抵挡少量其他策略的入侵。约翰·梅纳德·史密斯和乔治·普赖斯于 1973 年用这个概念研究动物冲突。">An evolutionarily stable strategy can resist invasion by a rare alternative. John Maynard Smith and George Price used this idea to study animal conflict in 1973.</p>
+          <p data-zh="在这个模型里，受伤代价较高时，平衡比例为食物价值除以受伤代价。食物价值达到或超过伤害代价时，鹰派比例趋向 100%。">Here, when injury costs more than food is worth, divide food value by injury cost. Otherwise, the model tends toward all hawks.</p>
+          <p data-zh="这个模型忽略了个体差异和偶然事件。现实中的行为也会随经历和环境改变。">The model leaves out individual differences and chance events. Real behavior can also change with experience and surroundings.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap wild-section" id="contests" data-nav="Contests" data-nav-zh="动物较量">
+    <div class="wild-section-head"><h2 data-zh="鹿角相抵之前">Before the antlers lock</h2></div>
+    <div class="card field-card contest-card">
+      <figure class="contest-photo">
+        <div class="contest-frame"><img id="contest-photo" src="animal-game-theory/deer.jpg" width="960" height="663" alt="" loading="lazy"></div>
+        <figcaption>
+          <strong id="contest-species"></strong>
+          <span id="contest-clue"></span>
+        </figcaption>
+        <div class="photo-credit"><span data-zh="照片">Photo</span> · <span id="contest-author"></span> · <a id="contest-license" target="_blank" rel="noopener"></a> · <a id="contest-source" target="_blank" rel="noopener" data-zh="来源">Source</a></div>
+      </figure>
+      <div class="field-body contest-controls">
+        <h3 id="contest-pick" data-zh="翻看野外照片">Browse the field photos</h3>
+        <div class="wild-actions contest-tabs" role="group" aria-labelledby="contest-pick">
+          <button class="wild-btn" type="button" data-animal="0" aria-pressed="true" data-zh="马鹿">Deer</button>
+          <button class="wild-btn" type="button" data-animal="1" aria-pressed="false" data-zh="锹甲">Beetles</button>
+          <button class="wild-btn" type="button" data-animal="2" aria-pressed="false" data-zh="响尾蛇">Rattlesnakes</button>
+        </div>
+        <div class="wild-sliders photo-slider">
+          <label><span id="detail-label" data-zh="放大照片">Photo zoom</span><output for="detail" id="detail-value" aria-live="off"></output><input id="detail" type="range" min="100" max="160" step="5" value="100" aria-labelledby="detail-label"></label>
+        </div>
+        <p class="wild-result" id="contest-result" role="status"></p>
+        <p id="snake-safety" hidden data-zh="野外遇到响尾蛇，请缓慢退开，留出足够距离。">Give a wild rattlesnake plenty of space. Back away slowly.</p>
+        <a class="wild-watch" href="https://www.youtube.com/watch?v=eFTjcLnKqic" target="_blank" rel="noopener" data-zh="▶ 看马鹿较量 · 国家地理英国（英语）">▶ Red deer contest · National Geographic UK (English)</a>
+      </div>
+    </div>
+    <div class="wild-explain">
+      <div>
+        <h3 data-zh="先展示，再决定是否交手">A signal can settle a contest</h3>
+        <div class="wild-flow">
+          <p data-zh="发出信号：雄鹿吼叫">Signal · A stag roars</p><span aria-hidden="true">→</span>
+          <p data-zh="评估：对手估计它的体型">Assess · Its rival sizes it up</p><span aria-hidden="true">→</span>
+          <p data-zh="结果：退出或用鹿角较量">Outcome · Retreat or clash</p>
+        </div>
+        <p data-zh="仪式化较量常有固定的动作。一方可以在受重伤前退出，有些较量仍会升级。">A ritualized contest follows a repeated pattern. A rival can back away before serious injury. Some contests still escalate.</p>
+      </div>
+      <details class="wild-details">
+        <summary data-zh="深入一步：从吼声听出体型">Go deeper · Size in a roar</summary>
+        <p data-zh="研究人员雷比和同事向雄鹿播放经过处理的录音。听到和较大体型相符的吼声时，雄鹿会更留意。">David Reby and colleagues played edited roars to stags. The stags paid more attention to calls suggesting a larger rival.</p>
+        <p data-zh="回放录音能帮研究人员找出动物会留意哪些线索。">Playback experiments help researchers isolate the cues animals use.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="wrap wild-section" id="roost" data-nav="Bat roost" data-nav-zh="蝙蝠洞">
+    <div class="wild-section-head"><h2 data-zh="蝙蝠洞里的互助">Dinner comes back around</h2></div>
+    <div class="card field-card roost-card">
+      <figure class="roost-scene">
+        <div class="moon" aria-hidden="true"></div><div class="cave-rim" aria-hidden="true"></div>
+        <figcaption><b id="night-label"></b><span data-zh="看食物从找到食物的一方传给饿肚子的伙伴。">Watch food travel from the bat that ate to its hungry partner.</span></figcaption>
+        <div class="roost-pair" id="roost-pair" data-transfer="none">
+          <div class="roost-bat"><canvas width="300" height="205" aria-hidden="true"></canvas><strong data-zh="花点">Pip</strong><span class="meal-status" id="pip-meals"></span></div>
+          <div class="roost-track" aria-hidden="true"><i class="meal-drop"></i><span id="transfer-arrow"></span></div>
+          <div class="roost-bat"><canvas width="300" height="205" aria-hidden="true"></canvas><strong data-zh="苔苔">Moss</strong><span class="meal-status" id="moss-meals"></span></div>
+        </div>
+      </figure>
+      <div class="field-body roost-controls">
+        <h3 id="roost-play" data-zh="来回看看这两晚">Explore both nights</h3>
+        <div class="wild-actions" role="group" aria-labelledby="roost-play">
+          <button class="wild-btn" type="button" data-night="1" aria-pressed="true" data-zh="第一晚">Night one</button>
+          <button class="wild-btn" type="button" data-night="2" aria-pressed="false" data-zh="第二晚">Night two</button>
+        </div>
+        <label class="keeper-control"><input type="checkbox" id="share-first" checked><span data-zh="第一晚，花点分出一份">Pip shares on night one</span></label>
+        <label class="keeper-control"><input type="checkbox" id="keeper"><span data-zh="第二晚，苔苔把食物全留下">Moss keeps all its food on night two</span></label>
+        <p class="wild-result" id="bat-result" role="status"></p>
+        <a class="wild-watch" href="https://www.youtube.com/watch?v=ADWSG_JtcEw" target="_blank" rel="noopener" data-zh="▶ 看吸血蝠分食 · PBS《新星》（英语）">▶ Vampire bats share food · NOVA PBS (English)</a>
+      </div>
+    </div>
+    <div class="wild-explain">
+      <div>
+        <h3 data-zh="互惠：得到帮助，再回报">Reciprocity means returning help</h3>
+        <p data-zh="普通吸血蝠有时会把吃下的一部分血液反吐出来，分给没吃到的伙伴。">Common vampire bats sometimes bring up part of a blood meal to feed a hungry roostmate.</p>
+        <p data-zh="模型里，花点先把两份食物中的一份给苔苔。第二晚换苔苔找到食物，它也给花点一份。">Here, Pip gives Moss one of two tokens. On night two, Moss finds food and returns the favor.</p>
+        <p data-zh="真实蝙蝠的伙伴关系可以维持很久。亲缘关系也会影响分享。">Real bats can form lasting relationships. Kinship can also influence sharing.</p>
+      </div>
+      <details class="wild-details">
+        <summary data-zh="深入一步：怎样研究蝙蝠互助">Go deeper · How scientists study sharing</summary>
+        <p data-zh="杰拉尔德·威尔金森曾在哥斯达黎加研究吸血蝠。后来，他和杰拉尔德·卡特在受控条件下发现，过去收到的帮助有助于预测谁会分享。">Gerald Wilkinson studied vampire bats in Costa Rica. Later, Gerald Carter and Wilkinson tested food sharing under controlled conditions. Past help was a strong clue to who shared.</p>
+        <p data-zh="请远距离观察野生蝙蝠，避免接触。若碰到蝙蝠，请告诉可信赖的成年人，并尽快咨询医务人员。">Watch wild bats from a distance and avoid touching them. After contact, tell a trusted adult and get medical advice promptly.</p>
+      </details>
+    </div>
+
+    <div class="card field-body reef-card" id="reef">
+      <figure class="reef-scene" data-behavior="parasites">
+        <div class="reef-water" aria-hidden="true"><i class="reef-client"></i><i class="reef-fish"></i><i class="reef-mark"></i></div>
+        <figcaption id="reef-caption"></figcaption>
+      </figure>
+      <div>
+        <h3 id="reef-pick" data-zh="珊瑚礁上的旁观者">A client watches the reef</h3>
+        <p data-zh="切换两种清洁方式，看看客人鱼得到了什么。">Switch the visit to see what the client fish gets.</p>
+        <div class="wild-actions reef-choices" role="group" aria-labelledby="reef-pick">
+          <button class="wild-btn" type="button" data-cleaner="parasites" aria-pressed="true" data-zh="吃寄生虫">Eat parasites</button>
+          <button class="wild-btn" type="button" data-cleaner="mucus" aria-pressed="false" data-zh="吃黏液">Eat mucus</button>
+        </div>
+        <p class="wild-result" id="reef-result" role="status"></p>
+        <p data-zh="在实验里，客人鱼会偏向刚才看到的、表现更合作的清洁鱼。这就是声誉的作用：旁观者根据过去的表现作选择。">In an experiment, clients preferred cleaners they had seen cooperate. That is reputation in action. Observers use past behavior to choose.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap wild-section" id="nest" data-nav="Cuckoo nest" data-nav-zh="杜鹃鸟巢">
+    <div class="wild-section-head"><h2 data-zh="鸟巢里的仿冒蛋">The copy in the nest</h2></div>
+    <div class="card field-card nest-card">
+      <figure class="nest-model">
+        <div class="nest-scene">
+          <canvas id="nest-art" aria-hidden="true"></canvas>
+          <div class="egg-row">
+            <div><canvas width="180" height="220" aria-hidden="true"></canvas><span class="animal-tag" data-zh="宿主蛋">Host egg</span></div>
+            <div><canvas width="180" height="220" aria-hidden="true"></canvas><span class="animal-tag foreign" data-zh="杜鹃蛋">Cuckoo egg</span></div>
+            <div><canvas width="180" height="220" aria-hidden="true"></canvas><span class="animal-tag" data-zh="宿主蛋">Host egg</span></div>
+          </div>
+        </div>
+        <figcaption class="field-body" id="egg-clue"></figcaption>
+      </figure>
+      <div class="field-body nest-controls">
+        <h3 data-zh="调出一枚更像的蛋">Tune the copy</h3>
+        <p data-zh="先提高相似度，再调高宿主辨认的严格程度。留意两根条形的变化。">Raise the resemblance. Then make the host stricter. Watch both bars change.</p>
+        <div class="wild-sliders">
+          <label><span id="mimic-label" data-zh="杜鹃蛋的相似度">Cuckoo egg resemblance</span><output id="mimic-value" for="mimic" aria-live="off"></output><input id="mimic" type="range" min="1" max="5" value="1" aria-labelledby="mimic-label"></label>
+          <label><span id="detect-label" data-zh="宿主辨认的严格程度">Host strictness</span><output id="detect-value" for="detect" aria-live="off"></output><input id="detect" type="range" min="1" max="5" value="2" aria-labelledby="detect-label"></label>
+        </div>
+        <p data-zh="这里模拟了 12 个巢，每个巢里都有一枚杜鹃蛋。">There are 12 model nests, each with one cuckoo egg.</p>
+        <div class="nest-meter">
+          <label id="caught-label" data-zh="丢掉杜鹃蛋的巢">Nests that reject the cuckoo egg</label><output id="caught-value" aria-live="off"></output>
+          <div class="nest-track" id="caught-meter" role="meter" aria-labelledby="caught-label" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><i></i></div>
+          <label id="mistake-label" data-zh="误丢自己蛋的巢">Nests that reject a host egg</label><output id="mistake-value" aria-live="off"></output>
+          <div class="nest-track" id="mistake-meter" role="meter" aria-labelledby="mistake-label" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><i></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="card field-card nest-notes">
+      <figure class="museum-eggs">
+        <img src="animal-game-theory/eggs.jpg" width="960" height="600" loading="lazy" alt="" aria-describedby="eggs-caption">
+        <figcaption id="eggs-caption" data-zh="法国图卢兹自然博物馆的标本。左边是大杜鹃蛋，右边是芦苇莺蛋。">Specimens from the Toulouse natural history museum. Common cuckoo egg on the left, reed warbler eggs on the right.</figcaption>
+        <div class="photo-credit"><span data-zh="照片">Photo</span> · Roger Culos · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Cuculus_canorus_canorus_MHNT.ZOO.2010.11.149.14.jpg" target="_blank" rel="noopener" data-zh="来源">Source</a></div>
+      </figure>
+      <div class="field-body">
+        <h3 data-zh="识别与伪装，代代变化">The back-and-forth across generations</h3>
+        <p data-zh="大杜鹃把蛋产在别的鸟巢里。宿主可能会孵蛋并养大杜鹃幼鸟。这叫巢寄生。">A common cuckoo lays its egg in another bird’s nest. The host may raise the chick. This is brood parasitism.</p>
+        <p data-zh="有些杜鹃蛋的花纹像宿主的蛋。这叫卵拟态。越相似，被宿主接受的机会就可能越大。">Some cuckoo eggs match the host’s egg pattern. This is egg mimicry. Close copies may be more likely to stay in the nest.</p>
+        <p data-zh="宿主认得更仔细，可能拦下更多仿冒蛋，也可能误丢自己的蛋。两个物种相互影响对方的进化，叫作共同进化。">A stricter host may catch more copies and reject more of its own eggs. When two species shape each other’s evolution, we call it coevolution.</p>
+        <details class="wild-details">
+          <summary data-zh="深入一步：黑龙江扎龙的鸟巢">Go deeper · A wetland in northeast China</summary>
+          <p data-zh="试试把相似度调到 5，严格程度设为 2。没有巢丢掉杜鹃蛋。把严格程度调到 5 后，有 6 个巢丢掉杜鹃蛋，也有 3 个巢误丢自己的蛋。">Set resemblance to 5 and strictness to 2. No nest rejects its cuckoo egg. At strictness 5, six nests reject the copy and three reject a host egg.</p>
+          <p data-zh="杨灿朝、王龙武、梁伟等在黑龙江扎龙研究东方大苇莺。宿主会丢掉明显不同的模型蛋。研究也发现，大杜鹃产蛋时不会特意挑蛋更相似的巢。">Canchao Yang, Longwu Wang, Wei Liang and colleagues studied Oriental reed warblers at Zhalong. Hosts rejected clearly different model eggs. Cuckoos showed no preference for nests with eggs that matched their own.</p>
+          <p data-zh="真实的共同进化会因地点和物种而异。条形图只是用来比较模型中的结果。">Coevolution can play out differently across places and species. The bars compare outcomes inside the model.</p>
+        </details>
+        <a class="wild-watch" href="https://www.youtube.com/watch?v=n0O6S4hDDfE" target="_blank" rel="noopener" data-zh="▶ 杜鹃与宿主 · 英国皇家学会讲座（英语）">▶ Cuckoos and their hosts · Royal Society lecture (English)</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap wild-section" id="check" data-nav="Quiz" data-nav-zh="测验">
+    <div class="wild-section-head"><h2 data-zh="野外观察员小测">Field quiz</h2></div>
+    <div class="card field-body wild-quiz" id="quiz"></div>
+    <details class="wild-details wild-reading">
+      <summary data-zh="相关课程、课程对应与资料来源">Related lessons, curriculum, and sources</summary>
+      <p data-zh="动物插画和模拟由天才课堂制作。照片和视频的来源标在作品旁。">Animal illustrations and simulations by Genius Classroom. Photos and videos carry credits beside them.</p>
+      <div class="wild-related">
+        <a href="evolution.html" data-lab-link data-zh="生物的进化">Evolution</a>
+        <a href="ecosystems.html" data-lab-link data-zh="生态系统">Ecosystems</a>
+        <a href="animals.html" data-lab-link data-zh="动物的行为">Animal behavior</a>
+        <a href="../cs/complex-systems.html" data-lab-link data-zh="复杂自适应系统">Complex adaptive systems</a>
+        <a href="../math/game-theory.html" data-lab-link data-zh="博弈论">Game theory</a>
+      </div>
+      <p data-zh="中国 · 八年级下册拓展，联系生物的进化、动物行为与生态系统。">China · Grade 8 enrichment on evolution, animal behavior, and ecosystems.</p>
+      <p data-zh="美国 · 初中拓展。用草地、珊瑚礁和鸟巢的例子解释生物间的关系。用草地的曲线解释遗传行为如何影响繁殖。">US · Compare interactions in a meadow, a reef, and a nest. Use the meadow graph to explain how inherited behavior affects reproduction.</p>
+      <ul>
+        <li><a href="https://www.pep.com.cn/xw/zt/hd/12/xjcjs/cz/202409/t20240914_1995532.html" data-zh="人教版初中生物学新教材介绍">PEP middle-school biology curriculum</a></li>
+        <li><a href="https://www.nextgenscience.org/pe/ms-ls2-2-ecosystems-interactions-energy-and-dynamics" data-zh="NGSS MS-LS2-2 · 生物间的相互作用">NGSS MS-LS2-2 · Interactions across ecosystems</a></li>
+        <li><a href="https://www.nextgenscience.org/pe/ms-ls4-4-biological-evolution-unity-and-diversity" data-zh="NGSS MS-LS4-4 · 自然选择">NGSS MS-LS4-4 · Natural selection</a></li>
+        <li><a href="https://www.nature.com/articles/246015a0" data-zh="梅纳德·史密斯与普赖斯（1973）· 动物冲突的逻辑">Maynard Smith &amp; Price (1973) · The Logic of Animal Conflict</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1564087/" data-zh="雷比等（2005）· 马鹿如何通过吼叫判断对手实力">Reby and colleagues (2005) · What red deer hear in a rival’s roar</a></li>
+        <li><a href="https://www.nhm.ac.uk/discover/stag-beetles.html" data-zh="英国自然历史博物馆 · 锹甲的较量">Natural History Museum · Stag beetle contests</a></li>
+        <li><a href="https://californiaherps.com/snakes/pages/c.o.oreganus.html" data-zh="加州两栖与爬行动物图鉴 · 北太平洋响尾蛇">California Herps · Northern Pacific rattlesnakes</a></li>
+        <li><a href="https://www.nature.com/articles/308181a0" data-zh="威尔金森（1984）· 吸血蝠互相分享食物">Wilkinson (1984) · Reciprocal food sharing in vampire bats</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3574350/" data-zh="卡特与威尔金森（2013）· 互助与亲缘关系">Carter &amp; Wilkinson (2013) · Past help and kinship</a></li>
+        <li><a href="https://www.nature.com/articles/nature04755" data-zh="布沙里与格鲁特（2006）· 清洁鱼的声誉与合作">Bshary &amp; Grutter (2006) · Reputation and cooperation in cleaner fish</a></li>
+        <li><a href="https://collaborate.princeton.edu/en/publications/pattern-mimicry-of-host-eggs-by-the-common-cuckoo-as-seen-through/" data-zh="斯托达德与史蒂文斯（2010）· 杜鹃蛋的斑纹拟态">Stoddard &amp; Stevens (2010) · Cuckoo egg pattern mimicry</a></li>
+        <li><a href="https://doi.org/10.1016/j.anbehav.2016.10.018" data-zh="杨灿朝等 · 扎龙的卵识别研究">Yang and colleagues · Egg recognition at Zhalong</a></li>
+        <li><a href="https://www.cdc.gov/rabies/prevention/bats.html" data-zh="美国疾控中心 · 蝙蝠与狂犬病预防">CDC · Preventing rabies from bats</a></li>
+        <li><a href="https://www.nps.gov/zion/learn/nature/rattlesnake.htm" data-zh="美国国家公园管理局 · 安全观察响尾蛇">National Park Service · Rattlesnake safety</a></li>
+      </ul>
+    </details>
+  </section>
+</main>
+<div id="lab-footer"></div>
+<script src="animal-game-theory/art.js"></script>
+<script src="animal-game-theory/lesson.js"></script>
+</body>
+</html>

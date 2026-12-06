@@ -5,7 +5,6 @@ import { setupGallery, galleryNarration } from './gallery.js';
 import { setupMeasure } from './measure.js';
 import { setupPlants, plantNarration } from './plants.js';
 import { setupSponge } from './sponge.js';
-import { predictionNarration } from './predict.js';
 
 setupGallery();
 setupConstruction();
@@ -87,11 +86,12 @@ Lab.onLang(() => {
   });
   const footerNote = document.querySelector('.lab-footer > p');
   if (footerNote) footerNote.textContent = Lab.L(words('Math enrichment', '数学拓展'));
+  window.LabPinyin?.refresh();
 });
 
 const extraSpeech = [
   ...galleryNarration(), ...explorerNarration(), ...constructionNarration(), ...plantNarration(), Lab.UI.nextQ, Lab.UI.again,
-  ...predictionNarration(), nextRound, words('Add 250 dots', '再画 250 个点'),
+  nextRound, words('Add 250 dots', '再画 250 个点'),
   words('Play zoom','播放放大动画'), words('Pause zoom','暂停放大'), words('Zoom one step','逐步放大'),
   words('Loop the zoom','循环放大顶角'), words('Animate growth','播放生长过程'), words('Pause growth','暂停生长过程'),
   words('Play dots','开始画点'), words('Pause dots','暂停画点'), words('Replay orbit','重播轨道'), words('Pause orbit','暂停轨道')
@@ -104,10 +104,11 @@ Lab.registerPool(() => {
   closed.forEach(details => { details.open = true; });
   try {
     clips.push(...Lab.blockTexts(document.querySelector('header.hero')), ...Lab.blockTexts(document.querySelector('main')));
-    const collect = 'button[data-zh],a[data-zh],p[hidden][data-zh],summary,option,.fr-range > span,.fr-select > span,.fr-metrics > span,.fr-coordinates > span,.fr-readout > span,dt,.fr-maps label,.fr-hero-coordinate > span,[data-label-en]';
+    const collect = 'button[data-zh],a[data-zh],p[hidden][data-zh],summary,option,.fr-range > span,.fr-select > span,.fr-metrics > span,.fr-coordinates > span,.fr-readout > span,dt,.fr-maps label,[data-label-en]';
     document.querySelectorAll(collect).forEach(node => {
       if (node.closest('[data-noread],.lab-nav,.lab-footer,.fr-lightbox')) return;
-      const label = node.getAttribute('aria-label') || node.textContent.trim();
+      const reading = Lab.readUnits(node);
+      const label = node.getAttribute('aria-label') || reading?.parts.join(' ') || node.textContent.trim();
       if (label) clips.push([label,lang]);
     });
     return clips;

@@ -1,17 +1,11 @@
 (() => {
   'use strict';
-  const { el, pair, bank, say, clamp, reduced, random, canvas, watchCanvas, Network } = NeuralLesson;
+  const { el, pair, bank, say, clamp, reduced, random, canvas, watchCanvas, onView, Network } = NeuralLesson;
   const t = bank({
-    waiting: pair('Make a prediction', '先猜一猜'),
     lit: pair('✧ Target lit', '✧ 靶心亮了'),
     dim: pair('○ Target dark', '○ 靶心没亮'),
-    hit: pair('You called it! This shot falls one point short.', '猜中了！这一球还差一分才能点亮靶心。'),
-    miss: pair('Surprise! This shot falls one point short.', '出乎意料吧？这一球还差一分才能点亮靶心。'),
     score: pair('Target score in points', '靶心得分'),
-    loop: pair('You picked a loop. Watch what happens when the bot can only draw straight.', '你选了围成一圈。先看看机器只能画直线时会怎样。'),
-    straight: pair('Let’s try your straight line. Watch which shapes get caught on the wrong side.', '就试试你选的直线。看看哪些图形会被分错。'),
-    dataOnly: pair('Look for diamonds in the middle and dots around the edge.', '找找中间的菱形和外围的圆点。'),
-    border: pair('Stripes mark diamond guesses. The white border is where scores tie.', '斜线区是机器猜为菱形的地方。白线上的两类得分相等。'),
+    border: pair('Stripes show where the model picks diamonds. The scores tie on the white line.', '斜线区是模型判为菱形的地方。白线上的两类得分相等。'),
     train: pair('Train', '开始训练'),
     pause: pair('Pause training', '暂停训练'),
     resume: pair('Resume training', '继续训练'),
@@ -19,24 +13,21 @@
     working: pair('Watch the border move as the network adjusts its weights.', '看，网络在调整权重，边界也跟着动。'),
     paused: pair('Training paused. You can keep the current border or resume.', '训练暂停了。可以观察现在的边界，也可以继续训练。'),
     linearRing: pair('A straight border cannot wrap around the center. Add a layer and compare.', '直线围不住中心。加一层神经元，再比一比。'),
-    curved: pair('★ The curved border gets nearly every example. A layer is a group of neurons.', '★ 弯曲的边界分对了几乎所有样本。一组神经元组成一层。'),
+    curved: pair('★ This border separates nearly all the practice shapes.', '★ 这条边界分对了几乎所有练习样本。'),
     clusterFit: pair('★ The two clusters split cleanly. Try a ring for a harder pattern.', '★ 两团分得很清楚。换成内外两圈，再挑战一下。'),
     partial: pair('Some shapes still sit across the border. Try more neurons or a second hidden layer.', '还有图标落在边界的另一边。试着增加神经元或再加一层。'),
     ready: pair('Ready to train. The first border comes from the starting weights.', '准备好了。第一条边界由初始权重决定。'),
-    adding: pair('Eight hidden neurons are working together. Watch their border take shape.', '八个隐藏神经元开始合作了。看看边界会变成什么形状。'),
     ringMap: pair('Diamonds are in the center. Dots form the outer ring.', '菱形在中心，圆点在外围围成一圈。'),
     clusterMap: pair('Diamonds cluster at lower left. Dots cluster at upper right.', '菱形集中在左下方，圆点集中在右上方。'),
     spiralMap: pair('Diamonds and dots follow two spirals that wind around each other.', '菱形和圆点沿着两条互相缠绕的螺旋分布。'),
     architecture: pair('Inputs → hidden layers → output', '输入 → 隐藏层 → 输出'),
     direct: pair('Inputs → output neuron', '输入 → 输出神经元'),
-    closer: pair('Lower! Try a few more steps. Watch the gaps in the trail shrink.', '更低了！再走几步，看看轨迹上的间隔怎样缩短。'),
+    closer: pair('The ball landed lower. Follow the trail as the steps get shorter.', '小球落到低处。沿着轨迹看看步子怎样变短。'),
     farther: pair('It crossed the valley and climbed higher. Shorten the step and try again.', '它冲过谷底，爬得更高了。缩小步长再试试。'),
     bouncing: pair('It crossed the valley but still ended lower. Watch which side it lands on next.', '它跨过了谷底，但比上一步低。看看下一步落在哪边。'),
     tiny: pair('It went downhill a little. A small learning rate takes more steps.', '它下去了一点点。学习率太小，就要走更多步。'),
     valley: pair('★ You reached the valley! Try a much larger step size.', '★ 到谷底啦！再试试把步长调大很多。'),
     escaped: pair('The steps grew until the ball left the map. Start uphill and lower the rate.', '步子越迈越大，小球冲出了图。回到坡上，把学习率调小。'),
-    predicted: pair('Your prediction matched the first step.', '第一步和你猜的一样。'),
-    surprised: pair('The first step went differently from your guess.', '第一步和你猜的不一样。'),
     roll: pair('Walk several steps', '连续走几步'),
     hold: pair('Pause walk', '暂停下坡'),
     hillReady: pair('The ball is back uphill. Try the step size you picked.', '小球回到坡上了。试试你选的步长。'),
@@ -49,9 +40,8 @@
 
   function initNeuron() {
     const controls = ['aim', 'power', 'weight-a', 'weight-b', 'bias'];
-    const start = [6, 4, 1, .5, -9];
+    const start = [7, 4, 1, .5, -9];
     const target = el('nn-target');
-    let guess = null, changed = false;
 
     function bitMap() {
       const board = canvas('neuron-map');
@@ -125,41 +115,22 @@
       const [aim, power, wa, wb, bias] = controls.map(id => Number(el(id).value));
       const score = aim * wa + power * wb + bias;
       const state = score >= 0 ? 'lit' : 'dim';
-      const answer = guess !== null;
-      target.dataset.lit = answer ? state : 'waiting';
+      target.dataset.lit = state;
       target.style.setProperty('--nn-aim', 1.5 + aim * .55);
       target.style.setProperty('--nn-power', 1.5 + power * .55);
-      say('neuron-state', answer ? t[state] : t.waiting);
-      el('neuron-predict').hidden = answer;
-      el('neuron-more').hidden = !answer;
-      el('neuron-feedback').hidden = !answer;
-      if (answer) {
-        say('neuron-feedback', changed ? t[state] : (guess === state ? t.hit : t.miss));
-      }
-      el('neuron-prompt').hidden = answer;
+      say('neuron-state', t[state]);
       controls.forEach(id => say(id + '-value', ['aim', 'power'].includes(id) ? el(id).value + ' / 10' : el(id).value));
       const signedBias = bias < 0 ? ' − ' + -bias : ' + ' + bias;
       say('neuron-score', Lab.L(t.score) + ' = ' + aim + ' × ' + wa + ' + ' + power + ' × ' + wb + signedBias + ' = ' + score);
       bitMap();
     }
 
-    controls.forEach(id => el(id).addEventListener('input', () => { changed = true; render(); }));
-    el('neuron-predict').addEventListener('click', event => {
-      const choice = event.target.closest('[data-predict]');
-      if (!choice) return;
-      guess = choice.dataset.predict;
-      changed = false;
-      render();
-      el('aim').focus({ preventScroll: true });
-    });
+    controls.forEach(id => el(id).addEventListener('input', render));
     el('neuron-reset').addEventListener('click', () => {
       controls.forEach((id, i) => { el(id).value = start[i]; });
-      guess = null;
-      el('neuron-rule').open = false;
-      el('neuron-bias').open = false;
       render();
-      el('neuron-predict').querySelector('button').focus({ preventScroll: true });
     });
+    onView(target, () => { target.classList.add('nn-in-view'); });
     watchCanvas(['neuron-map'], bitMap);
     Lab.onLang(render);
   }
@@ -202,9 +173,8 @@
     const field = fieldCanvas.getContext('2d');
     const pixels = field.createImageData(gridSize, gridSize);
     const probabilities = new Float64Array(gridSize * gridSize);
-    let examples = dotData(pattern.value), model, history = [], report;
-    let running = false, frame = 0, complete = false, choice = null, feedback = t.ready, lastPaint = 0;
-    let baseline = null, advanced = false;
+    let examples, model, history, report;
+    let running = false, frame = 0, complete = false, interacted = false, feedback = t.ready, lastPaint = 0;
     let architectureKey = '';
 
     function architecture() {
@@ -347,25 +317,15 @@
       renderText();
     }
     function renderText() {
-      el('net-predict').hidden = choice !== null;
-      el('net-prompt').hidden = choice !== null;
-      el('net-tools').hidden = choice === null;
-      el('net-feedback').hidden = choice === null;
       say('net-feedback', feedback);
-      say('net-train', running ? t.pause : complete ? t.again : model?.update ? t.resume : t.train);
-      const canBend = baseline !== null && depth.value === '0' && pattern.value === 'ring';
-      el('net-bend').hidden = !canBend;
-      el('net-train').classList.toggle('nn-primary', !canBend);
-      el('net-more').hidden = !advanced;
-      el('net-baseline').hidden = baseline === null || depth.value === '0' || pattern.value !== 'ring';
+      say('net-train', running ? t.pause : complete ? t.again : model.update ? t.resume : t.train);
       el('net-width').disabled = depth.value === '0';
       const map = pattern.value === 'ring' ? t.ringMap : (pattern.value === 'clusters' ? t.clusterMap : t.spiralMap);
-      say('net-description', Lab.L(map) + (model ? ' ' + Lab.L(t.warm) + separator() + Lab.L(t.cool) + separator().trim() : ''));
-      say('net-caption', model ? t.border : t.dataOnly);
-      say('net-before', baseline === null ? '' : baseline + ' / ' + examples.length);
-      say('net-steps', model?.update ?? 0);
-      say('net-cost', report ? report.loss.toFixed(3) : '—');
-      say('net-accuracy', report ? report.matches + ' / ' + examples.length : '—');
+      say('net-description', Lab.L(map) + ' ' + Lab.L(t.warm) + separator() + Lab.L(t.cool) + separator().trim());
+      say('net-caption', t.border);
+      say('net-steps', model.update);
+      say('net-cost', report.loss.toFixed(3));
+      say('net-accuracy', report.matches + ' / ' + examples.length);
       buildArchitecture();
     }
     function cancel() {
@@ -392,13 +352,9 @@
       if (complete) {
         running = false;
         const fit = model.measure(examples).matches / examples.length >= .95;
-        if (pattern.value === 'ring' && depth.value === '0') {
-          baseline = model.measure(examples).matches;
-          feedback = t.linearRing;
-        }
+        if (pattern.value === 'ring' && depth.value === '0') feedback = t.linearRing;
         else if (fit && pattern.value === 'clusters' && depth.value === '0') feedback = t.clusterFit;
         else feedback = fit ? t.curved : t.partial;
-        if (depth.value !== '0') advanced = true;
       }
       if (now - lastPaint >= (reduced.matches ? 240 : 62) || complete) {
         lastPaint = now;
@@ -413,15 +369,8 @@
       renderText();
       frame = requestAnimationFrame(loop);
     }
-    el('net-predict').addEventListener('click', event => {
-      const button = event.target.closest('[data-border]');
-      if (!button) return;
-      choice = button.dataset.border;
-      prepare(t[choice]);
-      startTraining(t[choice]);
-      el('net-train').focus({ preventScroll: true });
-    });
     el('net-train').addEventListener('click', () => {
+      interacted = true;
       if (running) {
         cancel();
         feedback = t.paused;
@@ -431,41 +380,44 @@
         startTraining(t.working);
       }
     });
-    el('net-bend').addEventListener('click', () => {
-      depth.value = '1';
-      width.value = '8';
-      prepare(t.adding);
-      startTraining(t.adding);
-      el('net-train').focus({ preventScroll: true });
-    });
     el('net-reset').addEventListener('click', () => {
-      cancel();
+      interacted = true;
       pattern.value = 'ring';
       depth.value = '0';
       width.value = '8';
-      complete = advanced = false;
-      choice = model = report = baseline = null;
-      feedback = t.ready;
-      examples = dotData(pattern.value);
-      history = [];
-      el('net-more').open = false;
-      renderText();
-      drawMap();
-      el('net-predict').querySelector('button').focus({ preventScroll: true });
+      prepare(t.ready);
     });
-    [pattern, depth, width].forEach(select => select.addEventListener('change', () => prepare(t.ready)));
+    [pattern, depth, width].forEach(select => select.addEventListener('change', () => {
+      interacted = true;
+      prepare(t.ready);
+      startTraining(t.working);
+    }));
+
+    const rings = dotData('ring');
+    const straight = new Network([2, 1], 71267);
+    for (let i = 0; i < 100; i++) straight.train(rings, .035);
+    const reference = straight.measure(rings).matches + ' / ' + rings.length;
+    prepare(t.ready);
+    onView(el('net-map'), () => {
+      if (!interacted && !reduced.matches) startTraining(t.working);
+    });
     watchCanvas(['net-map', 'net-loss'], () => { drawMap(); drawLoss(); });
     window.addEventListener('labtheme', drawLoss);
-    Lab.onLang(() => { renderText(); drawMap(); drawLoss(); });
+    Lab.onLang(() => {
+      say('net-before', reference);
+      renderText();
+      drawMap();
+      drawLoss();
+    });
   }
 
   function initHill() {
     const rate = el('hill-rate');
     const start = { x: 1.62, z: .94 };
     const loss = ({ x, z }) => .5 * x * x + .32 * z * z;
-    let ball = { ...start }, resting = { ...start }, trail = [{ ...start }], guess = null;
-    let steps = 0, playing = false, timer = 0, move = 0, done = false, explored = false;
-    let feedback = null, prediction = null;
+    let ball = { ...start }, resting = { ...start }, trail = [{ ...start }];
+    let steps = 0, playing = false, timer = 0, move = 0, done = false, interacted = false;
+    let feedback = t.hillChanged;
     const floor = document.createElement('canvas');
     let cachedW = 0, cachedH = 0, cachedRatio = 0;
 
@@ -523,7 +475,7 @@
         base.stroke();
       }
       ctx.drawImage(floor, 0, 0, w, h);
-      if (explored && !playing && !done && feedback === t.hillChanged) {
+      if (!playing && !done) {
         const [x, y] = project(visiblePoint(nextStep(resting, Number(rate.value))), .09);
         ctx.strokeStyle = '#f5fff3';
         ctx.lineWidth = 1.6;
@@ -563,15 +515,9 @@
 
     function render() {
       say('hill-rate-value', Number(rate.value).toFixed(2) + '×');
-      el('hill-predict').hidden = explored;
-      el('hill-prompt').hidden = explored;
-      el('hill-tools').hidden = !explored;
-      el('hill-play').hidden = !explored;
       el('hill-step').disabled = done || playing;
       el('hill-play').disabled = done;
-      el('hill-more').hidden = !explored;
-      el('hill-feedback').hidden = feedback === null;
-      say('hill-feedback', feedback ? [prediction && Lab.L(prediction), Lab.L(feedback)].filter(Boolean).join(' ') : '');
+      say('hill-feedback', feedback);
       say('hill-play', playing ? t.hold : t.roll);
       say('hill-steps', steps);
       say('hill-loss', loss(resting).toFixed(2));
@@ -605,7 +551,6 @@
       const out = Math.abs(next.x) > 2.35 || Math.abs(next.z) > 1.55;
       resting = next;
       steps++;
-      prediction = steps === 1 && guess ? (guess === (lower ? 'lower' : 'higher') ? t.predicted : t.surprised) : null;
       done = out || loss(next) < .002;
       if (out) feedback = t.escaped;
       else if (done) feedback = t.valley;
@@ -619,16 +564,12 @@
       animate(visible);
       render();
     }
-    el('hill-predict').addEventListener('click', event => {
-      const button = event.target.closest('[data-hill]');
-      if (!button) return;
-      guess = button.dataset.hill;
-      explored = true;
+    el('hill-step').addEventListener('click', () => {
+      interacted = true;
       step();
-      rate.focus({ preventScroll: true });
     });
-    el('hill-step').addEventListener('click', step);
     el('hill-play').addEventListener('click', () => {
+      interacted = true;
       if (playing) {
         stop();
         render();
@@ -651,31 +592,29 @@
       trail = [{ ...start }];
       steps = 0;
       done = false;
-      prediction = guess = null;
       feedback = t.hillReady;
       render();
       drawHill();
     }
-    el('hill-reset').addEventListener('click', backUphill);
+    el('hill-reset').addEventListener('click', () => {
+      interacted = true;
+      backUphill();
+    });
     rate.addEventListener('input', () => {
+      interacted = true;
       if (done) backUphill();
       if (playing) stop();
       feedback = t.hillChanged;
-      prediction = null;
       render();
       drawHill();
+    });
+    onView(el('hill-map'), () => {
+      if (!interacted && !reduced.matches) step();
     });
     watchCanvas(['hill-map'], drawHill);
     Lab.onLang(() => { render(); drawHill(); });
   }
 
-  const outcomes = {};
-  for (const prediction of ['predicted', 'surprised']) {
-    for (const result of ['closer', 'farther', 'bouncing', 'tiny', 'valley', 'escaped']) {
-      outcomes[prediction + result] = pair(t[prediction].en + ' ' + t[result].en, t[prediction].zh + ' ' + t[result].zh);
-    }
-  }
-  bank(outcomes);
   initNeuron();
   initNetwork();
   initHill();

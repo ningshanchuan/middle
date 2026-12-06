@@ -51,6 +51,15 @@
     ids.forEach(id => observer.observe(el(id)));
   }
 
+  function onView(host, show) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.intersectionRatio >= .35)) return;
+      observer.disconnect();
+      show();
+    }, { threshold: .35 });
+    observer.observe(host);
+  }
+
   // Train dense layers with tanh hidden units. The final layer produces logits:
   // one for the dot lab (sigmoid), three for the sketch lab (softmax).
   class Network {
@@ -145,5 +154,5 @@
     }
   }
 
-  window.NeuralLesson = { el, pair, bank, rows, readouts, say, clamp, winner, reduced, random, canvas, watchCanvas, Network };
+  window.NeuralLesson = { el, pair, bank, rows, readouts, say, clamp, winner, reduced, random, canvas, watchCanvas, onView, Network };
 })();

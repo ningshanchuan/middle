@@ -1,6 +1,5 @@
-import { $, background, digits, listenRange, path, rng, surface, text, words } from './core.js';
+import { $, background, digits, listenRange, path, rng, surface, text } from './core.js';
 import { branchSegments, drawSierpinski, koch, line, sierpinski, triangle } from './geometry.js';
-import { predict } from './predict.js';
 
 const coastTurn = (level, index) => ((Math.imul(index + 7, 17431) ^ (index >>> 1) ^ (level * 59)) & 4) ? 1 : -1;
 const modelCoast = depth => koch([[.07,.50],[.93,.50]], depth, coastTurn);
@@ -41,26 +40,14 @@ function coastPicture(scene, level, rulers) {
 }
 function setupCoast() {
   const scene = surface('coast-view');
-  const ruler = listenRange('coast-level', level => {
+  listenRange('coast-level', level => {
     const size = 243 / 3 ** level;
     const count = 4 ** level;
     coastPicture(scene, level, true);
     text('coast-ruler', size);
     text('coast-count', digits.format(count));
     text('coast-length', digits.format(size * count));
-  }, level => String(243 / 3 ** level));
-  ruler.update();
-  function show(level) {
-    ruler.input.value = level;
-    ruler.update();
-  }
-  predict('coast', {
-    answer: 1, test: () => show(1), resetView: () => show(0),
-    confirm: words('The total grows from 243 to 324 units. The short ruler follows more bends.',
-      '总长从 243 增加到 324 个模型单位。短尺能沿着更多弯道量。'),
-    rethink: words('Follow the ruler marks. Four short steps go around bends that one long step skips.',
-      '沿着尺子的标记看看。四段短尺绕进了长尺一跨就过去的弯道。')
-  });
+  }, level => String(243 / 3 ** level)).update();
 }
 
 const boxSizes = [4, 8, 16, 32, 64, 128];

@@ -1,6 +1,5 @@
 import { $, background, clamp, digits, fit, growth, listenRange, localize, path, rng, surface, text, words } from './core.js';
 import { branchSegments, line } from './geometry.js';
-import { feedback } from './predict.js';
 
 const radians = degrees => degrees * Math.PI / 180;
 
@@ -41,8 +40,12 @@ function setupPythagoras() {
       g.fill();
       if (level < 6) { g.strokeStyle = '#23353ea8'; g.lineWidth = .75; g.stroke(); }
     }
-    text('pyth-angle-value', angle.value + '°');
-    text('pyth-ratio-value', (ratio.valueAsNumber / 100).toFixed(2));
+    const degrees = angle.value + '°';
+    const sides = (ratio.valueAsNumber / 100).toFixed(2);
+    text('pyth-angle-value', degrees);
+    text('pyth-ratio-value', sides);
+    angle.setAttribute('aria-valuetext', degrees);
+    ratio.setAttribute('aria-valuetext', sides);
   }
   angle.addEventListener('input', () => {
     ratio.value = Math.round(100 * Math.tan(radians(Math.min(angle.valueAsNumber, 90 - angle.valueAsNumber))));
@@ -139,10 +142,10 @@ function plantSpeech({ en, zh }) {
   return ['Replace F with these instructions. ' + en, '把 F 换成这串指令。' + zh];
 }
 export function plantNarration() {
-  return Object.values(plants).map(preset => {
+  return [treeGoal, treeComplete, ...Object.values(plants).map(preset => {
     const [en, zh] = plantSpeech(preset);
     return { en, zh };
-  });
+  })];
 }
 
 function setupLSystem() {
@@ -184,15 +187,20 @@ function setupLSystem() {
   growth('plant', step => { current = step; render(); }, 510);
 }
 
+const treeGoal = words('Try a branch angle of 20° or less.', '试试把分枝角度调到 20° 或更小。');
+const treeComplete = words('★ Tall tree complete. The branches stay close to the trunk.',
+  '★ 高瘦的树完成了。树枝现在更贴近树干。');
+
 function setupTree() {
   const scene = surface('tree-view');
   const { g, w, h } = scene;
   const angle = $('tree-angle');
   const ratio = $('tree-ratio');
-  const goal = words('Try a branch angle of 20° or less.', '试试把分枝角度调到 20° 或更小。');
-  const complete = words('✓ Tall and narrow. The branches now grow closer to the trunk.',
-    '✓ 又高又瘦。树枝现在更贴近树干生长。');
-  const showGoal = feedback($('tree-feedback').parentElement, [goal, complete]);
+  const status = $('tree-feedback');
+  const space = status.previousElementSibling;
+  for (const { en, zh } of [treeGoal, treeComplete]) {
+    space.append(localize(document.createElement('p'), en, zh));
+  }
   let reachedGoal;
   let depth;
   function draw(target = scene) {
@@ -219,7 +227,8 @@ function setupTree() {
     const reached = angle.valueAsNumber <= 20;
     if (reached === reachedGoal) return;
     reachedGoal = reached;
-    showGoal(reached ? complete : goal);
+    const { en, zh } = reached ? treeComplete : treeGoal;
+    localize(status, en, zh);
   }
   updateGoal();
   const angleControl = listenRange('tree-angle', () => { draw(); updateGoal(); }, value => value + '°');

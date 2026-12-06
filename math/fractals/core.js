@@ -100,6 +100,7 @@ export function growth(id, draw, interval = 540) {
   }
   function set(step) {
     input.value = step;
+    input.setAttribute('aria-valuetext', input.value);
     text(id + '-step-value', input.value);
     draw(input.valueAsNumber, timer.playing);
   }

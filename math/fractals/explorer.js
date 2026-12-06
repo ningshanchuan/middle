@@ -1,5 +1,4 @@
 import { $, animation, background, clamp, digits, listenRange, playState, reduced, surface, text, watch, words } from './core.js';
-import { predict } from './predict.js';
 import { orbit } from './escape.js';
 import { line } from './geometry.js';
 import { createRenderer } from './renderer.js';
@@ -37,70 +36,90 @@ export function setupComplex() {
 function setupHero() {
   const stage = $('hero-stage');
   const button = $('hero-play');
-  const prefersStill = reduced.matches;
-  let phase = prefersStill ? .73 : 0;
-  let renderer, readAt = 0, nextDraw = 0, sampleTime = 0, sampleCount = 0, quality = .85;
-  const duration = 27900;
+  const slider = $('hero-depth');
+  const zoomLimit = 300000;
+  const playLabel = words('Play zoom', '播放放大动画');
+  const pauseLabel = words('Pause zoom', '暂停放大');
+  const stepLabel = words('Zoom one step', '逐步放大');
+  let depth = slider.valueAsNumber / 1000;
+  let phase = Math.acos(1 - 2 * depth) / Math.PI;
+  let renderer, readAt = 0, nextDraw = 0, settle;
+  let sampleTime = 0, sampleCount = 0, quality = .85;
+  const duration = 20500;
   const timer = animation(stage, (dt, now) => {
-    phase = (phase + dt / duration) % 1;
+    phase = (phase + dt / duration) % 2;
+    depth = (1 - Math.cos(phase * Math.PI)) / 2;
     if (dt && !renderer?.cpu) {
       sampleTime += dt;
       sampleCount++;
       if (sampleTime > 470) {
         const average = sampleTime / sampleCount;
-        if (average > 20) quality = Math.max(.75, quality * .9);
+        if (average > 20) quality = Math.max(.47, quality * .85);
         if (average < 17.5) quality = Math.min(1, quality + .02);
         sampleCount = sampleTime = 0;
       }
     }
     if (now >= nextDraw && !renderer?.busy) {
-      nextDraw = now + (renderer?.cpu ? 100 : quality <= .8 ? 30 : 0);
+      nextDraw = now + (renderer?.cpu ? 80 : 0);
       render(true);
     }
     if (now >= readAt) { readAt = now + 180; read(); }
-  }, !prefersStill);
+  }, !reduced.matches);
   function view() {
-    const t = Math.min(1, phase / .977);
     const start = { x: -.65, y: .045, span: 2.35 };
-    const blend = 1 - (1 - t) ** 6;
-    return { x: start.x + (sea.x - start.x) * blend, y: start.y + (sea.y - start.y) * blend,
-      span: start.span * (.00078 / start.span) ** t };
+    // Frame the spiral first, then follow the adjacent chain of smaller curls.
+    const tail = { x: -.7453, y: .1127 };
+    const branch = { x: -.74529, y: .113075 };
+    const move = clamp((depth - .60) / .18, 0, 1);
+    const along = move * move * (3 - 2 * move);
+    const blend = 1 - (1 - depth) ** 15;
+    return { x: start.x + (tail.x + (branch.x - tail.x) * along - start.x) * blend,
+      y: start.y + (tail.y + (branch.y - tail.y) * along - start.y) * blend,
+      span: start.span / zoomLimit ** depth };
   }
   function render(moving) {
     if (!renderer) return;
-    const opacity = moving ? Math.min(1, phase * 52, (1 - phase) * 31) : 1;
-    stage.style.setProperty('--fr-film-opacity', opacity);
-    renderer.draw({ view: view(), palette: 'tide', iterations: Math.round((moving ? 82 : 130) + 245 * phase),
-      moving, quality: moving ? quality : 1, minDensity: .75, maxWidth: 880 });
+    renderer.draw({ view: view(), palette: 'tide', colorScale: 1 / (1 + 8 * depth),
+      iterations: Math.round(128 + (moving ? 450 : 570) * depth),
+      moving, quality: moving ? quality : 1, maxWidth: 950 });
   }
-  function read() { text('hero-scale', magnification(2.35 / view().span)); }
+  function read() {
+    const value = magnification(zoomLimit ** depth);
+    slider.value = Math.round(depth * 1000);
+    slider.setAttribute('aria-valuetext', value);
+    text('hero-scale', value);
+  }
   function play(on) {
     timer.playing = on;
-    playState(button, on, words('Play zoom', '播放放大动画'), words('Pause zoom', '暂停放大'));
+    playState(button, on, reduced.matches ? stepLabel : playLabel, pauseLabel);
     if (!on) { render(false); read(); }
   }
-  button.addEventListener('click', () => {
-    if (reduced.matches) {
-      phase = (phase + .19) % .96;
-      render(false);
-      read();
-    } else play(!timer.playing);
-  });
-  reduced.addEventListener('change', () => {
-    if (reduced.matches) play(false);
-    updateReducedLabel();
-  });
-  function updateReducedLabel() {
-    if (reduced.matches) playState(button, false, words('Zoom one step', '逐步放大'), null);
-    else play(timer.playing);
+  function seek(value, moving = false) {
+    depth = value;
+    phase = Math.acos(1 - 2 * depth) / Math.PI;
+    render(moving);
+    read();
   }
+  slider.addEventListener('input', () => {
+    timer.playing = false;
+    playState(button, false, reduced.matches ? stepLabel : playLabel, pauseLabel);
+    seek(slider.valueAsNumber / 1000, true);
+    clearTimeout(settle);
+    settle = setTimeout(() => { if (!timer.playing) render(false); }, 160);
+  });
+  button.addEventListener('click', () => {
+    if (reduced.matches) seek(depth >= 1 ? 0 : Math.min(1, depth + .2));
+    else play(!timer.playing);
+  });
+  reduced.addEventListener('change', () => play(false));
   watch($('hero-view'), visible => {
     if (visible && !renderer) renderer = createRenderer($('hero-view'));
     if (!renderer) return;
     renderer.visible = visible;
     if (visible) { render(timer.playing); read(); }
   });
-  updateReducedLabel();
+  play(timer.playing);
+  read();
 }
 
 function magnification(scale) {
@@ -309,13 +328,6 @@ function setupExplorer() {
   $('mandel-out').addEventListener('click', () => zoom(1 / .55));
   $('julia-in').addEventListener('click', () => reset(inside));
   $('julia-out').addEventListener('click', () => reset(outside));
-  predict('julia', {
-    answer: 1, test: () => reset(outside), resetView: () => reset(inside),
-    confirm: words('The bridges disappear. Inside points give connected Julia sets. Outside points give specks like dust.',
-      '细桥消失了。集合内的点会画出相连的朱利亚集合。集合外的点会画出尘埃般的小点。'),
-    rethink: words('Look for specks where bridges used to be. Moving outside breaks the Julia set apart.',
-      '看看原来有细桥的地方。选到集合外的点时，朱利亚集合就散成了小点。')
-  });
   $('julia-pick').addEventListener('click', event => {
     pickMode = !pickMode;
     event.currentTarget.setAttribute('aria-pressed', String(pickMode));

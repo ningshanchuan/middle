@@ -1,34 +1,32 @@
 (() => {
   'use strict';
-  const { el, pair, bank, say, clamp, winner, random, canvas, watchCanvas, Network } = NeuralLesson;
+  const { el, pair, bank, say, clamp, winner, random, canvas, watchCanvas, onView, reduced, Network } = NeuralLesson;
   const names = [pair('Circle', '圆形'), pair('Triangle', '三角形'), pair('Line', '线段')];
   const text = bank({
-    blank: pair('Draw a shape first. Then give it a label or test it.', '先画一个图形，再给它加标签或让机器猜。'),
+    blank: pair('Draw a shape first, then tap its label.', '先画一个图形，再点它的标签。'),
+    drawing: pair('Follow the small squares as you draw.', '边画边看小格子怎样变化。'),
+    passed: pair('The bot matched the label.', '机器的选择和标签一致。'),
+    heldBack: pair('Latest test drawing', '刚加入的测试图'),
     saved: pair('Saved that drawing. Try a different size, angle, or style.', '这张图存好啦。试试换个大小、角度或画法。'),
     full: pair('That label has 18 drawings. Try another label or reset the lab.', '这个标签已有 18 张图。换个标签试试，或重置实验。'),
     building: pair('Learning from the saved sketches…', '正在用保存的图形训练……'),
     trained: pair('★ Training complete. Here’s the first test doodle.', '★ 训练完成。第一张测试图来啦。'),
     editing: pair('Try a tilted or lopsided drawing. Save it, then train again.', '画一张歪一点的图。存好后再训练。'),
-    dealt: pair('Fresh test doodle. Pick one guess to reveal the bot’s answer.', '新图来啦。选一种图形，看看机器怎么猜。'),
-    testPrompt: pair('What will the bot guess?', '你猜机器会选哪一类？'),
-    custom: pair('Draw on the pad. Pick what you think the bot will guess.', '在画板上画图，再选一个你觉得机器会猜的图形。'),
-    matched: pair('You predicted its guess!', '你猜中了机器的答案！'),
-    differed: pair('The bot picked a different shape.', '机器猜了另一种图形。'),
+    dealt: pair('Here’s a fresh drawing the bot never trained on.', '这张新图没有参加过训练。'),
+    custom: pair('Draw on the pad and watch the scores move.', '在画板上画，看看分数怎样变化。'),
     cleared: pair('Pad cleared. It’s ready for a fresh doodle.', '画板擦干净了。可以画新图啦。'),
     guess: pair('Bot’s guess', '机器猜测'),
     answer: pair('Test label', '测试图的标签'),
-    testMatch: pair('It got this one. Can it handle an even stranger drawing?', '这张猜对了。再来一张更特别的呢？'),
     testMiss: pair('It mixed up the shapes. Try teaching it a similar style.', '它把图形认错了。试试教它认这种画法。'),
     tiles: pair('12 × 12', '12 × 12'),
     tileUnit: pair('pixels', '像素'),
     penDown: pair('Pencil down', '已落笔'),
     penUp: pair('Pencil up', '已抬笔'),
     compareRun: pair('Both bots are training. The new drawings are held back.', '两台机器正在训练。新图留着做测试。'),
+    compareReady: pair('Both bots trained on 18 drawings. Slide to change how many new drawings they see.', '两台机器各练了 18 张图。拖动滑块，调整测试图的数量。'),
     variedWins: pair('The varied group recognized more new drawings.', '用多种画法练习的机器认对了更多新图。'),
     narrowWins: pair('The familiar group recognized more of this test set.', '在这组测试中，常见画法组认对了更多。'),
-    tied: pair('Both bots recognized the same number of new drawings.', '两台机器认对的新图数相同。'),
-    narrowPick: pair('You chose familiar styles.', '你选了常见画法组。'),
-    variedPick: pair('You chose varied styles.', '你选了多种画法组。')
+    tied: pair('Both bots recognized the same number of new drawings.', '两台机器认对的新图数相同。')
   });
 
   const pixels = 12, tileCount = pixels * pixels, padSize = 240;
@@ -37,7 +35,7 @@
     const stop = lang === 'zh' ? '。' : '.';
     const guess = text.guess[lang] + mark + names[best][lang] + stop;
     if (actual === null) return guess;
-    const comment = best === actual ? text.testMatch : text.testMiss;
+    const comment = best === actual ? text.passed : text.testMiss;
     return guess + ' ' + text.answer[lang] + mark + names[actual][lang] + stop + ' ' + comment[lang];
   }
   function encode(strokes) {
@@ -114,8 +112,8 @@
     let strokes = [], ink = null, pointer = null, cursor = [120, 120], keyboard = false, pencil = false;
     let examples = [], model = null, stage = 'teach', busy = false, frame = 0;
     let hasStarter = false, dealt = null, dealIndex = 0, scores = null, feedback = null;
-    let guessed = null;
-    let drawingFrame = 0;
+    let drawingFrame = 0, demo = true, demoLength = Infinity;
+    const sample = starter[1];
 
     function geometry(w, h) {
       const margin = w < 380 ? 12 : 20;
@@ -149,19 +147,9 @@
       ctx.strokeStyle = ctx.fillStyle = '#135e53';
       ctx.lineWidth = Math.max(3.4, 5.8 * scale);
       ctx.lineJoin = ctx.lineCap = 'round';
-      const sample = busy ? examples[0].strokes : strokes;
-      if (!sample.length && !keyboard && stage === 'teach' && !examples.length) {
-        ctx.strokeStyle = '#4b887b';
-        ctx.lineWidth = 1.75;
-        ctx.setLineDash([2, 5]);
-        const cx = x + square * .5, cy = y + square * .5;
-        const r = square * .13;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-      for (const stroke of sample) {
+      const preview = demo ? [sample.strokes[0].slice(0, demoLength)] : strokes;
+      const visibleStrokes = busy ? examples[0].strokes : preview;
+      for (const stroke of visibleStrokes) {
         ctx.beginPath();
         stroke.forEach(([a, b]) => ctx.lineTo(x + a * scale, y + b * scale));
         if (stroke.length === 1) {
@@ -177,7 +165,7 @@
         ctx.stroke();
       }
       ctx.restore();
-      const grid = busy ? examples[0].x : ink;
+      const grid = busy ? examples[0].x : demo ? encode(preview) : ink;
       for (let i = 0; i < tileCount; i++) {
         const amount = grid?.[i] ?? 0;
         ctx.fillStyle = 'hsl(163 33% ' + (90 - 63 * amount) + '%)';
@@ -195,6 +183,7 @@
       drawingFrame = requestAnimationFrame(() => {
         drawingFrame = 0;
         ink = encode(strokes);
+        updateScores();
         drawPad();
       });
     }
@@ -203,7 +192,7 @@
       pencil = false;
       strokes = [];
       ink = dealt = scores = null;
-      guessed = null;
+      demo = false;
       cursor = [120, 120];
       updateDrawing();
     }
@@ -216,11 +205,7 @@
       return [clamp(u, 2, padSize - 2), clamp(v, 2, padSize - 2)];
     }
     function editDrawing() {
-      if (scores || dealt) {
-        scores = dealt = guessed = null;
-        feedback = null;
-        render();
-      }
+      demo = false;
       updateDrawing();
     }
     pad.addEventListener('pointerdown', event => {
@@ -233,6 +218,9 @@
         feedback = text.custom;
         render();
       }
+      demo = false;
+      feedback = stage === 'test' ? text.custom : text.drawing;
+      render();
       keyboard = pencil = false;
       pointer = event.pointerId;
       pad.setPointerCapture(pointer);
@@ -261,6 +249,7 @@
         feedback = text.custom;
         render();
       }
+      demo = false;
       keyboard = true;
       if (event.key === ' ') {
         pencil = !pencil;
@@ -293,30 +282,28 @@
       el('sketch-labels').querySelectorAll('button').forEach(button => { button.disabled = busy; });
       el('sketch-pad').setAttribute('aria-disabled', String(busy));
       counts.forEach((count, i) => say('sketch-count-' + i, count));
-      el('sketch-deal').hidden = dealt !== null && scores === null;
-      el('sketch-own-test').hidden = dealt === null;
-      say('sketch-test-prompt', text.testPrompt);
-      el('sketch-predict').querySelectorAll('button').forEach(button => {
-        button.setAttribute('aria-pressed', String(Number(button.dataset.guess) === guessed));
-        button.disabled = scores !== null;
+      say('sketch-feedback', feedback ?? text.drawing);
+      paintScores();
+    }
+    function paintScores() {
+      if (stage !== 'test') return;
+      el('sketch-bars').querySelectorAll('dd').forEach((row, i) => {
+        row.firstElementChild.value = scores?.[i] ?? 0;
+        say('sketch-score-' + i, scores ? Math.round(scores[i] * 100) + '%' : '—');
       });
-      el('sketch-bars').hidden = !scores;
-      el('sketch-guess-feedback').hidden = !scores;
-      if (scores) {
-        const best = winner(scores);
-        el('sketch-bars').querySelectorAll('dd').forEach((row, i) => {
-          row.firstElementChild.value = scores[i];
-          row.lastElementChild.textContent = Math.round(scores[i] * 100) + '%';
-        });
-        say('sketch-guess-feedback', guessed === best ? text.matched : text.differed);
-        say('sketch-feedback', predictionText(best, dealt?.y ?? null, Lab.lang));
-      } else say('sketch-feedback', feedback ?? '');
+      say('sketch-reading', scores ? predictionText(winner(scores), dealt?.y ?? null, Lab.lang) : text.custom);
+    }
+    function updateScores() {
+      if (stage !== 'test' || !model) return;
+      scores = ink ? Array.from(model.forward(ink)) : null;
+      paintScores();
     }
     function dealCard(message) {
       clearDrawing();
       dealt = cards[dealIndex++ % cards.length];
       strokes = dealt.strokes;
       ink = dealt.x;
+      updateScores();
       feedback = message;
       render();
       drawPad();
@@ -335,7 +322,7 @@
     });
     el('sketch-test').addEventListener('click', () => {
       enterTest(text.dealt);
-      el('sketch-predict').querySelector('button').focus({ preventScroll: true });
+      el('sketch-deal').focus({ preventScroll: true });
     });
     el('sketch-clear').addEventListener('click', () => {
       clearDrawing();
@@ -350,6 +337,8 @@
       dealIndex = 0;
       stage = 'teach';
       clearDrawing();
+      demo = true;
+      demoLength = Infinity;
       feedback = text.cleared;
       el('sketch-own').open = false;
       render();
@@ -399,33 +388,31 @@
           model = candidate;
           busy = false;
           enterTest(text.trained);
-          if (moveFocus) el('sketch-predict').querySelector('button').focus({ preventScroll: true });
+          if (moveFocus) el('sketch-deal').focus({ preventScroll: true });
         }
       }
       frame = requestAnimationFrame(train);
     }
     el('sketch-train').addEventListener('click', trainModel);
-    el('sketch-deal').addEventListener('click', () => {
-      dealCard(text.dealt);
-      el('sketch-predict').querySelector('button').focus({ preventScroll: true });
-    });
+    el('sketch-deal').addEventListener('click', () => dealCard(text.dealt));
     el('sketch-own-test').addEventListener('click', () => {
       clearDrawing();
       feedback = text.custom;
       render();
       pad.focus({ preventScroll: true });
     });
-    el('sketch-predict').addEventListener('click', event => {
-      const button = event.target.closest('[data-guess]');
-      if (!button || scores) return;
-      const moveFocus = document.activeElement === button;
-      const x = encode(strokes);
-      if (model && x) {
-        guessed = Number(button.dataset.guess);
-        scores = Array.from(model.forward(x));
-      } else feedback = text.blank;
-      render();
-      if (scores && moveFocus) el('sketch-deal').focus({ preventScroll: true });
+    onView(pad, () => {
+      if (!demo || busy || reduced.matches) return;
+      let start;
+      function trace(now) {
+        if (!demo || busy) return;
+        start ??= now;
+        const progress = reduced.matches ? 1 : clamp((now - start) / 850, 0, 1);
+        demoLength = 1 + Math.ceil((sample.strokes[0].length - 1) * progress);
+        drawPad();
+        if (progress < 1) requestAnimationFrame(trace);
+      }
+      requestAnimationFrame(trace);
     });
 
     watchCanvas(['sketch-pad'], drawPad);
@@ -433,7 +420,8 @@
   }
 
   function initComparison() {
-    let picked = null, results = null, frame = 0;
+    const count = el('compare-count');
+    let started = false, results;
     const narrow = buildSet(293, [-.15, -.08, 0, .04, .11, .17]);
     const varied = buildSet(293, [-.35, .56, 1.2, 1.78, 2.53, 3.06]);
     const test = buildSet(194, [-1.3, -.75, .39, .99, 1.65, 2.07, 2.75, 3.11]);
@@ -448,48 +436,50 @@
         const left = side * w / 2;
         ctx.fillStyle = side ? '#1b4d47' : '#4b3733';
         ctx.beginPath();
-        ctx.roundRect(left + 5, 5, w / 2 - 10, h - 10, 10);
+        ctx.roundRect(left + 5, 5, w / 2 - 10, h * .64 - 6, 10);
         ctx.fill();
         const lines = set.filter(item => item.y === 2);
-        const scale = Math.min(w / 1100, h / 400);
+        const scale = Math.min(w / 1100, h / 550);
         ctx.lineCap = 'round';
         ctx.lineWidth = 3;
         ctx.strokeStyle = side ? '#a9ffe1' : '#ffcda3';
         lines.forEach((item, i) => {
           const cx = left + w * (i % 3 + .5) / 6;
-          const cy = h * (i < 3 ? .31 : .69);
+          const cy = h * (i < 3 ? .21 : .46);
           ctx.beginPath();
           item.strokes[0].forEach(([x, y]) => ctx.lineTo(cx + (x - 120) * scale, cy + (y - 116) * scale));
           ctx.stroke();
         });
       });
+      const focus = test[Number(count.value) - 1];
+      ctx.fillStyle = '#ddf8f1';
+      ctx.font = '800 14px Nunito, system-ui, sans-serif';
+      ctx.fillText(Lab.L(text.heldBack), 14, h * .84 + 5);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#a9ffe1';
+      ctx.beginPath();
+      const scale = Math.min(.38, h * .0029);
+      focus.strokes[0].forEach(([x, y]) => ctx.lineTo(w * .8 + (x - 120) * scale, h * .83 + (y - 116) * scale));
+      ctx.stroke();
     }
 
     function render() {
-      el('compare-guess').querySelectorAll('button').forEach(button => { button.disabled = picked !== null; });
-      el('compare-results').hidden = !picked;
-      el('compare-results').querySelectorAll('table, p:not([role="status"])').forEach(node => { node.hidden = !results; });
-      if (!picked) return;
-      if (!results) {
-        say('compare-feedback', text.compareRun);
-        return;
+      const shown = Number(count.value);
+      say('compare-count-value', shown + ' / ' + test.length);
+      const matches = results?.map(result => result.test.slice(0, shown).filter(Boolean).length);
+      for (const [i, name] of ['narrow', 'varied'].entries()) {
+        say(name + '-train', results ? results[i].train + ' / 18' : '—');
+        say(name + '-test', results ? matches[i] + ' / ' + shown : '—');
+        el(name + '-test').style.setProperty('--nn-matches', results ? (100 * matches[i] / shown) + '%' : '0%');
       }
-      say('narrow-train', results[0].train + ' / ' + narrow.length);
-      say('narrow-test', results[0].test + ' / ' + test.length);
-      say('varied-train', results[1].train + ' / ' + varied.length);
-      say('varied-test', results[1].test + ' / ' + test.length);
-      ['narrow-test', 'varied-test'].forEach((id, i) => {
-        el(id).style.setProperty('--nn-matches', (100 * results[i].test / test.length) + '%');
-      });
-      const gap = results[1].test - results[0].test;
-      const outcome = gap > 0 ? text.variedWins : gap < 0 ? text.narrowWins : text.tied;
-      say('compare-feedback', Lab.L(text[picked + 'Pick']) + ' ' + Lab.L(outcome));
+      const gap = results ? matches[1] - matches[0] : 0;
+      say('compare-feedback', !results ? (started ? text.compareRun : text.compareReady)
+        : gap > 0 ? text.variedWins : gap < 0 ? text.narrowWins : text.tied);
+      drawPractice();
     }
-    el('compare-guess').addEventListener('click', event => {
-      const button = event.target.closest('[data-compare]');
-      if (!button || picked) return;
-      const restoreFocus = button === document.activeElement;
-      picked = button.dataset.compare;
+    function trainComparison() {
+      if (started) return;
+      started = true;
       render();
       const models = [makeModel(), makeModel()], sets = [narrow, varied];
       function work() {
@@ -497,22 +487,20 @@
         for (let i = 0; i < 10 && models[0].update < 150 && (i === 0 || performance.now() - start < 7); i++) {
           models.forEach((model, j) => model.train(sets[j], .018));
         }
-        if (models[0].update < 150) frame = requestAnimationFrame(work);
+        if (models[0].update < 150) requestAnimationFrame(work);
         else {
-          results = models.map((model, i) => ({ train: model.measure(sets[i]).matches, test: model.measure(test).matches }));
+          results = models.map((model, i) => ({
+            train: model.measure(sets[i]).matches,
+            test: test.map(({ x, y }) => model.predict(x) === y)
+          }));
           render();
-          if (restoreFocus && document.activeElement === document.body) el('compare-reset').focus({ preventScroll: true });
         }
       }
-      frame = requestAnimationFrame(work);
-    });
-    el('compare-reset').addEventListener('click', () => {
-      cancelAnimationFrame(frame);
-      picked = null;
-      results = null;
-      render();
-      el('compare-guess').querySelector('button').focus({ preventScroll: true });
-    });
+      requestAnimationFrame(work);
+    }
+    count.addEventListener('input', render);
+    count.addEventListener('focus', trainComparison);
+    onView(el('compare-art'), trainComparison);
     watchCanvas(['compare-art'], drawPractice);
     Lab.onLang(render);
   }
@@ -524,11 +512,6 @@
       outcomes[best + '/' + actual] = pair(predictionText(best, actual, 'en'), predictionText(best, actual, 'zh'));
     }
   });
-  for (const pick of ['narrowPick', 'variedPick']) {
-    for (const result of ['variedWins', 'narrowWins', 'tied']) {
-      outcomes[pick + result] = pair(text[pick].en + ' ' + text[result].en, text[pick].zh + ' ' + text[result].zh);
-    }
-  }
   bank(outcomes);
   initSketch();
   initComparison();
