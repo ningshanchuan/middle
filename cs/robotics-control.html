@@ -1,0 +1,308 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Robots Stay on Track · 机器人怎样不跑偏 | Genius Classroom 天才课堂</title>
+<meta name="description" content="Tune a line-following robot, catch a falling cart and test a thermostat. 调试循迹机器人、稳住平衡车，测试恒温器。 Free bilingual middle-school lesson.">
+<link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/cs/robotics-control.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/cs/robotics-control.html?lang=zh">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="robotics-control/robotics.css">
+<script src="../shared/catalog.js"></script>
+<script src="../shared/lab.js"></script>
+<script defer src="robotics-control/models.js"></script>
+<script defer src="robotics-control/lesson.js"></script>
+</head>
+<body data-subject="cs" data-topic="robotics-control" class="robotics">
+<div id="lab-nav"></div>
+<header class="hero wrap robotics-hero">
+  <span class="eyebrow" data-zh="信息科技 · 课外拓展">Computer Science · Enrichment</span>
+  <h1 data-zh-html="机器人<em>怎样不跑偏？</em>">How robots <em>stay on track</em></h1>
+  <p class="lead" data-zh="给小车发个指令，看看它能不能跟住黑线。">Send a rover around a bend. Can you keep it on the line?</p>
+</header>
+
+<main class="wrap robotics-main">
+  <section id="track" data-nav="Track" data-nav-zh="循迹赛道" class="robot-card card track-lab">
+    <figure class="track-figure">
+      <div class="track-scene">
+        <h2 class="scene-title" data-zh="循迹赛道">Rover circuit</h2>
+        <canvas id="track-view" width="640" height="424" role="img" aria-labelledby="track-caption"></canvas>
+      </div>
+      <figcaption id="track-caption" class="dark-caption">
+        <span data-zh="车头的两个光点是传感器。亮点线是这次的路线，淡点线是上一次的路线。">The two lights up front are sensors. Bright dots show this run. Faint dots show the last lap.</span>
+      </figcaption>
+    </figure>
+    <div class="track-console">
+      <div class="panel-top">
+        <p class="phase" id="track-phase"></p>
+        <button type="button" id="track-reset" class="robot-btn quiet" data-zh="重置">Reset</button>
+      </div>
+      <h3 id="track-title"></h3>
+      <p id="track-prompt"></p>
+      <div class="robot-actions" id="track-guess" role="group" aria-labelledby="track-title">
+        <button type="button" class="robot-btn" id="track-guess-one" data-prediction="0"></button>
+        <button type="button" class="robot-btn" id="track-guess-two" data-prediction="1"></button>
+      </div>
+      <div class="robot-actions" id="track-next-row" hidden>
+        <button type="button" class="robot-btn" id="track-pause" hidden></button>
+        <button type="button" class="robot-btn primary" id="track-challenge" aria-expanded="false" aria-controls="track-workshop" hidden></button>
+      </div>
+      <p id="track-status" class="robot-status" role="status" hidden></p>
+      <p id="track-observation" hidden></p>
+      <div class="track-meters" id="track-meters" hidden>
+        <div class="sensor-meter"><label id="left-label" data-zh="左侧暗度">Left darkness</label><meter id="sensor-left" aria-labelledby="left-label" min="0" max="100" value="0"></meter><output id="left-number" aria-hidden="true">0%</output></div>
+        <div class="sensor-meter"><label id="right-label" data-zh="右侧暗度">Right darkness</label><meter id="sensor-right" aria-labelledby="right-label" min="0" max="100" value="0"></meter><output id="right-number" aria-hidden="true">0%</output></div>
+        <div class="lap-clock"><span id="clock-label" data-zh="单圈计时">Lap clock</span><output id="track-clock" aria-labelledby="clock-label" aria-live="off">0.0 s</output></div>
+      </div>
+    </div>
+    <div class="track-workshop" id="track-workshop" hidden>
+      <div class="control-workshop">
+        <h3 data-zh="一次试改一项">Test one change</h3>
+        <p data-zh="用同一条赛道试跑。平均偏离越小，车就越贴近黑线。">Test on the same track. A smaller average gap means the rover stayed closer.</p>
+        <div class="robot-controls">
+          <label id="gain-label" for="gain"><span data-zh="转向力度（增益）">Turn strength (gain)</span></label>
+          <output for="gain" id="gain-value" aria-hidden="true">7.0</output>
+          <input id="gain" type="range" min="0.4" max="9" step="0.2" value="7">
+        </div>
+        <details id="track-deeper">
+          <summary data-zh="更多选项：转向规则与微分控制">More options · Steering rules and damping</summary>
+          <label><span data-zh="转向规则">Steering rule</span>
+            <select id="steering">
+              <option value="hard" data-zh="固定幅度转向">Hard turns</option>
+              <option value="p" selected data-zh="比例转向">Proportional turns</option>
+            </select>
+          </label>
+          <p data-zh="小车快冲过黑线时，可以早点减小转向。微分控制会看两侧读数的差变得有多快。">The rover can ease its turn as it nears the line. Derivative control uses how fast the sensor difference changes.</p>
+          <p data-zh="在原赛道上，保持增益为 7.0，再把微分调到 0.40 试试。">On the original track, keep gain at 7.0. Try adding 0.40 of damping.</p>
+          <div class="robot-controls">
+            <label for="brake" data-zh="抑制摆动（微分）">Damping (derivative)</label>
+            <output for="brake" id="brake-value" aria-hidden="true">0.00</output>
+            <input id="brake" type="range" min="0" max="1.2" step="0.05" value="0">
+          </div>
+        </details>
+        <div class="robot-actions">
+          <button type="button" class="robot-btn primary" id="track-tune" data-zh="测试设置">Test settings</button>
+          <button type="button" class="robot-btn" id="track-draw" data-zh="画一条赛道">Draw a track</button>
+          <button type="button" class="robot-btn quiet" id="track-original" hidden data-zh="恢复原赛道">Restore original</button>
+        </div>
+        <div class="draw-box" id="draw-box" hidden>
+          <p id="draw-hint" data-zh="拖画或点出一圈，也可以用方向键画。保存时，首尾会连起来。">Drag, tap, or use arrow keys on the mat. Saving joins the ends.</p>
+          <p id="draw-feedback" class="robot-status" role="status" hidden></p>
+          <div class="robot-actions">
+            <button type="button" class="robot-btn primary" id="draw-save" data-zh="使用这条赛道">Use this track</button>
+            <button type="button" class="robot-btn" id="draw-clear" data-zh="清空草稿">Clear sketch</button>
+            <button type="button" class="robot-btn quiet" id="draw-cancel" data-zh="取消">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div class="trial-workshop">
+        <h3 data-zh="试跑记录">Run log</h3>
+        <div id="track-trials"></div>
+        <p data-zh="模型里的 2 厘米，大约是一枚硬币的宽度。">Two centimeters on this scale is about the width of a coin.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="blocks" data-nav="Robot code" data-nav-zh="机器人程序" class="robot-card card split-lab">
+    <figure class="workshop-visual vacuum-visual">
+      <div class="vacuum-mat" aria-hidden="true">
+        <div class="vacuum-path"></div><div class="vacuum-chair"></div>
+        <div class="vacuum-bot" id="vacuum-bot"><i></i><b></b></div>
+        <div class="vacuum-signal" id="vacuum-signal"></div>
+      </div>
+      <figcaption data-zh="扫地机器人前方有一条椅子腿。">A chair leg is in the vacuum’s path.</figcaption>
+    </figure>
+    <div class="lesson-panel">
+      <h2 data-zh="给扫地机器人写程序">Program the robot vacuum</h2>
+      <p id="block-prompt"></p>
+      <ol class="code-slots" id="code-slots" aria-describedby="block-prompt"></ol>
+      <div class="robot-actions block-choices">
+        <button type="button" class="robot-btn" data-block="act" data-zh="让轮子转向">Turn the wheels</button>
+        <button type="button" class="robot-btn" data-block="sense" data-zh="读取距离">Read the distance</button>
+        <button type="button" class="robot-btn" data-block="think" data-zh="太近就转弯">If too close, turn</button>
+      </div>
+      <div class="robot-actions">
+        <button type="button" class="robot-btn primary" id="block-run" disabled data-zh="运行积木">Run blocks</button>
+        <button type="button" class="robot-btn" id="block-undo" hidden data-zh="撤回上一步">Undo last block</button>
+        <button type="button" class="robot-btn quiet" id="block-reset" data-zh="清空积木">Clear blocks</button>
+      </div>
+      <p id="block-status" class="robot-status" role="status" hidden></p>
+      <p id="block-why" hidden data-zh="这就是感知、判断、行动。电机是执行器，把指令变成动作。">Sense, think, act. The motor is an actuator. It turns a command into movement.</p>
+    </div>
+  </section>
+
+  <section id="balance" data-nav="Balance" data-nav-zh="平衡" class="robot-card card split-lab">
+    <figure class="workshop-visual">
+      <div class="balance-scene" data-fs>
+        <canvas id="balance-view" width="640" height="370" role="img" aria-labelledby="balance-caption"></canvas>
+      </div>
+      <figcaption id="balance-caption" data-zh="观察小车的移动方向，再看杆顶画出的轨迹。">Watch which way the cart moves. Then follow the trail from the tip.</figcaption>
+    </figure>
+    <div class="lesson-panel">
+      <h2 data-zh="接住快倒的杆">Catch the falling pole</h2>
+      <p id="balance-question" data-zh="想象用手掌托住一根扫帚。杆向右倒，小车该往哪边接？">Imagine balancing a broom on your palm. The pole tips right. Which way should the cart move?</p>
+      <div id="balance-guesses" class="robot-actions" role="group" aria-labelledby="balance-question">
+        <button type="button" class="robot-btn" data-balance-guess="left" data-zh="向左">Move left</button>
+        <button type="button" class="robot-btn" data-balance-guess="right" data-zh="向右">Move right</button>
+      </div>
+      <div class="robot-actions" id="balance-actions" hidden>
+        <button type="button" class="robot-btn primary" id="balance-run" hidden data-zh="开启反馈，再推一次">Nudge with feedback</button>
+        <button type="button" class="robot-btn primary" id="balance-free" hidden data-zh="关闭反馈，再推一次">Nudge without feedback</button>
+        <button type="button" class="robot-btn quiet" id="balance-reset" data-zh="重置">Reset</button>
+      </div>
+      <p id="balance-status" class="robot-status" role="status" hidden></p>
+      <p id="balance-why" hidden data-zh="底座会移到杆顶下方。平衡车也是这样：它测出倾斜，再让车轮往那个方向移动。">The base moves under the falling tip. A balancing scooter can sense a lean and move its wheels.</p>
+    </div>
+  </section>
+
+  <section id="heat" data-nav="Thermostat" data-nav-zh="恒温器" class="robot-card card split-lab">
+    <figure class="workshop-visual">
+      <div class="heat-visual">
+        <div class="room-pair">
+          <div class="heat-room" id="room-timer"><span class="room-window" aria-hidden="true"></span><span class="radiator" aria-hidden="true"></span><span id="timer-label" data-zh="定时房间">Timer room</span><output id="timer-temp" aria-labelledby="timer-label" aria-live="off">20.0 °C</output><span id="timer-state"></span></div>
+          <div class="heat-room" id="room-feedback"><span class="room-window" aria-hidden="true"></span><span class="radiator" aria-hidden="true"></span><span id="thermostat-label" data-zh="恒温房间">Thermostat room</span><output id="feedback-temp" aria-labelledby="thermostat-label" aria-live="off">20.0 °C</output><span id="feedback-state"></span></div>
+        </div>
+        <div class="heat-plot" data-nofs>
+          <div class="heat-axis"><span data-zh="22 °C">22 °C</span><span data-zh="20 °C">20 °C</span><span data-zh="18 °C">18 °C</span><span data-zh="16 °C">16 °C</span></div>
+          <canvas id="heat-view" width="560" height="185" role="img" aria-labelledby="heat-caption"></canvas>
+        </div>
+        <div class="heat-time"><span data-zh="0 分钟">0 min</span><span data-zh="16 分钟">16 min</span></div>
+        <div class="heat-key">
+          <span><i class="timer-key"></i><span data-zh="定时">Timer</span></span>
+          <span><i></i><span data-zh="恒温">Thermostat</span></span>
+        </div>
+      </div>
+      <figcaption id="heat-caption" data-zh="虚线是定时房间，实线是恒温房间。两间房的窗同时打开。">The dashed line is the timer room. The solid line is the thermostat room. Both windows open together.</figcaption>
+    </figure>
+    <div class="lesson-panel">
+      <h2 data-zh="开窗试试">Let in a draft</h2>
+      <p id="heat-question" data-zh="两间房都从 20 °C 开始（约 68 °F）。开窗后，哪间更接近原来的温度？">Both rooms start at 20 °C (68 °F). Which stays closer after the windows open?</p>
+      <div class="robot-actions" id="heat-guesses" role="group" aria-labelledby="heat-question">
+        <button type="button" class="robot-btn" data-heat-guess="timer" data-zh="定时房间">Timer room</button>
+        <button type="button" class="robot-btn" data-heat-guess="feedback" data-zh="恒温房间">Thermostat room</button>
+      </div>
+      <div class="robot-actions" id="heat-actions" hidden>
+        <button type="button" class="robot-btn primary" id="heat-run" data-zh="开窗，再比一次">Open windows again</button>
+        <button type="button" class="robot-btn quiet" id="heat-reset" data-zh="重置">Reset</button>
+      </div>
+      <p id="heat-status" class="robot-status" role="status" hidden></p>
+      <div id="heat-why" hidden>
+        <p data-zh="两台暖气功率相同。定时器按时间开关，这叫开环。">Both heaters have the same power. The timer follows a schedule. That is open-loop.</p>
+        <p data-zh="恒温器测量室温再调整加热，这叫闭环。">The thermostat checks the temperature and adjusts the heat. That is closed-loop.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="mars" data-nav="Mars" data-nav-zh="火星车" class="mars-card card robot-card">
+    <div class="mars-grid">
+      <figure>
+        <div class="mars-photo">
+          <img loading="lazy" width="960" height="540" src="robotics-control/perseverance.jpg" alt="Perseverance with its camera mast and six wheels" data-robot-alt="perseverance">
+          <span class="camera-ring" aria-hidden="true"></span>
+        </div>
+        <figcaption><span data-zh="毅力号在火星上自拍。">Perseverance takes a selfie on Mars.</span> ·
+          <a href="https://commons.wikimedia.org/wiki/File:PIA24836_Perseverance%27s_Selfie_at_Rochette.jpg" data-zh="照片：NASA、JPL-Caltech、MSSS">Photo: NASA, JPL-Caltech and MSSS</a> · <span data-zh="公有领域">Public domain</span>
+        </figcaption>
+      </figure>
+      <figure>
+        <div class="mars-photo">
+          <img loading="lazy" width="960" height="640" src="robotics-control/zhurong.jpg" alt="Zhurong rover model with broad solar panels" data-robot-alt="zhurong">
+          <span class="camera-ring" aria-hidden="true"></span>
+        </div>
+        <figcaption><span data-zh="中国科学技术馆的祝融号等比例模型。">Full-size Zhurong model at the China Science and Technology Museum.</span> ·
+          <a href="https://commons.wikimedia.org/wiki/File:Zhurong_rover_mockup_at_CSTM_01.jpg" data-zh="照片：Shujianyang / 维基共享资源">Photo: Shujianyang / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" data-zh="CC BY-SA 4.0（缩放）">CC BY-SA 4.0 (resized)</a>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="lesson-panel">
+      <h2 data-zh="火星上没有黑色引导线">No tape lines on Mars</h2>
+      <p id="mars-question" data-zh="找一找两台车的“眼睛”。它们把什么信息送给程序？">Find the rovers’ “eyes.” What information do they send to the software?</p>
+      <div class="robot-actions mars-choices" role="group" aria-labelledby="mars-question">
+        <button type="button" class="robot-btn" data-mars="cameras" data-zh="地形照片">Pictures of the ground</button>
+        <button type="button" class="robot-btn" data-mars="steering" data-zh="车轮该转多少">How far to turn</button>
+      </div>
+      <p id="mars-status" class="robot-status" role="status" hidden></p>
+      <div class="mars-notes" id="mars-notes" hidden>
+        <div>
+          <h3 data-zh="毅力号">Perseverance</h3>
+          <p data-zh="2021 年着陆于杰泽罗陨石坑。相机帮助它看清地形，绕过岩石。">It landed in Jezero Crater in 2021. Its cameras help it map terrain and drive around rocks.</p>
+          <p><a class="media-link" href="https://www.youtube.com/watch?v=KofTfRGO4Zs" data-zh="观看：毅力号在火星上自主定位（NASA JPL，YouTube）">Watch Perseverance find its location · NASA JPL, YouTube</a></p>
+        </div>
+        <div>
+          <h3 data-zh="祝融号">Zhurong</h3>
+          <p data-zh="2021 年随天问一号着陆于乌托邦平原南部。导航地形相机拍下地貌，帮助规划路线。">It landed in southern Utopia Planitia with Tianwen-1 in 2021. Navigation cameras helped map routes.</p>
+          <p><a class="media-link" href="https://www.bilibili.com/video/BV1P84y1F77z/" data-zh="观看：祝融号驶上火星表面的实拍影像（央视频，哔哩哔哩）">Watch Zhurong roll onto Mars · Yangshipin, Bilibili</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="everyday" data-nav="Everyday loops" data-nav-zh="生活中的反馈" class="robot-card card split-lab examples-lab">
+    <figure class="workshop-visual">
+      <div class="example-art" id="example-art" data-scene="car" aria-hidden="true">
+        <div class="mini-car"><i></i></div>
+        <div class="mini-ball"><i></i></div>
+        <div class="mini-arm"><i></i></div>
+        <div class="mini-shelf"></div>
+      </div>
+      <figcaption id="example-caption"></figcaption>
+    </figure>
+    <div class="lesson-panel">
+      <h2 data-zh="谁在悄悄测量？">What is quietly measuring?</h2>
+      <div class="example-result">
+        <p id="example-prompt"></p>
+        <div class="robot-actions" role="group" aria-labelledby="example-prompt">
+          <button type="button" class="robot-btn" id="example-one"></button>
+          <button type="button" class="robot-btn" id="example-two"></button>
+        </div>
+        <p class="robot-status" id="example-status" role="status" hidden></p>
+      </div>
+      <div class="robot-actions example-choices" id="example-choices" hidden>
+        <button type="button" class="robot-btn" data-example="car" data-zh="汽车上坡">Car on a hill</button>
+        <button type="button" class="robot-btn" data-example="body" data-zh="打完球出汗">After a ball game</button>
+        <button type="button" class="robot-btn" data-example="arm" data-zh="机械臂搬箱">Robot arm</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="review" data-nav="Quiz" data-nav-zh="测验" class="robot-card card lesson-panel">
+    <h2 data-zh="你能让它稳住吗？">Can you keep it steady?</h2>
+    <div class="quiz" id="robot-quiz"></div>
+  </section>
+
+  <section id="resources" class="robot-card card lesson-panel">
+    <h2 data-zh="继续探索">Keep exploring</h2>
+    <ul class="robot-links">
+      <li><a href="iot-sensor-loop.html" data-lab-link data-zh="物联网：传感与反馈">IoT sensor loops</a></li>
+      <li><a href="connected-weather-station.html" data-lab-link data-zh="联网气象站">Connected weather station</a></li>
+      <li><a href="../physics/forces.html" data-lab-link data-zh="力与运动">Forces and motion</a></li>
+      <li><a href="../biology/nervous-endocrine.html" data-lab-link data-zh="人体的神经与激素调节">Nervous and hormonal control</a></li>
+      <li><a href="../astronomy/space-exploration.html" data-lab-link data-zh="太空探索">Space exploration</a></li>
+    </ul>
+    <details>
+      <summary data-zh="模型、资料与课程联系">Models, sources and curriculum</summary>
+      <p data-zh="赛道模拟两个反射式光传感器和转向惯性。平衡杆与室温是简化模型。">The rover models two reflectance sensors and steering lag. The pole and room temperatures are simplified models.</p>
+      <p data-zh="固定幅度急转也叫开关控制。小车测得一侧偏暗时，会向那一侧急转。">Hard turns use on–off (bang-bang) control. A darker reading on one side triggers a sharp turn.</p>
+      <p data-zh="中国课外拓展：信息科技（物联网与控制），物理（运动）。">China enrichment · Information technology (IoT and control) and physics (motion).</p>
+      <p data-zh="美国课外拓展：对比测试并改进模型。用程序把传感器数据变成电机指令。">US enrichment · Compare trials and refine a model. Turn sensor data into motor commands with software.</p>
+      <ul>
+        <li><a href="https://www.nextgenscience.org/pe/ms-ets1-3-engineering-design" data-zh="比较设计测试 · NGSS MS-ETS1-3">Compare design tests · NGSS MS-ETS1-3</a></li>
+        <li><a href="https://www.nextgenscience.org/pe/ms-ets1-4-engineering-design" data-zh="改进模型 · NGSS MS-ETS1-4">Refine a model · NGSS MS-ETS1-4</a></li>
+        <li><a href="https://csteachers.org/wp-content/uploads/2025/03/2017-csta-k12-computer-science-standards-al.pdf#page=13" data-zh="传感器与执行器 · CSTA 2-CS-02">Sensors and actuators · CSTA 2-CS-02</a></li>
+        <li><a href="https://underactuated.mit.edu/acrobot.html" data-zh="麻省理工学院：小车与倒立摆">MIT · Cart and inverted pendulum</a></li>
+        <li><a href="https://science.nasa.gov/resource/how-perseverance-drives-on-mars/" data-zh="NASA：毅力号怎样在火星上行驶">NASA · How Perseverance drives</a></li>
+        <li><a href="https://science.nasa.gov/planetary-science/programs/mars-exploration/mission-timeline/how-we-land-on-mars/" data-zh="NASA：火星着陆点">NASA · Mars landing sites</a></li>
+        <li><a href="https://www.nasa.gov/missions/mars-2020-perseverance/perseverance-rover/nasas-perseverance-now-autonomously-pinpoints-its-location-on-mars/" data-zh="NASA：毅力号自主定位">NASA · Perseverance finds its location</a></li>
+        <li><a href="https://www.cnsa.gov.cn/n6758824/n6759009/n6760412/n6760413/c6840386/content.html" data-zh="国家航天局：天问一号着陆">CNSA · Tianwen-1 landing</a></li>
+        <li><a href="https://www.cnsa.gov.cn/n6758823/n6758838/c6812379/content.html" data-zh="国家航天局：祝融号的科学探测与导航">CNSA · Zhurong’s science and navigation</a></li>
+      </ul>
+    </details>
+  </section>
+</main>
+<div id="lab-footer"></div>
+</body>
+</html>

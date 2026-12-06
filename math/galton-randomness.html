@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Randomness and Order: The Galton Board · 随机中的秩序：高尔顿板 | Genius Classroom 天才课堂</title>
+<meta name="description" content="Drop marbles, trace their paths, and watch patterns emerge from chance. 放下弹珠，追踪路线，发现随机中的规律。 Free bilingual middle school math lesson.">
+<link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/math/galton-randomness.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/math/galton-randomness.html?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://shanchuan.org/middle/math/galton-randomness.html">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="galton-randomness/lesson.css">
+<script src="../shared/catalog.js"></script>
+<script src="../shared/lab.js"></script>
+<script src="galton-randomness/lesson.js" defer></script>
+</head>
+<body data-subject="math" data-topic="galton-randomness">
+<div id="lab-nav"></div>
+<header class="hero wrap gal-hero">
+  <span class="gal-subject" data-zh="数学 · 概率与统计">Math · Probability and statistics</span>
+  <h1 data-zh-html="随机中的秩序<em>高尔顿板</em>">Randomness and Order<em>The Galton Board</em></h1>
+  <p class="lead" data-zh="放一颗弹珠穿过钉阵，再来一场弹珠雨。">Send a marble through the pegs. Then make it rain marbles.</p>
+</header>
+
+<main class="gal-main">
+<section class="wrap" id="board" data-nav="Marbles" data-nav-zh="落弹珠">
+  <div class="gal-machine" data-fs>
+    <div class="gal-panel gal-board-panel">
+      <div class="gal-heading"><h2 data-zh="放下一颗弹珠">Drop a marble</h2></div>
+      <div id="board-guess">
+        <p id="board-prompt" data-zh="弹珠会落在哪儿？点一下你的猜测，放下弹珠。">Where will it land? Tap your guess to drop it.</p>
+        <div class="gal-actions" role="group" aria-labelledby="board-prompt">
+          <button type="button" data-board-guess="middle" data-zh="中间五格">Middle five bins</button>
+          <button type="button" data-board-guess="edge" data-zh="两侧四格">Outer four bins</button>
+        </div>
+      </div>
+      <div id="board-controls" class="gal-actions" hidden>
+        <button type="button" class="gal-primary" id="drop-many" data-zh="落下 200 颗">Drop 200 marbles</button>
+        <button type="button" id="drop-one" data-zh="再落一颗" hidden>Drop another marble</button>
+        <button type="button" id="board-reset" data-zh="重置">Reset</button>
+      </div>
+    </div>
+    <figure class="gal-board-figure">
+      <div class="gal-glass gal-board-glass">
+        <div class="gal-stage-top">
+          <span data-zh="已落入槽中">Marbles landed</span>
+          <output class="gal-number" id="marble-total">0</output>
+        </div>
+        <svg class="gal-board-svg" id="peg-board" viewBox="0 0 360 176" role="img" aria-labelledby="board-caption">
+          <defs>
+            <radialGradient id="peg-glint" cx="32%" cy="27%" r="76%"><stop stop-color="#f8f8d9"/><stop offset=".46" stop-color="#a7c5ba"/><stop offset="1" stop-color="#528b82"/></radialGradient>
+            <radialGradient id="marble-glint" cx="31%" cy="25%" r="75%"><stop stop-color="#fffbee"/><stop offset=".38" stop-color="#ffd979"/><stop offset="1" stop-color="#d17a25"/></radialGradient>
+          </defs>
+          <g id="peg-layout" aria-hidden="true"></g>
+          <path id="marble-trail" class="gal-marble-trail" aria-hidden="true"></path>
+          <g id="moving-marbles" aria-hidden="true"></g>
+        </svg>
+        <div class="gal-chart-bins" data-noread>
+          <div class="gal-hist" id="histogram"></div>
+          <svg class="gal-prediction" aria-hidden="true" viewBox="0 0 360 100" preserveAspectRatio="none"><polyline id="predicted-line"></polyline></svg>
+        </div>
+        <p class="gal-axis" id="bin-axis" data-zh="向右弹的次数（每格一条槽）">Right bounces per marble (one bin per count)</p>
+        <p class="gal-axis" id="path-axis" data-zh="路线数在槽编号的上方" hidden>Route counts appear above the bin numbers</p>
+        <div id="board-key" class="gal-key" hidden>
+          <span><i class="gal-key-bar" aria-hidden="true"></i><span data-zh="实测数量">Observed count</span></span>
+          <span id="prediction-key"><i class="gal-key-dash" aria-hidden="true"></i><span data-zh="理论预计数量">Predicted count</span></span>
+        </div>
+      </div>
+      <figcaption id="board-caption" data-zh="跟着金色弹珠看。槽的编号就是向右弹的次数。">Follow the gold marble. The bin number counts its right bounces.</figcaption>
+      <details id="board-data" class="gal-details gal-data" hidden>
+        <summary data-zh="查看每条槽的数据">Read the bin counts</summary>
+        <table>
+          <thead><tr><th scope="col" data-zh="向右次数">Right bounces</th><th scope="col" data-zh="实测数量">Observed count</th><th scope="col" data-zh="预计数量">Predicted count</th><th scope="col" id="path-table-head" data-zh="路线数" hidden>Paths</th></tr></thead>
+          <tbody id="bin-data"></tbody>
+        </table>
+      </details>
+    </figure>
+    <div class="gal-panel gal-board-notes" id="board-notes" hidden>
+      <p class="gal-feedback" id="board-status" role="status"></p>
+      <p id="last-single" class="gal-last" hidden><span data-zh="上一颗单独落下的弹珠向右弹的次数">Right bounces on the last solo drop</span> <output id="last-bounce-count"></output></p>
+      <div class="gal-insight" id="board-why" hidden>
+        <p data-zh="★ 你做出了一张分布图。每根柱子表示一条槽里的弹珠数。">★ You made a distribution. It shows how many marbles landed in each bin.</p>
+        <p data-zh="左右机会相等时，珠堆通常中间高、两边低，像一口钟。">On a fair board, the pile usually looks like a bell.</p>
+      </div>
+      <details class="gal-details" id="board-options" hidden>
+        <summary data-zh="试试更多设置">Try more options</summary>
+        <p data-zh="先猜珠堆会偏向哪边。把向右概率调到 70%，再落 200 颗。">Which way will the pile lean? Try 70% right and drop 200 marbles.</p>
+        <p data-zh="改变排数或概率会清空记录。">New rows or odds clear the counts.</p>
+        <div class="gal-settings">
+          <label for="peg-rows" data-zh="钉子排数">Peg rows</label><output id="rows-value" for="peg-rows"></output>
+          <input id="peg-rows" type="range" min="3" max="10" value="8">
+          <label for="right-chance" data-zh="每次向右的概率">Chance of bouncing right</label><output id="chance-value" for="right-chance"></output>
+          <input id="right-chance" type="range" min="0" max="100" step="5" value="50">
+          <label for="fall-speed" data-zh="下落动画速度">Animation speed</label><output id="speed-value" for="fall-speed"></output>
+          <input id="fall-speed" type="range" min="1" max="3" value="1">
+        </div>
+        <div class="gal-actions">
+          <button type="button" class="gal-primary" id="drop-settings" data-zh="用这些设置落下 200 颗">Drop 200 with these settings</button>
+          <button type="button" id="show-model" aria-pressed="true" data-zh="显示理论预测">Show prediction</button>
+          <button type="button" id="show-paths" aria-pressed="false" data-zh="显示路线数">Show path counts</button>
+        </div>
+        <p data-zh="每碰一枚钉子，弹珠就重新选向左还是向右。">At each peg, the marble makes a fresh left or right choice.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="paths" data-nav="Paths" data-nav-zh="数路线">
+  <article class="gal-card gal-split">
+    <figure class="gal-figure">
+      <div class="gal-glass gal-path-glass">
+        <svg id="path-board" viewBox="0 0 360 194" role="img" aria-labelledby="path-caption"></svg>
+        <div class="gal-path-row" id="path-counts" data-noread><span>·</span><span>·</span><span>·</span><span>·</span></div>
+      </div>
+      <figcaption id="path-caption" data-zh="找找通往同一条槽的路线。星星标出了目标槽。">Look for routes that meet in the same bin. The star marks the target.</figcaption>
+    </figure>
+    <div class="gal-panel">
+      <div class="gal-heading"><h2 data-zh="三次弹跳，几条路？">Three bounces, how many routes?</h2></div>
+      <p id="path-prompt" data-zh="要到星星所在的槽，得向右弹一次。猜猜有几条路能到？">To reach the star, bounce right once. Guess how many routes take you there.</p>
+      <div class="gal-actions" id="path-guesses" role="group" aria-labelledby="path-prompt">
+        <button type="button" data-path-guess="1">1</button><button type="button" data-path-guess="2">2</button><button type="button" data-path-guess="3">3</button>
+      </div>
+      <div class="gal-actions" id="path-controls" hidden>
+        <button type="button" class="gal-primary" id="path-next" data-zh="描下一条路线">Trace next route</button>
+        <button type="button" id="path-reset" data-zh="重置">Reset</button>
+      </div>
+      <p class="gal-feedback" id="path-status" role="status"></p>
+      <div class="gal-insight" id="path-why" hidden>
+        <p id="path-result" role="status"></p>
+        <p data-zh="从左到右，各条槽的路线数是 1、3、3、1。">From left to right, the bins have 1, 3, 3, and 1 routes.</p>
+        <p data-zh="这就是杨辉三角，也叫帕斯卡三角形。">This is Pascal’s triangle, called Yang Hui’s triangle in China.</p>
+        <p data-zh="每个数等于上方两个数之和。缺一个数，就把它当作零。">Add the two numbers above each spot. Missing neighbors count as zero.</p>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="wrap" id="coin" data-nav="Coin flips" data-nav-zh="抛硬币">
+  <article class="gal-card gal-split gal-flip">
+    <figure class="gal-figure">
+      <div class="gal-glass gal-coin-glass">
+        <div class="gal-stage-top"><span class="gal-medallion" id="coin-face" aria-hidden="true">•</span><strong id="coin-last">Ready to flip</strong></div>
+        <div id="coin-chart-wrap" class="gal-chart" data-nofs>
+          <div class="gal-chart-labels" data-noread><span id="coin-high">100%</span><span id="coin-mid">50%</span><span id="coin-low">0%</span></div>
+          <canvas id="coin-chart" role="img" aria-labelledby="coin-caption"></canvas>
+        </div>
+        <p class="gal-axis"><span data-zh="抛币次数 →">Flips →</span> <output id="coin-total">0</output></p>
+        <div class="gal-coin-stats">
+          <div><span data-zh="正面比例">Heads share</span><output id="coin-share">—</output></div>
+          <div id="coin-gap-stat" hidden><span data-zh="正面次数减反面次数">Heads minus tails</span><output id="coin-gap">—</output></div>
+        </div>
+      </div>
+      <figcaption id="coin-caption">The dashed guide marks 50% heads.</figcaption>
+    </figure>
+    <div class="gal-panel">
+      <div class="gal-heading"><h2 data-zh="抛硬币马拉松">Coin-flip marathon</h2></div>
+      <p id="coin-prompt" data-zh="哪一组的正面比例通常更接近一半？点一下，开始抛币。">Which usually gets closer to half heads? Pick one to start flipping.</p>
+      <div class="gal-actions" id="coin-guesses" role="group" aria-labelledby="coin-prompt">
+        <button type="button" data-coin-guess="short" data-zh="抛 12 次">12 flips</button>
+        <button type="button" data-coin-guess="long" data-zh="抛 3,000 次">3,000 flips</button>
+      </div>
+      <div class="gal-actions" id="coin-controls" hidden>
+        <button type="button" class="gal-primary" id="coin-long" data-zh="继续抛到 3,000 次" hidden>Go to 3,000</button>
+        <button type="button" id="coin-reset" data-zh="重置">Reset</button>
+      </div>
+      <button type="button" id="coin-toggle" class="gal-view-button" data-zh="画出次数差" hidden>Plot the count gap</button>
+      <p class="gal-feedback" id="coin-status" role="status"></p>
+      <div class="gal-insight" id="coin-why" hidden>
+        <dl class="gal-comparison">
+          <div><dt data-zh="抛 12 次的正面比例">Heads after 12 flips</dt><dd><output id="coin-short-share">—</output></dd></div>
+          <div><dt data-zh="抛 3,000 次的正面比例">Heads after 3,000 flips</dt><dd><output id="coin-long-share">—</output></dd></div>
+        </dl>
+        <p data-zh="公平硬币抛得越多，正面比例往往越接近一半。这就是大数定律。">For a fair coin, the share tends toward half. That’s the law of large numbers.</p>
+        <p data-zh="再看看次数差。比例差得很少，次数却可能差得不少。">Try the count gap. A tiny difference in share can hide a big count gap.</p>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="wrap" id="walk" data-nav="Random walks" data-nav-zh="随机游走">
+  <article class="gal-card gal-split">
+    <figure class="gal-figure">
+      <div class="gal-glass gal-canvas-glass" data-nofs>
+        <canvas id="walk-canvas" role="img" aria-labelledby="walk-caption"></canvas>
+        <div class="gal-stage-top gal-canvas-key"><span data-zh="步数">Steps</span><output class="gal-number" id="walk-steps">0</output></div>
+      </div>
+      <figcaption id="walk-caption" data-zh="十字标记是起点。金线追踪其中一个点。">The cross marks the start. The gold trail tracks one dot.</figcaption>
+    </figure>
+    <div class="gal-panel">
+      <div class="gal-heading"><h2 data-zh="让小点走散">Let the dots wander</h2></div>
+      <p id="walk-prompt" data-zh="每个小点随机选方向。一大群点会往哪儿走？">Each dot picks a direction at random. Where will a crowd go?</p>
+      <div class="gal-actions" id="walk-guesses" role="group" aria-labelledby="walk-prompt">
+        <button type="button" data-walk-guess="one" data-zh="一起走向一边">Move to one side</button>
+        <button type="button" data-walk-guess="spread" data-zh="向四周散开">Spread outward</button>
+      </div>
+      <div class="gal-actions" id="walk-controls" hidden>
+        <button type="button" class="gal-primary" id="walk-many" data-zh="放出 1,000 个点" hidden>Release 1,000 dots</button>
+        <button type="button" id="walk-reset" data-zh="重置">Reset</button>
+      </div>
+      <p class="gal-feedback" id="walk-status" role="status"></p>
+      <div class="gal-insight" id="walk-why" hidden>
+        <p><span data-zh="走出虚线圈的小点">Dots outside the dashed ring</span> <output id="walk-outside"></output></p>
+        <p data-zh="每一步都随机选择方向，走出的路线叫随机游走。">A path built from random steps is a random walk.</p>
+        <p data-zh="想象一滴色素在静止的水中慢慢散开。这种现象叫扩散。">Picture color slowly spreading through still water. This spreading is called diffusion.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="gal-card gal-split gal-flip gal-subcard" id="grain">
+    <figure class="gal-figure">
+      <div class="gal-glass gal-canvas-glass" data-nofs>
+        <canvas id="grain-canvas" role="img" aria-labelledby="grain-caption"></canvas>
+        <div class="gal-stage-top gal-canvas-key"><span data-zh="碰撞次数">Bumps</span><output class="gal-number" id="grain-bumps">0</output></div>
+      </div>
+      <figcaption id="grain-caption" data-zh="跟着金色的小颗粒看。小点代表分子。">Follow the gold speck. The small dots stand for molecules.</figcaption>
+    </figure>
+    <div class="gal-panel">
+      <div class="gal-heading"><h2 data-zh="谁在推这颗小颗粒？">What nudges the tiny speck?</h2></div>
+      <p id="grain-prompt" data-zh="分子从各个方向撞击小颗粒。它会怎么动？">Molecules bump the speck from all sides. How will it move?</p>
+      <div class="gal-actions" id="grain-guesses" role="group" aria-labelledby="grain-prompt">
+        <button type="button" data-grain-guess="straight" data-zh="沿直线滑行">Glide straight</button>
+        <button type="button" data-grain-guess="jitter" data-zh="来回抖动">Jiggle around</button>
+      </div>
+      <div class="gal-actions" id="grain-controls" hidden>
+        <button type="button" class="gal-primary" id="grain-run" data-zh="再撞 12 下" hidden>12 more bumps</button>
+        <button type="button" id="grain-reset" data-zh="重置">Reset</button>
+      </div>
+      <p class="gal-feedback" id="grain-status" role="status"></p>
+      <div class="gal-insight" id="grain-why" hidden>
+        <p data-zh="各个方向的撞击不完全抵消，微粒就不停抖动。这叫布朗运动。">Tiny particles jiggle when molecules nudge them unevenly. That’s Brownian motion.</p>
+        <details class="gal-details">
+          <summary data-zh="再想一步：从微粒到热传递">Go deeper: from motion to heat</summary>
+          <p data-zh="1905 年，爱因斯坦解释了这种抖动。后来，佩兰用实验检验了他的预测。">Einstein explained this jiggle in 1905. Perrin later tested the predictions.</p>
+          <p data-zh="热茶杯会渐渐变暖。微粒相互作用，把能量从温度较高处传到较低处。">Picture hot tea warming its cup. Particles pass energy from warmer spots to cooler ones.</p>
+        </details>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="wrap" id="mix" data-nav="Mixing" data-nav-zh="气体混合">
+  <article class="gal-card gal-split">
+    <figure class="gal-figure">
+      <div class="gal-glass gal-canvas-glass" data-nofs>
+        <canvas id="gas-canvas" role="img" aria-labelledby="gas-caption"></canvas>
+        <div class="gal-stage-top gal-canvas-key"><span data-zh="跑到另一边的粒子">On the opposite side</span><output class="gal-number" id="gas-crossed">0%</output></div>
+      </div>
+      <figcaption id="gas-caption" data-zh="圆点和菱形是两种气体。拿开隔板，看看它们去了哪里。">Circles and diamonds are two gases. Remove the divider and see where they go.</figcaption>
+    </figure>
+    <div class="gal-panel">
+      <div class="gal-heading"><h2 data-zh="抽走隔板">Pull the divider</h2></div>
+      <p id="gas-prompt" data-zh="两种气体会各待一边，还是混在一起？点一下你的猜测，抽走隔板。">Will the gases stay apart or mix? Tap your guess to open the divider.</p>
+      <div class="gal-actions" id="gas-guesses" role="group" aria-labelledby="gas-prompt">
+        <button type="button" data-gas-guess="apart" data-zh="各待一边">Stay apart</button>
+        <button type="button" data-gas-guess="mix" data-zh="混在一起">Mix together</button>
+      </div>
+      <div class="gal-actions" id="gas-controls" hidden>
+        <button type="button" class="gal-primary" id="gas-more" data-zh="再观察一会儿" hidden>Watch longer</button>
+        <button type="button" id="gas-reset" data-zh="重置">Reset</button>
+      </div>
+      <p class="gal-feedback" id="gas-status" role="status"></p>
+      <div class="gal-insight" id="gas-why" hidden>
+        <p data-zh="混合的排法有很多种。完全回到原先两边的排法少得多。">There are many ways to mix. Far fewer arrangements put every particle back.</p>
+        <p data-zh="熵的大小和微观排法的多少有关。混合后的状态有更多可能的排法。">More ways to arrange the particles in the same overall state means higher entropy.</p>
+        <details class="gal-details gal-challenge" id="gas-challenge">
+          <summary data-zh="挑战：12 个粒子能自己归位吗？">Challenge: can all 12 particles go home?</summary>
+          <p data-zh="每个粒子对应一次公平抛币。抛到正面就算归位（✓）。">Imagine a fair flip for each particle. Heads marks it back home (✓).</p>
+          <div id="gas-home-grid" class="gal-home-grid" aria-hidden="true"></div>
+          <div class="gal-actions">
+            <button type="button" class="gal-primary" id="gas-sample" data-zh="抽样看 1 次">Sample once</button>
+            <button type="button" id="gas-sample-many" hidden data-zh="抽样看 100 次">Sample 100 times</button>
+            <button type="button" id="gas-sample-reset" hidden data-zh="清空抽样">Clear samples</button>
+          </div>
+          <div id="gas-sample-results" class="gal-comparison" hidden role="status">
+            <div><span data-zh="最近一次归位的粒子数">Last sample back home</span> <output id="gas-sample-last"></output></div>
+            <div><span data-zh="恰好全归位的样本数">Samples with all 12 home</span> <output id="gas-sample-hits"></output></div>
+          </div>
+          <details class="gal-details" id="gas-odds" hidden>
+            <summary data-zh="全归位的概率是多少？">Reveal the odds</summary>
+            <p data-zh="抛 12 次公平硬币，全是正面的概率是 4,096 分之一。">The chance of 12 heads in 12 fair flips is 1 in 4,096.</p>
+            <p data-zh="每多一个粒子，全归位的概率就减半。">Each extra particle cuts the chance in half.</p>
+          </details>
+        </details>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="wrap" id="tokens" data-nav="Token challenge" data-nav-zh="代币挑战">
+  <article class="gal-card gal-token">
+    <div class="gal-panel">
+      <div class="gal-heading"><h2 data-zh="街机游戏划算吗？">Can you beat this arcade game?</h2></div>
+      <p id="token-prompt" data-zh="用公平硬币抛很多次，代币总数会增加还是减少？">After many fair flips, will your arcade tokens go up or down?</p>
+      <div class="gal-actions" id="token-guesses" role="group" aria-labelledby="token-prompt">
+        <button type="button" data-token-guess="gain" data-zh="增加">Gain tokens</button>
+        <button type="button" data-token-guess="lose" data-zh="减少">Lose tokens</button>
+      </div>
+      <div class="gal-actions" id="token-controls" hidden>
+        <button type="button" class="gal-primary" id="token-many" data-zh="翻 100 次" hidden>Flip 100</button>
+        <button type="button" id="token-one" data-zh="再抛一次" hidden>Flip once more</button>
+        <button type="button" id="token-reset" data-zh="重置">Reset</button>
+      </div>
+      <p class="gal-feedback" id="token-status" role="status"></p>
+      <div class="gal-insight" id="token-why" hidden>
+        <p data-zh="把加 2 枚和扣 3 枚取平均，每次少半枚。这个长期平均叫期望值。">Average the two rewards: you lose half a token per flip over time. That average is the expected value.</p>
+        <p data-zh="赌场的规则优势也是这个道理。玩很多次时，规则让赌场平均占优。">A casino’s house edge works the same way. The rules favor the casino over many plays.</p>
+      </div>
+    </div>
+    <div class="gal-glass gal-token-glass">
+      <div class="gal-payout"><div><span data-zh="正面加代币">Heads adds tokens</span><strong>+2</strong></div><div><span data-zh="反面扣代币">Tails costs tokens</span><strong>−3</strong></div></div>
+      <div class="gal-token-meter" aria-hidden="true"><span id="token-meter-fill"></span></div>
+      <div class="gal-token-run"><span><strong id="token-last"></strong> <output id="token-change"></output></span><span id="token-coins" aria-hidden="true"></span></div>
+      <dl class="gal-coin-stats">
+        <div><dt data-zh="净增减（枚）">Net tokens</dt><dd><output id="token-balance">0</output></dd></div>
+        <div><dt data-zh="每次平均增减（枚）">Average tokens per flip</dt><dd><output id="token-average">—</output></dd></div>
+      </dl>
+    </div>
+  </article>
+</section>
+
+<section class="wrap" id="field" data-nav="Real boards" data-nav-zh="实物观察">
+  <article class="gal-card gal-split gal-field">
+    <figure class="gal-figure gal-photo">
+      <img id="board-photo" src="galton-randomness/galton-board.png" width="746" height="1180" loading="lazy" alt="A clear Galton board with metal beads piled tallest in the middle bins.">
+      <figcaption data-zh="找找这块高尔顿板上最高的珠堆。">Find the tallest pile in this real Galton board.</figcaption>
+      <ul class="photo-credit">
+        <li><a href="https://commons.wikimedia.org/wiki/File:GaltonBoard.png" data-zh="马克·赫布纳 · 维基共享资源">Mark Hebner · Wikimedia Commons</a></li>
+        <li><a href="https://creativecommons.org/licenses/by-sa/4.0/" data-zh="知识共享署名—相同方式共享 4.0">CC BY-SA 4.0</a></li>
+      </ul>
+    </figure>
+    <div class="gal-panel">
+      <div class="gal-heading"><h2 data-zh="看真的珠子落下来">Watch real beads fall</h2></div>
+      <p data-zh="先在照片里找找钟形珠堆，再看看它是怎样堆起来的。">Look for the bell shape in the photo. Then watch it form in motion.</p>
+      <a class="gal-link" href="https://www.youtube.com/watch?v=6YDHBFVIvIs" target="_blank" rel="noopener"><strong data-zh="观看高尔顿板 ↗">Watch the Galton board ↗</strong><span data-zh="英国数学及其应用学会 · 英语视频">Institute of Mathematics and its Applications · English video</span></a>
+      <a class="gal-link" href="https://www.youtube.com/watch?v=4GkuYWdH8r4" target="_blank" rel="noopener"><strong data-zh="用显微镜看布朗运动 ↗">See Brownian motion under a microscope ↗</strong><span data-zh="英国物理学会和英国 STEM 学习中心 · 英语视频">Institute of Physics and UK STEM Learning · English video</span></a>
+    </div>
+  </article>
+</section>
+
+<section class="wrap" id="check" data-nav="Quiz" data-nav-zh="小测验">
+  <div class="gal-card gal-quiz">
+    <div class="gal-heading"><h2 data-zh="你发现规律了吗？">Can you spot the pattern?</h2></div>
+    <div class="quiz" id="quiz"></div>
+  </div>
+  <h3 class="gal-related-title" data-zh="接着探索">Keep exploring</h3>
+  <div class="gal-related">
+    <a href="probability.html" data-lab-link data-zh="概率">Probability</a>
+    <a href="statistics.html" data-lab-link data-zh="统计">Statistics</a>
+    <a href="paradoxes.html" data-lab-link data-zh="数学悖论">Math paradoxes</a>
+    <a href="fractals.html" data-lab-link data-zh="分形">Fractals</a>
+    <a href="../biology/diffusion.html" data-lab-link data-zh="扩散">Diffusion</a>
+    <a href="../physics/heat-transfer.html" data-lab-link data-zh="热传递">Heat transfer</a>
+  </div>
+  <details class="gal-details gal-sources">
+    <summary data-zh="课程联系与参考资料">Curriculum and sources</summary>
+    <p data-zh="中国初中课程拓展：概率初步、统计、分子热运动。">China middle school enrichment. Connects probability, statistics, and thermal motion.</p>
+    <p><span data-zh="美国共同核心标准拓展：描述分布，用长期相对频率估计概率。">US Common Core enrichment. Describe distributions. Estimate chances from long-run frequencies.</span> <a href="https://www2.cde.ca.gov/cacs/id/web/469" data-zh="6.SP.2">6.SP.2</a> · <a href="https://www2.cde.ca.gov/cacs/id/web/507" data-zh="7.SP.6">7.SP.6</a></p>
+    <ul>
+      <li><a href="https://www.physics.wisc.edu/ingersollmuseum/exhibits/mechanics/probability/" data-zh="威斯康星大学物理博物馆 · 高尔顿板">UW–Madison Physics Museum · Probability board</a></li>
+      <li><a href="https://physicslabs.colorado.edu/demos/thermodynamics/kinetic-theory/" data-zh="科罗拉多大学物理实验室 · 气体分子运动">University of Colorado Boulder · Kinetic theory demos</a></li>
+      <li><a href="https://history.aip.org/exhibits/einstein/essay-brownian.htm" data-zh="美国物理联合会 · 爱因斯坦、佩兰与布朗运动">American Institute of Physics · Einstein, Perrin, and Brownian motion</a></li>
+      <li><a href="https://openstax.org/books/statistics/pages/4-3-binomial-distribution-optional" data-zh="OpenStax · 二项分布">OpenStax · Binomial distribution</a></li>
+      <li><a href="https://openstax.org/books/chemistry-2e/pages/16-2-entropy" data-zh="OpenStax · 熵与微观状态">OpenStax · Entropy and microstates</a></li>
+    </ul>
+  </details>
+</section>
+</main>
+<div id="lab-footer"></div>
+</body>
+</html>

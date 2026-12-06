@@ -1,0 +1,424 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complex Adaptive Systems: Ants, Flocks and Crowds · 复杂自适应系统：蚁群、鸟群与人群 | Genius Classroom 天才课堂</title>
+<meta name="description" content="Race two ant trails, steer a flock, and make a traffic jam from one tap. 比较蚁群的两条路线，调节鸟群规则，看看一次减速怎样引起堵车。">
+<link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/cs/complex-systems.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/cs/complex-systems.html?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://shanchuan.org/middle/cs/complex-systems.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Complex Adaptive Systems · 复杂自适应系统">
+<meta property="og:description" content="Race two ant trails. Steer a flock. Find the small rules behind big patterns.">
+<meta property="og:url" content="https://shanchuan.org/middle/cs/complex-systems.html">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="complex-systems/field.css">
+<script src="../shared/catalog.js"></script>
+<script src="../shared/lab.js"></script>
+<script defer src="complex-systems/models.js"></script>
+<script defer src="complex-systems/scenes.js"></script>
+<script defer src="complex-systems/field.js"></script>
+</head>
+<body data-subject="cs" data-topic="complex-systems">
+<div id="lab-nav"></div>
+<main class="field" id="field">
+  <section class="wrap field-section" id="ants" data-nav="Ants" data-nav-zh="蚁群">
+    <header class="field-hero">
+      <h1><span data-zh="复杂自适应系统">Complex Adaptive Systems</span><span data-zh="蚁群、鸟群与人群">Ants, Flocks and Crowds</span></h1>
+      <p data-zh="一块饼干屑，两座桥。蚂蚁会走哪座桥？">One cookie crumb. Two bridges. Where will the ants go?</p>
+    </header>
+    <div class="field-card">
+      <div class="field-workbench">
+        <figure class="field-figure">
+          <div class="field-stage ant-stage">
+            <canvas id="ants-canvas" width="660" height="385" role="img" aria-labelledby="ant-caption"></canvas>
+            <div id="bridge-tags" aria-hidden="true" class="map-tags">
+              <span class="tag-nest" data-zh="蚁巢">Nest</span><span class="tag-food" data-zh="食物">Food</span>
+            </div>
+          </div>
+          <figcaption id="ant-caption" data-zh="亮点是气味痕迹。带着金色小点的蚂蚁正把食物带回家。">Glowing dots mark scent. Ants carrying gold specks are bringing food home.</figcaption>
+          <div id="garden-tools" hidden>
+            <p id="garden-hint" data-zh="点一下地图。也可以用方向键选位置，再按回车。">Tap the map, or use the arrow keys and press Enter.</p>
+            <div class="field-actions" role="group" aria-label="Garden tools" data-label="garden-tools">
+              <button type="button" data-tool="food" aria-pressed="true" data-zh="放食物">Place food</button>
+              <button type="button" data-tool="rock" aria-pressed="false" data-zh="放石头">Place rock</button>
+              <button type="button" data-tool="erase" aria-pressed="false" data-zh="擦除">Erase</button>
+            </div>
+            <p id="garden-status" class="field-feedback" role="status"></p>
+            <div class="cursor-position" id="garden-position" role="status" aria-atomic="true" hidden>
+              <span data-zh="列">Column</span> <span id="garden-column"></span>
+              · <span data-zh="行">Row</span> <span id="garden-row"></span>
+            </div>
+            <details class="field-details" id="garden-pad">
+              <summary data-zh="用按钮移动地图光标">Move the cursor with buttons</summary>
+              <div class="field-actions garden-pad">
+                <button type="button" data-direction="ArrowLeft" data-zh="← 左">← Left</button>
+                <button type="button" data-direction="ArrowRight" data-zh="右 →">Right →</button>
+                <button type="button" data-direction="ArrowUp" data-zh="↑ 上">↑ Up</button>
+                <button type="button" data-direction="ArrowDown" data-zh="↓ 下">↓ Down</button>
+                <button type="button" id="garden-apply" data-zh="在此使用所选工具">Use selected tool here</button>
+              </div>
+            </details>
+          </div>
+        </figure>
+        <div class="field-controls">
+          <h2 data-zh="双桥挑战">The two-bridge challenge</h2>
+          <div class="prediction" id="ant-predict">
+            <p id="ant-question" data-zh="猜猜哪座桥会更热闹。点下去，蚁群就出发。">Pick the busier bridge to send the ants out.</p>
+            <div class="field-actions" role="group" aria-labelledby="ant-question">
+              <button type="button" data-ant-guess="0" data-zh="上面的短桥">Upper, shorter bridge</button>
+              <button type="button" data-ant-guess="1" data-zh="下面的长桥">Lower, longer bridge</button>
+            </div>
+          </div>
+          <div id="ant-data" hidden>
+            <div class="route" data-route="0"><span data-zh="短桥出发次数">Short bridge trips out</span><output id="short-count">0</output><span class="route-track" aria-hidden="true"><i></i></span></div>
+            <div class="route" data-route="1"><span data-zh="长桥出发次数">Long bridge trips out</span><output id="long-count">0</output><span class="route-track" aria-hidden="true"><i></i></span></div>
+          </div>
+          <div class="field-meter"><span data-zh="搬回的食物（份）">Food delivered (pieces)</span><output id="ant-delivered">0</output></div>
+          <p id="ant-feedback" class="field-feedback" role="status"></p>
+          <div class="field-actions" id="ant-run-actions" hidden>
+            <button type="button" class="field-primary" id="ant-play"></button>
+            <button type="button" id="ant-reset" data-zh="重置蚁群">Reset ants</button>
+          </div>
+        </div>
+      </div>
+      <div class="field-reveal" id="ant-reveal" hidden>
+        <p><dfn data-zh="信息素">Pheromone</dfn> <span data-zh="蚂蚁带着食物回家时留下的气味信号。往返越快，痕迹补得越勤。">A scent signal ants leave on trips home with food. Faster trips refresh it sooner.</span></p>
+        <p><dfn data-zh="正反馈">Positive feedback</dfn> <span data-zh="气味越浓，跟着走的蚂蚁就越多。它们又会留下更多气味。">More scent draws more ants, and those ants leave still more scent.</span></p>
+        <p><dfn data-zh="自组织">Self-organization</dfn> <span data-zh="不用带头的蚂蚁，整群也能自己形成路线。">The trail forms without a leader.</span></p>
+        <details class="field-details" id="ant-more">
+          <summary data-zh="试试无气味对照，或布置蚂蚁花园">Try a scent-free race or build an ant garden</summary>
+          <div class="field-actions" role="group" aria-label="Ant experiments" data-label="ant-modes">
+            <button type="button" data-ant-mode="trail" data-zh="双桥 · 有气味">Bridges · scent on</button>
+            <button type="button" data-ant-mode="plain" data-zh="双桥 · 无气味">Bridges · scent off</button>
+            <button type="button" data-ant-mode="garden" data-zh="蚂蚁花园">Ant garden</button>
+          </div>
+          <details class="field-details" id="ant-sliders">
+            <summary data-zh="挑战 · 改变气味的扩散和消散">Challenge · Change how scent moves</summary>
+            <p data-zh="气味很快就散了，蚂蚁还能跟着走吗？调一个滑块，再试一次。">Can ants follow a trail that fades fast? Adjust one slider and replay.</p>
+            <div class="field-sliders">
+              <label><span data-zh="气味消散速度">Scent fade speed</span><output id="fade-value"></output><input type="range" id="fade" min="0" max="10" value="3"></label>
+              <label><span data-zh="气味扩散速度">Scent spread speed</span><output id="scent-spread-value"></output><input type="range" id="scent-spread" min="0" max="10" value="2"></label>
+            </div>
+            <button type="button" class="field-primary" id="ant-tune" data-zh="用这些设置重跑">Replay with these settings</button>
+          </details>
+          <p id="garden-challenge" data-zh="在亮起的路线上放块石头。蚂蚁能绕过去吗？" hidden>Put a rock on a glowing trail. Can the ants go around?</p>
+          <div class="field-comparison" id="bridge-comparison" hidden>
+            <p data-zh="两种模式下，短桥的出发次数各占多少？">How often did ants pick the short bridge?</p>
+            <div class="field-meter"><span data-zh="有气味时">Scent on</span><output id="scent-on">—</output></div>
+            <div class="field-meter"><span data-zh="无气味时">Scent off</span><output id="scent-off">—</output></div>
+          </div>
+          <details class="field-details">
+            <summary data-zh="把一只蚂蚁的规则写成步骤">Write one ant’s rule as steps</summary>
+            <ol>
+              <li data-zh="寻找食物时，闻一闻附近。气味越浓，越可能朝那边走。">While searching, check nearby scent. Stronger scents make a step more likely.</li>
+              <li data-zh="找到食物就带回巢，沿途留下气味。">If you find food, carry it home and leave scent.</li>
+              <li data-zh="每过一步，气味都会扩散、变淡。">Each tick, spread and fade the scent.</li>
+            </ol>
+            <p data-zh="给这只蚂蚁画张流程图。花园里的返程蚂蚁用格子距离找回去的路。">Draw a flowchart for one ant. Returning garden ants use grid distances to get home.</p>
+            <p data-zh="在模型里，走短桥要 39 步，走长桥要 61 步。">The short bridge takes 39 model steps. The long one takes 61.</p>
+            <p data-zh="蚂蚁走长桥要多花约一半的时间。">That’s about half again as long.</p>
+            <p data-zh="较短的路常占上风。早期偶然形成的浓气味也有可能让长路胜出。">Short routes often win. An early scent buildup can sometimes favor a longer route.</p>
+          </details>
+          <details class="field-details">
+            <summary data-zh="看看真正的蚁路">See a real ant trail</summary>
+            <figure class="field-figure trail-photo">
+              <img loading="lazy" src="complex-systems/ants-on-branch.jpg" width="960" height="720" alt="Ants moving along a branch" data-alt="antPhoto">
+              <figcaption><span data-zh="沿树枝行走的蚂蚁">Ants on a branch</span> · <a href="https://commons.wikimedia.org/wiki/File:Ants_chasing_food.jpg" data-zh="照片：克里斯蒂娜-埃莱娜·乔乔阿巴 / 维基共享资源">Photo: Cristina-Elena Cocioaba / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by/4.0/" data-zh="CC BY 4.0">CC BY 4.0</a></figcaption>
+            </figure>
+          </details>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap field-section" id="flock" data-nav="Flock" data-nav-zh="鸟群">
+    <div class="field-card">
+      <div class="field-workbench">
+        <figure class="field-figure">
+          <div class="field-stage"><canvas id="flock-canvas" width="660" height="385" role="img" aria-labelledby="flock-caption"></canvas></div>
+          <figcaption id="flock-caption" data-zh="盯住一个尖头。看看哪些近邻渐渐和它同向移动。">Follow one pointed nose. See which neighbors start moving the same way.</figcaption>
+        </figure>
+        <div class="field-controls">
+          <h2 data-zh="这群鸟能一起飞吗？">Can this flock fly together?</h2>
+          <div class="prediction" id="flock-predict">
+            <p id="flock-question" data-zh="这些鸟朝着不同的方向。过一会儿会变成什么样？">These birds point every which way. What will they look like in a moment?</p>
+            <div class="field-actions" role="group" aria-labelledby="flock-question">
+              <button type="button" data-flock-guess="yes" data-zh="更多鸟会朝同一方向">More point the same way</button>
+              <button type="button" data-flock-guess="no" data-zh="还是朝着不同方向">Still pointing all over</button>
+            </div>
+          </div>
+          <div class="field-meter"><span data-zh="近邻朝向一致度">Nearby heading match</span><output id="flock-match">—</output></div>
+          <p id="flock-feedback" class="field-feedback" role="status"></p>
+          <div class="field-actions" id="flock-actions" hidden>
+            <button type="button" class="field-primary" id="flock-play"></button>
+            <button type="button" id="flock-reset" data-zh="重置鸟群">Reset flock</button>
+          </div>
+        </div>
+      </div>
+      <div class="field-reveal" id="flock-reveal" hidden>
+        <p><dfn data-zh="对齐">Alignment</dfn> <span data-zh="小鸟转向，朝近邻的方向飞。">Birds steer toward their neighbors’ direction.</span></p>
+        <p><dfn data-zh="涌现">Emergence</dfn> <span data-zh="许多小互动形成群体规律，比如一群鸟逐渐同向飞。">Small interactions make a group pattern, like birds falling into step.</span></p>
+        <details class="field-details" id="flock-more">
+          <summary data-zh="换成鱼群或飞虫群试试">Try a fish school or insect swarm</summary>
+          <div class="field-actions" role="group" aria-label="Flock presets" data-label="flock-presets">
+            <button type="button" data-flock-mode="birds" data-zh="鸟群">Bird flock</button>
+            <button type="button" data-flock-mode="fish" data-zh="鱼群">Fish school</button>
+            <button type="button" data-flock-mode="swarm" data-zh="飞虫群">Insect swarm</button>
+          </div>
+          <p data-zh="捕食者出现时，哪一部分先动？用鸟群和鱼群各试一次。">What moves first when a predator appears? Try birds and fish.</p>
+          <div class="field-actions"><button type="button" id="predator"></button></div>
+          <details class="field-details" id="flock-tuning">
+            <summary data-zh="挑战 · 调一条规则">Challenge · Tune one rule</summary>
+            <p data-zh="调低对齐强度。同向的近邻比例会怎么变？">Turn down alignment. What happens to the matching percentage?</p>
+            <div class="field-sliders">
+              <label><span data-zh="分离 · 拉开距离">Separation · give space</span><output id="separation-value"></output><input type="range" id="separation" min="0" max="10" value="6"></label>
+              <label><span data-zh="对齐 · 朝同一方向">Alignment · match heading</span><output id="alignment-value"></output><input type="range" id="alignment" min="0" max="10" value="8"></label>
+              <label><span data-zh="聚合 · 靠近同伴">Cohesion · move closer</span><output id="cohesion-value"></output><input type="range" id="cohesion" min="0" max="10" value="4"></label>
+            </div>
+            <p data-zh="如果两只近邻的朝向相差不超过 45 度，就算同向。想想直角的一半。">A pair matches within 45 degrees. Picture half a right angle.</p>
+          </details>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap field-section" id="traffic" data-nav="Traffic" data-nav-zh="车流">
+    <div class="field-card">
+      <div class="field-workbench">
+        <figure class="field-figure">
+          <div class="field-stage"><canvas id="traffic-canvas" width="660" height="385" role="img" aria-labelledby="traffic-caption"></canvas></div>
+          <figcaption id="traffic-caption" data-zh="车沿顺时针走。白色尾线标出慢车。跟着这些标记，看看减速往哪边传。">Cars travel clockwise. White tails mark slow cars. Follow the marks around the ring.</figcaption>
+        </figure>
+        <div class="field-controls">
+          <h2 data-zh="没有路障也会堵车？">A jam with no roadblock?</h2>
+          <div class="prediction" id="traffic-predict">
+            <p id="traffic-question" data-zh="想象放学时接孩子的车队。一辆车轻踩刹车。减速会往哪边传？">Picture the school pickup line. One car taps its brakes. Which way will the slowdown travel?</p>
+            <div class="field-actions" role="group" aria-labelledby="traffic-question">
+              <button type="button" data-traffic-guess="forward" data-zh="跟着车往前传">Forward with the cars</button>
+              <button type="button" data-traffic-guess="back" data-zh="往后面的车传">Backward through the cars</button>
+            </div>
+          </div>
+          <div class="field-meter"><span data-zh="慢车数（共 20 辆）">Slow cars (out of 20)</span><output id="traffic-slow">0</output></div>
+          <p id="traffic-feedback" class="field-feedback" role="status"></p>
+          <div class="field-actions" id="traffic-actions" hidden>
+            <button type="button" class="field-primary" id="traffic-play"></button>
+            <button type="button" id="traffic-reset" data-zh="重置车流">Reset traffic</button>
+          </div>
+        </div>
+      </div>
+      <div class="field-reveal" id="traffic-reveal" hidden>
+        <p><strong data-zh="哪条规则最关键？">Which rule did the work?</strong> <span data-zh="每位司机只看前车的距离。后面的车依次刹车，堵车波就向后传。">Each driver reacts to the gap ahead. Braking passes to the cars behind.</span></p>
+        <p><dfn data-zh="幽灵堵车">Phantom jam</dfn> <span data-zh="没遇到路障也能堵车。车向前，堵车的位置却向后移。">A jam that forms on a clear road. Cars move forward while the jam moves backward.</span></p>
+        <details class="field-details" id="traffic-more">
+          <summary data-zh="挑战 · 试试更快作出反应">Challenge · Try faster braking</summary>
+          <div class="field-sliders">
+            <label><span data-zh="司机反应时间">Driver reaction time</span><output id="reaction-value"></output><input type="range" id="reaction" min="0.2" max="1.6" step="0.1" value="1.4"></label>
+          </div>
+          <div class="field-actions"><button type="button" class="field-primary" id="traffic-again" data-zh="用这个反应时间重跑">Replay with this delay</button></div>
+          <p data-zh="试试 0.2 秒，大约一眨眼的时间。减速车队会变长还是变短？">Try 0.2 seconds, about a blink. Will the slow patch grow or shrink?</p>
+          <div class="field-meter"><span data-zh="本轮最多几辆车同时减速">Most slow cars this run</span><output id="traffic-peak">0</output></div>
+          <div class="field-meter"><span data-zh="上一轮最多几辆车同时减速">Most slow cars last run</span><output id="traffic-prior">—</output></div>
+          <p data-zh="模型里的环道长 440 米，比 400 米田径跑道长一点。">The model’s 440-meter road is slightly longer than a 400-meter running track.</p>
+          <p data-zh="模型把低于 7.5 米每秒（约 27 千米每小时）的车记为慢车。">Cars below 7.5 m/s, about 17 mph, count as slow in this model.</p>
+        </details>
+        <details class="field-details">
+          <summary data-zh="看看真实的环形道路实验">See the real ring-road experiment</summary>
+          <p data-zh="盯住一辆车，再盯住车挤在一起的位置。它们分别向哪边移动？">Track one car, then track the cluster of slow cars. Which way does each move?</p>
+          <button type="button" class="field-primary" id="road-video-load" data-zh="播放环形道路实验">Play the ring-road film</button>
+          <div class="field-video" id="road-video-player" hidden></div>
+          <a class="media-source" href="https://www.youtube.com/watch?v=Suugn-p5C1M" data-zh="在 YouTube 观看 ·《新科学家》">Watch on YouTube · New Scientist</a>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap field-section" id="cooperation" data-nav="Cooperation" data-nav-zh="合作">
+    <div class="field-card">
+      <div class="field-workbench">
+        <figure class="field-figure">
+          <div class="deal-table">
+            <div class="deal-player"><b data-zh="模仿派">Copycat</b><div id="deal-move-a" class="deal-token"></div><div><output id="deal-score-a">0</output> <span data-zh="分">pts</span></div></div>
+            <div class="deal-center" aria-hidden="true">✦</div>
+            <div class="deal-player"><b id="deal-name"></b><div id="deal-move-b" class="deal-token"></div><div><output id="deal-score-b">0</output> <span data-zh="分">pts</span></div></div>
+            <div class="deal-rounds" id="deal-rounds" aria-hidden="true"></div>
+          </div>
+          <figcaption id="deal-caption" data-zh="两位玩家一起翻牌。看每轮选了什么，再看累计积分。">The players flip together. Watch their choices, then check the running points.</figcaption>
+        </figure>
+        <div class="field-controls">
+          <h2 data-zh="分零食，还是自己留着？">Share the snack or keep it?</h2>
+          <div id="deal-predict" class="prediction">
+            <p id="deal-question" data-zh="想象桌上有薯片或一袋山楂片。模仿派下一轮会怎么选？">Imagine sharing chips or a bag of haw flakes. What will Copycat pick next?</p>
+            <div class="field-actions" role="group" aria-labelledby="deal-question">
+              <button type="button" data-deal-guess="share" data-zh="继续分享">Share again</button>
+              <button type="button" data-deal-guess="keep" data-zh="改成独占">Keep this time</button>
+            </div>
+          </div>
+          <div class="field-meter"><span data-zh="轮数（共 6 轮）">Rounds played (out of 6)</span><output id="deal-round">0</output></div>
+          <p id="deal-feedback" class="field-feedback" role="status"></p>
+          <div class="field-actions" id="deal-actions" hidden>
+            <button type="button" class="field-primary" id="deal-next"></button>
+            <button type="button" id="deal-reset" data-zh="重置牌局">Reset match</button>
+          </div>
+        </div>
+      </div>
+      <div class="field-reveal" id="deal-reveal" hidden>
+        <p><dfn data-zh="以牙还牙策略">Tit for Tat</dfn> <span data-zh="模仿派先分享，再照着对手上一轮的做法来。">Copycat shares first, then copies the other player’s last move.</span></p>
+        <p data-zh="单看这一轮，独占对自己最划算。玩上好几轮，两人持续分享都能得更多分。">Keeping scores best for you this round. Over time, both can score more by sharing together.</p>
+        <details class="field-details" id="deal-more">
+          <summary data-zh="换个对手">Switch opponents</summary>
+          <div class="field-actions" role="group" aria-label="Choose Copycat’s opponent" data-label="opponents">
+            <button type="button" data-opponent="share" data-zh="总是分享">Always Share</button>
+            <button type="button" data-opponent="keep" data-zh="总是独占">Always Keep</button>
+            <button type="button" data-opponent="copy" data-zh="模仿派">Copycat</button>
+          </div>
+        </details>
+        <details class="field-details">
+          <summary data-zh="积分怎么算？">How do points work?</summary>
+          <p data-zh="都分享，各得 3 分。都独占，各得 1 分。">Both share? Three points each. Both keep? One point each.</p>
+          <p data-zh="只有一人独占？独占者得 5 分，分享者得 0 分。">One keeps? That player gets five points. The sharer gets zero.</p>
+          <p data-zh="把这个两难游戏玩上好几轮，就叫重复囚徒困境。">Playing this dilemma several times is called the repeated prisoner’s dilemma.</p>
+        </details>
+        <details class="field-details" id="pop-more">
+          <summary data-zh="挑战 · 开一场策略联赛">Challenge · Run a strategy tournament</summary>
+          <div class="population">
+            <h3 id="pop-question" data-zh="谁的占比会增长最多？">Whose share will grow the most?</h3>
+            <div class="population-track" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="population-legend">
+              <div><span data-zh="总是分享">Always Share</span><output id="pop-share"></output></div>
+              <div><span data-zh="总是独占">Always Keep</span><output id="pop-keep"></output></div>
+              <div><span data-zh="模仿派">Copycat</span><output id="pop-copy"></output></div>
+            </div>
+            <div class="field-meter"><span data-zh="代数">Generation</span><output id="pop-generation">0</output></div>
+            <div class="field-actions prediction" id="pop-predict" role="group" aria-labelledby="pop-question">
+              <button type="button" data-pop-guess="share" data-zh="总是分享">Always Share</button>
+              <button type="button" data-pop-guess="keep" data-zh="总是独占">Always Keep</button>
+              <button type="button" data-pop-guess="copy" data-zh="模仿派">Copycat</button>
+            </div>
+            <p id="pop-feedback" class="field-feedback" role="status"></p>
+            <div class="field-actions">
+              <button type="button" class="field-primary" id="pop-next" data-zh="算出下一代" hidden>Run one generation</button>
+              <button type="button" id="pop-compare" data-zh="从模仿派居多开始">Start with mostly Copycats</button>
+              <button type="button" id="pop-reset" data-zh="重置为均分">Reset to equal shares</button>
+            </div>
+            <div id="pop-why" class="population-why" hidden>
+              <p data-zh="联赛会多复制得分高的策略。几代之后，各种策略的占比就变了。">The league copies high-scoring strategies more often. This changes their shares over generations.</p>
+              <p data-zh="模仿派会调整出牌。群体也会演化，因为不同策略的占比在变。">Copycat adapts its move. The population evolves as the strategy mix changes.</p>
+              <p data-zh="许多会调整做法的个体相互影响，就可能形成复杂自适应系统。">When many interacting parts can adapt, they can form a complex adaptive system.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap field-section" id="spread" data-nav="Outbreak" data-nav-zh="传播">
+    <div class="field-card">
+      <div class="field-workbench">
+        <figure class="field-figure">
+          <div class="spread-view">
+            <div><b id="spread-left"><span data-zh="左图接种">Left vaccinated</span> <span>0%</span></b><canvas id="spread-empty" width="280" height="280" role="img" aria-labelledby="spread-left" aria-describedby="spread-caption spread-legend"></canvas><span data-zh="累计感染人数">Ever infected</span> <output id="spread-empty-count">1</output></div>
+            <div><b id="spread-right"><span data-zh="右图接种">Right vaccinated</span> <output id="spread-setting">45%</output></b><canvas id="spread-protected" width="280" height="280" role="img" aria-labelledby="spread-right" aria-describedby="spread-caption spread-legend"></canvas><span data-zh="累计感染人数">Ever infected</span> <output id="spread-protected-count">1</output></div>
+          </div>
+          <figcaption>
+            <span id="spread-caption" data-zh="每格代表一人。十字表示正在传染的人，圆环表示已不再传染的人。">Each square is one person. Crosses spread infection. Rings no longer spread it.</span>
+            <span id="spread-legend" data-zh="菱形表示已接种的人。小点表示仍可能感染的人。">Diamonds mark vaccinated people. Dots mark people who can still catch the infection.</span>
+          </figcaption>
+        </figure>
+        <div class="field-controls">
+          <h2 data-zh="截断传播链">Break the chain</h2>
+          <div id="spread-predict" class="prediction">
+            <p id="spread-question" data-zh="两个学生小组都从一人感染开始。右边有人接种，最后的感染人数会一样吗？">Two school groups start with one infection each. Will vaccination on the right change the count?</p>
+            <div class="field-actions" role="group" aria-labelledby="spread-question">
+              <button type="button" data-spread-guess="right" data-zh="接种的那边">The vaccinated grid</button>
+              <button type="button" data-spread-guess="same" data-zh="两边一样多">The same count</button>
+            </div>
+          </div>
+          <div class="field-meter"><span data-zh="经过的模型步数">Model steps elapsed</span><output id="spread-step">0</output></div>
+          <p id="spread-feedback" class="field-feedback" role="status"></p>
+          <div class="field-actions" id="spread-actions" hidden>
+            <button type="button" class="field-primary" id="spread-play"></button>
+            <button type="button" id="spread-reset" data-zh="重置对照">Reset comparison</button>
+          </div>
+        </div>
+      </div>
+      <div class="field-reveal" id="spread-reveal" hidden>
+        <p><strong data-zh="哪条规则最关键？">Which rule did the work?</strong> <span data-zh="感染只会传给上下左右的易感近邻。遇到已接种的格子，这条路就断了。">Infection moves to susceptible neighbors above, below, left, or right. Vaccinated squares block those paths.</span></p>
+        <details class="field-details" id="spread-more">
+          <summary data-zh="挑战 · 换个接种比例">Challenge · Change the right grid</summary>
+          <p data-zh="试试两边都不接种。你猜传播路线会一样吗？">Try zero vaccination on both sides. Will the paths be identical?</p>
+          <div class="field-sliders">
+            <label><span data-zh="右图接种比例">Vaccinated share on the right</span><output id="coverage-value"></output><input type="range" id="coverage" min="0" max="80" step="5" value="45"></label>
+          </div>
+          <div class="field-meter"><span data-zh="右图已接种人数（共 169 人）">Vaccinated on the right (of 169 people)</span><output id="spread-covered-count">76</output></div>
+          <div class="field-actions"><button type="button" class="field-primary" id="spread-again" data-zh="用这个比例再比较">Compare with this share</button></div>
+          <p data-zh="SIR 模型记录三种状态。S 是易感，表示可能感染。I 是有传染性，表示能传播。">SIR tracks three states. Susceptible people can catch it. Infectious people can spread it.</p>
+          <p data-zh="R 表示已退出传播，也就是不再传染。模型里的接种者受到完全保护。">Removed means someone no longer spreads it. Vaccinated people have full protection in this model.</p>
+          <p data-zh="真实疫苗的保护程度各有不同。这些格子用来观察传播路线。">Real vaccine protection varies. These grids illustrate possible paths.</p>
+          <a href="https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work" data-zh="世界卫生组织：疫苗如何发挥作用">WHO · How vaccines work</a>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap field-section" id="watch" data-nav="In the wild" data-nav-zh="真实观察">
+    <div class="media-card">
+      <figure>
+        <img loading="lazy" width="640" height="427" src="complex-systems/starling-murmuration.jpg" alt="A twisting flock of starlings over Gretna" data-alt="starling">
+        <figcaption id="starling-credit"><span data-zh="格雷特纳上空的椋鸟群">A murmuration of starlings at Gretna</span> · <a href="https://commons.wikimedia.org/wiki/File:Starling_murmuration.jpg" data-zh="照片：沃尔特·巴克斯特 / 维基共享资源">Photo: Walter Baxter / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" data-zh="CC BY-SA 2.0">CC BY-SA 2.0</a></figcaption>
+      </figure>
+      <div class="media-notes">
+        <h2 data-zh="看真正的鸟群转弯">Watch a real flock turn</h2>
+        <p data-zh="试着只盯住鸟群的一边。转弯怎样传到另一边？">Watch one edge of the flock. How does the turn travel across?</p>
+        <button type="button" class="field-primary" id="video-load" data-zh="播放椋鸟群视频">Play the starling film</button>
+        <div class="field-video" id="video-player" hidden></div>
+        <a class="media-source" href="https://www.youtube.com/watch?v=dedVszDI9aE" data-zh="在 YouTube 观看 · 英国皇家鸟类保护协会">Watch on YouTube · RSPB</a>
+        <p data-zh="看看鸟群怎样像丝带一样弯曲。">Notice how the flock bends like a ribbon.</p>
+        <details class="field-details">
+          <summary data-zh="小规则还能用在哪里？">Where else do tiny rules help?</summary>
+          <p data-zh="受蚁群启发的路由器会找出数据传得快的路径，像在校园里找捷径。">Ant-inspired routers learn which paths move data faster. Think of finding shortcuts across campus.</p>
+          <p data-zh="无人机可以共享地图。洪水过后，它们能协作勘察更大的范围。">Drones can share maps. Together they can cover a bigger area after a flood.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap field-section" id="review" data-nav="Quiz" data-nav-zh="测验">
+    <div class="field-card review-card">
+      <h2 data-zh="一个小规则，能掀起多大的变化？">What can one small rule do?</h2>
+      <div id="field-quiz" class="quiz"></div>
+    </div>
+  </section>
+
+  <section class="wrap field-section resources-card" id="resources">
+    <h2 data-zh="顺着这条线索继续玩">Follow the trail</h2>
+    <div class="related">
+      <a href="game-of-life.html" data-lab-link data-zh="生命游戏 →">The Game of Life →</a>
+      <a href="../math/chaos-butterfly.html" data-lab-link data-zh="混沌与蝴蝶效应 →">Chaos and the butterfly effect →</a>
+      <a href="../biology/ecosystems.html" data-lab-link data-zh="生态系统 →">Ecosystems →</a>
+      <a href="../biology/evolution.html" data-lab-link data-zh="生物进化 →">Evolution →</a>
+      <a href="../biology/infection-immunity.html" data-lab-link data-zh="传染病与免疫 →">Infection and immunity →</a>
+    </div>
+    <details class="field-details">
+      <summary data-zh="模型来源与课程联系">Model sources and curriculum connections</summary>
+      <p data-zh="中国：信息科技中的算法与系统，生物中的生态系统。">China enrichment: algorithms and systems in information technology, and ecosystems in biology.</p>
+      <p data-zh="美国：用近邻规则写流程图（CSTA 2-AP-10）。比较捕食者怎样影响海里和空中的生物群体（NGSS MS-LS2-2）。">US enrichment. Diagram a local-rule algorithm (CSTA 2-AP-10). Compare predator interactions across ecosystems (NGSS MS-LS2-2).</p>
+      <ul>
+        <li><a href="https://ccl.northwestern.edu/netlogo/models/Ants" data-zh="维伦斯基：NetLogo 蚁群模型">Wilensky · NetLogo Ants</a></li>
+        <li><a href="https://difusion.ulb.ac.be/vufind/Record/ULB-DIPOT:oai:dipot.ulb.ac.be:2013/19271/Holdings" data-zh="戈斯等：阿根廷蚁的自组织捷径（1989）">Goss and colleagues · Ant shortcuts (1989)</a></li>
+        <li><a href="https://www.red3d.com/cwr/boids/" data-zh="雷诺兹：Boids 群体运动模型">Reynolds · Boids flocking model</a></li>
+        <li><a href="https://ir.library.osaka-u.ac.jp/repo/ouka/all/93262/" data-zh="杉山等：没有瓶颈的堵车（2008）">Sugiyama and colleagues · Jams without bottlenecks (2008)</a></li>
+        <li><a href="https://www.des.ucdavis.edu/faculty/lubell/Teaching/Axelrod.pdf" data-zh="阿克塞尔罗德与汉密尔顿：合作的演化（1981）">Axelrod and Hamilton · The evolution of cooperation (1981)</a></li>
+        <li><a href="https://arxiv.org/abs/1105.5449" data-zh="迪卡罗与多里戈：蚁群启发的网络选路">Di Caro and Dorigo · Ant-inspired routing</a></li>
+        <li><a href="https://mscresearch.itc.utwente.nl/node/519" data-zh="特文特大学：无人机群协同绘图研究">University of Twente · Collaborative drone mapping</a></li>
+        <li><a href="https://csteachers.org/wp-content/uploads/2025/03/2017-csta-k-12-standards-progression-chart.pdf" data-zh="美国计算机科学教师协会课程标准（2017）">CSTA standards progression (2017)</a></li>
+        <li><a href="https://www.nextgenscience.org/pe/ms-ls2-2-ecosystems-interactions-energy-and-dynamics" data-zh="美国下一代科学标准 MS-LS2-2">NGSS MS-LS2-2</a></li>
+      </ul>
+    </details>
+  </section>
+</main>
+<div id="lab-footer"></div>
+</body>
+</html>
+
