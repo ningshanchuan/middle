@@ -246,8 +246,11 @@ window.DriveViews = (() => {
       oval(ctx,xx,yy,r*2,r*2,color);
       if (i===0) oval(ctx,xx,yy,21,21,null,color,2.5);
       if (vx || vy) {
-        line(ctx,[[xx,yy],[xx+vx,yy+vy]],color,3);
-        polygon(ctx,[[xx+vx,yy+vy-5],[xx+vx-4,yy+vy+3],[xx+vx+4,yy+vy+3]],color);
+        const tip=[xx+vx,yy+vy], length=Math.hypot(vx,vy);
+        const dx=vx/length, dy=vy/length;
+        line(ctx,[[xx,yy],tip],color,3);
+        polygon(ctx,[tip,[tip[0]-dx*8-dy*5,tip[1]-dy*8+dx*5],
+          [tip[0]-dx*8+dy*5,tip[1]-dy*8-dx*5]],color);
       }
     });
     polygon(ctx,[[x,y-11],[x+11,y+8],[x-11,y+8]],'#eef8df');

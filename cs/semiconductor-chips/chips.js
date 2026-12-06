@@ -3,7 +3,14 @@
 
   const { $, $$, L } = Lab;
   const pair = (en, zh) => ({ en, zh });
-  const put = (selector, words) => { $(selector).textContent = L(words); };
+  const put = (selector, words) => {
+    const el = $(selector);
+    const value = L(words);
+    if (el.dataset.chipText !== value) {
+      el.dataset.chipText = value;
+      el.textContent = value;
+    }
+  };
   const press = (button, value) => button.setAttribute('aria-pressed', String(value));
   const focus = selector => $(selector)?.focus();
   const combine = (...parts) => pair(parts.map(x => x.en).join(' '), parts.map(x => x.zh).join(''));
@@ -16,11 +23,12 @@
     guess: pair('Slide the voltage up to test your guess.', '调高电压，验证你的猜想。'),
     low: pair('The voltage is still low. Keep sliding and watch the gap.', '电压还低。再往上调，看看中间的缺口。'),
     off: pair('The path closes again. Try finding the exact voltage where it opens.', '通路又断开了。试试找出让它接通的电压。'),
-    on: pair('You switched on a transistor. Voltage at its gate opens a path for current.', '你打开了一个晶体管。栅极上的电压让电流有路可走。'),
+    on: pair('You turned on a transistor. Its gate voltage lets current flow through the channel.', '你让晶体管导通了。栅极电压让电流能通过沟道。'),
     hit: pair('Your prediction matches the test.', '实验结果和你的猜想一样。'),
     surprise: pair('Surprise! The path appeared.', '看，通道出现了！'),
     model: pair('This model switches at 0.6 volts. A fresh alkaline AA battery supplies about 1.5 volts.', '这个模型在 0.6 伏时接通。一节新的碱性五号电池电压约为 1.5 伏。'),
-    terminals: pair('The gate controls a path between the source and drain. Current needs a voltage across that path.', '栅极控制源极和漏极之间的通路。通路两端有电压，才会有电流。'),
+    terminals: pair('The channel is the path between source and drain. The slider controls voltage relative to the source.', '源极和漏极之间的通路叫沟道。滑块调节的是栅极与源极之间的电压。'),
+    supply: pair('A separate voltage between source and drain drives the current you see.', '图中的电流由源极和漏极之间的另一电压推动。'),
     real: pair('Real transistors turn on gradually and at different voltages.', '真实的晶体管是逐渐开启的，开启电压也各不相同。')
   };
   const voltageLabel = step => pair(`${(step / 10).toFixed(1)} V`, `${(step / 10).toFixed(1)} 伏`);
@@ -32,10 +40,10 @@
   function switchFeedback(step) {
     if (step >= 6) {
       const lead = switchGuess === 'open' ? switchText.hit : switchText.surprise;
-      return L(combine(lead, switchText.on));
+      return combine(lead, switchText.on);
     }
-    if (switchSeen) return L(switchText.off);
-    return L(step === 0 ? switchText.guess : switchText.low);
+    if (switchSeen) return switchText.off;
+    return step === 0 ? switchText.guess : switchText.low;
   }
 
   function renderSwitch(animate = false) {
@@ -48,12 +56,14 @@
     put('#channel-label', on ? switchText.open : switchText.shut);
     put('#voltage-value', voltageLabel(step));
     voltage.setAttribute('aria-valuetext', L(voltageLabel(step)));
-    $('#switch-feedback').textContent = switchFeedback(step);
+    $('#switch-prompt').hidden = Boolean(switchGuess);
+    put('#switch-feedback', switchFeedback(step));
     $('#switch-guesses').hidden = Boolean(switchGuess);
     ['#voltage-box', '#switch-feedback', '#switch-actions'].forEach(selector => { $(selector).hidden = !switchGuess; });
     $('#logic-lab').hidden = !switchSeen;
     $('#switch-why').hidden = !switchSeen;
     put('#switch-terms', switchText.terminals);
+    put('#switch-supply', switchText.supply);
     put('#switch-model', switchText.model);
     put('#switch-real', switchText.real);
     ChipArt.transistor($('#switch-art'), step, on, animate && on !== switchOn);
@@ -67,7 +77,8 @@
     or: pair('Either branch can light the lamp. That’s an OR gate.', '任意一条支路接通就能亮灯。这就是或门。'),
     hit: pair('You called it! One player leaves a gap.', '猜对了！只有一人准备时，电路还断着。'),
     surprise: pair('Still dark! The second switch leaves a gap.', '灯还没亮！第二个开关还断着。'),
-    badge: pair('★ Both ready! The two switches complete one path.', '★ 两人都准备好了！两个开关接通了整条线路。')
+    try: pair('Tap Player 2 to close the gap.', '点玩家 2，试着接通电路。'),
+    badge: pair('★ Both ready! Try two branches and switch one player off.', '★ 两人都准备好了！换成两条支路，再让一人取消准备试试。')
   };
   const player = (i, ready) => ready
     ? pair(`Player ${i + 1} ready`, `玩家 ${i + 1} 已准备`)
@@ -91,7 +102,7 @@
     $('#logic-prompt').hidden = Boolean(logicGuess);
     ['#logic-inputs', '#logic-feedback', '#logic-actions'].forEach(selector => { $(selector).hidden = !logicGuess; });
     $('#logic-layouts').hidden = !logicCompared;
-    const firstTest = combine(logicGuess === 'off' ? logicText.hit : logicText.surprise, logicText.and);
+    const firstTest = combine(logicGuess === 'off' ? logicText.hit : logicText.surprise, logicText.try);
     const explanation = layout === 'and' && on ? logicText.badge : logicText[layout];
     put('#logic-feedback', logicCompared ? explanation : firstTest);
     ChipArt.circuit($('#logic-art'), layout, inputs);
@@ -108,7 +119,7 @@
     }, {
       label: pair('Silicon crystal', '硅晶体'),
       title: pair('Grow one crystal', '长成一整块晶体'),
-      text: pair('A tiny seed crystal is pulled from molten silicon. A large single crystal grows around it.', '从熔融的硅中慢慢拉出一颗小晶种。硅沿着晶种长成一整块晶体。'),
+      text: pair('Dip a seed crystal into liquid silicon, then slowly pull it up. A large single crystal grows.', '把小晶种浸入液态硅，再慢慢拉起。硅会长成一整块晶体。'),
       caption: pair('Look for the cylinder. The next step cuts across it.', '看这个圆柱。下一步沿横截面把它切成薄片。'),
       next: pair('Slice and polish', '切片并抛光')
     }, {
@@ -132,7 +143,7 @@
     }, {
       label: pair('Exposed resist', '已曝光的光刻胶'),
       title: pair('Project the pattern', '把图案投到晶圆上'),
-      text: pair('Light projects your mask’s pattern onto the coating. This is photolithography.', '光把你选的掩模图案投到涂层上。这一步叫光刻。'),
+      text: pair('Light projects your mask’s pattern onto the coating. This exposure is part of photolithography.', '光把你选的掩模图案投到涂层上。曝光是光刻的一个环节。'),
       caption: pair('The bright line shows where light changed the coating.', '亮线标出了光刻胶被光照到、发生变化的地方。'),
       next: pair('Develop the pattern', '显影')
     }, {
@@ -174,7 +185,7 @@
     }, {
       label: pair('Packaged chip', '封装好的芯片'),
       title: pair('Give the chip a case', '给芯片装上外壳'),
-      text: pair('The wafer is cut into chips. A package protects each chip and connects it to other circuits.', '晶圆被切成一颗颗芯片。封装能保护芯片，也让它接入其他电路。'),
+      text: pair('Factories can test circuits while they’re still on the wafer. After cutting, a package protects each chip.', '切割前，工厂就可以测试晶圆上的电路。切割后，封装给每颗芯片加上保护。'),
       caption: pair('Follow the gold pins. They link the chip to the outside world.', '看看金色的引脚。它们把芯片和外面的电路接起来。'),
       next: pair('Send a test signal', '发送测试信号')
     }, {
@@ -192,19 +203,28 @@
     choiceVertical: pair('Preview: the pattern runs across the middle from top to bottom.', '预览：图案沿着正中间从上伸到下。'),
     pass: pair('★ Signal received! The wire connects both pads. This chip passes the model test.', '★ 收到信号！连线接通了两个接点。这颗芯片通过了模型测试。'),
     wrongMask: pair('The signal stopped. The pattern missed the contacts. Try a left-to-right mask on your next run.', '信号断了。图案没有对准接点。下一轮试试从左到右的掩模。'),
-    dusty: pair('The signal stopped at a gap left by the dust. Cleanrooms filter air to protect tiny patterns.', '灰尘留下缺口，信号过不去。洁净室过滤空气，保护这些微小图案。'),
+    dusty: pair('The signal stopped at the gap left by dust. Cleanrooms filter the air to protect tiny patterns.', '灰尘留下缺口，信号过不去。洁净室过滤空气，保护这些微小图案。'),
     both: pair('The pattern missed the contacts, and dust left a gap. Try a horizontal mask and clean air.', '图案没对准接点，灰尘也留下了缺口。试试横向掩模和无尘加工。'),
     rerun: pair('Try another mask', '再试一次选掩模'),
     dustRetry: pair('Retry the dust test', '重做灰尘测试'),
     cleanPreview: pair('The coating is clear. Send it through the light again.', '涂层上没有灰尘。再照一次光试试。'),
     dustPreview: pair('The speck sits in the middle. See what it does to the next pattern.', '灰尘落在中间。看看它会怎样影响下一层图案。'),
     maskHint: pair('Pick a pattern to continue.', '选一个图案，继续加工。'),
-    dustHint: pair('Choose whether to add dust.', '选一选要不要放灰尘。')
+    dustHint: pair('Choose whether to add dust.', '选一选要不要放灰尘。'),
+    maskRound: pair('Connect two pads', '接通两个接点'),
+    dustRound: pair('Test a speck of dust', '测试一粒灰尘'),
+    maskPrompt: pair('Which line can join both squares? Pick a mask. It holds the pattern you’ll print.', '哪条线能接通两个方块？选一个掩模，上面有你要印的图案。'),
+    dustPrompt: pair('Will the signal still pass if a speck lands on the line? Choose a test.', '灰尘落在线上，信号还能通过吗？选一种情况试试。'),
+    printTest: pair('Print and test', '印出图案并测试'),
+    quickPass: pair('★ Signal received! Printing a pattern with light is called photolithography. A metal wire now links both pads.', '★ 收到信号！用光印出图案叫光刻。金属线接通了两个接点。'),
+    cleanPass: pair('★ Signal received! The clean pattern gives the wire an unbroken path.', '★ 收到信号！没有灰尘挡路，金属线完整地接通了两端。'),
+    back: pair('Back to the quick game', '返回快速挑战')
   };
-  const firstFabStep = 2;
+  const resetText = pair('Reset', '重来');
   const maskStep = 4;
   const dustStep = 9;
-  let fabStep = firstFabStep;
+  let fabMode = 'quick';
+  let fabStep = maskStep;
   let mask = null;
   let dusty = null;
   const lastFabStep = fab.length - 1;
@@ -215,30 +235,42 @@
     const atMask = fabStep === maskStep;
     const atDust = fabStep === dustStep;
     const test = fabStep === lastFabStep;
-    const result = mask === 1 ? (dusty ? fabText.both : fabText.wrongMask) : (dusty ? fabText.dusty : fabText.pass);
+    const tour = fabMode === 'tour';
+    const dustRound = fabMode === 'dust';
+    const success = test && mask === 0 && !dusty;
+    const pass = tour ? fabText.pass : dustRound ? fabText.cleanPass : fabText.quickPass;
+    const result = mask === 1 ? (dusty ? fabText.both : fabText.wrongMask) : (dusty ? fabText.dusty : pass);
     const choices = atMask ? [fabText.horizontal, fabText.vertical] : [fabText.clean, fabText.dust];
     const selected = atMask ? mask : (dusty === null ? null : Number(dusty));
-    $('#fab-progress').style.width = `${100 * (fabStep + 1) / fab.length}%`;
-    put('#fab-phase', fabProgress(fabStep));
+    $('#fab-progress').style.width = `${tour ? 100 * (fabStep + 1) / fab.length : test ? 100 : 50}%`;
+    put('#fab-phase', tour ? fabProgress(fabStep) : dustRound ? fabText.dustRound : fabText.maskRound);
     put('#fab-title', stage.title);
-    put('#fab-text', test ? result : stage.text);
+    const prompt = dustRound ? fabText.dustPrompt : fabText.maskPrompt;
+    put('#fab-text', test ? result : tour ? stage.text : prompt);
     put('#fab-label', stage.label);
     let caption = stage.caption;
     if (atMask && mask !== null) caption = mask === 0 ? fabText.choiceHorizontal : fabText.choiceVertical;
     if (atDust && dusty !== null) caption = dusty ? fabText.dustPreview : fabText.cleanPreview;
     put('#fab-caption', caption);
     $('#fab-choice').hidden = !(atMask || atDust);
+    $('#fab-choice').dataset.kind = atMask ? 'mask' : 'dust';
     $$('[data-fab-pick]').forEach((button, i) => {
       button.textContent = L(choices[i]);
       press(button, selected === i);
     });
     const next = $('#fab-next');
-    next.disabled = (atMask || atDust) && selected === null;
+    const deciding = (atMask || atDust) && selected === null;
+    next.hidden = !tour && (deciding || test);
+    next.disabled = deciding;
     const retry = mask === 0 ? fabText.dustRetry : fabText.rerun;
-    next.textContent = L(test ? retry : next.disabled ? (atMask ? fabText.maskHint : fabText.dustHint) : stage.next);
-    $('#fab-origin').hidden = fabStep !== firstFabStep;
-    $('#fab-reset').hidden = fabStep === firstFabStep;
-    ChipArt.fabrication($('#fab-art'), fabStep, mask, dusty, animate);
+    put('#fab-next', test ? retry : !tour ? fabText.printTest : deciding ? (atMask ? fabText.maskHint : fabText.dustHint) : stage.next);
+    $('#fab-challenge').hidden = !success || fabMode !== 'quick';
+    $('#fab-reset').hidden = !tour && deciding;
+    $('#fab-back').hidden = !dustRound;
+    $('#fab-listen').hidden = !tour && !test;
+    put('#fab-reset', tour ? fabText.back : resetText);
+    $('#fab-text').classList.toggle('chip-feedback', test);
+    ChipArt.fabrication($('#fab-art'), fabStep, mask, dusty, animate, !tour);
   }
 
   const zoom = $('#zoom');
@@ -248,7 +280,7 @@
     { title: pair('Red blood cell', '一个红细胞'), value: pair('≈ 7,000 nm', '约 7,000 纳米'),
       text: pair('About eleven red blood cells could line up across that hair.', '沿着头发的宽度排一行，大约能排下十一个红细胞。') },
     { title: pair('Example gate feature', '一个栅极结构示例'), value: pair('20 nm', '20 纳米'),
-      text: pair('This example uses a 20-nanometer gate feature. Actual dimensions vary across designs.', '这个栅极结构示例宽 20 纳米。不同设计的实际尺寸各不相同。') }
+      text: pair('This example is 20 nanometers wide. The size depends on the chip’s design.', '这个示例宽 20 纳米。实际大小随芯片设计而变。') }
   ];
   const scaleText = {
     explore: pair('Slide all the way in to check your guess.', '把滑块拖到头，验证你的猜想。'),
@@ -273,9 +305,7 @@
     $('#scale-guesses').hidden = chosen;
     $('#scale-prompt').hidden = chosen;
     ['#zoom-controls', '#scale-feedback', '#scale-actions'].forEach(selector => { $(selector).hidden = !chosen; });
-    $('#scale-feedback').textContent = scaleSeen
-      ? [L(scaleGuess === 4000 ? scaleText.correct : scaleText.revise), L(scaleText.why)].join(Lab.lang === 'zh' ? '' : ' ')
-      : L(scaleText.explore);
+    put('#scale-feedback', scaleSeen ? combine(scaleGuess === 4000 ? scaleText.correct : scaleText.revise, scaleText.why) : scaleText.explore);
   }
 
   const chips = [
@@ -297,7 +327,7 @@
     const column = document.createElement('div');
     column.className = 'chart-column';
     column.style.setProperty('--bar', (Math.log10(count) - 3) / 8);
-    column.innerHTML = `<div class="chart-bar" aria-hidden="true"></div><button type="button" class="chart-year">${year}</button>`;
+    column.innerHTML = `<button type="button" class="chart-year"><span class="chart-bar" aria-hidden="true"></span><span class="chart-year-label">${year}</span></button>`;
     column.querySelector('button').onclick = () => { chipIndex = i; renderChart(); };
     $('#chart-plot').append(column);
   });
@@ -318,17 +348,23 @@
 
   const places = [
     { coords: [-122.03, 37.33], pin: [84, 110], region: pair('United States · California', '美国 · 加利福尼亚州'), title: pair('Design the chip', '设计芯片'),
-      text: pair('Apple designed the M1 chip for computers. Designers decide what the circuits must do.', '苹果公司为电脑设计了 M1 芯片。设计人员要决定电路需要完成哪些任务。') },
+      text: pair('Apple designed the M1 for computers. Designers decide what the circuits must do.', '苹果公司为电脑设计了 M1 芯片。设计人员要决定电路需要完成哪些任务。') },
     { coords: [5.40, 51.41], pin: [269, 42], region: pair('Netherlands and Germany', '荷兰和德国'), title: pair('Build the tools', '制造光刻设备'),
       text: pair('ASML builds lithography machines. Optical components from ZEISS help guide light inside them.', '阿斯麦制造光刻机，蔡司提供光学元件，帮助光在机器里沿正确路线传播。') },
     { coords: [129.88, 33.27], pin: [470, 107], region: pair('Japan · Imari', '日本 · 伊万里'), title: pair('Make blank wafers', '制作空白晶圆'),
       text: pair('SUMCO makes silicon wafers in Imari. A polished wafer gives the chipmaker a flat starting surface.', 'SUMCO 在伊万里生产硅晶圆。晶圆经过抛光，平整的表面可以用来做芯片。') },
     { coords: [121.00, 24.78], pin: [452, 186], region: pair('Taiwan · Hsinchu', '中国台湾 · 新竹'), title: pair('Pattern the wafers', '在晶圆上印图案'),
-      text: pair('TSMC operates wafer fabs in Taiwan and elsewhere. A fab builds circuits on wafers.', '台积电在台湾等地设有晶圆厂。晶圆厂负责在晶圆上制造电路。') },
+      text: pair('TSMC has wafer fabs in Hsinchu and other cities. A fab builds circuits on wafers.', '台积电在新竹等城市设有晶圆厂。晶圆厂在晶圆上制造电路。') },
     { coords: [120.27, 31.91], pin: [380, 83], region: pair('China · Jiangyin', '中国 · 江阴'), title: pair('Package and test', '封装与测试'),
       text: pair('JCET packages and tests chips in Jiangyin. Tests check that the finished chip works.', '长电科技在江阴为芯片做封装和测试。测试用来检查成品芯片能否正常工作。') }
   ];
   let placeIndex = 0;
+  let caseFound = false;
+  const mapText = {
+    find: pair('Find where a chip gets its case. Try a pin on the map.', '找找哪个地方给芯片加上保护壳。点地图上的一个数字试试。'),
+    found: pair('★ You found packaging! Explore the other jobs in the chip supply chain.', '★ 找到封装了！再看看芯片供应链上的其他环节。'),
+    examples: pair('These jobs form a supply chain. Different chips take different routes.', '这些环节连起来，就是供应链。不同芯片会走不同路线。')
+  };
 
   const mapMarkers = places.map(({coords, pin}) => ({ point: ChipArt.project(...coords), pin }));
   places.forEach(({pin: [x, y]}, i) => {
@@ -351,6 +387,8 @@
     put('#map-region', active.region);
     put('#map-title', active.title);
     put('#map-text', active.text);
+    caseFound ||= placeIndex === places.length - 1;
+    put('#map-challenge', placeIndex === places.length - 1 ? mapText.found : caseFound ? mapText.examples : mapText.find);
     $('#map-live').textContent = announce ? L(combine(active.region, active.title, active.text)) : '';
     ChipArt.world($('#map-art'), mapMarkers, placeIndex);
   }
@@ -478,7 +516,21 @@
       renderFab();
     };
   });
+  function startFab(mode) {
+    fabMode = mode;
+    fabStep = mode === 'tour' ? 0 : mode === 'dust' ? dustStep : maskStep;
+    mask = mode === 'dust' ? 0 : null;
+    dusty = null;
+    renderFab();
+    focus(mode === 'tour' ? '#fab-next' : '[data-fab-pick]');
+  }
   $('#fab-next').onclick = () => {
+    if (fabMode !== 'tour') {
+      fabStep = lastFabStep;
+      renderFab(true);
+      focus('#fab-text');
+      return;
+    }
     if (fabStep === lastFabStep) {
       fabStep = mask === 0 ? dustStep : maskStep;
       if (fabStep === maskStep) mask = null;
@@ -489,14 +541,10 @@
     renderFab(true);
     if (fabStep === maskStep || fabStep === dustStep) focus('[data-fab-pick]');
   };
-  $('#fab-origin').onclick = () => { fabStep = 0; renderFab(); focus('#fab-next'); };
-  $('#fab-reset').onclick = () => {
-    fabStep = firstFabStep;
-    mask = null;
-    dusty = null;
-    renderFab();
-    focus('#fab-next');
-  };
+  $('#fab-tour').onclick = () => startFab('tour');
+  $('#fab-challenge').onclick = () => startFab('dust');
+  $('#fab-back').onclick = () => startFab('quick');
+  $('#fab-reset').onclick = () => startFab(fabMode === 'dust' ? 'dust' : 'quick');
 
   $$('[data-scale]').forEach(button => {
     button.onclick = () => { scaleGuess = Number(button.dataset.scale); renderZoom(); focus('#zoom'); };
@@ -519,6 +567,7 @@
   });
   $('#chart-reset').onclick = () => {
     chartGuess = '';
+    $('#chart-why').open = false;
     renderChart();
     focus('[data-chart-guess]');
   };
@@ -557,7 +606,7 @@
     logic: ['#logic-output', '#logic-feedback'],
     fab: ['#fab-phase', '#fab-title', '#fab-text', '#fab-caption'],
     scale: ['#scale-title', '#scale-value', '#scale-description', '#scale-feedback'],
-    map: ['#map-region', '#map-title', '#map-text']
+    map: ['#map-region', '#map-title', '#map-text', '#map-challenge']
   };
   $$('[data-chip-listen]').forEach(button => {
     button.onclick = () => {
@@ -580,15 +629,16 @@
   const staticText = $$('.chip-hero [data-zh], .chip-page [data-zh]').map(el => pair(el.dataset.en || el.textContent.trim(), el.dataset.zh));
   const invariantText = $$('.chip-photo figcaption small a, .chip-notes a:not([data-zh])').map(el => pair(el.textContent, el.textContent));
   const altText = $$('[data-alt-zh]').map(img => pair(img.alt, img.dataset.altZh));
+  const navText = $$('[data-nav]').map(section => pair(section.dataset.nav, section.dataset.navZh));
   const footerText = pair('Enrichment · Computing systems, circuits, and materials', '课外拓展 · 信息科技（计算机系统）、物理（电路）、化学（材料）');
   const voiceText = pair('Read-aloud voice', '朗读声音');
   Lab.readAll(() => readingRows([
-    ...staticText, ...invariantText, ...altText, ...Object.values(switchText), ...Object.values(logicText),
+    ...staticText, ...invariantText, ...altText, ...navText, ...Object.values(switchText), ...Object.values(logicText),
     footerText, voiceText, Lab.UI.theme, pair('Full screen', '全屏'), pair('Exit full screen', '退出全屏'),
     ...Object.values(fabText), ...Object.values(scaleText),
-    ...Object.values(chartText), ...Object.values(bikeText), ...Object.values(photoText),
+    ...Object.values(chartText), ...Object.values(mapText), ...Object.values(bikeText), ...Object.values(photoText), resetText,
     ...[switchText.hit, switchText.surprise].map(lead => combine(lead, switchText.on)),
-    ...[logicText.hit, logicText.surprise].map(lead => combine(lead, logicText.and)),
+    ...[logicText.hit, logicText.surprise].map(lead => combine(lead, logicText.try)),
     ...[scaleText.correct, scaleText.revise].map(lead => combine(lead, scaleText.why)),
     ...Array.from({length: 11}, (_, i) => voltageLabel(i)),
     ...[0, 1].flatMap(i => [player(i, false), player(i, true)]),
@@ -663,6 +713,7 @@
     });
     const footerNote = $('.lab-footer > p');
     if (footerNote) footerNote.textContent = L(footerText);
+    $$('.lab-lang button').forEach(button => press(button, button.dataset.lang === Lab.lang));
     for (const [selector, label] of [['.lab-voice', voiceText], ['.lab-theme', Lab.UI.theme]]) {
       const button = $(selector);
       if (!button) continue;

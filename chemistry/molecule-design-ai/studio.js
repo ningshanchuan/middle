@@ -8,11 +8,16 @@
     skyRight: o('Yes! With two beads, each first bead has four possible partners.', '猜对了！串两颗珠子时，第一颗的每种选法都有四种搭配。'),
     skyOther: o('With two beads, each first bead has four partners. That makes sixteen pairs.', '串两颗珠子时，第一颗的每种选法都有四种搭配，一共十六种。'),
     skyArt: o('A star map of possible bead strings', '各种串珠排列组成的星图'),
-    skyMax: o('At one check per second, this takes about 136 years. That’s longer than a lifetime.', '每秒检查一种排列，大约要 136 年。比人的一生还长。'),
+    skyBeads: o('Four bead choices', '四种珠子可选'),
+    skyPairs: o('All the two-bead strings', '两颗珠子的全部排列'),
+    skyDots: o('One dot per string', '一个光点代表一种排列'),
+    skyClusters: o('Dots stand for groups of strings', '一个光点代表一组排列'),
+    skyMax: o('At one check per second, this takes about 136 years. That’s more than a century.', '每秒检查一种排列，大约要 136 年。比一个世纪还长。'),
     grip: o('Thin and grippy', '薄而牢固'),
     rinse: o('Thin and easy to rinse', '薄而易冲洗'),
     design: o('Design', '设计'), make: o('Make', '制作'), test: o('Test', '检测'),
-    starter: o('Pick an idea. The shapes stand for imaginary building blocks.', '选一个方案。图形代表虚构材料的组成单元。'),
+    starter: o('Pick one pattern to try. Each shape is a piece of the coating.', '选一种图案试试。每个图形代表涂层中的一种小部件。'),
+    selected: o('Selected', '已选'),
     remix: o('You kept that idea. Each new proposal changes one piece.', '你保留了这个方案。每个新方案只改一处。'),
     skipped: o('You kept the earlier design. Compare two different edits.', '你保留了之前的方案。比较另外两种改法吧。'),
     mixed: o('Test results are in. The model now favors more varied patterns.', '结果出炉了。模型现在更偏向搭配多样的方案。'),
@@ -94,8 +99,9 @@
     if (slots <= 2) { drawBeads(w,h); return; }
     const depth = prev+(slots-prev)*progress;
     const dots = Math.min(1000,4**Math.max(prev,slots));
+    const size = Math.min(w,h);
     for (let k = 0; k < dots; k++) {
-      const size = Math.min(w,h), group = k%4;
+      const group = k%4;
       const turn = group*Math.PI/2, noiseA = noise(k+4), noiseB = noise(k+109);
       const radius = size*((k < 4 ? .35 : .035+.44*noiseA)/(1+Math.max(0,depth-3)*.018));
       const angle = turn + radius/size*4 + (k < 4 ? 0 : (noiseB-.5)*(.83+depth*.018));
@@ -103,14 +109,10 @@
       const y = h*.56+Math.sin(angle)*radius*.76;
       const appear = k < 4**prev ? 1 : progress;
       const disappear = k < 4**slots ? 1 : 1-progress;
-      const r = dots < 70 ? 4 + noiseB*2 : .75 + 1.5*noiseB;
+      const r = dots < 70 ? 2.4 + noiseB*1.8 : .75 + 1.5*noiseB;
       ctx.globalAlpha = (.42+noiseA*.58)*appear*disappear;
       ctx.fillStyle = beadColors[group];
       ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
-      if (dots <= 16) {
-        ctx.globalAlpha = .22*appear*disappear;
-        ctx.beginPath(); ctx.arc(x,y,r+5,0,Math.PI*2); ctx.fill();
-      }
     }
     ctx.globalAlpha = 1;
   }
@@ -141,6 +143,8 @@
   }
   function renderSky(paint = true) {
     $('#sky-count').textContent = L(countLabel(slots));
+    const key = slots === 1 ? text.skyBeads : slots === 2 ? text.skyPairs : slots <= 4 ? text.skyDots : text.skyClusters;
+    $('#sky-key').textContent = L(key);
     $('#sky-guess').hidden = skyGuess !== null;
     $('#sky-feedback').hidden = skyGuess === null;
     $('#zoom-panel').hidden = skyGuess === null;
@@ -150,7 +154,7 @@
     $('#zoom').setAttribute('aria-valuetext',L(slotLabel(slots)));
     $('#zoom-value').textContent = L(slotLabel(slots));
     $('#sky-time').textContent = L(timeLabel(slots));
-    sky.setAttribute('aria-label',L(text.skyArt));
+    sky.setAttribute('aria-label',`${L(text.skyArt)}. ${L(countLabel(slots))}.`);
     if (paint) drawSky();
   }
   function setSlots(n) { fromSlots = slots; slots = n; renderSky(false); animateSky(); }
@@ -163,6 +167,7 @@
   const shapes = ['c','t','s'];
   const weights = {grip:{c:9,t:32,s:18},rinse:{c:32,t:8,s:18}};
   const passMark = 72;
+  const phoneLayout = matchMedia('(max-width: 760px)');
   let run = null;
   function repeats(pattern) { return pattern.length > 1 && pattern.every(piece => piece === pattern[0]); }
   function baseScore(pattern) {
@@ -197,10 +202,19 @@
   function swatches(pattern) { return pattern.map(piece => `<i class="swatch ${piece}"></i>`).join(''); }
   function candidateLabel(i) { return i === 0 ? text.a : text.b; }
 
+  function placePhone() {
+    const testing = run && run.phase !== 'design';
+    const slot = $(testing && phoneLayout.matches ? '#test-art-slot' : '#design-art-home');
+    const art = $('#design-art');
+    if (art.parentElement !== slot) slot.append(art);
+  }
+  phoneLayout.addEventListener('change',placePhone);
+
   function renderDesign() {
     const active = !!run, art = $('#design-art');
     $('#goal-panel').hidden = active;
     $('#design-game').hidden = !active;
+    placePhone();
     if (!active) {
       $('#design-film').innerHTML = '';
       art.removeAttribute('data-phase');
@@ -234,7 +248,7 @@
       const info = L(readout(text.score,score));
       const content = `<b>${label}</b><span class="pattern" role="img" aria-label="${L(patternLabel(p))}">${swatches(p)}</span><span class="score-label">${info}</span><meter min="0" max="100" value="${score}" aria-hidden="true"></meter>`;
       if (!isDesign) return `<div class="candidate sample">${content}</div>`;
-      return `<button type="button" class="studio-btn secondary candidate" data-pick="${i}" aria-pressed="${run.selected === i}">${content}</button>`;
+      return `<button type="button" class="studio-btn secondary candidate" data-pick="${i}" aria-pressed="${run.selected === i}">${content}<span class="selected-mark" aria-hidden="true">${L(text.selected)}</span></button>`;
     }).join('');
     $$('[data-pick]').forEach(b => b.onclick = () => {
       run.selected = Number(b.dataset.pick);
@@ -242,7 +256,7 @@
     });
     if (isDesign && focused !== undefined) $(`[data-pick="${focused}"]`)?.focus({preventScroll:true});
     $('#design-film').innerHTML = swatches(pattern);
-    art.dataset.phase = isDesign ? 'dry' : tested ? (run.result >= passMark ? 'pass' : 'fail') : 'make';
+    art.dataset.phase = isDesign ? 'dry' : !tested ? 'make' : repeats(pattern) ? 'fail' : 'pass';
   }
 
   $$('[data-goal]').forEach(b => b.onclick = () => {
@@ -254,7 +268,7 @@
     nextBatch(); renderDesign();
   };
   $('#skip').onclick = () => { run.skip++; run.feedback = text.skipped; nextBatch(); renderDesign(); };
-  $('#make').onclick = () => { run.phase = 'make'; run.feedback = text.chosen; renderDesign(); $('[data-test="pass"]').focus({preventScroll:true}); };
+  $('#make').onclick = () => { run.phase = 'make'; run.feedback = text.chosen; renderDesign(); $('[data-test="pass"]').focus(); };
   $$('[data-test]').forEach(b => b.onclick = () => {
     const pattern = preview(run.selected);
     run.result = wetScore(pattern);
@@ -262,7 +276,7 @@
     run.feedback = passes ? (guessedPass ? text.expectedPass : text.surprisePass)
       : (guessedPass ? text.surpriseFail : text.expectedFail);
     run.testNote = repeats(pattern) ? text.repeated : (passes ? text.held : text.weak);
-    run.phase = 'test'; run.hasTested = true; renderDesign(); $('#redesign').focus({preventScroll:true});
+    run.phase = 'test'; run.hasTested = true; renderDesign(); $('#after-test').focus();
   });
   $('#redesign').onclick = () => {
     run.parent = preview(run.selected);
@@ -278,7 +292,7 @@
     renderDesign(); $('[data-goal="grip"]').focus({preventScroll:true});
   };
   function speakParts(parts) {
-    const queue = parts.filter(Boolean);
+    const queue = [...new Set(parts.filter(Boolean))];
     const lang = Lab.lang;
     function next(ok) {
       if (ok && queue.length) Lab.speak(queue.shift(),{lang,inner:true,onend:next});
@@ -288,18 +302,26 @@
   function visibleText(root, selector) {
     return $$(selector,root).filter(node => node.getClientRects().length).map(node => {
       const copy = node.cloneNode(true);
-      $$('rt, rp, [aria-hidden="true"]',copy).forEach(child => child.remove());
+      $$('rt, rp, .py, [aria-hidden="true"]',copy).forEach(child => child.remove());
       return copy.textContent.trim();
     });
   }
-  $('#hear-build').onclick = () => speakParts(visibleText($('#bench'),
-    '#molecule-caption, #water-question, [data-water] span, #build-feedback, #metrics dt, [data-read], #workbench summary, #workbench p, #workbench label > span, #palette button'));
+  $('#hear-build').onclick = () => {
+    const bench = $('#bench');
+    const choices = $$('select',bench).filter(select => select.getClientRects().length).map(select => select.selectedOptions[0].textContent);
+    speakParts([...visibleText(bench,
+      '.scope-label, #molecule-caption, #water-question, [data-water] span, #build-feedback, #metrics dt, [data-read], #workbench summary, #workbench label > span, #palette button, #undo, #reset-build, #reset-workbench'), ...choices]);
+  };
+  $('#hear-boil').onclick = () => speakParts(visibleText($('#twins'),
+    '#twins figcaption, .compare-panel h3, .compare-panel p:not(.studio-credit), [data-boil], .boil-chart span, #reset-boil'));
+  $('#hear-sky').onclick = () => speakParts(visibleText($('#galaxy'),
+    '#sky-caption, #sky-key, #sky-count, #sky-guess h3, [data-guess], #sky-feedback, #zoom-value, #zoom-out, #sky-time, #zoom-panel summary'));
   $('#hear-design').onclick = () => {
     const options = run.phase === 'design' ? run.batch : [preview(run.selected)];
     const items = [L(text[run.target]), L(text[run.phase])];
     options.forEach((pattern,i) => items.push(L(candidateLabel(run.phase === 'design' ? i : run.selected)),
       L(patternLabel(pattern)), L(readout(text.score,predict(pattern)))));
-    speakParts([...items,...visibleText($('#design'),'#design-feedback, #test-question, #after-test p, [data-test]')]);
+    speakParts([...items,...visibleText($('#design'),'#design-feedback, #make, #edit-options summary, #test-question, #after-test p, [data-test], #redesign')]);
   };
 
   const quiz = [
@@ -311,7 +333,7 @@
       explain:o('Oxygen has two slots here. The first bond leaves room for one more stick.','这个模型里，氧有两个位置。接上一根键后，只能再接一根。')},
     {q:o('How can two molecules have the same formula but different boiling points?','两种分子的化学式相同，沸点为什么会不同？'),
       options:[o('Their atoms can connect in different ways','原子的连接方式可以不同'),o('A formula measures the boiling point','化学式能测出沸点'),o('The molecules must have different masses','它们的质量一定不同')],answer:0,
-      explain:o('Ethanol’s oxygen–hydrogen end gives it stronger attractions between molecules. That raises its boiling point.','乙醇末端的氧和氢让分子之间的吸引更强，所以它的沸点更高。')},
+      explain:o('Ethanol’s oxygen–hydrogen end gives it stronger attractions between molecules. That raises its boiling point.','乙醇分子末端的氧和氢让分子之间的吸引更强。因此，乙醇的沸点更高。')},
     {q:o('Why does bent water have an uneven spread of charge?','弯曲的水分子为什么电荷分布不均？'),
       options:[o('Its two bond pulls do not cancel','两根键的拉力没有抵消'),o('Its hydrogens have different masses','两颗氢的质量不同'),o('All three atoms pull equally','三颗原子的拉力完全一样')],answer:0,
       explain:o('Oxygen pulls more strongly than hydrogen. The bent shape keeps the pulls from canceling.','氧比氢更容易吸引电子。分子是弯的，两根键的拉力不会相互抵消。')},
@@ -338,6 +360,11 @@
   quizExplanation.id = 'quiz-why';
   $('.qnext',quizHost).setAttribute('aria-describedby',quizExplanation.id);
   const quizAnswer = option => o(`${text.quizAnswer.en} · ${option.en}`, `${text.quizAnswer.zh} · ${option.zh}`);
+  $('#hear-quiz').onclick = () => {
+    const counter = $('.qtext > small',quizHost);
+    const prompt = counter ? [counter.textContent,...(Lab.readUnits(quizQuestion)?.parts ?? [])] : [quizQuestion.textContent];
+    speakParts([...prompt,...visibleText(quizHost,'.opt, .feedback, .explain, .qnext')]);
+  };
   function renderQuizFeedback() {
     const [correct] = visibleText(quizHost,'.opt.right');
     if (!correct) return;

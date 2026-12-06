@@ -66,8 +66,10 @@
           <rect x="410" y="122" width="103" height="99" rx="17" fill="url(#cathode)"/>
           <rect x="289" y="118" width="22" height="107" rx="8" fill="#c6e3de" opacity=".27" stroke="#b1d3cf" stroke-dasharray="3 4"/>
           <path d="M123 171H477" stroke="#a7e3cf" opacity=".7" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/>
-          <circle cx="110" cy="106" r="9" fill="#bacdd0"/><path d="M105 106h10" stroke="#183642" stroke-width="2"/>
-          <circle cx="490" cy="106" r="9" fill="#bacdd0"/><path d="M485 106h10m-5-5v10" stroke="#183642" stroke-width="2"/>
+          <g class="cell-terminals">
+            <circle cx="110" cy="106" r="9" fill="#bacdd0"/><path d="M105 106h10" stroke="#183642" stroke-width="2"/>
+            <circle cx="490" cy="106" r="9" fill="#bacdd0"/><path d="M485 106h10m-5-5v10" stroke="#183642" stroke-width="2"/>
+          </g>
           <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
             <path class="path-arrow forward" d="m363 161 13 10-13 10" stroke="#9ce8c6"/>
             <path class="path-arrow backward" d="m237 161-13 10 13 10" stroke="#9ce8c6"/>
@@ -90,28 +92,31 @@
           </g>
         </svg>
         <div class="cell-labels">
-          <span data-zh="负极 −">Negative −</span>
-          <span data-zh="隔膜">Separator</span>
-          <span data-zh="正极 +">Positive +</span>
+          <span id="leftCellLabel"></span>
+          <span id="middleCellLabel"></span>
+          <span id="rightCellLabel"></span>
         </div>
         <div class="route-key" id="cellKey" hidden>
           <span><i aria-hidden="true">●</i><span data-zh="圆点：锂离子，带正电的锂原子。">Circles are lithium ions, lithium atoms with a positive charge.</span></span>
           <span><i aria-hidden="true">■</i><span data-zh="方块：电子，带负电的粒子。">Squares are electrons, particles with a negative charge.</span></span>
         </div>
-        <figcaption data-zh="看圆点和方块各走哪条路。">Follow the circles and squares along their separate paths.</figcaption>
+        <figcaption id="cellCaption"></figcaption>
       </figure>
     </div>
     <div class="energy-controls">
       <p id="cellPrompt" data-zh="手机还没亮。猜猜屏幕点亮时，电池里的圆点会往哪边跑？">The phone is dark. Which way will the dots go when it lights up?</p>
       <div class="energy-choices" id="cellGuesses" role="group" aria-labelledby="cellPrompt">
-        <button type="button" value="negative" aria-pressed="false" data-zh="往左，负极 −">Left, toward −</button>
-        <button type="button" value="positive" aria-pressed="false" data-zh="往右，正极 +">Right, toward +</button>
+        <button type="button" value="negative" aria-pressed="false" data-zh="往左">Toward the left</button>
+        <button type="button" value="positive" aria-pressed="false" data-zh="往右">Toward the right</button>
       </div>
-      <div class="btnrow">
+      <div class="btnrow" id="cellActions" hidden>
         <button class="btn" type="button" id="cellRun" hidden></button>
       </div>
       <p class="energy-feedback" id="cellFeedback" role="status" hidden></p>
-      <p class="energy-note" id="cellDetail" data-zh="电解液让离子在电池内部移动。隔膜把两极隔开，小孔让离子通过。" hidden>The electrolyte is a liquid that carries ions. Tiny holes in the separator let ions through.</p>
+      <div class="energy-note" id="cellDetail" hidden>
+        <p data-zh="电解液是让锂离子移动的液体。">The electrolyte is a liquid that lets lithium ions move.</p>
+        <p data-zh="隔膜把两极隔开，小孔让离子通过。">The separator keeps the sides apart. Tiny holes let ions through.</p>
+      </div>
       <div class="energy-toolrail">
         <button type="button" class="speak" data-say-panel="cell" data-zh="🔊 朗读本区">🔊 Read this panel</button>
         <button type="button" class="btn ghost" id="cellMotion" hidden></button>
@@ -121,8 +126,15 @@
   </div>
   <details class="energy-peek" id="thermal" hidden>
     <summary data-zh="再试试：调快充电，观察温度">Try more: turn up the charging speed</summary>
-    <p class="thermal-prompt" data-zh="先猜一猜：充电速度调到 4 倍，哪条温度条会升得更高？">Make a guess. At four times the speed, which temperature bar will go higher?</p>
-    <div class="thermal-body">
+    <div class="thermal-start" id="heatPrediction">
+      <p id="heatPrompt" data-zh="如果充电速度调到 4 倍，没有系统限速的电池会更热吗？">At four times the speed, will the battery get hotter without a speed limit?</p>
+      <div class="energy-choices" id="heatChoices" role="group" aria-labelledby="heatPrompt">
+        <button type="button" value="hotter" aria-pressed="false" data-zh="会更热">Yes, hotter</button>
+        <button type="button" value="same" aria-pressed="false" data-zh="温度一样">Same temperature</button>
+      </div>
+      <button class="btn" type="button" id="heatRun" data-zh="比一比温度" hidden>Compare the temperatures</button>
+    </div>
+    <div class="thermal-body" id="heatExperiment" hidden>
       <div>
         <div class="range-head"><label for="rate" data-zh="设定的充电速度">Requested charging speed</label><output id="rateValue" for="rate">1×</output></div>
         <input id="rate" type="range" min="1" max="4" value="1">
@@ -137,12 +149,12 @@
         <div class="thermal-meter" aria-hidden="true"><i id="thermalRequestedFill"></i></div>
         <div class="heat-readout"><span data-zh="电池管理系统调节后">With battery management</span><strong id="heatManaged"></strong></div>
         <div class="thermal-meter" aria-hidden="true"><i id="thermalManagedFill"></i></div>
-        <p class="energy-feedback" id="thermalResult" role="status"></p>
-        <p class="energy-note" data-zh="20 °C 大约是室温。这里的温度是模拟值，真实设备有各自的充电限制。">20 °C is about room temperature. These temperatures are simulated. Real devices have their own charging limits.</p>
+        <div class="energy-feedback heat-result" role="status"><p id="heatGuessResult" hidden></p><p id="thermalResult"></p></div>
+        <p class="energy-note" data-zh="20 °C 大约是室温。温度和充电速度都是模拟值，请遵守设备说明。">20 °C is about room temperature. These readings are simulated. Follow your device’s instructions.</p>
         <button type="button" class="btn ghost" id="resetHeat" data-zh="重置温度实验">Reset heat test</button>
-        <button type="button" class="speak" data-say-panel="thermal" data-zh="🔊 朗读温度实验">🔊 Read the heat test</button>
       </div>
     </div>
+    <button type="button" class="speak heat-speak" data-say-panel="thermal" data-zh="🔊 朗读温度实验">🔊 Read the heat test</button>
   </details>
 </section>
 
@@ -167,19 +179,22 @@
             <circle cx="108" cy="107" r="39" fill="#122e38" stroke="#8eb6bd" stroke-width="7"/>
             <circle cx="331" cy="107" r="39" fill="#122e38" stroke="#8eb6bd" stroke-width="7"/>
             <path d="m108 107 61-60 48 66H108m109 6 64-66-112-6m164 61-61-77h33m-136 16-9-22h-21 36" stroke="#d4e6df" stroke-width="7"/>
-            <path d="m225 100 43-44" stroke="#9ce8c6" stroke-width="16"/>
+            <path d="m225 100 43-44" stroke="#466b73" stroke-width="16"/>
+            <path class="vehicle-fill" d="m225 100 43-44" pathLength="100" stroke="#9ce8c6" stroke-width="12"/>
             <circle cx="217" cy="115" r="12" fill="#ffc87f"/>
           </g>
           <g id="art-car">
             <path d="M66 131V96q3-18 25-24l59-10 38-33q11-7 25-7h51q20 0 30 13l26 31 46 15q16 5 16 23v27z" fill="#287786" stroke="#b8d8db" stroke-width="3"/>
             <path d="M166 68l31-30h35v30zm75 0V38h25q13 0 22 12l15 18z" fill="#a6d9dd"/>
-            <rect x="152" y="117" width="144" height="13" rx="4" fill="#9ce8c6"/>
+            <rect x="152" y="117" width="144" height="13" rx="4" fill="#466b73"/>
+            <path class="vehicle-fill" d="M160 123.5h128" pathLength="100" fill="none" stroke="#9ce8c6" stroke-width="8"/>
             <circle cx="124" cy="131" r="23" fill="#102632" stroke="#a2bec2" stroke-width="5"/>
             <circle cx="325" cy="131" r="23" fill="#102632" stroke="#a2bec2" stroke-width="5"/>
             <path d="M367 92h14M69 93h17" stroke="#ffca85" stroke-width="6"/>
           </g>
         </svg>
         <figcaption id="garageModel"></figcaption>
+        <p class="stage-hint" data-zh="比较两条进度条，看看半小时能充多少电。">Compare the bars to see how much charge each adds.</p>
         <div class="garage-bars" aria-label="Charge added in 30 minutes" data-label-zh="30 分钟充入的能量" role="group">
           <div class="garage-bar" id="lowBar"><strong id="lowLabel"></strong><div class="thermal-meter" aria-hidden="true"><i id="lowFill"></i></div><span id="lowPercent"></span></div>
           <div class="garage-bar" id="highBar"><strong id="highLabel"></strong><div class="thermal-meter" aria-hidden="true"><i id="highFill"></i></div><span id="highPercent"></span></div>
@@ -187,6 +202,7 @@
       </figure>
       <div class="garage-test">
         <p id="garagePrompt" data-zh="两个充电器各充 30 分钟。猜猜哪个能充入更多能量？">Two chargers get 30 minutes each. Which adds more energy?</p>
+        <p class="energy-note" id="garageWatts" data-zh="瓦（W）表示传递能量的快慢。">Watts (W) tell you how fast energy moves.</p>
         <div class="energy-choices" id="powerChoices" role="group" aria-labelledby="garagePrompt">
           <button type="button" value="low" aria-pressed="false"></button>
           <button type="button" value="high" aria-pressed="false"></button>
@@ -212,12 +228,13 @@
         <div class="energy-stat"><span data-zh="真实充电示例">Real charging example</span><strong id="deviceCharge"></strong></div>
       </div>
       <p class="energy-note" id="deviceNote"></p>
+      <p class="energy-note" id="deviceComparison"></p>
       <a class="btn ghost" href="#garagePlay" data-zh="回到充电实验 ↑">Back to the charge test ↑</a>
     </details>
     <details class="energy-peek">
       <summary data-zh="想一想：瓦和瓦时有什么区别？">Go deeper: watts and watt-hours</summary>
-      <p data-zh="功率是能量传递的快慢，用瓦（W）表示。功率不变时，能量等于功率乘时间。">Power tells you how fast energy moves. At steady power, energy equals power times time.</p>
-      <p class="energy-note" data-zh="10 瓦的小灯亮 1 小时，用掉 10 瓦时。模型假设功率不变，略去能量损耗。">A 10-watt lamp uses 10 watt-hours in one hour. The test uses steady power and ignores losses.</p>
+      <p data-zh="10 瓦的小灯亮 1 小时，用掉 10 瓦时。">A 10-watt lamp uses 10 watt-hours in one hour.</p>
+      <p class="energy-note" data-zh="功率不变时，能量等于功率乘时间。模型假设功率不变，略去能量损耗。">At steady power, energy equals power times time. The test uses steady power and ignores losses.</p>
     </details>
   </div>
 </section>
@@ -266,17 +283,13 @@
           </svg>
         </div>
         <ol class="city-tour" id="gridTour" aria-label="Four six-hour shifts" data-label-zh="四个时段，每段六小时"></ol>
-        <figcaption class="city-caption" data-zh="让车站和球场亮足四个时段。每个时段长 6 小时。">Keep the station and courts lit through four shifts. Each shift lasts six hours.</figcaption>
+        <figcaption class="city-caption" data-zh="让车站和球场的灯亮一整天。每个时段长 6 小时。">Keep the station and courts lit all day. Each shift lasts six hours.</figcaption>
       </figure>
     </div>
     <div class="energy-controls">
       <h3 id="gridTitle"></h3>
       <div id="gridPrompt" class="energy-note"></div>
       <div id="gridWork">
-        <div class="grid-numbers">
-          <span data-zh="太阳能">Solar</span><strong id="gridSolarNumber"></strong>
-          <span data-zh="风能">Wind</span><strong id="gridWindNumber"></strong>
-        </div>
         <div class="grid-drop" id="gridDrop">
           <p id="gridStorage" role="status"></p>
           <div class="thermal-meter" aria-hidden="true"><i id="gridBattery"></i></div>
@@ -286,18 +299,21 @@
           <button type="button" class="grid-action" value="use" draggable="true" aria-pressed="false" data-zh="放电补上">Release energy</button>
           <button type="button" class="grid-action" value="idle" aria-pressed="false" data-zh="先不动">Leave it</button>
         </div>
-        <p class="energy-note" data-zh="可以点按按钮，也可以把能量操作拖到电池框里。">Tap a choice or drag a battery action onto the battery.</p>
         <details class="energy-peek" id="gridSources">
-          <summary data-zh="再试试：开关太阳能和风能">Try more: switch sources on and off</summary>
-          <div class="grid-box" role="group" aria-label="Energy sources" data-label-zh="发电来源">
-            <button type="button" id="gridSolar" class="grid-source" draggable="true" aria-pressed="true" data-zh="接入太阳能">Connect solar</button>
-            <button type="button" id="gridWind" class="grid-source" draggable="true" aria-pressed="true" data-zh="接入风能">Connect wind</button>
+          <summary data-zh="再试试：开关太阳能和风能">Try more: switch solar and wind</summary>
+          <div class="grid-numbers">
+            <span data-zh="太阳能可发电量">Solar available</span><strong id="gridSolarNumber"></strong>
+            <span data-zh="风能可发电量">Wind available</span><strong id="gridWindNumber"></strong>
           </div>
-          <p class="energy-note" data-zh="两个电源默认接入。点按切换，或拖到电池框中重新接入。">Both start connected. Tap to toggle, or drag a source to the battery to reconnect it.</p>
+          <div class="grid-box" role="group" aria-label="Energy sources" data-label-zh="发电来源">
+            <button type="button" id="gridSolar" class="grid-source" draggable="true" aria-pressed="true"><span data-zh="太阳能">Solar</span><small id="solarStatus" aria-hidden="true"></small></button>
+            <button type="button" id="gridWind" class="grid-source" draggable="true" aria-pressed="true"><span data-zh="风能">Wind</span><small id="windStatus" aria-hidden="true"></small></button>
+          </div>
+          <p class="energy-note" data-zh="点按开关发电来源。也可以把发电来源拖到电池框里，重新接入。">Tap a source to switch it. Drag it to the meter to reconnect it.</p>
         </details>
       </div>
       <div class="energy-feedback" id="gridReport" role="status" hidden><strong id="gridFeedbackLabel"></strong><div id="gridFeedback"></div><span class="energy-award" id="gridBadge" aria-hidden="true" hidden>★</span></div>
-      <div class="btnrow">
+      <div class="btnrow grid-controls">
         <button class="btn" type="button" id="gridRun" data-zh="确认这个时段" hidden>Run this shift</button>
         <button class="btn ghost" type="button" id="gridReset" data-zh="重来">Restart</button>
         <button type="button" class="speak" data-say-panel="grid" data-zh="🔊 朗读电网">🔊 Read the grid panel</button>
@@ -307,7 +323,8 @@
   <details class="energy-peek">
     <summary data-zh="进阶挑战：给电池算上能量损耗">Challenge: count the battery’s losses</summary>
     <p class="energy-note" data-zh="每送进 5 兆瓦时，只能存下 4 兆瓦时。其余能量在模型里变成了热。">This model stores 4 MWh out of every 5 MWh sent in. The rest becomes heat.</p>
-    <p class="energy-note" data-zh="1 兆瓦时等于 1,000 千瓦时，大约是 13 块车库里汽车电池的储能。">One megawatt-hour is 1,000 kWh, about 13 of the garage’s car batteries.</p>
+    <p class="energy-note" data-zh="1 兆瓦时等于 1,000 千瓦时，大约是车库里 13 块汽车电池的储能。">One megawatt-hour is 1,000 kWh, about 13 car batteries from the garage.</p>
+    <p class="energy-note" data-zh="这个模型按 6 小时统计总量。真实电网需要每时每刻保持平衡。">The game uses six-hour totals. Real grids must stay balanced all the time.</p>
     <div class="btnrow">
       <button type="button" class="btn ghost" id="gridMode"></button>
     </div>
@@ -329,11 +346,10 @@
           <circle cx="65" cy="81" r="16" fill="#132e3b" stroke="#a7c3c5" stroke-width="3"/>
           <circle cx="217" cy="81" r="16" fill="#132e3b" stroke="#a7c3c5" stroke-width="3"/>
         </svg>
-        <div class="chem-lattice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <figcaption id="chemLabel"></figcaption>
       </figure>
       <div class="chem-info">
-        <p id="chemPrompt" data-zh="校车只跑短途，还要省钱。你会选哪块电池？">This school bus takes short trips on a tight budget. Which battery would you pick?</p>
+        <p id="chemPrompt" data-zh="校车只跑短途，还要省钱。你会选哪块电池？">The school bus takes short trips. Which battery would you pick on a budget?</p>
         <div class="energy-choices chem-choices" id="chemChoices" role="group" aria-labelledby="chemPrompt">
           <button type="button" value="lfp" aria-pressed="false" data-zh="价格更低">Lower cost</button>
           <button type="button" value="nmc" aria-pressed="false" data-zh="同样重量，续航更远">More range for its weight</button>
@@ -357,13 +373,14 @@
         <button type="button" value="solid" aria-pressed="false" data-zh="全固态电池">All-solid-state</button>
       </div>
       <div class="chem-info" id="extraReveal" aria-live="polite" hidden>
+        <h3 id="extraName"></h3>
         <p class="energy-feedback" id="extraMatch"></p>
         <p id="extraStatus"></p>
         <p id="extraStrength"></p>
         <p id="extraTrade"></p>
       </div>
     </details>
-    <p class="energy-note"><a href="https://iea.blob.core.windows.net/assets/857aa690-2a43-453f-9f12-147cc8f0a1dd/GlobalEVOutlook2026.pdf#page=96" data-zh="技术进展：国际能源署《全球电动汽车展望 2026》">Technology status · IEA Global EV Outlook 2026</a></p>
+    <p class="energy-note"><a href="https://iea.blob.core.windows.net/assets/857aa690-2a43-453f-9f12-147cc8f0a1dd/GlobalEVOutlook2026.pdf#page=100" data-zh="技术进展：国际能源署《全球电动汽车展望 2026》">Technology status · IEA Global EV Outlook 2026</a></p>
     <div class="energy-toolrail">
       <button type="button" class="speak" data-say-panel="chem" data-zh="🔊 朗读材料卡">🔊 Read the materials card</button>
       <button type="button" class="btn ghost" id="chemReset" data-zh="重置选项">Reset choice</button>
@@ -390,8 +407,9 @@
     <div class="energy-feedback" id="loopReport" role="status" hidden><p id="loopFeedback"></p><span class="energy-award" id="loopBadge" aria-hidden="true" hidden>★</span></div>
     <details class="energy-peek" id="safePhone" hidden>
       <summary data-zh="如果你的手机真的坏了">If your own phone is damaged</summary>
-      <p data-zh="如果手机鼓包或损坏，就停止使用和充电。告诉大人，请他们联系厂家或当地回收机构。">If a phone swells or is damaged, stop using and charging it. Tell an adult. They can contact the manufacturer or local waste service.</p>
-      <p data-zh="把电池留在手机里，让专业人员处理。手机和电池都不要扔进普通垃圾桶或回收桶。">Leave the battery in the phone for a specialist. Keep it out of household trash and recycling.</p>
+      <p data-zh="如果手机鼓包或损坏，就停止使用和充电。告诉大人，请他们先联系厂家或当地废物处理机构。">Stop using and charging a damaged or swollen phone. Tell an adult. They can call the maker or local waste service first.</p>
+      <p data-zh="把电池留在手机里，让专业人员处理。">Leave the battery in the phone for a specialist.</p>
+      <p data-zh="看到冒烟或起火，就离开现场。到安全地点后，拨打当地紧急求助电话。">Leave if you see smoke or fire. Call local emergency services from a safe place.</p>
     </details>
     <div class="btnrow">
       <button type="button" class="btn" id="loopNext" hidden></button>
@@ -435,7 +453,8 @@
       <div class="media-copy">
         <a href="https://www.youtube.com/watch?v=LMaCQOw8C8c" target="_blank" rel="noopener" data-zh="电池怎样工作？（YouTube）">How does a battery work? (YouTube)</a>
         <small data-zh="视频 · 美国阿贡国家实验室 · 英语">Video · Argonne National Laboratory · English</small>
-        <small data-zh="看完想一想：充电时，里面的反应朝哪个方向进行？">Watch for what happens to the reactions when the battery charges.</small>
+        <small data-zh="看看充电时，锂离子怎样掉头。">Watch the lithium ions turn around when the battery charges.</small>
+        <a class="media-backup" href="https://www.energy.gov/science/doe-explainsbatteries" target="_blank" rel="noopener" data-zh="也可以读美国能源部的电池入门">Read the U.S. Department of Energy battery guide</a>
       </div>
     </article>
   </div>
@@ -462,15 +481,17 @@
       <li><a href="https://www.energy.gov/science/doe-explainsbatteries" data-zh="美国能源部：电池入门">U.S. Department of Energy battery primer</a> · <a href="https://www.nasa.gov/wp-content/uploads/2018/07/x-57-how-do-batteries-store-and-transfer-energy.pdf" data-zh="美国航天局：电池如何储存和传递能量">NASA on how batteries store and transfer energy</a></li>
       <li><a href="https://www.energy.gov/cmei/vehicles/articles/heat-generation-concerns-associated-extreme-fast-charging" data-zh="美国能源部：快充与发热">U.S. Department of Energy on heat in fast charging</a></li>
       <li><a href="https://www.ifixit.com/products/google-pixel-9-battery-genuine" data-zh="iFixit：Pixel 9 原装电池参数">iFixit’s genuine Pixel 9 battery specifications</a> · <a href="https://support.google.com/pixelphone/answer/7158570?hl=en-GB" data-zh="谷歌：续航及快充测试">Google’s runtime and charging tests</a></li>
-      <li><a href="https://electra.trekbikes.com/gb/en_GB/electra-bosch/" data-zh="Electra：博世电池参数">Electra’s Bosch battery figures</a> · <a href="https://www.hyundaiusa.com/us/en/test/webops/backup-vlps/rte-360/ioniq-51" data-zh="现代汽车：2023 款 IONIQ 5 参数">Hyundai’s 2023 IONIQ 5 specifications</a></li>
+      <li><a href="https://electra.trekbikes.com/emea/en_EM_DS/electra-bosch/" data-zh="Electra：博世电池参数">Electra’s Bosch battery figures</a> · <a href="https://www.hyundaiusa.com/us/en/test/webops/backup-vlps/rte-360/ioniq-51" data-zh="现代汽车：2023 款 IONIQ 5 参数">Hyundai’s 2023 IONIQ 5 specifications</a></li>
       <li><a href="https://www.energy.gov/cmei/systems/solar-integration-solar-energy-and-storage-basics" data-zh="美国能源部：太阳能与储能">U.S. Department of Energy on solar and storage</a></li>
       <li><a href="https://www.epa.gov/recycle/used-lithium-ion-batteries" data-zh="美国环境保护署：废旧锂离子电池">U.S. EPA guidance on used lithium-ion batteries</a> · <a href="https://www.epa.gov/recycle/frequent-questions-lithium-ion-batteries" data-zh="美国环境保护署：如何处理鼓包的电池">U.S. EPA on swollen batteries</a> · <a href="https://www.ndrc.gov.cn/xwdt/ztzl/tddgmsbgxhxfpyjhx/gzdt/202502/t20250224_1396278.html" data-zh="国家发展改革委：如何安全回收一部旧手机？">China’s NDRC on returning an old phone</a></li>
+      <li><a href="https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/batteries/" data-zh="美国消防管理局：电池防火安全">U.S. Fire Administration battery fire safety</a></li>
       <li><span data-zh="物理：电能与能源。化学：化学能与电能。">Physics enrichment on electricity and energy. Chemistry enrichment on chemical and electrical energy.</span><br>
       <a href="https://www.nextgenscience.org/evidence-statement/ms-ps3-evidence-statements" data-zh="MS-PS3 能量">MS-PS3 Energy</a> · <a href="https://www.nextgenscience.org/pe/ms-ess3-3-earth-and-human-activity" data-zh="MS-ESS3-3 监测和减轻环境影响">MS-ESS3-3 Monitoring and reducing environmental impact</a> · <a href="https://www.nextgenscience.org/dci-arrangement/hs-ps3-energy" data-zh="HS-PS3 能量核算（预览）">HS-PS3 Energy accounting (preview)</a></li>
     </ul>
   </details>
 </section>
 </main>
+<div class="battery-speech-alert" id="batterySpeechAlert" role="status" hidden></div>
 <div id="lab-footer"></div>
 </body>
 </html>

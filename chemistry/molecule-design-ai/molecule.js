@@ -13,8 +13,12 @@
     carbonDioxide: o('You built carbon dioxide! Its two bond pulls balance along a straight line.', '搭出了二氧化碳！两边的键沿同一直线向外拉，正好抵消。'),
     added: o('Atom attached. Dotted circles show open slots on the selected atom.', '原子接上了。虚线圈标出所选原子的空位。'),
     removed: o('Last addition undone. Check the slots before you rebuild.', '已撤销上一次添加。再搭之前看看空位。'),
-    start: o('Tap an atom to try the dotted slots.', '点选一种原子，试试把它接到虚线圈上。'),
-    filled: o('This anchor is full. Pick a ball with open slots or reset the bench.', '这个连接点没有空位了。选别的原子，或清空搭建台。'),
+    start: o('Tap or drag an atom to fill a dotted slot.', '点选或拖动一种原子，把它接到虚线圈上。'),
+    filled: o('This anchor is full. Choose another starting point to keep building.', '这个连接点没有空位了。试试换一个起点继续搭。'),
+    challenge: o('Can you fill all four carbon slots with just two oxygens? Pick a bond and try.', '只用两颗氧原子，能填满碳的四个空位吗？选一种化学键试试看。'),
+    waterCaption: o('Which ball can take another stick? Rotate the model with a drag or the arrow keys.', '哪颗球还能接上一根棍？拖动模型或按方向键转一转。'),
+    doneCaption: o('Drag or press the arrow keys to see the molecule from another side.', '拖动模型或按方向键，从不同角度看看分子。'),
+    benchCaption: o('Tap a ball to choose where new atoms attach. Dotted circles mark its open slots.', '点一颗球来选择连接点。虚线圈标出它的空位。'),
     selected: o('Anchor selected. Add an atom where a dotted spot appears.', '连接点已选好。有虚线圈的地方可以接原子。'),
     noSlots: o('This atom is full. Try another anchor.', '这颗原子没有空位了。换个连接点试试。'),
     pending: o('Finish the bonds', '请先接满化学键'),
@@ -69,7 +73,7 @@
       const axis = i ? norm(delta(points[parent],points[i])) : [-1,.46,0].map(n => n / Math.hypot(1,.46));
       const across = norm(cross(Math.abs(axis[2]) < .85 ? [0,0,1] : [0,1,0],axis));
       const up = cross(axis,across);
-      const cos = count === 2 ? (element === 'O' ? Math.cos(104.5*Math.PI/180) : -1)
+      const cos = count === 2 ? (element === 'O' ? Math.cos(104.5*Math.PI/180) : element === 'N' ? -.5 : -1)
         : count === 3 ? (element === 'N' ? Math.cos(107*Math.PI/180) : -.5) : -1/3;
       const spread = count === 3 && element === 'N' ? Math.acos(cos/(1+cos)) : 2*Math.PI/Math.max(1,count-1);
       for (let k = Number(i > 0); k < count; k++) {
@@ -106,7 +110,8 @@
 
   function atomDescription(symbol, i, slots) {
     const name = elements[symbol].name;
-    return o(`${i+1}. ${name.en} · ${slots} open`, `第 ${i+1} 颗 · ${name.zh} · ${slots} 个空位`);
+    const label = slots === 1 ? 'slot' : 'slots';
+    return o(`${i+1}. ${name.en} · ${slots} open ${label}`, `第 ${i+1} 颗 · ${name.zh} · ${slots} 个空位`);
   }
 
   function resize() {
@@ -133,14 +138,15 @@
     const fit = [...points, ...anchorMarks.map(v => v.point)];
     const center = [0,1,2].map(k => (Math.min(...fit.map(p => p[k])) + Math.max(...fit.map(p => p[k])))/2);
     const radius = Math.max(1.12,...fit.map(p => Math.hypot(...delta(p,center))));
-    const unit = Math.min(width*.41,height*(building ? .31 : .39))/(radius+.38);
+    const unit = Math.min(width*.41,(height-(building ? 126 : goalDone ? 104 : 74))/2)/(radius+.38);
+    const centerY = (height + (building ? 30 : goalDone ? 20 : 0))/2;
     const yawX = [Math.cos(yaw),0,-Math.sin(yaw)], yawZ = [Math.sin(yaw),0,Math.cos(yaw)];
     function project(point) {
       const p = delta(point,center), z = dot(p,yawZ), y = p[1];
-      return [width*.5+dot(p,yawX)*unit,height*.55+(y*Math.cos(pitch)-z*Math.sin(pitch))*unit,y*Math.sin(pitch)+z*Math.cos(pitch)];
+      return [width*.5+dot(p,yawX)*unit,centerY+(y*Math.cos(pitch)-z*Math.sin(pitch))*unit,y*Math.sin(pitch)+z*Math.cos(pitch)];
     }
-    screenAtoms = points.map(project);
     const ballRadius = i => atoms[i][0] === 'H' ? Math.max(13,unit*.227) : Math.max(16,unit*.326);
+    screenAtoms = points.map((point,i) => [...project(point),ballRadius(i)]);
     const drawables = [];
     function line(a,b,w,color,offset=0) {
       const dx = b[0]-a[0], dy = b[1]-a[1], length = Math.hypot(dx,dy) || 1;
@@ -209,7 +215,12 @@
     $('#water-step').hidden = goalDone;
     $('#workbench').hidden = !goalDone;
     $('#shape-note').hidden = !goalDone;
-    $('#anchor').replaceChildren(...atoms.map(([symbol],i) => new Option(L(atomDescription(symbol,i,openSlots(i))),i)));
+    const descriptions = atoms.map(([symbol],i) => L(atomDescription(symbol,i,openSlots(i))));
+    const editing = building && $('#workbench').open;
+    $('#scope-anchor').hidden = !editing;
+    $('#scope-anchor').textContent = editing ? descriptions[anchor] : '';
+    $('#molecule-caption').textContent = L(editing ? messages.benchCaption : goalDone ? messages.doneCaption : messages.waterCaption);
+    $('#anchor').replaceChildren(...descriptions.map((label,i) => new Option(label,i)));
     $('#anchor').value = anchor;
     $('#undo').disabled = !history.length;
     canvas.setAttribute('aria-label',goalDone ? `${L(messages.view)}. ${formula}.` : L(messages.view));
@@ -231,7 +242,7 @@
 
   function append(symbol) {
     if (!building || !$('#workbench').open) return;
-    const order = Number($('#order').value);
+    const order = $('#bond-tools').open ? Number($('#order').value) : 1;
     if (atoms.length >= 12) feedback = messages.limit;
     else if (order > openSlots(anchor) || order > elements[symbol].slots) feedback = messages.full;
     else {
@@ -285,27 +296,34 @@
     turn(...steps[e.key]);
   };
   $('#reset-build').onclick = () => { cancelAnimationFrame(frame); reset(); $('[data-water="O"]').focus({preventScroll:true}); };
-  function startFrom(value) {
+  function startFrom(value, introduction) {
     atoms = startingPoints[value].atoms.map(atom => [...atom]);
     anchor = 0; history = []; $('#preset').value = value;
-    feedback = openSlots(anchor) ? messages.start : messages.filled;
+    feedback = introduction ?? (openSlots(anchor) ? messages.start : messages.filled);
     render();
   }
   $('#workbench').ontoggle = () => {
     if ($('#workbench').open && goalDone) {
       $('#bench-feedback-slot').append($('#build-feedback'));
-      if (!building) { building = true; startFrom('carbon'); }
-    } else {
-      $('#water-feedback-slot').append($('#build-feedback'));
+      if (!building) {
+        building = true;
+        startFrom('carbon');
+        return;
+      }
     }
+    render();
   };
   $('#reset-workbench').onclick = () => { $('#order').value = '1'; startFrom('carbon'); };
+  $('#co2-challenge').onclick = () => {
+    $('#order').value = '1'; startFrom('carbon',messages.challenge);
+    $('#order').focus();
+  };
   $('#anchor').onchange = e => pick(Number(e.target.value));
   $('#preset').onchange = e => { $('#order').value = '1'; startFrom(e.target.value); };
   $('#undo').onclick = () => {
     if (!history.length) return;
     atoms.pop(); anchor = history.pop(); feedback = messages.removed; render();
-    if (!history.length) $('#palette button').focus({preventScroll:true});
+    if (!history.length) $('#starter-atoms button').focus();
   };
 
   for (const [symbol, element] of Object.entries(elements)) {
@@ -313,18 +331,29 @@
     button.type = 'button'; button.className = 'studio-btn secondary'; button.draggable = true;
     button.onclick = () => append(symbol);
     button.ondragstart = e => { e.dataTransfer.setData('text/plain',symbol); e.dataTransfer.effectAllowed = 'copy'; };
-    $('#palette').append(button);
+    $(symbol === 'H' || symbol === 'O' ? '#starter-atoms' : '#extra-atoms').append(button);
     Lab.onLang(() => { button.textContent = L(paletteLabel(symbol,element.name)); });
+  }
+  function hitAtom(x,y) {
+    if (!screenAtoms) return;
+    const rect = canvas.getBoundingClientRect();
+    const hits = screenAtoms.map(([cx,cy,z,r],i) => ({i,z,r,d:Math.hypot(cx-x+rect.left,cy-y+rect.top)}));
+    return hits.filter(h => h.d <= h.r).sort((a,b) => b.z-a.z)[0]
+      ?? hits.filter(h => h.d <= 22).sort((a,b) => a.d-b.d)[0];
   }
   canvas.ondragover = e => { if (building && $('#workbench').open) { e.preventDefault(); canvas.classList.add('drag-over'); } };
   canvas.ondragleave = () => canvas.classList.remove('drag-over');
   canvas.ondrop = e => {
     e.preventDefault(); canvas.classList.remove('drag-over');
     const symbol = e.dataTransfer.getData('text/plain');
-    if (goalDone && Object.hasOwn(elements,symbol)) append(symbol);
+    if (building && $('#workbench').open && Object.hasOwn(elements,symbol)) {
+      const hit = hitAtom(e.clientX,e.clientY);
+      if (hit) anchor = hit.i;
+      append(symbol);
+    }
   };
   canvas.onpointerdown = e => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !e.isPrimary) return;
     cancelAnimationFrame(frame);
     drag = {id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
     canvas.setPointerCapture(e.pointerId);
@@ -339,16 +368,15 @@
   };
   canvas.onpointerup = e => {
     if (!drag || e.pointerId !== drag.id) return;
-    if (!drag.moved && screenAtoms) {
-      const rect = canvas.getBoundingClientRect();
-      const hits = screenAtoms.map((p,i) => ({i,z:p[2],d:Math.hypot(p[0]-e.clientX+rect.left,p[1]-e.clientY+rect.top)}));
-      const hit = hits.filter(h => h.d < 24).sort((a,b) => b.z-a.z)[0];
+    if (!drag.moved) {
+      const hit = hitAtom(e.clientX,e.clientY);
       if (hit && !goalDone) tryWater(atoms[hit.i][0], false);
       else if (hit) pick(hit.i);
     }
     drag = null;
   };
   canvas.onpointercancel = () => { drag = null; };
+  canvas.onlostpointercapture = () => { drag = null; };
 
   reset();
   new ResizeObserver(draw).observe(canvas);

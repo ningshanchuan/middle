@@ -91,8 +91,9 @@ window.ChipArt = (() => {
       block(ctx, 232, 147, 30, 15, 8, ['#ffd5c0','#b97a9f','#80547f']);
       line(ctx, [[105,155],[105,144]], '#f2cbb0', 1.5);
       line(ctx, [[395,155],[395,144]], '#f2cbb0', 1.5);
-      line(ctx, [[247,139],[247,68]], voltage ? gold : '#a993d1', 2.5);
-      ellipse(ctx, 247, 85, 4, 4, voltage ? gold : '#ad99d5');
+      line(ctx, [[247,139],[247,68]], '#a993d1', 2.5);
+      if (voltage) line(ctx, [[247,139],[247,139 - voltage * 6.5]], gold, 3.5);
+      ellipse(ctx, 247, 139 - voltage * 6.5, 4, 4, voltage ? gold : '#ad99d5');
       if (on) {
         ctx.shadowBlur = 14;
         ctx.shadowColor = mint;
@@ -117,7 +118,8 @@ window.ChipArt = (() => {
       const branches = series
         ? [[[45,82],[107,82]], [[139,82],[207,82]], [[239,82],[320,82]]]
         : [[[45,81],[78,81],[78,53],[160,53]], [[45,81],[78,81],[78,109],[160,109]], [[192,53],[268,53],[268,81],[320,81]], [[192,109],[268,109],[268,81],[320,81]]];
-      const lit = series ? [true, a, on] : [true, true, a, b];
+      // Highlight complete current paths. A closed branch can carry current independently.
+      const lit = series ? [on, on, on] : [a, b, a, b];
       branches.forEach((path, i) => line(ctx, path, lit[i] ? mint : violet, 3));
       ellipse(ctx, 45, 82, 6, 6, gold);
       positions.forEach(([x,y], i) => {
@@ -137,7 +139,7 @@ window.ChipArt = (() => {
         }
       }
       ellipse(ctx, 333, 81, 13, 13, on ? '#ffe7ae' : '#32284c', violet);
-      line(ctx, [[333,94],[333,117],[45,117],[45,82]], violet, 1.5);
+      line(ctx, [[333,94],[333,117],[45,117],[45,82]], on ? mint : violet, 1.5);
     });
   }
 
@@ -200,7 +202,7 @@ window.ChipArt = (() => {
     ellipse(ctx, x+3, y-2, 2, 2, '#ffe4bc');
   }
 
-  function inspection(ctx, step, mask, dusty, pulse) {
+  function inspection(ctx, step, mask, dusty, pulse, quick = false) {
     round(ctx, 312, 61, 178, 164, 15, '#211939', '#b4a0d6');
     round(ctx, 322, 72, 158, 141, 10, '#362954', '#6c548f');
     const y = 140;
@@ -208,7 +210,7 @@ window.ChipArt = (() => {
     const metal = step >= 11;
     const pat = metal ? gold : '#c6a6fa';
     const horizontal = mask !== 1;
-    const contactsReached = step >= 8 && horizontal;
+    const contactsReached = step >= 8 && horizontal && !(step >= 10 && dusty);
     round(ctx, 331, y-12, 25, 24, 4, contactsReached ? '#72b9b5' : '#785996', '#cfaef0');
     round(ctx, 446, y-12, 25, 24, 4, contactsReached ? '#72b9b5' : '#785996', '#cfaef0');
     if (step < 5) {
@@ -233,9 +235,23 @@ window.ChipArt = (() => {
     if (step === 9) round(ctx, 322, 72, 158, 141, 10, '#bb7ee960', '#a980bb');
     if (dusty && step >= 9) dustMark(ctx,401,y);
     if (step === 13) {
-      ellipse(ctx, 456, 190, 6, 6, horizontal && !dusty ? mint : '#fdaf99');
       line(ctx, [[345,178],[345,y+12]], '#ebe3fb', 2);
       line(ctx, [[458,178],[458,y+12]], '#ebe3fb', 2);
+      const received = horizontal && !dusty;
+      if (quick && pulse < 1) {
+        if (horizontal) {
+          const end = dusty ? 383 : 455;
+          ellipse(ctx, 346 + (end - 346) * (1 - (1 - pulse) ** 2), y, 5, 5, '#fff2cb');
+        } else {
+          ellipse(ctx, 344, y, 5, 5, '#fff2cb');
+        }
+      }
+      if (pulse >= 1) {
+        ellipse(ctx, 458, 190, 8, 8, received ? mint : '#fdaf99');
+        const icon = received ? [[454,190],[457,193],[462,187]] : [[455,187],[461,193]];
+        line(ctx, icon, '#231932', 1.6);
+        if (!received) line(ctx, [[461,187],[455,193]], '#231932', 1.6);
+      }
     }
   }
 
@@ -255,12 +271,18 @@ window.ChipArt = (() => {
     }
   }
 
-  function fabrication(canvas, step, mask, dusty, animate) {
+  function fabrication(canvas, step, mask, dusty, animate, quick) {
     render(canvas, (ctx, p) => {
       if (step === 0) rock(ctx);
       else if (step === 1) ingot(ctx);
       else if (step === 12) packageChip(ctx, false, false);
-      else if (step >= 13) {
+      else if (step === 13 && quick) {
+        ctx.save();
+        ctx.translate(-390, -80);
+        ctx.scale(1.62, 1.62);
+        inspection(ctx, step, mask, dusty, p, true);
+        ctx.restore();
+      } else if (step >= 13) {
         ctx.save();
         ctx.translate(-24, 19);
         ctx.scale(.8,.8);
@@ -271,7 +293,7 @@ window.ChipArt = (() => {
         wafer(ctx, step >= 4 ? 161 : 258, step >= 4 ? 171 : 172, step >= 4 ? 136 : 164, step >= 4 ? 67 : 79, step);
         if (step >= 4) inspection(ctx, step, mask, dusty, p);
       }
-    }, animate && (step === 5 || step === 10) ? 520 : 0);
+    }, animate && (step === 5 || step === 10 || (quick && step === 13)) ? 520 : 0);
   }
 
   // Coastlines from Natural Earth 1:110m land, projected and simplified for this canvas.

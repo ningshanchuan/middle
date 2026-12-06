@@ -28,7 +28,11 @@
   const pressed = (ids, chosen) => ids.forEach(id => {
     $('[data-action="' + id + '"]').setAttribute('aria-pressed', String(id === chosen));
   });
-  const focus = id => $(id).focus({preventScroll:true});
+  const focus = selector => {
+    const el=$(selector);
+    el.focus({preventScroll:true});
+    if (el.matches(':focus-visible')) el.scrollIntoView({block:'nearest'});
+  };
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   text('Full screen','全屏');
   text('Exit full screen','退出全屏');
@@ -53,8 +57,8 @@
         text('Lidar sends out its own light. It can measure distance in darkness.', '激光雷达自己发光，在黑暗中也能测距。')]
     },
     radar: {
-      day: [text('Radar · Clear', '毫米波雷达 · 晴天'), text('Rings mark echoes. Arrows show movement.', '圆环标出回波，箭头表示运动方向。'),
-        text('Radar uses radio waves to measure distance and motion. It shows little shape detail.', '毫米波雷达用无线电波测距测速。物体形状通常比较模糊。')],
+      day: [text('Radar · Clear', '毫米波雷达 · 晴天'), text('Rings mark echoes. Arrows show movement estimated over time.', '圆环标出回波。箭头表示根据连续观测估计的运动方向。'),
+        text('Radar measures distance and speed toward or away from the sensor. It shows little shape detail.', '毫米波雷达可以测距，也能测出目标靠近或远离雷达的速度。它通常看不清形状。')],
       fog: [text('Radar · Fog', '毫米波雷达 · 雾天'), text('The double ring left of center marks the cyclist.', '中间偏左的双层圆环标着骑车人。'),
         text('Radio waves usually pass through fog better than visible light. Radar can still miss objects.', '无线电波通常比可见光更容易穿过雾。毫米波雷达也可能漏掉物体。')],
       night: [text('Radar · Night', '毫米波雷达 · 夜晚'), text('Compare these echoes with the clear-day view.', '把这些回波和晴天的视图比一比。'),
@@ -67,7 +71,13 @@
     clear:text('Look closely. Fog scatters light, so the rider’s outline fades. What will radar pick up?', '仔细看。雾把光散射开了，骑车人的轮廓变淡了。毫米波雷达还能发现什么？'),
     faint:text('You spotted it! Fog scatters light and blurs the rider’s outline. Try another sensor.', '猜对了！雾会散射光线，让骑车人的轮廓变模糊。试试别的传感器。')
   };
-  const degree = Array.from({length:13}, (_,i) => text(i*10-60 + ' degrees', i*10-60 + ' 度'));
+  const degree = Array.from({length:13}, (_,i) => {
+    const angle=i*10-60;
+    return angle===0 ? text('Straight ahead','正前方') : text(
+      Math.abs(angle)+'° '+(angle<0 ? 'left' : 'right'),
+      '向'+(angle<0 ? '左' : '右')+Math.abs(angle)+' 度'
+    );
+  });
   let sensor = 'camera', condition = 'day', angle = 0, fogGuess = null, justGuessed = false;
   const triedSensors = new Set();
   const cameraFrames = Object.fromEntries(['day','fog','night'].map(weather => {
@@ -117,18 +127,19 @@
     renderSensor();
   });
 
-  /* A nearest-example classifier. Training and test photos use distinct feature values. */
+  /* A nearest-example classifier with hand-authored features for each illustration. */
   const names = {
     person:text('Person','行人'), bike:text('Bike','自行车'),
     car:text('Car','汽车'), sign:text('Stop sign','停车标志')
   };
   const samples = [
-    {type:'person',x:308,y:376,k:1.52,box:[274,241,73,138],features:[.75,.24]},
-    {type:'bike',x:387,y:379,k:1.53,box:[319,244,134,139],features:[.36,.38]},
-    {type:'car',x:403,y:361,k:1.54,box:[301,264,203,103],features:[.30,.80]},
-    {type:'person',variant:true,x:343,y:377,k:1.55,box:[308,223,77,157],features:[.41,.47]},
-    {type:'sign',variant:true,x:413,y:365,k:1.45,box:[376,229,74,143],features:[.32,.70]}
+    {type:'person',variant:true,x:343,y:377,k:1.55,box:[308,223,77,157],features:[.41,.47],choices:['person','bike']},
+    {type:'sign',variant:true,x:413,y:365,k:1.45,box:[376,229,74,143],features:[.32,.70],choices:['car','sign']},
+    {type:'person',x:308,y:376,k:1.52,box:[274,241,73,138],features:[.75,.24],choices:['person','sign']},
+    {type:'bike',x:387,y:379,k:1.53,box:[319,244,134,139],features:[.36,.38],choices:['bike','car']},
+    {type:'car',x:403,y:361,k:1.54,box:[301,264,203,103],features:[.30,.80],choices:['bike','car']}
   ];
+  const firstBatchSize = 2;
   const tests = [
     {type:'person',variant:true,x:395,y:372,k:1.43,box:[362,231,69,144],features:[.39,.43]},
     {type:'sign',variant:true,x:386,y:356,k:1.32,box:[352,232,68,130],features:[.31,.73]}
@@ -146,40 +157,44 @@
     return label;
   }
   const labelCopy = {
-    intro:text('A mascot on the way to a game', '去看比赛的吉祥物'),
-    guess:text('Will the detector call this a person or something else?', '检测器会把它认成行人，还是别的东西？'),
+    intro:text('Who’s hiding in the mascot suit?', '吉祥物服装里是谁？'),
+    guess:text('Will the program recognize the person under the costume?', '程序能认出玩偶装里的人吗？'),
     caption:text('Look at the figure in the middle with round ears.', '看画面中间那个戴着圆耳朵头套的人。'),
     old:text('Before adding your examples', '加入你的样本之前'),
-    guessedPerson:text('There’s a person under the costume. Look what the toy detector picked.', '玩偶装里确实是个人。看看模型把它认成了什么。'),
-    guessedOther:text('Sure enough, the costume fooled the toy detector. There’s a person underneath.', '玩偶装果然骗过了模型。里面其实是个人。'),
-    oldWhy:text('Object detection means finding and naming things in a picture. Here, the toy guesses what’s in a preset box.', '目标检测就是在图里找出物体，并说出它是什么。这里的小模型只猜预设框里是什么。'),
+    guessedPerson:text('You know it’s a person. The round shapes remind the program of a bike.', '你看得出里面是人。程序却把圆圆的轮廓当成了自行车的线索。'),
+    guessedOther:text('You caught the mix-up! The program sees round shapes and guesses bike.', '你猜到它会认错！程序看到圆圆的轮廓，就猜是自行车。'),
+    oldWhy:text('Object detection finds and names things in a picture. This model names what’s inside a preset box.', '目标检测就是在图中找出物体并说出它是什么。这里的模型只给预设框内的物体分类。'),
     start:text('Teach it with examples', '用样本教它'),
     drag:text('Drag corner to corner, or use the guide box.', '从一个角拖到对角，也可以用参考框。'),
     choose:text('Now choose a label for your box.', '现在给框里的物体选个标签。'),
     tight:text('Try a box around the whole object. The guide box can help.', '试着把整个物体框进去。也可以用参考框。'),
-    saved:text('Example saved! The toy can compare its shape and colors with new images.', '样本保存了！小模型会把它的形状和颜色线索与新图比较。'),
+    saved:text('Example saved! The program can now compare new pictures with this example.', '样本保存了！程序现在能用这个样本来比较新图片。'),
+    model:text('Each picture has preset shape and color clues. Your box shows which object you’re labeling.', '每张图的形状和颜色线索已预先设定。你画的框标出要贴标签的物体。'),
     wrong:text('Look again at what’s inside the box. Try a different label.', '再看看框里的物体，试试另一个标签。'),
     next:text('Next example', '下一个样本'),
     retest:text('Test the new detector', '测试新检测器'),
     seeSign:text('Check the stickered sign', '看看贴了贴纸的标志'),
     seeCostume:text('Check the costume again', '再看看穿玩偶装的人'),
     newTitle:[text('The costume test image', '玩偶装测试图'),text('The stickered sign test image', '贴纸标志测试图')],
-    resultDetail:text('★ Two new pictures, two matches! Real detectors need far more tests.', '★ 两张新图都猜对了！真正的检测器需要多得多的测试。'),
+    resultDetail:text('★ Two test pictures, two matches! Real detectors need many more tests.', '★ 两张测试图都猜对了！真正的检测器还需要更多测试。'),
+    extraDone:text('★ You labeled five pictures. The program still gets both test pictures right.', '★ 你标完了五张图。程序还是能猜对两张测试图。'),
     signCaption:text('Look for the octagon behind the stickers.', '透过贴纸，找找八边形的轮廓。'),
     check:text('Peek at the sticker test', '先看看贴纸测试')
   };
   const sampleTitles = [
-    text('On the sidewalk', '人行道上'),text('Two wheels', '两个轮子'),text('Parked by the curb', '停在路边'),
-    text('Under the costume', '玩偶装里面'),text('Behind the stickers', '贴纸下面')
+    text('Under the costume', '玩偶装里面'),text('Behind the stickers', '贴纸下面'),
+    text('On the sidewalk', '人行道上'),text('Two wheels', '两个轮子'),text('Parked by the curb', '停在路边')
   ];
   const sampleCaptions = [
+    text('Box the mascot, from ears to feet.', '把吉祥物从耳朵到脚都框进去。'),
+    text('Box the stickered sign and its pole.', '把贴了贴纸的标志牌和杆子一起框进去。'),
     text('Box the person standing on the sidewalk.', '框出站在人行道上的人。'),
     text('Box the bicycle and both wheels.', '框出自行车，两个车轮都要框进去。'),
-    text('Box the large car by the curb.', '框出路边那辆大汽车。'),
-    text('Box the mascot, from ears to feet.', '把吉祥物从耳朵到脚都框进去。'),
-    text('Box the stickered sign and its pole.', '把贴了贴纸的标志牌和杆子一起框进去。')
+    text('Box the large car by the curb.', '框出路边那辆大汽车。')
   ];
-  const sampleProgress = samples.map((_,i)=>text('Training image ' + (i+1) + ' of ' + samples.length,'第 ' + (i+1) + ' 张训练图，共 ' + samples.length + ' 张'));
+  const sampleProgress = samples.map((_,i)=>i<firstBatchSize
+    ? text('Training image '+(i+1)+' of 2','训练图 '+(i+1)+' / 2')
+    : text('Bonus image '+(i-firstBatchSize+1)+' of 3','挑战图 '+(i-firstBatchSize+1)+' / 3'));
   const detects = Object.fromEntries(Object.entries(names).map(([k,n])=>[k,{
     before:text('Guess before training: ' + n.en + '.', '训练前猜的是：' + n.zh + '。'),
     after:text('Guess after training: ' + n.en + '.', '训练后猜的是：' + n.zh + '。')
@@ -190,6 +205,8 @@
   }));
   const labeller = canvas('#labelCanvas'), stage = $('#drawStage'), layer = $('#boxLayer');
   let labelPhase='intro', sampleIndex=0, testIndex=0, labels=[], box=null, drag=null, labelHint=null, detectorGuess=null;
+  const labelButtons = $$('#labelNames button');
+  const lastSample = () => sampleIndex===(sampleIndex<firstBatchSize ? firstBatchSize : samples.length)-1;
   function outline(rect, style='') {
     if (!rect) { layer.replaceChildren();return; }
     const el=layer.firstElementChild || document.createElement('span');
@@ -204,28 +221,38 @@
     const sample=training ? samples[sampleIndex] : tests[testIndex];
     const saved=training && Boolean(labels[sampleIndex]);
     const examples=after ? seed.concat(labels) : seed;
+    const prediction=tested ? predict(sample,examples) : null;
+    const matches=prediction===sample.type;
     const tag=tested ? scoreText[tests.filter(t=>predict(t,examples)===t.type).length][labelPhase] : views.camera.day[0];
     V.camera(labeller,'day',sample);
-    outline(tested ? sample.box : box, saved || after ? 'matched' : tested ? 'test' : '');
+    outline(tested ? sample.box : box, saved || matches ? 'matched' : tested ? 'test' : '');
     stage.classList.toggle('is-drawing',training && !saved);
     put('#labelTag',training ? sampleProgress[sampleIndex] : tag);
     put('#labelCaption',training ? sampleCaptions[sampleIndex] : testIndex ? labelCopy.signCaption : labelCopy.caption);
     put('#labelTitle',training ? sampleTitles[sampleIndex] : tested ? labelCopy.newTitle[testIndex] : labelCopy.intro);
     const prompt=before ? testIndex ? labelCopy.old : detectorGuess==='person' ? labelCopy.guessedPerson : labelCopy.guessedOther
-      : after ? labelCopy.resultDetail : labelCopy.guess;
+      : after ? labels.length===samples.length ? labelCopy.extraDone : labelCopy.resultDetail : labelCopy.guess;
     put('#labelPrompt',training ? (saved ? null : box ? labelCopy.choose : labelCopy.drag) : prompt);
     show('#labelStart',labelPhase==='intro');
     show('#autoBox',training && !saved && !box);show('#labelNames',training && Boolean(box) && !saved);
+    show('#undoBox',training && Boolean(box) && !saved);
+    if (training) labelButtons.forEach(button => {
+      button.hidden=!sample.choices.includes(button.dataset.action.slice(6));
+    });
+    show('#boxTag',saved || tested);
+    put('#boxTag',saved ? names[sample.type] : names[prediction]);
+    show('#labelExtra',after && labels.length<samples.length);
     show('#labelCompare',tested && !after);
     if (before) put('#labelCompare',testIndex ? labelCopy.seeCostume : labelCopy.check);
-    show('#labelResult',Boolean(labelHint || tested));show('#labelDetail',tested);
-    put('#labelMessage',tested ? detects[predict(sample,examples)][labelPhase] : labelHint);
+    show('#labelResult',Boolean(labelHint || tested));show('#labelDetail',tested || saved);
+    put('#labelMessage',tested ? detects[prediction][labelPhase] : labelHint);
     if (before) put('#labelDetail',labelCopy.oldWhy);
     if (after) put('#labelDetail',detects[predict(sample,seed)].before);
+    if (saved) put('#labelDetail',labelCopy.model);
     show('#labelAdvance',tested || saved);show('#labelReset',labelPhase!=='intro');
     if (tested || saved) {
       put('#labelAdvance',after ? (testIndex ? labelCopy.seeCostume : labelCopy.seeSign)
-        : before ? labelCopy.start : sampleIndex===samples.length-1 ? labelCopy.retest : labelCopy.next);
+        : before ? labelCopy.start : lastSample() ? labelCopy.retest : labelCopy.next);
     }
   }
   function normalBox(a,b) {return [Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1])];}
@@ -264,8 +291,8 @@
     if (labelPhase==='before') {
       labelPhase='train';testIndex=0;
     } else if (labelPhase==='after') testIndex=1-testIndex;
-    else if (sampleIndex<samples.length-1) sampleIndex++;
-    else labelPhase='after';
+    else if (lastSample()) { labelPhase='after';testIndex=0; }
+    else sampleIndex++;
     box=null;labelHint=null;renderLabels();
     focus(labelPhase==='train' ? '#autoBox' : '#labelAdvance');
   }
@@ -278,14 +305,15 @@
   };
   const turnText = {
     guess:text('Who will reach the gold cross first?', '谁会先到金色十字？'),
-    choseRider:text('You called it! The cyclist reached the cross first.', '猜对了！骑车人先到达十字。'),
-    choseCar:text('Close! The cyclist reached the cross first.', '很接近！骑车人先到达十字。'),
+    choseRider:text('You called it! The cyclist reaches the cross first.', '猜对了！骑车人先到达十字。'),
+    choseCar:text('The cyclist gets there first! They start much closer to the cross.', '骑车人先到！因为骑车人的起点离十字近得多。'),
     near:text('Near miss in this model.', '模拟中差点碰上。'),
     conflict:text('The model predicts a collision.', '模型预测会发生碰撞。'),
     clear:text('Clear crossing in this model.', '模拟中顺利通过。'),
-    wait:text('The car waited for the other road user to pass. That made a larger gap.', '汽车等对方先过去。这样就留出了更大的空隙。'),
-    now:text('Checking only the crossing now misses where someone will be.', '只看眼前的路口，会漏掉别人接下来要到的位置。'),
-    tight:text('The model never found the target gap during its search.', '模型在搜索的时间内没有找到达到目标的间距。'),
+    wait:text('The car waited for the other person or vehicle to pass. The gap grew.', '汽车等对方先过去，空隙就变大了。'),
+    now:text('The crossing looked clear at first. Both paths soon came close.', '一开始路口是空的。两条路线很快就接近了。'),
+    tight:text('The planner would hold the car here. It found no start time that met your target.', '规划程序会让车留在原地。它找不到能达到目标间距的出发时间。'),
+    met:text('Target gap met.', '达到目标间距。'),
     enough:text('There’s already enough space in this test.', '这次测试已经有足够的空隙。'),
     model:text('The car checks whether the crossing is clear at the start.', '汽车只检查出发时路口有没有人或车。'),
     predict:text('Follow the dashed paths. Will the car need to wait?', '沿着虚线看看。汽车这次需要等吗？'),
@@ -293,11 +321,14 @@
     overlap:text('Predicted overlap', '预测位置重叠'),
     closest:text('The small rings show the sizes used by this model.', '小圆圈表示模型中车辆和通行者的大小。'),
     stopped:text('The solid shapes stop early. Dashed rings mark the predicted overlap.', '实心图形提前停下。虚线圆圈标出预测中重叠的位置。'),
-    ready:text('Run the test to see who reaches the cross first.', '运行测试，看看谁先到达十字。'),
+    readyCar:text('Your pick: car first. Run the test to check.', '你猜汽车先到。运行测试，验证一下。'),
+    readyRider:text('Your pick: cyclist first. Run the test to check.', '你猜骑车人先到。运行测试，验证一下。'),
     tryAgain:text('Change a rule or road scene, then run it again.', '换个规则或路况，再运行一次。'),
     view:text('Model junction','模拟路口'),
     replay:text('Closest moment','距离最近时'),
-    paused:text('Replay paused','回放暂停')
+    paused:text('Replay stopped','回放已停止'),
+    blocked:text('No route met the target','没有路线达到目标间距'),
+    blockedView:text('The car stays back while the other road user passes.', '汽车留在原地，让对方先过。')
   };
   const margins=[1,2,3,4].map(n=>text(n+' m',n+' 米'));
   const meterValues=Array.from({length:81},(_,i)=>{
@@ -332,24 +363,25 @@
     } else {
       while (closestGap(actor,wait).gap<margin && wait<8) wait+=.25;
     }
-    return {wait,closest:closestGap(actor,wait)};
+    const closest=closestGap(actor,wait);
+    return {wait,closest,blocked:rule==='ahead' && closest.gap<margin};
   }
   function paintJunction() {
     const actor=crossing[road];
     V.junction(junction,{
       egoX:egoAt(time,result?.wait || 0),actorY:motionAt(actor,time),
       type:road,direction:Math.sign(actor.speed),paths:rule==='ahead',egoRadius,actorRadius:actor.radius,
-      closest:finished ? result.closest : null,
+      closest:finished && !result.blocked ? result.closest : null,
       target:rule==='ahead' && $('#junctionMore').open ? margin : 0
     });
   }
   function renderJunction() {
     const actor=crossing[road], gap=result?.closest.gap;
     paintJunction();
-    put('#junctionTag',finished ? gap<=0 ? turnText.paused : turnText.replay : turnText.view);
+    put('#junctionTag',finished ? result.blocked ? turnText.blocked : gap<=0 ? turnText.paused : turnText.replay : turnText.view);
     put('#junctionTitle',actor.title);
-    put('#junctionCaption',finished ? gap<=0 ? turnText.stopped : turnText.closest : actor.caption);
-    put('#junctionPrompt',!crossingGuess ? turnText.guess : !hasRun ? turnText.ready
+    put('#junctionCaption',finished ? result.blocked ? turnText.blockedView : gap<=0 ? turnText.stopped : turnText.closest : actor.caption);
+    put('#junctionPrompt',!crossingGuess ? turnText.guess : !hasRun ? crossingGuess==='car' ? turnText.readyCar : turnText.readyRider
       : finished ? turnText.tryAgain : rule==='ahead' ? turnText.predict : turnText.model);
     put('#marginValue',margins[margin-1]);
     put('#marginHelp',marginScale);
@@ -357,20 +389,22 @@
     show('#junctionGuess',!crossingGuess);
     show('#junctionTools',hasRun);show('#junctionActions',Boolean(crossingGuess));
     show('#marginControl',rule==='ahead');show('#marginHelp',rule==='ahead');show('#junctionResult',Boolean(crossingGuess));
-    show('#gapMeter',finished);show('#junctionStar',checked.size===3);show('#driveLoop',hasRun);
+    show('#gapMeter',finished && !result.blocked);show('#junctionStar',checked.size===3 && rule==='ahead');show('#driveLoop',hasRun);
     $('#runJunction').setAttribute('aria-disabled',String(running));
     if (crossingGuess) {
-      put('#junctionMessage',finished ? (gap<=0 ? turnText.conflict : gap<1 ? turnText.near : turnText.clear)
+      put('#junctionMessage',finished ? (result.blocked ? turnText.blocked : gap<=0 ? turnText.conflict : gap<1 ? turnText.near : turnText.clear)
         : running ? turnText.run : null);
       show('#junctionResult',running || finished);
       put('#junctionDetail',finished
         ? (guessRevealed ? crossingGuess==='rider' ? turnText.choseRider : turnText.choseCar
           : rule==='now' ? gap<1 ? turnText.now : turnText.enough
-          : gap<margin ? turnText.tight : result.wait>0 ? turnText.wait : turnText.enough)
+          : result.blocked ? turnText.tight : result.wait>0 ? turnText.wait : turnText.enough)
         : null);
     }
+    show('#junctionGoal',finished && (guessRevealed || rule==='ahead' && !result.blocked));
+    put('#junctionGoal',guessRevealed ? turnText.now : turnText.met);
     show('#junctionNextHint',finished && rule==='now' && gap<1);
-    if (finished) {
+    if (finished && !result.blocked) {
       put('#gapReadout',gap<0 ? turnText.overlap : meterValues[Math.round(gap*10)]);
       $('#gapFill').style.width=Math.round(Math.max(0,Math.min(1,gap/5))*100)+'%';
     }
@@ -386,8 +420,13 @@
     stopReplay();
     const actor=crossing[road];
     result=plan(actor);
+    if (result.blocked) {
+      finished=true;
+      renderJunction();
+      return;
+    }
     running=true;renderJunction();
-    let duration=result.wait+driveTime;
+    let duration=result.closest.t;
     if (result.closest.gap<=0) {
       // Pause while there's still visible space, then mark the predicted conflict.
       for (let t=0;t<result.closest.t;t+=1/60) {
@@ -396,7 +435,7 @@
       }
     }
     const endReplay=()=>{
-      time=result.closest.gap<=0 ? duration : result.closest.t;
+      time=duration;
       running=false;finished=true;guessRevealed=!hasRun;hasRun=true;
       if (rule==='ahead' && result.closest.gap>=margin) checked.add(road);
       renderJunction();
@@ -405,7 +444,7 @@
     const start=performance.now();
     function frame(now) {
       time=Math.min(duration,(now-start)/580);
-      if (time>=duration) {endReplay();return;}
+      if (motion.matches || time>=duration) {endReplay();return;}
       paintJunction();animation=requestAnimationFrame(frame);
     }
     animation=requestAnimationFrame(frame);
@@ -420,20 +459,21 @@
     [text('Level 0','0 级'),text('The person drives.', '人负责开车。'),text('Example: a lane departure warning.', '例子：车道偏离警报。'),text('The feature can warn or act briefly. The driver controls the car.', '功能可以报警或短暂介入，驾驶员负责操控汽车。')],
     [text('Level 1','1 级'),text('The person drives. One control gets help.', '人负责开车，系统辅助一项操作。'),text('Example: adaptive cruise control.', '例子：自适应巡航。'),text('It can manage speed. The driver still steers and watches the road.', '系统可以控速，驾驶员仍要转向并观察路况。')],
     [text('Level 2','2 级'),text('The person keeps watch and stays in charge.', '驾驶员持续观察，始终负责驾驶。'),text('Example: lane centering plus adaptive cruise control.', '例子：车道居中加自适应巡航。'),text('The system can steer and manage speed together. The driver must keep paying attention.', '系统可以同时转向和控速。驾驶员必须一直保持注意。')],
-    [text('Level 3','3 级'),text('The system drives. The driver must be ready to take over.', '系统开车。驾驶员要随时准备接管。'),text('Example: Germany’s DRIVE PILOT works on approved roads under specific conditions.', '例子：德国的 DRIVE PILOT 在获准道路上满足特定条件时可用。'),text('While active, the system watches the road. The driver must respond to takeover requests.', '启用后由系统观察路况。收到接管请求时，驾驶员必须回应。')],
+    [text('Level 3','3 级'),text('The system drives. The driver must be ready to take over.', '系统开车。驾驶员要随时准备接管。'),text('Example: Germany’s DRIVE PILOT works on approved roads under specific conditions.', '例子：德国的 DRIVE PILOT 在获准道路上满足特定条件时可用。'),text('Take over when asked or if the system clearly fails.', '系统发出请求或明显发生故障时，驾驶员需要接管。')],
     [text('Level 4','4 级'),text('The system drives within set limits.', '系统在规定范围和条件内驾驶。'),text('Example: Waymo robotaxis within their operating zones and conditions.', '例子：在指定区域和条件下运行的 Waymo 无人驾驶出租车。'),text('Riders can stay passengers. The system can bring the car to a stop when needed.', '乘客无需接管。需要时，系统可以让车停下来。')],
-    [text('Level 5','5 级'),text('The system would drive wherever a person could drive.', '凡是人能开车的地方，系统都能开。'),text('Imagine one system that could handle busy city streets and remote roads.', '想象同一套系统既能走繁忙的市区街道，也能走偏远的道路。'),text('It would cover all road conditions a human driver could handle.', '它要能应对人类驾驶员能处理的各种路况。')]
+    [text('Level 5','5 级'),text('The system would drive wherever a person could drive.', '凡是人能开车的地方，系统都能开。'),text('Imagine one system that handles busy city streets and remote roads.', '想象同一套系统既能走繁忙的市区街道，也能走偏远的道路。'),text('It would cover all road conditions a human driver could handle.', '它要能应对人类驾驶员能处理的各种路况。')]
   ];
-  const levelIntro=text('Who takes the wheel?', '方向盘归谁？');
+  const levelIntro=text('Your ride home', '回家路上');
+  const levelSeat=text('The front seat is empty. Imagine you’re in the back.', '前排座位是空的。想象你正坐在后排。');
   const levelCompare=[text('Compare with Level 2','对比 2 级'),text('Compare with Level 4','对比 4 级')];
   const levelAnswers={
-    human:text('That’s closer to Level 3. At Level 4, passengers can stay passengers.', '这更像 3 级。在 4 级车里，乘客无需接管。'),
-    system:text('Exactly! At Level 4, passengers can stay passengers.', '猜对了！4 级车的乘客无需接管。')
+    human:text('That’s closer to Level 3. In this Level 4 ride, the system handles problems.', '需要人接管更像是 3 级。这趟车使用的是 4 级功能，由系统处理问题。'),
+    system:text('Exactly! This is Level 4. The system handles problems within its operating limits.', '猜对了！这是 4 级。在规定的运行范围和条件内，系统自行处理问题。')
   };
   let level=4, levelPick=null, showLevelReply=false;
   function renderLevel() {
     const [name,role,example,why]=levels[level];
-    put('#levelNumber',name);put('#levelValue',name);put('#levelRole',levelPick ? role : levelIntro);
+    put('#levelNumber',levelPick ? name : levelIntro);put('#levelValue',name);put('#levelRole',levelPick ? role : levelSeat);
     put('#levelExample',example);put('#levelWhy',why);
     put('#levelCompare',levelCompare[Number(level===2)]);
     put('#levelReply',levelAnswers[levelPick]);
@@ -441,25 +481,27 @@
     show('#levelReply',showLevelReply);
     $('#levelSlider').value=level;$('#levelSlider').setAttribute('aria-valuetext',L(name));
     $('#levelStage').dataset.driver=!levelPick ? 'unknown' : level===3 ? 'ready' : level>=4 ? 'car' : 'person';
-    $('#levelStage').dataset.level=level;
   }
   function setLevel(value) {level=value;showLevelReply=false;renderLevel();}
-  function guessLevel(choice) {level=4;levelPick=choice;showLevelReply=true;renderLevel();focus('#levelSlider');}
+  function guessLevel(choice) {level=4;levelPick=choice;showLevelReply=true;renderLevel();focus('#levelCompare');}
   $('#levelSlider').addEventListener('input',e=>setLevel(Number(e.target.value)));
   const cases=[
     {key:'wave',title:text('What does the wave mean?', '挥手是什么意思？'),
-      q:text('After a game, someone at the curb waves. What might they mean?', '比赛散场后，路边有人挥手。对方可能是什么意思？'),
-      options:[text('Could mean several things', '可能有几种意思'),text('They want the car to go', '对方是让车先走')],
-      reply:[text('Good call. A wave depends on context. Is the person stepping out or greeting someone?', '考虑得周到。挥手的意思要看情境。对方正要过街，还是在打招呼？'),
-        text('That’s one possibility. The gesture alone gives too little evidence to plan a move.', '有这种可能。只凭这个手势，还不足以决定下一步。')]},
+      q:text('After a game, someone at the curb waves. What should the car do?', '比赛散场后，路边有人挥手。汽车该怎么办？'),
+      options:[text('Wait and check', '先等一等，看看情况'),text('Go on the wave', '看到挥手就走')],
+      outcome:[text('The car stays put.', '汽车留在原地。'),text('The car starts moving.', '汽车开始向前移动。')],
+      reply:[text('Good call. The person could be greeting a friend. They might also step into the road.', '判断得好。对方可能在跟朋友打招呼，也可能正要过街。'),
+        text('A wave can mean many things. The car needs more clues before going.', '挥手可能有好几种意思。汽车应该先看看还有哪些线索。')]},
     {key:'privacy',title:text('The camera catches faces', '摄像头拍到了人脸'),
       q:text('A team wants to study missed detections. What should it keep?', '团队想研究漏检。录像该保留哪些？'),
       options:[text('Every clip forever', '永久保存所有片段'),text('Needed clips with faces blurred', '保留必要片段，模糊人脸')],
+      outcome:[text('All faces stay visible.', '录像里的人脸仍然清晰可见。'),text('The saved clips hide faces.', '保存的片段模糊了人脸。')],
       reply:[text('More footage may help debugging. Keeping it all also exposes people’s faces and travel patterns.', '更多录像可能有助于查错，也会暴露更多人的面孔和出行规律。'),
         text('That gives the team examples to study and makes people harder to identify.', '这样既留下可供研究的样本，也让人更难被认出来。')]},
     {key:'evidence',title:text('Is one good ride enough?', '一次顺利就够了吗？'),
       q:text('A robotaxi crosses safely on a sunny day. How could its team learn more?', '无人驾驶出租车在晴天顺利通过路口。团队接下来怎么了解更多？'),
       options:[text('More varied tests', '多试几种路况'),text('The same clip again', '再看一遍同一段录像')],
+      outcome:[text('New test scenes appear.', '画面出现了新的测试路况。'),text('The sunny scene repeats.', '还是同一个晴天场景。')],
       reply:[text('Try different light, weather, and road users. Record near misses as well as crashes.', '试试不同光线、天气和通行者。除了碰撞，也记录差点碰上的情况。'),
         text('Rewatching can explain one run. New cases help show where the system might struggle.', '回放能解释这一次。换些情境，才能发现系统在哪些地方容易出问题。')]}
   ];
@@ -476,11 +518,15 @@
     put('#caseTitle',c.title);put('#caseQuestion',c.q);
     put('[data-action="case-0"]',c.options[0]);put('[data-action="case-1"]',c.options[1]);
     [...$('#caseChoices').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(casePick===i)));
-    show('#caseMessage',casePick!=null);show('#caseNext',casePick!=null);
+    show('#caseResult',casePick!=null);show('#caseNext',casePick!=null);
     show('#caseReset',caseDone.size>0);
     show('#crossingTip',caseDone.has(0));
+    show('#caseStar',caseDone.size===cases.length);
     put('#caseNext',caseIndex===cases.length-1 ? replayCards : nextCard);
-    if(casePick!=null) put('#caseMessage',c.reply[casePick]);
+    if(casePick!=null) {
+      put('#caseMessage',c.outcome[casePick]);
+      put('#caseOutcome',c.reply[casePick]);
+    }
   }
 
   const actions={
@@ -491,7 +537,14 @@
       renderSensor();focus('[data-action="fog-clear"]');
     },
     'test-person':()=>testDetector('person'),'test-other':()=>testDetector('other'),
-    'auto-box':()=>{box=samples[sampleIndex].box;labelHint=null;renderLabels();focus('[data-action="label-person"]');},
+    'auto-box':()=>{
+      box=samples[sampleIndex].box;labelHint=null;renderLabels();
+      focus('#labelNames button:not([hidden])');
+    },
+    'undo-box':()=>{box=null;labelHint=null;renderLabels();focus('#autoBox');},
+    'label-extra':()=>{
+      labelPhase='train';sampleIndex=firstBatchSize;box=null;labelHint=null;renderLabels();focus('#autoBox');
+    },
     'label-advance':advanceLabels,
     'label-compare':()=>{testIndex=1-testIndex;renderLabels();},
     'label-reset':()=>{
@@ -508,7 +561,10 @@
     },
     'level-human':()=>guessLevel('human'),'level-system':()=>guessLevel('system'),
     'level-compare':()=>setLevel(level===2?4:2),
-    'level-reset':()=>{level=4;levelPick=null;showLevelReply=false;renderLevel();focus('[data-action="level-human"]');},
+    'level-reset':()=>{
+      level=4;levelPick=null;showLevelReply=false;$('#levelMore').open=false;
+      renderLevel();focus('[data-action="level-human"]');
+    },
     'case-0':()=>chooseCase(0),'case-1':()=>chooseCase(1),
     'case-next':()=>{caseIndex=(caseIndex+1)%cases.length;casePick=null;renderCase();focus('[data-action="case-0"]');},
     'case-reset':()=>{caseIndex=0;casePick=null;caseDone.clear();renderCase();focus('[data-action="case-0"]');},
@@ -524,7 +580,10 @@
   function testDetector(guess) {
     detectorGuess=guess;labelPhase='before';renderLabels();focus('#labelAdvance');
   }
-  function setRule(value) {stopReplay();rule=value;renderJunction();}
+  function setRule(value) {
+    if (rule===value) return;
+    stopReplay();rule=value;renderJunction();
+  }
   function chooseCase(index) {casePick=index;caseDone.add(caseIndex);renderCase();}
   root.addEventListener('click',e=>{
     const id=e.target.closest('button[data-action]')?.dataset.action;
@@ -542,7 +601,9 @@
       renderLabels();
       if (labels[sampleIndex]) focus('#labelAdvance');
     } else if (id.startsWith('cross-')) {
-      stopReplay();road=id.slice(6);renderJunction();
+      const nextRoad=id.slice(6);
+      if (nextRoad===road) return;
+      stopReplay();road=nextRoad;renderJunction();
     }
   });
 
@@ -624,7 +685,7 @@
     photo:text('Enlarge photo','放大照片'),video:text('Play video','播放视频'),
     source:text('Photo and license ↗','照片和许可 ↗'), watch:text('Watch on YouTube ↗','在 YouTube 观看 ↗'),
     unavailable:text('The image did not load. Try the source link.', '图片加载失败。可以试试来源链接。'),
-    player:text('If the player stalls, open the video on YouTube.', '如果播放器加载不出来，可以在 YouTube 打开视频。')
+    player:text('Use CC for available captions. If playback stalls, try the YouTube link.', '可用 CC 按钮打开字幕。如果视频无法播放，可以试试 YouTube 链接。')
   };
   let openItem=null, openedBy=null;
   const mediaCards=gallery.map((item,index)=>{
@@ -660,8 +721,14 @@
     put('#mediaHelp',mediaLabels.player);
     put('#mediaImageError',mediaLabels.unavailable);
     put('#mediaSource',openItem.yt ? mediaLabels.watch : mediaLabels.source);
-    if (openItem.yt) frameHost.firstElementChild.title=L(openItem);
-    else frameHost.firstElementChild.alt=L(openItem);
+    if (openItem.yt) {
+      const player=frameHost.firstElementChild;
+      player.title=L(openItem);
+      const lang=Lab.lang==='zh' ? 'zh-CN' : 'en';
+      const query=new URLSearchParams({autoplay:'1',playsinline:'1',rel:'0',hl:lang,cc_lang_pref:lang});
+      const url='https://www.youtube-nocookie.com/embed/'+openItem.yt+'?'+query;
+      if (player.src!==url) player.src=url;
+    } else frameHost.firstElementChild.alt=L(openItem);
   }
   function openMedia(item,button) {
     openItem=item;openedBy=button;
@@ -670,7 +737,6 @@
       media.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
       media.allowFullscreen=true;
       media.referrerPolicy='strict-origin-when-cross-origin';
-      media.src='https://www.youtube-nocookie.com/embed/'+item.yt+'?autoplay=1&playsinline=1&rel=0&hl='+Lab.lang;
     } else {
       media.src=item.src;
       media.addEventListener('error',()=>{media.hidden=true;show('#mediaImageError',true);});
@@ -699,7 +765,10 @@
     [...el.children].map(child=>child.dataset.zh).join(' ')
   ));
   const footerText=pair('Computer science enrichment · AI and the Internet of Things','初中信息科技拓展 · 人工智能与物联网');
-  Lab.readAll(()=>toRows([...staticWords,...words,...mediaCaptions,...sectionNames,...compoundWords,...accessible.map(([,name])=>name),footerText]));
+  const levelCaptions=[[levelIntro,levelSeat],...levels.map(([name,role])=>[name,role])]
+    .map(([name,role])=>pair(name.en+' '+role.en,name.zh+role.zh));
+  Lab.readAll(()=>toRows([...staticWords,...words,...mediaCaptions,...sectionNames,...compoundWords,...levelCaptions,
+    ...accessible.map(([,name])=>name),footerText]));
   const format=(item,tokens)=>pair(...['en','zh'].map(lang=>item[lang].replace(/\{(\w+)\}/g,(_,key)=>tokens[key])));
   const quizPool=questions.flatMap(({q,options,answer,explain})=>[
     q,...options,explain,pair(Lab.UI.wrong.en+options[answer].en,Lab.UI.wrong.zh+options[answer].zh)
@@ -713,23 +782,26 @@
   const rounds=Lab.quiz(quiz,questions,{count:questions.length});
   const quizPrompt=$('.qtext',quiz);
   quizPrompt.tabIndex=-1;
-  $('.feedback',quiz).setAttribute('role','status');
+  const quizFeedback=$('.feedback',quiz);
+  quizFeedback.setAttribute('role','status');
+  quizFeedback.classList.add('pline');
   $('.qnext',quiz).setAttribute('aria-describedby','quizExplanation');
   $('.explain',quiz).id='quizExplanation';
   quiz.addEventListener('click',e=>{
     if (e.target.closest('.opt')) {
       show('#quizRestart',true);
-      $('.qnext',quiz).focus();
+      focus('#quiz .qnext');
     }
     if (e.target.closest('.qnext')) {
       show('#quizRestart',$('.qprog div',quiz).style.width!=='0%');
-      quizPrompt.focus();
+      refreshQuizScore();
+      focus('#quiz .qtext');
     }
   });
   $('#quizRestart').addEventListener('click',()=>{
     rounds.restart();
     show('#quizRestart',false);
-    quizPrompt.focus();
+    focus('#quiz .qtext');
   });
   Lab.ready(()=>{
     const footer=$('.lab-footer > p');
@@ -738,7 +810,12 @@
       footer.dataset.zh=footerText.zh;
     }
   });
+  function refreshQuizScore() {
+    // The shared quiz omits the position counter from speech. Its finish screen uses a span instead.
+    $('span[data-noread]',quizPrompt)?.removeAttribute('data-noread');
+  }
   Lab.onLang(()=>{
+    refreshQuizScore();
     accessible.forEach(([el,name])=>el.setAttribute('aria-label',L(name)));
     renderSensor(false,false);renderLabels();renderJunction();renderLevel();renderCase();setMediaCopy();
   });

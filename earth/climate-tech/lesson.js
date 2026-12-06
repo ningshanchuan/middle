@@ -17,10 +17,19 @@
   const bar = (id, fraction) => { document.getElementById(id).style.transform = `scaleX(${Math.min(1, Math.max(0, fraction))})`; };
   const number = value => Number(value.toFixed(1)).toLocaleString(Lab.lang === 'zh' ? 'zh-CN' : 'en-US');
   const unit = value => tr(`${number(value)} thousand tonnes CO₂ per year`, `每年 ${number(value)} 千吨二氧化碳`);
-  const focus = selector => $(selector).focus({ preventScroll:true });
+  const focus = selector => {
+    const element = $(selector);
+    element.focus({preventScroll:true});
+    const {top,bottom} = element.getBoundingClientRect();
+    if (top < $('.lab-nav').offsetHeight || bottom > window.innerHeight) {
+      element.scrollIntoView({block:'center'});
+    }
+  };
 
   function prediction(attribute, testId, preview, test) {
     const state = { pick:null, tested:false };
+    const choices = $(`[data-${attribute}]`).closest('.choice-row');
+    const prompt = document.getElementById(choices.getAttribute('aria-labelledby'));
     bind(attribute, id => {
       state.pick = id;
       state.tested = false;
@@ -33,6 +42,7 @@
     state.render = () => {
       presses(attribute,state.pick);
       show(testId,state.pick !== null && !state.tested);
+      choices.hidden = prompt.hidden = state.tested;
     };
     state.reset = () => { state.pick = null; state.tested = false; };
     return state;
@@ -76,13 +86,13 @@
   }
 
   const cityCopy = {
-    solar:pair('You picked the faster start. Solar roofs can replace fossil electricity as soon as they connect.', '你选中了起步更快的工程。屋顶光伏一并网，就能替代一部分化石燃料发电。'),
-    park:pair('The young trees start small. Solar roofs cut more in the first year in Willow Bay.', '新种的树还很小。在柳湾市，第一年屋顶光伏减碳更多。'),
+    solar:pair('You found the faster start. Solar roofs can replace power from burning coal or gas right away.', '你选中了起步更快的工程。屋顶光伏一并网，就能替代一部分燃煤或燃气发电。'),
+    park:pair('Young trees start small and absorb more CO₂ as they grow. In Willow Bay, solar wins year one.', '小树起初吸收的二氧化碳少，长大后才能吸收更多。在柳湾市，第一年是屋顶光伏领先。'),
     pick:pair('Choose a project. Select it again to remove it.', '选一项工程。再选择一次，就能把它移除。'),
     locked:pair('This project costs more than the tokens you have left. Remove another project to make room.', '剩下的建设币不够。可以先移除另一项工程，腾出预算。'),
     waiting:pair('This project has no effect yet. Move the timeline forward to see when it starts.', '这项工程还没产生效果。把时间往后拨，看看它何时开始发挥作用。'),
     won:pair('★ Target reached. Your plan fits the budget.', '★ 达标了！你的方案也没有超出预算。'),
-    almost:pair('Keep testing different combinations to reach the target.', '再试试不同的工程组合，向目标靠近。')
+    almost:pair('Try adding a wind farm or giving homes warmer walls.', '试试加建风电场，或给房子加一层保温材料。')
   };
   const lessonTitle = pair('Climate Tech: Inventions That Cut Carbon','应对气候变化的新科技');
   const footerCopy = pair('Earth science enrichment · Climate, energy and the carbon cycle', '地球科学拓展 · 气候、能源和碳循环');
@@ -100,7 +110,7 @@
     updateCity();
     focus('#city-guess-note');
   });
-  $('#city-comparison').innerHTML = firstYearCuts.map((_,i) => `<div><strong id="city-cut-${i}"></strong><span></span></div>`).join('');
+  $('#city-comparison').innerHTML = firstYearCuts.map(([_,cut],i) => `<div><span></span><strong id="city-cut-${i}"></strong><div class="track" aria-hidden="true"><i style="transform:scaleX(${cut / firstYearCuts[0][1]})"></i></div></div>`).join('');
 
   function updateCity() {
     current = simulate(chosen, year);
@@ -114,6 +124,8 @@
     $('#city-year').setAttribute('aria-valuetext', tr(`${year}. ${unit(current.net)}.`, `${year} 年，${unit(current.net)}。`));
     bar('emissions-bar', current.net / 100);
     bar('budget-bar', left / budget);
+    show('city-metrics', expanded);
+    show('city-reset-row', cityTry.pick !== null || expanded);
     show('city-start', !expanded);
     show('city-reveal', cityTry.tested);
     show('city-build', expanded);
@@ -122,7 +134,7 @@
     put('city-guess-note', cityTry.tested ? L(cityCopy[cityTry.pick]) : '');
     firstYearCuts.forEach(([name,cut],i) => {
       put(`city-cut-${i}`,cut < .1 ? tr('<0.1','不到 0.1') : number(cut));
-      $$('.comparison > div > span',$('#city-comparison'))[i].textContent = `${L(name)} · ${L(firstYearUnit)}`;
+      $$('#city-comparison > div > span')[i].textContent = `${L(name)} · ${L(firstYearUnit)}`;
     });
 
     projects.forEach(project => {
@@ -141,8 +153,9 @@
       withoutProject.delete(lastProject);
       const cut = simulate(withoutProject,year).net - simulate(withProject,year).net;
       const action = L(chosen.has(lastProject) ? cityActions.add : cityActions.remove);
-      const amount = cut < .1 ? tr('under 0.1','不到 0.1') : number(cut);
-      effect = `${action} ${cut === 0 ? L(cityCopy.waiting) : tr(`In ${year}, this cuts ${amount} thousand tonnes CO₂ per year.`, `${year} 年，这项工程可使年净排放减少 ${amount} 千吨二氧化碳。`)}`;
+      const amount = Math.abs(cut) < .1 ? tr('under 0.1','不到 0.1') : number(Math.abs(cut));
+      const change = cut > 0 ? cityActions.cut : cityActions.raise;
+      effect = `${action} ${cut === 0 ? L(cityCopy.waiting) : L(change(year, amount))}`;
     }
     put('project-note', L(rejected ? cityCopy.locked : lastProject ? projectById[lastProject].note : cityCopy.pick));
     put('project-effect', effect);
@@ -161,7 +174,11 @@
     requestArt();
   }
 
-  const cityActions = { add:pair('In your plan.','已加入方案。'), remove:pair('Removed from your plan.','已移出方案。') };
+  const cityActions = {
+    add:pair('In your plan.','已加入方案。'), remove:pair('Removed from your plan.','已移出方案。'),
+    cut:(time,amount) => pair(`In ${time}, this cuts annual net CO₂ by ${amount} thousand tonnes.`,`${time} 年，这项工程让二氧化碳年净排放减少 ${amount} 千吨。`),
+    raise:(time,amount) => pair(`In ${time}, this adds ${amount} thousand tonnes to annual net CO₂.`,`${time} 年，这项工程让二氧化碳年净排放增加 ${amount} 千吨。`)
+  };
   const projectButtons = items => items.map(({id}) => `<button type="button" class="ct-btn" data-project="${id}"><span class="project-symbol" aria-hidden="true"></span><span class="project-name"></span><small></small></button>`).join('');
   const starterProject = ({id}) => id === 'solar' || id === 'park';
   $('#projects').innerHTML = projectButtons(projects.filter(starterProject));
@@ -216,25 +233,43 @@
   };
 
   const powerCopy = {
-    square:pair('You found the brightest angle. Facing the light catches the most direct sunlight.', '你找到了最亮的角度。让电池板正对阳光，能接收到最多的直射光。'),
-    tilted:pair('The tilted panel catches less direct light. Slide it to zero degrees and watch the lamp.', '斜放的电池板接到的直射光较少。把角度调到零度，看看灯有多亮。'),
-    breeze:pair('The breeze turns the blades. Try 12 meters per second to see a brighter lamp.', '微风也能吹动叶片。试试每秒 12 米，看看灯会不会更亮。'),
-    strong:pair('The stronger wind lights the lamp more brightly. Try an even higher speed.', '较强的风让灯更亮。再把风速往上调试试。'),
+    square:pair('You found the brightest angle. The panel catches the most direct light when it faces the Sun.', '你找到了最亮的角度。电池板正对太阳时，接收到的直射光最多。'),
+    tilted:pair('Your tilted panel starts at half power. Compare it with the panel facing the Sun.', '你选的斜放角度起初只有一半功率。和正对太阳时比一比。'),
+    breeze:pair('The breeze lights the lamp a little. Try the stronger wind to see it glow.', '微风就能让灯微微发亮。再试试强风，看看灯能有多亮。'),
+    strong:pair('You found the brighter wind. Can you find a speed that switches the lamp off?', '你选中了能让灯更亮的风。试试找出哪种风速会让灯熄灭。'),
     idle:pair('Waiting for enough wind.','风还不够大，风机在等待。'),
     running:pair('Generating electricity.','正在发电。'),
-    rated:pair('At rated power. The controller limits output.','已达额定功率。控制系统限制输出。'),
-    stopped:pair('Safety stop. Lower wind speed to restart.','风太强，保护停机。调低风速就能重新启动。')
+    rated:pair('Full power. The controller keeps output from climbing higher.','已达满功率。控制系统会限制输出，不让功率再升高。'),
+    stopped:pair('Safety stop in this model. Lower wind speed to restart.','模型风机因风太强而停机。调低风速就能重新启动。'),
+    light:pair('Try an angle. Face the light to catch more of it.','换个角度试试。正对阳光能接到更多直射光。'),
+    motion:pair('Try a wind speed. Watch what happens to the blades and lamp.','调一调风速，看看叶片和灯泡有什么变化。')
   };
-  let lab = 'solar', solarPower = 0, windPower = 0;
+  const solarOutput = (angle, cover) => {
+    const direct = angle === 90 ? 0 : Math.cos(angle * Math.PI / 180);
+    return direct * (1 - cover * .70 / 100) + .16 * cover / 100 * (1 - direct);
+  };
+  const windOutputAt = (speed, pitch) => {
+    const efficiency = Math.cos((pitch - 10) * Math.PI / 180) ** 2;
+    const usableWind = Math.max(0, (speed ** 3 - 3 ** 3) / (12 ** 3 - 3 ** 3));
+    return speed >= 25 ? 0 : Math.min(1, usableWind * efficiency);
+  };
+  const percent = fraction => `${Math.round(fraction * 100)}%`;
+  const presets = {
+    solar:[{value:0, label:pair('Face the light','正对阳光'), power:solarOutput(0,0)},
+      {value:60, label:pair('Tilt away','斜对阳光'), power:solarOutput(60,0)}],
+    wind:[{value:6, label:pair('Breeze · 6 m/s','微风 · 每秒 6 米'), power:windOutputAt(6,10)},
+      {value:12, label:pair('Strong wind · 12 m/s','强风 · 每秒 12 米'), power:windOutputAt(12,10)}]
+  };
+  let lab = 'solar', solarPower = 0, windPower = 0, solarAdjusted=false, windAdjusted=false;
   const angleInput = $('#sun-angle'), cloudInput = $('#clouds'), speedInput = $('#wind-speed'), pitchInput = $('#pitch');
   const solarTry = prediction('sun-guess','solar-test',() => {
-    angleInput.value=60; cloudInput.value=0; updatePower();
+    solarAdjusted=false; angleInput.value=60; cloudInput.value=0; updatePower();
   }, id => {
     angleInput.value=id==='square' ? 0 : 60;
     updatePower(); focus('#solar-note');
   });
   const windTry = prediction('wind-guess','wind-test',() => {
-    speedInput.value=6; pitchInput.value=10; updatePower();
+    windAdjusted=false; speedInput.value=6; pitchInput.value=10; updatePower();
   }, id => {
     speedInput.value=id==='strong' ? 12 : 6;
     updatePower(); focus('#wind-note');
@@ -245,27 +280,37 @@
   }
   function updatePower() {
     const angle=+angleInput.value, cover=+cloudInput.value, speed=+speedInput.value, pitch=+pitchInput.value;
-    const direct = Math.cos(angle*Math.PI/180);
-    solarPower = solarTry.tested ? direct * (1-cover*.70/100) + .16 * cover/100 * (1-direct) : 0;
-    const efficiency = Math.cos((pitch-10)*Math.PI/180) ** 2;
-    const usableWind = Math.max(0,(speed**3-3**3)/(12**3-3**3));
-    windPower = !windTry.tested || speed>=25 ? 0 : Math.min(1,usableWind*efficiency);
+    solarPower = solarTry.tested ? solarOutput(angle,cover) : 0;
+    windPower = windTry.tested ? windOutputAt(speed,pitch) : 0;
     presses('lab',lab); solarTry.render(); windTry.render();
     show('solar-panel',lab==='solar'); show('wind-panel',lab==='wind');
     show('solar-controls',solarTry.tested); show('wind-controls',windTry.tested);
-    put('solar-note',L(powerCopy[solarTry.pick])); put('wind-note',L(powerCopy[windTry.pick]));
+    put('solar-note',L(powerCopy[solarAdjusted ? 'light' : solarTry.pick]));
+    put('wind-note',L(powerCopy[windAdjusted ? 'motion' : windTry.pick]));
+    presses('solar-preset', cover === 0 ? String(angle) : null);
+    presses('wind-preset', pitch === 10 ? String(speed) : null);
+    Object.entries(presets).forEach(([panel, options]) => options.forEach(({value,label,power}) => {
+      put(`${panel}-preset-${value}`,L(label));
+      put(`${panel}-pct-${value}`,percent(power));
+    }));
     const sunOutput = Math.round(solarPower*100), windOutput = Math.round(windPower*100);
     rangeValue(angleInput,'sun-angle-value','°',tr(`${angle} degrees. Power ${sunOutput}%.`,`${angle} 度，输出功率 ${sunOutput}%。`));
     rangeValue(cloudInput,'clouds-value','%',tr(`${cover}% cloud cover. Power ${sunOutput}%.`,`云量 ${cover}%，输出功率 ${sunOutput}%。`));
-    rangeValue(speedInput,'wind-speed-value',' m/s',tr(`${speed} meters per second. Power ${windOutput}%.`,`每秒 ${speed} 米，输出功率 ${windOutput}%。`));
+    rangeValue(speedInput,'wind-speed-value',L(pair(' m/s',' 米/秒')),tr(`${speed} meters per second. Power ${windOutput}%.`,`每秒 ${speed} 米，输出功率 ${windOutput}%。`));
     rangeValue(pitchInput,'pitch-value','°',tr(`${pitch} degrees. Power ${windOutput}%.`,`${pitch} 度，输出功率 ${windOutput}%。`));
-    put('solar-power',`${sunOutput}%`); put('wind-power',`${windOutput}%`);
+    put('solar-power',percent(solarPower)); put('wind-power',percent(windPower));
     bar('solar-bar',solarPower); bar('wind-bar',windPower);
     put('wind-state', L(speed>=25 ? powerCopy.stopped : speed<=3 ? powerCopy.idle : windPower>=1 ? powerCopy.rated : powerCopy.running));
     requestArt();
   }
+  for (const [panel, options] of Object.entries(presets)) {
+    $(`#${panel}-comparison`).innerHTML = options.map(({value,power}) => `<button type="button" class="ct-btn" data-${panel}-preset="${value}"><span id="${panel}-preset-${value}"></span><strong id="${panel}-pct-${value}"></strong><span class="track" aria-hidden="true"><i style="transform:scaleX(${power})"></i></span></button>`).join('');
+  }
+  bind('solar-preset', value => { solarAdjusted=true; angleInput.value=value; cloudInput.value=0; updatePower(); });
+  bind('wind-preset', value => { windAdjusted=true; speedInput.value=value; pitchInput.value=10; updatePower(); });
   bind('lab', id => { lab=id; updatePower(); });
-  [angleInput,cloudInput,speedInput,pitchInput].forEach(input => { input.oninput=updatePower; });
+  [angleInput,cloudInput].forEach(input => { input.oninput=() => { solarAdjusted=true; updatePower(); }; });
+  [speedInput,pitchInput].forEach(input => { input.oninput=() => { windAdjusted=true; updatePower(); }; });
   $('#solar-reset').onclick = () => {
     solarTry.reset(); angleInput.value=60; cloudInput.value=0;
     $$('#solar-controls details').forEach(details => { details.open=false; });
@@ -273,30 +318,31 @@
   };
   $('#wind-reset').onclick = () => {
     windTry.reset(); speedInput.value=6; pitchInput.value=10;
-    $('#wind-controls details').open=false; updatePower(); $('[data-wind-guess]').focus();
+    $$('#wind-controls details').forEach(details => { details.open=false; });
+    updatePower(); $('[data-wind-guess]').focus();
   };
 
   const claims = [
     { name:pair('Cheaper everywhere?','到处都更便宜？'), claim:pair('“Solar now costs 85% less in every town.”','“现在每个城镇的太阳能发电成本都降了 85%。”'),
       agree:pair('Check what that percentage measures. The report tracks a global cost trend.', '先看这个百分比指什么。报告讲的是全球成本变化。'),
       need:pair('Good catch. A global cost trend can hide big differences between towns.', '眼力不错。全球成本趋势会掩盖不同城镇之间的差异。'),
-      stats:[['−85%',pair('solar PV','光伏发电')],['−55%',pair('wind power','风力发电')]],
-      note:pair('These are global changes in cost per unit of electricity from 2010 to 2019. Local costs vary with sunlight, materials and labor.', '这是 2010 至 2019 年全球每单位发电成本的变化。当地的成本因光照、材料和人工而异。'),
-      source:pair('IPCC · Figure SPM.3','IPCC · 图 SPM.3'), url:'https://www.ipcc.ch/report/ar6/wg3/downloads/report/IPCC_AR6_WGIII_SPM.pdf#page=15' },
+      stats:[['−85%',pair('solar panels','太阳能光伏'),.85],['−55%',pair('wind power','风力发电'),.55]],
+      note:pair('These are global cost drops per unit of electricity from 2010 to 2019. Local costs vary with sunlight, materials and labor.', '这些数值是 2010 至 2019 年全球单位发电成本的降幅。当地成本会随光照、材料和人工而变。'),
+      source:pair('IPCC · Costs, section B.4.1','IPCC · 成本，第 B.4.1 节'), url:'https://www.ipcc.ch/report/ar6/wg3/downloads/report/IPCC_AR6_WGIII_SPM.pdf#page=15' },
     { name:pair('One winter or a trend?','一个冬天，还是长期趋势？'), claim:pair('“One snowy winter proves the planet stopped warming.”','“一个多雪的冬天就能证明地球停止变暖了。”'),
       agree:pair('Try a longer view. One winter describes local weather.', '把时间拉长试试。一个冬天只能反映当地的天气。'),
       need:pair('Good call. Compare long-term records from many places to test a global claim.', '判断得好。判断全球变化，要比较许多地方的长期记录。'),
-      stats:[['317 → 414',pair('parts per million CO₂ at Mauna Loa, 1960 to 2020','1960 至 2020 年，冒纳罗亚观测站的二氧化碳浓度（百万分之一）')],['+1.1 °C',pair('global average, 2011–2020 vs. 1850–1900','2011 至 2020 年全球均温，相比 1850 至 1900 年')]],
-      note:pair('Scientists compare records spanning decades. The IPCC estimates a rise of 0.95 to 1.20 °C.', '科学家会比较跨越几十年的记录。IPCC 估算的升温范围是 0.95 至 1.20 摄氏度。'),
+      stats:[['317 → 414',pair('CO₂ parts per million at Mauna Loa, 1960 to 2020','1960 至 2020 年，冒纳罗亚观测站每百万份空气中的二氧化碳份数')],['+1.1 °C',pair('global average, 2011–2020 vs. 1850–1900','2011 至 2020 年全球均温，相比 1850 至 1900 年')]],
+      note:pair('Scientists compare records spanning decades. The IPCC puts the warming very likely between 0.95 and 1.20 °C.', '科学家会比较跨越几十年的记录。IPCC 认为，升温幅度极可能在 0.95 至 1.20 摄氏度之间。'),
       question:pair('What measurements could test whether the Sun has grown brighter?', '查哪些观测数据，可以检验太阳的辐射是否增强了？'),
-      hint:pair('Compare satellite records of sunlight over many years. See if their trend matches the warming.', '比较卫星多年记录的太阳辐射强度。看看它的变化趋势是否与升温一致。'),
+      hint:pair('Compare satellite records of sunlight over many years. NASA finds no long-term rise that matches the recent warming.', '可以比较卫星多年记录的太阳辐射强度。NASA 的研究发现，太阳辐射没有出现与近几十年升温相符的长期增强趋势。'),
       source:pair('NOAA · Annual CO₂ record','美国国家海洋和大气管理局 · 二氧化碳年均记录'), url:'https://gml.noaa.gov/ccgg/trends/data.html',
       second:pair('IPCC · Observed warming','IPCC · 观测到的升温'), secondUrl:'https://www.ipcc.ch/site/assets/uploads/2023/03/Doc4_Approved_AR6_SYR_SPM.pdf#page=5' },
     { name:pair('Which power counts?','哪些电量算在内？'), claim:pair('“In 2025, 17% of U.S. electricity from large plants came from wind and solar.”','“2025 年，美国大型电站发出的电，有 17% 来自风电和光伏。”'),
-      agree:pair('Yes. The claim names the country, year and type of generation.', '对了。这句话交代了国家、年份和统计范围。'),
+      agree:pair('Yes. The EIA figures match the country, year and plant size in the claim.', '对了。美国能源信息署的数据与这句话中的国家、年份和电站规模相符。'),
       need:pair('Good instinct. The number matches when you count only large plants.', '查统计范围的思路很好。只算大型电站时，这个数字是对的。'),
-      stats:[['17%',pair('large plants only','只算大型电站')],['19%',pair('including small solar','也算上小型光伏')]],
-      note:pair('The agency counts plants rated at 1 megawatt or more as large. That’s about 1,000 one-kilowatt kettles running together. Adding small solar changes the share.', '该机构把装机容量至少 1 兆瓦的电站算作大型电站。这相当于 1,000 个功率为 1 千瓦的电水壶同时工作。算上小型光伏，占比会变。'),
+      stats:[['17%',pair('large plants only','只算大型电站'),.17],['19%',pair('including small solar','也算上小型光伏'),.19]],
+      note:pair('Here, a large plant has at least 1 megawatt of generating capacity. That’s about 1,000 one-kilowatt kettles running together. Adding small solar changes the share.', '这里的大型电站，装机容量至少为 1 兆瓦。这个功率相当于 1,000 个一千瓦的电水壶同时工作。算上小型光伏，占比就变了。'),
       source:pair('US EIA · Generation counts','美国能源信息署 · 发电量统计'), url:'https://www.eia.gov/todayinenergy/detail.php?id=67367' }
   ];
   const evidenceChoices = { supported:pair('Supported','证据支持'), needs:pair('Needs a closer look','还得查一查') };
@@ -311,7 +357,7 @@
         <div class="choice-row" role="group" aria-labelledby="claim-${i}"><button class="ct-btn" type="button" data-evidence="${i}:supported"></button><button class="ct-btn" type="button" data-evidence="${i}:needs"></button></div>
         <p class="ct-feedback" id="evidence-feedback-${i}" role="status" hidden></p>
         <div id="evidence-result-${i}" hidden>
-          <div class="comparison" id="evidence-data-${i}">${item.stats.map(([value],j) => `<div><strong>${value}</strong><span id="evidence-stat-${i}-${j}"></span></div>`).join('')}</div>
+          <div class="comparison" id="evidence-data-${i}">${item.stats.map(([value,,fraction],j) => `<div><strong>${value}</strong><span id="evidence-stat-${i}-${j}"></span>${fraction ? `<div class="track" aria-hidden="true"><i style="transform:scaleX(${fraction})"></i></div>` : ''}</div>`).join('')}</div>
           <p id="evidence-note-${i}"></p>${item.question ? `<details class="ct-details"><summary id="evidence-question-${i}"></summary><p id="evidence-hint-${i}"></p></details>` : ''}
           <div class="choice-row"><a class="ct-link" id="evidence-source-${i}" href="${item.url}"></a>${item.second ? `<a class="ct-link" id="evidence-second-${i}" href="${item.secondUrl}"></a>` : ''}</div>
           <button class="ct-btn subtle ct-test" type="button" data-evidence-reset="${i}"></button>
@@ -362,31 +408,47 @@
   ];
   const videos = [
     { yt:'0elhIcPVtKE', en:'See where the electricity goes after it leaves a panel.', zh:'看看光伏板发出的电去了哪里。',
+      takeaway:pair('Solar cells supply electricity to homes. Extra power can flow into the shared electricity network.', '太阳能电池可以为家庭供电。多余的电可以送入公共电网。'),
       kind:pair('Solar video','光伏视频'), page:'https://www.energy.gov/cmei/education/articles/energy-101-solar-pv' },
     { yt:'EYYHfMCw-FI', en:'Look for the generator behind the blades.', zh:'找找叶片后面的发电机。',
+      takeaway:pair('Wind spins the blades. That motion drives the generator inside the housing atop the tower.', '风吹动叶片旋转。叶片带动塔顶机舱里的发电机。'),
       kind:pair('Wind video','风电视频'), page:'https://www.energy.gov/indianenergy/articles/energy-101-wind-turbines-2014-update' }
   ];
   const busCopy = {
-    grid:pair('Exactly. More CO₂ per unit of electricity means more CO₂ per kilometer.', '对了。每度电对应的二氧化碳越多，公交每公里的排放量就越大。'),
+    grid:pair('Exactly. Try two power sources with the same bus to see the difference.', '对了。让同一辆公交用两种电，比比排放。'),
     paint:pair('Paint helps you spot the bus. For CO₂, check how much electricity it uses and how it’s made.', '车身颜色能帮你认车。比排放要看用电量和发电方式。')
   };
-  let busGuess=null;
+  const busGrids = {
+    higher:{value:400, note:pair('For each kilometer, making the bus’s electricity releases 400 grams of CO₂.', '公交每行驶一公里，所用的电在发电时会产生 400 克二氧化碳。')},
+    lower:{value:100, note:pair('Same bus, one quarter of the higher-emission result. Making its electricity releases 100 grams per kilometer.', '还是同一辆公交，排放只有用高排放电源时的四分之一。每公里所用的电在发电时会产生 100 克二氧化碳。')}
+  };
+  let busGuess=null, busGrid=null;
   bind('bus', id => { busGuess=id; updateBus(); });
+  bind('grid', id => { busGrid=id; updateBus(); });
+  $('#bus-reset').onclick=() => { busGuess=busGrid=null; updateBus(); $('[data-bus]').focus(); };
+  const busAmount = value => pair(`${value} g/km`,`${value} 克/公里`);
+  const busPick = pair('Pick a power source to see the emissions.', '选一种电，看看发电时排放多少二氧化碳。');
+  const busWaiting = pair('Ready to charge', '等待充电');
   function updateBus() {
     presses('bus',busGuess); show('bus-note',busGuess!==null); show('bus-example',busGuess!==null);
     put('bus-note',L(busCopy[busGuess]));
+    presses('grid',busGrid);
+    const grid=busGrids[busGrid];
+    put('bus-meter-value',L(grid ? busAmount(grid.value) : busWaiting));
+    put('bus-grid-note',L(grid ? grid.note : busPick));
+    bar('bus-bar', grid ? grid.value / busGrids.higher.value : 0);
   }
 
   const quiz = [
-    { q:pair('What happens when CO₂ absorbs infrared from the ground?','二氧化碳吸收地面发出的红外线后，会发生什么？'),
-      options:[pair('It re-emits some infrared toward the ground.','它会朝地面方向重新发出一部分红外线。'),pair('It stops the Sun from shining.','它使太阳停止发光。'),pair('It turns infrared into new sunlight.','它把红外线变成新的阳光。')],answer:0,
-      explain:pair('CO₂ re-emits infrared in many directions. Some goes back toward the ground.', '二氧化碳会朝各个方向重新发出红外线，其中一部分朝向地面。') },
+    { q:pair('What can happen to infrared energy from a warm playground?','温暖的操场发出红外线后，能量可能去哪儿？'),
+      options:[pair('The air absorbs some and sends some back toward the ground.','大气会吸收一部分，并向地面发出一部分红外线。'),pair('It all goes straight to space.','能量全都直接传到太空。'),pair('It all comes back as visible sunlight.','能量全都变成看得见的阳光返回地面。')],answer:0,
+      explain:pair('CO₂ absorbs some infrared. The atmosphere emits infrared in many directions, including toward the ground.', '二氧化碳会吸收一部分红外线。大气向各个方向发出红外线，其中一部分朝向地面。') },
     { q:pair('Which action puts new fossil carbon into the air as CO₂?','哪种活动会把化石燃料中的碳以二氧化碳的形式排入大气？'),
       options:[pair('Charging a calculator with sunlight','用太阳能给计算器供电'),pair('Burning natural gas to heat a building','烧天然气给楼房供暖'),pair('Growing a tree in a park','让公园里的树继续生长')],answer:1,
       explain:pair('Burning natural gas combines its carbon with oxygen. That produces CO₂.', '天然气燃烧时，其中的碳会和氧结合，生成二氧化碳。') },
     { q:pair('How does a solar cell make an electric current?','太阳能电池怎样产生电流？'),
       options:[pair('A tiny turbine spins in each cell.','每块电池里都有微型涡轮在转。'),pair('The glass stores sunlight as hot air.','玻璃把阳光存成热空气。'),pair('Light gives electrons energy to move.','光把能量传给电子，让电子可以移动。')],answer:2,
-      explain:pair('A solar cell absorbs light. The energy lets electrons move through a circuit.', '太阳能电池吸收光能，使电子能够在电路中移动。') },
+      explain:pair('Light frees electrons to move. The cell’s electric field helps drive a current.', '光能使电子可以移动。电池片内部的电场推动电荷，帮助形成电流。') },
     { q:pair('What turns the generator in a wind turbine?','在风力发电机组里，什么带动发电机转动？'),
       options:[pair('The moving blades','转动的叶片'),pair('A solar cell inside the tower','塔里的太阳能电池'),pair('Heat trapped in the tower','困在塔里的热量')],answer:0,
       explain:pair('Moving air turns the blades and rotor. The rotor drives the generator.', '空气流动使叶片和叶轮转动，叶轮再带动发电机。') },
@@ -402,7 +464,7 @@
     { q:pair('Two plans meet the 2050 goal. Which evidence compares their earlier impact?','两套方案都在 2050 年达标。用什么证据比较它们此前的效果？'),
       options:[pair('The year each plan was named','给每套方案起名的年份'),pair('Annual emissions along both timelines','两套方案时间轴上的逐年排放量'),pair('The number of letters in each name','每套方案名称的字数')],answer:1,
       explain:pair('A plan can reach the same target sooner. Earlier cuts lower the total released over time.', '方案达标的时间可能不同。越早减少排放，多年累计排放就会越少。') },
-    { q:pair('A report says global solar costs fell. What helps estimate a local school’s project cost?','报告说全球光伏成本下降了。要估算当地学校安装光伏的费用，还要查什么？'),
+    { q:pair('Global solar costs fell. What helps estimate the cost of panels on a school roof?','全球光伏成本下降了。要估算学校屋顶装光伏的费用，还要查什么？'),
       options:[pair('The color of the panels','电池板的颜色'),pair('A single global percentage','一个全球降幅百分比'),pair('Local quotes for the school roof','这所学校屋顶工程的当地报价')],answer:2,
       explain:pair('Local quotes include actual labor and materials. Global trends give context for the comparison.', '当地报价包含实际的人工费和材料费。全球趋势可以作为比较的背景。') }
   ];
@@ -412,6 +474,7 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const visible = new Set();
   let frame=0, previous=0, rotation=.4, animateUntil=0;
+  let drawnAngle=60, drawnCloud=0, drawnSolar=0, drawnWind=0, drawnPitch=10;
   function requestArt() {
     animateUntil=performance.now()+3800;
     queueArt();
@@ -425,13 +488,23 @@
     const dt=Math.min(.04,(now-(previous || now))/1000);
     previous=now;
     const seconds=still ? 0 : now/1000;
-    if (visible.has('cityArt')) ClimateArt.city(artContexts.cityArt,current.progress,seconds,still);
+    const ease = still ? 1 : 1 - Math.exp(-dt * 16);
+    const approach = (from,to) => Math.abs(from - to) < .005 ? to : from + ease * (to - from);
+    const highlighted = expanded ? (rejected ? null : lastProject) : cityTry.tested ? cityTry.pick : null;
+    if (visible.has('cityArt')) ClimateArt.city(artContexts.cityArt,current.progress,seconds,still,highlighted);
     if (visible.has('heatArt')) ClimateArt.heat(artContexts.heatArt,gas==='high',seconds,still);
-    if (visible.has('solarArt') && lab==='solar') ClimateArt.solar(artContexts.solarArt,+angleInput.value,+cloudInput.value,solarPower,seconds,still);
+    if (visible.has('solarArt') && lab==='solar') {
+      drawnAngle=approach(drawnAngle,+angleInput.value);
+      drawnCloud=approach(drawnCloud,+cloudInput.value);
+      drawnSolar=approach(drawnSolar,solarPower);
+      ClimateArt.solar(artContexts.solarArt,drawnAngle,drawnCloud,drawnSolar,seconds,still);
+    }
     if (visible.has('windArt') && lab==='wind') {
       const speed=windTry.tested ? +speedInput.value : 0, pitch=+pitchInput.value;
       if (!still && speed>3 && speed<25) rotation+=dt*(.25+windPower*3.8);
-      ClimateArt.wind(artContexts.windArt,speed,pitch,windPower,rotation,seconds,still);
+      drawnWind=speed >= 25 ? 0 : approach(drawnWind,windPower);
+      drawnPitch=approach(drawnPitch,pitch);
+      ClimateArt.wind(artContexts.windArt,speed,drawnPitch,drawnWind,rotation,seconds,still);
     }
     if (!still && visible.size && now<animateUntil) queueArt();
   }
@@ -450,14 +523,14 @@
     original:pair('DOE video page','美国能源部视频页'), video:pair('U.S. Department of Energy','美国能源部'),
     openPhoto:pair('Open the photo on Wikimedia Commons','在维基共享资源中打开图片'),
     play:pair('Open player','打开播放器'), close:pair('Close player','关闭播放器'),
-    english:pair('English video','英语视频')
+    english:pair('English audio','英语原声'), takeaway:pair('What to look for','观看要点')
   };
   $('#bus-photos').innerHTML = photos.map(photo => `<figure class="lp-fig"><a class="lp-imgwrap" href="${photo.page}" target="_blank" rel="noopener"><img src="${photo.src}" loading="lazy" decoding="async" alt=""></a><figcaption><b></b><span class="bus-caption"></span><span class="lp-credit"><span class="credit-label"></span>${photo.credit} · <a href="https://creativecommons.org/licenses/by-sa/4.0/">${photo.license}</a> · <a class="credit-source" href="${photo.page}"></a></span></figcaption></figure>`).join('');
   $('#energy-videos').innerHTML = videos.map((video,i) => `<article class="video-card">
     <div class="video-cover"><span aria-hidden="true">${i ? '✦' : '☀'}</span><h3></h3><small></small></div>
-    <div class="video-body"><button type="button" class="ct-btn primary" data-video="${i}" aria-expanded="false" aria-controls="video-frame-${i}"></button>
+    <div class="video-body"><button type="button" class="ct-btn primary" data-video="${i}" aria-expanded="false" aria-controls="video-frame-${i}"${location.protocol === 'file:' ? ' hidden' : ''}></button>
       <div class="video-frame" id="video-frame-${i}" hidden></div>
-      <p></p><span class="video-credit"></span>
+      <p class="video-prompt"></p><details class="ct-details video-takeaway"><summary></summary><p></p></details><span class="video-credit"></span>
       <div class="choice-row"><a class="ct-link yt-watch" href="https://www.youtube.com/watch?v=${video.yt}" target="_blank" rel="noopener"></a><a class="ct-link video-source" href="${video.page}"></a></div>
     </div></article>`).join('');
   function updateVideoButton(button, video, open) {
@@ -475,7 +548,7 @@
       player.allow = 'encrypted-media; picture-in-picture; fullscreen';
       player.allowFullscreen = true;
       player.referrerPolicy = 'strict-origin-when-cross-origin';
-      player.src = `https://www.youtube-nocookie.com/embed/${video.yt}?cc_load_policy=1&hl=${Lab.lang === 'zh' ? 'zh-CN' : 'en'}`;
+      player.src = `https://www.youtube-nocookie.com/embed/${video.yt}?playsinline=1&cc_load_policy=1&hl=${Lab.lang === 'zh' ? 'zh-CN' : 'en'}`;
       host.append(player);
     } else host.replaceChildren();
     show(host.id,open);
@@ -495,7 +568,9 @@
       const video = videos[i], player = $('iframe',card);
       $('h3',card).textContent=L(video.kind);
       $('small',card).textContent=L(mediaCopy.english);
-      $('p',card).textContent=L(video);
+      $('.video-prompt',card).textContent=L(video);
+      $('summary',card).textContent=L(mediaCopy.takeaway);
+      $('.video-takeaway p',card).textContent=L(video.takeaway);
       $('.video-credit',card).textContent=L(mediaCopy.video);
       $('.yt-watch',card).textContent=L(mediaCopy.watch);
       $('.video-source',card).textContent=L(mediaCopy.original);
@@ -534,13 +609,16 @@
       feedback.textContent = $('#quiz .opt.wrong') ? `${L(quizFeedback.other)} ${plainText(right)}` : L(quizFeedback.right);
     }
     const reset = $('#quiz-reset');
-    if (reset) reset.textContent=L(quizFeedback.reset);
+    if (reset) {
+      reset.textContent=L(quizFeedback.reset);
+      reset.hidden = Boolean($('#quiz .qtext > span'));
+    }
   }
   const listenCopy = {
     start:pair('Listen to this section','朗读本节'),
     stop:pair('Stop reading','停止朗读')
   };
-  const readTargets = 'h1,h2,h3,p,figcaption,dt,dd,li,summary,button,label,.qtext,.feedback,.explain,.metrics > div,.power-metric,.comparison > div,.range-ends,.city-plaque > span,.video-credit,.video-cover small,.choice-row > a,.ct-readout';
+  const readTargets = 'h1,h2,h3,p,figcaption,dt,dd,li,summary,button,label,.qtext,.qtext > [data-noread],.feedback,.explain,.metrics > div,.power-metric,.comparison > div,.graph-unit,.city-plaque > span,.video-credit,.video-cover small,.choice-row > a,.ct-readout';
   function plainText(el) {
     const copy = el.cloneNode(true);
     $$('rt,rp,[aria-hidden="true"]',copy).forEach(node => node.remove());
@@ -548,7 +626,8 @@
   }
   function readSection(section) {
     return $$(readTargets,section).filter(el => !el.matches('[data-section-listen]') &&
-      !el.closest('[aria-hidden="true"]') && el.getClientRects().length).flatMap(el => {
+      !el.closest('[aria-hidden="true"], [hidden]') && el.getClientRects().length &&
+      $$('details:not([open])',section).every(details => !details.contains(el) || details.firstElementChild.contains(el))).flatMap(el => {
       const units = Lab.readUnits(el);
       if (units) return units.parts.map(line => [line,units.lang]);
       const line = plainText(el);
@@ -583,20 +662,28 @@
   const projectCosts = projects.map(project => pair(project.cost === 1 ? '1 token' : `${project.cost} tokens`,`${project.cost} 枚建设币`));
   const narration = [
     ...inlineTexts, ...navTexts, heroTitle, lessonTitle, footerCopy, firstYearUnit, ...projectCosts, ...projects.flatMap(p=>[p.name,p.note]), ...Object.values(ledgerNames),
-    ...Object.values(cityCopy), ...Object.values(cityActions), ...Object.values(heatCopy), ...Object.values(heatCount),
+    ...Object.values(cityCopy), cityActions.add, cityActions.remove, ...Object.values(heatCopy), ...Object.values(heatCount),
     ...Object.values(powerCopy), ...Object.values(busCopy), ...Object.values(evidenceChoices), evidenceReset,
     ...claims.flatMap(c=>[c.name,c.claim,c.agree,c.need,c.note,c.question,c.hint,c.source,c.second,...c.stats.map(([value,label])=>pair(`${value} ${label.en}`,`${value} ${label.zh}`))]).filter(Boolean),
     ...photos.flatMap(p=>[p.place,p,pair(`Photo: ${p.credit} · ${p.license}`,`图片：${p.credit} · ${p.license}`)]),
-    ...videos.flatMap(v=>[v,v.kind]), ...Object.values(mediaCopy),
+    ...videos.flatMap(v=>[v,v.kind,v.takeaway]), ...Object.values(mediaCopy),
     ...Object.values(listenCopy), ...Object.values(quizFeedback), Lab.UI.again, Lab.UI.nextQ,
-    ...['1 kWh','400 g','400 g/km'].map(value => pair(value,value))
+    pair('Full screen','全屏'), pair('Exit full screen','退出全屏'),
+    busPick, busWaiting, ...Object.values(busGrids).flatMap(({note,value}) => [note,busAmount(value)]),
+    ...Object.values(presets).flatMap(options => options.map(({label,power}) => pair(`${label.en} ${percent(power)}`,`${label.zh} ${percent(power)}`))),
+    ...firstYearCuts.map(([name,cut]) => {
+      const value = cut < .1 ? pair('<0.1','不到 0.1') : pair(number(cut),number(cut));
+      return pair(`${name.en} · ${firstYearUnit.en} ${value.en}`,`${name.zh} · ${firstYearUnit.zh} ${value.zh}`);
+    }),
+    ...Array.from({length:21},(_,i) => pair(String(2030+i),String(2030+i))), pair('100','100'), pair('50','50'), pair('0','0')
   ];
   const spokenRows = texts => texts.flatMap(({en,zh})=>[[en,'en'],[zh,'zh']]);
 
   Lab.readAll(() => spokenRows(narration));
   Lab.readAll(() => $$('.climate-main > section').flatMap(readSection));
+  Lab.readAll(() => Lab.blockTexts());
   Lab.readAll(() => ['city-emissions','city-budget','map-year','year-value','city-cut-0','city-cut-1','city-status',
-    'project-effect','timeline-description','sun-angle-value','clouds-value','solar-power','wind-speed-value','pitch-value','wind-power',
+    'project-effect','timeline-description','sun-angle-value','clouds-value','solar-power','wind-speed-value','pitch-value','wind-power','bus-meter-value',
     ...Object.keys(ledgerNames).map(key=>`ledger-value-${key}`)].map(id=>[$(`#${id}`).textContent,Lab.lang]));
   if (Lab.collectAll) {
     Lab.registerPool(spokenRows(quiz.flatMap(q=>[
@@ -635,7 +722,7 @@
         updateQuizFeedback();
         focus('#quiz .qnext');
       }
-      if (event.target.matches('.qnext')) $('#quiz .qtext').focus();
+      if (event.target.matches('.qnext')) { updateQuizFeedback(); focus('#quiz .qtext'); }
     });
     $$('.climate-main > section').forEach(section => {
       const button = document.createElement('button');

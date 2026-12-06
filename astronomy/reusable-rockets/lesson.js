@@ -8,7 +8,7 @@
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const text = {
-    ready: bi("The first stage, or booster, helped lift the rocket. Now it’s about one soccer field up.", "助推器是把火箭送上天的第一级。现在它离地面约一个足球场那么远。"),
+    ready: bi("The booster helped lift the rocket. It’s about one soccer field up.", "助推器刚刚把火箭送上天。它的高度大约相当于一个足球场的长度。"),
     picked: bi("The dashed line marks your choice. Try it and watch the gap below the booster.", "虚线标出了你选的高度。试飞时看看助推器离平台还有多远。"),
     flying: bi("Watch for the flame at your chosen height.", "留意助推器飞到你选的高度时亮起的尾焰。"),
     manual: bi("Try the fins as the booster falls. The engine can steer once it fires.", "下落时可以用栅格舵转向。点火后，喷管也能转向。"),
@@ -23,7 +23,7 @@
     upward: bi("The booster slowed to a stop while still in the air.", "助推器还在空中，就已经停了下来。"),
     upwardWhy: bi("It started rising again. Try the next lower mark or ease off the throttle.", "助推器又开始上升了。试试下面一档点火高度，或把推力调小。"),
     empty: bi("The propellant ran out before touchdown.", "着陆前，推进剂用完了。"),
-    emptyWhy: bi("Propellant is what the engine uses to make thrust. Try a shorter burn.", "发动机消耗推进剂来产生推力。试试缩短点火时间。"),
+    emptyWhy: bi("Try a lower ignition mark. A shorter burn can leave enough propellant to land.", "试试低一些的点火高度。少烧一会儿，推进剂也许就够用。"),
     hover: bi("The booster was still above the pad when this run ended.", "这次试飞结束时，助推器还在平台上方。"),
     hoverWhy: bi("Compare which runs spend the most time with the engine on.", "比比哪次飞行的发动机开得最久。"),
     pad: bi("Land pad", "陆地着陆台"),
@@ -42,7 +42,12 @@
     showResult: bi("Show the landing", "查看着陆结果"),
     padHint: bi("Start on solid ground with no breeze.", "先在无风的陆地着陆台上试试。"),
     shipHint: bi("Wind pushes right. What happens if you set the fins one notch left?", "风把火箭推向右边。把栅格舵向左调一档，会发生什么？"),
-    leanHint: bi("Same breeze, less propellant. Can you save enough to finish the burn?", "风一样大，推进剂却更少。你能留够着陆制动的用量吗？"),
+    leanHint: bi("Same wind, a smaller propellant supply. Which mark leaves enough to land?", "风一样大，推进剂却更少。在哪个高度点火才够用？"),
+    chooseTiming: bi("Pick an ignition height above to start.", "先在上面选一个点火高度。"),
+    photoYes: bi("★ You spotted it!", "★ 找到了！"),
+    photoNo: bi("Look again.", "再仔细看看。"),
+    timelineYes: bi("★ Found it! The same booster flew again in 2017. That’s a reflight.", "★ 找到了！同一枚助推器在 2017 年再次飞行，这就叫复飞。"),
+    timelineClue: bi("The 2016 sea landing was a recovery. Look for a later flight of that booster.", "2016 年的海上着陆是回收。再找找那枚助推器后来哪年飞过。"),
     center: bi("Centered", "居中"),
     left: bi("left", "向左"),
     right: bi("right", "向右"),
@@ -54,15 +59,17 @@
     costPicked: bi("Guess saved. Try four rides to check it.", "猜好了。试滑四次，看看猜得准不准。"),
     costYes: bi("★ You got it! Four rides share the $120 cost.", "★ 猜对啦！四次滑行分摊 120 美元。"),
     costNo: bi("Here’s the surprise: four rides share the $120 cost. Each comes to $30.", "发现区别了吗？四次滑行分摊 120 美元，平均每次 30 美元。"),
-    replayYes: bi("★ Exactly. The slope changes when the engine starts. Speed takes time to change.", "★ 没错！点火改变的是曲线的斜率。速度本身需要时间才会变化。"),
+    replayYes: bi("★ Exactly. The line bends at ignition. Speed takes time to change.", "★ 没错！点火时曲线转弯。速度需要时间才会变化。"),
     replayNo: bi("Watch the bend. The line turns when the engine starts, but the speed changes gradually.", "看看曲线转弯的地方。点火时曲线转弯，速度本身逐渐变化。"),
     replayFall: bi("The engine is off. The booster is falling.", "发动机未点火，助推器正在下落。"),
-    replayBrake: bi("The engine is on. The booster is still moving down or slowing to a stop.", "发动机正在工作。助推器仍在下落，或已经接近停住。"),
+    replayBrake: bi("The engine is pushing up while the booster is still moving down.", "发动机向上推，助推器此时还在向下运动。"),
     replayRise: bi("The booster is rising. The downward speed is negative.", "助推器正在上升，所以下降速度显示为负数。"),
     replayEmpty: bi("The tank is empty. The engine can no longer push.", "推进剂耗尽，发动机不再产生推力。"),
     replayEnd: bi("This is the end of the recorded flight.", "这里是本次飞行记录的终点。"),
     quizYes: bi("Nice work!", "答对啦！"),
-    quizNo: bi("Here’s the clue that helps.", "看看这条线索。")
+    quizNo: bi("Here’s the clue that helps.", "看看这条线索。"),
+    footer: bi("Enrichment · Forces and motion · Reusable rockets", "课外拓展 · 力与运动 · 可回收火箭"),
+    voice: bi("Read-aloud voice", "朗读声音")
   };
 
   const modes = {
@@ -71,7 +78,8 @@
     lean: { fuel: 33, x: -7, vx: 2, wind: .55, tolerance: 5, early: 85, middle: 51.5, late: 26 }
   };
   const DT = 1 / 120;
-  const model = { mode: "pad", timing: "", phase: "ready", outcome: null, last: null, previous: null, replayGuess: "" };
+  const model = { mode: "pad", timing: "", phase: "ready", outcome: null, previous: null, replayGuess: "" };
+  const lastFlights = new Map();
   let frame = 0;
   let lastTime = 0;
   let accumulator = 0;
@@ -136,7 +144,9 @@
     const label = stepByStep() && active ? "nextStep" : reducedMotion.matches && !stepByStep() ? "showResult" :
       { ready: "tryLanding", running: "pause", paused: "resume", finished: "tryAgain" }[model.phase];
     put("rr-run-label", text[label]);
-    $("rr-run").disabled = !model.timing;
+    put("rr-steer-run", text[label]);
+    put("rr-steer-feedback", !model.timing ? text.chooseTiming : model.outcome ? text[model.outcome + "Why"] : "");
+    $("rr-run").disabled = $("rr-steer-run").disabled = !model.timing;
     $("rr-mode").disabled = active;
     $("rr-replay-link").hidden = model.phase !== "finished";
     all("[data-timing]").forEach(button => {
@@ -172,29 +182,43 @@
     put("rr-fuel", percent + "%");
     $("rr-gauge").value = percent;
     put("rr-offset", signedSide(Math.round(p.x), "m", " 米"));
-    const phase = model.phase === "finished" ? (model.outcome === "landed" ? "touchdown" : "retry") :
+    const phase = model.phase === "finished" ? model.outcome === "landed" ? "touchdown" : "retry" :
       !p.t ? "standby" : !p.fuel ? "noFuel" : p.force ? "brake" : "coast";
     put("rr-phase", text[phase]);
+    if (model.mode !== "pad") {
+      const marker = $("rr-steer").querySelector(".rr-alignment-track");
+      marker.style.setProperty("--offset", clamp(p.x / (4 * modes[model.mode].tolerance), -.46, .46) * 100 + "%");
+      put("rr-steer-progress", model.outcome ? text[model.outcome] : L(text[phase]) + " · " + $("rr-alt").textContent);
+    }
   }
 
   function selectTiming(key) {
-    if (model.phase === "finished") resetFlight();
+    if (model.phase === "finished") {
+      prepareFlight(key);
+      return;
+    }
     model.timing = key;
     renderStatus();
     drawFlight();
   }
 
-  function resetFlight() {
+  function prepareFlight(timing = "") {
     cancelAnimationFrame(frame);
     model.phase = "ready";
     model.outcome = null;
-    model.timing = "";
+    model.timing = timing;
     current = makeFlight();
     $("rr-replay").hidden = true;
     renderControls();
     renderStatus();
     renderTelemetry(current);
     drawFlight();
+  }
+
+  function resetSettings() {
+    $("rr-throttle").value = 80;
+    $("rr-gimbal").value = 0;
+    $("rr-fins").value = 0;
   }
 
   function sampleFlight() {
@@ -253,8 +277,8 @@
   function finish(outcome) {
     model.outcome = outcome;
     model.phase = "finished";
-    model.previous = model.last?.mode === model.mode ? model.last.samples : null;
-    model.last = { mode: model.mode, samples: model.samples };
+    model.previous = lastFlights.get(model.mode);
+    lastFlights.set(model.mode, model.samples);
     $("rr-more").hidden = false;
     $("rr-replay").hidden = false;
     $("rr-previous").hidden = !model.previous;
@@ -265,6 +289,7 @@
     renderGuess("replay", "");
     $("rr-replay-data").hidden = true;
     $("rr-deeper").hidden = true;
+    drawFlight(ignition || current, $("rr-replay-flight"));
     renderStatus();
     renderTelemetry(current);
     drawFlight();
@@ -281,6 +306,7 @@
     put("rr-plot-alt", unit(p.h.toFixed(1), "m", " 米"));
     put("rr-plot-speed", unit((-p.vy).toFixed(1), "m/s", " 米/秒"));
     put("rr-plot-force", unit(p.force.toFixed(1), "kN", " 千牛"));
+    drawFlight(p, $("rr-replay-flight"));
     put("rr-replay-point", p === last ? text.replayEnd : p.vy > 0 ? text.replayRise : !p.fuel ? text.replayEmpty :
       p.force ? text.replayBrake : text.replayFall);
   }
@@ -436,19 +462,20 @@
     ctx.restore();
   }
 
-  function drawFlight(p = current) {
-    const size = canvasSize($("rr-flight"));
+  function drawFlight(p = current, canvas = $("rr-flight")) {
+    const size = canvasSize(canvas);
     if (!size || !p) return;
     const { ctx, width: w, height: h, dpr } = size;
     const sea = model.mode !== "pad";
     const deck = h * .83, cx = w * .5;
     const scaleX = Math.min(w / 115, 5.3);
-    const scaleY = (deck - 103) / 112;
+    const isReplay = canvas.id === "rr-replay-flight";
+    const scaleY = (deck - (isReplay ? 64 : 103)) / 112;
     const rocketX = clamp(cx + p.x * scaleX, 26, w - 26);
     const rocketY = deck - p.h * scaleY;
     ctx.drawImage(backdrop(w, h, dpr, sea), 0, 0, w, h);
     ctx.setLineDash([4, 7]);
-    line(ctx, "#a4d9d5", 1, [cx, 49], [cx, deck]);
+    line(ctx, "#a4d9d5", 1, [cx, isReplay ? 12 : 49], [cx, deck]);
     ctx.setLineDash([]);
     const half = modes[model.mode].tolerance * scaleX;
     if (sea) {
@@ -471,14 +498,16 @@
       ctx.setLineDash([]);
     }
     if (p.force && p.h < 20 && p.h > .1) glow(ctx, rocketX, deck + 3, 46 - p.h, 12, "rgba(255,166,93,.5)");
-    if (model.outcome === "landed") glow(ctx, rocketX, deck + 3, 62, 20, "rgba(104,248,198,.55)");
-    drawRocket(ctx, rocketX, rocketY, p, w < 460 ? .9 : 1.1);
+    if (model.outcome === "landed" && (!isReplay || p === model.samples.at(-1))) {
+      glow(ctx, rocketX, deck + 3, 62, 20, "rgba(104,248,198,.55)");
+    }
+    drawRocket(ctx, rocketX, rocketY, p, isReplay ? .8 : w < 460 ? .9 : 1.1);
   }
 
   const traces = [
-    { id: "alt", value: p => p.h, low: 0, high: 120, color: "#84e4cc", light: "#1c6a5b" },
-    { id: "speed", value: p => -p.vy, low: -5, high: 45, color: "#ffb985", light: "#9d4018" },
-    { id: "force", value: p => p.force, low: 0, high: 24, color: "#8ebfff", light: "#275b9b" }
+    { id: "alt", value: p => p.h, low: 0, high: 120, unit: ["m", " 米"], color: "#84e4cc", light: "#1c6a5b" },
+    { id: "speed", value: p => -p.vy, low: -5, high: 45, unit: ["m/s", " 米/秒"], color: "#ffb985", light: "#9d4018" },
+    { id: "force", value: p => p.force, low: 0, high: 24, unit: ["kN", " 千牛"], color: "#8ebfff", light: "#275b9b" }
   ];
 
   function drawCharts(point) {
@@ -486,14 +515,15 @@
     const lastT = Math.max(data.at(-1).t, model.previous?.at(-1).t ?? 0);
     const ignition = data.find(p => p.force > 0);
     const isDark = getComputedStyle($("rr-replay")).colorScheme === "dark";
-    for (const { id, value, low: baseLow, high: baseHigh, color, light } of traces) {
+    for (const { id, value, low: baseLow, high: baseHigh, unit: verticalUnit, color, light } of traces) {
       const readings = [...data, ...(model.previous || [])].map(value);
       const low = Math.min(baseLow, Math.floor(Math.min(...readings)));
       const high = Math.max(baseHigh, Math.ceil(Math.max(...readings)));
       const zeroLabel = unit(0, "s", " 秒");
       const endLabel = unit(lastT.toFixed(1), "s", " 秒");
-      put("rr-axis-" + id, Lab.lang === "zh" ? `纵轴：${low} 至 ${high}。横轴：${zeroLabel}至 ${endLabel}。` :
-        `Vertical: ${low} to ${high}. Time: ${zeroLabel} to ${endLabel}.`);
+      const verticalRange = unit(high, ...verticalUnit);
+      put("rr-axis-" + id, Lab.lang === "zh" ? `纵轴：${low} 至 ${verticalRange}。横轴：${zeroLabel} 至 ${endLabel}。` :
+        `Vertical range ${low} to ${verticalRange}. Time ${zeroLabel} to ${endLabel}.`);
       const size = canvasSize($("rr-chart-" + id));
       if (!size) continue;
       const { ctx, width: w, height: h } = size;
@@ -533,16 +563,17 @@
   }
 
   const links = {
-    falcon: "https://www.spacex.com/mission/starship-test-flight",
+    falcon: "https://www.spacex.com/mission/",
     falconLand: "https://science.nasa.gov/image-article/apod-2015-december-28-falcon-9-first-stage-landing/",
-    falconSea: "https://www.nasa.gov/commercial-resupply-media-resources-2/",
-    newShepard: "https://www.nasa.gov/wp-content/uploads/2021/01/fo-fy15-ar.pdf#page=6",
+    newShepard: "https://ntrs.nasa.gov/api/citations/20170000838/downloads/20170000838.pdf#page=6",
     starship: "https://www.spacex.com/launches/starship-flight-5",
     nasa: "https://www.nasa.gov/space-shuttle-recordation/srb/",
     hop: "https://www.news.cn/20240911/88c2646ff66c4b759cadc05c5c4367ba/c.html",
     attempt: "https://english.news.cn/20251203/81fb366b5e064a6b9217037188ebf5d5/c.html",
+    attemptZh: "https://www.news.cn/20251203/fe748a0f8232418b85905ce9cbe1b3e2/c.html",
     net: "https://english.news.cn/20260710/b4a934ab25284ea799ea3548b392c735/c.html",
-    zhuque: "https://www.space.com/space-exploration/launches-spacecraft/touchdown-private-chinese-rocket-aces-landing-on-2nd-ever-flight",
+    netZh: "https://www.news.cn/politics/20260710/1a2fac984d9a468aa9a71cdcce236eba/c.html",
+    zhuque: "https://english.news.cn/20260819/328279e310354f758346271b2e83103c/c.html",
     zhuqueZh: "https://www.news.cn/politics/20260819/1a901f63eb2c43fd9793eaf6849bce47/c.html",
     zhuqueFilm: "https://www.youtube.com/watch?v=4rNYXzpi9sY",
     zhuqueFilmZh: "https://tv.cctv.com/2026/08/19/VIDEJUS6AuuaQOWYLmj1OQNL260819.shtml"
@@ -552,12 +583,15 @@
   const methods = [
     {
       name: bi("Touch down on land", "在陆地上着陆"),
-      spot: bi("Spot the legs beneath the booster.", "找找助推器底部撑开的着陆腿。"),
+      spot: bi("What holds the booster upright?", "什么让助推器稳稳站着？"),
+      options: [bi("Landing legs", "着陆腿"), bi("Tower arms", "塔架机械臂")],
+      answer: 0,
       clue: bi("The long struts at the base are its landing legs.", "底部伸出的长支架就是着陆腿。"),
       body: bi("Falcon 9’s first stage returned to Cape Canaveral in December 2015.", "2015 年 12 月，猎鹰 9 号一级返回卡纳维拉尔角着陆。"),
       trade: bi("A land pad holds still. Turning back toward the coast can use extra propellant.", "陆地平台稳稳不动。掉头飞回海岸，可能要多耗推进剂。"),
       photo: "pad.jpg", width: 1512, height: 2016,
       caption: bi("Falcon 9 after touchdown.", "着陆后的猎鹰 9 号一级。"),
+      alt: bi("A tall Falcon 9 stands on angled struts under floodlights.", "高高的猎鹰 9 号一级立在灯光下，底部伸出斜斜的支架。"),
       credit: bi("SpaceX Photos / Wikimedia Commons.", "图片：SpaceX Photos／维基共享资源。"),
       file: "Falcon_9_Flight_20_OG2_first_stage_post-landing_(23273082823).jpg", license: cc0,
       source: links.falconLand, sourceName: bi("NASA’s land landing record", "NASA 陆地着陆记录"),
@@ -565,25 +599,31 @@
     },
     {
       name: bi("Aim for a ship", "瞄准海上平台"),
-      spot: bi("Find the landing deck in the open ocean.", "在海面上找找着陆甲板。"),
+      spot: bi("Where is this booster about to touch down?", "这枚助推器接下来会落到哪里？"),
+      options: [bi("On a pier", "码头上"), bi("On a floating deck", "海上的甲板上")],
+      answer: 1,
       clue: bi("The wide deck is a floating landing pad.", "宽宽的甲板就是漂浮在海上的着陆台。"),
       body: bi("Falcon 9 first landed on a drone ship in April 2016.", "2016 年 4 月，猎鹰 9 号首次降落在无人回收平台上。"),
       trade: bi("A ship can wait farther along the flight path. Waves can move the deck.", "回收船可以在航线前方等待。海浪会让甲板晃动。"),
       photo: "ship.jpg", width: 2000, height: 3000,
       caption: bi("The CRS-8 first stage over the drone ship.", "CRS-8 任务的火箭一级正在落向无人回收平台。"),
+      alt: bi("Waves surround a flat deck. The booster is above its yellow landing circle.", "海浪围着平坦的甲板。助推器正在甲板上的黄色圆圈上方。"),
       credit: bi("SpaceX Photos / Wikimedia Commons.", "图片：SpaceX Photos／维基共享资源。"),
       file: "CRS-8_first_stage_landing_(26326603741).jpg", license: cc0,
-      source: links.falconSea, sourceName: bi("NASA’s CRS-8 mission record", "NASA CRS-8 任务记录"),
+      source: links.falcon, sourceName: bi("SpaceX’s CRS-8 landing record", "SpaceX CRS-8 着陆记录"),
       video: "sYmQQn_ZSys", videoLabel: bi("▶ Watch the deck landing · SpaceX", "▶ 看海上平台着陆 · SpaceX")
     },
     {
       name: bi("Catch it with a tower", "用塔架接住助推器"),
-      spot: bi("Look for the two arms beside the rocket.", "找找火箭旁伸出来的两只机械臂。"),
-      clue: bi("The arms extend from the tower toward the booster’s upper end.", "两只机械臂从塔架伸向助推器的上部。"),
+      spot: bi("What reaches out to catch the booster?", "什么东西伸出来接住助推器？"),
+      options: [bi("Tower arms", "塔架机械臂"), bi("A net", "一张网")],
+      answer: 0,
+      clue: bi("Two arms wait below the rocket. They catch the booster near its top.", "两只机械臂在火箭下方等待，接住时会托住助推器靠近顶部的位置。"),
       body: bi("On October 13, 2024, a tower caught the Starship system’s Super Heavy booster.", "2024 年 10 月 13 日，塔架接住了星舰系统的「超重型」助推器。"),
       trade: bi("The tower supports the booster. The rocket must line up with the arms.", "塔架托住助推器。火箭必须对准机械臂。"),
       photo: "tower.jpg", width: 2648, height: 3684,
       caption: bi("Super Heavy on final approach.", "「超重型」助推器正在靠近回收塔架。"),
+      alt: bi("A rocket descends beside a tower. Two metal beams reach toward its path.", "火箭在塔架旁下降。两根金属长臂伸向火箭的飞行路线。"),
       credit: bi("Steve Jurvetson / Wikimedia Commons.", "图片：史蒂夫·尤尔韦森／维基共享资源。"),
       file: "Starship_Booster_Return_on_Final_Approach_(54063904149).jpg",
       license: ["https://creativecommons.org/licenses/by/2.0/", bi("CC BY 2.0", "CC BY 2.0 署名许可")],
@@ -592,18 +632,27 @@
     },
     {
       name: bi("Parachute into the sea", "撑开降落伞，落入海中"),
-      spot: bi("Count the large parachutes.", "数数展开了几顶大降落伞。"),
+      spot: bi("What slows this booster as it falls toward the sea?", "什么让这枚助推器在落海前减速？"),
+      options: [bi("A rocket engine", "火箭发动机"), bi("Parachutes", "降落伞")],
+      answer: 1,
       clue: bi("Three large parachutes share the load.", "三顶大降落伞一起托住助推器。"),
       body: bi("NASA’s Space Shuttle boosters descended on parachutes. Ships towed them back for refurbishment.", "NASA 的航天飞机助推器靠降落伞减速入海。回收船把它们拖回陆地检修。"),
       trade: bi("Parachutes use drag to slow the fall. Seawater adds cleanup and inspection.", "降落伞靠空气阻力减速。泡过海水的部件需要清洗和检查。"),
       photo: "splashdown.jpg", width: 1220, height: 752,
-      caption: bi("A Shuttle booster descends under parachutes.", "航天飞机助推器在降落伞下缓缓下落。"),
+      caption: bi("A Shuttle booster splashes down.", "航天飞机助推器落入海中。"),
+      alt: bi("Three white canopies hold a booster above a plume of seawater.", "三顶白色伞面撑开，助推器下方溅起白色水花。"),
       credit: bi("NASA / Wikimedia Commons.", "图片：NASA／维基共享资源。"),
       file: "Srb_splashdown.jpg", license: [commons + "Srb_splashdown.jpg#Licensing", bi("Public domain", "公共领域")],
       source: links.nasa, sourceName: bi("NASA’s booster recovery record", "NASA 助推器回收记录")
     }
   ];
   let selectedMethod = 0;
+  let photoGuess = "";
+
+  function photoClue(item, guess, lang) {
+    const intro = +guess === item.answer ? text.photoYes : text.photoNo;
+    return intro[lang] + (lang === "zh" ? "" : " ") + item.clue[lang];
+  }
 
   function renderMethod() {
     const item = methods[selectedMethod];
@@ -615,7 +664,7 @@
       img.height = item.height;
       img.src = path;
     }
-    img.alt = L(item.caption);
+    img.alt = L(item.alt);
     put("rr-photo-caption", item.caption);
     const addLink = (id, href, label) => {
       $(id).href = href;
@@ -625,7 +674,10 @@
     addLink("rr-license", ...item.license);
     put("rr-method-name", item.name);
     put("rr-method-spot", item.spot);
-    put("rr-method-clue", item.clue);
+    item.options.forEach((option, index) => put("rr-photo-option-" + index, option));
+    renderGuess("photo", photoGuess);
+    $("rr-method-reveal").hidden = photoGuess === "";
+    put("rr-method-clue", photoGuess === "" ? "" : photoClue(item, photoGuess, Lab.lang));
     put("rr-method-body", item.body);
     put("rr-method-trade", item.trade);
     addLink("rr-method-source", item.source, item.sourceName);
@@ -635,23 +687,23 @@
 
   const events = [
     [2015, "test", bi("United States · New Shepard lands in Texas", "美国 · 新谢泼德火箭在得州着陆"),
-      bi("On November 23, New Shepard flew to space and came straight back to its launch site.", "11 月 23 日，新谢泼德火箭飞到太空，随后返回发射场着陆。"), links.newShepard],
+      bi("On November 23, New Shepard reached space. Its booster landed back at the launch site.", "11 月 23 日，新谢泼德飞到太空。助推器随后返回发射场着陆。"), links.newShepard],
     [2015, "recovered", bi("United States · Falcon 9 returns to land", "美国 · 猎鹰 9 号陆地回收"),
       bi("Falcon 9 sent satellites into orbit. Its first stage landed back near the launch site.", "猎鹰 9 号把卫星送入轨道。它的第一级返回发射场附近着陆。"), links.falconLand],
     [2016, "reflown", bi("United States · New Shepard flies twice", "美国 · 新谢泼德火箭复飞"),
       bi("On January 22, the same booster flew to space and landed again.", "1 月 22 日，同一枚助推器再次飞到太空并成功着陆。"), links.newShepard],
     [2016, "recovered", bi("United States · Falcon 9 lands at sea", "美国 · 猎鹰 9 号海上着陆"),
-      bi("The booster touched down on a drone ship in the Atlantic.", "助推器在大西洋上的无人回收平台着陆。"), links.falconSea],
+      bi("The booster touched down on a drone ship in the Atlantic.", "助推器在大西洋上的无人回收平台着陆。"), links.falcon],
     [2017, "reflown", bi("United States · A landed Falcon 9 flies again", "美国 · 回收的猎鹰 9 号助推器复飞"),
-      bi("The same booster that landed at sea in 2016 launched another mission and landed again.", "2016 年在海上着陆的那枚助推器执行了新任务，并再次着陆。"), links.falcon],
+      bi("On March 30, the same booster launched the SES-10 satellite and landed again.", "3 月 30 日，同一枚助推器参与发射 SES-10 卫星，并再次着陆。"), links.falcon],
     [2024, "test", bi("China · Zhuque-3 test vehicle returns", "中国 · 朱雀三号试验箭返回"),
       bi("On September 11, a test rocket flew about 10 km high, then landed vertically. That’s around a jetliner’s cruising altitude.", "9 月 11 日，试验箭飞到约 10 公里高处，随后垂直着陆。这个高度和客机巡航时差不多。"), links.hop],
     [2024, "recovered", bi("United States · Super Heavy caught by a tower", "美国 · 塔架接住「超重型」助推器"),
       bi("On October 13, a tower caught the booster during Starship’s fifth test.", "10 月 13 日，星舰第五次试飞中，塔架接住了返回的助推器。"), links.starship],
     [2025, "attempt", bi("China · Zhuque-3 reaches orbit", "中国 · 朱雀三号飞向轨道"),
-      bi("On December 3, the upper stage reached orbit. The first stage missed its soft landing.", "12 月 3 日，二子级进入轨道。一子级未能软着陆。"), links.attempt],
+      bi("On December 3, the upper stage reached orbit. The first stage missed its soft landing.", "12 月 3 日，二子级进入轨道。一子级未能软着陆。"), links.attempt, links.attemptZh],
     [2026, "recovered", bi("China · Long March-10B caught at sea", "中国 · 长征十号乙海上捕获"),
-      bi("On July 10, a sea platform caught the returning first stage in a net.", "7 月 10 日，海上平台用网接住了返回的一子级。"), links.net],
+      bi("On July 10, a sea platform caught the returning first stage in a net.", "7 月 10 日，海上平台用网接住了返回的一子级。"), links.net, links.netZh],
     [2026, "recovered", bi("China · Zhuque-3 lands in Gansu", "中国 · 朱雀三号在甘肃着陆"),
       bi("On August 19, the Y2 booster landed on legs. Its upper stage put a satellite in orbit.", "8 月 19 日，朱雀三号遥二一子级靠着陆腿平稳落地，二子级把卫星送入轨道。"), links.zhuque, links.zhuqueZh, links.zhuqueFilm]
   ];
@@ -662,9 +714,11 @@
     reflown: bi("Flew again", "成功复飞"), attempt: bi("Recovery attempt", "尝试回收")
   };
   let selectedYear = 2024;
+  let exploredTimeline = false;
 
   function renderTimeline() {
     all("[data-year]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.year === selectedYear)));
+    put("rr-timeline-answer", !exploredTimeline ? "" : selectedYear === 2017 ? text.timelineYes : text.timelineClue);
     const cards = events.filter(([year]) => year === selectedYear).map(([, type, title, description, url, zhUrl, video]) => {
       const article = document.createElement("article");
       article.className = "rr-event";
@@ -708,6 +762,7 @@
     renderGuess("cost", costGuess);
     $("rr-cost-test").disabled = !costGuess;
     $("rr-cost-test").hidden = costTested;
+    $("rr-cost-guess").hidden = costTested;
     for (const id of ["reset", "controls", "bars", "note"]) $("rr-cost-" + id).hidden = !costTested;
     put("rr-cost-answer", text[costTested ? (costGuess === "30" ? "costYes" : "costNo") : costGuess ? "costPicked" : "costReady"]);
     $("rr-cost-result").hidden = !costTested;
@@ -771,13 +826,20 @@
       ...photoCaptions,
       ...events.flatMap(([, , title, description]) => [title, description]),
       ...methods.flatMap(item => [
-        item.name, item.spot, item.clue, item.body, item.trade, item.caption, item.credit,
-        item.license[1], item.sourceName, item.videoLabel
+        item.name, item.spot, item.clue, item.body, item.trade, item.caption, item.alt, item.credit,
+        item.license[1], item.sourceName, item.videoLabel, ...item.options,
+        ...item.options.map((_, k) => bi(photoClue(item, k, "en"), photoClue(item, k, "zh")))
       ].filter(Boolean))
     ];
     const years = [...new Set(events.map(([year]) => year))].map(year => bi(String(year), year + " 年"));
     const heights = [...new Set(Object.values(modes).flatMap(({ early, middle, late }) => [early, middle, late]))]
       .map(height => bi(height + " m", height + " 米"));
+    const timingLabels = ["early", "middle", "late"].flatMap(key => {
+      const label = document.querySelector(`[data-timing="${key}"] [data-zh]`);
+      return Object.values(modes).map(mode => bi(
+        `${label.textContent} ${mode[key]} m`, `${label.dataset.zh} ${mode[key]} 米`
+      ));
+    });
     const values = [];
     for (let rides = 1; rides <= 8; rides++) {
       values.push(bi(`${rides} ${rides === 1 ? "ride" : "rides"}`, `${rides} 次`));
@@ -788,16 +850,34 @@
       }
     }
     for (let throttle = 45; throttle <= 100; throttle++) values.push(bi(`${throttle}%`, `${throttle}%`));
-    const staticRows = [...new Map(speechRows([...staticTexts, ...panelTexts, ...years, ...heights, ...values])
+    for (const [limit, en, zh] of [[3, "notch", " 档"], [10, "°", "°"]]) {
+      for (let n = 1; n <= limit; n++) {
+        for (const direction of [text.left, text.right]) {
+          const amount = en === "°" ? `${n}°` : `${n} ${en}${n === 1 ? "" : "es"}`;
+          values.push(bi(`${amount} ${direction.en}`, `${direction.zh}${n}${zh}`));
+        }
+      }
+    }
+    const quizCount = quiz.length;
+    const fill = (entry, n, token) => bi(entry.en.replace(token, n).replace("{t}", quizCount), entry.zh.replace(token, n).replace("{t}", quizCount));
+    const progressText = [Lab.UI.nextQ, Lab.UI.again];
+    for (let n = 0; n <= quizCount; n++) {
+      if (n) progressText.push(fill(Lab.UI.q, n, "{n}"));
+      progressText.push(fill(Lab.UI.done, n, "{s}"));
+    }
+    const staticRows = [...new Map(speechRows([...staticTexts, ...panelTexts, ...years, ...heights, ...timingLabels, ...values, ...progressText])
       .map(row => [row.join("\n"), row])).values()];
+    const visibleControls = ".rr-main :is(legend,summary,label,output,.rr-axis,a,button,option), #rr-quiz :is(.feedback,.qtext [data-noread])";
     Lab.readAll(() => [
       ...staticRows,
       ...Lab.blockTexts(document.querySelector(".rr-hero")),
       ...Lab.blockTexts(document.querySelector(".rr-main")),
-      ...all(".rr-event a, #rr-credit, #rr-license, #rr-method-source, #rr-film, #rr-quiz .qnext")
-        .filter(node => node.getClientRects().length).map(node => [node.textContent, Lab.lang]),
-      ...all(".rr-main output, .rr-axis, #rr-quiz .feedback, #rr-quiz .qtext small, #rr-quiz .qtext [data-noread], #rr-quiz .qnext")
-        .filter(node => node.getClientRects().length).map(node => [node.textContent, Lab.lang])
+      ...all(visibleControls).filter(node => node.getClientRects().length).map(node => {
+        const copy = node.cloneNode(true);
+        copy.querySelectorAll("rt,rp,.py").forEach(el => el.remove());
+        const content = copy.innerText || [...copy.childNodes].map(child => child.textContent.trim()).join(" ");
+        return [content.replace(/\s+/g, " ").trim(), Lab.lang];
+      })
     ]);
     if (Lab.collectAll) Lab.registerPool(speechRows(quiz.flatMap(q => [q.q, ...q.options, q.explain,
       bi(`${text.quizNo.en} ${q.options[q.answer].en}`, `${text.quizNo.zh} ${q.options[q.answer].zh}`)
@@ -810,6 +890,8 @@
   const quizFeedback = quizHost.querySelector(".feedback");
   quizFeedback.setAttribute("role", "status");
   quizHost.querySelector(".qtext").tabIndex = -1;
+  quizHost.querySelector(".explain").id = "rr-quiz-explanation";
+  quizHost.querySelector(".qnext").setAttribute("aria-describedby", "rr-quiz-explanation");
   function renderQuizFeedback() {
     if (!quizFeedback.textContent) return;
     const missed = quizHost.querySelector(".opt.wrong");
@@ -828,28 +910,47 @@
     button.className = "rr-pick";
     button.type = "button";
     button.dataset.year = year;
-    button.addEventListener("click", () => { selectedYear = year; renderTimeline(); });
+    button.addEventListener("click", () => { selectedYear = year; exploredTimeline = true; renderTimeline(); });
     $("rr-years").append(button);
   }
   all("[data-timing]").forEach(button => button.addEventListener("click", () => selectTiming(button.dataset.timing)));
   all("[data-method]").forEach(button => button.addEventListener("click", () => {
     if (selectedMethod === +button.dataset.method) return;
     selectedMethod = +button.dataset.method;
+    photoGuess = "";
     $("rr-method-reveal").open = false;
     renderMethod();
   }));
+  all("[data-photo-guess]").forEach(button => button.addEventListener("click", () => {
+    photoGuess = button.dataset.photoGuess;
+    renderMethod();
+  }));
   $("rr-run").addEventListener("click", run);
-  $("rr-reset").addEventListener("click", resetFlight);
-  $("rr-replay-link").addEventListener("click", () => $("rr-replay-title").focus({ preventScroll: true }));
-  $("rr-back").addEventListener("click", () => {
-    $("rr-run").focus();
+  $("rr-steer-run").addEventListener("click", run);
+  $("rr-reset").addEventListener("click", () => {
+    model.mode = $("rr-mode").value = "pad";
+    resetSettings();
+    lastFlights.clear();
+    $("rr-more").open = false;
+    $("rr-sea").open = false;
+    $("rr-engine-steering").open = false;
+    prepareFlight();
+  });
+  $("rr-replay-link").addEventListener("click", event => {
+    event.preventDefault();
+    $("rr-replay").scrollIntoView();
+    $("rr-replay-title").focus({ preventScroll: true });
+  });
+  $("rr-back").addEventListener("click", event => {
+    event.preventDefault();
+    $("rr-landing-title").scrollIntoView();
+    $("rr-run").focus({ preventScroll: true });
   });
   $("rr-mode").addEventListener("change", () => {
     model.mode = $("rr-mode").value;
-    $("rr-throttle").value = 80;
-    $("rr-gimbal").value = 0;
-    $("rr-fins").value = 0;
-    resetFlight();
+    resetSettings();
+    $("rr-engine-steering").open = false;
+    prepareFlight("middle");
   });
   for (const key of ["throttle", "gimbal", "fins"]) {
     $("rr-" + key).addEventListener("input", () => {
@@ -873,10 +974,6 @@
   $("rr-instruments").addEventListener("toggle", () => { if (model.phase === "finished" && model.replayGuess) renderReplay(); });
   all("[data-cost-guess]").forEach(button => button.addEventListener("click", () => {
     costGuess = button.dataset.costGuess;
-    if (costTested) {
-      $("rr-uses").value = 4;
-      $("rr-service").value = 0;
-    }
     renderCost();
   }));
   $("rr-cost-test").addEventListener("click", () => {
@@ -905,14 +1002,16 @@
   });
   const resize = new ResizeObserver(() => {
     drawFlight();
-    if (model.phase === "finished" && model.replayGuess) renderReplay();
+    if (model.phase !== "finished") return;
+    if (model.replayGuess) renderReplay();
+    else drawFlight(model.samples.find(p => p.force > 0) || current, $("rr-replay-flight"));
   });
-  for (const id of ["flight", "chart-alt", "chart-speed", "chart-force"]) resize.observe($("rr-" + id));
+  for (const id of ["flight", "replay-flight", "chart-alt", "chart-speed", "chart-force"]) resize.observe($("rr-" + id));
   const theme = new MutationObserver(() => {
     if (model.phase === "finished" && model.replayGuess) renderReplay();
   });
   theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
-  resetFlight();
+  prepareFlight();
   Lab.ready(() => {
     if (Lab.topic) return;
     const topic = Lab.subject?.all?.find(item => item.id === document.body.dataset.topic);
@@ -930,6 +1029,14 @@
     document.title = Lab.lang === "zh" ? "可回收火箭：让火箭竖着落回来 | 天才课堂" : "Reusable Rockets: Landing a Rocket Upright | Genius Classroom";
     document.querySelector('meta[name="description"]').content = Lab.lang === "zh" ?
       "模拟火箭着陆，回看飞行曲线，探索真实的火箭回收。" : "Land a booster, replay your flight, and compare real rocket recoveries.";
+    const footer = document.querySelector(".lab-footer p");
+    if (footer) footer.textContent = L(text.footer);
+    for (const [selector, label] of [[".lab-theme", Lab.UI.theme], [".lab-voice", text.voice]]) {
+      const button = document.querySelector(selector);
+      if (!button) continue;
+      button.title = L(label);
+      button.setAttribute("aria-label", button.title);
+    }
     all("[data-href-zh]").forEach(a => {
       a.dataset.hrefEn ??= a.getAttribute("href");
       a.href = Lab.lang === "zh" ? a.dataset.hrefZh : a.dataset.hrefEn;

@@ -96,7 +96,12 @@ window.ClimateArt = (() => {
     ctx.restore();
   }
 
-  function city(ctx, progress, seconds, still) {
+  const projectSites = {
+    solar: [2.7,3.5,66], park: [2.8,8.6,19], wind: [7.3,1.2,63], bus: [5.6,5.4,6],
+    pump: [5.5,4.4,55], insulation: [6.4,6.5,39], capture: [9.3,7.8,36]
+  };
+
+  function city(ctx, progress, seconds, still, highlighted) {
     const active = id => progress[id] > 0;
     ctx.fillStyle = gradient(ctx,0,0,0,440,['#a1d7da','#e7efce','#64b8b5']); ctx.fillRect(0,0,720,440);
     const sun = ctx.createRadialGradient(566,83,15,566,83,69);
@@ -185,6 +190,14 @@ window.ClimateArt = (() => {
       oval(ctx,sx+drift*53,sy-drift*44,3+drift*13,2+drift*9,'#718988');
       ctx.globalAlpha = 1;
     }
+    if (highlighted) {
+      const [x,y] = project(...projectSites[highlighted]);
+      const radius = still ? 16 : 16 + 2 * Math.sin(seconds * 4);
+      ctx.beginPath();
+      ctx.arc(x,y,radius,0,Math.PI * 2);
+      ctx.strokeStyle = '#20444b'; ctx.lineWidth = 6; ctx.stroke();
+      ctx.strokeStyle = '#ffe5a5'; ctx.lineWidth = 3; ctx.stroke();
+    }
   }
 
   function arrow(ctx, points, color, width) {
@@ -223,9 +236,11 @@ window.ClimateArt = (() => {
       if (absorbed) {
         const [hitX,hitY] = rising.at(-1);
         oval(ctx,hitX,hitY,6,6,'#b7eee0');
-        const outgoing = wave(hitX+8,hitY+7,27,65);
-        arrow(ctx,outgoing,'#ffb08a',2.7);
-        paths = [rising,outgoing];
+        const down = wave(hitX+8,hitY+7,27,65);
+        const sideways = wave(hitX+11,hitY-6,17,-37);
+        arrow(ctx,down,'#ffb08a',2.7);
+        arrow(ctx,sideways,'#ffb08a',1.8);
+        paths = [rising,down,sideways];
       }
       paths.forEach((points,segment) => {
         const pulse = points[still ? 16 : Math.floor((seconds*.45+i*.2+segment*.49)%1*points.length)];
@@ -255,7 +270,7 @@ window.ClimateArt = (() => {
     const wire = [coords(62,10),[285,234],[381,234],[381,144]];
     path(ctx,[coords(-62,15),[52,237],[52,257],[403,257],[403,151],[390,144]],null,'#74a6a7',2);
     path(ctx,wire,null,'#b3e9dc',3);
-    const rays = 1+Math.round(5*Math.cos(a));
+    const rays = Math.round(6*Math.cos(a));
     for (let i=0;i<rays;i++) {
       const u = rays === 1 ? 0 : -57+i*110/(rays-1);
       const at=coords(u,-7), start=[at[0],80-(i%2)*10];
@@ -312,6 +327,8 @@ window.ClimateArt = (() => {
     ctx.clearRect(0,0,480,155);
     const point=(value,i) => [16+i*22.4,139-value*1.22];
     const points=values.map(point);
+    path(ctx,[point(0,0),point(0,20)],null,baseline+'75');
+    path(ctx,[point(50,0),point(50,20)],null,baseline+'75');
     path(ctx,[[16,142],...points,[464,142]],baseline+'35');
     ctx.save(); ctx.setLineDash([7,6]);
     path(ctx,[point(100,0),point(100,20)],null,baseline,2);

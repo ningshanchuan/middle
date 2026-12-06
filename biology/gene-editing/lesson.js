@@ -80,15 +80,15 @@
   const huntCopy = {
     yes: words("Guess saved: it will cut.", "已选：会剪开。"),
     no: words("Guess saved: it will skip.", "已选：会跳过。"),
-    miss: words("The dashed tiles show where the shapes differ. Try the next window.", "虚线框标出了不同的图形。试试下一格。"),
-    noPam: words("The shapes match. Slide on to find a match with a flag.", "图形配上了。再滑一格，找找既匹配又有小旗的位置。"),
+    miss: words("The dashed tiles show where the shapes differ. Scan another window.", "虚线框标出了不同的图形。换一格找找。"),
+    noPam: words("The shapes match. Keep looking for a match with a flag.", "图形配上了。接着找，看看哪里既匹配又有小旗。"),
     cut: words("Both clues match! Cas9, the molecular scissors, cuts the model strand.", "两条线索都对上了！分子剪刀 Cas9 剪开了模型链。"),
     challenge: words("New guide! Its last shape changed. Find the new target.", "换向导了！最后一个图形变了。找找新的目标。"),
     flag: words("PAM flag present", "有 PAM 小旗"),
     noFlag: words("PAM flag absent", "没有 PAM 小旗")
   };
-  const fit = words("You predicted it!", "猜对了！");
-  const compare = words("Here’s what happened.", "看看发生了什么。");
+  const fit = words("You called it!", "猜对了！");
+  const compare = words("Look closely.", "仔细看。");
   const results = Object.fromEntries(["miss", "noPam", "cut"].map(key => [key,
     [fit, compare].map(prefix => words(`${prefix.en} ${huntCopy[key].en}`, prefix.zh + huntCopy[key].zh))
   ]));
@@ -98,11 +98,11 @@
     },
     join: {
       lamp: words("A tile is lost · lamp off", "少了一块 · 灯没亮"),
-      feedback: words("A piece went missing during this repair. The toy protein stopped working.", "这次修复丢了一段。模型里的蛋白质失去了功能。")
+      feedback: words("A tile went missing. The protein that powers the toy lamp stopped working.", "少了一块。给玩具灯供电的模型蛋白质失去了功能。")
     },
     copy: {
       lamp: words("A patch is copied · lamp on", "照样补好 · 灯亮了"),
-      feedback: words("The cell copied a patch. Now the toy makes a working protein.", "细胞照着样板补了一段。模型又能做出有功能的蛋白质了。")
+      feedback: words("The cell copied a patch. The working protein lights the toy lamp.", "细胞照着样板补好缺口。恢复功能的模型蛋白质点亮了玩具灯。")
     }
   };
   const repairGuesses = {
@@ -111,6 +111,7 @@
   };
   const repairAfterPrediction = [fit, compare].map(prefix =>
     words(`${prefix.en} ${repairs.copy.feedback.en}`, prefix.zh + repairs.copy.feedback.zh));
+  const completedHunt = words("Target found and lamp lit!", "找到了目标，也点亮了玩具灯！");
   const initialHunt = { guide: 0, site: 0, guess: null, result: null, cut: false, repair: null, repairGuess: null, challenge: false };
   const hunt = { ...initialHunt };
 
@@ -147,6 +148,7 @@
       ? repairAfterPrediction[Number(hunt.repairGuess !== "copy")]
       : repairs[hunt.repair]?.feedback || repairGuesses[hunt.repairGuess];
     setText("repair-feedback", repairFeedback);
+    setText("hunt-award", hunt.repair === "copy" ? completedHunt : null);
     $("next-guide").hidden = hunt.guide !== 0 || !hunt.repair;
   }
   function resetHunt(guide = 0) {
@@ -168,12 +170,15 @@
     hunt.cut = hunt.result === "cut";
     renderHunt();
     if (hunt.cut) {
-      $("repair-prediction").querySelector("button").focus();
+      $("repair-title").focus();
     } else {
       $("hunt-position").focus();
     }
   });
-  $("hunt-reset").addEventListener("click", () => resetHunt());
+  $("hunt-reset").addEventListener("click", () => {
+    resetHunt();
+    $("hunt-position").focus({ preventScroll: true });
+  });
   $("next-guide").addEventListener("click", () => {
     resetHunt(1);
     $("hunt-position").focus();
@@ -191,23 +196,24 @@
   const bloodLabels = {
     guessApart: words("Your guess: the molecules stay apart.", "你的猜想：分子会保持分散。"),
     guessBundle: words("Your guess: the molecules form fibers.", "你的猜想：分子会聚成纤维。"),
-    apart: words("Watch the clump. At low oxygen, the changed protein, called sickle hemoglobin, can form fibers.", "看看这些分子怎样聚起来。氧气少时，变异的血红蛋白可能聚成纤维。它叫作镰状血红蛋白。"),
-    bundle: words("You spotted it! The changed protein is called sickle hemoglobin. Its fibers can bend the cell.", "猜对了！这种变异蛋白叫作镰状血红蛋白。它形成的纤维可能让红细胞变弯。"),
+    apart: words("Watch the molecules bunch up first. Sickle hemoglobin can form fibers that bend the cell.", "先看分子聚在一起。镰状血红蛋白可能聚成纤维，让红细胞变弯。"),
+    bundle: words("You spotted it! Sickle hemoglobin can form fibers. Those fibers can bend the cell.", "猜对了！镰状血红蛋白可能聚成纤维。这些纤维可能让红细胞变弯。"),
     usual: words("The molecules stay separate in this model. The cell keeps its rounded shape.", "模型里的分子保持分散，红细胞仍然是圆盘状。"),
     variant: words("One DNA letter differs. At low oxygen, the altered protein can form fibers and bend the cell.", "DNA 有一个字母不同。氧气少时，变异蛋白可能形成纤维，让红细胞变弯。"),
     usualLabel: words("Low oxygen · usual DNA letter · round cell", "低氧 · 常见 DNA 字母 · 圆盘状红细胞"),
     variantLabel: words("Low oxygen · changed DNA letter · sickle-shaped cell", "低氧 · 一个 DNA 字母改变 · 镰刀形红细胞"),
-    startLabel: words("Sickle variant model · oxygen is still available", "镰状变异模型 · 目前氧气充足")
+    startLabel: words("One changed DNA letter · oxygen available", "一个 DNA 字母改变 · 氧气充足")
   };
   const blood = { revealed: false, version: "variant", guess: null, feedback: null };
   function renderBlood() {
     $("blood-scene").dataset.blood = blood.revealed ? blood.version : "start";
     $("blood-guess").hidden = blood.revealed;
+    $("blood-question").hidden = blood.revealed;
     $("blood-test").hidden = !blood.guess || blood.revealed;
     selectButton("blood-guess", "guess", blood.guess);
     $("blood-compare").hidden = !blood.revealed;
     $("variant-tile").textContent = blood.version === "variant" ? "◆" : "●";
-    setText("variant-label", bloodLabels[`${blood.version}Label`]);
+    setText("variant-label", blood.revealed ? bloodLabels[`${blood.version}Label`] : bloodLabels.startLabel);
     setText("blood-feedback", bloodLabels[blood.feedback]);
     $("blood-scene").removeAttribute("aria-hidden");
     $("blood-scene").querySelectorAll(":scope > *").forEach(el => el.setAttribute("aria-hidden", "true"));
@@ -252,24 +258,43 @@
       feedback: words("You added two tiles! This models prime editing, which can write a short DNA patch.", "你加进了两块！这就像引导编辑，可以写入一小段 DNA。")
     }
   };
-  const chooseTool = words("Start with four tiles. Watch the right-hand strip.", "先看这四块图块。留意右边一排怎么变。");
+  const chooseTool = words("Start with four tiles. Watch the right side change.", "先看这四块图形。留意右边的变化。");
+  const toolQuestion = words("Can you add two tiles? Guess which tool can do it.", "想加进两块图形？猜猜哪把工具能做到。");
+  const otherTool = words("Now try another tool. What might it change?", "再试一把。它会怎么改？");
+  const toolGuesses = {
+    base: words("Pen selected. Try it to see what it edits.", "选了笔形工具。试试看，它会改哪里？"),
+    prime: words("Roller selected. Try it to see what it edits.", "选了滚轮工具。试试看，它会改哪里？"),
+    cut: words("Scissors selected. Try them to see what they change.", "选了剪刀。试试看，它会留下什么？")
+  };
   let selectedTool = null;
+  let appliedTool = null;
+  let triedTool = false;
   let extraTool = false;
   function renderTool() {
-    const tool = tools[selectedTool];
+    const tool = tools[appliedTool];
     selectButton("tool-choices", "tool", selectedTool);
     renderTiles("tool-before", original);
-    renderTiles("tool-after", tool?.pattern || original, tool?.edited);
+    renderTiles("tool-after", tool?.pattern || original, tool?.edited, false, Boolean(tool));
     describePattern("tool-before", original);
     describePattern("tool-after", tool?.pattern || original);
+    setText("tool-prompt", triedTool ? otherTool : toolQuestion);
     setText("tool-caption", tool?.caption || chooseTool);
-    setText("tool-feedback", tool?.feedback);
+    setText("tool-feedback", tool?.feedback || toolGuesses[selectedTool]);
+    $("tool-board").classList.toggle("armed", Boolean(selectedTool && !tool));
+    $("tool-test").hidden = !selectedTool || Boolean(tool);
     $("tool-cut").hidden = !extraTool;
-    $("tool-more").hidden = !selectedTool || extraTool;
+    $("tool-more").hidden = !triedTool || extraTool;
   }
   followButtons("tool-choices", "tool", tool => {
     selectedTool = tool;
+    appliedTool = null;
     renderTool();
+  });
+  $("tool-test").addEventListener("click", () => {
+    appliedTool = selectedTool;
+    triedTool = true;
+    renderTool();
+    $("tool-feedback").focus();
   });
   $("tool-more").addEventListener("click", () => {
     extraTool = true;
@@ -278,37 +303,45 @@
   });
   $("tool-reset").addEventListener("click", () => {
     selectedTool = null;
+    appliedTool = null;
+    triedTool = false;
     extraTool = false;
     renderTool();
   });
 
   const caseFiles = {
     medicine: {
+      before: words("Model · Many cells are crescent-shaped.", "模型 · 许多红细胞是镰刀形的。"),
+      after: words("Model · Fewer cells take a crescent shape.", "模型 · 镰刀形的红细胞变少了。"),
       question: words("Casgevy helps some people with sickle cell disease. What does it change?", "Casgevy 能帮助部分镰状细胞病患者。它改变了什么？"),
       options: [words("It boosts a different hemoglobin", "让另一种血红蛋白增多"), words("It replaces the sickle DNA letter", "换掉致病的 DNA 字母")],
       answer: 0,
       right: words("Yes. This edit boosts fetal hemoglobin, a kind people make before birth.", "对。这次编辑让胎儿血红蛋白增多。人在出生前就会制造这种血红蛋白。"),
       retry: words("Here’s the surprise. The edit helps the patient’s cells make more fetal hemoglobin.", "答案有点出人意料。编辑让患者的细胞制造更多胎儿血红蛋白。"),
-      fact: words("More fetal hemoglobin helps keep red cells round. This treatment edits the patient’s own blood stem cells.", "胎儿血红蛋白增多，有助于红细胞保持圆盘状。治疗用的是患者自己的造血干细胞。"),
-      ask: words("The U.S. FDA first approved Casgevy on December 8, 2023. An update on July 1, 2026, expanded eligibility to ages 2 and up.", "美国食品药品监督管理局于 2023 年 12 月 8 日首次批准 Casgevy。2026 年 7 月 1 日，适用年龄扩大到 2 岁及以上。"),
-      safety: words("For sickle cell disease, approval covers patients with repeated blood-flow blockages. Treatment requires specialist care and can have serious side effects.", "适用于反复发生血流阻塞危象的镰状细胞病患者。治疗需要专科团队，可能有严重副作用。"),
+      fact: words("Fetal hemoglobin makes sickling less likely. Casgevy edits stem cells that make new blood cells.", "胎儿血红蛋白能减少红细胞变成镰刀形。Casgevy 编辑的是能生成新血细胞的造血干细胞。"),
+      ask: words("The U.S. FDA first approved Casgevy on December 8, 2023. On July 1, 2026, it expanded the approval to ages 2 and up.", "美国食品药品监督管理局于 2023 年 12 月 8 日首次批准 Casgevy。2026 年 7 月 1 日，适用年龄扩大到 2 岁及以上。"),
+      safety: words("Approval covers sickle cell disease with repeated blood vessel blockages. Specialist teams give the treatment. It can cause serious side effects.", "获批治疗适用于反复出现血管阻塞的镰状细胞病患者。治疗由专科团队实施，可能引发严重副作用。"),
       label: words("Read the FDA approval announcement", "查看美国食品药品监督管理局的批准公告"),
       url: "https://www.fda.gov/news-events/press-announcements/fda-approves-first-gene-therapies-treat-patients-sickle-cell-disease",
       more: words("FDA · July 2026 approval and safety", "美国食品药品监督管理局 · 2026 年批准公告与安全信息"),
       moreUrl: "https://www.fda.gov/news-events/press-announcements/fda-approves-first-gene-therapy-young-children-sickle-cell-disease"
     },
     wheat: {
+      before: words("Model · Look for white spots on the leaves.", "模型 · 找找叶片上的白斑。"),
+      after: words("Model · The resistant leaves show fewer spots.", "模型 · 抗病小麦叶片上的白斑变少了。"),
       question: words("Researchers in China edited wheat. What did they show?", "中国科学家用基因编辑研究小麦。他们发现了什么？"),
-      options: [words("It could resist every disease", "小麦能抵抗所有病害"), words("It could resist powdery mildew", "小麦能抵抗白粉病")],
+      options: [words("It could resist many kinds of disease", "小麦能抵抗多种病害"), words("It could resist powdery mildew", "小麦能抵抗白粉病")],
       answer: 1,
       right: words("Yes. The edited wheat resisted powdery mildew in the study.", "对。研究中的编辑小麦能抵抗白粉病。"),
-      retry: words("Look for the white patches. They stand for powdery mildew, the disease tested here.", "看看白色斑块。它们代表白粉病，也就是这项研究针对的病害。"),
-      fact: words("The team reported resistance without a yield penalty in their tests.", "研究团队报告，在他们的试验中，小麦抗病，产量也没有下降。"),
+      retry: words("The white spots stand for powdery mildew. That’s the disease the team tested.", "白斑代表白粉病。这就是研究团队测试的病害。"),
+      fact: words("The edited wheat resisted mildew. It produced as much grain as the comparison plants.", "编辑后的小麦能抵抗白粉病，产量和用来比较的小麦相当。"),
       ask: words("What would you measure on a different farm? Could the plants pass this trait to their seeds?", "如果换一块田，你会测量什么？小麦能把这种抗病性传给后代吗？"),
       label: words("Read the Chinese Academy of Sciences report", "查看中国科学院的研究报道"),
       url: "https://english.cas.cn/newsroom/news--archives/2022/headlines/202202/t20220210_1124410.shtml"
     },
     research: {
+      before: words("Model · Both dishes start with matching cells.", "模型 · 两碟一开始装的是条件相同的细胞。"),
+      after: words("Model · Compare the edited dish with the matching cells on the left.", "模型 · 把编辑过的细胞和左边条件相同的细胞作比较。"),
       question: words("Imagine two dishes of cells. What’s a fair way to test one edit?", "想象桌上有两碟细胞。怎样比较，才能看出一次编辑的影响？"),
       options: [words("Keep a matching unedited group", "留一组条件相同的未编辑细胞"), words("Compare them with a different species", "和另一种生物的细胞比较")],
       answer: 0,
@@ -320,8 +353,10 @@
       url: "https://www.genome.gov/about-genomics/policy-issues/Genome-Editing/How-genome-editing-works"
     }
   };
+  const caseGuessSaved = words("Guess saved. Reveal the result to compare.", "已选好猜想。揭晓结果，比一比。");
   let caseKey = "medicine";
   let caseAnswer = null;
+  let caseRevealed = false;
   const caseButtons = [0, 1].map(i => {
     const button = document.createElement("button");
     button.type = "button";
@@ -335,14 +370,21 @@
     selectButton("case-choices", "case", caseKey);
     setText("case-heading", card.question);
     caseButtons.forEach((button, index) => {
-      button.textContent = Lab.L(card.options[index]);
+      const name = Lab.L(card.options[index]);
+      if (button.textContent !== name) button.textContent = name;
       button.setAttribute("aria-pressed", String(caseAnswer === index));
+      button.disabled = caseRevealed;
     });
-    $("case-reveal").hidden = caseAnswer === null;
+    $("case-reveal").hidden = !caseRevealed;
+    $("case-test").hidden = caseAnswer === null || caseRevealed;
     $("case-reset").hidden = caseAnswer === null;
     $("case-exhibit").dataset.caseScene = caseKey;
-    $("case-exhibit").dataset.revealed = String(caseAnswer !== null);
-    setText("case-feedback", caseAnswer === null ? null : caseAnswer === card.answer ? card.right : card.retry);
+    $("case-exhibit").dataset.revealed = String(caseRevealed);
+    setText("case-caption", caseRevealed ? card.after : card.before);
+    let feedback = null;
+    if (caseAnswer !== null) feedback = caseGuessSaved;
+    if (caseRevealed) feedback = caseAnswer === card.answer ? card.right : card.retry;
+    setText("case-feedback", feedback);
     setText("case-fact", card.fact);
     setText("case-question", card.ask);
     setText("case-safety", card.safety);
@@ -354,20 +396,30 @@
       setText("case-more-source", card.more);
       $("case-more-source").href = card.moreUrl;
     }
-    if (caseAnswer === null) $("case-reveal").querySelector("details").open = false;
+    if (!caseRevealed) $("case-reveal").querySelector("details").open = false;
   }
-  followButtons("case-choices", "case", key => {
+  function resetCase(key = caseKey) {
     caseKey = key;
     caseAnswer = null;
+    caseRevealed = false;
     renderCase();
+  }
+  followButtons("case-choices", "case", key => {
+    resetCase(key);
+    $("case-picker").open = false;
+    $("case-heading").focus();
   });
   followButtons("case-answers", "answer", answer => {
     caseAnswer = Number(answer);
     renderCase();
   });
-  $("case-reset").addEventListener("click", () => {
-    caseAnswer = null;
+  $("case-test").addEventListener("click", () => {
+    caseRevealed = true;
     renderCase();
+    $("case-feedback").focus();
+  });
+  $("case-reset").addEventListener("click", () => {
+    resetCase();
     caseButtons[0].focus();
   });
 
@@ -381,7 +433,7 @@
     },
     {
       title: words("Only a few hospitals can offer it", "只有少数医院能提供治疗"),
-      prompt: words("A treatment costs more than families can pay. Who should get help paying for it?", "有些家庭负担不起昂贵的治疗。谁应该获得费用补助？"),
+      prompt: words("Some families cannot afford the treatment. How settled is the question of who gets help?", "有些家庭负担不起治疗费用。谁该得到帮助，这个问题有定论了吗？"),
       answer: "debated",
       clue: words("The question is who can get treatment. Who should have a say?", "这里问的是谁能获得治疗。哪些人应该参与讨论？"),
       reason: words("An approved treatment can still be hard to get. How to share costs fairly takes public discussion.", "治疗即使获批，也可能难以获得。怎样公平地分担费用，需要社会共同讨论。")
@@ -430,13 +482,13 @@
     ethicsIndex++;
     ethicsAnswer = null;
     renderEthics();
-    const focus = ethicsCases[ethicsIndex] ? $("ethics-choices").querySelector("button") : $("ethics-reset");
-    focus.focus();
+    $("ethics-case").focus();
   });
   $("ethics-reset").addEventListener("click", () => {
     ethicsIndex = 0;
     ethicsAnswer = null;
     renderEthics();
+    $("ethics-case").focus();
   });
 
   const images = [
@@ -450,15 +502,17 @@
     },
     {
       host: "cas9-photo", file: "cas9.png",
-      caption: words("Look for two thin strands against the bulky Cas9 protein.", "在体积较大的 Cas9 蛋白质旁找找两条细链。"),
+      caption: words("Spot the orange guide and gold DNA beside the white Cas9 protein.", "在白色 Cas9 蛋白质旁找找橙色向导和金色 DNA。"),
       kind: words("Molecular structure model", "分子结构模型"),
-      alt: words("Cas9 is the large white structure. Guide RNA is red and DNA is yellow.", "大片白色结构是 Cas9。红色代表向导 RNA，黄色代表 DNA。"),
+      alt: words("Orange guide RNA and gold DNA run through the large white Cas9 structure.", "橙色向导 RNA 和金色 DNA 穿过白色的 Cas9 蛋白质。"),
       credit: "Thomas Splettstoesser",
+      note: words("Resized by Wikimedia Commons", "由维基共享资源缩放"),
       page: "https://commons.wikimedia.org/wiki/File:Cas9_5AXW_plain.png"
     }
   ];
   const photoOpen = words("Enlarge image", "放大图片");
   const photoSource = words("Wikimedia Commons", "维基共享资源");
+  const description = words("Find a target, compare DNA repairs, and explore real uses of gene editing.", "寻找目标，比较 DNA 修复结果，再探索基因编辑的真实应用。");
   const voiceLabel = words("Read-aloud voice", "朗读声音");
   const curriculumLabel = words("Biology enrichment · DNA, heredity, and biotechnology", "生物学拓展 · DNA、遗传与生物技术");
   const imageUnavailable = words("Image unavailable. Open the source to see it.", "图片暂时无法加载。可以打开来源页面查看。");
@@ -475,8 +529,16 @@
       link.textContent = label;
       host.append(link, join);
     }
+    if (image.note) {
+      host.append(" · ");
+      const note = document.createElement("span");
+      note.className = "credit-note";
+      note.textContent = Lab.L(image.note);
+      host.append(note);
+    }
   }
   function showImage(image, button) {
+    if (button.getAttribute("aria-disabled") === "true") return;
     currentImage = image;
     opener = button;
     renderImageDialog();
@@ -485,13 +547,21 @@
   function renderImageDialog() {
     if (!currentImage) return;
     const image = $("specimen-image");
-    image.src = `gene-editing/${currentImage.file}`;
+    const src = `gene-editing/${currentImage.file}`;
+    if (image.getAttribute("src") !== src) {
+      image.hidden = false;
+      image.src = src;
+    }
     image.alt = Lab.L(currentImage.alt);
     setText("specimen-title", currentImage.kind);
-    setText("specimen-caption", currentImage.caption);
+    setText("specimen-caption", image.hidden ? imageUnavailable : currentImage.caption);
     renderCredit($("specimen-credit"), currentImage);
   }
   $("specimen-close").addEventListener("click", () => dialog.close());
+  $("specimen-image").addEventListener("error", event => {
+    event.target.hidden = true;
+    setText("specimen-caption", imageUnavailable);
+  });
   dialog.addEventListener("close", () => {
     opener?.focus({ preventScroll: true });
     currentImage = null;
@@ -501,21 +571,29 @@
     images.forEach(image => {
       const host = $(image.host);
       if (!host.firstElementChild) {
-        host.innerHTML = `<figure class="specimen-figure">
+        host.innerHTML = `<div class="specimen-view">
+          <h3></h3>
+          <figure class="specimen-figure">
           <button class="specimen-preview" type="button"><img alt="" loading="lazy"><span aria-hidden="true">＋</span></button>
-          <figcaption><h3></h3><p></p><p class="image-credit"></p></figcaption>
-        </figure>`;
+            <figcaption></figcaption>
+          </figure>
+          <p class="image-credit"></p>
+        </div>`;
         const preview = host.querySelector("button");
         const img = host.querySelector("img");
         preview.addEventListener("click", () => showImage(image, preview));
-        img.addEventListener("error", () => { preview.dataset.unavailable = "true"; renderImages(); });
+        img.addEventListener("error", () => {
+          preview.setAttribute("aria-disabled", "true");
+          renderImages();
+        });
         img.src = `gene-editing/${image.file}`;
       }
       const button = host.querySelector("button");
-      button.setAttribute("aria-label", `${Lab.L(photoOpen)} · ${Lab.L(image.kind)}`);
+      const unavailable = button.getAttribute("aria-disabled") === "true";
+      button.setAttribute("aria-label", unavailable ? Lab.L(imageUnavailable) : `${Lab.L(photoOpen)} · ${Lab.L(image.kind)}`);
       host.querySelector("img").alt = Lab.L(image.alt);
       host.querySelector("h3").textContent = Lab.L(image.kind);
-      host.querySelector("figcaption p").textContent = Lab.L(button.dataset.unavailable ? imageUnavailable : image.caption);
+      host.querySelector("figcaption").textContent = Lab.L(unavailable ? imageUnavailable : image.caption);
       renderCredit(host.querySelector(".image-credit"), image);
     });
     renderImageDialog();
@@ -547,7 +625,7 @@
       explain: pair("Sickle hemoglobin can stick together at low oxygen. Fibers can distort the cell.", "低氧时，镰状血红蛋白可能聚成纤维，使红细胞变形。")
     },
     {
-      q: pair("Which tool can write a short new stretch without cutting both DNA strands?", "哪种工具能写入一小段，同时不切断 DNA 双链？"),
+      q: pair("Which tool can write a short patch without cutting both DNA strands?", "哪种工具能写入一小段 DNA，同时不切断双链？"),
       options: [pair("Prime editing", "引导编辑"), pair("A base editor that swaps one letter", "只更换单个字母的碱基编辑器"), pair("The two-strand cut in the first game", "第一个游戏里的双链切割")],
       answer: 0,
       explain: pair("Prime editing can add, remove, or replace short stretches without making a two-strand cut.", "引导编辑能增加、删去或替换一小段。这个过程无需造成 DNA 双链断裂。")
@@ -574,14 +652,20 @@
 
   // Shared read-aloud sees the current screen. These rows also cover unopened steps and alternate choices.
   const rows = labels => labels.flatMap(label => [[label.en, "en"], [label.zh, "zh"]]);
-  const staticRows = () => [...document.querySelectorAll("[data-zh], [data-zh-html]")]
-    .flatMap(el => {
-      const chars = el.dataset.zh ?? el.dataset.zhHtml;
-      const en = el.dataset.en ?? el.dataset.enHtml ?? el.textContent;
-      return [[en.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").trim(), "en"],
-        [chars.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").trim(), "zh"]];
-    });
-  const diagramCaption = pair("Left: hemoglobin carries oxygen. Right: red blood cell.", "左：运氧的血红蛋白。右：红细胞。");
+  const stripMarkup = text => text.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").trim();
+  const staticLabel = el => pair(
+    stripMarkup(el.dataset.en ?? el.dataset.enHtml ?? el.textContent),
+    stripMarkup(el.dataset.zh ?? el.dataset.zhHtml)
+  );
+  const staticRows = () => {
+    const selector = "[data-zh], [data-zh-html]";
+    const staticLabels = [...document.querySelectorAll(selector)].map(staticLabel);
+    for (const block of document.querySelectorAll(".gene-timeline li, .diagram-key")) {
+      const labels = [...block.querySelectorAll(selector)].map(staticLabel);
+      staticLabels.push(pair(labels.map(label => label.en).join(" "), labels.map(label => label.zh).join(" ")));
+    }
+    return rows(staticLabels);
+  };
   const counts = Array.from({ length: quiz.length }, (_, i) => pair(
     Lab.UI.q.en.replace("{n}", i + 1).replace("{t}", quiz.length),
     Lab.UI.q.zh.replace("{n}", i + 1).replace("{t}", quiz.length)));
@@ -589,9 +673,12 @@
     Lab.UI.done.en.replace("{s}", i).replace("{t}", quiz.length),
     Lab.UI.done.zh.replace("{s}", i).replace("{t}", quiz.length)));
   Lab.UI.wrong = pair("Here’s the match: ", "来看看正确答案：");
-  Lab.readAll(() => [...rows([...strings, ...counts, ...scores, diagramCaption, Lab.UI.right, Lab.UI.nextQ, Lab.UI.again, Lab.UI.theme]),
+  Lab.readAll(() => [...rows([...strings, ...counts, ...scores, Lab.UI.right, Lab.UI.nextQ, Lab.UI.again, Lab.UI.theme]),
     ...staticRows(), ...images.flatMap(image => rows([
-      pair(`${image.credit} · CC BY-SA 4.0 · ${photoSource.en}`, `${image.credit} · CC BY-SA 4.0 · ${photoSource.zh}`),
+      pair(image.credit, image.credit),
+      pair("CC BY-SA 4.0", "CC BY-SA 4.0"),
+      pair(`${image.credit} · CC BY-SA 4.0 · ${photoSource.en}${image.note ? " · " + image.note.en : ""}`,
+        `${image.credit} · CC BY-SA 4.0 · ${photoSource.zh}${image.note ? " · " + image.note.zh : ""}`),
       pair(`${photoOpen.en} · ${image.kind.en}`, `${photoOpen.zh} · ${image.kind.zh}`)
     ]))]);
   if (Lab.collectAll) Lab.registerPool(rows(quiz.flatMap(item => {
@@ -612,6 +699,8 @@
     if (event.target.closest(".qnext")) quizText.focus();
   });
   Lab.onLang(() => {
+    document.querySelector('meta[name="description"]').content = Lab.L(description);
+    document.querySelector('meta[property="og:description"]').content = Lab.L(description);
     for (const [selector, label] of [[".lab-theme", Lab.UI.theme], [".lab-voice", voiceLabel]]) {
       const button = document.querySelector(selector);
       if (button) {
