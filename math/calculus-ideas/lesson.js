@@ -4,38 +4,17 @@
   const { $, $$, L } = Lab;
   const pair = (en, zh) => ({ en, zh });
   const labels = {
-    play: pair('Drive!', '开车！'),
-    pause: pair('Pause', '暂停'),
-    resume: pair('Keep driving', '继续开'),
-    replay: pair('Drive again', '再开一次'),
-    polygonPlay: pair('Animate doubling', '播放边数加倍'),
+    play: pair('Play trip', '播放旅程'),
+    pause: pair('Pause trip', '暂停旅程'),
+    replay: pair('Replay trip', '重开一圈'),
+    polygonPlay: pair('Play doubling', '播放边数加倍'),
     polygonPause: pair('Pause doubling', '暂停加倍'),
     polygonReplay: pair('Replay doubling', '重播加倍过程'),
-    areaZero: pair('Move the end time past zero to compare the strips.', '把终点时刻调到 0 秒以后，就能比较细条。'),
-    areaCompare: pair('Four wider strips leave a larger gap when speed changes.', '速率变化时，四条较宽的细条留下的空隙更大。'),
-    areaBack: pair('Compare with 4', '换回 4 条对比'),
-    polygonNext: pair('Double again', '再加倍'),
-    zoomNext: pair('Zoom closer', '再放大'),
-    zoomOut: pair('Zoom back out', '缩回全景'),
-    sliceAgain: pair('Slide them again', '再挪一次'),
-    go: pair('Watch the speedometer as the car moves.', '小车开动了，留意速率表。'),
-    paused: pair('Paused. Keep driving to see the last reading.', '已暂停。继续开，看看终点的读数。'),
-    tripWin: pair('★ You spotted it! The speed climbed all the way to the finish.', '★ 你猜中了！直到终点，速率一直在增加。'),
-    tripTry: pair('Look at the finish reading. The car gained speed every second.', '看看终点的读数。小车每秒都在加快。'),
-    tripCoast: pair('Coast holds the same speed from start to finish.', '匀速档让小车从起点到终点都保持同一速率。'),
-    lensWin: pair('★ Nice eye! The bend almost disappears in the close-up.', '★ 好眼力！放大后，弯曲的部分几乎看不出来了。'),
-    lensTry: pair('Look again. The smaller patch lines up more closely with the dashed line.', '再看一眼。放大后，这一小段曲线更贴近虚线了。'),
-    lensCoast: pair('The car is coasting. Its distance graph is straight at every scale.', '小车在匀速行驶。路程图怎么放大都是直线。'),
-    lensWide: pair('The wider view makes it easier to see the bend.', '视野拉远后，更容易看出弯曲。'),
-    areaWin: pair('★ Good fit! Eight thin strips cut the gap in half.', '★ 贴得更紧了！换成八条细条，误差减半。'),
-    areaTry: pair('Compare the steps with the line. Eight strips cut the gap in half here.', '对比台阶和斜线。在这里，八条细条能让误差减半。'),
-    areaCoast: pair('Coast makes a flat speed graph. Both sets of strips fit it exactly.', '匀速时，速率图是一条水平线。两种分法都能刚好填满。'),
-    polygonWin: pair('★ You found it! The new corners fill more of the same pizza.', '★ 你猜中了！新添的角填上了更多比萨。'),
-    polygonTry: pair('Look at the rim. Each new corner fills part of an old gap.', '看看比萨边。每个新添的角都填上了一部分旧空隙。'),
-    polygonEnd: pair('★ You reached 3,072 sides! The gap is too thin to see here.', '★ 你加到了 3072 条边！这里已经看不见空隙了。'),
-    sliceWin: pair('★ Same amount! Each layer slides sideways and keeps its size.', '★ 一样多！每一层只是往旁边挪，大小没变。'),
-    sliceTry: pair('Compare the cuts. Sliding a layer leaves its area unchanged.', '比较一下截面。纸层横着挪，面积保持不变。'),
-    sliceGoal: pair('★ Found it! At 6 cm, each cut covers 9 square centimeters.', '★ 找到了！在 6 厘米高处，两个截面都是 9 平方厘米。'),
+    polygonEnd: pair('★ 3,072 sides. The gap is now under 0.000003 cm².', '★ 3072 条边。空隙已小于 0.000003 平方厘米。'),
+    sliceGoal: pair('★ At 6 cm, each cut covers 9 cm².', '★ 在 6 厘米高处，两个截面都是 9 平方厘米。'),
+    sliceLean: pair('Lean the stack', '把纸叠挪斜'),
+    sliceStraighten: pair('Straighten the stack', '把纸叠摆正'),
+    zoomPresets: pair('Zoom presets', '常用放大倍数'),
     below: pair('On this uphill line, left-edge heights give a low estimate.', '图线在往上走，取左端的速率估算会偏小。'),
     above: pair('On this uphill line, right-edge heights give a high estimate.', '图线在往上走，取右端的速率估算会偏大。'),
     exact: pair('Either edge fits exactly when speed stays the same.', '速率不变时，取哪一端都能刚好填满。'),
@@ -112,8 +91,8 @@
   const duration = 12;
   const medium = 2;
   const state = {
-    time: 0, pedal: medium, zoom: 1, areaTime: 6, strips: 4,
-    sample: 'left', polygon: 0, height: 4, lean: 0
+    time: 4, pedal: medium, lensTime: 4, zoom: 1, areaTime: 6, strips: 4,
+    sample: 'left', polygon: 0, height: 4, lean: .65
   };
   const speed = t => 4 + state.pedal * t;
   const distance = t => 4 * t + state.pedal * t * t / 2;
@@ -124,47 +103,50 @@
     if (node.textContent !== String(value)) node.textContent = value;
   };
   const readout = (id, value) => setText(document.getElementById(id), value);
-  const feedback = (id, key) => {
-    const note = document.getElementById(id + '-feedback');
-    note.dataset.message = key;
-    setText(note, L(labels[key]));
-  };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const puzzles = {};
   const plots = {};
   let driving = false;
+  let roadVisible = false;
+  let autoplay = true;
   let previousFrame = null;
   let driveFrame = 0;
   let sliceFrame = 0;
   let polygonTimer = 0;
+  let polygonFrame = 0;
+  let polygonTween;
   let repaintFrame = 0;
+  let backdrop;
   let colors;
 
-  function rangeReadout(id, value, unit) {
+  function rangeReadout(id, value, text) {
     const input = document.getElementById(id);
-    if (Number(input.value) !== Number(value)) input.value = value;
-    const text = value + ' ' + L(labels[unit]);
+    if (Math.abs(Number(input.value) - value) > 1e-8) input.value = value;
     input.setAttribute('aria-valuetext', text);
     readout(id + '-value', text);
   }
 
   function updateTripReadouts() {
     const t = state.time;
-    rangeReadout('time', compact(t), 'seconds');
-    readout('tripTime', compact(t));
-    readout('tripDistance', compact(distance(t), 1));
-    readout('tripSpeed', compact(speed(t), 1));
+    const sliderValue = Number(decimals(t));
+    const text = compact(t) + ' ' + L(labels.seconds);
+    rangeReadout('time', sliderValue, text);
+    rangeReadout('graph-time', sliderValue, text);
+    readout('tripTime', decimals(t, 1));
+    readout('tripDistance', decimals(distance(t), 1));
+    readout('tripSpeed', decimals(speed(t), 1));
     readout('acceleration', state.pedal);
   }
 
   function lensData() {
-    const t = state.time;
+    const t = state.lensTime;
     const gap = 2 / state.zoom;
     const offset = t <= duration / 2 ? gap : -gap;
     const secant = speed(t) + state.pedal * offset / 2;
-    readout('gap', compact(gap, 5));
-    readout('secant', compact(secant, 5));
-    readout('tangent', compact(speed(t), 5));
+    rangeReadout('zoom-level', Math.log2(state.zoom), compact(state.zoom, 1) + '×');
+    rangeReadout('lens-time', t, compact(t, 1) + ' ' + L(labels.seconds));
+    readout('gap', decimals(gap, 5));
+    readout('secant', decimals(secant, 3));
+    readout('tangent', decimals(speed(t), 3));
     return { t, gap, offset, secant };
   }
 
@@ -175,13 +157,12 @@
     // The triangular slivers between the steps and line sum to a·t²/(2n).
     const error = state.pedal * t * width / 2;
     const estimate = distance(t) + (fromLeft ? -error : error);
-    const sampleSpeed = speed(fromLeft ? t - width : t);
-    rangeReadout('area-time', compact(t), 'seconds');
+    const sampleSpeed = t ? speed(fromLeft ? t - width : t) : 0;
+    rangeReadout('area-time', t, compact(t) + ' ' + L(labels.seconds));
     readout('area-end', compact(t));
     readout('estimate', decimals(estimate, 3));
     readout('actual', decimals(distance(t), 3));
     readout('error', error > 0 && error < .001 ? '<0.001' : decimals(error, 3));
-    $('#area-example').hidden = t === 0;
     readout('sample-speed', compact(sampleSpeed, 3));
     readout('strip-width', compact(width, 5));
     readout('sample-distance', compact(sampleSpeed * width, 5));
@@ -195,14 +176,11 @@
         button.setAttribute('aria-pressed', String(button.dataset[key] === String(state[key])));
       });
     }
-    setText(puzzles.trip.test, L(driving ? labels.pause : state.time >= duration ? labels.replay : state.time ? labels.resume : labels.play));
-    setText(puzzles.lens.test, L(state.zoom === 64 ? labels.zoomOut : state.zoom > 1 ? labels.zoomNext : puzzles.lens.tryLabel));
-    setText(puzzles.area.test, L(state.strips === 4 ? puzzles.area.tryLabel : labels.areaBack));
-    setText(puzzles.slice.test, L(puzzles.slice.tested ? labels.sliceAgain : puzzles.slice.tryLabel));
-    setText(puzzles.polygon.test, L(state.polygon === 9 ? labels.polygonReplay : state.polygon ? labels.polygonNext : puzzles.polygon.tryLabel));
+    readout('trip-play', L(driving ? labels.pause : state.time >= duration ? labels.replay : labels.play));
     readout('polygon-play', L(polygonTimer ? labels.polygonPause : state.polygon === 9 ? labels.polygonReplay : labels.polygonPlay));
     $('#polygon-back').setAttribute('aria-disabled', String(state.polygon === 0));
     $('#polygon-next').setAttribute('aria-disabled', String(state.polygon === 9));
+    readout('slice-slide', L(leanTarget >= 1 ? labels.sliceStraighten : labels.sliceLean));
   }
 
   function prepareCanvas(id) {
@@ -262,7 +240,7 @@
     const surface = prepareCanvas(id);
     if (!surface) return null;
     const { ctx, w, h } = surface;
-    const left = 42, top = 15, right = w - 18, bottom = h - 27;
+    const left = id === 'zoom-plot' ? 59 : 42, top = 15, right = w - 18, bottom = h - 27;
     const x = t => left + (t - xDomain[0]) / (xDomain[1] - xDomain[0]) * (right - left);
     const y = v => bottom - (v - yDomain[0]) / (yDomain[1] - yDomain[0]) * (bottom - top);
     plots[id] = { left, right };
@@ -272,13 +250,13 @@
     for (const v of yTicks) {
       line(ctx, [[left, y(v)], [right, y(v)]], colors.grid);
       ctx.fillStyle = colors.axis;
-      ctx.fillText(String(v), left - 7, y(v));
+      ctx.fillText(compact(v, 3), left - 7, y(v));
     }
     ctx.textAlign = 'center';
     for (const t of xTicks) {
       line(ctx, [[x(t), top], [x(t), bottom]], colors.grid);
       ctx.fillStyle = colors.axis;
-      ctx.fillText(String(t), x(t), bottom + 13);
+      ctx.fillText(compact(t, 3), x(t), bottom + 13);
     }
     line(ctx, [[left, top], [left, bottom], [right, bottom]], colors.axis);
     ctx.save();
@@ -329,20 +307,21 @@
     const first = Math.max(-gap * 1.1, -t);
     const last = Math.min(gap * 1.1, duration - t);
     const margin = gap * .12;
-    const zoom = axes('zoom-plot', colors, [first - margin, last + margin], [-yExtent, yExtent], [], []);
+    const ticks = [-gap, 0, gap].filter(tick => tick >= first && tick <= last);
+    const zoom = axes('zoom-plot', colors, [first - margin, last + margin], [-yExtent, yExtent],
+      ticks, [-yExtent / 2, 0, yExtent / 2]);
     if (!zoom) return;
     const { ctx, x, y, top, bottom } = zoom;
     line(ctx, [[x(0), top], [x(0), bottom]], colors.axis, 1, [3, 3]);
     line(ctx, [[x(first - margin), y(0)], [x(last + margin), y(0)]], colors.grid);
     const local = dt => speed(t) * dt + state.pedal * dt * dt / 2;
     const scene = Array.from({ length: 49 }, (_, i) => first + (last - first) * i / 48);
-    if (puzzles.lens.tested) {
-      shape(ctx, [...scene.map(dt => [x(dt), y(local(dt))]),
-        [x(last), y(speed(t) * last)], [x(first), y(speed(t) * first)]], colors.goldFill);
-      line(ctx, [[x(first), y(speed(t) * first)], [x(last), y(speed(t) * last)]], colors.purple, 2, [6, 5]);
-    }
+    shape(ctx, [...scene.map(dt => [x(dt), y(local(dt))]),
+      [x(last), y(speed(t) * last)], [x(first), y(speed(t) * first)]], colors.goldFill);
     curve(zoom, local, first, last, colors.curve, 3);
-    line(ctx, [[x(0), y(0)], [x(offset), y(secant * offset)]], colors.gold, 2);
+    const overlap = offset > 0 ? last : first;
+    line(ctx, [[x(0), y(0)], [x(overlap), y(secant * overlap)]], colors.gold, 2);
+    line(ctx, [[x(first), y(speed(t) * first)], [x(last), y(speed(t) * last)]], colors.purple, 2, [6, 5]);
     dot(ctx, x(offset), y(local(offset)), 5, colors.gold, colors.paper);
     dot(ctx, x(0), y(0), 5, colors.purple, colors.paper);
     ctx.restore();
@@ -377,57 +356,105 @@
     ctx.restore();
   }
 
+  function paintLandscape(ctx, w, h) {
+    const sky = ctx.createLinearGradient(0, 0, w * .22, h);
+    sky.addColorStop(0, '#151c3e');
+    sky.addColorStop(.4, '#4d305e');
+    sky.addColorStop(.78, '#a45268');
+    sky.addColorStop(1, '#e99879');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    const sunX = w * .75, sunY = h * .47, radius = h * .23;
+    const glow = ctx.createRadialGradient(sunX, sunY, radius * .65, sunX, sunY, radius * 2.2);
+    glow.addColorStop(0, '#ffad826e');
+    glow.addColorStop(1, '#ffad8200');
+    dot(ctx, sunX, sunY, radius * 2.2, glow);
+    const sun = ctx.createLinearGradient(0, sunY - radius, 0, sunY + radius);
+    sun.addColorStop(0, '#fff1bc');
+    sun.addColorStop(1, '#f19570');
+    dot(ctx, sunX, sunY, radius, sun);
+    for (let i = 0; i < 7; i++) {
+      const y = sunY + radius * (i + 1) / 9;
+      const half = Math.sqrt(radius ** 2 - (y - sunY) ** 2);
+      line(ctx, [[sunX - half, y], [sunX + half, y]], '#b5657466', 1 + i * .7);
+    }
+    for (let i = 0; i < 41; i++) {
+      const x = (i * .371 + .022) % 1 * w;
+      const y = h * (.045 + ((i * .123) % .27));
+      if (Math.hypot(x - sunX, y - sunY) > radius + 8) {
+        dot(ctx, x, y, i % 7 ? .7 : 1.25, i % 3 ? '#f6cbcb80' : '#ffebd4');
+      }
+    }
+
+    const ridge = (points, fill) => shape(ctx, [...points.map(([x,y]) => [w*x,h*y]), [w,h], [0,h]], fill);
+    ridge([[0,.66],[.09,.51],[.16,.47],[.24,.58],[.33,.39],[.39,.33],[.46,.42],
+      [.50,.43],[.60,.57],[.69,.62],[.79,.55],[.85,.51],[1,.6]], '#62466e');
+    ridge([[.25,.61],[.39,.33],[.46,.42],[.50,.43],[.59,.56],[.49,.51],[.43,.47],
+      [.42,.52],[.36,.45],[.34,.51],[.31,.51]], '#795474');
+    ridge([[0,.68],[.11,.66],[.19,.57],[.27,.55],[.31,.61],[.42,.62],[.47,.54],
+      [.59,.64],[.68,.67],[.81,.63],[.92,.56],[1,.59]], '#3e355a');
+    ridge([[0,.67],[.08,.62],[.18,.65],[.3,.72],[.56,.74],[.68,.7],
+      [.8,.68],[.91,.63],[1,.66]], '#252641');
+
+    const road = ctx.createLinearGradient(0,h*.76,0,h);
+    road.addColorStop(0,'#303148');
+    road.addColorStop(1,'#171e33');
+    ctx.fillStyle = road;
+    ctx.fillRect(0, h * .76, w, h * .24);
+    line(ctx, [[0,h*.76],[w,h*.76]], '#c2a0ba80');
+    line(ctx, [[0,h*.91],[w,h*.91]], '#e0c1d47a', 1.2, [11, 10]);
+  }
+
   function drawRoad() {
     const surface = prepareCanvas('road');
     if (!surface) return;
     const { ctx, w, h } = surface;
-    const sky = ctx.createLinearGradient(0, 0, w * .65, h);
-    sky.addColorStop(0, '#27264d');
-    sky.addColorStop(.61, '#634675');
-    sky.addColorStop(1, '#bc6d86');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h);
-    dot(ctx, w * .79, h * .34, h * .23, '#f4a68124');
-    dot(ctx, w * .79, h * .34, h * .18, '#f4a6814d');
-    dot(ctx, w * .79, h * .34, h * .13, '#fed1a1');
-    for (let i = 0; i < 25; i++) {
-      dot(ctx, (i * 61 + 13) % w, h * (.09 + (i % 5) * .073), i % 7 ? .8 : 1.35, '#c4aad9');
+    const { width, height } = ctx.canvas;
+    if (!backdrop || backdrop.width !== width || backdrop.height !== height) {
+      backdrop = document.createElement('canvas');
+      backdrop.width = width;
+      backdrop.height = height;
+      const background = backdrop.getContext('2d');
+      background.setTransform(width / w, 0, 0, height / h, 0, 0);
+      paintLandscape(background, w, h);
     }
-    shape(ctx, [[0, h * .63], [w * .13, h * .3], [w * .19, h * .37], [w * .28, h * .28], [w * .44, h * .57],
-      [w * .55, h * .49], [w * .70, h * .67], [w, h * .39], [w, h], [0, h]], '#4f4675');
-    shape(ctx, [[0, h * .69], [w * .22, h * .58], [w * .39, h * .67], [w * .61, h * .51], [w * .74, h * .65],
-      [w, h * .5], [w, h], [0, h]], '#383758');
-    const lane = h * .82;
-    ctx.fillStyle = '#24243b';
-    ctx.fillRect(0, h * .73, w, h * .27);
-    line(ctx, [[0, h * .73], [w, h * .73]], '#82709c');
-    line(ctx, [[0, lane + 8], [w, lane + 8]], '#8f82b4', 1.4, [9, 8]);
-    const start = 37;
-    const end = w - 43;
-    const finish = start + (end - start) * distance(duration) / 264;
-    for (let i = 0; i < 4; i++) {
-      ctx.fillStyle = i % 2 ? '#e4d8f0' : '#716583';
-      ctx.fillRect(finish + 19, h * .58 + i * 5, 5, 5);
-      ctx.fillStyle = i % 2 ? '#716583' : '#e4d8f0';
-      ctx.fillRect(finish + 24, h * .58 + i * 5, 5, 5);
+    ctx.drawImage(backdrop, 0, 0, w, h);
+
+    const start = 32, end = w - 46;
+    const roadX = t => start + (end - start) * distance(t) / 264;
+    const finish = roadX(duration);
+    const flagY = h * .66, lane = h * .84;
+    line(ctx, [[finish + 15, flagY], [finish + 15, lane]], '#e4d8f0', 1.4);
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 4; col++) {
+        ctx.fillStyle = (row + col) % 2 ? '#312c48' : '#fff0d2';
+        ctx.fillRect(finish + 16 + col * 4, flagY + row * 4, 4, 4);
+      }
     }
-    const traveled = distance(state.time);
-    const carX = start + (end - start) * traveled / 264;
-    const carY = lane - 2;
-    line(ctx, [[start, lane + 8], [carX, lane + 8]], '#70d7c4', 2);
-    for (let i = 0; i <= 6; i++) {
-      const marker = start + (end - start) * i / 6;
-      line(ctx, [[marker, lane + 9], [marker, lane + 13]], '#b3a5cf');
-    }
+    const carX = roadX(state.time);
+    const trailY = h * .957;
+    line(ctx, [[start, trailY], [carX, trailY]], '#9cf6dd44', 8);
+    line(ctx, [[start, trailY], [carX, trailY]], '#9cf6dd', 2);
+    for (let t = 0; t <= state.time; t += 2) dot(ctx, roadX(t), trailY, 4, '#d6fff0', '#243c47');
+
     ctx.save();
-    ctx.translate(carX, carY);
-    shape(ctx, [[-21, -5], [-19, -11], [-11, -12], [-5, -21], [10, -21], [17, -13], [23, -10], [24, -3],
-      [19, 0], [-19, 0]], '#fdb78d', '#211f3c', 1.5);
-    shape(ctx, [[-7, -13], [-3, -18], [8, -18], [13, -13]], '#66567f');
-    line(ctx, [[18, -8], [22, -8]], '#fff4d9', 2);
-    for (const wheel of [-12, 14]) {
-      dot(ctx, wheel, 0, 5.1, '#17162a');
-      dot(ctx, wheel, 0, 2.2, '#a796b9');
+    ctx.translate(carX, lane);
+    ctx.scale(1.13, 1.13);
+    const beam = ctx.createLinearGradient(21, 0, 75, 0);
+    beam.addColorStop(0, '#ffe4ae75');
+    beam.addColorStop(1, '#ffe4ae00');
+    shape(ctx, [[21,-8],[75,-12],[75,7],[21,-4]], beam);
+    shape(ctx, [[-24,-4],[-21,-11],[-12,-13],[-6,-23],[9,-23],[17,-14],[23,-12],[26,-6],[24,0],[-24,0]],
+      '#ffa58b', '#1c1c36', 1.5);
+    shape(ctx, [[-9,-14],[-4,-20],[3,-20],[3,-14]], '#52476d');
+    shape(ctx, [[6,-20],[8,-20],[15,-14],[6,-14]], '#52476d');
+    line(ctx, [[-21,-5], [23,-5]], '#d57276', 2);
+    line(ctx, [[19,-9], [24,-8]], '#fff8da', 2.5);
+    line(ctx, [[-23,-6], [-19,-6]], '#ffd4c4', 2);
+    for (const wheel of [-14, 15]) {
+      dot(ctx, wheel, 0, 5.7, '#17162a');
+      dot(ctx, wheel, 0, 2.6, '#b7a4bf');
     }
     ctx.restore();
   }
@@ -436,22 +463,34 @@
     const surface = prepareCanvas('circle-plot');
     if (!surface) return;
     const { ctx, w, h } = surface;
-    const cx = w / 2, cy = h / 2, r = Math.min(w, h) * .405;
-    dot(ctx, cx, cy, r + 6, colors.goldFill);
+    const cx = w / 2, cy = h / 2, r = Math.min(w, h) * .395;
+    dot(ctx, cx + 1, cy + 4, r + 5, colors.goldFill);
     dot(ctx, cx, cy, r, colors.goldStrong, colors.gold);
-    const points = Array.from({ length: sides }, (_, i) => {
-      const angle = i * 2 * Math.PI / sides - Math.PI / 2;
-      return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+    const count = polygonTween?.sides ?? Math.min(sides, 768);
+    const oddRadius = polygonTween
+      ? r * (Math.cos(2 * Math.PI / count) * (1 - polygonTween.mix) + polygonTween.mix)
+      : r;
+    const points = Array.from({ length: count }, (_, i) => {
+      const angle = i * 2 * Math.PI / count - Math.PI / 2;
+      const radius = i % 2 ? oddRadius : r;
+      return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
     });
-    shape(ctx, points, colors.solid, colors.teal, 1.4);
-    if (sides < 49) {
+    shape(ctx, points, colors.solid, colors.teal, 1.7);
+    if (count <= 48) {
       for (const point of points) line(ctx, [[cx, cy], point], colors.tealStrong);
     }
     for (let i = 0; i < 7; i++) {
       const angle = i * Math.PI * 2 / 7;
-      dot(ctx, cx + Math.cos(angle) * r * .55, cy + Math.sin(angle) * r * .55, Math.max(4, r * .075), colors.goldFill, colors.gold);
+      const x = cx + Math.cos(angle) * r * .56;
+      const y = cy + Math.sin(angle) * r * .56;
+      dot(ctx, x, y, r * .091, colors.goldFill, colors.gold);
+      dot(ctx, x - 1, y - 1, r * .026, colors.gold);
     }
-    dot(ctx, cx, cy, 3, colors.teal);
+    line(ctx, [[cx,cy], [cx,cy-r]], colors.axis, 1.3, [3,4]);
+    dot(ctx, cx, cy, 4, colors.teal);
+    ctx.font = '700 14px Nunito, system-ui, sans-serif';
+    ctx.fillStyle = colors.axis;
+    ctx.fillText('1 cm', cx + 8, cy - r * .25);
   }
 
   function drawSlices(colors) {
@@ -459,7 +498,7 @@
     if (!surface) return;
     const { ctx, w, h } = surface;
     const scale = Math.min(w / 29, h / 15);
-    const baseline = h * .79;
+    const baseline = h * .78;
     const height = state.height;
     const sections = [w * .25, w * .69].map((center, i) => (level) => {
       const halfSide = (6 - .5 * level) / 2;
@@ -490,7 +529,6 @@
     updateTripReadouts();
     drawRoad();
     drawTripPlots(colors);
-    drawLens(colors, lensData());
   }
 
   function draw() {
@@ -502,6 +540,7 @@
       tealFill: teal + '21', tealStrong: teal + '59', goldFill: gold + '31', goldStrong: gold + '71', solid: color('mint')
     };
     drawTrip();
+    drawLens(colors, lensData());
     drawArea(colors, areaData());
     const sides = 6 * 2 ** state.polygon;
     const area = sides * Math.sin(2 * Math.PI / sides) / 2;
@@ -509,7 +548,11 @@
     readout('polygon-area', decimals(area, 7));
     readout('polygon-gap', decimals(Math.PI - area, 7));
     const sliceArea = (6 - state.height * .5) ** 2;
-    rangeReadout('height', compact(state.height, 1), 'centimeters');
+    rangeReadout('height', state.height, compact(state.height, 1) + ' ' + L(labels.centimeters));
+    const lean = Math.round(state.lean * 100);
+    rangeReadout('lean', lean, lean + '%');
+    readout('polygon-star', state.polygon === 9 ? L(labels.polygonEnd) : '');
+    readout('slice-star', sliceStar ? L(labels.sliceGoal) : '');
     readout('left-area', decimals(sliceArea));
     readout('right-area', decimals(sliceArea));
     drawPolygon(colors, sides);
@@ -528,58 +571,42 @@
     driving = false;
     previousFrame = null;
     cancelAnimationFrame(driveFrame);
-  }
-
-  function finishDrive() {
-    stopDrive();
-    state.time = duration;
-    feedback('trip', state.pedal ? puzzles.trip.guess === 1 ? 'tripWin' : 'tripTry' : 'tripCoast');
     updateControls();
-    scheduleDraw();
   }
 
   function drive(timestamp) {
     if (!driving) return;
-    if (previousFrame !== null) state.time = Math.min(duration, state.time + Math.min(.085, (timestamp - previousFrame) / 500));
+    if (previousFrame !== null) state.time = Math.min(duration, state.time + Math.min(.05, (timestamp - previousFrame) / 1000));
     previousFrame = timestamp;
-    if (state.time >= duration) finishDrive();
-    else {
-      drawTrip();
-      driveFrame = requestAnimationFrame(drive);
-    }
+    drawTrip();
+    if (state.time >= duration) stopDrive();
+    else driveFrame = requestAnimationFrame(drive);
   }
 
-  function toggleDrive() {
-    if (driving) {
-      stopDrive();
-      feedback('trip', 'paused');
-    } else if (reduceMotion.matches) {
-      finishDrive();
-    } else {
-      if (state.time >= duration) state.time = 0;
-      driving = true;
-      feedback('trip', 'go');
-      driveFrame = requestAnimationFrame(drive);
+  function startDrive() {
+    if (reduceMotion.matches) {
+      seekTrip(state.time >= duration ? 0 : duration);
+      return;
     }
+    if (state.time >= duration) state.time = 0;
+    driving = true;
+    updateControls();
+    driveFrame = requestAnimationFrame(drive);
   }
 
   function seekTrip(t) {
-    if (driving) {
-      stopDrive();
-      feedback('trip', 'paused');
-    }
+    autoplay = false;
     state.time = t;
-    updateControls();
+    stopDrive();
     scheduleDraw();
   }
 
   function seekArea(t) {
     state.areaTime = t;
-    if (puzzles.area.tested) updateAreaFeedback();
     scheduleDraw();
   }
 
-  function bindGraph(id, seek, enabled) {
+  function bindGraph(id, seek) {
     const canvas = document.getElementById(id);
     let start;
     const move = event => {
@@ -588,7 +615,7 @@
       seek(clamp(Math.round((x - left) * duration / (right - left) * 100) / 100, 0, duration));
     };
     canvas.addEventListener('pointerdown', event => {
-      if (!event.isPrimary || event.button !== 0 || !plots[id] || !enabled()) return;
+      if (!event.isPrimary || event.button !== 0 || !plots[id]) return;
       start = { id: event.pointerId, x: event.clientX, y: event.clientY };
       canvas.setPointerCapture(event.pointerId);
       if (event.pointerType !== 'touch') move(event);
@@ -611,120 +638,52 @@
   }
 
   function setPolygon(step) {
+    const previous = state.polygon;
     state.polygon = clamp(step, 0, 9);
     if (state.polygon === 9) stopPolygon();
-    feedback('polygon', state.polygon === 9 ? 'polygonEnd' : puzzles.polygon.guess === 0 ? 'polygonWin' : 'polygonTry');
+    cancelAnimationFrame(polygonFrame);
+    polygonTween = undefined;
+    const sides = 6 * 2 ** Math.max(state.polygon, previous);
+    if (!reduceMotion.matches && Math.abs(state.polygon - previous) === 1 && sides <= 768) {
+      const start = performance.now();
+      const forward = state.polygon > previous;
+      polygonTween = { sides, mix: Number(!forward) };
+      const animate = now => {
+        const progress = clamp((now - start) / 320, 0, 1);
+        const ease = 1 - (1 - progress) ** 3;
+        polygonTween.mix = forward ? ease : 1 - ease;
+        if (progress < 1) polygonFrame = requestAnimationFrame(animate);
+        else polygonTween = undefined;
+        drawPolygon(colors, 6 * 2 ** state.polygon);
+      };
+      polygonFrame = requestAnimationFrame(animate);
+    }
     updateControls();
     scheduleDraw();
   }
 
-  function leanStack() {
+  let leanTarget = state.lean;
+  let sliceStar = false;
+  function setLean(target, animate = false) {
     cancelAnimationFrame(sliceFrame);
-    const first = performance.now();
-    state.lean = reduceMotion.matches ? 1 : 0;
-    if (!reduceMotion.matches) {
-      const animate = now => {
-        const progress = clamp((now - first) / 450, 0, 1);
-        state.lean = 1 - (1 - progress) ** 3;
+    leanTarget = target;
+    if (animate && !reduceMotion.matches) {
+      const start = performance.now();
+      const initial = state.lean;
+      const slide = now => {
+        const progress = clamp((now - start) / 450, 0, 1);
+        state.lean = initial + (target - initial) * (1 - (1 - progress) ** 3);
+        const percent = Math.round(state.lean * 100);
+        rangeReadout('lean', percent, percent + '%');
         drawSlices(colors);
-        if (progress < 1) sliceFrame = requestAnimationFrame(animate);
+        if (progress < 1) sliceFrame = requestAnimationFrame(slide);
       };
-      sliceFrame = requestAnimationFrame(animate);
+      sliceFrame = requestAnimationFrame(slide);
+    } else {
+      state.lean = target;
+      scheduleDraw();
     }
-    feedback('slice', puzzles.slice.guess === 1 ? 'sliceWin' : 'sliceTry');
-  }
-
-  const play = {
-    trip: toggleDrive,
-    lens() {
-      state.zoom = state.zoom === 64 ? 1 : state.zoom === 16 ? 64 : 16;
-      refreshLens();
-    },
-    area() {
-      const toEight = state.strips === 4;
-      state.strips = toEight ? 8 : 4;
-      feedback('area', !state.areaTime ? 'start' : !state.pedal ? 'areaCoast' :
-        toEight ? puzzles.area.guess === 0 ? 'areaWin' : 'areaTry' : 'areaCompare');
-    },
-    polygon() {
-      stopPolygon();
-      setPolygon(state.polygon === 9 ? 1 : state.polygon + 1);
-    },
-    slice: leanStack
-  };
-
-  const reset = {
-    trip() {
-      stopDrive();
-      Object.assign(state, { time: 0, pedal: medium });
-      refreshLens();
-      updateAreaFeedback();
-    },
-    lens() { state.zoom = 1; },
-    area() { Object.assign(state, { areaTime: 6, strips: 4, sample: 'left' }); },
-    polygon() { stopPolygon(); state.polygon = 0; },
-    slice() { cancelAnimationFrame(sliceFrame); Object.assign(state, { height: 4, lean: 0 }); }
-  };
-
-  function refreshLens() {
-    if (puzzles.lens.tested) {
-      feedback('lens', !state.pedal ? 'lensCoast' : state.zoom === 1 ? 'lensWide' :
-        puzzles.lens.guess === 1 ? 'lensWin' : 'lensTry');
-    }
-  }
-
-  function updateAreaFeedback() {
-    if (!puzzles.area.tested) return;
-    const outcome = state.areaTime === 0 ? 'areaZero' : !state.pedal ? 'areaCoast' :
-      state.sample === 'left' ? 'below' : 'above';
-    feedback('area', outcome);
-  }
-
-  function setupPuzzles() {
-    for (const box of $$('[data-prediction]')) {
-      const id = box.dataset.prediction;
-      const options = $$('[data-guess]', box);
-      const test = $('[data-test]', box);
-      const restart = $('[data-reset]', box);
-      const question = $('.prediction-question', box);
-      const choices = $('.choices', box);
-      const more = document.getElementById(id + '-more');
-      const extras = [more, ...$$(`[data-after="${id}"]`)].filter(Boolean);
-      const current = puzzles[id] = {
-        guess: null, test, tested: false, tryLabel: pair(test.textContent, test.dataset.zh)
-      };
-      test.removeAttribute('data-zh');
-      options.forEach(button => button.addEventListener('click', () => {
-        current.guess = Number(button.dataset.guess);
-        options.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
-        test.hidden = false;
-        restart.hidden = false;
-      }));
-      test.addEventListener('click', () => {
-        current.tested = true;
-        question.hidden = choices.hidden = true;
-        extras.forEach(node => { node.hidden = false; });
-        play[id]();
-        updateControls();
-        scheduleDraw();
-      });
-      restart.addEventListener('click', () => {
-        current.guess = null;
-        current.tested = false;
-        question.hidden = choices.hidden = false;
-        test.hidden = restart.hidden = true;
-        if (more) more.open = false;
-        extras.forEach(node => { node.hidden = true; });
-        const note = document.getElementById(id + '-feedback');
-        delete note.dataset.message;
-        setText(note, '');
-        options.forEach(option => option.setAttribute('aria-pressed', 'false'));
-        reset[id]();
-        updateControls();
-        scheduleDraw();
-        options[0].focus();
-      });
-    }
+    updateControls();
   }
 
   const metricGroups = {
@@ -771,46 +730,82 @@
   }
 
   Lab.ready(() => {
-    setupPuzzles();
-    // Leave the prerequisite available in previews and on the public site once its catalog entry is live.
+    // Keep the prerequisite link in previews while it waits for its public catalog entry.
     const infinity = Lab.subject?.all?.find(topic => topic.id === 'infinity');
     if (infinity?.soon && /(^|\.)shanchuan\.org$/.test(location.hostname)) $('#infinity-link').hidden = true;
+
+    $('#trip-play').addEventListener('click', () => {
+      autoplay = false;
+      if (driving) stopDrive();
+      else startDrive();
+    });
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        roadVisible = entry.isIntersecting;
+        if (!roadVisible && driving) stopDrive();
+        if (roadVisible && autoplay && !document.hidden && !reduceMotion.matches) {
+          autoplay = false;
+          startDrive();
+        }
+      });
+      observer.observe($('.calc-cockpit'));
+    } else if (!reduceMotion.matches) {
+      autoplay = false;
+      startDrive();
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && driving) stopDrive();
+      if (!document.hidden && roadVisible && autoplay && !reduceMotion.matches) {
+        autoplay = false;
+        startDrive();
+      }
+    });
+
     for (const key of ['pedal', 'zoom', 'strips', 'sample']) {
       $$('[data-' + key + ']').forEach(button => button.addEventListener('click', () => {
         state[key] = key === 'sample' ? button.dataset[key] : Number(button.dataset[key]);
-        if (key === 'zoom' || key === 'pedal') refreshLens();
-        if (key === 'pedal' && !driving && state.time === duration) finishDrive();
-        if (key === 'strips' || key === 'sample' || key === 'pedal') updateAreaFeedback();
+        if (key === 'pedal' && state.time >= duration) seekTrip(4);
         updateControls();
         scheduleDraw();
       }));
     }
-    $('#time').addEventListener('input', event => seekTrip(Number(event.target.value)));
+    for (const id of ['time', 'graph-time']) {
+      $('#' + id).addEventListener('input', event => seekTrip(Number(event.target.value)));
+    }
+    $('#lens-time').addEventListener('input', event => {
+      state.lensTime = Number(event.target.value);
+      scheduleDraw();
+    });
+    $('#zoom-level').addEventListener('input', event => {
+      state.zoom = 2 ** Number(event.target.value);
+      updateControls();
+      scheduleDraw();
+    });
     $('#area-time').addEventListener('input', event => seekArea(Number(event.target.value)));
-    bindGraph('distance-plot', seekTrip, () => true);
-    bindGraph('area-plot', seekArea, () => $('#area-more').open);
-    $('#polygon-back').addEventListener('click', () => {
-      if (state.polygon === 0) return;
-      stopPolygon();
-      setPolygon(state.polygon - 1);
-    });
-    $('#polygon-next').addEventListener('click', () => {
-      if (state.polygon === 9) return;
-      stopPolygon();
-      setPolygon(state.polygon + 1);
-    });
+    bindGraph('distance-plot', seekTrip);
+    bindGraph('area-plot', seekArea);
+
+    for (const [id, limit, delta] of [['polygon-back', 0, -1], ['polygon-next', 9, 1]]) {
+      $('#' + id).addEventListener('click', () => {
+        if (state.polygon === limit) return;
+        stopPolygon();
+        setPolygon(state.polygon + delta);
+      });
+    }
     $('#polygon-play').addEventListener('click', () => {
       if (polygonTimer) stopPolygon();
-      else if (reduceMotion.matches) setPolygon(9);
+      else if (reduceMotion.matches) setPolygon(state.polygon === 9 ? 0 : 9);
       else {
         if (state.polygon === 9) setPolygon(0);
-        polygonTimer = setInterval(() => setPolygon(state.polygon + 1), 480);
+        polygonTimer = setInterval(() => setPolygon(state.polygon + 1), 550);
       }
       updateControls();
     });
+    $('#lean').addEventListener('input', event => setLean(Number(event.target.value) / 100));
+    $('#slice-slide').addEventListener('click', () => setLean(leanTarget >= 1 ? 0 : 1, true));
     $('#height').addEventListener('input', event => {
       state.height = Number(event.target.value);
-      feedback('slice', state.height === 6 ? 'sliceGoal' : puzzles.slice.guess === 1 ? 'sliceWin' : 'sliceTry');
+      if (state.height === 6) sliceStar = true;
       scheduleDraw();
     });
     $$('[data-read-metrics]').forEach(button => button.addEventListener('click', () => {
@@ -818,19 +813,18 @@
       Lab.speak(measurementText(button.dataset.readMetrics, Lab.lang));
     }));
     const resize = new ResizeObserver(scheduleDraw);
-    $$('main canvas').forEach(canvas => resize.observe(canvas));
+    $$('.calc-cockpit canvas, main canvas').forEach(canvas => resize.observe(canvas));
     window.addEventListener('labtheme', scheduleDraw);
     new MutationObserver(scheduleDraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', scheduleDraw);
     reduceMotion.addEventListener('change', () => {
       if (!reduceMotion.matches) return;
-      if (driving) finishDrive();
-      if (polygonTimer) setPolygon(9);
-      if (puzzles.slice.tested) {
-        cancelAnimationFrame(sliceFrame);
-        state.lean = 1;
-        scheduleDraw();
-      }
+      autoplay = false;
+      stopDrive();
+      stopPolygon();
+      cancelAnimationFrame(polygonFrame);
+      polygonTween = undefined;
+      setLean(leanTarget);
     });
     document.fonts?.ready.then(scheduleDraw);
     setupQuiz();
@@ -842,7 +836,7 @@
       $('.lab-theme').title = L(Lab.UI.theme);
       $('.lab-theme').setAttribute('aria-label', L(Lab.UI.theme));
       $$('.lab-lang button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === Lab.lang)));
-      $$('[data-message]').forEach(note => setText(note, L(labels[note.dataset.message])));
+      $$('[data-calc-label]').forEach(node => node.setAttribute('aria-label', L(labels[node.dataset.calcLabel])));
       updateControls();
       scheduleDraw();
     });
@@ -853,13 +847,9 @@
   // The block reader handles body copy. Register control labels and all closed or unrevealed copy too.
   Lab.readAll(() => {
     const staticText = $$('main [data-zh], header [data-zh], .lab-nav [data-zh], .lab-footer .pn [data-zh]')
+      .filter(node => !node.closest('[data-noread]'))
       .map(node => pair(node.dataset.en || node.textContent, node.dataset.zh));
-    const hero = $('h1[data-zh-html]');
-    if (hero) {
-      const plain = html => html.replace(/<\/?em>/g, ' ').trim();
-      staticText.push(pair(plain(hero.dataset.enHtml || hero.innerHTML), plain(hero.dataset.zhHtml)));
-    }
-    const fixed = readings([...staticText, ...Object.values(labels), ...Object.values(puzzles).map(puzzle => puzzle.tryLabel), Lab.UI.theme]);
+    const fixed = readings([...staticText, ...Object.values(labels), Lab.UI.theme]);
     const live = Object.keys(metricGroups).flatMap(group => ['en', 'zh'].map(lang => [measurementText(group, lang), lang]));
     const score = [];
     for (let i = 0; i <= quiz.length; i++) {
@@ -869,8 +859,8 @@
         score.push([Lab.UI.done[lang].replace('{s}', i).replace('{t}', n), lang]);
       }
     }
-    const invariable = $$('[data-zoom], [data-strips], .calc-photo a').flatMap(node =>
-      node.textContent.trim() ? readings([pair(node.textContent.trim(), node.textContent.trim())]) : []);
+    const invariable = ['1 cm', ...$$('[data-zoom], [data-strips]').map(node => node.textContent.trim())]
+      .flatMap(text => readings([pair(text, text)]));
     const numbers = [0, 3, 6, 9, 12, 10, 20, 30, 40, 70, 140, 210, 280]
       .flatMap(value => readings([pair(String(value), String(value))]));
     return [...fixed, ...live, ...score, ...invariable, ...numbers, ['EN', 'en'], ['中文', 'zh']];

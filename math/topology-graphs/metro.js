@@ -1,7 +1,7 @@
 (Topo => {
   'use strict';
 
-  const { $, $$, L, pair, show, mapLabel } = Topo;
+  const { $, $$, L, pair, show, mapLabel, loopInView, rangeValue, motion } = Topo;
 
   const stations = [
     { name: pair('School', '学校'), point: [52, 151], label: [52, 183], time: [52, 215] },
@@ -20,15 +20,12 @@
     { a: 4, b: 3, minutes: 6, label: [286, 204], branch: true },
     { a: 1, b: 4, minutes: 3, label: [151, 126], branch: true },
   ];
-  const delay = regular.map((line, i) => i === 1 ? { ...line, minutes: 9 } : line);
   const origin = 0;
   const finish = 3;
 
   const text = {
-    best: pair('★ You found the shortcut! Three short rides beat one long ride.', '★ 找到捷径了！坐三段短线比坐一段长线更快。'),
-    surprise: pair('★ Surprise! Three short rides beat one long ride.', '★ 没想到吧？坐三段短线比坐一段长线更快。'),
-    changed: pair('★ You called it! The delay makes the route through Market faster.', '★ 猜对了！列车晚点后，经过集市更快。'),
-    reroute: pair('★ The delay makes the route through Market faster.', '★ 列车晚点后，经过集市更快。'),
+    pause: pair('Pause train','暂停列车'),
+    play: pair('Play train','播放列车'),
     start: pair('Check School first', '先算学校站'),
     step: pair('Check the next station', '算下一站'),
     replay: pair('Restart station search', '重新逐站查找'),
@@ -86,23 +83,54 @@
       });
     }
     tracks.forEach(({ minutes }) => pair(String(minutes), String(minutes)));
-    return { tracks, rounds, route, path, end, itinerary, segments };
+    return { tracks, rounds, route, path, end, itinerary, segments, result };
   }
 
-  const variants = [dijkstra(regular), dijkstra(delay)];
+  const variants = Array.from({ length: 6 }, (_, delay) => {
+    pair(String(delay), String(delay));
+    return dijkstra(regular.map((line, i) => i === 1 ? { ...line, minutes: line.minutes + delay } : line));
+  });
 
   function metroLab() {
     const overlay = $('#metro-overlay');
-    let prediction = null;
+    const svg = $('#metro-svg');
+    const slider = $('#metro-delay');
     let round = null;
-    let slow = false;
-    let feedback = null;
+    let delay = 0;
+    let elapsed = 0;
+    let train = null;
+
+    function moveTrain() {
+      if (!train) return;
+      const model = variants[delay];
+      let minutes = elapsed / 450;
+      let leg = 0;
+      while (leg < model.path.length - 1 && minutes > model.tracks[model.path[leg]].minutes) {
+        minutes -= model.tracks[model.path[leg]].minutes;
+        leg++;
+      }
+      const t = minutes / model.tracks[model.path[leg]].minutes;
+      const [x, y] = stations[model.route[leg]].point;
+      const [nextX, nextY] = stations[model.route[leg + 1]].point;
+      const angle = Math.atan2(nextY - y, nextX - x) * 180 / Math.PI;
+      train.setAttribute('transform', 'translate(' + (x + (nextX - x) * t) + ' ' +
+        (y + (nextY - y) * t) + ') rotate(' + angle + ')');
+    }
+
+    const loop = loopInView(svg, delta => {
+      elapsed = (elapsed + delta) % (variants[delay].result * 450);
+      moveTrain();
+    });
+
+    function trainLabel() {
+      show('#metro-train', loop.playing ? text.pause : text.play);
+    }
 
     function render() {
-      const model = variants[Number(slow)];
+      const model = variants[delay];
       const state = model.rounds[round];
       const last = round === model.rounds.length - 1;
-      const revealed = prediction != null && (round == null || last);
+      const revealed = round == null || last;
       const chart = [];
       let drawing = `<rect class="water" width="400" height="280"/><g fill="none" stroke="var(--topo-route)" opacity=".17" stroke-width="1.5">
         <path d="M0 58H400M0 108H400M0 175H400M0 230H400M35 0V280M146 0V280M249 0V280M360 0V280"/>
@@ -124,19 +152,19 @@
         const minutes = state?.times[i];
         if (Number.isFinite(minutes)) chart.push(mapLabel(...time, `${minutes}${state.fixed.has(i) ? ' ✓' : ''}`, `station-time ${variant}`));
       });
-      $('#metro-svg').innerHTML = drawing;
+      if (revealed) {
+        drawing += '<g id="metro-car"><rect x="-9" y="-5" width="18" height="10" rx="3"/><path d="M0-3v6m4-6v6"/></g>';
+      }
+      svg.innerHTML = drawing;
+      train = $('#metro-car');
+      moveTrain();
       overlay.replaceChildren(...chart);
-      $('#metro-guess').hidden = prediction != null;
-      $('#metro-prompt').hidden = prediction != null;
-      $('#metro-actions').hidden = prediction == null;
-      $('#metro-status').hidden = !revealed;
+      rangeValue(slider, delay);
+      trainLabel();
       $('#metro-change').hidden = !state;
       $('#metro-round').hidden = !state || last;
       $('#metro-itinerary').hidden = !revealed;
-      $('#metro-more').hidden = prediction == null || slow;
-      $('#metro-search').hidden = prediction == null;
       show('#metro-step', last ? text.replay : round == null || round === -1 ? text.start : text.step);
-      show('#metro-status', feedback);
       show('#metro-change', state?.confirmed);
       show('#metro-round', state?.changes);
       show('#metro-fastest', model.end);
@@ -144,33 +172,34 @@
       $$('#metro-segments li').forEach((el, i) => { el.textContent = L(model.segments[i]); });
     }
 
-    $$('#metro-guess button').forEach(button => button.addEventListener('click', () => {
-      prediction = button.dataset.route;
-      feedback = prediction === 'stops' ? text.best : text.surprise;
+
+    function updateDelay(value) {
+      delay = value;
+      round = null;
+      elapsed = 0;
       render();
-      $('#metro-reset').focus({ preventScroll: true });
-    }));
+    }
+    slider.addEventListener('input', () => updateDelay(Number(slider.value)));
+    $('#metro-reset').addEventListener('click', () => updateDelay(0));
+    $('#metro-train').addEventListener('click', () => {
+      loop.playing = !loop.playing;
+      trainLabel();
+    });
     $('#metro-step').addEventListener('click', () => {
-      round = round === variants[Number(slow)].rounds.length - 1 ? 0 : (round ?? -1) + 1;
+      round = round === variants[delay].rounds.length - 1 ? 0 : (round ?? -1) + 1;
       render();
     });
-    $('#metro-reset').addEventListener('click', () => {
-      prediction = null;
-      slow = false;
-      round = null;
-      feedback = null;
-      $('#metro-more').open = false;
-      $('#metro-search').open = false;
-      render();
-      $('#metro-guess button').focus({ preventScroll: true });
+    const search = $('#metro-search');
+    search.addEventListener('toggle', () => {
+      if (!search.open && round != null) {
+        round = null;
+        render();
+      }
     });
-    $$('#metro-delay button').forEach(button => button.addEventListener('click', () => {
-      slow = true;
-      round = null;
-      feedback = button.dataset.market === 'yes' ? text.changed : text.reroute;
-      render();
-      $('#metro-reset').focus({ preventScroll: true });
-    }));
+    motion.addEventListener('change', () => {
+      if (motion.matches) loop.playing = false;
+      trainLabel();
+    });
     Lab.onLang(render);
   }
 

@@ -2,53 +2,55 @@
   'use strict';
   const { $, $$, L } = Lab;
   const bilingual = (en, zh) => ({ en, zh });
+  const both = value => bilingual(String(value), String(value));
+  const join = (...parts) => bilingual(parts.map(p => p.en).join(' '), parts.map(p => p.zh).join(' '));
   const speechRows = pairs => pairs.flatMap(({ en, zh }) => [[en, 'en'], [zh, 'zh']])
     .flatMap(row => row[0].includes('★ ') ? [row, [row[0].replaceAll('★ ', ''), row[1]]] : [row]);
   const count = value => value.toLocaleString('en-US');
-  const randomFrom = items => items[Math.floor(Math.random() * items.length)];
-  const focus = element => element.focus();
-  const doors = [0, 1, 2];
+  const randomIndex = length => Math.floor(Math.random() * length);
+  const randomFrom = items => items[randomIndex(items.length)];
+  const focus = element => element.focus({ preventScroll: true });
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+  const doors = [0, 1, 2];
+  const doorNames = doors.map(i => bilingual('Door ' + (i + 1), (i + 1) + ' 号门'));
   const doorMessages = {
-    start: bilingual('Find the car. Pick any door.', '找汽车。先任选一扇门。'),
-    choose: bilingual('The host revealed a goat. Stick with your door or try the other one?', '主持人打开了山羊门。你要保留原选，还是换门？'),
-    won: bilingual('★ You found the car! Can your strategy win more rounds?', '★ 找到汽车了！你的选法能赢更多局吗？'),
-    lost: bilingual('A goat this time. Try another round, or test both strategies.', '这次是山羊。再玩一局，或者比较两种选法。'),
-    first: bilingual('Stay', '保留原选'),
-    host: bilingual('Host shows a goat', '主持人打开山羊门'),
-    other: bilingual('Switch', '换门'),
+    start: bilingual('Tap a door to make your first pick.', '点一扇门，作为你的初选。'),
+    choose: bilingual('The host opened a goat door. Tap either closed door to finish.', '主持人打开了山羊门。再点一扇关着的门。'),
+    won: bilingual('★ You found the car. Try another round.', '★ 找到汽车了。再玩一局吧。'),
+    lost: bilingual('A goat this time. Try another round.', '这次选到了山羊。再玩一局吧。'),
+    stay: bilingual('Stay', '保留原选'),
+    host: bilingual('Host’s goat', '主持人打开的山羊门'),
+    switch: bilingual('Switch', '换门'),
     prize: bilingual('Car', '汽车'),
     goat: bilingual('Goat', '山羊'),
-    yourCar: bilingual('Your pick · car', '你的选择 · 汽车'),
-    yourGoat: bilingual('Your pick · goat', '你的选择 · 山羊'),
-    rightGuess: bilingual('★ Your prediction leads in this batch.', '★ 这批结果和你猜的一样。'),
-    otherLeads: bilingual('The other strategy leads in this batch.', '这一批里，另一种选法赢得更多。'),
-    tie: bilingual('Both strategies tied in this batch.', '这一批里，两种选法打平了。')
+    yourCar: bilingual('Your pick · car', '你选中了汽车'),
+    yourGoat: bilingual('Your pick · goat', '你选中了山羊'),
+    group: bilingual('Game show doors', '游戏中的三扇门')
   };
-  const doorNames = doors.map(i => bilingual('Door ' + (i + 1), (i + 1) + ' 号门'));
+  const doorCaptions = [doorMessages.stay, doorMessages.host, doorMessages.switch,
+    doorMessages.prize, doorMessages.goat, doorMessages.yourCar, doorMessages.yourGoat];
   const batchSizes = [30, 10000];
-  const roundHeading = size => bilingual(count(size) + ' simulated rounds.', '模拟了 ' + count(size) + ' 局。');
+  const roundHeading = size => bilingual(count(size) + ' simulated rounds', '模拟 ' + count(size) + ' 局');
   function tally(wins, trials) {
     const percent = (100 * wins / trials).toFixed(1);
-    return bilingual(count(wins) + ' wins (' + percent + '%)', count(wins) + ' 局获胜（' + percent + '%）');
+    return bilingual(count(wins) + ' wins (' + percent + '%)', '赢 ' + count(wins) + ' 局（' + percent + '%）');
   }
 
   function deal(first) {
     const car = randomFrom(doors);
     const open = randomFrom(doors.filter(door => door !== first && door !== car));
-    const other = doors.find(door => door !== first && door !== open);
-    return { first, car, open, other, final: null };
+    return { first, car, open, final: null };
   }
 
   function mountMonty() {
     let round = null;
-    let played = false;
-    let prediction = null;
     let trials = 0;
     let stayWins = 0;
     const buttons = $$('.game-door');
     const again = $('#new-round');
-    const guesses = $$('[data-strategy]');
+    const tray = $('#trial-dots');
+    const summary = $('#trial-summary');
 
     function renderRound() {
       const complete = round?.final != null;
@@ -57,91 +59,97 @@
         const isCar = isOpen && round.car === index;
         const isFirst = round?.first === index;
         const isFinal = round?.final === index;
-        const name = L(doorNames[index]);
+        const name = doorNames[index];
         let caption = name;
         if (complete) {
-          caption = L(isFinal ? (isCar ? doorMessages.yourCar : doorMessages.yourGoat)
-            : (isCar ? doorMessages.prize : doorMessages.goat));
+          caption = isFinal ? (isCar ? doorMessages.yourCar : doorMessages.yourGoat)
+            : (isCar ? doorMessages.prize : doorMessages.goat);
         } else if (round) {
-          caption = L(isFirst ? doorMessages.first : isOpen ? doorMessages.host : doorMessages.other);
+          caption = isFirst ? doorMessages.stay : isOpen ? doorMessages.host : doorMessages.switch;
         }
         button.classList.toggle('is-open', isOpen);
         button.classList.toggle('is-prize', isCar);
         button.classList.toggle('is-picked', isFirst && !complete);
         button.classList.toggle('is-final', isFinal);
         button.disabled = isOpen;
-        button.setAttribute('aria-label', caption === name ? name : name + ' · ' + caption);
-        $('.door-caption', button).textContent = caption;
-        $('.door-number', button).textContent = isOpen ? (isCar ? '🚗' : '🐐') : index + 1;
+        button.setAttribute('aria-label', caption === name ? L(name) : L(name) + ' · ' + L(caption));
+        $('.door-caption', button).textContent = L(caption);
+        $('.door-reveal', button).textContent = isOpen ? (isCar ? '🚗' : '🐐') : '';
       });
-      $('#host-rule').hidden = !round || complete;
-      again.hidden = !complete;
-      $('#monty-batch').hidden = $('#monty-why').hidden = !played;
       const message = complete ? (round.final === round.car ? doorMessages.won : doorMessages.lost)
         : round ? doorMessages.choose : doorMessages.start;
       $('#monty-note').textContent = L(message);
+      $('#doors').setAttribute('aria-label', L(doorMessages.group));
     }
 
-    function finish(door) {
-      round.final = door;
-      played = true;
-      renderRound();
-      focus(again);
+    function trialText() {
+      const stay = tally(stayWins, trials);
+      const change = tally(trials - stayWins, trials);
+      return [
+        stay, change,
+        join(doorMessages.stay, stay),
+        join(doorMessages.switch, change)
+      ];
     }
 
-    function renderTrials() {
-      guesses.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.strategy === prediction)));
-      $('#trial-actions').hidden = !prediction;
-      $('#trial-results').hidden = !trials;
-      if (!trials) return;
-      const switchWins = trials - stayWins;
-      const winner = stayWins > switchWins ? 'stay' : 'switch';
-      const result = stayWins === switchWins ? doorMessages.tie
-        : prediction === winner ? doorMessages.rightGuess : doorMessages.otherLeads;
-      $('#trial-summary').textContent = L(roundHeading(trials)) + ' ' + L(result);
-      for (const [id, wins] of [['stay', stayWins], ['switch', switchWins]]) {
-        $('#' + id + '-tally').textContent = L(tally(wins, trials));
-        $('#' + id + '-bar').style.width = 100 * wins / trials + '%';
+    function renderTrials(announce = false) {
+      const [stay, change, stayText, switchText] = trialText();
+      $('#trial-count').textContent = L(roundHeading(trials));
+      $('#stay-tally').textContent = L(stay);
+      $('#switch-tally').textContent = L(change);
+      $('#stay-bar').style.setProperty('--fill', stayWins / trials);
+      $('#switch-bar').style.setProperty('--fill', 1 - stayWins / trials);
+      summary.textContent = announce ? L(join(roundHeading(trials), stayText, switchText)) : '';
+    }
+
+    function run(size, announce) {
+      trials = size;
+      stayWins = 0;
+      const results = [];
+      // With a fixed first pick, the car is equally likely behind any door.
+      for (let i = 0; i < size; i++) {
+        const stay = randomFrom(doors) === 0;
+        stayWins += Number(stay);
+        if (size === batchSizes[0]) results.push(stay);
       }
+      if (!results.length) {
+        // Each tile is about a thirtieth of this larger batch.
+        const stayTiles = Math.round(30 * stayWins / trials);
+        for (let i = 0; i < 30; i++) results.push(i < stayTiles);
+      }
+      tray.replaceChildren(...results.map((stay, i) => {
+        const tile = document.createElement('i');
+        tile.className = stay ? 'stay-dot' : 'switch-dot';
+        tile.style.setProperty('--delay', (i * 44) + 'ms');
+        return tile;
+      }));
+      renderTrials(announce);
     }
 
     buttons.forEach((button, index) => button.addEventListener('click', () => {
       if (round) {
-        finish(index);
-        return;
+        round.final = index;
+        renderRound();
+        focus(again);
+      } else {
+        round = deal(index);
+        renderRound();
       }
-      round = deal(index);
-      renderRound();
     }));
     again.addEventListener('click', () => {
       round = null;
       renderRound();
       focus(buttons[0]);
     });
-    guesses.forEach(button => button.addEventListener('click', () => {
-      prediction = button.dataset.strategy;
-      trials = 0;
-      renderTrials();
-    }));
-    $$('[data-run]').forEach(button => button.addEventListener('click', () => {
-      trials = Number(button.dataset.run);
-      stayWins = 0;
-      // Each draw compares both strategies with Door 1 as the first pick.
-      for (let i = 0; i < trials; i++) {
-        if (randomFrom(doors) === 0) stayWins++;
-      }
-      renderTrials();
-    }));
+    $$('[data-run]').forEach(button => button.addEventListener('click', () => run(Number(button.dataset.run), true)));
+    run(batchSizes[0], false);
     Lab.onLang(() => { renderRound(); renderTrials(); });
     Lab.readAll(() => {
-      if (!trials) return [];
-      return speechRows([
-        [doorMessages.first, tally(stayWins, trials)],
-        [doorMessages.other, tally(trials - stayWins, trials)]
-      ].flatMap(([label, result]) => [
-        result, bilingual(label.en + ' ' + result.en, label.zh + ' ' + result.zh)
-      ]));
+      const results = trialText();
+      return speechRows([...results, join(roundHeading(trials), ...results.slice(2))]);
     });
+    Lab.registerPool(() => speechRows(doors.flatMap((_, i) => doorCaptions
+      .map(label => bilingual(doorNames[i].en + ' · ' + label.en, doorNames[i].zh + ' · ' + label.zh)))));
   }
 
   const roomLimit = 60;
@@ -152,14 +160,10 @@
       spoken: bilingual(dateReader.format(Date.UTC(2025, month, day + 1)), (month + 1) + ' 月 ' + (day + 1) + ' 日')
     })));
   const birthdayMessages = {
-    empty: bilingual('Imagine a game night in Shanghai or Seattle. Invite the first guest.', '想象一场在上海或西雅图举办的游戏之夜。请进第一位客人。'),
-    clear: bilingual('All the dates are different so far.', '目前大家的生日都不同。'),
-    match: bilingual('★ A match! Look for the starred dates.', '★ 找到了！看看带星号的生日。'),
-    mark: bilingual('Shared birthday', '同一天生日'),
-    above: bilingual('★ You called it! At 23 guests, the chance just passes half.', '★ 猜对了！23 人时，概率刚超过一半。'),
-    below: bilingual('Surprise! At 23 guests, the chance just passes half.', '出乎意料吧！23 人时，概率刚超过一半。'),
-    threshold: bilingual('22 guests: 47.57%. 23 guests: 50.73%.', '22 人时是 47.57%。23 人时是 50.73%。'),
-    full: bilingual('The room is full at 60 guests. Try a new party.', '60 位客人坐满了。可以再开一场派对。')
+    empty: bilingual('Move the slider to fill the room.', '拖动滑块，请客人进来。'),
+    clear: bilingual('Every date is different in this room.', '这批客人的生日各不相同。'),
+    match: bilingual('Stars mark guests who share a birthday.', '星号标出了同一天生日的客人。'),
+    mark: bilingual('Shared birthday', '同一天生日')
   };
   const birthdayProbabilities = [0];
   for (let n = 1, allDifferent = 1; n <= roomLimit; n++) {
@@ -168,152 +172,177 @@
   }
   const birthdayChance = n => {
     const p = (100 * birthdayProbabilities[n]).toFixed(2);
-    return bilingual(n + (n === 1 ? ' guest' : ' guests') + ' · ' + p + '% chance of a match', n + ' 位客人 · 同一天生日的概率 ' + p + '%');
+    return bilingual(p + '% chance of a match', '至少一对生日相同的概率为 ' + p + '%');
   };
+  const pairCount = n => n * (n - 1) / 2;
   const birthdayPairs = n => {
-    const pairs = n * (n - 1) / 2;
-    return bilingual(count(pairs) + (pairs === 1 ? ' possible pair' : ' possible pairs'), '可以组成 ' + count(pairs) + ' 对');
+    const pairs = pairCount(n);
+    return bilingual('This room: ' + count(pairs) + (pairs === 1 ? ' possible pair.' : ' possible pairs.'), '这批客人可以组成 ' + count(pairs) + ' 对。');
+  };
+  const birthdayBanner = n => {
+    const pairs = pairCount(n);
+    return bilingual(n + (n === 1 ? ' guest' : ' guests') + ' · ' + count(pairs) + (pairs === 1 ? ' pair' : ' pairs'),
+      n + ' 人 · ' + count(pairs) + ' 对');
   };
 
   function mountBirthdays() {
-    const people = [];
-    let prediction = null;
+    const sample = [14, 72, 153, 302, 176, 232, 302, 214, 338, 44, 123, 25, 263, 62, 173, 246, 292, 118, 166, 89, 12, 213, 208];
+    const dates = sample.concat(Array.from({ length: roomLimit - sample.length }, () => randomIndex(calendar.length)));
     const room = $('#birthday-tiles');
+    const slider = $('#birthday-size');
     const add = $('#add-person');
-    const reset = $('#clear-room');
     const x = n => 1 + n * 298 / roomLimit;
     const y = chance => 123 - chance * 122;
     const trace = birthdayProbabilities.map((p, n) => x(n) + ' ' + y(p)).join(' L');
     $('#birthday-curve').setAttribute('d', 'M' + trace);
     $('#birthday-area').setAttribute('d', 'M' + trace + ' L299 123 Z');
 
-    function render(newFrom = people.length) {
-      const n = people.length;
-      const counts = new Map();
-      for (const day of people) counts.set(day, (counts.get(day) || 0) + 1);
-      const hasMatch = counts.size < n;
-      room.replaceChildren(...people.map((day, index) => {
+    function render() {
+      const n = Number(slider.value);
+      const people = dates.slice(0, n);
+      const frequencies = new Map();
+      for (const day of people) frequencies.set(day, (frequencies.get(day) || 0) + 1);
+      room.replaceChildren(...people.map(day => {
         const date = calendar[day];
         const tile = document.createElement('li');
-        const match = counts.get(day) > 1;
+        const match = frequencies.get(day) > 1;
         tile.classList.toggle('match', match);
-        tile.classList.toggle('new-person', index >= newFrom);
-        tile.textContent = (match ? '★ ' : '') + date.tile;
+        tile.textContent = date.tile;
         tile.setAttribute('aria-label', L(date.spoken) + (match ? ' · ' + L(birthdayMessages.mark) : ''));
         return tile;
       }));
-      room.hidden = reset.hidden = n === 0;
-      const status = n === 0 ? birthdayMessages.empty : hasMatch ? birthdayMessages.match : birthdayMessages.clear;
-      $('#birthday-note').textContent = L(status) + (n === roomLimit ? ' ' + L(birthdayMessages.full) : '');
-      $('#birthday-guess').hidden = n === 0 || !!prediction;
-      $('#birthday-result').hidden = $('#birthday-why').hidden = !prediction;
-      if (prediction) {
-        $('#birthday-reveal').textContent = L(birthdayMessages[prediction]) + ' ' + L(birthdayMessages.threshold);
-      }
+      const status = n === 0 ? birthdayMessages.empty
+        : frequencies.size < n ? birthdayMessages.match : birthdayMessages.clear;
+      const note = $('#birthday-note');
+      if (note.textContent !== L(status)) note.textContent = L(status);
       $('#birthday-pairs').textContent = L(birthdayPairs(n));
       $('#birthday-chance').textContent = L(birthdayChance(n));
+      $('#birthday-count').textContent = n;
+      $('#birthday-banner').textContent = L(birthdayBanner(n));
       $('#birthday-dot').setAttribute('cx', x(n));
       $('#birthday-dot').setAttribute('cy', y(birthdayProbabilities[n]));
-      add.disabled = n >= (prediction ? roomLimit : 22);
+      add.setAttribute('aria-disabled', String(n === roomLimit));
     }
 
-    function fill(target) {
-      const previousSize = people.length;
-      while (people.length < target) people.push(Math.floor(Math.random() * calendar.length));
-      render(previousSize);
-    }
-
+    slider.addEventListener('input', render);
     add.addEventListener('click', () => {
-      fill(people.length + 1);
-      if (add.disabled) focus(prediction ? reset : $('[data-birthday-guess]'));
+      if (+slider.value === roomLimit) return;
+      slider.stepUp();
+      render();
+      room.scrollTop = room.scrollHeight;
     });
-    $$('[data-birthday-guess]').forEach(button => button.addEventListener('click', () => {
-      prediction = button.dataset.birthdayGuess;
-      fill(23);
-      focus($('#birthday-reveal'));
-    }));
-    $('#birthday-reveal').tabIndex = -1;
-    reset.addEventListener('click', () => {
-      people.length = 0;
-      prediction = null;
-      $('#birthday-why').open = false;
+    $('#clear-room').addEventListener('click', () => {
+      for (let i = 0; i < dates.length; i++) dates[i] = randomIndex(calendar.length);
+      room.scrollTop = 0;
       render();
-      focus(add);
-    });
-    Lab.onLang(() => render());
-  }
-
-  const raceChecks = 6;
-  const raceMessages = {
-    start: bilingual('The tortoise is eight meters ahead. Will the runner catch up?', '乌龟领先 8 米。跑得快的人能追上吗？'),
-    first: bilingual('Four seconds later, the tortoise is still ahead.', '4 秒后，乌龟仍在前面。'),
-    last: bilingual('The gap keeps halving. What happens at eight seconds?', '差距一直减半。到了第 8 秒会怎样？'),
-    catch: bilingual('★ Caught! Both racers reach 16 meters at exactly 8 seconds.', '★ 追上了！正好 8 秒，两位选手都到达 16 米处。'),
-    surprise: bilingual('Surprise! After 8 seconds, both racers reach the same spot, 16 meters from the start.', '出乎意料吧！正好 8 秒，两位选手都到达 16 米处。')
-  };
-  const legTime = step => 8 / 2 ** step;
-  const raceLeg = step => {
-    const duration = legTime(step);
-    return bilingual('This leg took ' + duration + (duration === 1 ? ' second.' : ' seconds.'), '这一段用了 ' + duration + ' 秒。');
-  };
-  const raceClock = gap => bilingual('Time: ' + (8 - gap) + ' s · Gap: ' + gap + ' m', '用时 ' + (8 - gap) + ' 秒 · 相距 ' + gap + ' 米');
-
-  function mountRace() {
-    let step = 0;
-    let prediction = null;
-    let caught = false;
-    const next = $('#race-step');
-    const jump = $('#race-catch');
-    const reset = $('#race-reset');
-
-    function render() {
-      const gap = caught ? 0 : legTime(step);
-      const time = 8 - gap;
-      $('#race-time').textContent = L(raceClock(gap));
-      $('#achilles-lane').style.setProperty('--progress', time / 8);
-      $('#tortoise-lane').style.setProperty('--progress', (8 + time) / 16);
-      const slices = Array.from({ length: caught ? raceChecks + 1 : step }, (_, i) => {
-        const slice = document.createElement('i');
-        slice.style.setProperty('--slice', 100 / 2 ** Math.min(i + 1, raceChecks) + '%');
-        return slice;
-      });
-      $('#race-slices').replaceChildren(...slices);
-      const note = caught ? L(prediction === 'catch' ? raceMessages.catch : raceMessages.surprise)
-        : step === 0 ? L(raceMessages.start)
-        : step === 1 ? L(raceMessages.first)
-        : L(raceLeg(step)) + (step === raceChecks ? ' ' + L(raceMessages.last) : '');
-      $('#race-note').textContent = note;
-      $('#race-guess').hidden = !!step;
-      $('#race-actions').hidden = $('#race-clock').hidden = !step;
-      next.hidden = caught || step === raceChecks;
-      jump.hidden = caught || step < 3;
-      $('#race-why').hidden = !caught;
-    }
-
-    $$('[data-race-guess]').forEach(button => button.addEventListener('click', () => {
-      prediction = button.dataset.raceGuess;
-      step = 1;
-      render();
-      focus(next);
-    }));
-    next.addEventListener('click', () => {
-      step++;
-      render();
-      if (next.hidden) focus(jump);
-    });
-    jump.addEventListener('click', () => {
-      caught = true;
-      render();
-      focus(reset);
-    });
-    reset.addEventListener('click', () => {
-      step = 0;
-      caught = false;
-      $('#race-why').open = false;
-      render();
-      focus($('[data-race-guess]'));
     });
     Lab.onLang(render);
+  }
+
+  const raceChecks = [0, 4, 6, 7, 7.5, 7.75, 7.875, 8];
+  const raceMessages = {
+    start: bilingual('The tortoise starts eight meters ahead.', '乌龟出发时领先 8 米。'),
+    running: bilingual('The gap shrinks by one meter each second.', '两位选手每秒缩短 1 米的差距。'),
+    catch: bilingual('★ They meet at the 16-meter mark.', '★ 两位选手在 16 米处相遇。'),
+    play: bilingual('Play race', '播放赛跑'),
+    pause: bilingual('Pause race', '暂停赛跑')
+  };
+  const raceTime = time => bilingual(time + ' s', time + ' 秒');
+  const raceGap = gap => bilingual('Gap: ' + gap + (gap === 1 ? ' meter.' : ' meters.'), '相距 ' + gap + ' 米。');
+  const legTime = time => bilingual('This leg took ' + time + (time === 1 ? ' second.' : ' seconds.'), '这一段用了 ' + time + ' 秒。');
+
+  function raceNote(time) {
+    if (time === 0) return raceMessages.start;
+    if (time === 8) return raceMessages.catch;
+    const checkpoint = raceChecks.indexOf(time);
+    const gap = raceGap(8 - time);
+    return checkpoint < 0 ? gap : join(legTime(time - raceChecks[checkpoint - 1]), gap);
+  }
+
+  function mountRace() {
+    const slider = $('#race-scrub');
+    const play = $('#race-play');
+    const note = $('#race-note');
+    const output = $('#race-time');
+    const runner = $('.runner', $('#achilles-lane'));
+    const tortoise = $('.runner', $('#tortoise-lane'));
+    const slices = $$('#race-slices i');
+    const track = $('#race-slices');
+    let frame = 0;
+    let observer;
+
+    function renderTime(time) {
+      runner.style.setProperty('--position', time / 8);
+      tortoise.style.setProperty('--position', (8 + time) / 16);
+      track.style.setProperty('--fill', time / 8);
+      const markedTime = Math.round(time * 8) / 8;
+      if (+slider.value !== markedTime) slider.value = markedTime;
+      const label = L(raceTime(markedTime));
+      if (output.textContent !== label) {
+        output.textContent = label;
+        slider.setAttribute('aria-valuetext', label);
+      }
+    }
+
+    function renderState() {
+      play.textContent = L(frame ? raceMessages.pause : raceMessages.play);
+      note.textContent = L(frame ? raceMessages.running : raceNote(+slider.value));
+    }
+
+    function moveTo(time) {
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+      frame = 0;
+      renderTime(time);
+      renderState();
+    }
+
+    function start() {
+      const from = +slider.value === 8 ? 0 : +slider.value;
+      if (reducedMotion.matches) {
+        moveTo(8);
+        return;
+      }
+      const startTime = performance.now();
+      function animate(now) {
+        const time = Math.min(8, from + Math.max(0, now - startTime) / 500);
+        if (time >= 8) {
+          moveTo(8);
+          return;
+        }
+        renderTime(time);
+        frame = requestAnimationFrame(animate);
+      }
+      frame = requestAnimationFrame(animate);
+      renderState();
+    }
+
+    slices.forEach((slice, i) => {
+      const length = raceChecks[i + 1] - raceChecks[i];
+      slice.style.setProperty('--slice', length / 8 * 100 + '%');
+    });
+    play.addEventListener('click', () => {
+      observer?.disconnect();
+      if (frame) moveTo(+slider.value);
+      else start();
+    });
+    slider.addEventListener('input', () => moveTo(+slider.value));
+    $('#race-step').addEventListener('click', () => moveTo(raceChecks.find(time => time > +slider.value) ?? 0));
+    $('#race-catch').addEventListener('click', () => moveTo(8));
+    $('#race-reset').addEventListener('click', () => moveTo(0));
+    reducedMotion.addEventListener('change', event => {
+      if (event.matches && frame) moveTo(+slider.value);
+    });
+    Lab.onLang(() => { renderTime(+slider.value); renderState(); });
+
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        observer.disconnect();
+        if (!reducedMotion.matches) start();
+      }, { threshold: .35 });
+      observer.observe($('.race-stage'));
+    }
   }
 
   const distances = [
@@ -321,77 +350,60 @@
     { title: bilingual('Far', '远投'), amberRate: 40, blueRate: 30 }
   ];
   const teamMessages = {
-    amber: bilingual('Amber now leads both overall and at each distance.', '琥珀队现在总命中率领先，近投和远投也领先。'),
-    blue: bilingual('Blue leads overall. Amber still leads at both distances.', '蓝队总命中率领先。琥珀队的近投和远投依然领先。'),
-    tie: bilingual('★ You found the tie! Amber still leads at both distances.', '★ 找到平局了！琥珀队的近投和远投依然领先。'),
-    guessedAmber: bilingual('Surprise: Blue wins overall, 70% to 50%.', '结果反转了！蓝队总命中率以 70% 领先琥珀队的 50%。'),
-    guessedBlue: bilingual('★ You spotted the flip! Blue wins overall, 70% to 50%.', '★ 猜中了反转！蓝队总命中率以 70% 领先琥珀队的 50%。')
+    amber: bilingual('Amber leads overall and at both distances.', '琥珀队总成绩领先，近投和远投也领先。'),
+    blue: bilingual('Blue leads overall. Amber leads at both distances.', '蓝队总成绩领先。琥珀队近投和远投都领先。'),
+    tie: bilingual('★ A tie overall. Amber still leads at both distances.', '★ 总成绩打平。琥珀队近投和远投依然领先。')
   };
   const teamMixes = Array.from({ length: 9 }, (_, i) => 10 * (i + 1));
   const teamRates = (near, distance) => {
     const amberShots = distance === distances[0] ? near : 100 - near;
     return [amberShots, 100 - amberShots].map((shots, team) => {
       const rate = team === 0 ? distance.amberRate : distance.blueRate;
-      const made = shots * rate / 100;
-      return { shots, rate, made };
+      return { shots, rate, made: shots * rate / 100 };
     });
   };
   const shotCell = ({ made, shots, rate }) => bilingual(made + ' of ' + shots + ' (' + rate + '%)', '投 ' + shots + ' 次，命中 ' + made + ' 次（' + rate + '%）');
-  const mixResult = ([amber, blue]) => bilingual('Overall: Amber ' + amber + '%, Blue ' + blue + '%.', '总命中率：琥珀队 ' + amber + '%，蓝队 ' + blue + '%。');
+  const teamResult = ([amber, blue]) => amber === blue ? teamMessages.tie : amber > blue ? teamMessages.amber : teamMessages.blue;
 
   function mountTeams() {
     const slider = $('#team-mix');
-    const options = $('#team-options');
-    let prediction = null;
+    const rows = distances.map(() => {
+      const row = document.createElement('tr');
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      row.append(heading, document.createElement('td'), document.createElement('td'));
+      return row;
+    });
+    $('#shot-rows').append(...rows);
 
     function render() {
       const near = Number(slider.value);
       const totals = [0, 0];
-      const rows = distances.map(distance => {
-        const row = document.createElement('tr');
-        const heading = document.createElement('th');
-        heading.scope = 'row';
-        heading.textContent = L(distance.title);
-        row.append(heading);
+      distances.forEach((distance, i) => {
+        const cells = rows[i].children;
+        cells[0].textContent = L(distance.title);
         teamRates(near, distance).forEach((result, team) => {
           totals[team] += result.made;
-          const data = document.createElement('td');
-          const percentage = document.createElement('span');
-          percentage.textContent = result.rate + '%';
-          data.append(result.made + '/' + result.shots, percentage);
-          data.setAttribute('aria-label', L(shotCell(result)));
-          row.append(data);
+          const cell = cells[team + 1];
+          cell.textContent = result.made + '/' + result.shots;
+          cell.setAttribute('aria-label', L(shotCell(result)));
         });
-        return row;
       });
-      $('#shot-rows').replaceChildren(...rows);
       $('#mix-value').textContent = near + '%';
       slider.setAttribute('aria-valuetext', near + '%');
       ['amber', 'blue'].forEach((team, i) => {
         $('#' + team + '-total').textContent = totals[i] + '%';
-        $('#' + team + '-bar').style.width = totals[i] + '%';
+        $('#' + team + '-bar').style.setProperty('--fill', totals[i] / 100);
       });
-      const message = totals[0] === totals[1] ? teamMessages.tie : totals[0] > totals[1] ? teamMessages.amber : teamMessages.blue;
-      $('#simpson-note').textContent = near === 20
-        ? L(prediction === 'blue' ? teamMessages.guessedBlue : teamMessages.guessedAmber) : L(message);
-      $('#mix-feedback').textContent = L(mixResult(totals)) + ' ' + L(message);
-      $('#team-guess').hidden = !!prediction;
-      $('#team-result').hidden = options.hidden = !prediction;
+      const note = $('#mix-feedback');
+      const message = L(teamResult(totals));
+      if (note.textContent !== message) note.textContent = message;
     }
 
     slider.addEventListener('input', render);
-    $$('[data-team-guess]').forEach(button => button.addEventListener('click', () => {
-      prediction = button.dataset.teamGuess;
-      render();
-      focus($('#simpson-note'));
-    }));
-    $('#simpson-note').tabIndex = -1;
     $('#team-reset').addEventListener('click', () => {
-      prediction = null;
       slider.value = 20;
-      options.open = false;
       render();
-      focus($('[data-team-guess]'));
     });
     Lab.onLang(render);
   }
@@ -399,85 +411,54 @@
   const logicPuzzles = {
     liar: {
       rule: bilingual('“This sentence is false.”', '“这句话是假的。”'),
-      question: bilingual('What happens if you start here?', '从哪一个答案开始？'),
-      yes: bilingual('True', '真'),
-      no: bilingual('False', '假'),
-      yesReason: bilingual('If it’s true, its claim is right. The claim says the sentence is false.', '如果它是真的，它说的就对。可它说这句话是假的。'),
-      noReason: bilingual('If it’s false, the claim that it’s false turns out to be true.', '如果它是假的，“这句话是假的”就说对了。'),
-      insight: bilingual('★ You traced the liar paradox. Each answer forces its opposite.', '★ 你走完了说谎者悖论的循环。每个答案都会推出相反的答案。')
+      left: bilingual('True', '真'),
+      right: bilingual('False', '假'),
+      forward: bilingual('If it’s true, its claim holds. Its claim says the sentence is false.', '如果这句话是真的，它说的就对。可它说自己是假的。'),
+      back: bilingual('If it’s false, then its claim that it’s false is true.', '如果这句话是假的，那么它说自己是假的就说对了。'),
+      insight: bilingual('★ Both assumptions lead to their opposites.', '★ 两种假设都推出了相反的结论。')
     },
     barber: {
       rule: bilingual('The village barber shaves every villager who skips shaving themselves. He shaves only those villagers.', '村里的理发师给所有不自己刮胡子的村民刮胡子。他只给这些人刮。'),
-      question: bilingual('The barber lives there too. Does he shave himself?', '理发师也住在村里。他给自己刮胡子吗？'),
-      yes: bilingual('He does', '给自己刮'),
-      no: bilingual('He doesn’t', '不给自己刮'),
-      yesReason: bilingual('He shaves himself. The rule says to leave everyone in that group alone.', '他给自己刮。可按规则，自己刮胡子的人都不归他管。'),
-      noReason: bilingual('He skips shaving himself. The rule says he must shave everyone in that group.', '他不给自己刮。可按规则，他得给所有不自己刮胡子的人刮。'),
-      insight: bilingual('★ Both answers clash with the rule. A barber who follows it cannot exist.', '★ 两种答案都和规则冲突。遵守这条规则的理发师不可能存在。')
+      left: bilingual('Shaves himself', '给自己刮'),
+      right: bilingual('Skips himself', '不给自己刮'),
+      forward: bilingual('If he shaves himself, the rule puts him in the group he must leave alone.', '如果他给自己刮，按规则，他就不该给自己刮。'),
+      back: bilingual('If he skips himself, the rule puts him in the group he must shave.', '如果他不给自己刮，按规则，他就得给自己刮。'),
+      insight: bilingual('★ Both paths clash with the rule. No villager can be this barber.', '★ 两条路都和规则冲突。村里不可能有这样的理发师。')
     }
-  };
-  const logicLabels = {
-    barber: bilingual('Try the barber puzzle', '试试理发师谜题'),
-    liar: bilingual('Back to the liar puzzle', '回到说谎者谜题')
   };
 
   function mountLogic() {
-    let puzzle = 'liar';
-    let assumption = null;
-    let unlocked = false;
-    const tried = new Set();
-    const other = $('#logic-other');
+    const example = $('#logic-example');
+    const track = $('#logic-track');
+    const [first, second] = $$('.logic-node', track);
+    let steps = 0;
 
     function render() {
-      const text = logicPuzzles[puzzle];
-      const selected = assumption != null;
-      const looped = tried.size === 2;
-      for (const key of ['rule', 'question', 'yes', 'no']) {
-        $('#logic-' + key).textContent = L(text[key]);
+      const text = logicPuzzles[example.value];
+      const forward = steps % 2 === 0;
+      track.dataset.direction = forward ? 'forward' : 'back';
+      first.setAttribute('aria-current', forward ? 'step' : 'false');
+      second.setAttribute('aria-current', forward ? 'false' : 'step');
+      for (const key of ['rule', 'left', 'right']) {
+        const element = $('#logic-' + key);
+        if (element.textContent !== L(text[key])) element.textContent = L(text[key]);
       }
-      $('#logic-yes').setAttribute('aria-pressed', String(assumption === true));
-      $('#logic-no').setAttribute('aria-pressed', String(assumption === false));
-      $('#logic-answer').hidden = !selected;
-      $('#logic-tip').hidden = !looped;
-      $('#logic-why').hidden = !unlocked;
-      other.hidden = !unlocked;
-      other.textContent = L(logicLabels[puzzle === 'liar' ? 'barber' : 'liar']);
-      if (selected) {
-        $('#logic-from').textContent = L(assumption ? text.yes : text.no);
-        $('#logic-to').textContent = L(assumption ? text.no : text.yes);
-        $('#logic-reason').textContent = L(assumption ? text.yesReason : text.noReason);
-        $('#logic-tip').textContent = looped ? L(text.insight) : '';
-        const chain = $('.logic-chain');
-        chain.classList.remove('traced');
-        requestAnimationFrame(() => chain.classList.add('traced'));
-      }
-    }
-
-    function choose(answer) {
-      assumption = answer;
-      tried.add(answer);
-      if (tried.size === 2) unlocked = true;
-      render();
+      $('#logic-reason').textContent = L(forward ? text.forward : text.back);
+      const insight = $('#logic-tip');
+      const message = steps >= 2 ? L(text.insight) : '';
+      if (insight.textContent !== message) insight.textContent = message;
     }
 
     function reset() {
-      assumption = null;
-      tried.clear();
+      steps = 0;
       render();
-      focus($('#logic-yes'));
     }
 
-    $('#logic-yes').addEventListener('click', () => choose(true));
-    $('#logic-no').addEventListener('click', () => choose(false));
-    $('#logic-follow').addEventListener('click', () => choose(!assumption));
+    $('#logic-follow').addEventListener('click', () => { steps++; render(); });
     $('#logic-reset').addEventListener('click', reset);
-    other.addEventListener('click', () => {
-      puzzle = puzzle === 'liar' ? 'barber' : 'liar';
-      reset();
-    });
+    example.addEventListener('change', reset);
     Lab.onLang(render);
   }
-
 
   const media = [
     {
@@ -491,8 +472,8 @@
     {
       src: 'paradoxes/birthday-candles.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Blue_candles_on_birthday_cake.jpg',
-      en: 'Birthday candles. Could two people at the party share a date?',
-      zh: '生日蜡烛。参加聚会的人中，会有两个人同一天生日吗？',
+      en: 'Blue candles on a birthday cake.',
+      zh: '生日蛋糕上的蓝色蜡烛。',
       credit: 'Joey Gannon',
       license: 'CC BY-SA 2.0'
     },
@@ -605,6 +586,7 @@
         caption.textContent = L(item);
         $('.lp-cap > b', card).replaceWith(caption);
         const credit = $('.lp-credit', card);
+        credit.setAttribute('data-noread', '');
         credit.replaceChildren(L(credits[i]));
         if (item.page) {
           const link = document.createElement('a');
@@ -703,67 +685,41 @@
     '数学课外拓展 · 联系概率初步、数据分析与逻辑推理。');
 
   function registerSpeech() {
-    const staticTexts = $$('[data-zh]', $('#paradox-lesson')).map(el => bilingual(el.dataset.en ?? el.textContent, el.dataset.zh));
-    const heroTitle = bilingual('Paradoxes When common sense fails', '悖论当常识失灵时');
-    const numbers = ['0', '4', '8', '12', '16', '23', '60', '0%', '50%', '100%'];
-    const formulas = ['1 − (364/365 × 363/365 × … × 343/365) ≈ 50.73%', '4 + 2 + 1 + ½ + … = 8'];
+    const staticTexts = $$('[data-zh]', $('#paradox-lesson'))
+      .filter(el => !el.closest('[data-noread]'))
+      .map(el => bilingual(el.dataset.en ?? el.textContent, el.dataset.zh));
     const states = [
-      heroTitle, footerText, bilingual('Skip to the games', '跳到五个游戏'),
-      ...numbers.concat(formulas).map(text => bilingual(text, text)),
-      ...Object.values(doorMessages), ...doorNames, ...Object.values(birthdayMessages),
-      ...Object.values(raceMessages), ...Object.values(teamMessages), ...distances.map(distance => distance.title),
-      ...Object.values(logicPuzzles).flatMap(Object.values), ...Object.values(logicLabels),
-      ...media, ...Object.values(mediaLabels), ...Object.values(quizLabels)
+      footerText, bilingual('Skip to the exhibits', '跳到悖论展厅'),
+      ...Object.values(doorMessages), ...doorNames, ...batchSizes.map(roundHeading),
+      ...Object.values(birthdayMessages), ...Object.values(raceMessages), ...Object.values(teamMessages),
+      ...distances.map(distance => distance.title), ...Object.values(logicPuzzles).flatMap(Object.values),
+      ...media, mediaLabels.close, mediaLabels.enlarge, mediaLabels.play, mediaLabels.source,
+      mediaLabels.watch, mediaLabels.fallback, ...Object.values(quizLabels),
+      ...[0, 4, 8, 12, 16, 18, 23, 32, 50, 60, 64, '0%', '50%', '100%', '50/100', '70/100'].map(both)
     ];
-    for (const size of batchSizes) {
-      states.push(roundHeading(size));
-      for (const message of [doorMessages.tie, doorMessages.rightGuess, doorMessages.otherLeads]) {
-        const heading = roundHeading(size);
-        states.push(bilingual(heading.en + ' ' + message.en, heading.zh + ' ' + message.zh));
-      }
-    }
-    for (let n = 0; n <= roomLimit; n++) states.push(birthdayPairs(n), birthdayChance(n));
-    for (const branch of ['above', 'below']) {
-      const note = birthdayMessages[branch];
-      states.push(bilingual(note.en + ' ' + birthdayMessages.threshold.en, note.zh + ' ' + birthdayMessages.threshold.zh));
-    }
-    for (const status of [birthdayMessages.match, birthdayMessages.clear]) {
-      states.push(bilingual(status.en + ' ' + birthdayMessages.full.en, status.zh + ' ' + birthdayMessages.full.zh));
-    }
-    for (let step = 0; step <= raceChecks; step++) {
-      states.push(raceClock(legTime(step)));
-      if (step > 1) states.push(raceLeg(step));
-    }
-    const finalLeg = raceLeg(raceChecks);
-    states.push(raceClock(0), bilingual(finalLeg.en + ' ' + raceMessages.last.en, finalLeg.zh + ' ' + raceMessages.last.zh));
+    for (let n = 0; n <= roomLimit; n++) states.push(both(n), birthdayBanner(n), birthdayPairs(n), birthdayChance(n));
+    for (let i = 0; i <= 64; i++) states.push(raceTime(i / 8), raceNote(i / 8));
     for (const near of teamMixes) {
-      const percent = near + '%';
-      states.push(bilingual(percent, percent));
       const totals = [0, 0];
+      states.push(both(near + '%'));
       for (const distance of distances) {
         teamRates(near, distance).forEach((result, team) => {
-          const fractions = result.made + '/' + result.shots + ' ' + result.rate + '%';
-          states.push(shotCell(result), bilingual(fractions, fractions));
+          states.push(shotCell(result), both(result.made + '/' + result.shots));
           totals[team] += result.made;
         });
       }
-      const label = mixResult(totals);
-      const result = totals[0] === totals[1] ? teamMessages.tie : totals[0] > totals[1] ? teamMessages.amber : teamMessages.blue;
-      states.push(label, bilingual(label.en + ' ' + result.en, label.zh + ' ' + result.zh));
-      totals.forEach(total => states.push(bilingual(total + '%', total + '%')));
+      totals.forEach(total => states.push(both(total + '%')));
     }
     Lab.readAll(() => speechRows([...staticTexts, ...states]));
-    if (Lab.collectAll) {
-      Lab.registerPool(() => speechRows(calendar.flatMap(date => [
-        date.spoken, bilingual(date.tile, date.tile), bilingual('★ ' + date.tile, '★ ' + date.tile),
-        bilingual(date.spoken.en + ' · ' + birthdayMessages.mark.en, date.spoken.zh + ' · ' + birthdayMessages.mark.zh)
-      ])));
-      Lab.registerPool(() => speechRows([
-        ...quiz.flatMap(item => [item.q, ...item.options, item.explain, quizReview(item.options[item.answer])]),
-        ...quiz.map((_, i) => quizCounter(i + 1, quiz.length)),
-        ...Array.from({ length: quiz.length + 1 }, (_, score) => quizScore(score, quiz.length))
-      ]));
-    }
+    Lab.registerPool(() => speechRows(calendar.flatMap(date => [
+      date.spoken, both(date.tile),
+      bilingual(date.spoken.en + ' · ' + birthdayMessages.mark.en, date.spoken.zh + ' · ' + birthdayMessages.mark.zh)
+    ])));
+    Lab.registerPool(() => speechRows([
+      ...quiz.flatMap(item => [item.q, ...item.options, item.explain, quizReview(item.options[item.answer])]),
+      ...quiz.map((_, i) => quizCounter(i + 1, quiz.length)),
+      ...Array.from({ length: quiz.length + 1 }, (_, score) => quizScore(score, quiz.length))
+    ]));
   }
 
   Lab.ready(() => {

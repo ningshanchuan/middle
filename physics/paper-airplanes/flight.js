@@ -16,48 +16,32 @@
     curriculum: pair('Physics enrichment', '物理课外拓展'),
     readVoice: pair('Read-aloud voice', '朗读声音'),
     nasaLift: pair('How wings create lift · NASA', '机翼怎样产生升力 · NASA'),
-    firstHead: pair('Take the first flight', '第一趟试飞'),
-    first: pair('Glide or dive? Tap your guess to launch.', '滑翔还是下扎？点一个猜想，马上试飞。'),
-    secondHead: pair('Aim it higher', '抬高机头再试'),
-    second: pair('Will a steep throw fly farther or fall short? Tap to test.', '斜着往高处抛，会飞得更远还是更近？点一下验证。'),
-    freeHead: pair('Find the landing zone', '瞄准着陆区'),
-    trails: pair('Solid orange shows this flight. Dashed blue shows the previous one.', '橙色实线是这次的轨迹，蓝色虚线是上一次的轨迹。'),
-    ready: pair('Ready for launch', '等待起飞'),
+    demoTrail: pair('Solid line: current flight. Dashed: 35° throw at 5.5 m/s.', '实线：当前航线。虚线：以 5.5 米/秒、35° 出手。'),
+    trails: pair('Solid line: current flight. Dashed line: comparison flight.', '实线是当前航线，虚线是用来对比的航线。'),
+    ready: pair('Flight preview', '航线预览'),
     airborne: pair('In flight', '飞行中'),
     landed: pair('Replay', '飞行回放'),
-    launch: pair('Launch', '起飞'),
-    again: pair('Launch again', '再飞一次'),
     side: pair('Side view', '侧视图'),
     space: pair('3D view', '立体视图'),
     glide: pair('Smooth glide. The plane loses height slowly as it moves forward.', '平稳滑翔。飞机向前飞，同时慢慢降低高度。'),
     dive: pair('The nose dipped fast. Try a lighter nose or bend both rear edges slightly up.', '机头很快扎了下去。试试减轻机头，或把两侧后缘稍稍上弯。'),
     stall: pair('The wings met the air too steeply and lost lift. That’s a stall.', '机翼迎着气流的角度太大，升力减小了。这叫失速。'),
     onTarget: pair('★ Landed in the 7–8 m zone!', '★ 落在 7–8 米目标区内！'),
-    glideMatch: pair('You called it. The nose stayed steady.', '猜中了！机头稳稳朝前。'),
-    glideSurprise: pair('Look how gently the nose dropped.', '看，机头只是缓缓降低。'),
-    steepMatch: pair('You called it. Higher launch, shorter flight!', '猜中了！抛得更高，反而飞得更近。'),
-    steepSurprise: pair('Surprise! It climbed higher and landed closer.', '没想到吧！它飞得更高，却落得更近。'),
-    preview: pair('Setup changed. Fly to test it.', '设置已更改。再飞一次，看看有什么变化。'),
-    forcePending: pair('Fly once to see the arrows in replay.', '先试飞一次，就能在回放中看受力箭头。'),
+    preview: pair('The solid line previews this setup.', '实线预览这组设置的航线。'),
+    demo: pair('The shallow throw lands farther down the runway.', '平缓出手，落地点更远。'),
     nextFold: pair('Next fold', '下一步'),
     startFold: pair('Start over', '从头再折'),
     playFold: pair('Auto-play folds', '自动播放折法'),
     pauseFold: pair('Pause folds', '暂停播放'),
     foldDone: pair('★ Ready to fly!', '★ 折好了，准备试飞！'),
-    balanceMatch: pair('You called it! The balance point moved toward the clip.', '猜中了！平衡点向着回形针移动了。'),
-    balanceSurprise: pair('Look at the ring. The balance point moved toward the clip.', '对比圆环。平衡点其实向着回形针移动了。'),
-    balanceName: pair('The balance point is called the center of gravity.', '这个平衡点叫作重心。'),
     balanceBefore: pair('The balance point sits ahead of the reference. A small nose dip can settle out.', '平衡点在参考线前方。机头小幅下俯后，飞机有机会恢复平稳。'),
     balanceNear: pair('The balance point is near the reference. Small changes can make the nose less steady.', '平衡点靠近参考线。一点小变化就可能让机头不够稳定。'),
-    balanceAfter: pair('The balance point moved behind the reference. A small tilt can grow.', '平衡点移到了参考线后方。机头的一点偏转可能越来越大。'),
+    balanceAfter: pair('The balance point is behind the reference. A small tilt can grow.', '平衡点在参考线后方。机头的一点偏转可能越来越大。'),
     empty: pair('Ready for your first flight', '等你记录第一次实飞'),
-    sampleEmpty: pair('Pick a team to reveal the flights', '选一组，揭晓飞行成绩'),
     sampleCaption: pair('Dots show each flight. Diamonds mark the average distance for each group.', '圆点代表单次飞行，菱形代表该组的平均距离。'),
-    sampleWait: pair('Guess first. Then look for two diamonds on this chart.', '先猜一猜，再到图里找两个菱形。'),
     logWait: pair('Add a flight to see its distance plotted here.', '记录一次实飞，就能在这里看到它的距离。'),
-    sampleMatch: pair('You called it! No clip averaged 5 m. One clip averaged 4 m.', '猜中了！不夹时平均飞 5 米，夹一枚时平均飞 4 米。'),
-    sampleSurprise: pair('The clip flew farthest once. No clip won on average, 5 m to 4 m.', '夹回形针时飞出过最远的一次，但平均是 4 米，比不夹时的 5 米近。'),
-    sampleGroups: pair('0 clips and 1 clip', '不夹回形针与夹一枚'),
+    sampleGroups: pair('Clips on the nose', '机头回形针数量'),
+    designLabel: pair('Plane design', '纸飞机机型'),
     quizRight: pair('You got it!', '答对了！'),
     quizTry: pair('Good try. The best answer is ', '再想一想。更合适的答案是：'),
     chartY: pair('Distance (m)', '距离（米）'),
@@ -71,12 +55,8 @@
     remove: pair('Remove', '删除'),
     full: pair('This set has 60 trials. Remove a row to record another.', '这组已有 60 次记录。删除一行后可以继续记录。'),
     saveFail: pair('This browser could not save the log across visits.', '此浏览器无法在下次访问时保留记录。'),
-    recordRight: pair('Very close! Almost one soccer field from goal to goal.', '很接近！差不多有一个足球场两门之间那么远。'),
-    recordLow: pair('It went much farther. Think of almost a whole soccer field.', '比这个远得多。差不多飞过了整个足球场。'),
-    recordHigh: pair('That is about twice the record. One soccer field is closer.', '这个数字约是纪录的两倍。一个足球场的长度更接近。'),
     flightPicture: pair('Animated paper airplane and landing field', '纸飞机与着陆场的飞行动画'),
     plotPicture: pair('Flight distance chart', '飞行距离图'),
-    samplePicture: pair('With no clip: 4, 5, 6 m. With one clip: 2, 3, 7 m.', '不夹时飞了 4、5、6 米。夹一枚时飞了 2、3、7 米。'),
     imageAlt: pair('An angled white paper airplane casts a dark shadow', '白色纸飞机斜放在桌面上，投下深色影子')
   };
   const units = {
@@ -88,16 +68,12 @@
   const settings = { ...defaultFlight };
   const channels = ['clips','trim','area','dihedral','speed','angle'];
   const view = PaperField.create($('#airfield'), { unit: () => L(units.m) });
-  let current = PaperFlight.integrate(settings), last = null, previous = null;
-  let frame = 0, flying = false, phase = 0, camera3D = false, visible = 0;
-  let result = [], showForces = false, completeFlight;
-
-  const flightButtons = $$('[data-predict]');
-  const steepButtons = $$('[data-steep]');
-  const ghost = () => current === last ? previous : last;
+  const steepFlight = PaperFlight.integrate({ ...defaultFlight, angle:35 });
+  let current = PaperFlight.integrate(settings), previous = steepFlight, last = null;
+  let frame = 0, flying = false, camera3D = false, visible = 0, inspecting = false;
+  let result = [T.demo], showForces = false, completeFlight;
   const redrawFlight = () => {
-    const preview = !flying && current !== last;
-    view.draw(current, visible, ghost(), camera3D, showForces && !preview, preview, phase === 2);
+    view.draw(current, visible, previous, camera3D, showForces, !flying && !inspecting);
   };
   function statusLines(id, values) {
     const host = $(id);
@@ -127,30 +103,14 @@
     $('#flightDesign').value = String(settings.design);
   }
   function showFlight() {
-    $('#trimOptions').hidden = phase < 2;
-    $('#view').hidden = !last;
-    $('#landingNote').hidden = $('#landingGoal').hidden = phase < 2;
-    $('#flightMetrics').hidden = !last;
-    $('#replayRow').hidden = flying || !last || current !== last;
-    $('#predictions').hidden = phase !== 0;
-    $('#steepPredictions').hidden = phase !== 1;
-    $('#launchActions').hidden = phase === 0 && !flying;
-    $('#launch').hidden = phase < 2;
-    $('#forceLegend').hidden = !showForces || (!flying && current !== last) || visible === current.points.length - 1;
-    for (const button of [...flightButtons, ...steepButtons, $('#launch'), $('#launchTuned')]) {
-      button.setAttribute('aria-disabled', String(flying));
-    }
-    text('#launchLabel', last ? T.again : T.launch);
     text('#view', camera3D ? T.side : T.space);
-    text('#sceneStatus', flying ? T.airborne : current === last ? T.landed : T.ready);
-    text('#flightHeading', [T.firstHead, T.secondHead, T.freeHead][phase]);
-    text('#flightPrompt', [T.first, T.second, ''][phase]);
+    text('#sceneStatus', flying ? T.airborne : inspecting ? T.landed : T.ready);
     statusLines('#flightResult', result);
-    $('#traceKey').hidden = !ghost();
-    text('#traceKey', T.trails);
-    text('#forceStatus', showForces && !last ? T.forcePending : '');
-    const entries = [['rangeMetric','m',last?.end.x], ['timeMetric','s',last?.end.t], ['heightMetric','m',last?.peak]];
-    entries.forEach(([id, unit, value]) => text('#' + id, value == null || flying ? '—' : measure(value.toFixed(2), unit)));
+    text('#traceKey', previous === steepFlight && !last ? T.demoTrail : T.trails);
+    $('#forceLegend').classList.toggle('is-visible', showForces);
+    $('#forceLegend').setAttribute('aria-hidden', String(!showForces));
+    const entries = [['rangeMetric','m',current.end.x], ['timeMetric','s',current.end.t], ['heightMetric','m',current.peak]];
+    entries.forEach(([id, unit, value]) => text('#' + id, measure(value.toFixed(2), unit)));
     $('#airfield').setAttribute('aria-label', L(T.flightPicture));
     text('#replayTime', measure(current.points[visible].t.toFixed(2), 's'));
     $('#replay').setAttribute('aria-valuetext', $('#replayTime').textContent);
@@ -162,104 +122,106 @@
     flying = false;
     completeFlight = undefined;
   }
-  function prepareFlight(message = T.preview) {
+  function prepareFlight() {
     stopFlight();
+    previous = last || steepFlight;
     current = PaperFlight.integrate(settings);
     visible = 0;
-    result = [message];
+    inspecting = false;
+    $('#replay').value = 0;
+    result = [T.preview];
     showFlight();
   }
-  function launch(guess = null, trigger = null) {
-    if (flying) return;
-    if (phase === 1) settings.angle = 35;
+  function inspectAt(fraction) {
+    inspecting = true;
+    $('#replay').value = Math.round(fraction * 1000);
+    visible = Math.round(fraction * (current.points.length - 1));
+    showFlight();
+  }
+  function launch(demo = false) {
+    stopFlight();
+    previous = last && current !== last ? last : previous;
     current = PaperFlight.integrate(settings);
+    inspecting = false;
     visible = 0;
+    $('#replay').value = 0;
     const end = current.points.length - 1;
     function finish() {
       stopFlight();
-      previous = last;
-      last = current;
-      visible = end;
-      $('#replay').value = 1000;
-      const moveFocus = trigger && document.activeElement === trigger;
-      if (phase === 0) {
-        result = [guess === 'glide' ? T.glideMatch : T.glideSurprise];
-        phase = 1;
-      } else if (phase === 1) {
-        result = [guess === 'shorter' ? T.steepMatch : T.steepSurprise, T.stall];
-        phase = 2;
-        settings.angle = defaultFlight.angle;
-      } else {
-        result = landedInZone(current) ? [T.onTarget, T[current.outcome]] : [T[current.outcome]];
-      }
-      if (showForces) {
-        $('#replay').value = 440;
-        visible = Math.round(.44 * end);
-      }
-      showFlight();
-      if (moveFocus) (phase === 1 ? steepButtons[0] : $('#launch')).focus({ preventScroll:true });
+      if (!demo) last = current;
+      result = demo ? [T.demo] :
+        landedInZone(current) ? [T.onTarget, T[current.outcome]] : [T[current.outcome]];
+      inspectAt(showForces ? .44 : 1);
     }
     if (reduced.matches) { finish(); return; }
     flying = true;
     completeFlight = finish;
-    result = [];
+    result = demo ? [T.demo] : [T.airborne];
     showFlight();
     const start = performance.now();
+    const duration = current.end.t * (demo ? 1700 : 1100);
     function animate(now) {
-      const elapsed = (now - start) / 1100;
-      visible = Math.min(end, Math.floor(elapsed * 120));
+      visible = Math.min(end, Math.floor((now - start) / duration * end));
       if (visible === end) { finish(); return; }
       redrawFlight();
       frame = requestAnimationFrame(animate);
     }
     frame = requestAnimationFrame(animate);
   }
-  flightButtons.forEach(button => button.onclick = () => launch(button.dataset.predict, button));
-  steepButtons.forEach(button => button.onclick = () => launch(button.dataset.steep, button));
-  $('#launch').onclick = () => launch();
+  let openingPending = true;
+  function takeControl() { openingPending = false; }
+  $('#launch').onclick = () => { takeControl(); launch(); };
   $('#launchTuned').onclick = () => {
-    if (flying) return;
     $('#launch').focus({ preventScroll:true });
     $('#airfield').scrollIntoView({ block:'start', behavior:reduced.matches ? 'instant' : 'smooth' });
-    launch();
+    $('#launch').click();
   };
   $('#view').onclick = () => { camera3D = !camera3D; showFlight(); };
   $('#forces').onclick = () => {
+    takeControl();
     showForces = !showForces;
     $('#forces').setAttribute('aria-pressed', String(showForces));
-    if (showForces && last && !flying) {
-      current = last;
-      $('#replay').value = 440;
-      $('#replay').oninput();
+    if (showForces) {
+      if (flying) result = [T[current.outcome]];
+      stopFlight();
+      inspectAt(.44);
       $('#replay').focus({ preventScroll:true });
       $('#airfield').scrollIntoView({ block:'center', behavior:reduced.matches ? 'instant' : 'smooth' });
     } else showFlight();
   };
   $('#replay').oninput = () => {
-    visible = Math.round(+$('#replay').value / 1000 * (current.points.length - 1));
-    showFlight();
+    takeControl();
+    if (flying) result = [T[current.outcome]];
+    stopFlight();
+    inspectAt(+$('#replay').value / 1000);
   };
   $('#resetFlight').onclick = () => {
-    stopFlight();
+    takeControl();
     Object.assign(settings, defaultFlight);
-    last = previous = null;
-    current = PaperFlight.integrate(settings);
-    phase = 0;
+    last = null;
     camera3D = showForces = false;
-    visible = 0;
     $('#forces').setAttribute('aria-pressed', 'false');
-    $('#trimOptions').open = $('.more').open = false;
-    result = [];
-    showFlight();
-    flightButtons[0].focus({ preventScroll:true });
+    prepareFlight();
   };
   channels.forEach(channel => $('#' + channel).oninput = e => {
+    takeControl();
     settings[channel] = +e.currentTarget.value;
     prepareFlight();
   });
-  $('#flightDesign').onchange = e => { settings.design = +e.currentTarget.value; prepareFlight(); };
+  $('#flightDesign').onchange = e => {
+    takeControl();
+    settings.design = +e.currentTarget.value;
+    prepareFlight();
+  };
+  function startOpening() {
+    if (!openingPending) return;
+    openingPending = false;
+    if (reduced.matches) inspectAt(1);
+    else launch(true);
+  }
 
   let foldedDesign = 0, stepIndex = 0, foldTimer = 0, foldAnimationKey = '';
+  const wingLabels = [];
   const foldButtons = [];
   for (const [index, design] of designs.entries()) {
     const button = document.createElement('button');
@@ -270,8 +232,13 @@
     $('#foldChoices').append(button);
     foldButtons.push(button);
     addOption($('#flightDesign'), index, design.name);
+    const label = document.createElement('div');
+    label.innerHTML = icon(design) + '<span></span>';
+    $('#wingShapes').append(label);
+    wingLabels.push($('span', label));
   }
   const stepLabel = (i, max) => pair('Fold ' + (i + 1) + ' of ' + max, '第 ' + (i + 1) + ' 步，共 ' + max + ' 步');
+  const foldFraction = (i, max) => (i + 1) + ' / ' + max;
   function stopFolds() { clearInterval(foldTimer); foldTimer = 0; }
   function renderFolds() {
     const design = designs[foldedDesign], step = design.steps[stepIndex];
@@ -281,6 +248,12 @@
       $('span', button).textContent = L(designs[i].name);
     });
     text('#foldTitle', design.name);
+    $('#foldChoices').setAttribute('aria-label', L(T.designLabel));
+    wingLabels.forEach((label, i) => { label.textContent = L(designs[i].name); });
+    $('#foldSlide').max = design.steps.length;
+    $('#foldSlide').value = stepIndex + 1;
+    text('#foldReadout', foldFraction(stepIndex, design.steps.length));
+    $('#foldSlide').setAttribute('aria-valuetext', L(stepLabel(stepIndex, design.steps.length)));
     text('#foldStep', stepLabel(stepIndex, design.steps.length));
     text('#foldDirection', step.say);
     $('#foldProgress').max = design.steps.length;
@@ -300,6 +273,11 @@
     text('#foldPlay', foldTimer ? T.pauseFold : T.playFold);
     $('#flightDesign').querySelectorAll('option').forEach((option, i) => { option.textContent = L(designs[i].name); });
   }
+  $('#foldSlide').oninput = e => {
+    stopFolds();
+    stepIndex = +e.currentTarget.value - 1;
+    renderFolds();
+  };
   $('#foldBack').onclick = () => { stopFolds(); stepIndex = Math.max(0, stepIndex - 1); renderFolds(); };
   $('#foldNext').onclick = () => { stopFolds(); stepIndex = (stepIndex + 1) % designs[foldedDesign].steps.length; renderFolds(); };
   $('#foldReplay').onclick = () => { stopFolds(); foldAnimationKey = ''; renderFolds(); };
@@ -337,7 +315,7 @@
   $('#tryDesign').onclick = () => {
     // Enter free flight with this design and an independent set of throw controls.
     Object.assign(settings, defaultFlight);
-    phase = 2;
+    takeControl();
     settings.design = foldedDesign;
     prepareFlight();
     $('#runway').scrollIntoView({ block:'start', behavior:reduced.matches ? 'instant' : 'smooth' });
@@ -346,46 +324,29 @@
   reduced.addEventListener('change', () => {
     if (reduced.matches) stopFolds();
     renderFolds();
-    if (reduced.matches && flying) completeFlight();
+    if (reduced.matches && flying) completeFlight?.();
   });
 
   const startingClip = 16;
   const balancePoint = position => (4.8 * 10.7 + 1.2 * position) / 6;
   const balancePlot = position => 28 + 12 * position;
-  let balanceGuess = null, exploreBalance = false;
   function renderBalance() {
     const position = +$('#balanceSlide').value;
     const cg = balancePoint(position);
     $('#clipMark').setAttribute('transform', 'translate(' + balancePlot(position) + ' 0)');
     $('#cgMark').setAttribute('transform', 'translate(' + balancePlot(cg) + ' 0)');
     $('#oldCg').setAttribute('transform', 'translate(' + balancePlot(balancePoint(startingClip)) + ' 0)');
-    $('#oldCg').setAttribute('visibility', balanceGuess ? 'visible' : 'hidden');
-    $('#neutralLine').setAttribute('visibility', exploreBalance ? 'visible' : 'hidden');
-    $('#oldCgKey').hidden = !balanceGuess;
-    $('#neutralKey').hidden = !exploreBalance;
-    $('#balanceTry').hidden = !balanceGuess;
-    $$('[data-balance]').forEach(button =>
-      button.setAttribute('aria-pressed', String(button.dataset.balance === balanceGuess)));
     const display = measure(position, 'cm');
     text('#balanceValue', display);
+    text('#cgValue', measure(cg.toFixed(2), 'cm'));
     $('#balanceSlide').setAttribute('aria-valuetext', display);
     const stability = cg < 10.45 ? T.balanceBefore : cg < 11.15 ? T.balanceNear : T.balanceAfter;
-    statusLines('#balanceWhy', !balanceGuess ? [] : exploreBalance ? [stability] :
-      [balanceGuess === 'nose' ? T.balanceMatch : T.balanceSurprise, T.balanceName]);
+    statusLines('#balanceWhy', [stability]);
   }
-  $$('[data-balance]').forEach(button => button.onclick = () => {
-    balanceGuess = button.dataset.balance;
-    exploreBalance = false;
-    $('#balanceSlide').value = 4;
-    renderBalance();
-  });
-  $('#balanceSlide').oninput = () => { exploreBalance = true; renderBalance(); };
+  $('#balanceSlide').oninput = renderBalance;
   $('#balanceReset').onclick = () => {
-    balanceGuess = null;
-    exploreBalance = false;
     $('#balanceSlide').value = startingClip;
     renderBalance();
-    $('[data-balance]').focus({ preventScroll:true });
   };
 
   const variables = {
@@ -396,7 +357,14 @@
   const storeKey = 'paperAirplanes.trials.v1';
   const sampleRows = [[4, 5, 6], [2, 3, 7]].flatMap((distances, setting) =>
     distances.map(distance => ({ setting, distance, time:0 })));
-  let sampleGuess = null, logging = false;
+  let logging = false;
+  const sampleCount = () => +$('#sampleSlide').value;
+  const shownSample = count => sampleRows.filter((_, i) => i % 3 < count);
+  const sampleDescription = count => {
+    const a = sampleRows.slice(0, count).map(r => r.distance).join(', ');
+    const b = sampleRows.slice(3, 3 + count).map(r => r.distance).join(', ');
+    return pair(`No clip: ${a} m. One clip: ${b} m.`, `不夹：${a} 米。夹一枚：${b} 米。`);
+  };
   const logs = { clips:[], trim:[], angle:[] };
   const isTrial = (row, variable) => row && Number.isInteger(row.setting) &&
     row.setting >= variable.min && row.setting <= variable.max &&
@@ -435,13 +403,18 @@
     }));
   }
   function plotTrials() {
-    const rows = logging ? logs[key()] : sampleGuess == null ? [] : sampleRows;
+    const rows = logging ? logs[key()] : shownSample(sampleCount());
     const plot = $('#trialChart');
     plot.setAttribute('aria-label', L(T.plotPicture));
     plot.setAttribute('aria-describedby', logging ? 'chartCaption averages' : 'chartCaption sampleData');
-    PaperField.chart(plot, rows, groupRows(rows), { y:L(T.chartY), empty:L(logging ? T.empty : T.sampleEmpty) });
-    text('#chartCaption', rows.length ? T.sampleCaption : logging ? T.logWait : T.sampleWait);
-    text('#sampleData', !logging && rows.length ? T.samplePicture : '');
+    const groups = groupRows(rows);
+    PaperField.chart(plot, rows, groups, { y:L(T.chartY), empty:L(T.empty), maxDistance:logging ? undefined : 8 });
+    text('#chartCaption', rows.length ? T.sampleCaption : T.logWait);
+    text('#sampleData', logging ? '' : sampleDescription(sampleCount()));
+    if (!logging) {
+      text('#sampleCount', String(sampleCount()));
+      groups.forEach(group => text('#sampleMean' + group.setting, measure(group.distance, 'm')));
+    }
   }
   function meanLine(g, lang = Lab.lang) {
     const distance = trialNumber(g.distance), time = trialNumber(g.time);
@@ -454,10 +427,6 @@
     $('#trialResults').hidden = !logging || !rows.length;
     $('#experimentInput').hidden = !logging;
     $('#sampleIntro').hidden = logging;
-    $('#sampleReset').hidden = sampleGuess == null;
-    $$('[data-sample]').forEach(button =>
-      button.setAttribute('aria-pressed', String(+button.dataset.sample === sampleGuess)));
-    statusLines('#sampleFeedback', sampleGuess == null ? [] : [sampleGuess === 0 ? T.sampleMatch : T.sampleSurprise]);
     $('#addTrial').disabled = rows.length >= 60;
     tbody.replaceChildren();
     rows.forEach((row, index) => {
@@ -502,27 +471,17 @@
     const setting = $('#setting');
     ['min','max','step'].forEach(k => { setting[k] = variable[k]; });
     text('#settingLabel', settingLabel(key()));
-    text('#chartAxis', logging ? variable.name : sampleGuess == null ? '' : T.sampleGroups);
+    text('#chartAxis', logging ? variable.name : T.sampleGroups);
   }
   function switchLog(next) {
     logging = next;
     setVariable();
     renderTrials();
-    (next ? $('#variable') : $('[data-sample]')).focus({ preventScroll:true });
+    (next ? $('#variable') : $('#openLog')).focus({ preventScroll:true });
   }
   $('#openLog').onclick = () => switchLog(true);
   $('#openSample').onclick = () => switchLog(false);
-  $$('[data-sample]').forEach(button => button.onclick = () => {
-    sampleGuess = +button.dataset.sample;
-    setVariable();
-    renderTrials();
-  });
-  $('#sampleReset').onclick = () => {
-    sampleGuess = null;
-    setVariable();
-    renderTrials();
-    $('[data-sample]').focus({ preventScroll:true });
-  };
+  $('#sampleSlide').oninput = plotTrials;
   $('#variable').onchange = () => {
     $('#trialForm').reset();
     setVariable();
@@ -551,21 +510,18 @@
     if (rows.length < 60) $('#distance').focus();
   };
 
-  let recordGuess = 0;
-  const recordButtons = $$('[data-record]');
   function renderRecords() {
-    recordButtons.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.record === recordGuess)));
-    $('#recordReveal').hidden = !recordGuess;
-    $('#recordsReset').hidden = !recordGuess;
-    text('#recordFeedback', !recordGuess ? '' : recordGuess === 98 ? T.recordRight : recordGuess < 98 ? T.recordLow : T.recordHigh);
+    const distance = +$('#recordSlide').value;
+    $('.record-track').style.setProperty('--probe-distance', distance + '%');
+    text('#recordDistance', measure(distance, 'm'));
+    $('#recordSlide').setAttribute('aria-valuetext', $('#recordDistance').textContent);
     $('.record-photo img').alt = L(T.imageAlt);
     $('#distanceSource').href = local('https://www.guinnessworldrecords.com/world-records/farthest-flight-by-a-paper-aircraft',
       'https://www.guinnessworldrecords.cn/news/2026/1/farthest-flight-by-a-paper-aircraft');
     $('#timeSource').href = local('https://www.guinnessworldrecords.com/world-records/longest-time-flying-a-paper-aircraft',
       'https://www.guinnessworldrecords.cn/news/2026/3/longest-flying-paper-aircraft-duration');
   }
-  recordButtons.forEach(button => button.onclick = () => { recordGuess = +button.dataset.record; renderRecords(); });
-  $('#recordsReset').onclick = () => { recordGuess = 0; renderRecords(); recordButtons[0].focus(); };
+  $('#recordSlide').oninput = renderRecords;
 
   const question = (q, options, answer, explain) => ({ q, options, answer, explain });
   const quiz = [
@@ -616,7 +572,7 @@
     } else if (button?.matches('.qnext')) $('.qtext', quizHost).focus({ preventScroll:true });
   });
 
-  const staticPairs = $$('main [data-zh], main [data-zh-html], .paper-hero [data-zh-html]').map(el => {
+  const staticPairs = $$('main [data-zh], main [data-zh-html], .paper-hero [data-zh-html]').filter(el => !el.closest('[data-noread]')).map(el => {
     const plain = value => {
       const template = document.createElement('template');
       template.innerHTML = value;
@@ -625,12 +581,13 @@
     return pair(el.dataset.en ?? (el.dataset.enHtml ? plain(el.dataset.enHtml) : el.textContent),
       el.dataset.zh ?? plain(el.dataset.zhHtml));
   });
-  const foldTexts = designs.flatMap(design => [design.name, ...design.steps.flatMap((step, i) =>
-    [step.say, stepLabel(i, design.steps.length)])]);
+  const foldTexts = designs.flatMap(design => [design.name, ...design.steps.flatMap((step, i) => {
+    const reading = foldFraction(i, design.steps.length);
+    return [step.say, stepLabel(i, design.steps.length), pair(reading, reading)];
+  })]);
   const variableTexts = Object.keys(variables).flatMap(id => [variables[id].name, settingLabel(id)]);
-  const credit = pair('Dietmar Rabich / Wikimedia Commons. CC BY-SA 4.0.', 'Dietmar Rabich，维基共享资源。CC BY-SA 4.0。');
   const navigation = $$('[data-nav]').map(el => pair(el.dataset.nav, el.dataset.navZh));
-  const narrated = [...Object.values(T), ...staticPairs, ...foldTexts, ...variableTexts, ...navigation, credit];
+  const narrated = [...Object.values(T), ...staticPairs, ...foldTexts, ...variableTexts, ...navigation];
   const numericRows = (number, unit) => rowsFor([pair(number + units[unit].en, number + units[unit].zh)]);
   function sliderReadings(id, reading) {
     const { min, max, step } = $('#' + id);
@@ -638,7 +595,10 @@
     return Array.from({ length:count }, (_, i) => reading(+min + i * (+step || 1))).flat();
   }
   const fixedReadings = [
-    ...sliderReadings('balanceSlide', cm => numericRows(cm, 'cm')),
+    ...sliderReadings('recordSlide', m => numericRows(m, 'm')),
+    ...[1, 2, 3].flatMap(n => rowsFor([sampleDescription(n), pair(String(n), String(n))])
+      .concat(groupRows(shownSample(n)).flatMap(g => numericRows(g.distance, 'm')))),
+    ...sliderReadings('balanceSlide', cm => [...numericRows(cm, 'cm'), ...numericRows(balancePoint(cm).toFixed(2), 'cm')]),
     ...sliderReadings('clips', n => numericRows(n, n === 1 ? 'oneClip' : 'clips')),
     ...sliderReadings('speed', speed => numericRows(speed, 'speed')),
     ...sliderReadings('angle', angle => numericRows(angle, 'deg')),
@@ -650,8 +610,8 @@
     })
   ];
   Lab.readAll(() => {
-    const metrics = !last ? [] : [...numericRows(last.end.x.toFixed(2), 'm'),
-      ...numericRows(last.end.t.toFixed(2), 's'), ...numericRows(last.peak.toFixed(2), 'm')];
+    const metrics = [...numericRows(current.end.x.toFixed(2), 'm'),
+      ...numericRows(current.end.t.toFixed(2), 's'), ...numericRows(current.peak.toFixed(2), 'm')];
     const trialRows = Object.values(logs).flat();
     return [
       ...rowsFor(narrated),
@@ -699,6 +659,23 @@
     renderRecords();
     quizFeedback();
     localizeSharedChrome();
+  });
+  Lab.ready(() => {
+    if (!window.IntersectionObserver) {
+      $('#foldArt').classList.add('in-view');
+      startOpening();
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        if (entry.target.id === 'airfield') startOpening();
+        else entry.target.classList.add('in-view');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold:.25 });
+    observer.observe($('#airfield'));
+    observer.observe($('#foldArt'));
   });
   const redraw = () => { redrawFlight(); plotTrials(); };
   if (window.ResizeObserver) {

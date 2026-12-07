@@ -1,7 +1,7 @@
 (Topo => {
   'use strict';
 
-  const { $, $$, L, pair, show, pressed, animate, ease } = Topo;
+  const { $, $$, L, pair, show, pressed, animate, ease, rangeValue } = Topo;
 
   const mug = {
     name: pair('Mug', '带把手的杯子'),
@@ -55,16 +55,15 @@
   const text = {
     fewer: pair('Look for another opening. Can a string pass all the way through it?', '再找找有没有别的洞。绳子能从那里穿过去吗？'),
     more: pair('Try fewer. Count openings where a string can go in and come out.', '试试少算一点。绳子能从另一边穿出来的开口才算。'),
-    done: pair('★ All sorted! Try changing the mug’s shape.', '★ 全部归类成功！试试给杯子变个形。'),
-    morph: pair('★ The hole stayed open. The mug and donut are equivalent in topology.', '★ 洞一直开着。杯子和甜甜圈在拓扑上是等价的。'),
-    reveal: pair('★ Watch the hole again. It moves to the center and stays open.', '★ 再看看这个洞。它移到了中间，而且一直开着。'),
-    stretching: pair('Watch the handle hole slide toward the center.', '看杯把上的洞怎样移到中间。'),
-    returning: pair('Watch the center hole slide back into the handle.', '看中间的洞怎样移回杯把。'),
+    done: pair('★ All six shapes sorted!', '★ 六个图形都分好了！'),
     stretch: pair('Stretch into a donut', '拉成甜甜圈'),
     stretchBack: pair('Stretch back into a mug', '拉回杯子的形状'),
     caption: pair('Count holes a string can pass through. Choose a bin or drag the shape.', '只数绳子能穿过去的洞。选择一个篮子，或者把图形拖进去。'),
+    ready: pair('Try each shape in a bin. Count only tunnels.', '把每个图形放进篮子。只数能穿过去的洞。'),
     watch: pair('Look for the tunnel as the shape changes.', '形状在变，盯住那个能穿过去的洞。'),
   };
+
+  for (let i = 0; i <= 100; i++) pair(i + '%', i + '%');
 
   function sample(svg, path, count) {
     const curve = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -91,19 +90,18 @@
     const morphShapes = [mug, donut].map(shape => [sample(svg, shape.outline, 180), sample(svg, shape.openings[0], 80)]);
     let current = 0;
     let solved = null;
-    let tried = false;
-    let unlocked = false;
-    let feedback = null;
-    let morph = null;
-    let prediction = null;
-    let busy = false;
+    const slider = $('#sort-progress');
+    const game = $('#sort-more');
+    let feedback = text.ready;
+    let morph = 0;
     let cancel = () => {};
 
     function draw() {
-      const card = morph == null ? shapes[current] : morph < .5 ? mug : donut;
-      const paths = morph == null ? [card.outline, ...card.openings] : morphShapes[0].map((path, i) => interpolate(path, morphShapes[1][i], morph));
-      const detail = morph == null || morph === 0 || morph === 1 ? card.detail : '';
-      const hue = morph == null ? card.hue : mug.hue + (donut.hue - mug.hue) * morph;
+      const sorting = game.open;
+      const card = sorting ? shapes[current] : morph < .5 ? mug : donut;
+      const paths = sorting ? [card.outline, ...card.openings] : morphShapes[0].map((path, i) => interpolate(path, morphShapes[1][i], morph));
+      const detail = sorting || morph === 0 || morph === 1 ? card.detail : '';
+      const hue = sorting ? card.hue : mug.hue + (donut.hue - mug.hue) * morph;
       svg.innerHTML = `<defs><linearGradient id="sort-icing" x2=".8" y2="1"><stop stop-color="hsl(${hue} 70% 76%)"/><stop offset=".58" stop-color="hsl(${hue} 52% 57%)"/><stop offset="1" stop-color="hsl(${hue} 49% 40%)"/></linearGradient></defs>
         <ellipse cx="200" cy="228" rx="116" ry="11" class="topo-solid-shadow"/>
         <path d="${paths.join(' ')}" fill-rule="evenodd" fill="url(#sort-icing)" stroke="#284758" stroke-width="2.4" stroke-linejoin="round"/>${detail}`;
@@ -111,34 +109,23 @@
     }
 
     function render() {
-      const final = current === shapes.length - 1 && solved != null;
-      $('#sort-bins').hidden = morph != null;
-      $('#sort-prompt').hidden = morph != null;
-      $('#sort-actions').hidden = !tried && morph == null;
-      $('#sort-next').hidden = solved == null || final || morph != null;
-      $('#sort-more').hidden = !unlocked;
-      $('#sort-status').hidden = !feedback;
-      $('#sort-morph-predict').hidden = prediction != null;
-      $('#sort-morph-actions').hidden = prediction == null;
-      $('#sort-why').hidden = morph == null || busy;
-      $('#sort-back').hidden = morph == null;
-      $('#sort-morph').setAttribute('aria-disabled', String(busy));
-      drag.draggable = morph == null && solved == null;
+      const final = current === shapes.length - 1;
+      $('#sort-next').disabled = solved == null || final;
+      drag.draggable = game.open && solved == null;
       bins.forEach(bin => { bin.disabled = solved != null; });
+      rangeValue(slider, Math.round(morph * 100), Math.round(morph * 100) + '%');
       pressed('#sort-bins button', 'holes', solved);
       show('#sort-morph', morph === 1 ? text.stretchBack : text.stretch);
       show('#sort-status', feedback);
-      show('#sort-caption', morph == null ? text.caption : text.watch);
+      show('#sort-caption', game.open ? text.caption : text.watch);
       draw();
     }
 
     function sort(choice) {
-      if (morph != null || solved != null) return;
-      tried = true;
+      if (!game.open || solved != null) return;
       const shape = shapes[current];
       if (choice === shape.holes) {
         solved = choice;
-        unlocked = true;
         feedback = current === shapes.length - 1 ? text.done : shape.why;
       } else feedback = choice < shape.holes ? text.fewer : text.more;
       render();
@@ -208,53 +195,39 @@
     $('#sort-next').addEventListener('click', () => {
       current++;
       solved = null;
-      feedback = null;
+      feedback = text.ready;
       render();
       bins[0].focus({ preventScroll: true });
     });
+
     $('#sort-reset').addEventListener('click', () => {
-      cancel();
-      morph = null;
-      prediction = null;
-      busy = false;
       current = 0;
       solved = null;
-      tried = false;
-      unlocked = false;
-      feedback = null;
-      $('#sort-more').open = false;
+      feedback = text.ready;
       render();
       bins[0].focus({ preventScroll: true });
     });
-    let beforeMorph = null;
-    $$('#sort-morph-predict button').forEach(button => button.addEventListener('click', () => {
-      prediction = button.dataset.open;
-      $('#sort-morph').click();
-      $('#sort-morph').focus({ preventScroll: true });
-    }));
-    $('#sort-morph').addEventListener('click', () => {
-      if (busy) return;
-      if (morph == null) beforeMorph = feedback;
-      const start = morph ?? 0;
-      const to = start === 1 ? 0 : 1;
-      morph = start;
-      busy = true;
-      feedback = to ? text.stretching : text.returning;
+    game.addEventListener('toggle', () => {
+      if (game.open) cancel();
       render();
-      cancel = animate(850, t => { morph = start + (to - start) * ease(t); draw(); }, () => {
-        busy = false;
-        feedback = prediction === 'no' && to === 1 ? text.reveal : text.morph;
-        render();
-      });
     });
-    $('#sort-back').addEventListener('click', () => {
+    slider.addEventListener('input', () => {
       cancel();
-      morph = null;
-      prediction = null;
-      busy = false;
-      feedback = beforeMorph;
+      game.open = false;
+      morph = Number(slider.value) / 100;
       render();
-      $('#sort-morph-predict button').focus({ preventScroll: true });
+    });
+    $('#sort-morph').addEventListener('click', () => {
+      game.open = false;
+      cancel();
+      const start = morph;
+      const end = start === 1 ? 0 : 1;
+      cancel = animate(850, t => {
+        morph = start + (end - start) * ease(t);
+        const percent = Math.round(morph * 100);
+        rangeValue(slider, percent, percent + '%');
+        draw();
+      }, render);
     });
     Lab.onLang(render);
   }

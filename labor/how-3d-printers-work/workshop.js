@@ -15,21 +15,14 @@
       cup:words('Pencil cup','笔筒'), gear:words('Toy gear','玩具齿轮'),
       bridge:words('Mini bridge','小桥'), blocks:words('Block sculpture','方块雕塑')
     },
-    before:words('Miniature model','微缩模型'),
-    cupTitle:words('What’s inside the cup?','切开笔筒会看到什么？'),
-    otherTitle:words('What changes as you slice?','换个高度，切面会变吗？'),
-    cupQuestion:words('Imagine a cut halfway up. What would you see from above?','从中间横切一刀。俯看切面，你会看到什么？'),
-    otherQuestion:words('Guess first. Will a cut near the top match a cut near the base?','先猜猜：靠近顶部的切面和靠近底部的一样吗？'),
-    beforeCaption:words('Picture a cut through the middle of the cup.','想象从笔筒的中间横切一刀。'),
-    shapeBefore:words('Picture two cuts, one low and one high.','想象横切两刀，一刀低，一刀高。'),
+    cupExplore:words('Slide toward the base. Watch the hole in the top view close.','往筒底拖动滑块。看俯视图里的孔慢慢合上。'),
+    shapeExplore:words('Drag the plane through the model. Compare a high cut and a low cut.','拖动切面穿过模型。比比高处和低处的截面。'),
     sliced:words('Slice preview','切片预览'),
     sliceCaption:words('The plane marks a horizontal cut. The small view looks straight down onto it.','平面标出横切的位置。小图显示从正上方看到的切面。'),
     topView:words('Slice from above','俯看切面'),
-    toolView:words('Nozzle path from above','俯看喷嘴走线'),
-    ring:words('★ The wall makes a ring! Slide down to find the solid base.','★ 筒壁围成了圆环！往下拖，找找实心底。'),
-    disk:words('That’s the shape at the base. Halfway up, the hollow center leaves a ring.','实心圆在底部。切到一半高度时，中间是空的，只剩一个圆环。'),
-    same:words('Both cuts match. Slide down to check the bottom slice.','两个切面一样。往下拖，看看底部的切面。'),
-    different:words('The cuts differ. Slide down to see what reaches the bottom.','两个切面不一样。往下拖，看看底部有什么。'),
+    toolView:words('Path from above','俯看走线'),
+    printCupHint:words('Watch the wall rise, ring by ring. Drag the slider to revisit the base or jump to the rim.','看筒壁一圈圈叠高。拖动进度条，回看筒底或跳到筒口。'),
+    printShapeHint:words('Follow the nozzle as the shape grows. Drag the slider to revisit any layer.','跟着喷嘴看形状渐渐长高。拖动进度条，回看任意一层。'),
     cupBase:words('Here’s the solid base. Slide higher until a hole opens.','这里切到实心底。往上拖，看看小孔什么时候出现。'),
     cupHigh:words('The center is empty here. Compare the ring near the rim and near the base.','这一层的中间是空的。比比筒口和筒底附近的圆环。'),
     gear:words('The teeth and the hole for the axle appear in every slice.','每一层都能看到轮齿和装转轴的孔。'),
@@ -46,37 +39,26 @@
     runNote:words('Watch the nozzle lay down a line, then move to the next one.','看喷嘴画完一条线，再移向下一条。'),
     stepNote:words('One more layer is down. The next one starts slightly higher.','又叠好了一层。下一层会从高一点的位置开始。'),
     doneNote:words('★ The last layer is down. All those flat paths made a solid shape.','★ 最后一层叠好了。一条条平面走线变成了立体形状。'),
-    printCaption:words('Follow the orange nozzle as it builds from the plate upward. Playback is sped up.','留意橙色喷嘴怎样从平台向上叠层。播放已加速。'),
-    tune:words('Inside one layer','一层的内部'),
+    printCaption:words('Follow the nozzle from the plate upward. Glowing lines show fresh plastic. Playback is sped up.','跟着喷嘴从平台往上看。亮线是刚挤出的塑料。播放已加速。'),
     tuneCaption:words('Compare the inner lines. The thick outlines are walls.','比比内部的细线。粗轮廓是外壁。'),
     tuneCupCaption:words('Look inside the miniature cup’s base. Thick outlines are walls.','看看微缩笔筒底座的内部。粗轮廓是外壁。'),
-    tuneGuessStart:words('Starting pattern','起始网纹'),
     tuneCurrent:words('Current pattern','当前网纹'),
-    tuneMore:words('★ Tighter spacing adds more lines inside. Now slide to test another fill.','★ 网纹排得越密，内部的线就越多。拖动滑块再试一种。'),
-    tuneClose:words('Look how many more lines fit! Slide to see them spread apart again.','看，里面多了不少线！往回拖，看看线条怎样再分开。'),
     baseline:words('Starting point saved. Change one setting and compare the two marks.','起点已记下。改一项设置，再比较两个标记。'),
     faster:words('Less time than the baseline. Check what happened to strength and finish.','比起始设置更快了。再看看抗压指数和表面台阶有什么变化。'),
     slower:words('More time than the baseline. Compare the strength score and the surface steps.','比起始设置耗时更长。比比抗压指数和表面台阶。'),
-    tied:words('The estimates round to the same time. Compare the paths or surface steps.','估算用时四舍五入后相同。比比走线或斜面台阶。'),
+    tied:words('The time estimates match. Compare the paths or the surface steps.','估算用时相同。比比走线或斜面台阶。'),
     tuneWin:words('★ Higher score and less time in this model.','★ 这次模拟得分更高，用时还更短。'),
-    finishCaption:words('Magnified slope. The dashed line shows a perfectly smooth slope.','放大的斜面。虚线表示完全平滑的斜面。'),
-    finishMore:words('★ More steps fit in the same height. Each step is smaller.','★ 同样的高度能排下更多台阶，每级都更矮。'),
-    finishFewer:words('Look again. Each step is smaller, so more fit in the same height.','再仔细看：每级台阶变矮了，同样的高度能排下更多级。'),
-    paper:words('0.10 mm is about as thick as a sheet of paper.','0.10 毫米约是一张纸的厚度。'),
+    finishCaption:words('On the magnified slope, the solid line shows steps. The dashed line shows the smooth design.','斜面放大后，实线是打印出的台阶。虚线是设计中的平滑斜面。'),
     saved:words('✓ Starting point updated','✓ 已更新起点'),
     layerLabel:words('Current layer','当前层'),
     layerTotal:words('Total layers','总层数'),
     chartCurrent:words('Current','当前'),
     chartSaved:words('Saved','起点'),
-    hangNear:words('Close. Fresh plastic can droop when there’s empty air underneath.','再想想：刚挤出的塑料下面是空的，容易下垂。'),
-    hangYes:words('You spotted the ledge! Fresh plastic may sag over empty air.','你找到了伸出去的那一段！刚挤出的塑料悬空容易下垂。'),
     hangRisk:words('The striped edge is an overhang. It sticks out past the layer below.','带条纹的边就是悬垂。它伸到了下一层的边缘之外。'),
     hangSafe:words('No flagged edges at this angle in the model. Keep turning to check the back.','模型在这个角度没有标出风险边。接着转，看看背面。'),
     hangDone:words('★ It lies on its back. The build plate now supports the long edge.','★ 挂钩翻到背面了。长边现在由打印平台托住。'),
-    hangPlate:words('Look for stripes under the ledge. Turn the hook to see when they disappear.','找找伸出部分下方的条纹。转动挂钩，看看它们何时消失。'),
+    hangPlate:words('Stripes mark the underside that may sag. The solid plate holds the first layer.','条纹标出可能下垂的下表面。底部的平台托住第一层。'),
     hangSupported:words('Dashed columns are temporary supports. Think of them as scaffolding.','虚线柱是临时支撑，就像脚手架。'),
-    oneTry:words('Try another material','换种材料试试'), matched:words('✓ Good match','✓ 配对成功'),
-    allJobs:words('★ All four jobs matched','★ 四个任务全部配对成功'),
     tile:words('Block','方块'),
     meta:words('Slice a model, trace the nozzle, and test printing settings.','给模型切片，跟着喷嘴走，再动手试试不同的打印设置。')
   };
@@ -85,28 +67,32 @@
     words('Metal powder (SLM)','金属粉末熔融（SLM）'),words('Concrete extrusion','混凝土挤出')];
   const jobs = [
     {name:words('A wrist-powered hand','靠手腕带动的辅助手'),
-      caption:words('Look for the separate fingers and palm. They’re printed as parts.','找找分开的手指和手掌。它们是分开打印的零件。'),
-      clue:words('This design uses a spool of plastic to make lightweight parts. Pick a printer.','这个设计用一卷塑料做轻便的零件。该选哪种打印机？'),
-      why:words('A hot nozzle melts filament and lays it down. e-NABLE uses printed parts in assistive hands.','热喷嘴熔化线材，再一层层挤出。e-NABLE 的辅助手就用到了打印零件。'),
-      hint:words('Look for the machine that takes a solid plastic strand.','找用固态塑料线材的那台机器。'),
+      caption:words('The fingers and palm are separate printed parts. The illustration reveals the assembled shape.','手指和手掌是分开打印的。图中逐层显现的是组装好的样子。'),
+      clue:words('Bending the wrist closes the fingers on this e-NABLE hand. Its plastic parts start on a spool.','弯一下手腕，辅助手的手指就会合拢。它的塑料零件来自一卷线材。'),
+      why:words('In fused deposition modeling (FDM), a hot nozzle lays down a line of softened plastic.','熔融沉积成型（FDM）用热喷嘴挤出软化的塑料，一条条铺好。'),
+      example:words('The wrist-powered design needs a working wrist. A bend pulls cords that close the fingers.','这种辅助手适合能活动手腕的人。手腕弯曲拉动细绳，带动手指合拢。'),
+      flow:[words('Solid plastic strand','固态塑料线材'),words('Hot nozzle softens and extrudes','热喷嘴软化并挤出塑料'),words('Plastic lines cool and harden','塑料线条冷却变硬')],
       url:'https://enablingthefuture.org/wrist-powered/', source:words('See e-NABLE’s printed hands ↗','看看 e-NABLE 的打印辅助手 ↗')},
     {name:words('A tiny game figure','一枚迷你棋子'),
-      caption:words('Notice the little ridges on the crown.','留意王冠上细小的凸棱。'),
-      clue:words('A bath of liquid and a spot of light can make those tiny ridges.','一槽液体加上一束光，就能做出这些细纹。'),
-      why:words('A laser hardens selected spots in liquid resin. SLA can capture fine details.','激光让液态树脂的指定位置变硬。光固化能做出细小的纹路。'),
-      hint:words('Find the method that starts with a liquid resin bath.','找从一槽液态树脂开始的那种方法。'),
+      caption:words('Reveal the ridges on the crown. This is a schematic of a resin print.','滑动来看王冠的细纹。这是树脂打印件的示意图。'),
+      clue:words('A basin of liquid and a spot of light can make the tiny ridges on this crown.','一槽液体加上一束光，就能做出王冠的细纹。'),
+      why:words('In stereolithography (SLA), a laser traces a layer in liquid resin. The resin hardens where the light hits.','激光光固化成型（SLA）用激光在液态树脂中描出一层。被照到的地方会变硬。'),
+      example:words('Dentists can use this method to print models of teeth. Chuck Hull printed an eyewash cup in 1983.','牙医可以用它打印牙齿模型。1983 年，查克·赫尔用这种技术打印了一个洗眼杯。'),
+      flow:[words('Liquid resin','液态树脂'),words('Laser traces the layer','激光描出这一层'),words('Lit areas harden','光照处固化')],
       url:'https://www.nist.gov/additive-manufacturing/research-areas/technologies',source:words('See how NIST describes resin printing ↗','看看 NIST 怎样介绍树脂打印 ↗')},
     {name:words('A rocket engine part','火箭发动机部件'),
-      caption:words('The holes in the injector feed propellants into the engine.','喷注器上的孔把推进剂送进发动机。'),
-      clue:words('This part must handle rocket-engine heat. A laser melts a bed of powder.','这个部件要能承受火箭发动机的高温。激光熔化粉床上的材料。'),
-      why:words('A laser melts each metal layer onto the last. NASA tested injectors made this way.','激光把每层金属熔到上一层上。美国航天局测试过这样制造的喷注器。'),
-      hint:words('Look for a metal powder bed and a laser.','找同时用金属粉末和激光的那台机器。'),
+      caption:words('Reveal the rows of holes on this simplified injector. The holes feed propellant into the engine.','滑动来看看喷注器示意图上的一排排小孔。推进剂从这些孔流入发动机。'),
+      clue:words('NASA fired a rocket engine with a 3D-printed injector. The injector feeds propellant into the engine.','美国航天局试车时，用上了 3D 打印的喷注器。它负责把推进剂送入发动机。'),
+      why:words('In selective laser melting (SLM), a laser fuses spots in a thin bed of metal powder.','选区激光熔融（SLM）用激光熔合一薄层金属粉末上的指定区域。'),
+      example:words('In a 2014 test, NASA’s team used just two printed pieces to build each injector.','2014 年试车时，美国航天局只用两个打印件就组装出一个喷注器。'),
+      flow:[words('Fine metal powder','细金属粉末'),words('Laser melts selected spots','激光熔化指定区域'),words('Metal cools and bonds','金属冷却并与下层结合')],
       url:'https://www.nasa.gov/news-release/sparks-fly-as-nasa-pushes-the-limits-of-3-d-printing-technology/',source:words('Read about NASA’s injector test ↗','了解美国航天局的喷注器试验 ↗')},
     {name:words('Walls for a house','房屋墙体'),
       caption:words('The horizontal lines show stacked ribbons of concrete.','一条条横纹是叠起来的混凝土。'),
-      clue:words('A big nozzle pipes wet building mix, like piping frosting onto a cake.','大喷嘴挤出湿的建筑材料，就像往蛋糕上挤奶油。'),
-      why:words('A large nozzle lays ribbons of concrete. A Tsinghua team printed walls for a farmhouse in Hebei.','大喷嘴挤出一条条混凝土。清华大学的团队用它打印了河北一栋农宅的墙体。'),
-      hint:words('Think about the material walls are built from.','想想建墙用的是什么材料。'),
+      clue:words('A robot pipes wet building mix through a big nozzle, like piping frosting onto a cake.','机器手用大喷嘴挤出湿的建筑材料，就像往蛋糕上挤奶油。'),
+      why:words('Concrete extrusion lays down ribbons of wet mix. Each ribbon rests on the layer beneath it.','混凝土挤出会铺下一条条湿料。每条湿料都落在下方一层上。'),
+      example:words('Xu Weiguo’s team used a robot to print walls for a five-room farmhouse in Hebei.','在河北，徐卫国团队用机器人为一栋有五间房的农宅打印了墙体。'),
+      flow:[words('Wet concrete mix','湿的混凝土拌合料'),words('Robot moves a large nozzle','机器人带动大喷嘴'),words('Ribbons stack into walls','湿料一条条叠成墙')],
       url:{en:'https://www.arch.tsinghua.edu.cn/info/NEWS/2316',zh:'https://www.tsinghua.edu.cn/info/1182/101633.htm'},
       source:words('See the farmhouse at Tsinghua University ↗','到清华大学看看这栋农宅 ↗')}
   ];
@@ -114,21 +100,28 @@
   const originalBlocks = [0,0,0,0, 0,8,4,0, 2,6,4,2, 0,2,0,0];
   const defaults = {height:.2,infill:20,walls:2,pattern:'lines'};
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const state = {step:'slice', model:'cup', blocks:[...originalBlocks], guess:null, movedCut:false,
-    layer:29, done:0, progress:-1, raf:0, supportGuess:null, supports:false, job:0, choice:null,
-    baseline:null, tuneGuess:null, finishGuess:null, compareNote:null, printNote:null, codeNote:null,
-    ...defaults};
-  let body, plan, printOptions, stageImage, previewChart;
+  const state = {step:'print', model:'cup', blocks:[...originalBlocks],
+    layer:29, done:0, progress:-1, raf:0, supports:false, job:2,
+    baseline:null, compareNote:null, printNote:null, codeNote:null, ...defaults};
+  let autoplay = !motion.matches;
+  let body, plan, printOptions, stageImage, previewChart, stackedLayers = 0, slicePreviewReady = false;
 
   const modelCtx = canvasContext('model-art');
   const cutCtx = canvasContext('slice-art');
   const supportCtx = canvasContext('overhang-art');
   const jobCtx = canvasContext('job-art');
-  const backing = document.createElement('canvas');
-  backing.width = modelCtx.canvas.width;
-  backing.height = modelCtx.canvas.height;
-  const bg = backing.getContext('2d');
-  bg.scale(2,2);
+  const bg = modelBuffer();
+  const stack = modelBuffer();
+  const slicePreview = modelBuffer();
+
+  function modelBuffer() {
+    const canvas = document.createElement('canvas');
+    canvas.width = modelCtx.canvas.width;
+    canvas.height = modelCtx.canvas.height;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(2,2);
+    return ctx;
+  }
 
   function canvasContext(id) {
     const ctx = $(id).getContext('2d');
@@ -169,13 +162,21 @@
   function drawMachine(ctx) {
     ctx.clearRect(0,0,550,350);
     const frame = [[65,252],[65,71],[253,6],[468,72],[468,250]];
+    const light = ctx.createRadialGradient(268,191,12,268,191,207);
+    light.addColorStop(0,'#8d87ff3a');
+    light.addColorStop(1,'#8d87ff00');
+    ctx.fillStyle = light;
+    ctx.fillRect(0,0,550,350);
     ctx.beginPath(); path(ctx,frame);
     ctx.strokeStyle = '#1c142e'; ctx.lineWidth = 18; ctx.stroke();
     ctx.strokeStyle = '#53416f'; ctx.lineWidth = 10; ctx.stroke();
     ctx.strokeStyle = '#8c77ae'; ctx.lineWidth = 1; ctx.stroke();
     const plate = rect(-22,-20,44,40);
     polygon(ctx, plate.map(p => iso(p,-1.35)), '#171127','#7960a8');
-    polygon(ctx, plate.map(p => iso(p)), '#32254b','#9c81c7',1.2);
+    const glass = ctx.createLinearGradient(150,165,398,277);
+    glass.addColorStop(0,'#51466f');
+    glass.addColorStop(1,'#28203f');
+    polygon(ctx, plate.map(p => iso(p)), glass,'#9c81c7',1.2);
     for (let x = -20; x <= 20; x += 4) {
       line(ctx,iso([x,-20]),iso([x,20]),'#604f80',.75);
     }
@@ -187,27 +188,34 @@
     ctx.beginPath(); ctx.ellipse(270,237,112,32,0,0,Math.PI*2); ctx.fill();
   }
 
-  function drawSolid(ctx, ceiling, ghost = false) {
-    if (ceiling <= 0) return;
-    const count = Math.max(1,Math.ceil(ceiling / state.height - 1e-8));
-    for (let i = 0; i < count; i++) {
-      const z = Math.min(ceiling,(i+1)*state.height), low = i*state.height;
-      const contours = body.contours((z+low)/2);
-      const top = contours.map(poly => poly.map(p => iso(p,z)));
-      top.forEach((outline,n) => edges(outline).forEach(([a,b],j) => {
-        if (b[0] >= a[0]) return;
-        const poly = contours[n], p = poly[j], q = poly[(j+1) % poly.length];
-        const hue = 254 + 12 * (Math.atan2(q[1]-p[1],q[0]-p[0]) / Math.PI);
-        const light = 43 + 15 * (p[1]-q[1]) / Math.hypot(p[1]-q[1],p[0]-q[0]);
-        polygon(ctx,[a,b,iso(q,low),iso(p,low)],ghost ? `hsla(${hue},58%,66%,.25)` : `hsl(${hue},59%,${light}%)`);
-        if (!ghost) line(ctx,a,b,'#e4cbff26',.7);
-      }));
-      if (i < count - 1) continue;
-      ctx.beginPath();
-      top.forEach(points => path(ctx,points,true));
-      ctx.fillStyle = ghost ? '#a693e836' : '#9273d9'; ctx.fill('evenodd');
-      ctx.strokeStyle = ghost ? '#d2b5ff57' : '#ddc5ff'; ctx.lineWidth = 1.1; ctx.stroke();
+  function drawLayerSides(ctx, {contours,z,low}, ghost) {
+    for (const poly of contours) edges(poly).forEach(([p,q]) => {
+      const a = iso(p,z), b = iso(q,z);
+      if (b[0] >= a[0]) return;
+      const hue = 254 + 12 * (Math.atan2(q[1]-p[1],q[0]-p[0]) / Math.PI);
+      const light = 43 + 15 * (p[1]-q[1]) / Math.hypot(p[1]-q[1],p[0]-q[0]);
+      polygon(ctx,[a,b,iso(q,low),iso(p,low)],ghost ? `hsla(${hue},58%,66%,.25)` : `hsl(${hue},59%,${light}%)`);
+      if (!ghost) line(ctx,a,b,'#e4cbff26',.7);
+    });
+  }
+
+  function drawTop(ctx, {contours,z}, ghost) {
+    ctx.beginPath();
+    contours.forEach(poly => path(ctx,poly.map(p => iso(p,z)),true));
+    ctx.fillStyle = ghost ? '#a693e836' : '#9273d9'; ctx.fill('evenodd');
+    ctx.strokeStyle = ghost ? '#d2b5ff57' : '#ddc5ff'; ctx.lineWidth = 1.1; ctx.stroke();
+  }
+
+  function drawPrintedStack(ctx, layers, count) {
+    if (!count) return;
+    if (count < stackedLayers) {
+      stack.clearRect(0,0,550,350);
+      stackedLayers = 0;
     }
+    // Keep completed walls between frames and paint only the new layers.
+    for (; stackedLayers < count; stackedLayers++) drawLayerSides(stack,layers[stackedLayers],false);
+    ctx.drawImage(stack.canvas,0,0,550,350);
+    drawTop(ctx,layers[count-1],false);
   }
 
   function drawPlane(ctx, layer) {
@@ -231,7 +239,13 @@
     ctx.fillStyle = shade; ctx.fill(); ctx.strokeStyle = '#ffcf89'; ctx.lineWidth = 1; ctx.stroke();
     dot(ctx,x,y-35,8,'#3a2548','#fce5bd'); dot(ctx,x,y-35,3,'#ddb19c');
     polygon(ctx,[[x-7,y-20],[x+7,y-20],[x+5,y-8],[x,y],[x-5,y-8]],'#ffd08a','#fff0cb');
-    if (active) dot(ctx,x,y,3.2,'#fff5c5');
+    if (active) {
+      const shine = ctx.createRadialGradient(x,y,1,x,y,16);
+      shine.addColorStop(0,'#ffcf83b3');
+      shine.addColorStop(1,'#ffaf6700');
+      dot(ctx,x,y,16,shine);
+      dot(ctx,x,y,3.2,'#fff5c5');
+    }
   }
 
   function drawPath(ctx, move, project, color, width, fraction = 1) {
@@ -279,7 +293,7 @@
 
   function drawModel() {
     const {layers} = plan;
-    const preview = state.step === 'slice' && state.guess;
+    const preview = state.step === 'slice';
     const tuning = state.step === 'tune';
     const printing = state.step === 'print';
     const finished = state.done === layers.length;
@@ -293,12 +307,20 @@
     // Cache the bed and stack. Only the current traces and nozzle move within a layer.
     if (!stageImage || !key.every((value,i) => value === stageImage[i])) {
       drawMachine(bg);
-      drawSolid(bg,base,Boolean(preview));
-      if (preview) drawPlane(bg,layer);
+      if (preview) {
+        if (!slicePreviewReady) {
+          slicePreview.clearRect(0,0,550,350);
+          layers.forEach(item => drawLayerSides(slicePreview,item,true));
+          drawTop(slicePreview,layers.at(-1),true);
+          slicePreviewReady = true;
+        }
+        bg.drawImage(slicePreview.canvas,0,0,550,350);
+        drawPlane(bg,layer);
+      } else drawPrintedStack(bg,layers,state.done);
       stageImage = key;
     }
     modelCtx.clearRect(0,0,550,350);
-    modelCtx.drawImage(backing,0,0,550,350);
+    modelCtx.drawImage(bg.canvas,0,0,550,350);
     if (!printing || finished) {
       if (preview || printing) drawSlice(layer,printing && finished ? layer.paths.length : -1);
       return;
@@ -315,7 +337,10 @@
     const move = layer.paths[active];
     for (let i = 0; i < active; i++) {
       const previous = layer.paths[i];
-      if (previous.kind !== 'travel') drawPath(modelCtx,previous,project,'#b994ee',2.05);
+      if (previous.kind !== 'travel') {
+        const color = active - i < 6 ? '#ffca93' : '#c4a3fa';
+        drawPath(modelCtx,previous,project,color,2.05);
+      }
     }
     if (move.kind === 'travel') modelCtx.setLineDash([5,5]);
     drawPath(modelCtx,move,project,move.kind === 'travel' ? '#fff4ed' : '#ffb977',2.5,fraction);
@@ -333,6 +358,8 @@
   const options = () => ({height:state.height,infill:state.infill,walls:state.walls,pattern:state.pattern});
   const score = ({infill,walls}) => Math.round(16 + 13*walls + 42*Math.sqrt(infill/100));
   const current = () => ({...options(),minutes:plan.minutes,strength:score(options())});
+  const completion = () => state.done === plan.layers.length ? 1 :
+    (state.done + (state.progress + 1) / (plan.layers[state.done].paths.length + 1)) / plan.layers.length;
   const symbol = () => state.done === plan.layers.length ? note.finished : state.raf ? note.running :
     state.done || state.progress > -1 ? note.paused : note.ready;
 
@@ -347,6 +374,9 @@
     state.codeNote = null;
     state.layer = Math.floor((plan.layers.length-1)/2);
     stageImage = null;
+    stack.clearRect(0,0,550,350);
+    stackedLayers = 0;
+    slicePreviewReady = false;
     if (resetChart) previewChart = null;
     $('cut').max = plan.layers.length;
     $('cut').value = state.layer+1;
@@ -358,15 +388,19 @@
   }
 
   function sliceFeedback() {
-    if (state.model === 'cup') {
-      if (!state.movedCut) return note[state.guess];
-      const l = plan.layers[state.layer];
-      return l.contours.length === 1 ? note.cupBase : note.cupHigh;
-    }
-    const low = plan.layers[0].contours, high = plan.layers.at(-1).contours;
-    if (!state.movedCut) return JSON.stringify(low) === JSON.stringify(high) ? note.same : note.different;
-    if (state.model === 'bridge') return plan.layers[state.layer].contours.length === 2 ? note.bridgeFoot : note.bridgeDeck;
+    const count = plan.layers[state.layer].contours.length;
+    if (state.model === 'cup') return count === 1 ? note.cupBase : note.cupHigh;
+    if (state.model === 'bridge') return count === 2 ? note.bridgeFoot : note.bridgeDeck;
     return state.model === 'gear' ? note.gear : note.block;
+  }
+
+  function renderPrintPosition() {
+    const progress = completion();
+    const percent = Math.floor(progress * 100 + 1e-8) + '%';
+    $('scrub').value = Math.round(progress * 1000);
+    $('scrub').setAttribute('aria-valuetext',percent);
+    setText($('scrub-value'),percent);
+    setText($('layer-stat'),layerCount(Math.min(state.done+1,plan.layers.length),plan.layers.length));
   }
 
   function renderPrintStats() {
@@ -379,27 +413,22 @@
     if (state.codeNote) put('code-feedback',state.codeNote);
     $('next-layer').setAttribute('aria-disabled',String(finished));
     $('next-code').setAttribute('aria-disabled',String(finished));
-    $('layer-stat').textContent = layerCount(Math.min(state.done+1,plan.layers.length),plan.layers.length);
+    renderPrintPosition();
   }
 
   function renderBench() {
     const {step,model} = state;
     const inSlice = step === 'slice', inPrint = step === 'print', tuning = step === 'tune';
-    const canSlice = Boolean(state.guess);
-    const tuned = tuning && Boolean(state.tuneGuess);
+    document.querySelector('.print-bench').dataset.mode = step;
     all('[data-step]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.step === step)));
-    for (const name of ['slice','print','tune']) $(`step-${name}`).hidden = name !== step;
-    all('[data-guess], [data-shape-guess]').forEach(button => button.setAttribute('aria-pressed',String(
-      (button.dataset.guess || button.dataset.shapeGuess) === state.guess)));
-    all('[data-tune-guess]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.tuneGuess === state.tuneGuess)));
+    for (const name of ['slice','print','tune']) {
+      $(`step-${name}`).hidden = name !== step;
+      $(`learn-${name}`).hidden = name !== step;
+    }
     all('[data-model]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.model === model)));
-    $('slice-choices').hidden = model !== 'cup';
-    $('shape-choices').hidden = model === 'cup';
-    $('slice-why').hidden = !canSlice;
-    $('slice-controls').hidden = !canSlice;
-    put('slice-title',model === 'cup' ? note.cupTitle : note.otherTitle);
-    put('slice-intro',model === 'cup' ? note.cupQuestion : note.otherQuestion);
-    if (canSlice) put('slice-why',sliceFeedback());
+    put('print-intro',model === 'cup' ? note.printCupHint : note.printShapeHint);
+    put('slice-intro',model === 'cup' ? note.cupExplore : note.shapeExplore);
+    if (inSlice) put('slice-why',sliceFeedback());
     const {low,z:top} = plan.layers[state.layer];
     const z = (low+top)/2;
     $('cut-value').textContent = mm(z.toFixed(2));
@@ -407,26 +436,25 @@
     $('infill-value').textContent = `${state.infill}%`;
     $('infill').setAttribute('aria-valuetext',`${state.infill}%`);
     put('model-name',note.models[model]);
-    put('stage-state',inSlice ? canSlice ? note.sliced : note.before : tuning ? tuned ? note.tuneCurrent : note.tuneGuessStart : symbol());
-    put('model-caption',inSlice ? canSlice ? note.sliceCaption : model === 'cup' ? note.beforeCaption : note.shapeBefore :
+    put('stage-state',inSlice ? note.sliced : tuning ? note.tuneCurrent : symbol());
+    put('model-caption',inSlice ? note.sliceCaption :
       tuning ? model === 'cup' ? note.tuneCupCaption : note.tuneCaption : note.printCaption);
     put('slice-window-label',inPrint ? note.toolView : note.topView);
     $('builder').hidden = model !== 'blocks';
     if (model === 'blocks') renderBlocks();
-    $('tune-controls').hidden = !tuned;
-    $('tune-more').hidden = !tuned;
-    $('print-metrics').hidden = !inPrint && !tuned;
-    $('tradeoff').hidden = !tuned;
-    $('strength-metric').hidden = !tuned;
-    $('finish-metric').hidden = !tuned;
-    put('layer-stat-label',tuned ? note.layerTotal : note.layerLabel);
+    $('print-metrics').hidden = inSlice;
+    $('tradeoff').hidden = !tuning;
+    $('strength-metric').hidden = !tuning;
+    $('finish-metric').hidden = !tuning;
+    put('layer-stat-label',tuning ? note.layerTotal : note.layerLabel);
     $('time-stat').textContent = min(plan.minutes);
     if (inPrint) renderPrintStats();
     if (inPrint && state.done === plan.layers.length && $('code-peek').open) {
       const last = plan.layers.at(-1);
       showCode(last,last.paths.length);
     }
-    if (tuned) {
+    if (tuning) {
+      state.baseline ??= current();
       $('layer-stat').textContent = plan.layers.length;
       $('strength-stat').textContent = `${score(printOptions)} / 100`;
       $('finish-stat').textContent = mm(state.height.toFixed(2));
@@ -436,13 +464,15 @@
   }
 
   function setStep(step, focusHeading = false) {
+    if (step === state.step) return;
+    autoplay = false;
     cancelPrint();
     state.step = step;
     renderBench();
     if (focusHeading) {
       const heading = $(`step-${step}`).querySelector('h2');
       heading.tabIndex = -1;
-      heading.focus();
+      heading.focus({preventScroll:true});
     }
   }
 
@@ -462,6 +492,7 @@
   }
 
   function resetPrint() {
+    autoplay = false;
     cancelPrint();
     state.done = 0;
     state.progress = -1;
@@ -471,6 +502,7 @@
   }
 
   function playPrint() {
+    autoplay = false;
     if (state.raf) { cancelPrint(); renderPrintStats(); return; }
     if (state.done === plan.layers.length) resetPrint();
     if (motion.matches) { nextLayer(); return; }
@@ -492,9 +524,9 @@
           renderBench();
           return;
         }
-        $('layer-stat').textContent = layerCount(state.done+1,plan.layers.length);
-        drawModel();
-      } else drawModel();
+      }
+      drawModel();
+      renderPrintPosition();
       state.raf = requestAnimationFrame(frame);
     }
     state.raf = requestAnimationFrame(frame);
@@ -502,6 +534,7 @@
   }
 
   function nextLayer() {
+    autoplay = false;
     if (state.done >= plan.layers.length) return;
     cancelPrint();
     state.done++;
@@ -512,6 +545,7 @@
   }
 
   function nextCommand() {
+    autoplay = false;
     if (state.done >= plan.layers.length) return;
     cancelPrint();
     const active = Math.floor(state.progress);
@@ -556,11 +590,7 @@
       active.minutes < saved.minutes ? note.faster : active.minutes > saved.minutes ? note.slower : note.tied));
     $('saved-feedback').hidden = state.compareNote !== note.baseline;
     put('saved-feedback',note.saved);
-    $('finish-controls').hidden = !state.finishGuess;
-    $('finish-why').hidden = !state.finishGuess;
-    all('[data-finish-guess]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.finishGuess === state.finishGuess)));
-    put('finish-why',state.finishGuess === 'more' ? note.finishMore : note.finishFewer);
-    put('finish-caption',state.finishGuess && state.height === .1 ? note.paper : note.finishCaption);
+    put('finish-caption',note.finishCaption);
     if (!previewChart) {
       const walls = state.walls === 3 ? 2 : state.walls+1;
       previewChart = [state.walls,walls].map(w => [10,20,30,40,50,60].map(infill => {
@@ -609,7 +639,7 @@
   }
 
   function renderSupport() {
-    const degrees = +$('tilt').value, view = overhang(degrees), guessed = Boolean(state.supportGuess);
+    const degrees = +$('tilt').value, view = overhang(degrees);
     const ctx = supportCtx;
     const mid = (Math.min(...view.points.map(p => p[0]))+Math.max(...view.points.map(p => p[0])))/2;
     const project = ([x,z]) => [275 + (x-mid)*18.2, 246-z*12];
@@ -618,7 +648,7 @@
     for (let y = 48; y < 246; y += 18) line(ctx,[47,y],[503,y],'#75619b43',.65);
     polygon(ctx,[[57,246],[493,246],[508,258],[42,258]],'#554674','#aa94d1',1.4);
     line(ctx,[42,261],[508,261],'#271a42',5);
-    if (guessed && state.supports) {
+    if (state.supports) {
       ctx.setLineDash([5,5]);
       view.columns.forEach(([a,b]) => line(ctx,project(a),project(b),'#8ce5c6',2.4));
       ctx.setLineDash([]);
@@ -629,24 +659,15 @@
     ctx.save(); ctx.beginPath(); path(ctx,view.points.map(project),true); ctx.clip();
     for (let y = 51; y < 246; y += 5) line(ctx,[100,y],[450,y],'#3922664a',1.3);
     ctx.restore();
-    if (guessed) {
-      view.risky.forEach(([a,b]) => line(ctx,project(a),project(b),'#522c4c',8));
-      ctx.setLineDash([5,5]);
-      view.risky.forEach(([a,b]) => line(ctx,project(a),project(b),'#ff979b',5));
-      ctx.setLineDash([]);
-    }
-    $('support-why').hidden = !guessed;
-    $('support-controls').hidden = !guessed;
-    all('[data-support-guess]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.supportGuess === state.supportGuess)));
+    view.risky.forEach(([a,b]) => line(ctx,project(a),project(b),'#522c4c',8));
+    ctx.setLineDash([5,5]);
+    view.risky.forEach(([a,b]) => line(ctx,project(a),project(b),'#ff979b',5));
+    ctx.setLineDash([]);
     $('support-toggle').setAttribute('aria-pressed',String(state.supports));
     $('tilt-value').textContent = `${degrees}°`;
     $('tilt').setAttribute('aria-valuetext',zh() ? `${degrees} 度` : `${degrees} degrees`);
-    if (guessed) {
-      put('support-why',state.supportGuess === 'base' ? note.hangYes : note.hangNear);
-      put('support-result',degrees === 90 ? note.hangDone : view.risky.length ? note.hangRisk : note.hangSafe);
-    }
-    $('overhang-caption').textContent = guessed ? Lab.L(state.supports && view.risky.length ? note.hangSupported : note.hangPlate) :
-      zh() ? $('overhang-caption').dataset.zh : $('overhang-caption').dataset.en;
+    put('support-result',degrees === 90 ? note.hangDone : view.risky.length ? note.hangRisk : note.hangSafe);
+    put('overhang-caption',state.supports && view.risky.length ? note.hangSupported : note.hangPlate);
   }
 
   function drawJob(index) {
@@ -663,6 +684,16 @@
       ctx.strokeStyle = '#a294c634'; ctx.lineWidth = 1; ctx.stroke();
     }
     dot(ctx,100,83,3,green); dot(ctx,344,114,2,pale); dot(ctx,331,64,3,gold); dot(ctx,122,155,2,pale);
+    const reveal = Number($('reveal').value) / 100;
+    const top = [27,48,86,45][index];
+    const bottom = [236,202,213,225][index];
+    const edge = bottom - reveal * (bottom - top);
+    ctx.save();
+    if (reveal < 1) {
+      ctx.beginPath();
+      ctx.rect(0,edge,450,260-edge);
+      ctx.clip();
+    }
     if (index === 0) {
       ctx.save(); ctx.translate(221,142); ctx.rotate(.21);
       [[-48,-60,21,44],[-23,-82,23,56],[4,-101,24,69],[33,-77,22,54]].forEach(([x,y,w,h],i) => {
@@ -709,36 +740,38 @@
       poly([[266,156],[316,138],[316,165],[266,183]],'#3f365b');
       line(ctx,[291,147],[291,173],gold,1.5);
     }
+    ctx.restore();
+    if (reveal > 0 && reveal < 1) {
+      ctx.setLineDash([6,4]);
+      line(ctx,[88,edge],[362,edge],'#ffe3ae',1.4);
+      ctx.setLineDash([]);
+    }
+  }
+
+  function renderReveal() {
+    const progress = $('reveal').value + '%';
+    setText($('reveal-value'),progress);
+    $('reveal').setAttribute('aria-valuetext',progress);
+    drawJob(state.job);
   }
 
   function renderJob() {
-    const job = jobs[state.job], answered = state.choice !== null, correct = state.job === state.choice;
-    const last = correct && state.job === jobs.length-1;
-    $('job-count').textContent = zh() ? `任务 ${state.job+1} / ${jobs.length}` : `Job ${state.job+1} of ${jobs.length}`;
-    put('job-name',job.name); put('job-clue',job.clue); put('job-caption',job.caption);
+    const job = jobs[state.job];
+    put('job-count',methods[state.job]);
+    put('job-name',job.name);
+    put('job-clue',job.clue);
+    put('job-caption',job.caption);
+    put('job-why',job.why);
+    put('job-example',job.example);
+    ['job-feed','job-action','job-layer'].forEach((id,i) => put(id,job.flow[i]));
+    put('job-source',job.source);
+    $('job-source').href = typeof job.url === 'string' ? job.url : Lab.L(job.url);
     all('#job-choices button').forEach(button => {
-      const i = Number(button.dataset.method);
-      setText(button,Lab.L(methods[i]));
-      button.setAttribute('aria-pressed',String(i === state.choice));
-      button.setAttribute('aria-disabled',String(correct));
+      const index = Number(button.dataset.method);
+      setText(button,Lab.L(methods[index]));
+      button.setAttribute('aria-pressed',String(index === state.job));
     });
-    $('job-feedback').hidden = !answered;
-    $('job-source').hidden = !correct;
-    $('another-job').hidden = !correct || last;
-    $('reset-jobs').hidden = !state.job && !answered;
-    if (answered) {
-      put('job-result',last ? note.allJobs : correct ? note.matched : note.oneTry);
-      put('job-why',correct ? job.why : job.hint);
-      put('job-source',job.source);
-      $('job-source').href = typeof job.url === 'string' ? job.url : Lab.L(job.url);
-    }
-    drawJob(state.job);
-    if (correct) {
-      const ctx = jobCtx;
-      dot(ctx,371,53,17,'#96ead3');
-      line(ctx,[364,53],[369,58],'#211a3d',2.8);
-      line(ctx,[369,58],[379,47],'#211a3d',2.8);
-    }
+    renderReveal();
   }
 
   const B = (en,zh) => ({en,zh});
@@ -769,17 +802,17 @@
       explain:B('Changing one setting helps you tell what caused the difference.','一次只改一项，才容易判断变化是由什么引起的。')}
   ];
 
-  const readSelector = 'h1,h2,h3,p,figcaption,summary,small,button,label,output,code,th,td,.print-stage-top b,.print-stage-top span,.print-slice-window span,.print-metrics span,.print-metrics strong,.chart-x,.chart-y,.print-chart-key span,.qtext,.feedback,.explain,a,select';
+  const readSelector = 'h1,h2,h3,p,figcaption,summary,button,label,output,code,th,td,.print-stage-top b,.print-stage-top span,.print-slice-window span,.print-metrics span,.print-metrics strong,.print-flow b,.print-flow span,.print-pair b,.print-pair span,.print-key span,.chart-x,.chart-y,.print-chart-key span,.qtext,.feedback,.explain,a,select';
   function readText(node) {
     if (node.matches('select')) return node.selectedOptions[0].textContent;
     const clone = node.cloneNode(true);
-    clone.querySelectorAll('rt,rp,.py,[aria-hidden="true"],output,.qtext small').forEach(el => el.remove());
+    clone.querySelectorAll('rt,rp,.py,[aria-hidden="true"],[data-noread],output,.qtext small').forEach(el => el.remove());
     return clone.textContent.replace(/[\p{Extended_Pictographic}\uFE0F★✓▶↗]/gu,' ').replace(/\s+/g,' ').trim();
   }
 
   function visibleRows(root) {
     return [...root.querySelectorAll(readSelector)].filter(node => {
-      if (node.matches('.speak') || !node.getClientRects().length) return false;
+      if (node.matches('.speak') || node.closest('[data-noread]') || !node.getClientRects().length) return false;
       const closed = node.closest('details:not([open])');
       return !closed || node.closest('summary') === closed.firstElementChild;
     }).map(node => [readText(node) || node.getAttribute('aria-label'),Lab.lang]);
@@ -805,16 +838,16 @@
       node.innerHTML = html.replace(/<br\s*\/?>/gi,' ');
       return readText(node);
     }
-    const statics = all('.print-skip, main [data-zh], main [data-zh-html], .print-hero [data-zh], .print-hero [data-zh-html]').map(el =>
-      B(el.dataset.en ?? flatten(el.dataset.enHtml || el.innerHTML), el.dataset.zh ?? flatten(el.dataset.zhHtml)));
+    const statics = all('.print-skip, main [data-zh], main [data-zh-html], .print-hero [data-zh], .print-hero [data-zh-html]')
+      .filter(el => !el.closest('[data-noread]')).map(el =>
+        B(el.dataset.en ?? flatten(el.dataset.enHtml || el.innerHTML), el.dataset.zh ?? flatten(el.dataset.zhHtml)));
     const rows = pairs => pairs.flatMap(pair => [[flatten(pair.en),'en'],[flatten(pair.zh),'zh']]);
     const {right,wrong,nextQ,again,q,done} = Lab.UI;
     const format = (pair, key, value) => B(pair.en.replace(key,value),pair.zh.replace(key,value));
     const quizStates = [];
     for (let i = 1; i <= quiz.length; i++) quizStates.push(format(format(q,'{n}',i),'{t}',quiz.length));
     for (let i = 0; i <= quiz.length; i++) quizStates.push(format(format(done,'{s}',i),'{t}',quiz.length));
-    const jobCounts = jobs.map((_,i) => B(`Job ${i+1} of ${jobs.length}`,`任务 ${i+1} / ${jobs.length}`));
-    const fixedValues = [right,nextQ,again,...quizStates,...jobCounts];
+    const fixedValues = [right,nextQ,again,...quizStates];
     Lab.readAll(() => [...rows([...translations,...statics,...fixedValues]), ...visibleRows($('lesson'))]);
     Lab.registerPool(() => rows(quiz.flatMap(item => [item.q,...item.options,item.explain,
       B(wrong.en+item.options[item.answer].en,wrong.zh+item.options[item.answer].zh)])));
@@ -822,26 +855,20 @@
 
   all('[data-step]').forEach(b => b.onclick = () => setStep(b.dataset.step));
   all('[data-jump]').forEach(b => b.onclick = () => setStep(b.dataset.jump,true));
-  function resetSlice(guess) {
-    state.guess = guess;
-    state.movedCut = false;
-    state.layer = guess && state.model !== 'cup' ? plan.layers.length-1 : Math.floor((plan.layers.length-1)/2);
+  $('reset-slice').onclick = () => {
+    state.layer = Math.floor((plan.layers.length-1)/2);
     $('cut').value = state.layer+1;
     renderBench();
-  }
-  all('[data-guess]').forEach(b => b.onclick = () => resetSlice(b.dataset.guess));
-  all('[data-shape-guess]').forEach(b => b.onclick = () => resetSlice(b.dataset.shapeGuess));
-  $('reset-slice').onclick = () => {
-    resetSlice(null);
-    (state.model === 'cup' ? $('slice-choices') : $('shape-choices')).firstElementChild.focus();
   };
-  $('cut').oninput = () => { state.layer = +$('cut').value-1; state.movedCut = true; renderBench(); };
+  $('cut').oninput = () => {
+    state.layer = Number($('cut').value)-1;
+    renderBench();
+  };
   function changeModel() {
-    state.guess = null;
-    state.tuneGuess = null;
+    autoplay = false;
     state.baseline = null;
+    state.compareNote = null;
     state.infill = defaults.infill;
-    state.movedCut = false;
     refreshPlan();
   }
   all('[data-model]').forEach(b => b.onclick = () => {
@@ -868,6 +895,17 @@
     changeModel();
   };
   $('play-print').onclick = playPrint;
+  $('scrub').oninput = () => {
+    autoplay = false;
+    cancelPrint();
+    const position = Number($('scrub').value) * plan.layers.length / 1000;
+    state.done = Math.floor(position);
+    const layer = plan.layers[state.done];
+    state.progress = layer ? (layer.paths.length + 1) * (position - state.done) - 1 : -1;
+    state.printNote = null;
+    state.codeNote = null;
+    renderBench();
+  };
   $('reset-print').onclick = resetPrint;
   $('next-layer').onclick = nextLayer;
   $('next-code').onclick = nextCommand;
@@ -876,25 +914,11 @@
     if (document.hidden && state.raf) { cancelPrint(); renderPrintStats(); }
   });
   motion.addEventListener('change', () => {
-    if (state.raf) cancelPrint();
+    if (motion.matches) {
+      autoplay = false;
+      cancelPrint();
+    }
     if (state.step === 'print') renderBench();
-  });
-  all('[data-tune-guess]').forEach(button => button.onclick = () => {
-    if (state.tuneGuess) return;
-    state.tuneGuess = button.dataset.tuneGuess;
-    state.baseline = current();
-    state.infill = Math.min(60,state.infill+20);
-    state.compareNote = state.tuneGuess === 'longer' ? note.tuneMore : note.tuneClose;
-    refreshPlan(false);
-    $('infill').focus();
-  });
-  all('[data-finish-guess]').forEach(button => button.onclick = () => {
-    if (state.finishGuess) return;
-    state.finishGuess = button.dataset.finishGuess;
-    state.height = .1;
-    state.compareNote = null;
-    refreshPlan();
-    $('height').focus();
   });
   for (const key of Object.keys(defaults)) {
     $(key).oninput = () => {
@@ -905,48 +929,32 @@
   }
   $('save-baseline').onclick = () => { state.baseline = current(); state.compareNote = note.baseline; renderChart(); };
   $('reset-tune').onclick = () => {
-    Object.assign(state,defaults,{baseline:null,tuneGuess:null,finishGuess:null,compareNote:null});
-    $('tune-more').open = false;
-    $('tune-more').querySelector('details').open = false;
+    Object.assign(state,defaults,{baseline:null,compareNote:null});
     refreshPlan();
-    $('tune-choices').firstElementChild.focus();
   };
-  all('[data-support-guess]').forEach(b => b.onclick = () => {
-    state.supportGuess = b.dataset.supportGuess;
-    $('tilt').value = 0;
-    state.supports = false;
-    renderSupport();
-  });
   $('tilt').oninput = renderSupport;
   $('support-toggle').onclick = () => { state.supports = !state.supports; renderSupport(); };
   $('support-reset').onclick = () => {
-    state.supportGuess = null; state.supports = false; $('tilt').value = 0; renderSupport();
-    all('[data-support-guess]')[0].focus();
+    state.supports = false;
+    $('tilt').value = 0;
+    renderSupport();
   };
-  for (const i of [2,0,3,1]) {
+  $('reveal').oninput = renderReveal;
+  for (const index of [2,0,1,3]) {
     const button = document.createElement('button');
     button.className = 'btn ghost'; button.type = 'button';
-    button.dataset.method = i;
+    button.dataset.method = index;
     button.onclick = () => {
-      if (state.choice === state.job) return;
-      state.choice = i;
+      if (state.job === index) return;
+      state.job = index;
+      $('reveal').value = 100;
       renderJob();
     };
     $('job-choices').append(button);
   }
-  function goToJob(index) {
-    state.job = index;
-    state.choice = null;
-    renderJob();
-    if (!motion.matches) $('job-art').animate([{opacity:.72,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:220,easing:'ease-out'});
-    $('job-name').tabIndex = -1;
-    $('job-name').focus();
-  }
-  $('another-job').onclick = () => goToJob(state.job+1);
-  $('reset-jobs').onclick = () => goToJob(0);
   $('bench-read').onclick = () => readPanel('slicer');
   $('support-read').onclick = () => readPanel('overhang');
-  $('job-read').onclick = () => readPanel('job-card');
+  $('job-read').onclick = () => readPanel('materials');
   $('quiz-read').onclick = () => readPanel('print-quiz');
 
   Lab.quiz($('print-quiz'),quiz,{count:quiz.length});
@@ -961,6 +969,22 @@
   nextQuestion.addEventListener('click',() => quizQuestion.focus());
   registerReading();
   refreshPlan();
+  // Open above the solid base so the cup's hollow center is already visible.
+  state.done = motion.matches ? plan.layers.length : Math.round(plan.layers.length * .3);
+  renderBench();
+  Lab.ready(() => {
+    if (!autoplay) return;
+    if (!window.IntersectionObserver) {
+      playPrint();
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting) || document.hidden) return;
+      observer.disconnect();
+      if (autoplay) playPrint();
+    },{threshold:.15});
+    observer.observe($('model-art'));
+  });
   const translatedAttrs = all('[data-zh-alt], [data-zh-aria-label]').map(el => {
     const attr = el.hasAttribute('data-zh-alt') ? 'alt' : 'aria-label';
     return {el,attr,en:el.getAttribute(attr),zh:el.getAttribute(`data-zh-${attr}`)};

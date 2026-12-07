@@ -58,5 +58,51 @@
 
   const ease = t => t * t * (3 - 2 * t);
 
-  window.TopoGraphs = { $, $$, L, pair, copy, show, pressed, mapLabel, animate, ease };
+
+  // Keep continuous animation off-screen and stop it when the page is hidden.
+  function loopInView(element, draw) {
+    let visible = false;
+    let playing = !motion.matches;
+    let frame = 0;
+    let previous;
+
+    function tick(now) {
+      frame = 0;
+      const delta = previous == null ? 0 : Math.min(now - previous, 50);
+      previous = now;
+      draw(delta);
+      update();
+    }
+
+    function update() {
+      if (visible && playing && !document.hidden) {
+        if (!frame) frame = requestAnimationFrame(tick);
+      } else {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        previous = undefined;
+      }
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    });
+    observer.observe(element);
+    document.addEventListener('visibilitychange', update);
+    return {
+      get playing() { return playing; },
+      set playing(value) { playing = value; update(); },
+    };
+  }
+
+  function rangeValue(input, value, readout = value) {
+    input.value = value;
+    const label = String(readout);
+    const output = document.getElementById(input.id + '-value');
+    if (output.value !== label) output.value = label;
+    if (input.getAttribute('aria-valuetext') !== label) input.setAttribute('aria-valuetext', label);
+  }
+
+  window.TopoGraphs = { $, $$, L, pair, copy, show, pressed, mapLabel, animate, ease, motion, loopInView, rangeValue };
 })();

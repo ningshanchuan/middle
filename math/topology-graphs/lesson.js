@@ -88,7 +88,7 @@
 
   function plain(element) {
     const clone = element.cloneNode(true);
-    $$('rt,rp,.py,[aria-hidden="true"]', clone).forEach(node => node.remove());
+    $$('rt,rp,.py,[aria-hidden="true"],[data-noread]', clone).forEach(node => node.remove());
     return clone.textContent.trim().replace(/\s+/g, ' ');
   }
 
@@ -114,7 +114,8 @@
       }
     }
 
-    $$('.topo-lab').forEach(panel => {
+    $$('.topo-hero, .topo-lab, #field-notes').forEach(panel => {
+      const section = panel.closest('section');
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'topo-listen';
@@ -124,7 +125,7 @@
       notice.className = 'topo-audio-notice';
       notice.setAttribute('role', 'status');
       notice.hidden = true;
-      $('.topo-panel', panel).append(button, notice);
+      ($('.topo-panel', panel) || $('.topo-reading', panel)).append(button, notice);
       const label = $('.topo-listen-label', button);
       Lab.onLang(() => {
         stop();
@@ -137,8 +138,9 @@
         stop();
         Lab.stopSpeech();
         if (wasActive) return;
-        const selector = 'h2,figcaption,p,summary,button:not(.topo-listen,.lab-fs-btn),.topo-stat > *,#metro-segments li';
-        const active = $$(selector, panel).filter(node => !node.closest('[aria-hidden="true"]') && node.getClientRects().length);
+        const selector = 'h1,h2,h3,figcaption,p,summary,label,output,button:not(.topo-listen,.lab-fs-btn),.topo-stat > *,#metro-segments li,.topo-key li,.topo-reading a,.topo-media a[data-zh],#topo-video-play [data-zh]';
+        const active = $$(selector, section).filter(node =>
+          !node.closest('[aria-hidden="true"],[data-noread],.topo-audio-notice') && node.getClientRects().length);
         const unique = [...new Set(active.flatMap(node => [
           node.getAttribute('aria-label') || plain(node),
           node.getAttribute('aria-description'),
@@ -218,6 +220,7 @@
 
   Lab.ready(() => {
     const staticCopy = $$('header.topo-hero [data-zh], .topo-main [data-zh], .lab-nav [data-zh], .lab-footer [data-zh]')
+      .filter(el => !el.closest('[data-noread]'))
       .map(el => ({ en: el.dataset.en ?? plain(el), zh: el.dataset.zh }));
     const headings = $$('.topo-hero [data-zh-html]').map(el => ({ en: htmlText(el.dataset.enHtml ?? el.innerHTML), zh: htmlText(el.dataset.zhHtml) }));
     const images = $$('[data-alt-zh]').map(img => ({ en: img.alt, zh: img.dataset.altZh }));

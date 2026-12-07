@@ -4,8 +4,7 @@
 const { $, $$, L } = Lab;
 const tr = (en, zh) => ({en, zh});
 const byId = id => document.getElementById(id);
-const set = (id, value) => { byId(id).textContent = L(value); };
-const show = (id, visible = true) => { byId(id).hidden = !visible; };
+const set = (id, value) => { byId(id).textContent = typeof value === 'number' ? String(value) : L(value); };
 const live = (id, message) => {
   const region = byId(id), copy = L(message);
   if (region.textContent !== copy) region.textContent = copy;
@@ -25,7 +24,7 @@ const cm = count => L(tr(count + ' cm', count + ' 厘米'));
 const bound = (n, round) => (round(n * 1e8) / 1e8).toFixed(8);
 const tau = 2 * Math.PI;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const ink = 'var(--pi-violet)', rule = 'var(--pi-board-rule)', lime = 'var(--pi-lime)';
+const ink = 'var(--pi-violet)';
 const mint = 'var(--pi-mint)', peach = 'var(--pi-peach)';
 const line = (x, y, x2, y2, style) => `<path d="M${x} ${y}L${x2} ${y2}" ${style}/>`;
 const dot = (x, y, r, style) => `<circle cx="${x}" cy="${y}" r="${r}" ${style}/>`;
@@ -37,12 +36,12 @@ function animator() {
   let frame = 0;
   return {
     cancel() { cancelAnimationFrame(frame); },
-    run(ms, draw, finish) {
+    run(ms, draw, finish = () => {}) {
       cancelAnimationFrame(frame);
       if (reduceMotion.matches) { draw(1); finish(); return; }
       const start = performance.now();
       function tick(now) {
-        const p = Math.min(1, (now - start) / ms);
+        const p = reduceMotion.matches ? 1 : Math.max(0, Math.min(1, (now - start) / ms));
         draw(p * p * (3 - 2 * p));
         if (p < 1) frame = requestAnimationFrame(tick);
         else finish();
@@ -53,83 +52,76 @@ function animator() {
 }
 
 const wheelCopy = {
-  close:tr('Close! The green mark landed a little past three widths.', '很接近！绿印比三个直径多一点。'),
-  high:tr('Your marker was farther out. The wheel went just past three widths.', '你的标记更远。车轮只滚了三个直径多一点。'),
-  any:tr('The green mark landed a little past three widths.', '绿印落在三个直径再过去一点的地方。'),
-  resize:tr('New wheel ready. Roll it to compare the two measurements.', '新车轮准备好了。再滚一圈，比较两次测量。'),
-  earned:tr('★ Three wheel sizes, one ratio. Each turn travels about 3.14 diameters.', '★ 三种大小，同一个比值。每一圈都滚过约 3.14 个直径。'),
-  cm:tr('cm', '厘米')
+  diameter:tr('Diameter', '直径'),
+  earned:tr('★ You rolled three wheel sizes. All three have the same ratio.', '★ 你滚动了三种车轮。它们的比值都一样。')
 };
-const wheel = { size:8, progress:0, guess:null, revealed:false, busy:false, sizes:new Set(), message:null };
+const wheel = { size:8, progress:0, sizes:new Set(), touched:false };
 const rollMotion = animator();
-const wheelX = 56, ground = 150, scale = 10;
+const wheelX = 52, ground = 160, scale = 9.75;
 let wheelParts;
 
 function makeWheel() {
   const r = wheel.size * scale / 2;
-  const ruler = Array.from({length:35}, (_, cm) => {
-    const x = wheelX + cm * scale;
-    return line(x, ground, x, ground + (cm % 5 === 0 ? 23 : 11), `stroke="${cm % 5 === 0 ? '#e2d6fb' : '#9b8bbd'}"`)
-      + (cm % 10 === 0 ? label(x, 195, cm, 'text-anchor="middle"') : '');
+  const ruler = Array.from({length:4}, (_, i) => {
+    const x = wheelX + 2 * r * i;
+    return line(x, ground + 1, x, ground + 16, 'stroke="#f1dcaa" stroke-width="1.5"')
+      + label(x, 199, i ? i + '×' : '0', 'text-anchor="middle"');
   }).join('');
-  const spokes = Array.from({length:8}, (_, i) => {
-    const a = i * tau / 8;
-    return line(0, 0, r * .76 * Math.cos(a), r * .76 * Math.sin(a), 'stroke="#bca5f1" stroke-width="2" opacity=".6"');
+  const spokes = Array.from({length:10}, (_, i) => {
+    const a = i * tau / 10;
+    return line(0, 0, r * .79 * Math.cos(a), r * .79 * Math.sin(a), 'stroke="#c5d4f1" stroke-width="1.5" opacity=".65"');
   }).join('');
   byId('wheel').innerHTML = `
     <defs>
-      <pattern id="wheel-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="${rule}"/></pattern>
-      <radialGradient id="tire-ink"><stop stop-color="#684cb4"/><stop offset="1" stop-color="#39295d"/></radialGradient>
+      <pattern id="wheel-grid" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#a8bedc" opacity=".32"/></pattern>
+      <radialGradient id="tire-ink" cx=".32" cy=".25"><stop stop-color="#657dba"/><stop offset=".72" stop-color="#2a3b72"/><stop offset="1" stop-color="#141d41"/></radialGradient>
+      <linearGradient id="wheel-glow"><stop stop-color="#fff1a8"/><stop offset="1" stop-color="#ffc272"/></linearGradient>
     </defs>
-    <rect x="10" y="10" width="420" height="205" rx="11" fill="url(#wheel-grid)"/>
-    <rect x="18" y="${ground}" width="404" height="57" rx="10" fill="#332653"/>
-    ${ruler}${label(388, 195, L(wheelCopy.cm))}
-    ${line(wheelX, ground, 409, ground, 'stroke="#bfa9ea" stroke-width="2"')}
-    <g id="wheel-dist">
-      ${dot(wheelX, ground, 5, `fill="${lime}"`)}
-      <path id="wheel-trace" stroke="${lime}" stroke-width="4" stroke-linecap="round"/>
-      <g id="wheel-finish"></g>
-    </g><g id="wheel-target"></g>
-    <g id="wheel-center"><g id="wheel-turn">
-      ${dot(0, 0, r, 'fill="url(#tire-ink)" stroke="#bca5f1" stroke-width="3"')}
-      ${dot(0, 0, r * .82, 'fill="none" stroke="#a181e3" stroke-width="1.4"')}
-      ${spokes}
-      ${dot(0, 0, 5, 'fill="#f7f1ff"')}
-      ${dot(0, r, 6, 'fill="' + lime + '" stroke="#231a42" stroke-width="1.4"')}
+    <rect x="12" y="12" width="416" height="221" rx="15" fill="url(#wheel-grid)"/>
+    ${label(23, 38, L(wheelCopy.diameter))}
+    ${line(24, 54, 24 + 2 * r, 54, 'stroke="#f7edda" stroke-width="1.6"')}
+    ${line(24, 49, 24, 59, 'stroke="#f7edda" stroke-width="1.6"')}
+    ${line(24 + 2 * r, 49, 24 + 2 * r, 59, 'stroke="#f7edda" stroke-width="1.6"')}
+    <rect x="20" y="${ground}" width="400" height="48" rx="9" fill="#0f1933"/>
+    ${line(wheelX, ground, 417, ground, 'stroke="#5d749a" stroke-width="2"')}
+    <path id="wheel-curve" fill="none" stroke="#ffdb93" stroke-width="1.4" stroke-dasharray="3 4" opacity=".77"/>
+    <path id="wheel-trace" fill="none" stroke="url(#wheel-glow)" stroke-width="4.5" stroke-linecap="round"/>
+    ${ruler}
+    ${dot(wheelX, ground, 4, 'fill="#fff1a8"')}
+    <g id="wheel-finish" visibility="hidden">
+      ${line(wheelX + r * tau, ground + 2, wheelX + r * tau, ground + 15, 'stroke="#fff1a8" stroke-width="2.5"')}
+      ${label(220, 227, 'π ≈ 3.14159', 'class="pi-wheel-result" text-anchor="middle"')}
     </g>
-    <g id="wheel-width">
-      ${line(-r, 0, r, 0, 'stroke="#fff" stroke-width="2"')}
-      ${line(-r, -4, -r, 4, 'stroke="#fff" stroke-width="2"')}
-      ${line(r, -4, r, 4, 'stroke="#fff" stroke-width="2"')}
-    </g></g>`;
-  wheelParts = Object.fromEntries(['finish','target','center','turn','width','trace'].map(k => [k, byId('wheel-' + k)]));
-  const landing = wheelX + r * tau;
-  let finish = dot(landing, ground, 5, `fill="${lime}"`);
-  for (let width = 1; width <= 3; width++) {
-    const x = wheelX + 2 * r * width;
-    finish += line(x, ground - 10, x, ground + 6, 'stroke="#231a42" stroke-width="5"')
-      + line(x, ground - 10, x, ground + 5, `stroke="${lime}" stroke-width="2"`);
-  }
-  wheelParts.finish.innerHTML = finish;
-  paintWheelTarget();
+    <g id="wheel-center">
+      ${dot(0, 0, r, 'fill="url(#tire-ink)" stroke="#b7cbed" stroke-width="2.6"')}
+      ${dot(0, 0, r * .82, 'fill="none" stroke="#99acda" stroke-width="1"')}
+      <g id="wheel-rotation">
+        ${spokes}
+        ${dot(0, 0, 4.5, 'fill="#f8f2e7"')}
+        ${dot(0, r, 6, 'fill="#fff1a8" stroke="#614321" stroke-width="1.3"')}
+      </g>
+      ${line(-r, 0, r, 0, 'stroke="#f8f2e7" stroke-width="1.55"')}
+    </g>`;
+  wheelParts = Object.fromEntries(['finish','center','rotation','curve','trace'].map(k => [k, byId('wheel-' + k)]));
   paintWheel();
-}
-
-function paintWheelTarget() {
-  const x = wheelX + wheel.guess * wheel.size * scale;
-  wheelParts.target.innerHTML = wheel.guess && !wheel.revealed
-    ? line(x, 88, x, ground, 'stroke="#d1b9ff" stroke-width="2" stroke-dasharray="5 5"')
-      + label(x, 81, '?', 'text-anchor="middle"') : '';
 }
 
 function paintWheel() {
   const r = wheel.size * scale / 2;
   const x = wheelX + r * tau * wheel.progress;
   wheelParts.center.setAttribute('transform', `translate(${x} ${ground - r})`);
-  wheelParts.turn.setAttribute('transform', `rotate(${360 * wheel.progress})`);
-  wheelParts.width.style.opacity = 1 - wheel.progress;
+  wheelParts.rotation.setAttribute('transform', `rotate(${360 * wheel.progress})`);
   wheelParts.trace.setAttribute('d', `M${wheelX} ${ground}H${x}`);
+  const points = Array.from({length:33}, (_, i) => {
+    const a = i / 32 * tau * wheel.progress;
+    return `${(wheelX + r * (a - Math.sin(a))).toFixed(2)} ${(ground - r * (1 - Math.cos(a))).toFixed(2)}`;
+  });
+  wheelParts.curve.setAttribute('d', 'M' + points.join('L'));
   wheelParts.finish.setAttribute('visibility', wheel.progress === 1 ? 'visible' : 'hidden');
+  const pc = Math.round(wheel.progress * 100);
+  byId('wheel-turn-position').value = pc;
+  byId('wheel-turn-position').setAttribute('aria-valuetext', pc + '%');
+  set('wheel-position', pc + '%');
 }
 
 function wheelGraph() {
@@ -152,57 +144,31 @@ function wheelGraph() {
 }
 
 function wheelLabels() {
-  press('wheel-guess', 'data-guess', wheel.guess);
-  show('wheel-more', wheel.revealed);
-  show('wheel-plot', wheel.revealed);
-  show('wheel-guess', !wheel.revealed);
-  show('wheel-prompt', !wheel.revealed);
-  show('wheel-roll', wheel.revealed);
-  show('wheel-reset', wheel.revealed || wheel.busy);
-  const readSize = cm(wheel.size);
-  set('wheel-d', readSize);
-  set('wheel-size-value', readSize);
-  byId('wheel-size').setAttribute('aria-valuetext', readSize);
-  set('wheel-c', wheel.progress === 1 ? cm((wheel.size * Math.PI).toFixed(2)) : '—');
-  live('wheel-note', wheel.message);
-  for (const control of [byId('wheel-roll'), ...$$('#wheel-guess button')]) {
-    control.setAttribute('aria-disabled', String(wheel.busy));
-  }
+  const size = cm(wheel.size);
+  set('wheel-size-value', size);
+  byId('wheel-size').setAttribute('aria-valuetext', size);
+  set('wheel-c', cm((wheel.size * Math.PI).toFixed(2)));
+}
+
+function recordWheel() {
+  wheel.sizes.add(wheel.size);
   wheelGraph();
+  live('wheel-note', wheel.sizes.size >= 3 ? wheelCopy.earned : null);
 }
 
 function startWheel() {
-  if (wheel.busy) return;
-  wheel.busy = true;
-  wheel.message = null;
   wheel.progress = 0;
-  wheelLabels();
-  rollMotion.run(1120, p => { wheel.progress = p; paintWheel(); }, () => {
-    wheel.sizes.add(wheel.size);
-    wheel.busy = false;
-    wheel.message = wheel.sizes.size >= 3 ? wheelCopy.earned : wheel.revealed ? wheelCopy.any
-      : wheel.guess === 3 ? wheelCopy.close : wheelCopy.high;
-    wheel.revealed = true;
-    paintWheelTarget();
-    paintWheel();
-    const advance = byId('wheel-guess').contains(document.activeElement);
-    wheelLabels();
-    if (advance) byId('wheel-roll').focus({preventScroll:true});
-  });
+  paintWheel();
+  rollMotion.run(1900, p => { wheel.progress = p; paintWheel(); }, recordWheel);
 }
 
 const pizzaCopy = {
-  arrange:tr('Line up the slices →', '把切片排开 →'),
-  reset:tr('Reset the pizza', '拼回披萨'),
-  rough:tr('See the bumps along the crust? Try slicing the same pizza thinner.', '看到饼边上的弯边了吗？试试把同一张披萨切得更细。'),
-  fine:tr('★ Smaller bumps, straighter edges. The same pizza almost fills a rectangle.', '★ 弯边变小，边缘变直。同一张披萨几乎填满了长方形。'),
-  fineSurprise:tr('★ Look closely. The thinner slices leave much smaller bumps.', '★ 仔细看。切得更细，饼边上的弯边也变小了。'),
-  eight:tr('Back to 8 slices', '换回 8 片'),
-  thirtyTwo:tr('Try 32 slices again', '再试 32 片'),
+  arrange:tr('Line up the slices', '把切片排开'),
+  reset:tr('Rebuild the pizza', '拼回披萨'),
   height:tr('radius', '半径'),
-  width:tr('half the rim', '半个周长')
+  width:tr('≈ half the rim', '约半个周长')
 };
-const pizza = { slices:8, progress:0, arranged:false, moving:false, guess:null };
+const pizza = { slices:8, progress:0, target:0, touched:false };
 const pizzaMotion = animator();
 const pizzaCenter = [220, 120], pizzaR = 89;
 let slices, pizzaGuides;
@@ -226,11 +192,11 @@ function makePizza() {
     ${line(left, 192, right, 192, `stroke="${peach}" stroke-width="1.5"`)}
     ${line(left, 186, left, 198, `stroke="${peach}" stroke-width="1.5"`)}
     ${line(right, 186, right, 198, `stroke="${peach}" stroke-width="1.5"`)}
-    ${label(220, 217, L(pizzaCopy.width), `fill="${peach}" text-anchor="middle" style="fill:${peach}"`)}
-    ${line(374, 77, 374, 163, `stroke="${peach}" stroke-width="1.5"`)}
-    ${line(369, 77, 379, 77, `stroke="${peach}" stroke-width="1.5"`)}
-    ${line(369, 163, 379, 163, `stroke="${peach}" stroke-width="1.5"`)}
-    ${label(408, 126, L(pizzaCopy.height), `text-anchor="middle" style="fill:${peach}"`)}
+    ${label(220, 217, L(pizzaCopy.width), `fill="${peach}" text-anchor="middle" class="pi-guide-label"`)}
+    ${line(374, 120 - h / 2, 374, 120 + h / 2, `stroke="${peach}" stroke-width="1.5"`)}
+    ${line(369, 120 - h / 2, 379, 120 - h / 2, `stroke="${peach}" stroke-width="1.5"`)}
+    ${line(369, 120 + h / 2, 379, 120 + h / 2, `stroke="${peach}" stroke-width="1.5"`)}
+    ${label(405, 126, L(pizzaCopy.height), `text-anchor="middle" class="pi-guide-label"`)}
     </g>`;
   slices = [...byId('pizza-slices').children];
   pizzaGuides = byId('pizza-guides');
@@ -249,52 +215,37 @@ function paintPizza() {
     const b = bottomCrust ? (a <= 180 ? 0 : 360) : 180;
     slice.setAttribute('transform', `translate(${cx + x * p} ${cy + y * p}) rotate(${a + (b - a) * p})`);
   });
-  pizzaGuides.style.opacity = n === 32 ? Math.max(0, p * 3 - 2) : 0;
+  pizzaGuides.style.opacity = Math.max(0, p * 3 - 2);
   byId('pizza-plate').style.opacity = 1 - p;
+  const pc = Math.round(p * 100);
+  byId('pizza-layout').value = pc;
+  byId('pizza-layout').setAttribute('aria-valuetext', pc + '%');
+  set('pizza-layout-value', pc + '%');
 }
 
 function pizzaLabels() {
-  const ready = pizza.arranged && !pizza.moving;
-  set('pizza-move', pizza.arranged ? pizzaCopy.reset : pizzaCopy.arrange);
-  set('pizza-finer', pizza.slices === 32 ? pizzaCopy.eight : pizzaCopy.thirtyTwo);
-  byId('pizza-move').setAttribute('aria-disabled', String(pizza.moving));
-  show('pizza-prompt', !pizza.arranged);
-  show('pizza-predict', ready && !pizza.guess);
-  show('pizza-finer', ready && !!pizza.guess);
-  show('pizza-why', ready && pizza.slices === 32);
-  live('pizza-note', ready ? (pizza.slices === 8 ? pizzaCopy.rough
-    : pizza.guess === 'same' ? pizzaCopy.fineSurprise : pizzaCopy.fine) : null);
+  set('pizza-move', pizza.target === 1 ? pizzaCopy.reset : pizzaCopy.arrange);
+  set('pizza-count-value', pizza.slices);
+  byId('pizza-count').setAttribute('aria-valuetext', L(tr(pizza.slices + ' slices', pizza.slices + ' 片')));
 }
 
-function movePizza() {
-  if (pizza.moving) return;
-  pizza.arranged = !pizza.arranged;
-  pizza.moving = true;
+function movePizza(target) {
+  pizza.target = target;
   pizzaLabels();
-  pizzaMotion.run(850, p => {
-    pizza.progress = pizza.arranged ? p : 1 - p;
+  const start = pizza.progress;
+  pizzaMotion.run(1000, p => {
+    pizza.progress = start + (target - start) * p;
     paintPizza();
-  }, () => {
-    pizza.moving = false;
-    if (!pizza.arranged) {
-      pizza.slices = 8;
-      pizza.guess = null;
-      makePizza();
-    }
-    pizzaLabels();
   });
 }
 
 const polygonCopy = {
-  yes:tr('The outside shrinks! The inside grows. They squeeze the same circle.', '外圈果然变短了！内圈则变长。它们越贴越紧。'),
-  no:tr('Look at the dashed outside edge. It shrank while the inside grew.', '看外圈的虚线：它缩短了，内圈的实线却变长了。'),
-  tighter:tr('The gap got tighter. See how closely both loops hug the circle?', '两圈之间的空隙变小了。看看它们现在贴得有多紧。'),
-  wider:tr('Fewer sides leave more space between the loops.', '边数少了，两圈之间的空隙也变大了。'),
-  end:tr('★ 3,072 sides! The two bounds agree through the first five decimal digits.', '★ 到了 3072 条边！上下界的小数前五位相同。'),
+  end:tr('★ At 3,072 sides, the bounds share their first five decimal digits.', '★ 到了 3072 条边，上下界的小数前五位相同。'),
   whole:tr('Whole circle', '整个圆'),
   detail:tr('Edge zoom', '局部放大')
 };
-const polygon = { level:0, message:null, seen:false };
+const polygon = { level:0 };
+
 const sideCount = () => 6 * 2 ** polygon.level;
 
 function polygonPath(n, outside) {
@@ -339,57 +290,37 @@ function renderPolygon() {
   set('polygon-high', bound(high, Math.ceil));
   set('polygon-gap', (high - low).toFixed(8));
   byId('polygon-meter').style.width = `${100 * Math.sqrt((high - low) / (6 * Math.tan(Math.PI / 6) - 3))}%`;
-  show('polygon-guess', !polygon.seen);
-  show('polygon-prompt', !polygon.seen);
-  show('polygon-control', polygon.seen);
-  show('polygon-why', polygon.seen);
-  show('polygon-step', polygon.seen && polygon.level < 9);
-  show('polygon-reset', polygon.seen);
-  live('polygon-note', polygon.message);
+  byId('polygon-step').setAttribute('aria-disabled', String(polygon.level === 9));
+  live('polygon-note', polygon.level === 9 ? polygonCopy.end : null);
 }
 
-function setPolygon(level, guess) {
-  const active = document.activeElement;
-  polygon.message = level === 9 ? polygonCopy.end : guess === 'inner' ? polygonCopy.no
-    : guess === 'outer' ? polygonCopy.yes : level < polygon.level ? polygonCopy.wider : polygonCopy.tighter;
-  polygon.seen = true;
+function setPolygon(level) {
   polygon.level = level;
   renderPolygon();
-  if (byId('polygon-guess').contains(active)) byId('polygon-step').focus({preventScroll:true});
-  if (level === 9 && active === byId('polygon-step')) byId('polygon-reset').focus({preventScroll:true});
 }
+
 const chanceCopy = {
   dart:{
-    prompt:tr('Twenty-four darts land randomly on this square. Will over half land inside the circle?', '24 支飞镖随机落在正方形内。落在圆里的会超过一半吗？'),
-    ready:tr('Each dart can land anywhere on the square. Look at the round target.', '每支飞镖都可能落在正方形的任意位置。看看圆形靶心。'),
-    caption:tr('Recent darts appear here. Filled dots hit the circle. Rings landed outside.', '图中显示最近投出的飞镖。实心点在圆内，空心点在圆外。'),
-    more:tr('Throw 500 more', '再投 500 支'),
+    caption:tr('Filled dots hit the circle. Rings landed outside it. The board shows the most recent throws.', '实心点落在圆内，空心点落在圆外。图中显示最近的投掷。'),
+    toss:tr('Throw a batch', '投一批飞镖'),
     hits:tr('Inside', '落在圆内'),
-    answer:tr('In the long run, over half should hit the circle.', '试验次数很多时，通常会有超过一半落在圆内。'),
-    why:tr('Random darts trace out how much of the square is covered. The circle covers π/4. Multiply the hit fraction by four.', '随机投掷时，命中比例接近圆占正方形的面积比例，也就是 π/4。把命中比例乘以 4，就能估算 π。')
+    square:tr('Square', '正方形'),
+    circle:tr('Circle', '圆')
   },
   needle:{
-    prompt:tr('Drop 24 virtual needles on this striped mat. Will over half touch a line?', '往条纹垫上虚拟投针 24 次。碰线的会超过一半吗？'),
-    ready:tr('Each virtual needle is half a stripe wide. Look for needles that touch a line.', '虚拟针的长度是条纹宽度的一半。注意哪些针碰到了线。'),
-    caption:tr('Look at the latest needles. Thick needles touched a line. Thin ones missed.', '图中显示最近投出的针。粗针碰到了线，细针没有碰线。'),
-    more:tr('Drop 500 more', '再投 500 根'),
+    caption:tr('Thick strokes cross a line. Thin strokes miss. Each needle is half the spacing between lines.', '粗线表示针碰线，细线表示没碰线。针长是线间距的一半。'),
+    toss:tr('Drop a batch', '投一批针'),
     hits:tr('Crossings', '碰线次数'),
-    answer:tr('In the long run, under half should cross a line.', '试验次数很多时，通常会有不到一半碰到线。'),
-    why:tr('Each needle is half a stripe wide. The crossing chance is 1/π. Divide drops by crossings.', '针长是线间距的一半，碰线概率为 1/π。用总次数除以碰线次数，就能估算 π。')
+    spacing:tr('Line spacing', '线间距')
   },
-  over:tr('In this batch, over half hit.', '这一批超过一半命中。'),
-  half:tr('In this batch, exactly half hit.', '这一批刚好一半命中。'),
-  under:tr('In this batch, under half hit.', '这一批不到一半命中。'),
-  called:tr('You called this batch!', '这一批被你猜中了！'),
-  later:tr('Watch how the estimate moves as more results come in.', '留意次数增加后，估计值怎样变化。'),
-  milestone:tr('★ Over 500 trials! Open the graph to see how the estimate changed.', '★ 已投了 500 多次！打开图表，看看估计值怎么变。'),
+  seen:tr('Watch how the estimate moves as more results come in.', '留意次数增加时，估计值怎样变化。'),
   zero:tr('No needles crossed yet. Drop more to get an estimate.', '还没有针碰到线。再投一些，就能估算了。'),
-  goal:tr('★ You sampled 20,000 throws. Reset to see a different path.', '★ 已完成两万次试验。重置后可以看看另一条曲线。'),
-  finalDarts:tr('Throw the last batch', '投完最后一批'),
-  finalNeedles:tr('Drop the last batch', '投完最后一批')
+  goal:tr('★ You sampled 20,000 throws. Clear the board to see a different path.', '★ 已完成两万次试验。清空后，可以看看另一条曲线。')
 };
 const chanceLimit = 20000;
-const chance = { kind:'dart', total:0, hits:0, marks:[], points:[], estimate:null, message:null, unlocked:false };
+const batches = [1, 24, 100, 500];
+const chance = { kind:'dart', total:0, hits:0, marks:[], points:[], estimate:null, message:null, touched:false };
+
 const boardX = 105, boardY = 20, boardSize = 230;
 const stripes = {x:55, y:39, width:330, spacing:48, count:4};
 const drops = () => chance.kind === 'needle';
@@ -400,7 +331,11 @@ function chanceBase() {
     let target = `<rect x="105" y="20" width="230" height="230" rx="2" fill="var(--surface)" stroke="${mint}" stroke-width="2"/>`;
     target += dot(midX, midY, 115, `fill="var(--pi-mint-bg)" stroke="${mint}" stroke-width="2"`);
     for (const r of [24, 54, 84]) target += dot(midX, midY, r, `fill="none" stroke="${mint}" opacity=".24" stroke-width="1.5"`);
-    return target + dot(midX, midY, 7, `fill="${mint}" opacity=".42"`);
+    return target + dot(midX, midY, 7, `fill="${mint}" opacity=".42"`)
+      + label(18, 35, L(chanceCopy.dart.square))
+      + line(80, 31, 105, 31, `stroke="${ink}" stroke-width="1.5"`)
+      + label(350, 141, L(chanceCopy.dart.circle))
+      + line(336, 135, 345, 135, `stroke="${ink}" stroke-width="1.5"`);
   }
   const h = stripes.spacing * stripes.count;
   let floor = `<rect x="33" y="18" width="374" height="234" rx="16" fill="var(--surface)"/>`;
@@ -409,7 +344,11 @@ function chanceBase() {
     if (i < stripes.count && i % 2 === 0) floor += `<rect x="38" y="${y}" width="364" height="${stripes.spacing}" fill="var(--pi-mint-bg)"/>`;
     floor += line(38, y, 402, y, `stroke="${mint}" stroke-width="1.5"`);
   }
-  return floor + line(39, stripes.y, 39, stripes.y + h, `stroke="${mint}" stroke-width="1" opacity=".35"`);
+  return floor + line(39, stripes.y, 39, stripes.y + h, `stroke="${mint}" stroke-width="1" opacity=".35"`)
+    + line(29, 183, 29, 231, `stroke="${ink}" stroke-width="1.5"`)
+    + line(25, 183, 34, 183, `stroke="${ink}" stroke-width="1.5"`)
+    + line(25, 231, 34, 231, `stroke="${ink}" stroke-width="1.5"`)
+    + label(44, 260, L(chanceCopy.needle.spacing));
 }
 
 function dart() {
@@ -472,67 +411,42 @@ function renderChanceGraph() {
 }
 
 function renderChance() {
-  const copy = chanceCopy[chance.kind], started = chance.total > 0;
-  const capped = chance.total >= chanceLimit;
-  show('chance-switch', chance.unlocked);
-  for (const button of $$('#chance-switch button')) button.hidden = button.dataset.kind === chance.kind;
-  show('chance-guess', !started);
-  set('chance-caption', started ? copy.caption : copy.ready);
-  set('chance-prompt', copy.prompt);
-  show('chance-prompt', !started);
-  set('chance-more', chanceLimit - chance.total >= 500 ? copy.more : drops() ? chanceCopy.finalNeedles : chanceCopy.finalDarts);
-  show('chance-more', started && !capped);
-  show('chance-reset', started);
-  show('chance-stats', started);
-  show('chance-history', started);
-  set('chance-why', copy.why);
+  const copy = chanceCopy[chance.kind];
+  press('chance-switch', 'data-kind', chance.kind);
+  set('chance-caption', copy.caption);
+  set('chance-more', copy.toss);
+  byId('chance-more').setAttribute('aria-disabled', String(chance.total >= chanceLimit));
   set('chance-hit-label', copy.hits);
   set('chance-total', fmt.format(chance.total));
   set('chance-hits', fmt.format(chance.hits));
   set('chance-estimate', chance.estimate == null ? '—' : chance.estimate.toFixed(3));
+  set('chance-batch-value', batches[byId('chance-batch').value]);
   live('chance-note', chance.message);
   renderChanceBoard();
   renderChanceGraph();
 }
 
-function runChance(batch, guess) {
-  const first = !chance.total;
+function runChance(batch) {
   const count = Math.min(chanceLimit - chance.total, batch);
   if (!count) return;
-  const active = document.activeElement;
   const draw = drops() ? needle : dart;
   const marks = [];
   for (let i = 0; i < count; i++) {
     const mark = draw();
-    if (i >= count - (drops() ? 52 : 260)) marks.push(mark);
+    marks.push(mark);
     chance.total++;
     if (mark.valid) chance.hits++;
     chance.estimate = drops() ? (chance.hits ? chance.total / chance.hits : null) : 4 * chance.hits / chance.total;
     const stride = chance.total <= 500 ? 10 : 50;
     if (chance.total % stride === 0 || i === count - 1) chance.points.push({n:chance.total, value:chance.estimate});
   }
-  chance.marks = marks;
-  chance.unlocked = true;
-  if (chance.total === chanceLimit) chance.message = chanceCopy.goal;
-  else if (first) {
-    const actual = chance.hits * 2 === chance.total ? 'half' : chance.hits * 2 > chance.total ? 'over' : 'under';
-    chance.message = chanceFeedback(chance.kind, actual, guess);
-  } else if (chance.estimate == null) chance.message = chanceCopy.zero;
-  else chance.message = chance.total === 524 ? chanceCopy.milestone : chanceCopy.later;
+  chance.marks = chance.marks.concat(marks).slice(drops() ? -52 : -260);
+  chance.message = chance.total === chanceLimit ? chanceCopy.goal : chance.estimate == null ? chanceCopy.zero : chanceCopy.seen;
   renderChance();
-  if (first && byId('chance-guess').contains(active)) byId('chance-more').focus({preventScroll:true});
-  if (chance.total === chanceLimit && active === byId('chance-more')) byId('chance-reset').focus({preventScroll:true});
-}
-
-function chanceFeedback(kind, result, guess) {
-  const response = guess === result ? chanceCopy.called : null;
-  const parts = [response, chanceCopy[result], chanceCopy[kind].answer].filter(Boolean);
-  return tr(parts.map(p => p.en).join(' '), parts.map(p => p.zh).join(''));
 }
 
 function resetChance(kind) {
   Object.assign(chance, {kind, total:0, hits:0, marks:[], points:[], estimate:null, message:null});
-  byId('chance-history').open = false;
   renderChance();
 }
 
@@ -542,10 +456,10 @@ const digitCopy = {
   none:tr('No match in these million digits. Try a shorter string.', '这一百万位里没找到。试试更短的一串。'),
   error:tr('The digit file didn’t load. Tap Find it to try again.', '数字文件没能加载。点“找一找”再试一次。'),
   wrap:tr('Back to the first match.', '回到了第一处匹配。'),
-  start:tr('Start at 3.14. The digits keep going.', '从 3.14 开始，后面的数字还会继续。'),
+  start:tr('Six 9s in a row start at decimal place 762.', '小数点后第 762 位起，连续出现了六个 9。'),
   match:tr('The highlighted digits are your match.', '高亮的数字就是你找到的那一串。')
 };
-const digit = { promise:null, busy:false, query:'', index:-1, body:'', message:null, wrapped:false, played:false };
+const digit = { request:0, promise:null, busy:false, query:'', index:-1, body:'', message:null, wrapped:false };
 const digitAsset = new URL('pi-million.bin', document.currentScript.src);
 
 function loadDigits() {
@@ -583,14 +497,15 @@ function digitResult() {
 function renderDigits() {
   const found = digit.index >= 0;
   live('digit-note', digitResult());
-  show('digit-next', found);
-  show('digit-snippet', found);
-  show('digit-pattern', !found);
+  byId('digit-next').setAttribute('aria-disabled', String(!found || digit.busy));
   set('digit-caption', found ? digitCopy.match : digitCopy.start);
-  show('digit-options', digit.played);
-  show('digit-why', digit.played);
-  byId('digit-search').setAttribute('aria-disabled', String(digit.busy));
-  if (!found) return;
+  for (const id of ['digit-search', 'digit-nines']) byId(id).setAttribute('aria-disabled', String(digit.busy));
+  if (!found) {
+    const example = document.createElement('mark');
+    example.textContent = '999999';
+    byId('digit-snippet').replaceChildren('…721134', example, '837297…');
+    return;
+  }
   const end = digit.index + digit.query.length;
   const before = digit.body.slice(Math.max(0, digit.index - 6), digit.index);
   const after = digit.body.slice(end, end + 6);
@@ -605,6 +520,7 @@ const digitQuery = input => input.value.trim().replace(/[０-９]/g, d => String
 async function findDigits(next = false) {
   if (digit.busy) return;
   const input = byId('digit-query');
+  const request = digit.request;
   const query = digitQuery(input);
   if (!/^\d{1,12}$/.test(query)) {
     Object.assign(digit, { index:-1, message:digitCopy.invalid });
@@ -625,7 +541,7 @@ async function findDigits(next = false) {
       return;
     }
     digit.busy = false;
-    if (digitQuery(input) !== query) {
+    if (digitQuery(input) !== query || digit.request !== request) {
       digit.message = null;
       renderDigits();
       return;
@@ -636,23 +552,34 @@ async function findDigits(next = false) {
   digit.query = query;
   digit.index = wrapped ? digit.body.indexOf(query) : hit;
   digit.wrapped = wrapped;
-  digit.played = true;
   digit.message = digit.index >= 0 ? null : digitCopy.none;
   renderDigits();
 }
 
-const spaceCopy = {
-  ok:tr('Exactly! JPL uses 15 decimal places for that work.', '猜对了！这类计算用 15 位小数。'),
-  high:tr('That is more than JPL needs. Fifteen decimal places are enough.', '比实际需要的多。这类计算用 15 位小数就够了。')
-};
-let precision = null;
+const piDecimals = '3141592653589793238462643';
+const piScale = 10n ** 24n;
+const spaceDiameter = 64_000_000_000;
+
+function spaceReadings(places) {
+  const factor = 10n ** BigInt(24 - places);
+  const pi = BigInt(piDecimals);
+  const digits = (pi + factor / 2n) / factor;
+  const fraction = digits.toString();
+  const approx = places ? fraction[0] + '.' + fraction.slice(1) : fraction;
+  const errorKm = spaceDiameter * Math.abs(Number(pi - digits * factor)) / Number(piScale);
+  const formatted = new Intl.NumberFormat('en-US', {maximumFractionDigits:2});
+  const [error, en, zh] = errorKm >= 1 ? [errorKm, 'km', '千米']
+    : errorKm >= .001 ? [errorKm * 1000, 'm', '米'] : [errorKm * 100000, 'cm', '厘米'];
+  const size = formatted.format(error);
+  return { approximate:tr(approx, approx), error:tr(size + ' ' + en, size + ' ' + zh) };
+}
 
 function renderSpace() {
-  press('space-guess', 'data-precision', precision);
-  live('space-note', precision == null ? null : precision === 15 ? spaceCopy.ok : spaceCopy.high);
-  show('space-reset', precision != null);
-  show('space-why', precision != null);
-  set('space-number', precision == null ? '?' : '15');
+  const places = Number(byId('space-precision').value);
+  const readings = spaceReadings(places);
+  set('space-number', readings.approximate);
+  set('space-error', readings.error);
+  set('space-places', places);
 }
 
 const questions = [
@@ -712,39 +639,36 @@ Lab.ready(() => {
     markup.innerHTML = html;
     return markup.content.textContent;
   };
-  const fixed = $$('[data-zh],[data-zh-html]', document.querySelector('.pi-page')).map(el => ({
-    en:el.dataset.en ?? (el.dataset.enHtml ? plain(el.dataset.enHtml) : el.textContent),
-    zh:el.dataset.zh ?? plain(el.dataset.zhHtml)
-  }));
+  const fixed = $$('[data-zh],[data-zh-html]', document.querySelector('.pi-page'))
+    .filter(el => !el.closest('[data-noread]')).map(el => ({
+      en:el.dataset.en ?? (el.dataset.enHtml ? plain(el.dataset.enHtml) : el.textContent),
+      zh:el.dataset.zh ?? plain(el.dataset.zhHtml)
+    }));
   const messages = Object.values(chanceCopy).flatMap(copy => copy.en ? [copy] : Object.values(copy));
-  for (const kind of ['dart','needle']) {
-    for (const result of ['over','half','under']) {
-      messages.push(chanceFeedback(kind, result), chanceFeedback(kind, result, result));
-    }
-  }
-  const measurements = [];
+  const readings = [];
   for (let d = 4; d <= 10; d++) {
     const c = (d * Math.PI).toFixed(2);
-    measurements.push(tr(d + ' cm', d + ' 厘米'), tr(c + ' cm', c + ' 厘米'), tr(d + ' cm → ' + c + ' cm', d + ' 厘米 → ' + c + ' 厘米'));
+    readings.push(tr(d + ' cm', d + ' 厘米'), tr(c + ' cm', c + ' 厘米'), tr(d + ' cm → ' + c + ' cm', d + ' 厘米 → ' + c + ' 厘米'));
   }
   for (let i = 0; i <= 9; i++) {
     const n = 6 * 2 ** i, a = Math.PI / n;
     const low = n * Math.sin(a), high = n * Math.tan(a);
     const count = fmt.format(n);
-    measurements.push(tr(`${count} sides`, `${count} 条边`));
-    for (const v of [count, bound(low, Math.floor), bound(high, Math.ceil), (high - low).toFixed(8)]) measurements.push(tr(v, v));
+    readings.push(tr(`${count} sides`, `${count} 条边`));
+    for (const v of [count, bound(low, Math.floor), bound(high, Math.ceil), (high - low).toFixed(8)]) readings.push(tr(v, v));
   }
+  for (let places = 0; places <= 15; places++) readings.push(...Object.values(spaceReadings(places)));
+  for (const count of [8, 16, 32]) readings.push(tr(count + ' slices', count + ' 片'));
   Lab.readAll(() => rows([
     ...fixed, ...Object.values(wheelCopy), ...Object.values(pizzaCopy), ...Object.values(polygonCopy),
-    ...messages, ...Object.values(digitCopy), ...Object.values(spaceCopy), ...measurements, ...Object.values(imageDescriptions),
+    ...messages, ...Object.values(digitCopy), ...readings, ...Object.values(imageDescriptions),
     title, voiceLabel, Lab.UI.theme,
-    tr('3.1415926 < π < 3.1415927', '3.1415926 < π < 3.1415927'),
-    tr('CC BY-SA 3.0', 'CC BY-SA 3.0'),
-    ...[0, 2, 4, 6, 8, 10, 15, 20, 30, 100, '3.14', 'π', '?', '—'].map(n => tr(String(n), String(n))),
-    ...$$('#digit-pattern > div').map(el => tr(el.textContent, el.textContent)),
-    ...[digitResult()].filter(Boolean)
-  ]).concat($$('#digit-snippet, #chance-stats b, #chance-graph text').flatMap(el =>
-    el.closest('[hidden]') ? [] : rows([tr(el.textContent, el.textContent)]))));
+    ...['3.1415926 < π < 3.1415927', 'π ≈ 3.14159', '≈ 3.14159', '…721134999999837297…', '3.14', '0', '1×', '2×', '3×', '—']
+      .map(text => tr(text, text)),
+    ...[digitResult()].filter(Boolean),
+    ...$$('#wheel-position, #pizza-layout-value, #chance-batch-value, #space-places, #digit-snippet, #chance-stats b, #chance-graph text, #wheel-graph text')
+      .map(el => tr(el.textContent, el.textContent))
+  ]));
   const quizCounters = [];
   for (let i = 0; i <= questions.length; i++) {
     const total = questions.length;
@@ -768,71 +692,84 @@ Lab.ready(() => {
     if (event.target.closest('.qnext')) $('.qtext', quiz).focus();
   });
 
-  choose('wheel-guess', 'data-guess', guess => {
-    if (wheel.busy) return;
-    wheel.guess = Number(guess);
-    paintWheelTarget();
+  byId('wheel-roll').addEventListener('click', () => {
+    wheel.touched = true;
     startWheel();
   });
-  byId('wheel-roll').addEventListener('click', startWheel);
   byId('wheel-reset').addEventListener('click', () => {
     rollMotion.cancel();
-    Object.assign(wheel, {size:8, progress:0, guess:null, revealed:false, busy:false, sizes:new Set(), message:null});
+    Object.assign(wheel, {size:8, progress:0, sizes:new Set(), touched:true});
     byId('wheel-size').value = 8;
-    byId('wheel-plot').open = false;
     makeWheel();
     wheelLabels();
-    $('#wheel-guess button').focus({preventScroll:true});
+    wheelGraph();
+    live('wheel-note', null);
+  });
+  byId('wheel-turn-position').addEventListener('input', event => {
+    rollMotion.cancel();
+    wheel.touched = true;
+    wheel.progress = Number(event.target.value) / 100;
+    paintWheel();
+  });
+  byId('wheel-turn-position').addEventListener('change', () => {
+    if (wheel.progress === 1) recordWheel();
   });
   byId('wheel-size').addEventListener('input', event => {
-    rollMotion.cancel();
-    Object.assign(wheel, {size:Number(event.target.value), progress:0, busy:false, message:wheelCopy.resize});
+    wheel.touched = true;
+    wheel.size = Number(event.target.value);
     makeWheel();
     wheelLabels();
   });
-  byId('pizza-move').addEventListener('click', movePizza);
-  choose('pizza-guess', 'data-guess', guess => {
-    pizza.guess = guess;
-    pizza.slices = 32;
+
+  byId('pizza-move').addEventListener('click', () => {
+    pizza.touched = true;
+    movePizza(pizza.target === 1 ? 0 : 1);
+  });
+  byId('pizza-layout').addEventListener('input', event => {
+    pizzaMotion.cancel();
+    pizza.touched = true;
+    pizza.progress = Number(event.target.value) / 100;
+    pizza.target = pizza.progress >= .5 ? 1 : 0;
+    paintPizza();
+    pizzaLabels();
+  });
+  byId('pizza-count').addEventListener('input', event => {
+    pizza.touched = true;
+    pizza.slices = 8 * 2 ** Number(event.target.value);
     makePizza();
     pizzaLabels();
-    byId('pizza-finer').focus({preventScroll:true});
   });
-  byId('pizza-finer').addEventListener('click', () => {
-    pizza.slices = pizza.slices === 8 ? 32 : 8;
-    makePizza();
-    pizzaLabels();
-  });
-  choose('polygon-guess','data-guess', guess => setPolygon(1, guess));
+
   byId('polygon-step').addEventListener('click', () => setPolygon(Math.min(9, polygon.level + 1)));
-  byId('polygon-reset').addEventListener('click', () => {
-    Object.assign(polygon, {level:0, message:null, seen:false});
-    byId('polygon-control').open = false;
-    renderPolygon();
-    $('#polygon-guess button').focus({preventScroll:true});
-  });
+  byId('polygon-reset').addEventListener('click', () => setPolygon(0));
   byId('polygon-level').addEventListener('input', event => setPolygon(Number(event.target.value)));
   choose('squeeze', 'data-poly-jump', jump => {
     setPolygon(Number(jump));
-    byId('polygon-control').open = true;
     byId('polygon-level').focus();
   });
-  byId('zu-fraction').addEventListener('click', event => {
-    const open = byId('zu-note').hidden;
-    show('zu-note', open);
-    event.currentTarget.setAttribute('aria-expanded', String(open));
-  });
-  const restartChance = kind => {
+
+  choose('chance-switch', 'data-kind', kind => {
+    if (kind === chance.kind) return;
+    chance.touched = true;
     resetChance(kind);
-    $('#chance-guess button').focus({preventScroll:true});
-  };
-  choose('chance-switch','data-kind', restartChance);
-  choose('chance-guess','data-guess', guess => runChance(24, guess));
-  byId('chance-more').addEventListener('click', () => runChance(500));
-  byId('chance-reset').addEventListener('click', () => restartChance(chance.kind));
+    runChance(24);
+  });
+  byId('chance-more').addEventListener('click', () => {
+    chance.touched = true;
+    runChance(batches[byId('chance-batch').value]);
+  });
+  byId('chance-reset').addEventListener('click', () => {
+    chance.touched = true;
+    resetChance(chance.kind);
+  });
+  byId('chance-batch').addEventListener('input', event => set('chance-batch-value', batches[event.target.value]));
+
   byId('digit-form').addEventListener('submit', event => { event.preventDefault(); findDigits(); });
-  byId('digit-next').addEventListener('click', () => findDigits(true));
+  byId('digit-next').addEventListener('click', () => {
+    if (digit.index >= 0) findDigits(true);
+  });
   byId('digit-nines').addEventListener('click', () => {
+    if (digit.busy) return;
     byId('digit-query').value = '999999';
     findDigits();
   });
@@ -840,8 +777,7 @@ Lab.ready(() => {
     const field = byId('digit-query');
     field.value = '0314';
     field.removeAttribute('aria-invalid');
-    Object.assign(digit, {index:-1, message:null, played:false});
-    $('.pi-digit-detail', byId('digit-why')).open = false;
+    Object.assign(digit, {index:-1, message:null, request:digit.request + 1});
     renderDigits();
     field.focus({preventScroll:true});
   });
@@ -850,12 +786,7 @@ Lab.ready(() => {
     Object.assign(digit, {index:-1, message:null});
     renderDigits();
   });
-  choose('space-guess','data-precision', value => { precision = Number(value); renderSpace(); });
-  byId('space-reset').addEventListener('click', () => {
-    precision = null;
-    renderSpace();
-    $('#space-guess button').focus({preventScroll:true});
-  });
+  byId('space-precision').addEventListener('input', renderSpace);
 
   Lab.onLang(() => {
     document.title = `${L(title)} · ${L(Lab.UI.home)}`;
@@ -868,6 +799,8 @@ Lab.ready(() => {
     }
     makeWheel();
     wheelLabels();
+    wheelGraph();
+    live('wheel-note', wheel.sizes.size >= 3 ? wheelCopy.earned : null);
     makePizza();
     pizzaLabels();
     renderPolygon();
@@ -875,5 +808,23 @@ Lab.ready(() => {
     renderDigits();
     renderSpace();
   });
+
+  const previews = {
+    wheel:() => { if (!wheel.touched) startWheel(); },
+    'pizza-art':() => { if (!pizza.touched) movePizza(1); },
+    'chance-art':() => { if (!chance.touched) runChance(24); }
+  };
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        previews[target.id]();
+      }
+    }, {threshold:.25});
+    for (const id of Object.keys(previews)) observer.observe(byId(id));
+  } else {
+    for (const preview of Object.values(previews)) preview();
+  }
 });
 })();

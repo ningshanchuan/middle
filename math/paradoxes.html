@@ -22,275 +22,341 @@
     }
   }
 </script>
+<script src="../shared/pinyin.js"></script>
 <script src="../shared/photos.js"></script>
 <script src="../shared/lab.js"></script>
+<script>
+  document.documentElement.classList.add('pz-booting');
+  addEventListener('DOMContentLoaded', () => {
+    requestAnimationFrame(() => {
+      window.LabPinyin?.refresh();
+      document.documentElement.classList.remove('pz-booting');
+    });
+  }, { once: true });
+</script>
 <script defer src="paradoxes/lesson.js"></script>
 </head>
 <body data-subject="math" data-topic="paradoxes">
 <div id="lab-nav"></div>
 
-<a class="pz-skip" href="#paradox-lesson" data-zh="跳到五个游戏">Skip to the games</a>
+<a class="pz-skip" href="#paradox-lesson" data-zh="跳到悖论展厅">Skip to the exhibits</a>
 <main id="paradox-lesson" tabindex="-1">
-  <header class="hero wrap">
+  <header class="wrap hero" id="monty" data-nav="Three doors" data-nav-zh="三扇门">
     <div class="paradox-cover">
       <div class="cover-copy">
-        <span class="cover-kicker" data-zh="数学 · 概率、统计与逻辑">Math · Chance, data &amp; logic</span>
-        <h1 data-zh-html="悖论<span>当常识失灵时</span>">Paradoxes<span>When common sense fails</span></h1>
-        <p class="lead" data-zh="剩下两扇门，中奖机会就各占一半吗？凭直觉做一次选择，再用实验检验。">Two doors are left. Does that make the odds fifty-fifty? Pick a door and put your guess to the test.</p>
-        <a class="cover-link" href="#monty"><span data-zh="去选一扇门">Pick a door</span><span aria-hidden="true">↓</span></a>
+        <h1 data-zh="悖论">Paradoxes</h1>
+        <p class="cover-title" data-zh="三扇门，一辆车">Three doors, one car</p>
+        <p class="lead" data-zh="一扇门后藏着汽车，另外两扇门后是山羊。主持人会帮你打开一扇山羊门。">One door hides a car. Two hide goats. The host will open a goat door for you.</p>
       </div>
-      <div class="cover-art" aria-hidden="true">
-        <div class="cover-orbit"></div>
-        <div class="cover-door cover-door-left"><i></i></div>
-        <div class="cover-door cover-door-open"><i></i><b></b></div>
-        <div class="cover-door cover-door-right"><i></i></div>
+      <figure class="door-stage">
+        <div class="door-row" id="doors" role="group" aria-label="Game show doors">
+          <button type="button" class="game-door"><span class="door-reveal" aria-hidden="true"></span><span class="door-face" aria-hidden="true"><b>1</b></span><span class="door-caption" data-nopy>Door 1</span></button>
+          <button type="button" class="game-door"><span class="door-reveal" aria-hidden="true"></span><span class="door-face" aria-hidden="true"><b>2</b></span><span class="door-caption" data-nopy>Door 2</span></button>
+          <button type="button" class="game-door"><span class="door-reveal" aria-hidden="true"></span><span class="door-face" aria-hidden="true"><b>3</b></span><span class="door-caption" data-nopy>Door 3</span></button>
+        </div>
+        <button type="button" class="pz-button door-again" id="new-round" data-zh="重新开局">New round</button>
+        <figcaption id="monty-note" class="stage-caption" role="status"></figcaption>
+      </figure>
+      <div class="hero-results">
+        <h2 data-zh="两种选法，同一批游戏">Two choices, same rounds</h2>
+        <div class="run-dots" id="trial-dots" aria-hidden="true"></div>
+        <div class="ledger">
+          <div class="ledger-label"><span data-zh="保留原选">Stay</span><output id="stay-tally" aria-live="off"></output></div>
+          <div class="prob-bar" aria-hidden="true"><i id="stay-bar"></i></div>
+          <div class="ledger-label"><span data-zh="换门">Switch</span><output id="switch-tally" aria-live="off"></output></div>
+          <div class="prob-bar switch-bar" aria-hidden="true"><i id="switch-bar"></i></div>
+        </div>
+        <p id="trial-summary" class="sr-only" role="status"></p>
+        <p class="cover-note" id="trial-count"></p>
+        <div class="action-row">
+          <button type="button" class="pz-button" data-run="30" data-zh="模拟 30 局">Run 30 rounds</button>
+          <button type="button" class="pz-button" data-run="10000" data-zh="模拟 10,000 局">Run 10,000 rounds</button>
+        </div>
       </div>
     </div>
   </header>
 
-  <section class="wrap paradox-section" id="monty" data-nav="Three doors" data-nav-zh="三扇门">
-    <div class="sec-head"><h2 data-zh="三扇门，一辆车">Three doors, one car</h2></div>
-    <article class="card play-card">
-      <div class="door-stage">
-        <div class="door-row" id="doors" role="group" aria-labelledby="monty-note">
-          <button type="button" class="game-door"><span class="door-face" aria-hidden="true"><span class="door-number">1</span><i></i></span><span class="door-caption"></span></button>
-          <button type="button" class="game-door"><span class="door-face" aria-hidden="true"><span class="door-number">2</span><i></i></span><span class="door-caption"></span></button>
-          <button type="button" class="game-door"><span class="door-face" aria-hidden="true"><span class="door-number">3</span><i></i></span><span class="door-caption"></span></button>
-        </div>
+  <div class="wrap paradox-section monty-guide">
+    <article class="card explain-card" id="monty-why">
+      <div class="explain-copy">
+        <h2 data-zh="一次开门，透露了线索">An open door gives you a clue</h2>
+        <p data-zh="在蒙提霍尔问题中，车出现在每扇门后的机会相同。主持人知道车在哪儿。">In the Monty Hall problem, each door is equally likely to hide the car. The host knows its location.</p>
+        <p data-zh="他每局都打开一扇你没选的山羊门，然后让你选择是否换门。">The host always opens an unpicked goat door and offers you the chance to switch.</p>
+        <p data-zh="第一次选到车的机会是三分之一。选到山羊的机会是三分之二。">Your first pick is the car one third of the time. It’s a goat two thirds of the time.</p>
+        <p data-zh="只要先选到山羊，换门就能找到车。所以换门的胜率是三分之二。">Whenever you pick a goat first, switching finds the car. It wins two thirds of the time.</p>
+        <p data-zh="每批模拟的结果会有波动。局数越多，结果通常越接近理论胜率。">Each batch varies. Larger batches usually get closer to the expected win rates.</p>
+        <p data-zh="这就是悖论：结果看似违背常识，却能从规则推出来。">This is a paradox. The result feels wrong at first, but it follows from the rules.</p>
       </div>
-      <div class="lab-controls">
-        <p class="live-note" id="monty-note" role="status"></p>
-        <p id="host-rule" class="fine-print" hidden data-zh="主持人知道车在哪儿。每局都会打开一扇你没选、里面又有山羊的门。">The host knows where the car is. They always open an unpicked door with a goat.</p>
-        <div class="action-row">
-          <button type="button" class="pz-button" id="new-round" hidden data-zh="再玩一局">New round</button>
+      <figure class="inset monty-diagram">
+        <figcaption data-zh="先选 1 号门。三种藏车方式的机会相同。">Pick Door 1 first. These three hiding places are equally likely.</figcaption>
+        <div class="case-grid">
+          <div><span data-zh="车在 1 号门">Car at Door 1</span><span aria-hidden="true">→</span><strong data-zh="保留原选获胜">Stay wins</strong></div>
+          <div><span data-zh="车在 2 号门">Car at Door 2</span><span aria-hidden="true">→</span><strong data-zh="换门获胜">Switch wins</strong></div>
+          <div><span data-zh="车在 3 号门">Car at Door 3</span><span aria-hidden="true">→</span><strong data-zh="换门获胜">Switch wins</strong></div>
         </div>
+      </figure>
+      <div class="exhibit-context">
+        <p data-zh="蒙提·霍尔主持过美国节目《成交吧》。这个谜题以他命名。">Monty Hall hosted the American show Let’s Make a Deal. The puzzle takes his name.</p>
+        <p data-zh="1990 年，玛丽莲·沃斯·莎凡特在杂志专栏里介绍了换门的优势。">In 1990, columnist Marilyn vos Savant explained the advantage of switching.</p>
+        <div class="source-row"><a href="https://mathworld.wolfram.com/MontyHallProblem.html" data-zh="MathWorld：游戏规则与概率">MathWorld · Rules and odds</a><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/93cad640cf3ed0b23ef70688f452d4d5_MIT6_042JF10_notes.pdf#page=397" data-zh="麻省理工学院：节目与专栏">MIT · The show and the column</a></div>
       </div>
     </article>
-    <details class="card reveal" id="monty-batch" hidden>
-      <summary data-zh="挑战：哪种选法赢得更多？">Challenge: Which strategy wins more?</summary>
-      <div class="inner">
-        <div class="action-row">
-          <button type="button" class="pz-button" data-strategy="stay" aria-pressed="false" data-zh="我猜保留原选">I predict stay</button>
-          <button type="button" class="pz-button" data-strategy="switch" aria-pressed="false" data-zh="我猜换门">I predict switch</button>
-        </div>
-        <div id="trial-actions" class="action-row" hidden>
-          <button type="button" class="pz-button primary" data-run="30" data-zh="模拟 30 局">Run 30 rounds</button>
-          <button type="button" class="pz-button" data-run="10000" data-zh="模拟 10,000 局">Run 10,000 rounds</button>
-        </div>
-        <div id="trial-results" hidden>
-          <p class="live-note" id="trial-summary" role="status"></p>
-          <div class="ledger">
-            <p><span data-zh="保留原选">Stay</span> <output id="stay-tally" aria-live="off"></output></p>
-            <div class="prob-bar" aria-hidden="true"><i id="stay-bar"></i><b style="left:33.333%"></b></div>
-            <p><span data-zh="换门">Switch</span> <output id="switch-tally" aria-live="off"></output></p>
-            <div class="prob-bar switch-bar" aria-hidden="true"><i id="switch-bar"></i><b style="left:66.667%"></b></div>
-          </div>
-          <p class="fine-print" data-zh="两种选法用同一批局来比较。短线标出理论胜率：保留原选是三分之一，换门是三分之二。">Both strategies face the same rounds. The ticks mark the expected win rates. Stay wins one third, and switch wins two thirds.</p>
-        </div>
-      </div>
+    <details class="card deeper">
+      <summary data-zh="深入探索：把三扇门变成一百扇">Go deeper · From three doors to a hundred</summary>
+      <p data-zh="想象你从 100 扇门中选一扇。知道车在哪儿的主持人打开另外 98 扇山羊门。">Imagine choosing one of 100 doors. The host knows where the car is and opens 98 other goat doors.</p>
+      <p data-zh="只要第一次没选到车，换门就会赢。这次，换门的胜率是 99%。">Switching wins whenever your first pick misses the car. This time, switching wins 99% of the time.</p>
+      <p data-zh="条件概率就是已知一条信息后，某件事发生的概率。医生也会根据检测结果，估计患病的可能性。">Conditional probability is the chance of something given what you already know. Doctors use test results to estimate the chance of illness.</p>
+      <div class="source-row"><a href="https://www.bmj.com/content/309/6947/102.1.extract" data-zh="《英国医学杂志》：如何解读检测结果">BMJ · Interpreting a test result</a></div>
     </details>
-    <details class="card reveal" id="monty-why" hidden>
-      <summary data-zh="解密：换门为什么占优势？">Why switching helps</summary>
-      <p data-zh="这就是蒙提霍尔问题。假设你先选 1 号门，车藏在三扇门后的机会相同。">This is the Monty Hall problem. Pick Door 1. The car is equally likely behind each door.</p>
-      <div class="case-grid">
-        <div><span data-zh="汽车在">Car behind</span><strong data-zh="1 号门">Door 1</strong><span data-zh="保留原选获胜">Stay wins</span></div>
-        <div><span data-zh="汽车在">Car behind</span><strong data-zh="2 号门">Door 2</strong><span data-zh="换门获胜">Switch wins</span></div>
-        <div><span data-zh="汽车在">Car behind</span><strong data-zh="3 号门">Door 3</strong><span data-zh="换门获胜">Switch wins</span></div>
-      </div>
-      <p data-zh="只要先选到的是山羊，换门就会赢。三种等可能的情况中，有两种是这样。">Switching wins if you picked a goat first. That happens in two of the three equally likely cases.</p>
-      <p data-zh="悖论让人重新审视直觉。剩下两扇门时，胜率并不一定各占一半。">A paradox challenges what you expect. Here, two closed doors seem like a fifty-fifty choice.</p>
-    </details>
-  </section>
+  </div>
 
   <section class="wrap paradox-section" id="birthdays" data-nav="Birthdays" data-nav-zh="生日">
-    <div class="sec-head"><h2 data-zh="谁跟谁同一天生日？">Who shares a birthday?</h2></div>
-    <article class="card notebook birthday-room">
-      <figure class="party">
-        <div class="party-stage" aria-hidden="true"><span>🎈</span><span>🎂</span><span>🎈</span></div>
-        <figcaption class="fine-print" data-zh="每张卡片是一位客人的生日，按月/日显示。找找用星号标出的同一天生日。">Each card shows a guest’s birthday as month/day. Look for matching dates marked with stars.</figcaption>
-      </figure>
-      <ol id="birthday-tiles" class="birthday-tiles" data-nopy hidden></ol>
-      <p class="live-note" id="birthday-note" role="status"></p>
-      <div class="action-row">
-        <button type="button" class="pz-button primary" id="add-person" data-zh="请进一位客人">Invite a guest</button>
-        <button type="button" class="pz-button" id="clear-room" hidden data-zh="重新开派对">Start a new party</button>
-      </div>
-      <div id="birthday-guess" class="guess-block" hidden>
-        <p id="birthday-question" data-zh="23 位客人里，至少两人同一天生日的概率会超过一半吗？">With 23 guests, is a match more likely than heads on a fair coin?</p>
-        <div class="action-row" role="group" aria-labelledby="birthday-question">
-          <button type="button" class="pz-button" data-birthday-guess="above" data-zh="超过一半">Above half</button>
-          <button type="button" class="pz-button" data-birthday-guess="below" data-zh="不到一半">Below half</button>
+    <h2 class="exhibit-heading" data-zh="23 位客人的生日派对">A party for 23</h2>
+    <div class="card exhibit-split">
+      <figure class="exhibit-stage birthday-stage" data-lab-scroll-stage>
+        <div class="birthday-banner">
+          <p id="birthday-banner">23 guests · 253 pairs</p>
+          <small data-noread data-nopy>Joey Gannon · CC BY-SA 2.0</small>
         </div>
+        <ol id="birthday-tiles" class="birthday-tiles" aria-describedby="birthday-note" tabindex="0" data-nopy></ol>
+        <figcaption class="stage-caption" id="birthday-note" role="status"></figcaption>
+      </figure>
+      <div class="exhibit-controls" data-lab-scroll-panel>
+        <p class="try-note" id="birthday-tip" data-zh="先看看示例。换一批客人，再把人数从 22 调到 23。">Start with the sample room. Shuffle the guests, then move from 22 to 23.</p>
+        <label class="range-label" for="birthday-size"><span data-zh="客人人数">Guests</span><output id="birthday-count" for="birthday-size" aria-live="off">23</output></label>
+        <input type="range" id="birthday-size" min="0" max="60" value="23" aria-describedby="birthday-tip">
+        <div class="action-row">
+          <button type="button" class="pz-button" id="add-person" data-zh="加一位">Add a guest</button>
+          <button type="button" class="pz-button" id="clear-room" data-zh="换一批">Shuffle guests</button>
+        </div>
+        <figure class="curve-figure">
+          <div class="curve-panel" aria-hidden="true">
+            <div class="curve-y"><span>100%</span><span>50%</span><span>0%</span></div>
+            <svg class="birthday-graph" viewBox="0 0 300 124" preserveAspectRatio="none" aria-hidden="true">
+              <path class="plot-grid" d="M1 1H299 M1 123H299 M1 1V123"/>
+              <path class="plot-threshold" d="M1 62H299 M115.23 123V62"/>
+              <path id="birthday-area" class="plot-area"/>
+              <path id="birthday-curve" class="plot-curve"/>
+              <circle id="birthday-dot" r="5" class="plot-dot"/>
+            </svg>
+            <div class="curve-x"><span>0</span><span>23</span><span>60</span></div>
+          </div>
+          <figcaption><span id="birthday-chance"></span><span class="fine-print" data-zh="横轴是人数。虚线标出 50% 的概率。">The bottom axis shows guest count. The dashed line marks 50% chance.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+    <article class="card explain-card">
+      <div class="explain-copy">
+        <h3 data-zh="比一比所有可能的配对">Count every possible pair</h3>
+        <p data-zh="23 人能组成 253 对。任何一对都可能撞生日。">Twenty-three people make 253 pairs. Any one of those pairs can match.</p>
+        <p data-zh="我们假设每个人的出生日期独立抽取，365 天的机会相同。模型不计闰日。">In our model, each person independently draws from 365 equally likely dates. We leave out leap day.</p>
+        <p data-zh="22 人时，至少一对生日相同的概率是 47.57%。23 人时，概率升到 50.73%。">With 22 guests, the chance of any match is 47.57%. With 23, it rises to 50.73%.</p>
+      </div>
+      <figure class="inset">
+        <figcaption data-zh="四个人就有六种配对">Four people already make six pairs</figcaption>
+        <div class="pair-grid" aria-hidden="true"><span>A—B</span><span>A—C</span><span>A—D</span><span>B—C</span><span>B—D</span><span>C—D</span></div>
+        <p class="fine-print" id="birthday-pairs"></p>
+      </figure>
+      <div class="exhibit-context">
+        <p data-zh="电脑常用短编号代表文件。不同的文件得到相同编号，就发生了碰撞。">Computers often use short codes to represent files. If two files get the same code, that’s a collision.</p>
+        <p data-zh="像生日一样，可能的配对越多，碰撞的概率就越大。">Like birthdays, more pairs mean more chances for a collision.</p>
+        <div class="source-row"><a href="https://www.cl.cam.ac.uk/teaching/1213/SecurityI/slides.pdf#page=82" data-zh="剑桥大学：生日概率与编号碰撞">University of Cambridge · Birthdays and collisions</a></div>
       </div>
     </article>
-    <section class="card notebook followup" id="birthday-result" hidden>
-      <h3 data-zh="换一批客人，概率会变吗？">What about a different guest list?</h3>
-      <p id="birthday-reveal" class="live-note" role="status"></p>
-      <figure class="curve-figure">
-        <div class="curve-panel">
-          <div class="curve-y" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
-          <svg class="birthday-graph" viewBox="0 0 300 124" preserveAspectRatio="none" aria-hidden="true">
-            <path class="plot-grid" d="M1 1H299 M1 62H299 M1 1V123H299"/>
-            <path class="plot-threshold" d="M1 62H299 M115.23 123V62"/>
-            <path id="birthday-area" class="plot-area"/>
-            <path id="birthday-curve" class="plot-curve"/>
-            <circle cx="115.23" cy="61.1" r="3.6" class="plot-cross"/>
-            <circle id="birthday-dot" r="5" class="plot-dot"/>
-          </svg>
-          <div class="curve-x" aria-hidden="true"><span>0</span><span>23</span><span>60</span></div>
-        </div>
-        <figcaption id="birthday-chance" class="chart-caption"></figcaption>
-      </figure>
-      <p id="birthday-pairs" class="fine-print"></p>
-      <p class="fine-print" data-zh="图上的圆点会随人数移动。虚线标出一半的概率。">The dot moves with the guest count. The dashed line marks a fifty-fifty chance.</p>
-    </section>
-    <details class="card reveal" id="birthday-why" hidden>
-      <summary data-zh="进阶挑战：为什么是 23 人？">Go deeper: Why 23 guests?</summary>
-      <p data-zh="23 人能组成 253 对。你要找的是任意一对，可以和你无关。">Twenty-three guests make 253 pairs. Any pair can match, including pairs that leave you out.</p>
-      <p data-zh="每个人的生日都从 365 天里重新抽取，每一天机会相同。忽略闰日。先算所有生日都不同的概率。">Draw each birthday from all 365 dates, equally likely. Skip leap day. First find the chance of all dates differing.</p>
-      <p data-zh="第一个人哪天都可以。第二个人有 364 个可选日期，第三个人有 363 个。">The first guest can have any date. The second has 364 fresh dates. The third has 363.</p>
-      <p data-zh="继续乘到第 23 人，再用 1 减去乘积。剩下的就是至少一对生日相同的概率。">Keep multiplying through guest 23. Subtract that chance from one to find the chance of a match.</p>
-      <p class="math-line" data-nopy>1 − (364/365 × 363/365 × … × 343/365) ≈ 50.73%</p>
+    <details class="card deeper">
+      <summary data-zh="深入探索：先算生日全都不同">Go deeper · Count the rooms without matches</summary>
+      <p data-zh="第一个人哪天都可以。第二个人还有 364 天可选，第三个人还有 363 天。">The first guest can have any date. The second has 364 fresh dates. The third has 363.</p>
+      <p data-zh="把这些概率乘到第 23 人，就能算出生日全都不同的概率。">Multiply those chances through guest 23 to find the probability that all dates differ.</p>
+      <p data-zh="用 1 减去这个概率，就得到至少一对生日相同的概率。">Subtract it from one to find the chance of at least one match.</p>
+      <p class="math-line" data-zh="1 − (364/365 × 363/365 × … × 343/365) ≈ 50.73%" data-nopy>1 − (364/365 × 363/365 × … × 343/365) ≈ 50.73%</p>
     </details>
   </section>
 
   <section class="wrap paradox-section" id="zeno" data-nav="The race" data-nav-zh="赛跑">
-    <div class="sec-head"><h2 data-zh="跑得快，就一定追得上吗？">Can the runner catch the tortoise?</h2></div>
-    <article class="card play-card">
-      <figure class="race-stage">
-        <div class="race-lanes">
-          <span class="race-finish" aria-hidden="true"></span>
-          <div class="race-lane" id="achilles-lane"><span class="runner" aria-hidden="true">🏃</span><span data-zh="阿基里斯 · 每秒 2 米">Achilles · 2 m per second</span></div>
-          <div class="race-lane" id="tortoise-lane"><span class="runner" aria-hidden="true">🐢</span><span data-zh="乌龟 · 每秒 1 米">Tortoise · 1 m per second</span></div>
+    <h2 class="exhibit-heading" data-zh="阿基里斯追乌龟">Achilles and the tortoise</h2>
+    <div class="card exhibit-split">
+      <figure class="exhibit-stage race-stage" data-lab-scroll-stage>
+        <div class="race-key">
+          <span><i aria-hidden="true">🏃</i><span data-zh="阿基里斯 · 2 米/秒">Achilles · 2 m/s</span></span>
+          <span><i aria-hidden="true">🐢</i><span data-zh="乌龟 · 1 米/秒">Tortoise · 1 m/s</span></span>
         </div>
-        <div class="race-axis" aria-hidden="true"><span>0</span><span>4</span><span>8</span><span>12</span><span>16</span></div>
-        <figcaption class="race-unit" data-zh="离起点的距离（米）。观察两个图标之间的距离。">Distance from start (meters). Watch the gap between the racers.</figcaption>
+        <div class="race-track" aria-hidden="true">
+          <div class="race-finish"></div>
+          <div id="achilles-lane" class="race-lane"><span class="runner">🏃</span></div>
+          <div id="tortoise-lane" class="race-lane"><span class="runner">🐢</span></div>
+          <div class="race-axis"><span>0</span><span>4</span><span>8</span><span>12</span><span>16</span></div>
+        </div>
+        <figcaption class="stage-caption" data-zh="横轴是离起点的距离（米）。留意两位选手之间的差距。">Distance from the start in meters. Watch the gap between the racers.</figcaption>
       </figure>
-      <div class="lab-controls">
+      <div class="exhibit-controls" data-lab-scroll-panel>
+        <p class="try-note" id="race-tip" data-zh="拖动时间滑块。再按检查点一步步走，留意每段耗时。">Scrub through the race. Then step through the checkpoints and watch each leg get shorter.</p>
+        <label class="range-label" for="race-scrub"><span data-zh="比赛用时">Race time</span><output id="race-time" for="race-scrub" aria-live="off"></output></label>
+        <input type="range" id="race-scrub" min="0" max="8" value="0" step="0.125" aria-describedby="race-tip">
+        <div class="action-row">
+          <button type="button" class="pz-button primary" id="race-play"></button>
+          <button type="button" class="pz-button" id="race-step" data-zh="下一检查点">Next checkpoint</button>
+          <button type="button" class="pz-button" id="race-catch" data-zh="跳到追上的时刻">Jump to the catch</button>
+          <button type="button" class="pz-button" id="race-reset" data-zh="回到起点">Reset</button>
+        </div>
         <p class="live-note" id="race-note" role="status"></p>
-        <div class="action-row" id="race-guess">
-          <button type="button" class="pz-button primary" data-race-guess="catch" data-zh="我猜追得上">He’ll catch up</button>
-          <button type="button" class="pz-button" data-race-guess="never" data-zh="我猜追不上">He won’t catch up</button>
-        </div>
-        <div class="action-row" id="race-actions" hidden>
-          <button type="button" class="pz-button primary" id="race-step" data-zh="跑到下一个点">Next checkpoint</button>
-          <button type="button" class="pz-button primary" id="race-catch" hidden data-zh="看看追上的时刻">See the catch</button>
-          <button type="button" class="pz-button" id="race-reset" data-zh="回到起点">Restart race</button>
-        </div>
-        <div id="race-clock" hidden>
-          <p id="race-time" class="chart-caption"></p>
-          <div class="time-slices" id="race-slices" aria-hidden="true"></div>
-          <p class="fine-print" data-zh="每一格表示跑完一小段用的时间。观察它们怎样越变越短。">Each block shows the time for one leg. Watch the blocks shrink.</p>
-        </div>
+        <div class="time-slices" id="race-slices" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="fine-print" data-zh="条纹分隔出各段耗时。每一段都是上一段的一半。">Stripes mark the legs. Each leg takes half as long as the last.</p>
+      </div>
+    </div>
+    <article class="card explain-card">
+      <div class="explain-copy">
+        <h3 data-zh="无穷多个检查点，8 秒跑完">Infinitely many checkpoints, eight seconds</h3>
+        <p data-zh="古希腊哲学家芝诺让阿基里斯每次跑到乌龟上一次的位置。">Ancient Greek philosopher Zeno had Achilles run to each spot where the tortoise had just been.</p>
+        <p data-zh="他每到一个检查点，乌龟都又往前走了一点。每一段的距离和耗时都减半。">At each checkpoint, the tortoise has moved a little farther. Each leg takes half as long as the last.</p>
+        <p data-zh="两人的速度每秒相差 1 米。阿基里斯 8 秒就能追完 8 米。">Achilles gains one meter each second. He closes the eight-meter gap in eight seconds.</p>
+        <p data-zh="把各段耗时加起来，和会越来越接近 8。不断逼近的数叫作极限。">Add the times, and the totals approach eight. The number they approach is called a limit.</p>
+      </div>
+      <figure class="inset">
+        <figcaption data-zh="每段所用的秒数">Seconds spent on each leg</figcaption>
+        <div class="halves-map" aria-hidden="true"><span>4 s</span><span>2 s</span><span>1 s</span><span>…</span></div>
+        <p class="math-line" data-zh="4 + 2 + 1 + ½ + … = 8 秒" data-nopy>4 + 2 + 1 + ½ + … = 8 seconds</p>
+      </figure>
+      <div class="exhibit-context">
+        <p data-zh="物理学也用速度差算追赶时间。例如，两辆匀速行驶的车何时并排。">Physicists also use differences in speed for pursuit. For example, they can find when two cars pull even.</p>
+        <div class="source-row"><a href="https://plato.stanford.edu/entries/paradox-zeno/#Ach" data-zh="斯坦福哲学百科：阿基里斯">Stanford Encyclopedia · Achilles</a><a href="https://openstax.org/books/university-physics-volume-1/pages/3-4-motion-with-constant-acceleration" data-zh="OpenStax：追赶问题">OpenStax · Pursuit problems</a></div>
       </div>
     </article>
-    <details class="card reveal" id="race-why" hidden>
-      <summary data-zh="进阶挑战：无穷多段，要跑多久？">Go deeper: How long do infinitely many legs take?</summary>
-      <p data-zh="这就是芝诺的赛跑悖论。阿基里斯每次跑到乌龟上一段出发的地方。每一段耗时减半。">This is Zeno’s race paradox. Achilles reaches where the tortoise started that leg. The times keep halving.</p>
-      <p data-zh="阿基里斯每秒缩短 1 米的差距。8 秒正好追完 8 米，大约是一辆小巴的长度。">Achilles gains one meter per second. He closes eight meters, about a minibus length, in eight seconds.</p>
-      <p class="math-line" data-nopy>4 + 2 + 1 + ½ + … = 8</p>
-      <p><a href="infinity.html#halving" data-lab-link data-zh="到无穷专题里试试反复取一半">Try adding halves in Infinity</a></p>
+    <details class="card deeper">
+      <summary data-zh="深入探索：刘徽的割圆术">Go deeper · Liu Hui’s circle</summary>
+      <p data-zh="公元 263 年，中国数学家刘徽描述了割圆术。先在圆内画一个正多边形。">In 263, Chinese mathematician Liu Hui described a method using a regular polygon inside a circle.</p>
+      <p data-zh="每次把边数加倍，多边形就更贴近圆。他用这个办法估算圆周率。">With each doubling of the sides, the polygon fits the circle more closely. Liu used this to estimate pi.</p>
+      <div class="source-row"><a href="https://mathworld.wolfram.com/LiuHuisExhaustionMethod.html" data-zh="MathWorld：刘徽的割圆术">MathWorld · Liu Hui’s method</a><a href="infinity.html#halving" data-lab-link data-zh="动手试试反复取一半">Try adding halves</a></div>
     </details>
   </section>
 
   <section class="wrap paradox-section" id="simpson" data-nav="Team averages" data-nav-zh="分组与总成绩">
-    <div class="sec-head"><h2 data-zh="谁是投篮高手？">Who wins the shootout?</h2></div>
-    <article class="card notebook basketball">
-      <figure class="court-board">
-        <div class="court-art" aria-hidden="true"><span class="hoop"></span><span class="ball">🏀</span></div>
-        <div class="distance-grid">
-          <div><b data-zh="近投">Near the hoop</b><div class="distance-rates"><p data-zh="琥珀队 90%">Amber 90%</p><p data-zh="蓝队 80%">Blue 80%</p></div></div>
-          <div><b data-zh="远投">Far from the hoop</b><div class="distance-rates"><p data-zh="琥珀队 40%">Amber 40%</p><p data-zh="蓝队 30%">Blue 30%</p></div></div>
+    <h2 class="exhibit-heading" data-zh="反转的投篮排行榜">The scoreboard that flips</h2>
+    <div class="card exhibit-split">
+      <figure class="exhibit-stage court-stage" data-lab-scroll-stage>
+        <div class="court-board">
+          <div class="court-art" aria-hidden="true"><span class="hoop"></span><span class="ball">🏀</span></div>
+          <div class="distance-grid">
+            <div><b data-zh="近投">Near</b><span data-zh="琥珀队 90%">Amber 90%</span><span data-zh="蓝队 80%">Blue 80%</span></div>
+            <div><b data-zh="远投">Far</b><span data-zh="琥珀队 40%">Amber 40%</span><span data-zh="蓝队 30%">Blue 30%</span></div>
+          </div>
+          <div class="ledger court-totals">
+            <div class="ledger-label"><span data-zh="琥珀队总命中率">Amber overall</span><output id="amber-total" aria-live="off"></output></div>
+            <div class="prob-bar amber-bar" aria-hidden="true"><i id="amber-bar"></i></div>
+            <div class="ledger-label"><span data-zh="蓝队总命中率">Blue overall</span><output id="blue-total" aria-live="off"></output></div>
+            <div class="prob-bar blue-bar" aria-hidden="true"><i id="blue-bar"></i></div>
+          </div>
         </div>
-        <figcaption class="fine-print" data-zh="哪支队在近投和远投中都更准？猜猜把所有投篮合起来，谁的命中率更高。">See who wins at both distances. Guess who wins when we count every shot together.</figcaption>
+        <figcaption class="stage-caption" data-zh="对照近投、远投和总成绩。琥珀队近投、远投都更准。">Compare near, far, and overall. Amber shoots better at both distances.</figcaption>
       </figure>
-      <div class="action-row" id="team-guess">
-        <button type="button" class="pz-button" data-team-guess="amber" data-zh="我猜琥珀队">I pick Amber</button>
-        <button type="button" class="pz-button" data-team-guess="blue" data-zh="我猜蓝队">I pick Blue</button>
-      </div>
-      <div id="team-result" hidden>
-        <p class="live-note" id="simpson-note" role="status"></p>
-        <div class="ledger">
-          <div><span data-zh="琥珀队">Amber</span><output id="amber-total" aria-live="off"></output></div>
-          <div class="prob-bar amber-bar" aria-hidden="true"><i id="amber-bar"></i></div>
-          <div><span data-zh="蓝队">Blue</span><output id="blue-total" aria-live="off"></output></div>
-          <div class="prob-bar blue-bar" aria-hidden="true"><i id="blue-bar"></i></div>
-        </div>
-        <p class="fine-print" data-zh="蓝队一开始大多在近处投篮，琥珀队大多在远处投。总命中率的排名反了过来，这叫辛普森悖论。">Blue started with more easy shots near the hoop. That flip in the combined results is Simpson’s paradox.</p>
-        <button type="button" class="pz-button" id="team-reset" data-zh="重猜一次">Guess again</button>
-      </div>
-    </article>
-    <details class="card reveal" id="team-options" hidden>
-      <summary data-zh="挑战：能让两队打平吗？">Challenge: Can you make a tie?</summary>
-      <div class="inner">
-        <label class="chart-legend" for="team-mix"><span data-zh="琥珀队的近投占比">Amber’s share of near shots</span><output id="mix-value" for="team-mix" aria-live="off"></output></label>
-        <input id="team-mix" type="range" min="10" max="90" value="20" step="10" aria-describedby="mix-note">
-        <p class="fine-print" id="mix-note" data-zh="每队共投 100 次。琥珀队每增加 10 次近投，蓝队就减少 10 次近投。">Each team takes 100 shots. When Amber adds 10 near shots, Blue takes 10 fewer near shots.</p>
+      <div class="exhibit-controls" data-lab-scroll-panel>
+        <p class="try-note" id="mix-tip" data-zh="增加琥珀队的近投次数，看看总排名怎么变。试着让两队打平。">Give Amber more near shots and watch the overall ranking. Try making a tie.</p>
+        <label class="range-label" for="team-mix"><span data-zh="琥珀队的近投占比">Amber’s near shots</span><output id="mix-value" for="team-mix" aria-live="off">20%</output></label>
+        <input id="team-mix" type="range" min="10" max="90" value="20" step="10" aria-describedby="mix-tip mix-note">
+        <p class="fine-print" id="mix-note" data-zh="两队各投 100 次。琥珀队每多投 10 次近投，蓝队就少投 10 次近投。">Each team takes 100 shots. When Amber adds ten near shots, Blue takes ten fewer near shots.</p>
         <table class="shot-table">
-          <caption data-zh="命中次数 / 投篮次数（命中率）">Baskets made / shots taken (hit rate)</caption>
+          <caption data-zh="命中次数 / 投篮次数">Baskets made / shots taken</caption>
           <thead><tr><th scope="col" data-zh="距离">Distance</th><th scope="col" data-zh="琥珀队">Amber</th><th scope="col" data-zh="蓝队">Blue</th></tr></thead>
           <tbody id="shot-rows"></tbody>
         </table>
         <p class="live-note" id="mix-feedback" role="status"></p>
-        <p class="fine-print" data-zh="这是模拟数据。命中率是投进的次数占投篮总次数的比例。拖动滑块时，近投和远投各自的命中率保持不变。">These are model data. Hit rate is the share of shots that go in. Each distance keeps its own hit rate as you drag.</p>
-        <p class="fine-print" data-zh="每次投篮都算一次。某个距离投得越多，那组的命中率就越影响总成绩。">Each shot counts once. More attempts at one distance pull the total toward that distance’s rate.</p>
+        <button type="button" class="pz-button" id="team-reset" data-zh="恢复起始配比">Reset shot mix</button>
       </div>
+    </div>
+    <article class="card explain-card">
+      <div class="explain-copy">
+        <h3 data-zh="总成绩会随投篮配比改变">The shot mix changes the average</h3>
+        <p data-zh="命中率是投进的次数占总投篮次数的比例。这个模型里，近投更容易进球。">Hit rate is the share of shots that go in. In this model, near shots are easier.</p>
+        <p data-zh="一开始，蓝队 100 次投篮中有 80 次近投。琥珀队只有 20 次近投。">Blue starts with 80 near shots out of 100. Amber takes only 20 near shots.</p>
+        <p data-zh="蓝队总命中率是 70%，琥珀队是 50%。分组和合并后的排名反过来了，这叫辛普森悖论。">Blue wins overall, 70% to 50%. When combining groups reverses the ranking, that’s Simpson’s paradox.</p>
+      </div>
+      <figure class="inset">
+        <figcaption data-zh="起始配比下，算出两队的进球数">Add up the baskets at the starting mix</figcaption>
+        <div class="case-grid score-diagram">
+          <div><span data-zh="球队">Team</span><span data-zh="近投命中">Near</span><span data-zh="远投命中">Far</span><span data-zh="总计">Total</span></div>
+          <div><strong data-zh="琥珀队">Amber</strong><span>18</span><span>32</span><strong>50/100</strong></div>
+          <div><strong data-zh="蓝队">Blue</strong><span>64</span><span>6</span><strong>70/100</strong></div>
+        </div>
+      </figure>
+      <div class="exhibit-context">
+        <p data-zh="研究人员分析了加州大学伯克利分校 1973 年的招生数据。不同系的录取难度不同。男女申请的院系分布也不同。">Researchers studied graduate admissions at UC Berkeley in 1973. Some departments were harder to get into. Women and men applied in different proportions across departments.</p>
+        <p data-zh="把全校数据合在一起看，会掩盖这些差别。">The university-wide rate hid those differences.</p>
+        <div class="source-row"><a href="https://pubmed.ncbi.nlm.nih.gov/17835295/" data-zh="《科学》：伯克利招生研究">Science · The Berkeley study</a></div>
+      </div>
+    </article>
+    <details class="card deeper">
+      <summary data-zh="深入探索：加权平均">Go deeper · Weighted averages</summary>
+      <p data-zh="加权平均让人数或次数更多的组有更大的影响。琥珀队的近投占 20%，远投占 80%。">In a weighted average, larger groups count more. Amber starts with 20% near shots and 80% far shots.</p>
+      <p class="math-line" data-zh="0.20 × 90% + 0.80 × 40% = 50%" data-nopy>0.20 × 90% + 0.80 × 40% = 50%</p>
+      <p data-zh="比较医院时，也要留意各家收治的病例。病情轻重不同，合起来的结果就可能不同。">Comparing hospitals also calls for checking who gets treated. Different mixes of mild and serious cases can change the totals.</p>
+      <div class="source-row"><a href="https://plato.stanford.edu/entries/paradox-simpson/" data-zh="斯坦福哲学百科：辛普森悖论">Stanford Encyclopedia · Simpson’s paradox</a></div>
     </details>
   </section>
 
   <section class="wrap paradox-section" id="logic" data-nav="Logic loops" data-nav-zh="逻辑循环">
-    <div class="sec-head"><h2 data-zh="一句话能说自己的假吗？">Can a sentence call itself false?</h2></div>
-    <article class="card logic-card">
-      <div class="logic-stage">
-        <span class="loop-art" aria-hidden="true">↻</span>
+    <h2 class="exhibit-heading" data-zh="绕回原点的推理">The rule that loops back</h2>
+    <div class="card exhibit-split">
+      <figure class="exhibit-stage logic-stage" data-lab-scroll-stage>
         <blockquote id="logic-rule"></blockquote>
-      </div>
-      <p class="logic-question" id="logic-question"></p>
-      <div class="action-row" role="group" aria-labelledby="logic-question">
-        <button type="button" class="pz-button" id="logic-yes"></button>
-        <button type="button" class="pz-button" id="logic-no"></button>
-      </div>
-      <div id="logic-answer" class="logic-answer" hidden>
-        <div class="logic-chain" aria-hidden="true"><strong id="logic-from"></strong><span>→</span><strong id="logic-to"></strong></div>
-        <div role="status">
-          <p id="logic-reason"></p>
-          <p id="logic-tip" class="fine-print" hidden></p>
+        <div class="logic-track" id="logic-track">
+          <div class="logic-node"><span id="logic-left"></span></div>
+          <div class="logic-arrows" aria-hidden="true"><span>→</span><span>←</span></div>
+          <div class="logic-node"><span id="logic-right"></span></div>
         </div>
+        <figcaption class="stage-caption" data-zh="沿箭头推理。亮起的框表示这一步从哪里开始。">Follow the arrows. The outlined box shows where this step starts.</figcaption>
+      </figure>
+      <div class="exhibit-controls" data-lab-scroll-panel>
+        <label class="range-label" for="logic-example" data-zh="要追踪的规则">Rule to trace</label>
+        <select id="logic-example">
+          <option value="liar" data-zh="说谎者">The liar</option>
+          <option value="barber" data-zh="理发师">The barber</option>
+        </select>
+        <p class="try-note" data-zh="顺着箭头走两步。再换成理发师的规则试试。">Follow the arrow twice. Then try the barber’s rule.</p>
+        <p class="live-note" id="logic-reason" role="status"></p>
         <div class="action-row">
-          <button type="button" class="pz-button primary" id="logic-follow" data-zh="沿着这个结果再推一步">Follow that result</button>
-          <button type="button" class="pz-button" id="logic-reset" data-zh="重新推理">Start over</button>
-          <button type="button" class="pz-button" id="logic-other" hidden></button>
+          <button type="button" class="pz-button primary" id="logic-follow" data-zh="沿箭头走一步">Follow the arrow</button>
+          <button type="button" class="pz-button" id="logic-reset" data-zh="回到第一步">Start over</button>
         </div>
+        <p id="logic-tip" class="fine-print logic-tip" role="status"></p>
+      </div>
+    </div>
+    <article class="card explain-card">
+      <div class="explain-copy">
+        <h3 data-zh="当一句话指向自己">When a sentence points to itself</h3>
+        <p data-zh="“这句话是假的”在说它自己。这叫自指。">“This sentence is false” talks about itself. That’s called self-reference.</p>
+        <p data-zh="假设它是真的，那么它说的就对，于是它是假的。反过来，也会推出相反的结论。">Assume it’s true. Its claim must then hold, so it’s false. The other assumption also leads to its opposite.</p>
+        <p data-zh="两个不能同时成立的结论构成矛盾。这就是说谎者悖论。">A contradiction occurs when claims cannot both hold. Here it gives us the liar paradox.</p>
+      </div>
+      <figure class="inset">
+        <figcaption data-zh="自指也可以很平常">Self-reference can work just fine</figcaption>
+        <p class="word-example" data-zh="这句话有七个字。">This sentence has five words.</p>
+        <p class="fine-print" data-zh="数一数汉字。它在说自己，字数也对得上。">Count the words. The sentence describes itself and gets the count right.</p>
+      </figure>
+      <div class="exhibit-context">
+        <p data-zh="古希腊人就讨论过说谎者悖论。今天，逻辑学家仍用它研究怎样给“真”下定义。">Ancient Greeks discussed the liar paradox. Today, logicians use it to study how truth can be defined.</p>
+        <div class="source-row"><a href="https://plato.stanford.edu/entries/liar-paradox/" data-zh="斯坦福哲学百科：说谎者悖论">Stanford Encyclopedia · Liar paradox</a></div>
       </div>
     </article>
-    <details class="card reveal" id="logic-why" hidden>
-      <summary data-zh="进阶挑战：提到自己就会矛盾吗？">Go deeper: Does talking about yourself always cause trouble?</summary>
-      <p data-zh="“这句话有七个字。”这句话在说自己，而且说对了。">“This sentence has five words.” It talks about itself and gets the count right.</p>
-      <p data-zh="这叫自指，也就是指向自己。自指有时会产生矛盾，推导出互不相容的结果。">Talking about itself is self-reference. It can cause a contradiction, where two results can’t both hold.</p>
+    <details class="card deeper">
+      <summary data-zh="深入探索：理发师的规则">Go deeper · The barber’s rule</summary>
+      <p data-zh="理发师给所有不自己刮胡子的村民刮胡子，而且只给他们刮。他自己也是村民。">The barber shaves every villager who skips shaving themselves, and only those villagers. He lives in the village too.</p>
+      <p data-zh="如果他给自己刮，按规定他就不该刮。如果他不给自己刮，按规定他就得刮。">If he shaves himself, the rule forbids it. If he skips himself, the rule requires it.</p>
+      <p data-zh="所以村里不可能有遵守这条规则的理发师。这个故事和罗素悖论有相似的结构。">So no barber in the village can follow that rule. The story has a structure like Russell’s paradox.</p>
+      <div class="source-row"><a href="https://plato.stanford.edu/entries/russell-paradox/" data-zh="斯坦福哲学百科：罗素悖论">Stanford Encyclopedia · Russell’s paradox</a></div>
     </details>
   </section>
 
-
   <section class="wrap paradox-section" id="media" data-nav="Media" data-nav-zh="图像与视频">
-    <div class="sec-head"><h2 data-zh="再看一眼">Look again</h2></div>
+    <div class="sec-head"><h2 data-zh="图像与视频">Photos and video</h2></div>
     <div id="paradox-media"></div>
     <dialog id="media-dialog" class="pz-media-dialog" aria-labelledby="media-caption">
       <form method="dialog"><button id="media-close" class="pz-button" type="submit" autofocus></button></form>
       <img id="media-image" alt="" hidden>
       <iframe id="media-player" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
       <p id="media-caption"></p>
-      <p id="media-credit" class="fine-print"></p>
+      <p id="media-credit" class="fine-print" data-noread></p>
       <p id="media-fallback" class="fine-print"></p>
       <a id="media-source" target="_blank" rel="noopener"></a>
     </dialog>
-  </section>
-
-  <section class="wrap paradox-section" id="check" data-nav="Quiz" data-nav-zh="测验">
-    <div class="sec-head">
-      <h2 data-zh="用证据说话">What does the evidence say?</h2>
-
-    </div>
-    <div class="card quiz" id="paradox-quiz"></div>
   </section>
 
   <section class="wrap paradox-section" id="connections">
@@ -303,6 +369,14 @@
     </div>
     <p class="alignment" data-zh="数学课外拓展 · 联系初中概率初步、数据分析和逻辑推理。美国课程衔接 7.SP.C.6–7（实验频率与概率模型）和 6.SP（结合情境解读统计数据）。">Math enrichment · U.S. connections include 7.SP.C.6–7 (experimental frequencies and probability models) and 6.SP (interpreting data in context). The Chinese curriculum connections are introductory probability, statistics, and logical reasoning.</p>
   </section>
+  <section class="wrap paradox-section" id="check" data-nav="Quiz" data-nav-zh="测验">
+    <div class="sec-head">
+      <h2 data-zh="知识测验">Knowledge check</h2>
+
+    </div>
+    <div class="card quiz" id="paradox-quiz"></div>
+  </section>
+
 </main>
 <div id="lab-footer"></div>
 </body>

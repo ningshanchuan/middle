@@ -5,7 +5,7 @@
 
   const MINT = '#64f0c2', GOLD = '#ffd28e', PALE = '#c3dce3';
   const GRID = '#b8e2ec2b';
-  const FONT = '700 14px Nunito, "Microsoft YaHei", sans-serif';
+  const FONT = '700 14px "Segoe UI", "Microsoft YaHei", sans-serif';
   const TAU = Math.PI * 2;
 
   function surface(canvas) {
@@ -148,7 +148,7 @@
     marker(ctx, ...tip, 4, MINT);
   }
 
-  function drawForecast(canvas, paths, frame, lane) {
+  function drawForecast(canvas, paths, frame) {
     const s = surface(canvas);
     if (!s) return;
     const { ctx, w, h } = s;
@@ -158,7 +158,7 @@
     const edges = [left, x(-.35), x(.35), right];
     flecks(ctx, w, h);
     for (let i = 0; i < 3; i++) {
-      ctx.fillStyle = i === lane ? '#1d665b90' : '#16394a64';
+      ctx.fillStyle = i % 2 ? '#183d51aa' : '#16394a64';
       ctx.fillRect(edges[i] + 2, 39, edges[i + 1] - edges[i] - 4, h - 51);
       line(ctx, [[edges[i] + 2, 39], [edges[i] + 2, h - 12]], GRID, 1, [4, 5]);
     }
@@ -171,13 +171,7 @@
       line(ctx, points, i === 0 ? '#ffd28ea0' : '#64f0c239', i === 0 ? 2 : 1.4);
       marker(ctx, ...tip, i === 0 ? 5 : 3.5, i === 0 ? GOLD : MINT);
     });
-    if (lane !== null) {
-      ctx.setLineDash([5, 5]);
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = GOLD;
-      ctx.strokeRect(edges[lane] + 3, 39, edges[lane + 1] - edges[lane] - 6, h - 52);
-      ctx.setLineDash([]);
-    }
+
   }
 
   function drawPondSurface(canvas, coverage) {
@@ -212,7 +206,7 @@
     }
   }
 
-  function drawPond(canvas, values, firstWeek) {
+  function drawPond(canvas, values, firstWeek, selectedWeek) {
     const s = surface(canvas);
     if (!s) return;
     const { ctx } = s;
@@ -230,8 +224,14 @@
       ctx.beginPath();
       ctx.ellipse(x, y, 9, 4.5, 0, 0, TAU);
       ctx.stroke();
-      const last = i === points.length - 1;
-      marker(ctx, x, y, last ? 5.5 : 3.6, last ? GOLD : MINT, last);
+      marker(ctx, x, y, 3.6, MINT);
+      if (i + firstWeek === selectedWeek) {
+        ctx.beginPath();
+        ctx.arc(x, y, 7, 0, TAU);
+        ctx.strokeStyle = GOLD;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
     });
   }
 
@@ -255,7 +255,7 @@
     return layers;
   }
 
-  function drawBranch(canvas, rate, frontier, zoom) {
+  function drawBranch(canvas, rate, zoom) {
     const s = surface(canvas);
     if (!s) return;
     const { ctx, w, h, d } = s, span = zoom ? closeup : overview;
@@ -277,13 +277,7 @@
       cache = { w, h, d, zoom, layer };
       branchCache.set(canvas, cache);
     }
-    const edge = zoom ? a.right : a.x(frontier);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(a.left - 1, a.top - 1, edge - a.left + 2, a.bottom - a.top + 2);
-    ctx.clip();
     ctx.drawImage(cache.layer, 0, 0, w, h);
-    ctx.restore();
     line(ctx, [[a.x(rate), a.top], [a.x(rate), a.bottom]], GOLD, 1.6, [4, 4]);
   }
 
@@ -305,45 +299,76 @@
     marker(ctx, ...web.at(-1), 4, GOLD);
   }
 
-  function drawLorenz(canvas, first, second, frame, heading) {
-    const s = surface(canvas);
-    if (!s) return;
-    const { ctx, w, h } = s;
-    const scale = Math.min((w - 27) / 62, (h - 49) / 57);
+  const lorenzCache = new WeakMap();
+
+  function lorenzScene(canvas, s, paths, heading) {
+    const { w, h, d } = s;
+    const cached = lorenzCache.get(canvas);
+    if (cached?.w === w && cached.h === h && cached.d === d && cached.heading === heading) return cached;
+
+    const scale = Math.min((w - 32) / 62, (h - 49) / 52);
     const ca = Math.cos(heading), sa = Math.sin(heading);
     const project = ([x, y, z]) => {
       const across = ca * x - sa * y;
       const depth = sa * x + ca * y;
-      return [w / 2 + across * scale, h / 2 + 17 + (24 - z + .42 * depth) * scale];
+      return [w / 2 + across * scale, h / 2 + 10 + (24 - z + .21 * depth) * scale];
     };
-    flecks(ctx, w, h, 113);
-    if (frame < 110) {
-      const [x, y] = project(first[frame]);
-      const halo = ctx.createRadialGradient(x, y, 1, x, y, 27);
-      halo.addColorStop(0, '#64f0c25c');
-      halo.addColorStop(1, '#64f0c200');
-      ctx.fillStyle = halo;
-      ctx.fillRect(x - 27, y - 27, 54, 54);
-    }
+    const projected = paths.map(path => path.map(project));
+    const layer = document.createElement('canvas');
+    layer.width = canvas.width;
+    layer.height = canvas.height;
+    const ctx = layer.getContext('2d');
+    ctx.scale(d, d);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    flecks(ctx, w, h, 130);
+
     for (let i = -24; i <= 24; i += 8) {
       line(ctx, [project([i, -24, 0]), project([i, 24, 0])], GRID);
       line(ctx, [project([-24, i, 0]), project([24, i, 0])], GRID);
     }
-    for (const [path, color, diamond] of [[first, MINT, false], [second, GOLD, true]]) {
-      const samples = [];
-      for (let j = 0; j <= frame; j += 4) samples.push(project(path[j]));
-      const tip = project(path[frame]);
-      samples.push(tip);
-      ctx.globalAlpha = diamond ? .42 : .53;
-      line(ctx, samples, color, 1.3, diamond ? [3, 5] : []);
-      ctx.globalAlpha = .92;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 9;
-      line(ctx, samples.slice(-110), color, 2, diamond ? [4, 4] : []);
-      marker(ctx, ...tip, diamond ? 6 : 4, color, diamond);
-      ctx.shadowBlur = 0;
-      ctx.globalAlpha = 1;
+    const silk = ctx.createLinearGradient(w * .18, h * .73, w * .79, h * .25);
+    silk.addColorStop(0, '#73caf540');
+    silk.addColorStop(.58, '#72f5c244');
+    silk.addColorStop(1, '#ffd69d58');
+    for (const path of projected) {
+      const threads = path.filter((_, i) => i % 3 === 0);
+      line(ctx, threads, '#5ed6de14', 5);
+      line(ctx, threads, silk, 1.1);
     }
+    const scene = { w, h, d, heading, layer, projected };
+    lorenzCache.set(canvas, scene);
+    return scene;
+  }
+
+  function drawLorenz(canvas, first, second, frame, heading) {
+    const s = surface(canvas);
+    if (!s) return;
+    const { ctx, w, h } = s;
+    const { layer, projected } = lorenzScene(canvas, s, [first, second], heading);
+    ctx.drawImage(layer, 0, 0, w, h);
+    const index = Math.floor(frame);
+    const fraction = frame - index;
+    projected.forEach((path, i) => {
+      const diamond = i === 1;
+      const color = diamond ? GOLD : MINT;
+      const here = path[index], next = path[index + 1] || here;
+      const tip = here.map((value, axis) => value + (next[axis] - value) * fraction);
+      for (let segment = 0; segment < 4; segment++) {
+        const start = Math.max(0, index - (4 - segment) * 72);
+        const end = Math.max(0, index - (3 - segment) * 72);
+        const tail = [];
+        for (let j = start; j < end; j += 2) tail.push(path[j]);
+        tail.push(segment === 3 ? tip : path[end]);
+        ctx.globalAlpha = .19 + segment * .24;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = segment === 3 ? 11 : 0;
+        line(ctx, tail, color, segment === 3 ? 2.6 : 1.5, diamond ? [5, 4] : []);
+      }
+      ctx.globalAlpha = 1;
+      marker(ctx, ...tip, diamond ? 7 : 5, color, diamond);
+      ctx.shadowBlur = 0;
+    });
   }
 
   window.ChaosButterfly.draw = Object.freeze({

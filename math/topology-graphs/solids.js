@@ -1,7 +1,7 @@
 (Topo => {
   'use strict';
 
-  const { $, $$, L, pair, show, pressed, animate, ease } = Topo;
+  const { $, $$, L, pair, show, pressed, animate, ease, motion, loopInView } = Topo;
 
   const add = (a, b) => a.map((x, i) => x + b[i]);
   const subtract = (a, b) => a.map((x, i) => x - b[i]);
@@ -79,13 +79,13 @@
   });
 
   const messages = {
-    yes: pair('Eight corners! Light them up to check your guess.', '八个角！把它们点亮，验证你的猜想。'),
-    try: pair('Take a spin. Count four corners on top and four below.', '转一转：数数上面四个角和下面四个角。'),
     v: pair('The dots mark corners. Hollow dots show the ones behind the solid.', '圆点标出顶点。空心圆点表示藏在背面的顶点。'),
     e: pair('Solid lines mark edges in view. Dashed lines show edges behind them.', '实线标出看得见的棱，虚线标出藏在背面的棱。'),
     f: pair('The colored patches are faces. Turn the solid to see the back.', '彩色的一块块就是面。转动立体看看背面。'),
     pattern: pair('★ You found all three counts. Try the same calculation on a different shape.', '★ 三类都数齐了。换个立体，再试试同样的算法。'),
-    compare: pair('Try the corners first. Will this shape give 2, too?', '先数顶点。这次算出来也会是 2 吗？'),
+    compare: pair('Pick a part to highlight it on the model.', '选一种部件，在模型上把它点亮。'),
+    pause: pair('Pause spin', '暂停旋转'),
+    play: pair('Resume spin', '继续旋转'),
   };
 
   const types = ['v', 'e', 'f'];
@@ -108,15 +108,16 @@
   function solidLab() {
     let current = 0;
     let [yaw, pitch] = home;
-    let guessed = false;
-    let unlocked = false;
     let focus = null;
     let counted = new Set();
-    let turned = false;
-    let feedback = messages.yes;
+    let feedback = messages.compare;
     let drag = null;
     let cancel = () => {};
     const svg = $('#solid-svg');
+    const stage = $('#solid-stage');
+    const spin = loopInView(stage, delta => { yaw += delta * .00055; draw(); });
+    function spinLabel() { show('#solid-spin', spin.playing ? messages.pause : messages.play); }
+    function pauseSpin() { spin.playing = false; spinLabel(); }
 
     function draw() {
       const model = shapes[current].model;
@@ -159,21 +160,12 @@
 
     function render() {
       const { name, model } = shapes[current];
-      const countedAll = counted.size === types.length;
       svg.setAttribute('aria-label', L(name));
-      $('#solid-guess').hidden = guessed;
-      $('#solid-prompt').hidden = guessed;
-      $('#solid-home').hidden = !guessed && !turned;
-      $('#solid-tools').hidden = !guessed;
-      $('#solid-status').hidden = !guessed;
-      $('#solid-equation').hidden = !countedAll;
-      $('#solid-why').hidden = !countedAll;
-      $('#solid-more').hidden = !unlocked;
       types.forEach((type, i) => {
         const id = `#solid-${type}`;
-        $(id).hidden = i > counted.size;
-        show(id, counted.has(type) ? tallies[current][i] : partNames[i]);
+        show(id, tallies[current][i]);
       });
+      spinLabel();
       show('#solid-equation', equation(model));
       show('#solid-status', feedback);
       pressed('#solid-parts button', 'part', focus);
@@ -197,17 +189,10 @@
       $('#solid-shapes').append(button);
     });
 
-    $$('#solid-guess button').forEach(button => button.addEventListener('click', () => {
-      guessed = true;
-      feedback = Number(button.dataset.count) === 8 ? messages.yes : messages.try;
-      render();
-      $('#solid-parts button').focus({ preventScroll: true });
-    }));
     $$('#solid-parts button').forEach(button => button.addEventListener('click', () => {
       focus = button.dataset.part;
       const completed = counted.size === 2 && !counted.has(focus);
       counted.add(focus);
-      if (completed) unlocked = true;
       feedback = completed ? messages.pattern : messages[focus];
       render();
     }));
@@ -224,25 +209,23 @@
     }
     $('#solid-turn').addEventListener('click', () => {
       turned = true;
-      $('#solid-home').hidden = false;
       turn(yaw + Math.PI / 3, pitch);
     });
     $('#solid-home').addEventListener('click', () => {
+      pauseSpin();
       cancel();
-      current = 0;
       [yaw, pitch] = home;
-      guessed = false;
-      unlocked = false;
-      turned = false;
-      focus = null;
-      counted = new Set();
-      $('#solid-more').open = false;
-      render();
-      $('#solid-guess button').focus({ preventScroll: true });
+      draw();
     });
-    const stage = $('#solid-stage');
+    $('#solid-spin').addEventListener('click', () => {
+      cancel();
+      spin.playing = !spin.playing;
+      spinLabel();
+    });
+    motion.addEventListener('change', () => { if (motion.matches) pauseSpin(); });
     stage.addEventListener('pointerdown', event => {
       if (event.button !== 0) return;
+      pauseSpin();
       cancel();
       drag = { x: event.clientX, y: event.clientY, id: event.pointerId, yaw, pitch };
       stage.setPointerCapture(event.pointerId);
@@ -250,7 +233,6 @@
     stage.addEventListener('pointermove', event => {
       if (!drag || event.pointerId !== drag.id) return;
       turned = true;
-      $('#solid-home').hidden = false;
       yaw = drag.yaw + (event.clientX - drag.x) * .014;
       pitch = Math.max(-1.4, Math.min(1.4, drag.pitch + (event.clientY - drag.y) * .012));
       draw();

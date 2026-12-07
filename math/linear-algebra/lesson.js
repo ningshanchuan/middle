@@ -8,23 +8,11 @@
   const reading = texts => texts.flatMap(({ en, zh }) => [[en, 'en'], [zh, 'zh']]);
   const number = n => String(Number(n.toFixed(2))).replace('-', '−');
   const coordinate = point => `(${point.map(number).join(', ')})`;
-  const show = (id, value, star = false) => {
-    const element = $(id);
-    element.hidden = !value;
-    element.dataset.star = String(star);
-    const text = L(value);
-    if (element.dataset.current !== text) {
-      element.dataset.current = text;
-      element.textContent = text;
-    }
-  };
   const set = (id, value) => {
     const node = $(id);
     if (node.textContent !== String(value)) node.textContent = value;
   };
-  const press = (selector, key, value) => $$(selector).forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset[key] === value));
-  });
+  const localize = (id, value) => set(id, L(value));
   const click = (selector, action) => $$(selector).forEach(node => node.addEventListener('click', () => action(node)));
   const degrees = n => n * Math.PI / 180;
   const turn = angle => [Math.cos(angle), Math.sin(angle), -Math.sin(angle), Math.cos(angle)];
@@ -34,67 +22,60 @@
     rotate: [0, 1, -1, 0], shear: [1, 0, 1, 1], scale: [2, 0, 0, 1],
     reflect: [-1, 0, 0, 1], squash: [1, 0, 0, 0]
   };
-
   const text = {
-    turnYes: pair('★ Up! Everything turned a quarter circle around the pin.', '★ 是向上！整个鱼池都绕着圆钉转了四分之一圈。'),
-    turnNo: pair('See the upward tip? A quarter turn counterclockwise takes it there.', '看到朝上的箭头了吗？逆时针转四分之一圈，箭头就指向那儿。'),
-    tryTips: pair('Drag either round handle to move the whole pond.', '拖一拖圆手柄，看看整座鱼池怎么变。'),
-    drag: pair('Two arrow tips set the whole grid. Try changing the other tip.', '两个箭头的尖端决定整张网格。再试试另一个吧。'),
-    dragLimit: pair('That tip has reached the edge. Try another direction.', '箭头尖已经到边界了。换个方向试试。'),
-    guessTurn: pair('Make a guess, then watch the pond turn.', '先猜一猜，再看鱼池转动。'),
-    guessArea: pair('Watch the top edge slide.', '看看方格的上边怎么滑动。'),
-    guessSquash: pair('Watch both dots slide down to the same height.', '看看两个点怎样移到同一高度。'),
-    rotate: pair('The fish turns around the pin. The tile keeps its size.', '锦鲤绕着钉子转。方格的大小没变。'),
-    shear: pair('The top slides sideways. The tile keeps its height.', '上边横着滑过去了。方格的高没变。'),
-    scale: pair('The tile is twice as wide. Its area doubles.', '方格变成原来的两倍宽，面积也翻了一倍。'),
-    reflect: pair('The fish faces the other way. The tile keeps its area.', '锦鲤掉了个头。方格的面积没变。'),
-    squash: pair('★ Flat tile! The tile has zero area because the arrows share one line.', '★ 压扁成功！两支箭头共线，方格面积变成了零。'),
-    flip: pair('flipped', '朝向翻转'),
-    keep: pair('same orientation', '朝向未翻转'),
-    flat: pair('flat', '压平'),
-    areaYes: pair('★ Same area! The tile keeps both its base and its height.', '★ 面积没变！方格的底和高都没变。'),
-    areaNo: pair('It looks different! Check the base and height. Both stayed the same.', '形状确实变了！看看底和高，它们都没变。'),
-    systemYes: pair('★ Both dots land at (1, 0). Their heights both become zero.', '★ 两个点都落在 (1, 0)。它们的纵坐标都变成了零。'),
-    systemNo: pair('The starting heights differ. Squashing erases them, so both land at (1, 0).', '两个点起初一高一低。压扁后，它们都落在 (1, 0)。'),
-    routeYes: pair('★ One square right! You found the finish column.', '★ 向右一格！你找到了终点所在的那一列。'),
-    routeNo: pair('Check where the fish lands. Two right and one left leave one square right.', '看看锦鲤停在哪儿：向右两格再向左一格，终点就在右边一格。'),
-    routeTry: pair('Follow the fish as it takes both moves.', '跟着锦鲤，看它怎样游完两段路。'),
-    routeAdded: pair('The dotted shortcut is the sum of the two arrows.', '虚线是条捷径，也就是两个向量相加的结果。'),
-    routeReverse: pair('A negative multiplier points the second arrow back the other way.', '乘上负数，第二个箭头就会反向。'),
-    routeZero: pair('Zero erases the second move. The fish stops at the first arrow’s tip.', '乘上零，第二段路就没了。锦鲤停在第一个箭头的尖端。'),
-    routeStretch: pair('Both parts of the second move change by the same factor.', '第二段路的横向、竖向距离都乘上了同一个数。'),
-    orderTry: pair('That’s the first finish. Swap the moves to see if your guess holds.', '这是第一种顺序的终点。换个顺序，看看你猜得准不准。'),
-    orderFollow: pair('Follow the bright dot at the nose.', '盯住鱼鼻尖的亮点。'),
-    orderYes: pair('★ Two finishes! The stretch always pulls sideways, even after a turn.', '★ 有两个终点！即使转过了，拉宽也始终沿水平方向。'),
-    orderNo: pair('See the gap? The stretch always pulls sideways. Turning first changes what it stretches.', '看到两个终点之间的距离了吗？拉宽总是沿水平方向。先转再拉，结果就变了。'),
-    orderSwap: pair('The two finishes differ. Watch what the sideways stretch does before and after the turn.', '两个终点不同。看看横向拉伸放在旋转前后有什么差别。'),
-    orderSame: pair('This time the finishes match. Doubling in every direction works in either order.', '这次两个终点重合。各个方向都放大一倍，先转后转都一样。'),
+    pause: pair('Pause demo', '暂停演示'),
+    play: pair('Play demo', '播放演示'),
+    step: pair('Next demo move', '演示下一个动作'),
+    flip: pair('Flipped', '朝向翻转'),
+    keep: pair('Same orientation', '朝向不变'),
+    flat: pair('Flat', '压平'),
+    base: pair('base 1', '底 1'),
+    height: pair('height 1', '高 1'),
+    orderSwap: pair('The finishes differ. The stretch always pulls sideways.', '两个终点不同。拉宽总是沿水平方向。'),
+    orderSame: pair('The finishes match. Both dimensions double in either order.', '两个终点重合。无论顺序怎样，横竖都放大一倍。'),
     orderFirst: pair('Turn → widen', '先转 → 再拉宽'),
     orderSecond: pair('Widen → turn', '先拉宽 → 再转'),
     orderUniformFirst: pair('Turn → double', '先转 → 再放大'),
     orderUniformSecond: pair('Double → turn', '先放大 → 再转'),
-    huntNear: pair('Close! Nudge your aim a few more degrees.', '快重合了！再微调几度试试。'),
-    huntStretchPrompt: pair('Imagine pulling a game map wider and shorter. Which arrow will stay on its line?', '想象把游戏地图拉宽、压矮。哪支箭头还会留在原来的直线上？'),
-    huntShearPrompt: pair('The top of the map slides sideways. Can you find a direction that stays put?', '地图的上边往旁边滑。你能找出一个方向，让箭头留在原处吗？'),
-    huntReflectPrompt: pair('The map flips like a mirror image. Which arrows still share their original lines?', '地图像照镜子一样翻了过来。哪些箭头还留在原来的直线上？'),
-    huntRotatePrompt: pair('The map turns a quarter turn. Try to find a match.', '地图转了四分之一圈。试试能不能找到共线的方向。'),
-    huntDiagonal: pair('The wider grid pulled the arrow sideways. Try aiming straight up.', '拉宽的网格把箭头拽偏了。试试竖直向上。'),
-    huntFound: pair('★ Same line! The arrow changed length or direction along that line.', '★ 找到一条！箭头的长短或朝向变了，但它还在原直线上。'),
-    huntFoundFixed: pair('★ Same line! This arrow stayed exactly where it was.', '★ 找到一条！这支箭头留在了原处。'),
-    huntFinished: pair('★ You found every line for this move.', '★ 这个变换的所有特征方向都找到了。'),
-    huntRotate: pair('A quarter turn sends every arrow sideways. No arrow keeps its line.', '四分之一圈会让每个箭头转到垂直方向。没有箭头留在原直线上。'),
-    huntRotateTry: pair('Aim anywhere. Can the turned arrow ever line up?', '随便挑个方向试试。转过之后，两支箭头还能共线吗？'),
-    huntRevealTwo: pair('The gold lines are the two solutions. Try 0° and 90°.', '两条金线就是答案。试试 0° 和 90°。'),
-    huntRevealOne: pair('One line works. Try 0°. A horizontal arrow stays put when the grid slants.', '只有一条直线符合。试试 0°。网格斜推时，水平箭头不动。'),
-    huntGeneric: pair('Try another angle. Can you make the dashed arrow share the solid arrow’s line?', '换个角度试试。能让虚线箭头和实线箭头落在同一条线上吗？'),
-    hideHunt: pair('Hide solution', '隐藏答案'),
-    showHunt: pair('Show solution', '显示答案'),
+    huntNear: pair('The arrows are close. Nudge the angle a little more.', '两支箭头快要共线了。再微调几度试试。'),
+    huntFound: pair('★ Same line! Follow that line in both directions.', '★ 两支箭头共线！沿着这条直线往两头试试。'),
+    huntFinished: pair('★ You found every matching line for this move.', '★ 这个变换的共线方向都找到了。'),
+    huntRotate: pair('A quarter turn sends every arrow sideways. No arrow keeps its line.', '转四分之一圈，每支箭头都转到垂直方向。没有箭头留在原直线上。'),
+    huntRevealTwo: pair('The two gold lines match. Try aiming along 0° and 90°.', '两条金线就是共线方向。试着对准 0° 和 90°。'),
+    huntRevealOne: pair('One line matches. Try 0° to see the horizontal arrow stay put.', '只有一条直线符合。试试 0°，看看水平箭头怎样留在原处。'),
+    huntGeneric: pair('Turn the solid arrow slowly. Watch for the two arrows to line up.', '慢慢转动实线箭头，留意两支箭头什么时候共线。'),
+    hideHunt: pair('Hide matching lines', '收起共线方向'),
+    showHunt: pair('Show matching lines', '标出共线方向'),
     commonsAlt: pair('Two sides of a pink parallelogram meet at the origin', '粉色平行四边形的两条边在原点相交'),
+    nineAlt: pair('The cover of a 1776 edition of The Nine Chapters', '1776 年刻本《九章算术》的封面'),
+    cayleyAlt: pair('A historical photograph of Arthur Cayley', '阿瑟·凯莱的历史照片'),
     neuralLink: pair('Explore neural networks →', '探索神经网络 →'),
     videoGrid: pair('Play on YouTube: How two arrows move a grid (English)', '在 YouTube 播放：两支箭头怎样带动网格（英语）'),
-    videoArea: pair('Play on YouTube: Where did the area go? (English)', '在 YouTube 播放：方格的面积去哪儿了？（英语）')
+    videoArea: pair('Play on YouTube: Stretching and squashing area (English)', '在 YouTube 播放：方格面积怎样变化（英语）')
   };
 
+  function canvasLabel(ctx, value, x, y) {
+    ctx.save();
+    ctx.font = '700 14px system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = '#0b1d2d';
+    ctx.lineWidth = 4;
+    ctx.strokeText(value, x, y);
+    ctx.fillStyle = colors.foam;
+    ctx.fillText(value, x, y);
+    ctx.restore();
+  }
+
+  function onFirstView(canvas, play) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      play();
+    }, { threshold: .4 });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }
   function scene(id, draw) {
     const canvas = $(id);
     let request = 0;
@@ -123,155 +104,138 @@
 
   function mountGrid() {
     const handles = [$('#handle-right'), $('#handle-up')];
-    const tools = $('#grid-tools'), selectArrow = $('#grid-arrow'), selectMove = $('#grid-preset');
-    const squash = $('#squash-details');
+    const selectArrow = $('#grid-arrow'), selectMove = $('#grid-preset');
     const animate = animation();
-    const fish = [-1.5, .76];
-    const pads = [[[-2, -1.95], .47], [[-1.22, -2.31], .24], [[2.1, 1.9], .32]];
+    const fish = [[[-1.52, .88], 1.34, 1], [[.8, -1.25], .87, .86], [[-1.26, -1.44], .58, .77]];
+    const pads = [[[-2.04, -2.04], .45], [[-1.47, -2.32], .22], [[1.86, 1.73], .4], [[2.34, 1.9], .23]];
     const corners = ([x, y], w, h) => [[-w, -h], [-w, h], [w, -h], [w, h]].map(([a, b]) => [x + a, y + b]);
-    const bounds = [...corners(fish, 1.17, .55), ...pads.flatMap(([p, r]) => corners(p, r, r)), [1, 1], [1, -1]];
-    let target = identity, display = identity, chart, ready = false;
-    let message, guess, areaGuess, systemGuess, preset, moving = false;
+    const bounds = [...fish.flatMap(([p, r]) => corners(p, r * 1.07, r * .5)),
+      ...pads.flatMap(([p, r]) => corners(p, r, r)), [1, 1]];
     const determinant = ([a, c, b, d]) => a * d - b * c;
+    const demoMoves = [
+      t => turn(ease(t) * Math.PI / 2),
+      t => mix(moves.rotate, [1, 0, .8, 1], ease(t)),
+      t => mix([1, 0, .8, 1], moves.squash, ease(t)),
+      t => mix(moves.squash, moves.reflect, ease(t)),
+      t => mix(moves.reflect, identity, ease(t))
+    ];
+    let target = identity, display = identity, chart, playing = !reducedMotion.matches;
+    let onScreen = false, demoFrame = 0, previousTime = 0, elapsed = 0, demoStep = 0;
+
     const pond = scene('#grid-canvas', canvas => {
-      const extent = Math.max(3.58, ...bounds.flatMap(p => apply(display, p).map(n => Math.abs(n) + .62)));
+      const extent = Math.max(3.12, ...bounds.flatMap(p => apply(display, p).map(n => Math.abs(n) + .47)));
       chart = frame(canvas, extent * 2);
       if (!chart) return;
       const { ctx, map, width, height } = chart;
       grid(chart, identity, 'ghost');
       grid(chart, display, 'moved');
+      art.ripples(chart, display);
       pads.forEach(([p, r]) => lily(chart, p, display, r));
-      if (display.some((n, i) => Math.abs(n - identity[i]) > .18)) koi(chart, fish, identity, 1.1, .23);
-      koi(chart, fish, display, 1.1);
+      fish.forEach(([p, size, opacity]) => koi(chart, p, display, size, opacity));
       tile(chart, display);
       const origin = map([0, 0]);
       const tips = [map([1, 0], display), map([0, 1], display)];
       arrow(ctx, origin, tips[0], colors.mint, 3.4);
       arrow(ctx, origin, tips[1], colors.peach, 3.1, [6, 5]);
-      circle(ctx, ...origin, 5, '#233c4b', colors.foam, 1.8);
-      if (tools.open && squash.open) {
-        [[1, 1], [1, -1]].forEach((p, i) => {
-          const old = map(p), next = map(p, display), color = i ? colors.peach : colors.mint;
-          line(ctx, [old, next], color, 1, [2, 5]);
-          circle(ctx, ...old, 6, null, color, 1.4);
-          circle(ctx, ...next, i ? 4 : 8, color);
-        });
-      }
-      const hit = tips.map(([x, y]) => [clamp(x, 24, width - 24), clamp(y, 24, height - 24)]);
+      circle(ctx, ...origin, 5, '#173540', colors.foam, 1.8);
+      const hit = tips.map(([x, y]) => [clamp(x, 27, width - 27), clamp(y, 27, height - 27)]);
       if (Math.abs(hit[0][0] - hit[1][0]) < 48 && Math.abs(hit[0][1] - hit[1][1]) < 48) {
-        // Keep both controls reachable when the tips cross or land on the same point.
+        // Keep both controls reachable when the arrow tips cross or coincide.
         const axis = Math.abs(hit[0][0] - hit[1][0]) >= Math.abs(hit[0][1] - hit[1][1]) ? 0 : 1;
-        const limit = (axis ? height : width) - 48;
-        const low = clamp((hit[0][axis] + hit[1][axis]) / 2 - 25, 24, limit - 26);
+        const edge = (axis ? height : width) - 27;
+        const low = clamp((hit[0][axis] + hit[1][axis]) / 2 - 25, 27, edge - 50);
         const first = hit[0][axis] <= hit[1][axis] ? 0 : 1;
         hit[first][axis] = low;
         hit[1 - first][axis] = low + 50;
       }
       handles.forEach((handle, i) => {
-        const [x, y] = tips[i];
-        const [ux, uy] = hit[i];
+        const [x, y] = tips[i], [ux, uy] = hit[i];
         if (x !== ux || y !== uy) line(ctx, [[x, y], [ux, uy]], i ? colors.peach : colors.mint, 1.2, [2, 3]);
         handle.style.transform = `translate(${ux}px, ${uy}px)`;
         handle.style.opacity = '1';
       });
     });
-    const areaDemo = scene('#area-canvas', canvas => {
-      const f = frame(canvas, 2.6, [.29, .73]);
-      if (!f) return;
-      const { ctx, map } = f;
-      const m = areaGuess ? display : identity;
-      const outline = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]];
-      line(ctx, outline.map(p => map(p)), '#d3dfd8ba', 1.4, [4, 4]);
-      tile(f, m);
-      line(ctx, [map([-.13, 0]), map([-.13, 1])], colors.foam, 1.5);
-      line(ctx, [map([0, 0]), map([1, 0])], colors.mint, 3);
-    });
-    const squashDemo = scene('#squash-canvas', canvas => {
-      const f = frame(canvas, 3.25);
-      if (!f) return;
-      const { ctx, map } = f;
-      line(ctx, [map([-8, 0]), map([8, 0])], '#a3d4c4a0', 1.8);
-      for (const [height, color, radius] of [[1, colors.mint, 8], [-1, colors.peach, 4]]) {
-        const start = map([1, height]);
-        const end = map([1, height], systemGuess ? display : identity);
-        line(ctx, [start, end], color, 1.25, [3, 4]);
-        circle(ctx, ...start, 6, null, color, 1.4);
-        circle(ctx, ...end, radius, color, '#163442', 1);
-      }
-    });
 
-    function update() {
-      $('#pond-tools').hidden = !ready;
-      handles.forEach(handle => { handle.hidden = !ready; });
-      $('#grid-extra').hidden = !ready || !tools.open;
-      selectMove.value = preset || '';
-      const det = determinant(target);
+    function update(matrix = target, describe = true) {
+      const det = Number(determinant(matrix).toFixed(2));
       set('#tile-area', number(Math.abs(det)));
       set('#tile-det', (det > 0 ? '+' : '') + number(det));
-      set('#tile-sign', L(det < 0 ? text.flip : det > 0 ? text.keep : text.flat));
-      const [a, c, b, d] = target;
-      $$('#grid-matrix span').forEach((slot, i) => { slot.textContent = number([a, b, c, d][i]); });
-      const right = coordinate([a, c]), up = coordinate([b, d]);
-      set('#grid-a11y', L(pair(`Solid tip ${right}. Dashed tip ${up}.`, `实线箭头尖端 ${right}。虚线箭头尖端 ${up}。`)));
-      show('#grid-feedback', message, !moving && (message === text.turnYes || message === text.squash));
-      $('#drag-tip').hidden = !ready || moving;
-      const areaNote = areaGuess && (moving ? text.guessArea : text[areaGuess === 'same' ? 'areaYes' : 'areaNo']);
-      const systemNote = systemGuess && (moving ? text.guessSquash : text[systemGuess === 'together' ? 'systemYes' : 'systemNo']);
-      show('#area-feedback', areaNote, areaNote === text.areaYes);
-      show('#system-feedback', systemNote, systemNote === text.systemYes);
-      $('#system-why').hidden = !systemGuess || moving;
-      press('[data-turn]', 'turn', guess);
-      press('[data-area]', 'area', areaGuess);
-      press('[data-system]', 'system', systemGuess);
+      localize('#tile-sign', det < 0 ? text.flip : det > 0 ? text.keep : text.flat);
+      const [a, c, b, d] = matrix;
+      $$('#grid-matrix span').forEach((slot, i) => {
+        const value = number([a, b, c, d][i]);
+        if (slot.textContent !== value) slot.textContent = value;
+      });
+      if (describe) {
+        const right = coordinate([a, c]), up = coordinate([b, d]);
+        localize('#grid-a11y', pair(`Solid tip ${right}. Dashed tip ${up}.`, `实线箭头尖端 ${right}。虚线箭头尖端 ${up}。`));
+      }
     }
 
-    function change(matrix, hints = {}) {
-      const from = hints.replay ? identity : display;
-      const duration = hints.duration ?? 480;
-      const finalMessage = hints.message === undefined ? (determinant(matrix) === 0 ? text.squash : text.drag) : hints.message;
+    const updatePlay = () => localize('#grid-play', reducedMotion.matches ? text.step : playing ? text.pause : text.play);
+    function pause() {
+      if (!playing) return;
+      cancelAnimationFrame(demoFrame);
+      demoFrame = previousTime = 0;
+      playing = false;
+      target = display.slice();
+      update(target);
+      updatePlay();
+    }
+    function runDemo(now) {
+      if (previousTime) elapsed += Math.min(now - previousTime, 50);
+      previousTime = now;
+      const stepTime = 2200;
+      const index = Math.floor(elapsed / stepTime) % demoMoves.length;
+      display = demoMoves[index](clamp((elapsed % stepTime - 170) / 1540, 0, 1));
+      pond.refresh();
+      update(display, false);
+      demoFrame = requestAnimationFrame(runDemo);
+    }
+    const visibility = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (!onScreen) {
+        cancelAnimationFrame(demoFrame);
+        demoFrame = previousTime = 0;
+      } else if (playing && !demoFrame) {
+        demoFrame = requestAnimationFrame(runDemo);
+      }
+    });
+    visibility.observe(pond.canvas);
+
+    function change(matrix, duration = 420, quarter = false) {
+      const from = quarter ? identity : display;
       target = matrix;
-      preset = hints.preset;
-      guess = hints.guess;
-      areaGuess = hints.area;
-      systemGuess = hints.system;
-      moving = duration > 0 && !reducedMotion.matches;
-      message = moving ? (guess ? text.guessTurn : null) : finalMessage;
-      if (hints.replay) display = from;
       animate(duration, t => {
-        display = t === 1 ? matrix : hints.quarterTurn ? turn(ease(t) * Math.PI / 2) : mix(from, matrix, ease(t));
+        display = t === 1 ? target : quarter ? turn(ease(t) * Math.PI / 2) : mix(from, target, ease(t));
         pond.refresh();
-        areaDemo.refresh();
-        squashDemo.refresh();
-        if (t === 1) {
-          moving = false;
-          message = finalMessage;
-          update();
-        }
       });
       update();
     }
 
     function moveTip(arrowIndex, value, byKey = false) {
-      const snapped = value.map(n => clamp(Math.round(n * 2) / 2, -2, 2));
-      const k = arrowIndex * 2;
-      if (target[k] === snapped[0] && target[k + 1] === snapped[1]) {
-        if (byKey) show('#grid-feedback', text.dragLimit);
-        return;
-      }
+      const snapped = value.map(n => clamp(Math.round(n * 4) / 4, -2, 2));
+      const index = arrowIndex * 2;
+      if (target[index] === snapped[0] && target[index + 1] === snapped[1]) return;
       const matrix = target.slice();
-      matrix.splice(k, 2, ...snapped);
-      change(matrix, { duration: 0 });
+      matrix.splice(index, 2, ...snapped);
+      selectMove.value = '';
+      change(matrix, byKey ? 100 : 65);
       if (byKey) set('#grid-key-status', $('#grid-a11y').textContent);
     }
     function nudge(arrowIndex, x, y) {
-      const k = arrowIndex * 2;
-      moveTip(arrowIndex, [target[k] + x / 2, target[k + 1] + y / 2], true);
+      pause();
+      const index = arrowIndex * 2;
+      moveTip(arrowIndex, [target[index] + x / 2, target[index + 1] + y / 2], true);
     }
     const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
     handles.forEach((handle, i) => {
       let pointer = null;
+      handle.addEventListener('focus', pause);
       handle.addEventListener('pointerdown', event => {
         if (!chart || event.button !== 0 || pointer) return;
+        pause();
+        change(display, 0);
         pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, unit: chart.unit, tip: target.slice(i * 2, i * 2 + 2) };
         handle.setPointerCapture(event.pointerId);
         handle.dataset.drag = 'true';
@@ -282,11 +246,6 @@
         moveTip(i, [pointer.tip[0] + (event.clientX - pointer.x) / pointer.unit, pointer.tip[1] - (event.clientY - pointer.y) / pointer.unit]);
       });
       handle.addEventListener('lostpointercapture', () => { pointer = null; delete handle.dataset.drag; });
-      handle.addEventListener('click', event => {
-        if (event.detail !== 0) return;
-        show('#grid-feedback', text.tryTips);
-        set('#grid-key-status', $('#grid-a11y').textContent);
-      });
       handle.addEventListener('keydown', event => {
         if (!Object.hasOwn(keys, event.key)) return;
         event.preventDefault();
@@ -294,105 +253,137 @@
         nudge(i, ...keys[event.key]);
       });
     });
-    tools.addEventListener('toggle', () => { update(); pond.refresh(); });
-    squash.addEventListener('toggle', pond.refresh);
-    click('[data-turn]', button => {
-      ready = true;
-      change(moves.rotate, {
-        preset: 'rotate', guess: button.dataset.turn, replay: true,
-        quarterTurn: true, message: text[button.dataset.turn === 'up' ? 'turnYes' : 'turnNo']
-      });
-    });
     selectMove.addEventListener('change', () => {
+      pause();
       const id = selectMove.value;
-      if (!id) change(identity, { message: text.tryTips });
-      else change(moves[id], { preset: id, replay: id === 'rotate', quarterTurn: id === 'rotate', message: text[id] });
+      if (id) change(moves[id], 460, id === 'rotate');
     });
-    click('[data-area]', button => change(moves.shear, { preset: 'shear', area: button.dataset.area, replay: true, message: text.shear }));
-    click('[data-system]', button => change(moves.squash, { preset: 'squash', system: button.dataset.system, replay: true, message: text.squash }));
     click('[data-nudge]', button => nudge(+selectArrow.value, ...button.dataset.nudge.split(',').map(Number)));
     click('#grid-reset', () => {
-      ready = squash.open = tools.open = $('#nudge-tools').open = false;
+      pause();
+      demoStep = 0;
       selectArrow.value = '0';
-      change(identity, { message: null });
-      $('[data-turn="up"]').focus();
+      selectMove.value = '';
+      change(identity);
+    });
+    click('#grid-play', () => {
+      if (playing) { pause(); return; }
+      animate(0, () => {});
+      selectMove.value = '';
+      if (reducedMotion.matches) {
+        change(demoMoves[demoStep](1), 0);
+        demoStep = (demoStep + 1) % demoMoves.length;
+        return;
+      }
+      elapsed = 0;
+      playing = true;
+      updatePlay();
+      if (onScreen) demoFrame = requestAnimationFrame(runDemo);
+    });
+    reducedMotion.addEventListener('change', event => {
+      if (event.matches) pause();
+      updatePlay();
     });
     Lab.onLang(() => {
       set('#grid-key-status', '');
-      update();
+      update(playing ? display : target);
+      updatePlay();
     });
     pond.refresh();
   }
 
+  function mountTileDemos() {
+    const slide = $('#area-slide'), height = $('#squash-height');
+    const area = scene('#area-canvas', canvas => {
+      const f = frame(canvas, 2.7, [.45, .75]);
+      if (!f) return;
+      const { ctx, map } = f;
+      const outline = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]];
+      line(ctx, outline.map(p => map(p)), '#d3dfd8ba', 1.4, [4, 4]);
+      tile(f, [1, 0, Number(slide.value), 1]);
+      line(ctx, [map([-1.18, 0]), map([-1.18, 1])], colors.foam, 1.5);
+      line(ctx, [map([-1.24, 0]), map([-1.12, 0])], colors.foam, 1.5);
+      line(ctx, [map([-1.24, 1]), map([-1.12, 1])], colors.foam, 1.5);
+      line(ctx, [map([0, 0]), map([1, 0])], colors.mint, 3);
+      canvasLabel(ctx, L(text.height), ...map([-1.18, 1.27]));
+      canvasLabel(ctx, L(text.base), ...map([.5, -.25]));
+    });
+    const squash = scene('#squash-canvas', canvas => {
+      const f = frame(canvas, 3.1);
+      if (!f) return;
+      const { ctx, map } = f;
+      line(ctx, [map([-8, 0]), map([8, 0])], '#a3d4c4a0', 1.8);
+      line(ctx, [map([1, -1]), map([1, 1])], '#c9e5db', 1.25, [3, 4]);
+      canvasLabel(ctx, 'y = 0', ...map([-.65, -.2]));
+      for (const [y, color, radius] of [[1, colors.mint, 8], [-1, colors.peach, 4]]) {
+        const start = map([1, y]), end = map([1, y * Number(height.value) / 100]);
+        circle(ctx, ...start, 6, null, color, 1.4);
+        circle(ctx, ...end, radius, color, '#163442', 1);
+        canvasLabel(ctx, `(1, ${number(y)})`, ...map([.35, y]));
+      }
+    });
+    function update() {
+      set('#area-value', number(Number(slide.value)));
+      set('#squash-value', height.value + '%');
+      height.setAttribute('aria-valuetext', L(pair(`${height.value} percent`, `百分之 ${height.value}`)));
+      area.refresh();
+      squash.refresh();
+    }
+    slide.addEventListener('input', update);
+    height.addEventListener('input', update);
+    Lab.onLang(update);
+  }
   function mountRoute() {
     const first = [2, 1], second = [-1, 2], start = [0, 0];
     const slider = $('#route-scale');
     const animate = animation();
-    let picked, factor = 1, phase = 0, message = null, changed = false;
+    let factor = 1, phase = 0;
     const finish = () => [first[0] + second[0] * factor, first[1] + second[1] * factor];
     const route = scene('#route-canvas', canvas => {
-      const f = frame(canvas, 9.4, [.35, .61]);
+      const f = frame(canvas, 9.8, [.35, .60]);
       if (!f) return;
       const { ctx, map } = f;
       grid(f);
-      lily(f, [-1.55, -1.15], identity, .55);
-      lily(f, [-1.68, .04], identity, .32);
+      lily(f, [-1.25, -1.15], identity, .45);
+      lily(f, [-1.42, .04], identity, .24);
       const end = finish();
       const at = phase <= 1 ? mix(start, first, phase) : mix(first, end, phase - 1);
-      if (picked && phase >= 2) {
-        arrow(ctx, map(start), map(end), colors.gold, 2, [2, 5]);
-        circle(ctx, ...map(end), 12, null, colors.gold, 1.5);
-      }
+      arrow(ctx, map(start), map(end), colors.gold, 2.3, [2, 5]);
       arrow(ctx, map(start), map(first), colors.mint);
-      if (picked) arrow(ctx, map(first), map(end), colors.peach, 3, [6, 5]);
-      // The pale guide shows the second arrow before it joins the trip.
-      else arrow(ctx, map([-1.35, .7]), map([-2.35, 2.7]), colors.peach, 2.5, [6, 5]);
+      arrow(ctx, map(first), map(end), colors.peach, 3, [6, 5]);
       circle(ctx, ...map(start), 4, colors.foam);
-      koi(f, at, identity, .62);
+      circle(ctx, ...map(end), 10, null, colors.gold, 1.5);
+      const [x0, y0] = map(start), [x1, y1] = map(first), [x2, y2] = map(end);
+      canvasLabel(ctx, 'O', x0 - 13, y0 + 15);
+      canvasLabel(ctx, factor === 0 ? 'A/B' : 'A', x1 + 20, y1 - 8);
+      if (factor !== 0) canvasLabel(ctx, 'B', x2 + 12, y2 + 15);
+      koi(f, at, identity, .56);
     });
     function update() {
-      const arrived = picked && phase === 2;
-      $('#route-more').hidden = $('#route-endpoint').hidden = !arrived;
-      if (arrived) route.canvas.setAttribute('aria-describedby', 'route-endpoint');
-      else route.canvas.removeAttribute('aria-describedby');
-      const reading = `${number(factor)}×`;
-      set('#route-factor', reading);
+      set('#route-factor', `${number(factor)}×`);
       slider.setAttribute('aria-valuetext', L(pair(`${number(factor)} times`, `${number(factor)} 倍`)));
       set('#route-coordinates', coordinate(finish()));
-      press('[data-route]', 'route', picked);
-      let note = picked && !arrived ? text.routeTry : message;
-      if (changed) note = factor < 0 ? text.routeReverse : factor === 0 ? text.routeZero : factor === 1 ? text.routeAdded : text.routeStretch;
-      show('#route-feedback', note, note === text.routeYes);
     }
-    click('[data-route]', button => {
-      picked = button.dataset.route;
-      slider.value = '1';
-      factor = 1;
-      changed = false;
-      message = text[picked === 'one' ? 'routeYes' : 'routeNo'];
-      phase = 0;
+    function play() {
       animate(1180, t => {
         phase = t < .48 ? ease(t / .48) : 1 + ease((t - .48) / .52);
         route.refresh();
-        if (t === 1) update();
       });
-      update();
-    });
+    }
+    const cancelIntro = onFirstView(route.canvas, play);
     slider.addEventListener('input', () => {
+      cancelIntro();
       factor = Number(slider.value);
-      changed = true;
       animate(0, () => { phase = 2; route.refresh(); });
       update();
     });
+    click('#route-replay', () => { cancelIntro(); play(); });
     click('#route-reset', () => {
-      picked = null;
+      cancelIntro();
       slider.value = '1';
       factor = 1;
-      changed = false;
-      message = null;
       animate(0, () => { phase = 0; route.refresh(); });
       update();
-      $('[data-route="one"]').focus();
     });
     Lab.onLang(update);
     route.refresh();
@@ -402,19 +393,17 @@
     const rotate = moves.rotate, nose = [1, 1];
     const uniform = $('#order-uniform');
     const animate = animation();
-    let picked, reversed = false, compared = false, played = false, phase = 0, matrix = identity, note;
+    let reversed = false, matrix = identity;
     const stretch = () => [2, 0, 0, uniform.checked ? 2 : 1];
     const result = reverse => reverse ? multiply(rotate, stretch()) : multiply(stretch(), rotate);
     const demo = scene('#order-canvas', canvas => {
-      const f = frame(canvas, 6.45, [.59, .63]);
+      const f = frame(canvas, 6.25, [.59, .61]);
       if (!f) return;
       const { ctx, map } = f;
       grid(f);
-      if (picked) koi(f, [.605, 1], identity, .5, .27);
-      if (compared && phase === 1) {
-        const end = apply(result(!reversed), nose);
-        circle(ctx, ...map(end), 10, '#0b1d2d', colors.foam, 1.6);
-      }
+      koi(f, [.605, 1], identity, .5, .27);
+      const end = apply(result(!reversed), nose);
+      circle(ctx, ...map(end), 10, '#0b1d2d', colors.foam, 1.6);
       const now = apply(matrix, nose);
       line(ctx, [map([0, 0]), map(now)], '#b3dfd175', 1.5, [3, 4]);
       koi(f, [.605, 1], matrix, .5);
@@ -422,74 +411,45 @@
       circle(ctx, ...map([0, 0]), 4, colors.mint);
     });
     function update() {
-      $('#order-more').hidden = !played;
-      $('#order-progress').hidden = !picked || phase < 1;
-      if (!$('#order-progress').hidden) demo.canvas.setAttribute('aria-describedby', 'order-progress');
-      else demo.canvas.removeAttribute('aria-describedby');
-      press('[data-order]', 'order', picked);
-      const feedback = phase === 1 ? note : picked && text.orderFollow;
-      show('#order-feedback', feedback, feedback === text.orderYes);
       const order = uniform.checked ? (reversed ? text.orderUniformSecond : text.orderUniformFirst) : (reversed ? text.orderSecond : text.orderFirst);
-      set('#order-steps', L(order));
+      localize('#order-steps', order);
+      localize('#order-feedback', uniform.checked ? text.orderSame : text.orderSwap);
       set('#order-coordinates', coordinate(apply(result(reversed), nose)));
     }
     function play() {
       function partial(isTurn, t) { return isTurn ? turn(t * Math.PI / 2) : mix(identity, stretch(), t); }
-      phase = 0;
-      matrix = identity;
-      demo.refresh();
+      update();
       animate(1250, t => {
-        phase = t;
         matrix = t < .49 ? partial(!reversed, ease(t / .49)) : multiply(partial(reversed, ease((t - .49) / .51)), partial(!reversed, 1));
         demo.refresh();
-        if (t === 1) { played = true; update(); }
       });
-      update();
     }
-    click('[data-order]', button => {
-      picked = button.dataset.order;
-      reversed = compared = played = false;
-      uniform.checked = false;
-      note = text.orderTry;
-      play();
-    });
-    click('#order-swap', () => {
-      reversed = !reversed;
-      note = uniform.checked ? text.orderSame : !compared ? text[picked === 'different' ? 'orderYes' : 'orderNo'] : text.orderSwap;
-      compared = true;
-      play();
-    });
-    click('#order-replay', play);
+    const cancelIntro = onFirstView(demo.canvas, play);
+    click('#order-swap', () => { cancelIntro(); reversed = !reversed; play(); });
+    click('#order-replay', () => { cancelIntro(); play(); });
     click('#order-reset', () => {
-      picked = null;
+      cancelIntro();
       uniform.checked = false;
-      reversed = compared = played = false;
-      note = null;
-      $('#order-details').open = $('#order-math').open = false;
-      animate(0, () => { phase = 0; matrix = identity; demo.refresh(); });
-      update();
-      $('[data-order="same"]').focus();
-    });
-    uniform.addEventListener('change', () => {
-      note = text[uniform.checked ? 'orderSame' : 'orderSwap'];
-      compared = true;
+      reversed = false;
       play();
     });
+    uniform.addEventListener('change', () => { cancelIntro(); play(); });
     Lab.onLang(update);
     demo.refresh();
   }
 
   function mountHunt() {
     const maps = {
-      stretch: { matrix: [2, 0, 0, .5], solutions: [0, 90], prompt: text.huntStretchPrompt },
-      shear: { matrix: moves.shear, solutions: [0], prompt: text.huntShearPrompt },
-      reflect: { matrix: moves.reflect, solutions: [0, 90], prompt: text.huntReflectPrompt },
-      rotate: { matrix: moves.rotate, solutions: [], prompt: text.huntRotatePrompt }
+      stretch: { matrix: [2, 0, 0, .5], solutions: [0, 90] },
+      shear: { matrix: moves.shear, solutions: [0] },
+      reflect: { matrix: moves.reflect, solutions: [0, 90] },
+      rotate: { matrix: moves.rotate, solutions: [] }
     };
     const aim = $('#probe-angle');
     const select = $('#hunt-move');
+    const reveal = $('#hunt-reveal');
     const found = new Set();
-    let mode = 'stretch', angle = 32, showLines = false, started = false, tried = false, guess = null;
+    let mode = 'stretch', angle = 32, showLines = false;
     const vector = () => [Math.cos(degrees(angle)) * 1.44, Math.sin(degrees(angle)) * 1.44];
     const hunt = scene('#hunt-canvas', canvas => {
       const f = frame(canvas, 7.65);
@@ -497,7 +457,7 @@
       const { ctx, map, unit } = f;
       const { matrix, solutions } = maps[mode];
       grid(f, identity, 'ghost');
-      if (started) grid(f, matrix, 'moved');
+      grid(f, matrix, 'moved');
       const zero = map([0, 0]);
       circle(ctx, ...zero, 1.44 * unit, null, '#c8e9e36f', 1.25);
       solutions.filter(a => found.has(a) || showLines).forEach(a => {
@@ -505,119 +465,92 @@
         line(ctx, [map(end.map(n => -n)), map(end)], colors.gold, 1.6, [3, 6]);
       });
       const v = vector(), w = apply(matrix, v);
-      if (started) arrow(ctx, zero, map(w), colors.peach, 5, [5, 5]);
+      arrow(ctx, zero, map(w), colors.peach, 5, [5, 5]);
       arrow(ctx, zero, map(v), colors.mint, 2.4);
-      if (started) circle(ctx, ...map(w), 7, null, colors.peach, 1.4);
+      circle(ctx, ...map(w), 7, null, colors.peach, 1.4);
       circle(ctx, ...zero, 4.5, colors.foam);
     });
-
     function update() {
-      const { matrix, solutions, prompt } = maps[mode];
+      const { solutions } = maps[mode];
       const lineAngle = angle % 180;
       const matched = solutions.includes(lineAngle);
-      if (matched && tried) found.add(lineAngle);
-      const v = vector(), w = apply(matrix, v);
-      const fixed = Math.hypot(v[0] - w[0], v[1] - w[1]) < .00001;
+      if (matched) found.add(lineAngle);
       const near = solutions.some(a => {
         const distance = Math.abs(lineAngle - a);
         return Math.min(distance, 180 - distance) <= 8;
       });
       let note = text.huntGeneric;
-      if (guess === '45') note = text.huntDiagonal;
-      if (near) note = text.huntNear;
-      if (matched) note = fixed ? text.huntFoundFixed : text.huntFound;
-      if (matched && found.size === solutions.length) note = text.huntFinished;
-      if (showLines && !matched) note = solutions.length === 1 ? text.huntRevealOne : text.huntRevealTwo;
-      if (!solutions.length) note = tried ? text.huntRotate : text.huntRotateTry;
-      show('#hunt-prompt', prompt);
-      $('#hunt-guess').hidden = mode !== 'stretch';
-      show('#hunt-feedback', started ? note : null, matched);
-      $('#hunt-more').hidden = !started;
-      $('#hunt-tally').hidden = !started || (!solutions.length && !tried);
-      $('#hunt-why').hidden = !found.size && (!showLines || !solutions.length);
+      if (!solutions.length) note = text.huntRotate;
+      else if (matched) note = found.size === solutions.length ? text.huntFinished : text.huntFound;
+      else if (showLines) note = solutions.length === 1 ? text.huntRevealOne : text.huntRevealTwo;
+      else if (near) note = text.huntNear;
+      localize('#hunt-feedback', note);
+      $('#hunt-feedback').dataset.star = String(matched);
       set('#hunt-count', `${found.size} / ${solutions.length}`);
       set('#probe-degrees', `${angle}°`);
       aim.setAttribute('aria-valuetext', L(pair(`${angle} degrees`, `${angle} 度`)));
-      select.value = mode;
-      press('[data-aim]', 'aim', guess);
-      $('#hunt-reveal').setAttribute('aria-pressed', String(showLines));
-      show('#hunt-reveal', showLines ? text.hideHunt : text.showHunt);
-      $('#hunt-reveal').hidden = !solutions.length;
+      reveal.disabled = !solutions.length;
+      reveal.setAttribute('aria-pressed', String(showLines));
+      localize('#hunt-reveal', showLines ? text.hideHunt : text.showHunt);
       hunt.refresh();
     }
-    click('[data-aim]', button => {
-      guess = button.dataset.aim;
-      if (mode !== 'stretch') {
-        found.clear();
-        showLines = false;
-      }
-      mode = 'stretch';
-      angle = Number(guess);
-      aim.value = String(angle);
-      started = tried = true;
-      update();
-    });
-    aim.addEventListener('input', () => { angle = Number(aim.value); guess = null; tried = true; update(); });
-    select.addEventListener('change', () => {
-      mode = select.value;
-      guess = null;
+    function resetAngle() {
       angle = 32;
-      aim.value = String(angle);
-      tried = false;
+      aim.value = '32';
       showLines = false;
       found.clear();
       update();
-    });
+    }
+    aim.addEventListener('input', () => { angle = Number(aim.value); update(); });
+    select.addEventListener('change', () => { mode = select.value; resetAngle(); });
     click('#hunt-reveal', () => { showLines = !showLines; update(); });
-    click('#hunt-reset', () => {
-      aim.value = '32';
-      angle = 32;
-      mode = 'stretch';
-      guess = null;
-      started = tried = showLines = $('#hunt-tools').open = false;
-      found.clear();
-      update();
-      $('[data-aim="45"]').focus();
-    });
+    click('#hunt-reset', () => { select.value = mode = 'stretch'; resetAngle(); });
     Lab.onLang(update);
   }
-
   const apps = {
     sprite: {
       settings: [0, 360, 0], unit: '°',
-      goal: pair('Can you point the game fish toward the target above it?', '能让游戏里的小鱼朝向上方的靶心吗？'),
-      label: pair('Turn the sprite', '转动游戏角色'),
-      caption: pair('Guide the bright spot on the nose into the target ring.', '让鼻尖的亮点转进靶心。'),
-      why: pair('A rotation matrix turns every point on a sprite, a game character’s picture.', '游戏角色的图案叫精灵图。旋转矩阵带着图上的每个点一起转。'),
+      goal: pair('Turn the game fish toward the target above it.', '拖动滑块，把小鱼转向上方的靶心。'),
+      label: pair('Sprite angle', '角色角度'),
+      caption: pair('Guide the bright nose into the target ring.', '沿着圆轨道，把鱼鼻尖转进靶心。'),
+      title: pair('Every point on the sprite turns', '角色身上的每一点一起转'),
+      why: pair('A sprite is a small game character image. A rotation matrix turns every point through the same angle.', '游戏角色的小图叫精灵图。旋转矩阵会把它的每个点转过相同的角度。'),
+      example: pair('At 90°, a point one step to the right lands one step above. Its distance from the center stays the same.', '转 90° 时，中心右边一格的点会转到中心上方一格。它离中心的距离没变。'),
       hit: value => Math.abs(value - 90) <= 7,
       win: pair('★ Target hit! The nose stays the same distance from the center.', '★ 命中！鼻尖到中心的距离一直没变。')
     },
     model: {
       settings: [0, 360, 25], unit: '°',
-      goal: pair('Can you turn the striped face of the game block edge-on?', '能把游戏方块转到带条纹的那面只剩一条线吗？'),
-      label: pair('Spin the model', '旋转模型'),
-      caption: pair('Follow the striped face as the block spins.', '方块转动时，盯住带条纹的那一面。'),
-      why: pair('A 3×3 matrix turns the block’s 3D points. The screen shows their flat projection.', '3×3 矩阵转动方块上的三维坐标。屏幕显示的是它们的平面投影。'),
+      goal: pair('Spin the block until the striped face looks like a line.', '转动方块，试着把条纹面转成一条线。'),
+      label: pair('Model angle', '模型角度'),
+      caption: pair('Follow the solid outline around the striped face as the block spins.', '方块转动时，盯住条纹面周围的实线。'),
+      title: pair('A screen shows a flat view', '屏幕显示的是平面图'),
+      why: pair('A 3 × 3 matrix rotates the block’s 3D points. A projection gives them positions on a flat screen.', '三行三列的矩阵转动方块上的三维点。投影把这些点放到平面屏幕上。'),
+      example: pair('At 90°, this striped face is edge-on. The model still has the same shape in 3D.', '转到 90° 时，你正对条纹面的侧边。方块的三维形状没有变。'),
       hit: value => Math.abs(value % 180 - 90) <= 5,
-      win: pair('★ You nearly lined up the striped face edge-on.', '★ 找到了！条纹面几乎缩成了一条线。')
+      win: pair('★ The striped face is almost edge-on.', '★ 条纹面快缩成一条线了。')
     },
     filter: {
       settings: [0, 200, 100], unit: '%',
-      goal: pair('What colors will be left if you take all the blue out?', '抽掉所有蓝色分量，会剩下什么颜色？'),
-      label: pair('Blue in the filtered row', '滤镜保留的蓝色比例'),
-      caption: pair('Compare the original colors on top with the filtered row below.', '把上方的原色和下方加了滤镜的颜色比一比。'),
-      why: pair('A color matrix adjusts red, green and blue values. This one scales only blue.', '颜色矩阵可以调整红、绿、蓝的数值。这个滤镜只调节蓝色。'),
+      goal: pair('Slide the blue component down to zero. Compare the two rows.', '把蓝色分量调到零，比较上下两排色块。'),
+      label: pair('Blue in the filtered row', '下排的蓝色比例'),
+      caption: pair('The original colors sit above the dotted line. The filtered colors appear below.', '虚线上面是原色，下面是加了滤镜的颜色。'),
+      title: pair('A matrix can change color values', '矩阵可以改变颜色分量'),
+      why: pair('The matrix scales the blue value of each pixel, a tiny dot in the image. Red and green stay fixed.', '图像上的小点叫像素。这个矩阵只调节每个像素的蓝色，红色和绿色不变。'),
+      example: pair('The first swatch starts with blue 91. At 200%, it reads 182. Values above 255 stop at 255.', '第一块原来的蓝色分量是 91。调到 200% 就变成 182。最大值是 255。'),
       hit: value => value === 0,
-      win: pair('★ At 0%, red and green still make a range of colors.', '★ 蓝色分量归零时，红色和绿色还能调出好几种颜色。')
+      win: pair('★ Blue is zero. Red and green still make a range of colors.', '★ 蓝色分量归零。红色和绿色还能调出好几种颜色。')
     },
     ai: {
       settings: [0, 8, 2], unit: '',
-      goal: pair('Can you raise the top input until the bottom output reads zero?', '把左上方的输入调大，能让右下方的输出变成零吗？'),
+      goal: pair('Raise the top input until the bottom output reaches zero.', '调大左上方的输入，直到右下方的输出为零。'),
       label: pair('Top input', '左上方的输入值'),
-      caption: pair('Two numbers enter at left. Follow the dashed connection to the bottom output.', '两个数从左边输入。沿虚线找到右下方的输出。'),
-      why: pair('A neural layer mixes inputs with a matrix. Then a cutoff can set negatives to zero.', '神经网络的一层可以用矩阵混合输入，再把负数变成零。'),
+      caption: pair('Two inputs sit at left. Follow the dashed connection to the bottom output.', '两个输入在左边。沿虚线找到右下方的输出。'),
+      title: pair('A layer mixes numbers, then applies a cutoff', '一层网络先混合数字，再把负数归零'),
+      why: pair('A layer is one step in a neural network. A matrix mixes its inputs. A cutoff changes negative results to zero.', '一层就是神经网络中的一个运算步骤。矩阵先混合输入，再把结果中的负数归零。'),
+      example: pair('With inputs 5 and 4, the top output is 5 + 4 = 9. The bottom starts at 4 − 5 = −1 and becomes 0.', '输入 5 和 4 时，上方输出 5 + 4 = 9。下方先算 4 − 5 = −1，再把结果改成 0。'),
       hit: value => value >= 4,
-      win: pair('★ The bottom output reached zero! This node starts by subtracting the top input from 4.', '★ 右下方的输出达到零了！这一路先用 4 减去左上方的输入。')
+      win: pair('★ The bottom output reached zero. This node subtracts the top input from 4.', '★ 右下方的输出达到零了。这一路先用 4 减去左上方的输入。')
     }
   };
   const aiInputs = value => [value, 4];
@@ -642,7 +575,7 @@
       link.dataset.zh = text.neuralLink.zh;
       Lab.translate(link.parentElement);
     }
-    let mode = 'sprite', tried = false, won = false;
+    let mode = 'sprite', won = false;
     const modelPoints = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]];
     const modelEdges = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
     const swatches = [[224, 110, 91], [255, 198, 94], [74, 184, 148], [84, 133, 201], [177, 122, 224], [239, 232, 192]];
@@ -712,24 +645,25 @@
     });
     function update() {
       const app = apps[mode], value = Number(slider.value);
-      show('#app-goal', app.goal);
-      show('#app-label', app.label);
-      show('#app-caption', app.caption);
-      show('#app-explanation', tried ? app.why : null);
+      localize('#app-goal', app.goal);
+      localize('#app-label', app.label);
+      localize('#app-caption', app.caption);
+      localize('#app-rule', app.title);
+      localize('#app-explanation', app.why);
+      localize('#app-example', app.example);
       const reading = mode === 'ai' ? aiReading(value) : mode === 'filter' ? filterReading(value) : null;
-      show('#app-reading', reading);
-      show('#app-feedback', won ? app.win : null, won);
+      set('#app-reading', reading ? L(reading) : '');
+      set('#app-feedback', won ? L(app.win) : '');
       set('#app-status', won ? L(app.win) : '');
       demo.canvas.setAttribute('aria-describedby', reading ? 'app-reading' : 'app-goal');
       set('#app-value', value + app.unit);
-      slider.setAttribute('aria-valuetext', [L(appValue(app, value)), L(reading)].filter(Boolean).join('. '));
-      $('#app-reset').hidden = !tried;
+      slider.setAttribute('aria-valuetext', [L(appValue(app, value)), reading && L(reading)].filter(Boolean).join('. '));
       link.hidden = mode !== 'ai';
       demo.refresh();
     }
     function initSlider() {
       const [min, max, value] = apps[mode].settings;
-      tried = won = false;
+      won = false;
       slider.min = min;
       slider.max = max;
       slider.value = value;
@@ -737,7 +671,6 @@
     }
     pick.addEventListener('change', () => { mode = pick.value; initSlider(); });
     slider.addEventListener('input', () => {
-      tried = true;
       won ||= apps[mode].hit(Number(slider.value));
       update();
     });
@@ -745,7 +678,6 @@
     initSlider();
     Lab.onLang(update);
   }
-
   const question = (q, options, answer, explain) => ({ q, options, answer, explain });
   const quiz = [
     question(pair('The koi swims 2 squares right, then 1 square left. Where does it finish?', '锦鲤先向右游 2 格，再向左游 1 格。它停在哪儿？'),
@@ -790,46 +722,44 @@
   }
 
   function registerReadings() {
-    const staticTexts = $$('header [data-zh], main [data-zh], .la-skip').map(node => pair(node.dataset.en ?? node.textContent.trim(), node.dataset.zh));
     const plain = html => {
       const template = document.createElement('template');
       template.innerHTML = html;
-      template.content.querySelectorAll('rt').forEach(node => node.remove());
+      template.content.querySelectorAll('rt, [data-noread]').forEach(node => node.remove());
       return template.content.textContent.trim();
     };
-    $$('header [data-zh-html], main [data-zh-html]').forEach(node => {
+    const staticTexts = $$('header [data-zh], main [data-zh], .la-skip')
+      .filter(node => !node.closest('[data-noread]'))
+      .map(node => pair(node.dataset.en ?? node.textContent.trim(), node.dataset.zh));
+    $$('header [data-zh-html], main [data-zh-html]').filter(node => !node.closest('[data-noread]')).forEach(node => {
       staticTexts.push(pair(plain(node.dataset.enHtml ?? node.innerHTML), plain(node.dataset.zhHtml)));
     });
-    const appTexts = Object.values(apps).flatMap(app => [app.goal, app.label, app.caption, app.why, app.win]);
+    const appTexts = Object.values(apps).flatMap(app => [app.goal, app.label, app.caption, app.title, app.why, app.example, app.win]);
     const outputs = Array.from({ length: 9 }, (_, i) => aiReading(i));
     const filterOutputs = Array.from({ length: 201 }, (_, i) => filterReading(i));
-    const loc = values => values.map(value => pair(value, value));
-    const routePositions = Array.from({ length: 9 }, (_, i) => coordinate([4 - i / 2, -3 + i]));
-    const tileValues = Array.from({ length: 65 }, (_, i) => number((i - 32) / 4));
-    const orderFinishes = ['(−2, 1)', '(−1, 2)', '(−2, 2)'];
-    const counts = ['0 / 2', '1 / 2', '2 / 2', '0 / 1', '1 / 1', '0 / 0'];
-    const numbers = loc([...tileValues, ...tileValues.slice(33).map(n => `+${n}`), ...routePositions, ...orderFinishes, ...counts]);
-    const readouts = [];
-    for (let i = 0; i <= 360; i++) readouts.push(`${i}°`);
-    for (let i = 0; i <= 200; i++) readouts.push(`${i}%`);
-    for (let i = -2; i <= 2; i += .5) readouts.push(`${number(i)}×`);
-    const routeLabels = routePositions.map(end => pair(`Finish ${end}`, `终点 ${end}`));
-    const orderLabels = [text.orderFirst, text.orderSecond, text.orderUniformFirst, text.orderUniformSecond].map(({ en, zh }, i) => {
-      const end = orderFinishes[Math.min(i, 2)];
-      return pair(`${en} ${end}`, `${zh} ${end}`);
+    const labels = [];
+    for (let i = 0; i <= 360; i++) labels.push(pair(`${i}°`, `${i}°`));
+    for (let i = 0; i <= 200; i++) labels.push(pair(`${i}%`, `${i}%`));
+    for (let i = -2; i <= 2; i += .5) {
+      const factor = number(i), end = coordinate([2 - i, 1 + 2 * i]);
+      labels.push(pair(`${factor}×`, `${factor}×`), pair(`Finish ${end}`, `终点 ${end}`), pair(end, end));
+    }
+    for (let i = -128; i <= 128; i++) {
+      const n = number(i / 16), signed = (i > 0 ? '+' : '') + n;
+      const sign = i < 0 ? text.flip : i > 0 ? text.keep : text.flat;
+      labels.push(pair(n, n), pair(signed, signed), pair(`${signed} ${sign.en}`, `${signed} ${sign.zh}`));
+      if (i >= 0) labels.push(pair(`${n} square units`, `${n} 平方单位`));
+    }
+    const orderFinishes = ['(−2, 1)', '(−1, 2)', '(−2, 2)', '(−2, 2)'];
+    [text.orderFirst, text.orderSecond, text.orderUniformFirst, text.orderUniformSecond].forEach(({ en, zh }, i) => {
+      labels.push(pair(`${en} ${orderFinishes[i]}`, `${zh} ${orderFinishes[i]}`));
     });
-    const areaLabels = tileValues.slice(32).map(n => pair(`${n} square units`, `${n} 平方单位`));
-    const signedLabels = tileValues.map((n, i) => {
-      const label = i < 32 ? text.flip : i > 32 ? text.keep : text.flat;
-      const sign = i > 32 ? '+' : '';
-      return pair(`${sign}${n} ${label.en}`, `${sign}${n} ${label.zh}`);
-    });
-    const tallyLabels = counts.map(count => pair(`Lines found ${count}`, `找到的直线 ${count}`));
-    const credits = pair('Diagram by Jitse Niesen · Public domain · Wikimedia Commons', '绘图：Jitse Niesen（伊策·尼森） · 公有领域 · 维基共享资源');
-    Lab.readAll(() => reading([...staticTexts, ...Object.values(text), ...appTexts, ...outputs, ...filterOutputs,
-      ...numbers, ...loc(readouts), ...routeLabels, ...orderLabels, ...areaLabels, ...signedLabels, ...tallyLabels, credits]));
+    for (const count of ['0 / 2', '1 / 2', '2 / 2', '0 / 1', '1 / 1', '0 / 0']) {
+      labels.push(pair(`Lines found ${count}`, `找到的直线 ${count}`));
+    }
+    Lab.readAll(() => reading([...staticTexts, ...Object.values(text), ...appTexts, ...outputs, ...filterOutputs, ...labels]));
 
-    if (window.Lab && Lab.collectAll && Lab.registerPool) {
+    if (Lab.collectAll && Lab.registerPool) {
       const quizUI = [Lab.UI.right, Lab.UI.nextQ, Lab.UI.again];
       for (let i = 0; i <= quiz.length; i++) {
         if (i) quizUI.push(pair(Lab.UI.q.en.replace('{n}', i).replace('{t}', quiz.length), Lab.UI.q.zh.replace('{n}', i).replace('{t}', quiz.length)));
@@ -839,10 +769,10 @@
         pair(Lab.UI.wrong.en + item.options[item.answer].en, Lab.UI.wrong.zh + item.options[item.answer].zh)])]));
     }
   }
-
   Lab.ready(() => {
     registerReadings();
     mountGrid();
+    mountTileDemos();
     mountRoute();
     mountOrder();
     mountHunt();
@@ -854,6 +784,8 @@
       $('#commons-diagram').alt = L(text.commonsAlt);
       $('[data-video="grid"]').setAttribute('aria-label', L(text.videoGrid));
       $('[data-video="area"]').setAttribute('aria-label', L(text.videoArea));
+      $('#nine-chapters-photo').alt = L(text.nineAlt);
+      $('#cayley-photo').alt = L(text.cayleyAlt);
       const navLabels = [
         ['.lab-nav .home', Lab.UI.home],
         ['.lab-nav .crumb a', Lab.subject],

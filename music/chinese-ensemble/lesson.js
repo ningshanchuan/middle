@@ -911,7 +911,7 @@
       key.disabled = solved || missed.has(answers[i].id);
     });
     write('ce-record-source', round.credit);
-    $('ce-record-source').href = commons + round.page;
+    $('ce-record-source').href = round.source;
     set($('ce-record-license'), copyright[roundIndex]);
     $('ce-record-license').href = round.terms;
   }
@@ -1020,7 +1020,7 @@
   const clipCredits = $('ce-all-credits');
   C.rounds.forEach((round, i) => {
     const entry = node('li');
-    entry.append(external(commons + round.page, round.credit), ' · ', external(round.terms, copyright[i]));
+    entry.append(external(round.source, round.credit), ' · ', external(round.terms, copyright[i]));
     clipCredits.append(entry);
   });
 
@@ -1028,6 +1028,7 @@
   const voiceHint = pair('Play the same note on two instruments. That difference in sound is called timbre.', '不同乐器奏同样高的音，听起来仍然不同。这种声音的特点叫音色。');
   const readerLabel = pair('Read-aloud voice', '朗读声音');
   const curriculumLabel = pair('Music and sound enrichment', '音乐与声学拓展');
+  const shortTopic = pair('Play a Chinese Orchestra', '民乐坊');
   const muteState = [
     pair('Sound is on. Play a note to hear it.', '声音已开启。奏个音听一听。'),
     pair('Sound is muted. You can still play and watch.', '已静音。你还可以动手玩、看动画。')
@@ -1062,6 +1063,8 @@
   Lab.ready(() => {
     const footerNote = document.querySelector('.lab-footer > p');
     if (footerNote) set(footerNote, curriculumLabel);
+    const breadcrumb = document.querySelector('.lab-nav .crumb .t > span');
+    if (breadcrumb) set(breadcrumb, shortTopic);
   });
   Lab.onLang(() => {
     const nav = document.querySelector('.lab-nav');

@@ -1,34 +1,34 @@
 (Topo => {
   'use strict';
 
-  const { $, $$, L, pair, show, pressed, animate, ease, project } = Topo;
+  const { $, $$, L, pair, show, pressed, animate, ease, project, loopInView, rangeValue, motion } = Topo;
 
   const tau = Math.PI * 2;
   const seam = -.98;
   const shade = {
-    ribbon: [164, 49, 55],
-    long: [24, 76, 63],
-    inner: [193, 49, 55],
+    ribbon: [167, 63, 48],
+    long: [32, 83, 67],
+    inner: [187, 57, 55],
   };
 
   const text = {
-    trace: pair('The ant starts on the square. Find the circle across the tape.', '蚂蚁从方形出发。找找胶带另一端的圆形。'),
+    trace: pair('Follow the ant around the rim. Watch the square and circle at the seam.', '沿着纸带边缘跟随蚂蚁。留意接缝处的方形和圆形。'),
     slit: pair('The dashed line is the cut. Watch where it returns to its start.', '虚线是剪开的路线。看它最后从哪里回到起点。'),
     pieces: pair('Trace the gap between the cut edges. Follow each piece around.', '找到剪口留下的缝，再沿着每条纸带绕一圈。'),
-    walking: pair('Watch the ant follow the rim. Which mark will it reach?', '看蚂蚁沿着边走。它会到哪个记号？'),
-    across: pair('It reached the circle! Another lap takes it back to the square.', '到圆形了！再走一圈就能回到方形。'),
-    surprise: pair('It reached the circle! The half twist swaps the marks after one lap.', '到圆形了！半圈扭转让两个记号在绕一圈后互换。'),
-    two: pair('★ Back at the square! A Möbius strip has one side and one continuous edge.', '★ 回到方形了！莫比乌斯带只有一个面和一条连续的边。'),
-    cutMiddle: pair('Follow the cut along the middle. Watch it meet its starting point.', '沿着中线看剪口前进，直到它回到起点。'),
-    cutThird: pair('The cut returns on the opposite side. It needs another lap to meet its start.', '剪口走一圈会来到另一侧，还得再绕一圈才能回到起点。'),
-    middleWin: pair('You called it! One longer loop remains. It has two sides.', '猜对了！只剩一条更长的纸带，它有两个面。'),
-    middleTry: pair('Surprise! The halves join end to end. You get one longer loop with two sides.', '看！剪开的两半首尾相接，成了一条更长、有两个面的纸带。'),
-    thirdWin: pair('You called it! Two linked loops remain. The narrow blue one is still a Möbius strip.', '猜对了！剪出两条相扣的纸带。窄窄的蓝色纸带仍是莫比乌斯带。'),
-    thirdTry: pair('Two loops stay linked! The narrow blue one keeps its half twist.', '两条纸带扣在一起！窄窄的蓝色纸带保留了半圈扭转。'),
-    again: pair('Watch the lap again', '再看蚂蚁走一圈'),
-    more: pair('Walk another lap', '再走一圈'),
-    cutReady: pair('Find the dashed line. Guess how many paper loops you’ll get.', '找到虚线，猜猜剪完会得到几条纸带。'),
+    ready: pair('Drag to 1 lap, then 2. The marks show where the ant lands.', '把滑块拖到 1 圈，再拖到 2 圈。留意蚂蚁停在哪个记号上。'),
+    across: pair('One lap: the ant reaches the circle.', '绕一圈：蚂蚁到了圆形记号。'),
+    two: pair('Two laps: back at the square.', '绕两圈：蚂蚁回到方形记号。'),
+    cutMiddle: pair('The cut runs down the center and meets its start in one lap.', '剪口沿中线走，绕一圈就回到起点。'),
+    cutThird: pair('The cut swaps sides at the seam. Another lap brings it back.', '剪口在接缝处换到另一侧。再绕一圈才回到原点。'),
+    middle: pair('One longer loop remains. It has two sides.', '只剩一条更长的纸带。它有两个面。'),
+    third: pair('Two loops stay linked. The narrow one is still a Möbius strip.', '两条纸带扣在一起。较窄的那条仍是莫比乌斯带。'),
+    pause: pair('Pause the ant', '暂停蚂蚁'),
+    play: pair('Play the ant’s walk', '播放蚂蚁行走'),
   };
+  for (let i = 0; i <= 200; i++) {
+    const laps = (i / 100).toFixed(2);
+    pair(laps, laps);
+  }
 
   function point(theta, lateral, lift = 0) {
     const across = lateral * .35;
@@ -40,15 +40,15 @@
     const canvas = $('#strip-canvas');
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    let started = false;
-    let laps = 0;
+    const slider = $('#strip-progress');
+    let progress = 0;
+    let holdUntilNextLap = 0;
     let ant = seam;
     let cut = null;
     let cutLength = 0;
     let opening = 0;
     let busy = false;
-    let unlocked = false;
-    let response = text.trace;
+    let response = text.ready;
     let cancel = () => {};
 
     const convert = ([x, y]) => [400 + x * 261, 276 - y * 261];
@@ -67,7 +67,7 @@
           const a = start + (end - start) * i / steps;
           const b = start + (end - start) * (i + 1.08) / steps;
           const depth = point((a + b) / 2, (bottom + top) / 2)[2];
-          const gleam = 8 * Math.cos(a + .8) + 6 * Math.sin(a / 2 + 1.1);
+          const gleam = 15 * Math.cos(a + .8) + 8 * Math.sin(a / 2 + 1.1);
           const corners = [point(a, bottom), point(b, bottom), point(b, top), point(a, top)];
           items.push({ depth, draw: () => {
             path(corners, true);
@@ -117,7 +117,19 @@
       }
 
       if (!cut) {
-        const ends = [-.86, .86].map(across => point(seam, across, .02));
+        for (let i = 0; i < 34; i++) {
+          const length = Math.min(ant - seam, 1.85);
+          if (!length) break;
+          const p = point(ant - length * i / 34, 1, .026);
+          const q = point(ant - length * (i + 1) / 34, 1, .026);
+          items.push({ depth: p[2] + .039, draw: () => {
+            path([p, q]);
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = `rgba(255, 231, 166, ${1 - i / 35})`;
+            ctx.stroke();
+          } });
+        }
+        const ends = [-1, 1].map(across => point(seam, across, .02));
         const tapeDepth = (ends[0][2] + ends[1][2]) / 2;
         items.push({ depth: tapeDepth + .09, draw: () => {
           path(ends);
@@ -136,15 +148,15 @@
             ctx.stroke();
           });
         } });
-        const antPoint = point(ant, .86, .035);
+        const antPoint = point(ant, 1, .035);
         const [x, y] = convert(antPoint);
         items.push({ depth: antPoint[2] + .15, draw: () => {
-          const [nx, ny] = convert(point(ant + .035, .86, .035));
+          const [nx, ny] = convert(point(ant + .035, 1, .035));
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(Math.atan2(ny - y, nx - x));
           ctx.shadowColor = '#fff5cc';
-          ctx.shadowBlur = 5;
+          ctx.shadowBlur = 13;
           ctx.strokeStyle = '#202c3a';
           ctx.fillStyle = '#202c3a';
           ctx.lineCap = 'round';
@@ -168,89 +180,101 @@
       ctx.clearRect(0, 0, 800, 560);
       ctx.beginPath();
       ctx.ellipse(400, 468, 259, 31, 0, 0, tau);
-      ctx.fillStyle = '#526e7925';
+      ctx.fillStyle = '#030e2455';
       ctx.fill();
       items.sort((a, b) => a.depth - b.depth).forEach(item => item.draw());
     }
 
+
+    const loop = loopInView(canvas, delta => {
+      if (holdUntilNextLap > 0) {
+        holdUntilNextLap -= delta;
+        return;
+      }
+      const start = progress === 200 ? 0 : progress;
+      const finish = start < 100 ? 100 : 200;
+      const next = Math.min(finish, start + delta / 39);
+      setProgress(next);
+      if (next === finish) {
+        holdUntilNextLap = 650;
+        response = finish === 100 ? text.across : text.two;
+        show('#strip-status', response);
+      }
+    });
+
+    function setProgress(value) {
+      progress = value;
+      ant = seam + tau * value / 100;
+      rangeValue(slider, Math.round(value), (Math.round(value) / 100).toFixed(2));
+      draw();
+    }
+
     function render() {
-      canvas.setAttribute('aria-label', L(cut ? (opening ? text.pieces : text.slit) : text.trace));
       show('#strip-caption', cut ? (opening ? text.pieces : text.slit) : text.trace);
       show('#strip-status', response);
-      show('#strip-walk', cut ? text.again : text.more);
-      $('#strip-prompt').hidden = started;
-      $('#strip-guess').hidden = started;
-      $('#strip-walk-tools').hidden = !started;
-      $('#strip-walk').setAttribute('aria-disabled', String(busy));
-      $('#strip-status').hidden = !started;
-      $('#strip-more').hidden = !unlocked;
-      $('#strip-cut-guess').hidden = !cut || busy || opening > 0;
-      $$('#strip-cuts button').forEach(button => { button.disabled = busy; });
+      show('#strip-walk', loop.playing ? text.pause : text.play);
+      slider.disabled = busy;
       pressed('#strip-cuts button', 'cut', cut);
       draw();
     }
 
-    function walk(prediction) {
-      if (busy) return;
-      if (cut) { cut = null; opening = 0; cutLength = 0; ant = seam; laps = 0; }
-      started = true;
-      busy = true;
-      response = text.walking;
-      render();
-      const start = ant;
-      cancel = animate(1600, t => { ant = start + tau * ease(t); draw(); }, () => {
-        laps = (laps + 1) % 2;
-        busy = false;
-        response = laps ? prediction === 'same' ? text.surprise : text.across : text.two;
-        unlocked = true;
-        render();
-      });
-    }
-
-    $$('#strip-guess button').forEach(button => button.addEventListener('click', () => {
-      walk(button.dataset.land);
-      $('#strip-reset').focus({ preventScroll: true });
-    }));
-    $('#strip-walk').addEventListener('click', () => walk());
-    $('#strip-reset').addEventListener('click', () => {
+    function clearCut() {
       cancel();
-      started = false;
-      laps = 0;
-      ant = seam;
+      holdUntilNextLap = 0;
       cut = null;
       cutLength = 0;
       opening = 0;
       busy = false;
-      unlocked = false;
-      response = text.trace;
-      $('#strip-more').open = false;
+    }
+
+    slider.addEventListener('input', () => {
+      loop.playing = false;
+      clearCut();
+      const value = Number(slider.value);
+      setProgress(value);
+      response = value === 200 ? text.two : value === 100 ? text.across : text.ready;
       render();
-      $('#strip-guess button').focus({ preventScroll: true });
+    });
+    $('#strip-walk').addEventListener('click', () => {
+      const resume = !loop.playing;
+      if (cut) {
+        clearCut();
+        response = text.ready;
+        setProgress(0);
+      }
+      loop.playing = resume;
+      render();
+    });
+    $('#strip-reset').addEventListener('click', () => {
+      loop.playing = false;
+      clearCut();
+      response = text.ready;
+      setProgress(0);
+      render();
     });
     $$('#strip-cuts button').forEach(button => button.addEventListener('click', () => {
+      loop.playing = false;
+      clearCut();
       cut = button.dataset.cut;
-      cutLength = 0;
-      opening = 0;
-      response = text.cutReady;
-      render();
-    }));
-    $$('#strip-cut-guess button').forEach(button => button.addEventListener('click', () => {
       busy = true;
       const middle = cut === 'middle';
-      const correct = Number(button.dataset.pieces) === (middle ? 1 : 2);
       response = middle ? text.cutMiddle : text.cutThird;
       render();
-      $('#strip-reset').focus({ preventScroll: true });
       cancel = animate(middle ? 1700 : 2300, t => {
         cutLength = Math.min(1, t / .8) * tau * (middle ? 1 : 2);
         opening = ease(Math.max(0, (t - .8) / .2));
         draw();
       }, () => {
         busy = false;
-        response = middle ? (correct ? text.middleWin : text.middleTry) : (correct ? text.thirdWin : text.thirdTry);
+        response = middle ? text.middle : text.third;
         render();
       });
     }));
+    motion.addEventListener('change', () => {
+      if (motion.matches) loop.playing = false;
+      render();
+    });
+    setProgress(0);
     Lab.onLang(render);
   }
 

@@ -1,37 +1,85 @@
 (() => {
   'use strict';
 
-  const $ = Lab.$;
-  const $$ = Lab.$$;
-  const L = Lab.L;
+  const { $, $$, L } = Lab;
   const rows = new Map();
-  const pair = (en, zh) => ({ en:String(en), zh:String(zh) });
-  const readingRows = texts => texts.flatMap(({ en, zh }) => [[en, 'en'], [zh, 'zh']]);
-  const focus = selector => $(selector).focus({ preventScroll:true });
-  const showListen = (key, shown) => {
-    $('[data-listen="' + key + '"]').hidden = !shown;
-  };
-  function write(id, text) {
-    const el = $('#' + id);
-    const value = tracked(text);
-    if (el.textContent !== value) el.textContent = value;
-  }
-  function tracked(text) {
-    rows.set(text.en, text);
-    return L(text);
-  }
   const listen = {};
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const pressed = (selector, value, key) => $$(selector).forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset[key] === String(value)));
-  });
+  const pair = (en, zh) => ({ en:String(en), zh:String(zh) });
   const counts = n => Array.from({ length:n }, (_, i) => i);
   const tickText = n => pair(n === 1 ? '1 tick' : n + ' ticks', n + ' 拍');
+  const focus = selector => $(selector).focus({ preventScroll:true });
+  const write = (id, text) => {
+    const el = $('#' + id);
+    const value = tracked(text);
+    // Preserve the shared pinyin markup when the words have not changed.
+    if ((el.querySelector('ruby') ? Lab.mixText(el) : el.textContent) !== value) el.textContent = value;
+  };
+  function tracked(text) {
+    rows.set(JSON.stringify(text), text);
+    return L(text);
+  }
+  const readingRows = texts => texts.flatMap(({ en, zh }) => [[en,'en'],[zh,'zh']]);
+  const staticText = el => pair((el.dataset.en ?? el.textContent).trim(),el.dataset.zh);
+  const pressed = (element,value) => element.setAttribute('aria-pressed',String(value));
+  const setRange = (key, tick, max) => {
+    const slider = $('#' + key + '-timeline');
+    slider.max = max;
+    slider.value = tick;
+    const time = tick + ' / ' + max;
+    write(key + '-value',pair(time,time));
+    slider.setAttribute('aria-valuetext',tracked(pair('Tick ' + tick + ' of ' + max,'第 ' + tick + ' 拍，共 ' + max + ' 拍')));
+  };
+
+  const previews = new Set();
+  const previewTimers = new Map();
+  function touch(group) {
+    previews.add(group);
+    clearTimeout(previewTimers.get(group));
+    previewTimers.delete(group);
+  }
+  function previewTicks(group, max, delay, advance) {
+    let tick = 0;
+    const update = () => {
+      advance(++tick);
+      if (tick < max) previewTimers.set(group,setTimeout(update,delay));
+      else previewTimers.delete(group);
+    };
+    update();
+  }
+  function previewOnSight() {
+    const demos = {
+      board:() => playRoute('jump'),
+      cpu:() => previewTicks('cpu',15,225,() => advanceCpu('stage')),
+      work:() => previewTicks('work',9,335,tick => advanceWork(tick)),
+      paint:() => previewTicks('paint',16,145,tick => advancePaint(tick))
+    };
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        observer.unobserve(target);
+        const group = target.dataset.preview;
+        if (!previews.has(group) && !reducedMotion.matches) {
+          previews.add(group);
+          demos[group]();
+        }
+      });
+    },{ threshold:.25 });
+    Object.keys(demos).forEach(group => {
+      const section = group === 'paint' ? 'gpu' : group;
+      const stage = $('#' + section + '-lab figure');
+      stage.dataset.preview = group;
+      observer.observe(stage);
+    });
+    reducedMotion.addEventListener('change', ({ matches }) => {
+      if (matches) previewTimers.forEach((_, group) => touch(group));
+    });
+  }
 
   // The board uses one simplified route for each event.
   const parts = {
     input:[pair('Controller · input', '手柄 · 输入'), pair('A button press becomes data the game can read.', '按键动作变成游戏能读懂的数据。')],
-    cpu:[pair('CPU · processor', 'CPU · 中央处理器'), pair('The CPU follows game instructions. It decides what the character does next.', 'CPU 执行游戏指令，决定角色接下来做什么。')],
+    cpu:[pair('CPU · processor', 'CPU · 中央处理器'), pair('The CPU runs the instructions that update the character.', 'CPU 执行指令，更新角色的位置等数据。')],
     ram:[pair('RAM · working memory', 'RAM · 内存'), pair('RAM holds the running game and its current state. It needs power to keep them.', '内存存放正在运行的游戏及其状态。断电后，这些内容就会消失。')],
     ssd:[pair('SSD · solid-state drive', 'SSD · 固态硬盘'), pair('The SSD keeps saved games after power is off.', '关机后，固态硬盘仍能保留游戏存档。')],
     gpu:[pair('GPU · graphics processor', 'GPU · 图形处理器'), pair('The GPU builds the new picture from the scene the game describes.', 'GPU 根据游戏给出的场景信息，画出新一帧。')],
@@ -59,95 +107,80 @@
     ]
   };
   const boardText = {
-    intro:pair('Pick a chip to launch the jump.', '选一块芯片，让角色跳起来。'),
-    caption:pair('Watch the dot carry data along the paths.', '看光点怎样沿线路传递数据。'),
-    inspect:pair('Choose a part for a close-up of this simplified board.', '这是简化的线路图。选一个部件，放大看看。'),
-    closeTitle:pair('Follow the traces', '跟着线路走'),
-    close:pair('A bus is a pathway that carries signals between parts.', '总线是部件之间传递信号的通道。'),
-    right:pair('★ You called it. The CPU ran the jump instructions. The GPU drew the jump.', '★ 猜中了！CPU 执行跳跃指令，GPU 画出跳跃画面。'),
-    hint:pair('Good guess. The CPU handled the press. The GPU drew the jump.', '想得有道理。CPU 处理按键，GPU 画出跳跃。'),
-    again:pair('The CPU ran the jump instructions. The GPU drew the new frame.', 'CPU 执行了跳跃指令，GPU 画出新一帧。'),
-    load:pair('The saved game came from the SSD. The running game uses that data in RAM.', '存档原先在固态硬盘里。游戏运行时，在内存里使用这些数据。'),
-    score:pair('The game read the score from RAM. The screen showed the new picture.', '游戏从内存读取比分。屏幕显示了新画面。')
+    intro:pair('A button press is ready to travel.','按键信号准备出发。'),
+    closeTitle:pair('Signal paths','信号通道'),
+    close:pair('A bus carries data or other signals between parts.','总线在部件之间传送数据或其他信号。'),
+    jump:pair('The GPU drew the jump. The robot collected a star.','GPU 画出了跳跃画面。机器人拿到一颗星。'),
+    load:pair('The robot returned to its saved position.','机器人回到了存档里的位置。'),
+    score:pair('The screen shows one star, the score read from RAM.','屏幕显示一颗星。这是从内存读出的分数。'),
+    scoreEmpty:pair('The screen shows zero stars, the score read from RAM.','屏幕显示零颗星。这是从内存读出的分数。')
   };
-  const board = { part:null, guess:null, token:0, active:false, finished:false, visited:new Set(), live:null, text:boardText.intro };
+  const board = { part:null, token:0, visited:new Set(), live:null, stars:0, text:boardText.intro };
   const node = part => $('[data-part="' + part + '"]');
   function renderBoard() {
     const detail = parts[board.part] || [boardText.closeTitle, boardText.close];
-    write('part-title', detail[0]);
-    write('part-text', detail[1]);
-    write('board-status', board.text);
-    write('board-caption', board.finished ? boardText.inspect : boardText.caption);
-    $('#board-detail').hidden = !board.finished;
-    $('#board-guesses').hidden = board.active || board.finished;
-    $('#board-replay').hidden = !board.finished;
-    $('#board-reset').hidden = !board.active && !board.finished;
-    $('#board-extra').hidden = !board.finished;
-    showListen('board', board.finished);
+    write('part-title',detail[0]);
+    write('part-text',detail[1]);
+    write('board-status',board.text);
     $('#part-art').dataset.part = board.part || '';
-    pressed('.board-node', board.part, 'part');
-    pressed('[data-board-guess]', board.guess, 'boardGuess');
     $$('.board-node').forEach(button => {
       const part = button.dataset.part;
-      button.disabled = !board.finished;
-      button.classList.toggle('is-visited', board.visited.has(part));
-      button.classList.toggle('is-live', board.live === part);
+      pressed(button,part === board.part);
+      button.classList.toggle('is-visited',board.visited.has(part));
+      button.classList.toggle('is-live',board.live === part);
     });
     listen.board = [board.text, ...detail];
   }
   function travel(trace, reverse, token) {
     const signal = $('#signal');
+    if (reducedMotion.matches) return true;
     const pathLength = trace.getTotalLength();
-    const duration = reducedMotion.matches ? 0 : 340;
+    const { width, height } = trace.ownerSVGElement.getBoundingClientRect();
     return new Promise(resolve => {
       const start = performance.now();
       signal.hidden = false;
       function frame(now) {
         if (token !== board.token) return resolve(false);
-        const fraction = duration ? Math.min(1, (now - start) / duration) : 1;
-        const point = trace.getPointAtLength(pathLength * (reverse ? 1 - fraction : fraction));
-        signal.style.left = point.x + '%';
-        signal.style.top = point.y + '%';
+        if (reducedMotion.matches) return resolve(true);
+        const fraction = Math.min(1, (now - start) / 325);
+        const eased = fraction * fraction * (3 - 2 * fraction);
+        const point = trace.getPointAtLength(pathLength * (reverse ? 1 - eased : eased));
+        signal.style.transform = 'translate3d(' + (point.x * width / 100) + 'px,' +
+          (point.y * height / 100) + 'px,0) translate(-50%,-50%)';
         if (fraction === 1) return resolve(true);
         requestAnimationFrame(frame);
       }
       frame(start);
     });
   }
-  function clearRoute() {
+  async function playRoute(route, announce = false) {
+    const token = ++board.token;
+    const scene = $('#arcade-scene');
     board.visited.clear();
+    scene.dataset.event = 'ready';
     $('#signal').hidden = true;
     node('screen').classList.remove('jumped','jump-animate');
     $$('.track').forEach(track => track.classList.remove('active'));
-  }
-  async function playRoute(route, guess = null) {
-    const token = ++board.token;
-    const firstPlay = !board.finished;
-    board.active = true;
-    board.guess = guess;
-    clearRoute();
     for (const [from, to, traceId, reverse, text] of routes[route]) {
       board.live = from;
       board.visited.add(from);
       board.text = text;
       renderBoard();
-      if (firstPlay && from === 'input') focus('#board-status');
       const trace = $('#trace-' + traceId);
       trace.classList.add('active');
       if (!await travel(trace, reverse, token) || token !== board.token) return;
       board.visited.add(to);
     }
     $('#signal').hidden = true;
-    board.active = false;
-    board.finished = true;
     board.live = 'screen';
-    if (route === 'jump') {
-      node('screen').classList.add('jumped','jump-animate');
-      board.text = guess ? (guess === 'cpu' ? boardText.right : boardText.hint) : boardText.again;
-    } else {
-      board.text = boardText[route];
-    }
+    scene.dataset.event = route;
+    if (route === 'jump') node('screen').classList.add('jumped','jump-animate');
+    if (route === 'jump') board.stars = 1;
+    if (route === 'load') board.stars = 0;
+    $('#arcade-score').textContent = '★ ' + board.stars;
+    board.text = route === 'score' && board.stars === 0 ? boardText.scoreEmpty : boardText[route];
     renderBoard();
+    if (announce) write('board-live',board.text);
   }
 
   // Three-bit opcode plus five-bit memory address or immediate value.
@@ -163,50 +196,46 @@
   ];
   const programs = [
     {
-      name:pair('Add two scores', '两队比分相加'), question:pair('What is the total for scores of 6 and 7?', '两队各得 6 分和 7 分，加起来是多少？'),
+      name:pair('Add two scores', '两队比分相加'),
       source:pair('LOAD, ADD, and STORE get, add, and save the numbers. SHOW displays the total.',
         'LOAD 读取数据，ADD 相加，STORE 保存结果。SHOW 把总分送到屏幕。'), code:pair('total = left + right','总分 = 左队分数 + 右队分数'),
-      picks:[12,13], result:13, data:{ 24:6, 25:7, 26:0 },
+      data:{ 24:6, 25:7, 26:0 },
       program:[[0,24],[1,25],[2,26],[3,0],[7,0]]
     },
     {
-      name:pair('Countdown', '倒计时'), question:pair('What will be the last number on screen?', '屏幕上最后会显示哪个数字？'),
+      name:pair('Countdown', '倒计时'),
       source:pair('Show each number from 3 down to 0.', '从 3 开始往下数，一直显示到 0。'), code:pair('show(3 … 0)','显示（3 到 0）'),
-      picks:[1,0], result:0, data:{ 24:1 },
+      data:{ 24:1 },
       program:[[6,3],[3,0],[4,24],[5,1],[3,0],[7,0]]
     },
     {
-      name:pair('Loop · earn three stars', '循环 · 收集三颗星'), question:pair('What total will three turns give at two points per turn?', '每回合得 2 分，三个回合一共得几分？'),
+      name:pair('Loop · earn three stars', '循环 · 收集三颗星'),
       source:pair('Add two points on each of three turns.', '一共三回合，每回合加 2 分。'), code:pair('repeat 3 times: total += 2','重复三次：总分加 2'),
-      picks:[5,6], result:6, data:{ 24:3, 25:2, 26:1, 27:0 },
+      data:{ 24:3, 25:2, 26:1, 27:0 },
       program:[[0,27],[1,25],[2,27],[0,24],[4,26],[2,24],[5,0],[0,27],[3,0],[7,0]]
     }
   ];
   const cpuUI = {
     steps:[pair('Fetch', '取指'),pair('Decode', '译码'),pair('Execute', '执行')],
-    ready:pair('Your guess is in. Grab the first instruction.', '猜好了。取出第一条指令吧。'),
-    reveal:pair('★ You called it. The last number matches your guess.', '★ 你猜中了。最后一个数字和你猜的一样。'),
-    retry:pair('The last number is on the screen. Replay to see how it got there.', '最后一个数字在屏幕上。重来一遍，看看它怎么来的。'),
-    halted:pair('The program stopped. Check the screen.', '程序已停止。看看屏幕上的结果。'),
-    labels:[pair('A · number in use', 'A · 当前运算的数'),pair('PC · program counter', 'PC · 程序计数器'),pair('IR · instruction register', 'IR · 指令寄存器')],
+    ready:pair('Ready to fetch the first instruction.','准备读取第一条指令。'),
+    halted:pair('HALT stopped the program. The display keeps its last result.','HALT 停止程序。记分牌保留最后的结果。'),
+    labels:[pair('A · working value', 'A · 当前数值'),pair('PC · next address', 'PC · 下一地址'),pair('IR · instruction register', 'IR · 指令寄存器')],
     words:[pair('Address','地址'),pair('Bits','二进制位'),pair('Meaning','含义')],
     caption:pair('Shared memory · eight bits per row', '共享内存 · 每个地址存 8 位'),
-    compiled:pair('The programmer’s line','程序员写的一行代码'),
+    compiled:pair('The programmer’s code','程序员写的代码'),
     data:pair('Data','数据'),
-    actions:[pair('Fetch instruction', '取出指令'),pair('Decode bits', '读懂指令'),pair('Execute action', '执行操作')],
-    whole:pair('Run one instruction','运行一条指令'), finish:pair('Finish this instruction','执行完这一条指令'),
-    done:pair('Program stopped','程序已停止'),
+    actions:[pair('Fetch instruction', '取出指令'),pair('Decode instruction', '读懂指令'),pair('Execute action', '执行操作')],
+    whole:pair('Next instruction','下一条指令'), finish:pair('Finish instruction','执行完这条指令'),
     stageLabel:pair('Instruction stages','指令执行阶段'),
-    show:pair('Run to next screen update','运行到下次屏幕更新'),
-    stop:pair('Finish the program','结束这个程序'),
+    show:pair('Run to display','运行到显示'),
     score:pair('Home 6 · Away 7','主队 6 分 · 客队 7 分'),
-    blank:pair('Waiting for a number','等着显示数字'),
+    blank:pair('Waiting','等待中'),
     firstFetch:pair('The CPU found its first instruction in memory.', 'CPU 在内存里找到了第一条指令。')
   };
   const bits = (n, width) => n.toString(2).padStart(width, '0');
   const bin = n => bits(n >> 5,3) + ' ' + bits(n & 31,5);
   const emptyCpu = program => ({
-    program, pc:0, ir:null, where:null, a:0, out:[], stage:0, ranInstruction:false, halted:false, guess:null,
+    program, pc:0, ir:null, where:null, a:0, out:[], stage:0, ranInstruction:false, halted:false,
     memory:{
       ...program.data,
       ...Object.fromEntries(program.program.map(([op,arg],address) => [address, (op << 5) | arg]))
@@ -214,8 +243,6 @@
     text:cpuUI.ready
   });
   let cpu = emptyCpu(programs[0]);
-  let unlocked = false;
-  let cpuControlProgram;
   let cpuControlLanguage;
   function cpuStep(state) {
     if (state.stage === 0) {
@@ -281,80 +308,80 @@
       : pair(assembly,assembly)];
   }
   function renderCpu() {
-    const question = tracked(cpu.program.question);
-    if (cpuControlProgram !== cpu.program || cpuControlLanguage !== Lab.lang) {
-      cpuControlProgram = cpu.program;
+    if (cpuControlLanguage !== Lab.lang) {
       cpuControlLanguage = Lab.lang;
-      $('#cpu-guesses').setAttribute('aria-labelledby', 'cpu-question');
-      $('#cpu-guesses').innerHTML = '<p class="cpu-question" id="cpu-question">' + question + '</p>' +
-        cpu.program.picks.map(n => '<button type="button" data-cpu-guess="' + n + '">' + n + '</button>').join('');
-      $('#cpu-program').innerHTML = programs.map((program, i) =>
-        '<option value="' + i + '"' + (program === cpu.program ? ' selected' : '') + '>' +
-        tracked(program.name) + '</option>').join('');
+      $('#cpu-program').innerHTML = programs.map((program,i) =>
+        '<option value="' + i + '">' + tracked(program.name) + '</option>').join('');
     }
-    const playing = cpu.guess !== null;
-    $('#cpu-guesses').hidden = playing;
-    $('#cpu-preview').hidden = cpu.program !== programs[0];
-    write('cpu-preview', cpuUI.score);
-    write('cpu-output', cpuOutput(cpu));
+    $('#cpu-program').value = programs.indexOf(cpu.program);
+    write('cpu-preview',cpu.program === programs[0] ? cpuUI.score : cpu.program.name);
+    write('cpu-output',cpuOutput(cpu));
     const lastStage = cpu.ir === null ? -1 : (cpu.stage + 2) % 3;
-    $('#cpu-stages').hidden = !playing;
-    $('#cpu-stages').setAttribute('aria-label', tracked(cpuUI.stageLabel));
-    $('#cpu-stages').innerHTML = cpuUI.steps.map((name, i) =>
-      '<li' + (i === lastStage ? ' aria-current="step"' : '') + '>' + tracked(name) + '</li>').join('');
-    const values = [cpu.a, cpu.pc, cpu.ir === null ? '—' : bin(cpu.ir)];
-    $('#cpu-registers').innerHTML = cpuUI.labels.map((label, i) =>
-      '<div><span>' + tracked(label) + '</span><b>' + tracked(pair(values[i] + '',values[i] + '')) + '</b></div>').join('');
-    $('#cpu-step').hidden = !playing || cpu.halted;
-    $('#cpu-reset').hidden = !playing;
-    $('#cpu-instruction').hidden = !cpu.ranInstruction || cpu.halted;
-    $('#cpu-show').hidden = !cpu.ranInstruction || cpu.halted;
-    showListen('cpu', cpu.ir !== null);
-    write('cpu-show', cpu.out.length && cpu.program !== programs[1] ? cpuUI.stop : cpuUI.show);
-    write('cpu-instruction', cpu.stage === 0 ? cpuUI.whole : cpuUI.finish);
-    write('cpu-step', cpu.halted ? cpuUI.done : cpuUI.actions[cpu.stage]);
-    const result = cpu.guess === cpu.program.result ? cpuUI.reveal : cpuUI.retry;
-    write('cpu-status', !playing ? pair('','') : cpu.halted ? result : cpu.text);
-    $('#cpu-memory').hidden = !cpu.ranInstruction && !unlocked;
-    $('#cpu-extra').hidden = !unlocked;
+    $('#cpu-stages').setAttribute('aria-label',tracked(cpuUI.stageLabel));
+    $('#cpu-stages').innerHTML = cpuUI.steps.map((name,i) => '<li' +
+      (i === lastStage ? ' aria-current="step"' : '') + '>' + tracked(name) + '</li>').join('');
+    const values = [cpu.a,cpu.pc,cpu.ir === null ? '—' : bin(cpu.ir)];
+    $('#cpu-registers').innerHTML = cpuUI.labels.map((label,i) => '<div><span>' + tracked(label) +
+      '</span><b>' + tracked(pair(values[i],values[i])) + '</b></div>').join('');
+    write('cpu-instruction',cpu.stage === 0 ? cpuUI.whole : cpuUI.finish);
+    write('cpu-step',cpuUI.actions[cpu.stage]);
+    write('cpu-status',cpu.text);
+    ['cpu-step','cpu-instruction','cpu-show'].forEach(id => {
+      $('#' + id).setAttribute('aria-disabled',String(cpu.halted));
+    });
     $('#cpu-source').innerHTML = '<b>' + tracked(cpuUI.compiled) + '</b> · <code>' +
       tracked(cpu.program.code) + '</code><br>' + tracked(cpu.program.source);
-    const head = cpuUI.words.map(word => '<th scope="col">' + tracked(word) + '</th>').join('');
-    const tableRows = Object.entries(cpu.memory).map(([address, value]) => {
-      const data = +address >= 24;
-      const rowClass = +address === cpu.where ? ' class="is-live" aria-current="true"' : data ? ' class="is-data"' : '';
+    const headings = cpuUI.words.map(word => '<th scope="col">' + tracked(word) + '</th>').join('');
+    const tableRows = Object.entries(cpu.memory).map(([address,value]) => {
+      const rowClass = +address === cpu.where ? ' class="is-live" aria-current="true"' :
+        +address >= 24 ? ' class="is-data"' : '';
       const [location,word,meaning] = memoryLine(address,value).map(tracked);
-      return '<tr' + rowClass + '><th scope="row">' + location + '</th><td><code>' + word +
-        '</code></td><td>' + meaning + '</td></tr>';
+      return '<tr' + rowClass + '><th scope="row">' + location + '</th><td><code>' +
+        word + '</code></td><td>' + meaning + '</td></tr>';
     });
     $('#cpu-table').innerHTML = '<table><caption>' + tracked(cpuUI.caption) + '</caption><thead><tr>' +
-      head + '</tr></thead><tbody>' + tableRows.join('') + '</tbody></table>';
-    listen.cpu = [cpu.program.question, cpu.halted ? result : cpu.text];
+      headings + '</tr></thead><tbody>' + tableRows.join('') + '</tbody></table>';
+    listen.cpu = [cpu.program.name,cpu.text,cpuOutput(cpu)];
   }
-  function advanceCpu(mode) {
+  function advanceCpu(mode, announce = false) {
     if (cpu.halted) return;
     const initialOutput = cpu.out.length;
     do {
       cpu.text = cpuStep(cpu);
-    } while (!cpu.halted && (mode === 'instruction' && cpu.stage !== 0 ||
-      mode === 'screen' && cpu.out.length === initialOutput));
-    if (cpu.halted) unlocked = true;
+    } while (!cpu.halted && ((mode === 'instruction' && cpu.stage !== 0) ||
+      (mode === 'screen' && cpu.out.length === initialOutput)));
     renderCpu();
-    if (cpu.halted) focus('#cpu-reset');
-    if (cpu.out.length !== initialOutput) $('#cpu-output').animate?.(
-      [{ opacity:.55, transform:'scale(.96)' }, { opacity:1, transform:'scale(1)' }],
-      { duration:reducedMotion.matches ? 0 : 320, easing:'ease-out' }
+    const changed = cpu.out.length !== initialOutput;
+    if (announce) write('cpu-live',changed ? join(cpu.text,cpuOutput(cpu)) : cpu.text);
+    if (changed && !reducedMotion.matches) $('#cpu-output').animate(
+      [{ opacity:.65, transform:'scale(.94)' },{ opacity:1, transform:'scale(1)' }],
+      { duration:270,easing:'ease-out' }
     );
   }
 
-  // The four waits in the Google SRE table are in nanoseconds.
+  // Example latencies, in nanoseconds, from the linked Google SRE table.
   const cycleNs = .25;
   const waits = [
-    { label:pair('Register · in hand','寄存器 · 手边'), ns:cycleNs, comparison:pair('one heartbeat','约一次心跳') },
-    { label:pair('L1 cache · desk','一级缓存 · 桌上'), ns:1, comparison:pair('one deep breath','约一次深呼吸') },
-    { label:pair('RAM · shelf','内存 · 书架'), ns:100, comparison:pair('two short songs','约两首短歌') },
-    { label:pair('SSD · store room','固态硬盘 · 储藏室'), ns:20000, comparison:pair('nearly a day','将近一天') },
-    { label:pair('Network · round trip','跨洲网络 · 往返'), ns:150000000, comparison:pair('19 years on this scale','按这个比例约 19 年') }
+    {
+      label:pair('Register','寄存器'), ns:cycleNs, actual:pair('0.25 ns','0.25 纳秒'),
+      detail:pair('A working value can already be inside the CPU. This model gives it one tick.','正在用的数可以已经在 CPU 里。模型把它的等待时间设为一拍。')
+    },
+    {
+      label:pair('L1 cache','一级缓存'), ns:1, actual:pair('1 ns','1 纳秒'),
+      detail:pair('A nearby copy in the cache can save a trip to RAM.','缓存里的近处副本能让 CPU 少去一次内存。')
+    },
+    {
+      label:pair('RAM','内存'), ns:100, actual:pair('100 ns','100 纳秒'),
+      detail:pair('A RAM read takes about 400 ticks in this example.','这个例子里，读取内存约需 400 拍。')
+    },
+    {
+      label:pair('SSD','固态硬盘'), ns:20000, actual:pair('20 μs','20 微秒'),
+      detail:pair('This example reads a 4-kilobyte block from the SSD.','这里的例子是从固态硬盘读一块 4 千字节的数据。')
+    },
+    {
+      label:pair('Network round trip','网络往返'), ns:150000000, actual:pair('150 ms','150 毫秒'),
+      detail:pair('A message travels between continents and a reply comes back. On the stretched scale, that’s about 19 years.','消息跨越大洲，还要等回复回来。把比例拉长后，这一趟约需 19 年。')
+    }
   ];
   const waitSeconds = wait => wait.ns / cycleNs;
   function waitLabel(seconds) {
@@ -366,78 +393,68 @@
     const years = (seconds / (365.25 * 86400)).toFixed(1);
     return pair('About ' + years + ' years', '约 ' + years + ' 年');
   }
-  let memoryGuess = null;
-  let networkGuess = null;
+  let memorySource = 2;
+  let stretched = true;
   const memoryText = {
-    start:pair('The register is like holding the number in your hand.', '寄存器就像把数字拿在手里，随手就能用。'),
-    right:pair('★ About seven minutes. Keeping a copy in the cache cuts that wait.', '★ 大约七分钟。把数据副本留在缓存里，就能少等很久。'),
-    hint:pair('Four seconds fits the L1 cache. RAM took the length of two short songs.', '四秒是一级缓存的时间。访问内存要等约两首短歌。'),
-    far:pair('★ About 19 years! The example round trip is 150 milliseconds.', '★ 约 19 年！例子里的实际等待时间是 150 毫秒。'),
-    farHint:pair('A day fits the SSD. The network wait stretches to about 19 years.', '固态硬盘这关约等一天。网络往返拉长后约等 19 年。'),
-    labels:pair('Memory and network waits','存取与网络等待时间')
+    labels:pair('Compare waiting times','对比等待时间'),
+    stretch:pair('Stretch each tick to 1 second','把一拍拉长到 1 秒')
   };
   function renderMemory() {
-    pressed('[data-memory-guess]', memoryGuess, 'memoryGuess');
-    pressed('[data-network-guess]', networkGuess, 'networkGuess');
-    const shown = memoryGuess === null ? waits.slice(0,1) : waits.slice(0, networkGuess ? 5 : 4);
-    $('#memory-map').setAttribute('aria-label', tracked(memoryText.labels));
-    $('#memory-map').innerHTML = shown.map((wait, i) => {
+    const map = $('#memory-map');
+    map.setAttribute('aria-label',tracked(memoryText.labels));
+    if (!map.children.length) {
+      map.innerHTML = waits.map((_,index) =>
+        '<button type="button" class="memory-row" data-source-index="' + index + '">' +
+        '<strong></strong><span class="memory-bar" aria-hidden="true"><i></i></span>' +
+        '<span class="memory-time"></span></button>').join('');
+    }
+    Array.from(map.children).forEach((row,index) => {
+      const wait = waits[index];
       const seconds = waitSeconds(wait);
-      const distance = 4 + 96 * Math.log10(seconds) / 9;
-      return '<div class="memory-row"><strong><i aria-hidden="true">' + ['✦','▰','▤','▣','◎'][i] +
-        '</i> ' + tracked(wait.label) + '</strong><span class="memory-bar" aria-hidden="true"><i style="--distance:' +
-        distance + '%"></i></span><span class="memory-time">' + tracked(waitLabel(seconds)) +
-        '</span><small>' + tracked(wait.comparison) + '</small></div>';
-    }).join('');
-    const text = memoryGuess === 400 ? memoryText.right : memoryGuess === 4 ? memoryText.hint : memoryText.start;
-    const networkText = networkGuess === 'years' ? memoryText.far : networkGuess ? memoryText.farHint : pair('','');
-    write('memory-status', text);
-    write('network-status', networkText);
-    $('#memory-reset').hidden = memoryGuess === null;
-    showListen('memory', memoryGuess !== null);
-    $('#memory-more').hidden = memoryGuess === null;
-    listen.memory = [text, ...shown.flatMap(wait => [wait.label, waitLabel(waitSeconds(wait)), wait.comparison])];
-    if (networkGuess) listen.memory.push(networkText);
+      row.style.setProperty('--distance', (100 * Math.log10(seconds) / 9) + '%');
+      $('strong',row).textContent = tracked(wait.label);
+      $('.memory-time',row).textContent = tracked(stretched ? waitLabel(seconds) : wait.actual);
+      pressed(row,index === memorySource);
+    });
+    pressed($('#memory-scale'),stretched);
+    write('memory-status',waits[memorySource].detail);
+    listen.memory = [waits[memorySource].label,stretched ? waitLabel(waitSeconds(waits[memorySource])) :
+      waits[memorySource].actual,waits[memorySource].detail];
   }
 
   const workModes = {
     laundry:{
       heading:pair('Three loads of laundry','三篮衣服'),
-      intro:pair('Wash, dry, fold. Each takes one tick. With overlap, when will all three finish?',
-        '洗、烘、叠各用一拍。三道工序可以同时做，几拍能叠完三篮？'),
-      hints:[5,9], finish:[9,5], names:[pair('One load at a time','一篮一篮来'),pair('Overlapping stages','工序接力')],
+      intro:pair('Watch loads A, B, and C share the wash, dry, and fold stages.','看 A、B、C 三篮衣服怎样轮流洗、烘、叠。'),
+      finish:[9,5],
+      names:[pair('One load at a time','一篮一篮来'),pair('Overlapping stages','工序接力')],
       stations:[pair('Wash','洗衣'),pair('Dry','烘干'),pair('Fold','叠衣')],
-      win:pair('★ Five ticks. The three stages can work on different loads at once.', '★ 五拍。洗、烘、叠可以同时处理不同的篮子。'),
-      hint:pair('Nine ticks fits one load at a time. With overlap, the third load finishes at five.', '九拍是一篮一篮做的时间。工序重叠时，第三篮在第五拍完成。'),
-      why:pair('This is a pipeline. The first load still takes three ticks.', '这就是流水线。第一篮仍然要花三拍。')
+      running:pair('Each stage takes one tick. Each letter tracks a basket.','每道工序用一拍。一个字母代表一篮衣服。'),
+      result:pair('All three loads are done. Overlapping stages took 5 ticks. One load at a time took 9.','三篮都做完了。工序接力用 5 拍。一篮篮做用 9 拍。')
     },
     kitchen:{
       heading:pair('Three scallion pancakes','三份葱油饼'),
-      intro:pair('Each cook makes a pancake in three ticks. How long for two cooks to make three?',
-        '每位厨师三拍做一份葱油饼。两位厨师做三份，要几拍？'),
-      hints:[6,9], finish:[9,6], names:[pair('One cook','一位厨师'),pair('Two cooks','两位厨师')],
+      intro:pair('Follow pancakes A, B, and C from prep to plate.','跟着 A、B、C 三份葱油饼，从备料看到装盘。'),
+      finish:[9,6],
+      names:[pair('One cook','一位厨师'),pair('Two cooks','两位厨师')],
       stations:[pair('Prep','备料'),pair('Cook','加热'),pair('Plate','装盘')],
-      win:pair('★ Six ticks. Both cooks start together. Then one makes the last pancake.', '★ 六拍。两人先各做一份，再由一人做最后一份。'),
-      hint:pair('Nine ticks fits one cook. Two cooks finish the first pair together.', '九拍是一位厨师的用时。两位厨师能同时做好前两份。'),
-      why:pair('A core runs instructions. Multiple cores can work on different jobs at once.', '一个核心能执行指令。多个核心可以同时处理不同的任务。')
+      running:pair('Each cook needs three ticks for one pancake.','每位厨师做一份葱油饼要三拍。'),
+      result:pair('All three pancakes are ready. Two cooks took 6 ticks. One cook took 9.','三份都做好了。两位厨师用 6 拍。一位厨师用 9 拍。')
     }
   };
   const workText = {
-    first:pair('Watch jobs A, B, and C move. One tick is one turn.', '看 A、B、C 三个任务怎么走。一拍就是一轮。'),
-    cookFirst:pair('Watch which cook handles each pancake.', '看看每份葱油饼是哪位厨师做的。'),
-    next:pair('Advance one tick','前进一拍'),
-    idle:pair('Ready','待命'),
+    ready:pair('Ready','待命'),
     cooks:[pair('Cook 1','厨师一'),pair('Cook 2','厨师二')],
-    kitchen:pair('Try the kitchen','试试厨房里的任务'),
-    laundry:pair('Back to the laundry','回到洗衣房')
+    kitchen:pair('Try two cooks','试试两位厨师'),
+    laundry:pair('Back to laundry','回到洗衣房')
   };
-  const work = { mode:'laundry', guess:null, tick:0, unlocked:false };
+  const work = { mode:'laundry',tick:0 };
   const tones = ['#78ddc0','#ffd38f','#c4b4ff'];
   const timeAndDone = (time, done) => pair(tickText(time).en + ' · ' + done + ' of 3 done', time + ' 拍 · 已完成 ' + done + ' / 3');
   const jobName = job => pair('ABC'[job], 'ABC'[job]);
   const withLabel = (label, text) => pair(label.en + ' · ' + text.en, label.zh + ' · ' + text.zh);
   function stationTile(station, active, icon) {
-    const label = active ? active.label : workText.idle;
+    const label = active ? active.label : workText.ready;
     tracked(withLabel(station,label));
     return '<div class="work-station"' + (active ? ' style="--job-tone:' + tones[active.job] + '"' : '') +
       '><i aria-hidden="true">' + icon + '</i><span>' + tracked(station) + '</span><b>' + tracked(label) + '</b></div>';
@@ -461,34 +478,29 @@
     const progress = timeAndDone(time,done);
     const html = '<article class="work-lane"><h3>' + tracked(mode.names[index]) +
       '</h3><div class="work-stations">' + stations.join('') + '</div><p>' +
-      tracked(progress) + (done === 3 ? ' <span aria-hidden="true">✓</span>' : '') + '</p></article>';
+      tracked(progress) + (done === 3 ? ' <span aria-hidden="true">★</span>' : '') + '</p></article>';
     return { html, progress:withLabel(mode.names[index],progress) };
   }
   const join = (first, second) => pair(first.en + ' ' + second.en, first.zh + second.zh);
-  function renderWork() {
+  function renderWork(announce = false) {
     const mode = workModes[work.mode];
-    write('work-heading', mode.heading);
-    write('work-intro', mode.intro);
-    $('#work-guesses').hidden = work.guess !== null;
-    $('#work-guesses').innerHTML = mode.hints.map(n => '<button type="button" data-work-guess="' +
-      n + '">' + tracked(tickText(n)) + '</button>').join('');
+    write('work-heading',mode.heading);
+    write('work-intro',mode.intro);
     const lanes = [0,1].map(i => workLane(work.mode,work.tick,i));
     $('#work-races').innerHTML = lanes.map(lane => lane.html).join('');
-    const finished = work.tick >= mode.finish[0];
-    const result = work.guess === mode.finish[1] ? mode.win : mode.hint;
-    const summary = finished ? join(result,mode.why)
-      : work.mode === 'laundry' ? workText.first : workText.cookFirst;
-    write('work-status', summary);
-    if (work.tick > 0 && !finished) write('work-live',join(lanes[0].progress,lanes[1].progress));
-    else $('#work-live').textContent = '';
-    write('work-step', workText.next);
-    write('work-mode', work.mode === 'laundry' ? workText.kitchen : workText.laundry);
-    $('#work-step').hidden = work.guess === null || finished;
-    $('#work-finish').hidden = work.tick < 3 || finished;
-    $('#work-reset').hidden = work.guess === null;
-    showListen('work', work.guess !== null);
-    $('#work-more').hidden = !work.unlocked;
-    listen.work = [mode.intro,...lanes.map(lane => lane.progress),summary];
+    const finished = work.tick === 9;
+    const status = finished ? mode.result : mode.running;
+    write('work-status',status);
+    if (announce) write('work-live',finished ? status : join(lanes[0].progress,lanes[1].progress));
+    write('work-mode',work.mode === 'laundry' ? workText.kitchen : workText.laundry);
+    $('#work-step').setAttribute('aria-disabled',String(finished));
+    $('#work-finish').setAttribute('aria-disabled',String(finished));
+    setRange('work',work.tick,9);
+    listen.work = [mode.intro,...lanes.map(lane => lane.progress),status];
+  }
+  function advanceWork(tick, announce) {
+    work.tick = Math.min(tick,9);
+    renderWork(announce);
   }
 
   const pixels = [
@@ -503,21 +515,13 @@
   ].join('');
   const palette = { a:'#263c6e', A:'#3d5486', b:'#ffe0a3', c:'#f8c27f', s:'#8889c8',
     S:'#cbd3fc', M:'#5266a6', L:'#83aeac', g:'#3c827d' };
-  const paint = { guess:null, tick:0, chain:false, unlocked:false };
+  const paint = { tick:0,chain:false };
   const paintText = {
-    prompt:pair('Two teams paint the same moon. Who will fill every square first?', '两队画同一轮月亮。哪队先涂满所有格子？'),
-    chainPrompt:pair('Now each square needs the last one. Which team will finish first?', '这次，每一格都要等前一格画完。哪队先画完？'),
-    wait:pair('Watch the picture appear. Each tiny square is one pixel.', '看图案一格格冒出来。每个小方格就是一个像素。'),
-    race:pair('Each CPU painter needs one beat per pixel. Each GPU painter needs two.', 'CPU 画手一拍涂一格，GPU 画手两拍涂一格。'),
-    line:pair('One pixel at a time. Each waits for the previous result.', '一次只能涂一格，每一格都要等上一格的结果。'),
-    gpu:pair('★ The GPU team finishes in 8 beats. The CPU team takes 16 beats.', '★ GPU 组 8 拍画完，CPU 组用 16 拍。'),
-    gpuHint:pair('The CPU painters are faster individually. The GPU team finishes first by painting more together.', '单个 CPU 画手更快。GPU 组同时涂的格子更多，所以先画完。'),
-    cpu:pair('★ The CPU team finishes in 64 beats. The GPU team takes 128 beats.', '★ CPU 组 64 拍画完，GPU 组用 128 拍。'),
-    cpuHint:pair('The extra GPU painters had to wait. The faster individual painter finished first.', '多出来的 GPU 画手只能等，单人速度更快的一组赢了。'),
-    why:pair('GPUs run many tasks in parallel, from coloring pixels to multiplying numbers for AI.', 'GPU 能同时处理大量任务，比如给像素上色，或为 AI 做乘法。'),
-    chainWhy:pair('Real speeds also depend on the work, memory, and the chips involved.', '实际速度还取决于任务、内存和所用的芯片。'),
-    step:pair('Paint for 4 beats','画 4 拍'), batch:pair('Paint for 32 beats','画 32 拍'),
-    chain:pair('Paint in a line','试试排队画'), free:pair('Paint independently','试试各画各的')
+    race:pair('Both teams paint the same moon. Watch the squares fill in batches.','两组画同一轮月亮。看方格怎样一批批亮起来。'),
+    line:pair('Each square waits for the one before it. Watch the squares fill one by one.','每一格都等前一格画完。看方格怎样一个个亮起来。'),
+    fast:pair('The GPU team finished in 8 beats. The CPU team took 16.','GPU 组用 8 拍画完。CPU 组用了 16 拍。'),
+    slow:pair('The CPU team finished in 64 beats. The GPU team took 128.','CPU 组用 64 拍画完。GPU 组用了 128 拍。'),
+    batch:pair('Paint 4 beats','画 4 拍'), longBatch:pair('Paint 32 beats','画 32 拍')
   };
   function paintCount(n,t) {
     return pair(n + ' of 64 pixels · ' + (t === 1 ? '1 beat' : t + ' beats'), n + ' / 64 格 · ' + t + ' 拍');
@@ -526,39 +530,35 @@
     ? tick * (chain ? 1 : 4) : Math.floor(tick / 2) * (chain ? 1 : 16));
   const paintStride = chain => chain ? 32 : 4;
   const paintTeams = { cpu:pair('CPU','CPU'), gpu:pair('GPU','GPU') };
-  function renderPaint() {
-    $('#paint-guesses').hidden = paint.guess !== null;
-    write('paint-prompt',paint.chain ? paintText.chainPrompt : paintText.prompt);
+  function renderPaint(announce = false) {
+    write('paint-prompt',paint.chain ? paintText.line : paintText.race);
     const cpuDone = paint.chain ? 64 : 16;
     const gpuDone = paint.chain ? 128 : 8;
-    const finished = paint.tick === Math.max(cpuDone,gpuDone);
-    const progress = [['cpu',cpuDone],['gpu',gpuDone]].map(([team,end]) => {
-      const time = Math.min(paint.tick,end);
+    const end = Math.max(cpuDone,gpuDone);
+    const finished = paint.tick === end;
+    const progress = [['cpu',cpuDone],['gpu',gpuDone]].map(([team,finish]) => {
+      const time = Math.min(paint.tick,finish);
       const painted = paintAmount(team,time,paint.chain);
-      $('#' + team + '-pixels').classList.toggle('complete', time === end);
-      Array.from($('#' + team + '-pixels').children).forEach((cell,i) => cell.classList.toggle('done', i < painted));
+      const grid = $('#' + team + '-pixels');
+      grid.classList.toggle('complete',time === finish);
+      Array.from(grid.children).forEach((cell,i) => cell.classList.toggle('done',i < painted));
       const count = paintCount(painted,time);
-      write(team + '-paint-count', count);
-      return withLabel(paintTeams[team], count);
+      write(team + '-paint-count',count);
+      return withLabel(paintTeams[team],count);
     });
-    let text = paintText.wait;
-    if (paint.guess && !finished) text = paint.chain ? paintText.line : paintText.race;
-    if (finished) {
-      const winner = paint.chain ? 'cpu' : 'gpu';
-      const result = paint.guess === winner ? paintText[winner] : paintText[winner + 'Hint'];
-      const why = paint.chain ? paintText.chainWhy : paintText.why;
-      text = join(result,why);
-    }
-    write('paint-status', text);
-    if (paint.tick > 0 && !finished) write('paint-live',join(progress[0],progress[1]));
-    else $('#paint-live').textContent = '';
-    write('paint-step', paint.chain ? paintText.batch : paintText.step);
-    write('paint-mode', paint.chain ? paintText.free : paintText.chain);
-    $('#paint-step').hidden = paint.guess === null || finished;
-    $('#paint-reset').hidden = paint.guess === null;
-    showListen('paint', paint.guess !== null);
-    $('#paint-more').hidden = !paint.unlocked;
+    const text = finished ? (paint.chain ? paintText.slow : paintText.fast) :
+      (paint.chain ? paintText.line : paintText.race);
+    write('paint-status',text);
+    if (announce) write('paint-live',finished ? text : join(progress[0],progress[1]));
+    write('paint-step',paint.chain ? paintText.longBatch : paintText.batch);
+    pressed($('#paint-mode'),paint.chain);
+    $('#paint-step').setAttribute('aria-disabled',String(finished));
+    setRange('paint',paint.tick,end);
     listen.paint = [...progress,text];
+  }
+  function advancePaint(tick, announce) {
+    paint.tick = Math.min(paint.chain ? 128 : 16,tick);
+    renderPaint(announce);
   }
 
   const quiz = [
@@ -663,12 +663,13 @@
       if ($('.opts .opt',host)) localizeFeedback();
     }
     host.addEventListener('click', event => {
-      if (event.target.matches('.opt') && picked === null) {
-        picked = event.target.classList.contains('right');
+      const option = event.target.closest('.opt');
+      if (option && picked === null) {
+        picked = option.classList.contains('right');
         localizeFeedback();
         focus('#arch-quiz .qnext');
       }
-      if (event.target === next) {
+      if (event.target.closest('.qnext') === next) {
         picked = null;
         next.removeAttribute('aria-describedby');
         localizeQuiz();
@@ -678,40 +679,36 @@
     Lab.onLang(localizeQuiz);
   }
   function registerReading() {
-    // Enumerate every deterministic simulation state that can produce new narration.
+    // Include both languages and every state reachable by stepping or scrubbing.
     const texts = [
-      ...Object.values(parts).flat(), ...Object.values(boardText), ...Object.values(routes).flat().map(step => step[4]),
-      ...Object.values(operations).map(op => op[1]), ...Object.values(photos).flat(),
-      ...Object.values(videoText), ...Object.values(lessonChrome),
-      ...Object.values(cpuUI).flat(), ...programs.flatMap(p => [p.name,p.question,p.source,p.code,...p.picks.map(n => pair(n,n))]),
-      ...Object.values(memoryText), ...waits.flatMap(w => [w.label,w.comparison,waitLabel(waitSeconds(w))]),
-      ...Object.values(workText).flat(), ...Object.values(paintText), ...Object.values(quizText),
+      ...Object.values(parts).flat(),...Object.values(boardText),...Object.values(routes).flat().map(step => step[4]),
+      ...operations.map(op => op[1]),...Object.values(photos).flat(),
+      ...Object.values(videoText),...Object.values(lessonChrome),
+      ...Object.values(cpuUI).flat(),...programs.flatMap(p => [p.name,p.source,p.code]),
+      ...Object.values(memoryText),...waits.flatMap(w => [w.label,w.actual,w.detail,waitLabel(waitSeconds(w))]),
+      ...Object.values(workText).flat(),...Object.values(paintText),...Object.values(quizText),
       ...counts(quiz.length).map(i => questionNumber(i + 1,quiz.length)),
       ...counts(quiz.length + 1).map(score => quizResult(score,quiz.length)),
-      ...Object.values(workModes).flatMap(m => [
-        m.heading,m.intro,...m.names,...m.stations,...m.hints.map(tickText),join(m.win,m.why),join(m.hint,m.why)
-      ]),
-      ...['gpu','gpuHint','cpu','cpuHint'].map(key => {
-        const why = key.startsWith('gpu') ? paintText.why : paintText.chainWhy;
-        return join(paintText[key],why);
-      })
+      ...Object.values(workModes).flatMap(m => [m.heading,m.intro,...m.names,...m.stations,m.running,m.result])
     ];
     programs.forEach(program => {
       const test = emptyCpu(program);
       do {
-        texts.push(cpuStep(test),cpuOutput(test));
+        const status = cpuStep(test);
+        const screen = cpuOutput(test);
+        texts.push(status,screen,join(status,screen));
         texts.push(...[test.a,test.pc].map(n => pair(n,n)));
         if (test.ir !== null) texts.push(pair(bin(test.ir),bin(test.ir)));
         texts.push(...Object.entries(test.memory).flatMap(([address,value]) => memoryLine(address,value)));
       } while (!test.halted);
     });
     [false,true].forEach(chain => {
-      const step = paintStride(chain);
       const ends = chain ? [64,128] : [16,8];
-      counts(Math.max(...ends) / step + 1).forEach(num => {
+      const max = Math.max(...ends);
+      counts(max + 1).forEach(tick => {
         const progress = ['cpu','gpu'].map((team,i) => {
-          const tick = Math.min(ends[i],num * step);
-          const count = paintCount(paintAmount(team,tick,chain),tick);
+          const time = Math.min(ends[i],tick);
+          const count = paintCount(paintAmount(team,time,chain),time);
           texts.push(count);
           return withLabel(paintTeams[team],count);
         });
@@ -722,18 +719,21 @@
       const progress = [0,1].map(i => workLane(key,tick,i).progress);
       texts.push(...progress,join(progress[0],progress[1]));
     }));
-    const staticRows = $$('main [data-zh], .arch-hero [data-zh]').map(el => pair((el.dataset.en || el.textContent).trim(),el.dataset.zh));
-    $$('main figcaption small a').forEach(el => staticRows.push(pair(el.textContent,el.textContent)));
+    [9,16,128].forEach(max => counts(max + 1).forEach(tick => {
+      const time = tick + ' / ' + max;
+      texts.push(pair(time,time),pair('Tick ' + tick + ' of ' + max,'第 ' + tick + ' 拍，共 ' + max + ' 拍'));
+    }));
+    const staticRows = $$('main [data-zh]').filter(el => !el.closest('[data-noread]')).map(staticText);
     const quizTexts = quiz.flatMap(q => [q.q,...q.options,q.explain,join(quizText.hint,q.options[q.answer])]);
     const allTexts = new Map([...texts,...staticRows].map(t => [JSON.stringify(t),t]));
-    Lab.readAll(() => readingRows([...allTexts.values(), ...rows.values()]));
-    if (Lab.collectAll) (Lab.registerPool || Lab.readAll)(() => readingRows(quizTexts));
+    Lab.readAll(() => readingRows([...allTexts.values(),...rows.values()]));
+    if (Lab.collectAll) Lab.registerPool(() => readingRows(quizTexts));
   }
 
   Lab.ready(() => {
     ['cpu','gpu'].forEach(team => {
       $('#' + team + '-pixels').innerHTML = [...pixels].map((pixel,i) =>
-        '<i style="--pixel:' + palette[pixel] + ';--delay:' + (i % 16) * 14 + 'ms"></i>').join('');
+        '<i style="--pixel:' + palette[pixel] + ';--delay:' + (i % 8) * 10 + 'ms"></i>').join('');
     });
     registerReading();
     wireQuiz();
@@ -767,109 +767,74 @@
       $('#video-status').hidden = false;
       write('video-status', videoText.error);
     });
-    $$('.board-node').forEach(b => b.onclick = () => {
-      board.part = b.dataset.part;
+    $$('.board-node').forEach(button => button.onclick = () => {
+      board.part = button.dataset.part;
       renderBoard();
     });
-    $$('[data-board-guess]').forEach(b => b.onclick = () => playRoute('jump',b.dataset.boardGuess));
-    $('#board-replay').onclick = () => playRoute('jump');
-    $$('[data-route]').forEach(b => b.onclick = () => playRoute(b.dataset.route));
-    $('#board-reset').onclick = () => {
-      board.token++;
-      clearRoute();
-      Object.assign(board,{ active:false, finished:false, part:null, guess:null, live:null, text:boardText.intro });
-      $('#board-extra').open = false;
-      renderBoard();
-      focus('[data-board-guess]');
-    };
-    $('#cpu-guesses').onclick = e => {
-      const button = e.target.closest('[data-cpu-guess]');
-      if (!button) return;
-      cpu.guess = +button.dataset.cpuGuess;
+    $$('[data-route]').forEach(button => button.onclick = () => {
+      touch('board');
+      playRoute(button.dataset.route,true);
+    });
+
+    [['cpu-step','stage'],['cpu-instruction','instruction'],['cpu-show','screen']].forEach(([id,mode]) => {
+      $('#' + id).onclick = () => {
+        touch('cpu');
+        advanceCpu(mode,true);
+      };
+    });
+    function resetCpu(program) {
+      touch('cpu');
+      cpu = emptyCpu(program);
       renderCpu();
-      focus('#cpu-step');
-    };
-    $('#cpu-step').onclick = () => advanceCpu('step');
-    $('#cpu-instruction').onclick = () => advanceCpu('instruction');
-    $('#cpu-show').onclick = () => advanceCpu('screen');
-    $('#cpu-reset').onclick = () => {
-      cpu = emptyCpu(cpu.program);
-      $('#cpu-memory').open = false;
-      renderCpu();
-      focus('[data-cpu-guess]');
-    };
-    $('#cpu-program').onchange = e => {
-      cpu = emptyCpu(programs[e.target.value]);
-      $('#cpu-memory').open = false;
-      renderCpu();
-      focus('[data-cpu-guess]');
-    };
-    $$('[data-memory-guess]').forEach(b => b.onclick = () => { memoryGuess = +b.dataset.memoryGuess; renderMemory(); });
-    $$('[data-network-guess]').forEach(b => b.onclick = () => { networkGuess = b.dataset.networkGuess; renderMemory(); });
-    $('#memory-reset').onclick = () => {
-      memoryGuess = null;
-      networkGuess = null;
-      $('#memory-more').open = false;
+      write('cpu-live',cpu.text);
+    }
+    $('#cpu-reset').onclick = () => resetCpu(cpu.program);
+    $('#cpu-program').onchange = event => resetCpu(programs[event.target.value]);
+
+    $('#memory-map').onclick = event => {
+      const row = event.target.closest('[data-source-index]');
+      if (!row) return;
+      memorySource = Number(row.dataset.sourceIndex);
       renderMemory();
-      focus('[data-memory-guess]');
     };
-    $('#work-guesses').onclick = e => {
-      const button = e.target.closest('[data-work-guess]');
-      if (!button) return;
-      work.guess = +button.dataset.workGuess;
-      work.tick = 1;
-      renderWork();
-      focus('#work-step');
+    $('#memory-scale').onclick = () => {
+      stretched = !stretched;
+      renderMemory();
     };
-    function advanceWork(tick) {
-      work.tick = tick;
-      if (work.tick === 9) work.unlocked = true;
-      renderWork();
-      if (work.tick === 9) focus('#work-reset');
+
+    function setWork(tick) {
+      touch('work');
+      advanceWork(tick,true);
     }
-    $('#work-step').onclick = () => advanceWork(work.tick + 1);
-    $('#work-finish').onclick = () => advanceWork(9);
-    function resetWork() {
-      work.guess = null;
-      work.tick = 0;
-      renderWork();
-      focus('#work-guesses button');
-    }
-    $('#work-reset').onclick = resetWork;
+    $('#work-timeline').oninput = event => setWork(+event.target.value);
+    $('#work-step').onclick = () => setWork(work.tick + 1);
+    $('#work-finish').onclick = () => setWork(9);
+    $('#work-reset').onclick = () => setWork(0);
     $('#work-mode').onclick = () => {
       work.mode = work.mode === 'laundry' ? 'kitchen' : 'laundry';
-      resetWork();
+      setWork(1);
     };
-    $$('[data-paint-guess]').forEach(b => b.onclick = () => {
-      paint.guess = b.dataset.paintGuess;
-      paint.tick = paintStride(paint.chain);
-      renderPaint();
-      focus('#paint-step');
-    });
-    $('#paint-step').onclick = () => {
-      const limit = paint.chain ? 128 : 16;
-      paint.tick = Math.min(limit, paint.tick + paintStride(paint.chain));
-      if (paint.tick === limit) paint.unlocked = true;
-      renderPaint();
-      if (paint.tick === limit) focus('#paint-reset');
-    };
-    function resetPaint() {
-      paint.guess = null;
-      paint.tick = 0;
-      renderPaint();
-      focus('[data-paint-guess]');
+
+    function setPaint(tick) {
+      touch('paint');
+      advancePaint(tick,true);
     }
-    $('#paint-reset').onclick = resetPaint;
+    $('#paint-timeline').oninput = event => setPaint(+event.target.value);
+    $('#paint-step').onclick = () => setPaint(paint.tick + paintStride(paint.chain));
+    $('#paint-reset').onclick = () => setPaint(0);
     $('#paint-mode').onclick = () => {
       paint.chain = !paint.chain;
-      resetPaint();
+      setPaint(paintStride(paint.chain));
     };
-    $$('[data-listen]').forEach(b => b.onclick = () => {
-      const texts = listen[b.dataset.listen];
+
+    $$('[data-listen]').forEach(button => button.onclick = () => {
+      const group = button.dataset.listen;
+      const notes = $$('#' + group + '-notes [data-zh]').map(staticText);
+      const texts = [...(listen[group] || []),...notes];
       const lang = Lab.lang;
       function say(index) {
-        if (index < texts.length) Lab.speak(texts[index][lang], {
-          lang, onend:completed => { if (completed) say(index + 1); }
+        if (index < texts.length) Lab.speak(texts[index][lang],{
+          lang,onend:completed => { if (completed) say(index + 1); }
         });
       }
       say(0);
@@ -881,16 +846,23 @@
       renderWork();
       renderPaint();
       renderPhoto();
-      video.setAttribute('aria-label', L(videoText.label));
-      if (!$('#video-status').hidden) write('video-status', videoText.error);
+      video.setAttribute('aria-label',L(videoText.label));
+      if (!$('#video-status').hidden) write('video-status',videoText.error);
       for (const key of ['voice','theme']) {
         const button = $('.lab-' + key);
         if (!button) continue;
         button.title = L(lessonChrome[key]);
-        button.setAttribute('aria-label', button.title);
+        button.setAttribute('aria-label',button.title);
       }
       const footer = $('.lab-footer > p');
       if (footer) footer.textContent = L(lessonChrome.footer);
     });
+    if (reducedMotion.matches) {
+      playRoute('jump');
+      advanceCpu('screen');
+      advanceWork(3);
+      advancePaint(8);
+    }
+    previewOnSight();
   });
 })();

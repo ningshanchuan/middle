@@ -47,6 +47,15 @@
     return surface;
   }
 
+  function watchStage(element, onVisible) {
+    if (!window.IntersectionObserver) {
+      onVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => onVisible(entry.isIntersecting), { threshold:.15 });
+    observer.observe(element);
+  }
+
   function cellsFromRows(rows) {
     const cells = [];
     rows.forEach((row, y) => [...row].forEach((cell, x) => {
@@ -86,27 +95,27 @@
     },
     block: {
       name: say('Block', '方块'),
-      story: say('Will this little block change at all? Take one step.', '这个小方块会变吗？走一代看看。'),
+      story: say('Step once. Watch the four corners of the block.', '走一代，留意方块的四个角。'),
       cells: cellsFromRows(['oo', 'oo'])
     },
     blinker: {
       name: say('Blinker', '闪烁子'),
-      story: say('How many steps bring this line back?', '这条线走几代会变回原样？'),
+      story: say('Step twice to flip the line and bring it back.', '走两代，看看横线怎样翻转又恢复。'),
       cells: cellsFromRows(['ooo'])
     },
     pulsar: {
       name: say('Pulsar', '脉冲星'),
-      story: say('Watch the four corners breathe. Can you find the first generation that repeats?', '四角像在呼吸。你能找出图案第一次变回原样是在第几代吗？'),
+      story: say('Watch the four corners breathe. Step three times to see a full cycle.', '四角像在呼吸。走三代，看看完整的一轮变化。'),
       cells: bar.flatMap(x => arms.flatMap(y => [[x, y], [y, x]]))
     },
     spaceship: {
       name: say('Lightweight spaceship', '轻型飞船'),
-      story: say('Does this spaceship travel straight or diagonally? Watch for four steps.', '这艘飞船会直着飞，还是斜着飞？走四代看看。'),
+      story: say('Step four times. Compare the ship with its starting frame.', '走四代，对比飞船和起点的虚线框。'),
       cells: cellsFromRows(['.o..o', 'o....', 'o...o', 'oooo.'])
     },
     gun: {
       name: say('Gosper glider gun', '戈斯珀滑翔机枪'),
-      story: say('Watch the right side. A new glider flies away every 30 generations.', '留意右边。每过 30 代，就会飞出一架新的滑翔机。'),
+      story: say('Pause, then step once. Notice which squares light up.', '暂停一下，再走一代，留意哪些格子亮了。'),
       cells: cellsFromRows([
         '........................o', '......................o.o', '............oo......oo............oo',
         '...........o...o....oo............oo', 'oo........o.....o...oo', 'oo........o...o.oo....o.o',
@@ -115,22 +124,21 @@
     },
     empty: {
       name: say('Empty board', '空棋盘'),
-      story: say('Draw a few squares. Which ones will still be lit after one step?', '点亮几个格子。走一代后，哪些格子还会亮着？'),
+      story: say('Draw a few squares, then step once to see your pattern change.', '点亮几个格子，再走一代，看看图案怎么变。'),
       cells: []
     }
   };
 
   const boardText = {
-    play: say('Play', '播放'), pause: say('Pause', '暂停'), burst: say('Run four steps', '连走四代'),
-    predict: say('After four steps, will the shape stay inside the frame?', '走四代后，这个图案会留在框里吗？'),
-    testing: say('Watch the five lit squares as the board updates.', '棋盘开始更新了，留意五个亮格。'),
-    correct: say('You called it! The shape reappeared one square down and one right.', '猜对了！同一个形状在右下一格重新出现。'),
-    surprised: say('Look beyond the frame! The same shape reappeared one square down and one right.', '看框外！同一个形状在右下一格重新出现。'),
-    glider: say('New squares light up to rebuild the shape. This traveling pattern is a glider.', '新亮起来的格子拼出同样的形状。这个会移动的图案叫滑翔机。'),
-    block: say('✦ Each cell has three live neighbors. A pattern that stays unchanged is a still life.', '✦ 每格都有三个活邻居。一直不变的图案叫静物。'),
-    blinker: say('✦ Two steps bring it back. A pattern that repeats in place is an oscillator.', '✦ 两代就回到原样。在原地周期性变化的图案叫振荡子。'),
-    pulsar: say('✦ The pulsar repeats every three generations.', '✦ 脉冲星每三代重复一次。'),
-    spaceship: say('✦ After four steps, the same shape is two squares to the left.', '✦ 四代之后，图案原样向左移了两格。'),
+    play: say('Play', '播放'), pause: say('Pause', '暂停'), burst: say('Step ×4', '连走四代'),
+    gunCaption: say('Look below the launcher. Five lit squares form a glider that follows the dashed path.', '留意发射器下方。五个亮格拼成一架滑翔机，沿虚线斜着飞。'),
+    patternCaption: say('The dashed frame marks the starting pattern. Watch which squares light up.', '虚线框标出起始图案。留意哪些格子亮了。'),
+    emptyCaption: say('Tap a square to light it. Then step once to see your drawing change.', '轻点格子让它亮起来。走一代，看看你的图案怎么变。'),
+    glider: say('★ First flight! The same shape is one square down and one square right.', '★ 首次飞行！原来的形状向右、向下各移了一格。'),
+    block: say('Each cell has three live neighbors. The block stays fixed.', '每格都有三个活邻居。方块保持不变。'),
+    blinker: say('Two steps bring the line back to its starting position.', '走两代，线条恢复原样。'),
+    pulsar: say('The pulsar repeats every three generations.', '脉冲星每三代重复一次。'),
+    spaceship: say('After four steps, the same shape is two squares to the left.', '四代之后，图案原样向左移了两格。'),
     edited: say('Your drawing is the new starting pattern. Step to test it.', '你的画就是新的起点。走一代试试。'),
     extinct: say('The board is empty. Reset or draw a new starting pattern.', '棋盘空了。可以重来，也可以画个新图案。'),
     limit: say('This pattern reached the size limit. Erase a patch or choose a smaller pattern.', '图案达到大小上限。可以擦掉一小片，或换个小图案。'),
@@ -153,11 +161,10 @@
     const modeButtons = all('[data-board-mode]');
     const stepButton = $('board-step');
     const playButton = $('board-play');
-    const guessButtons = all('[data-board-guess]');
-    let selected = 'glider', mode = 'view', message = null, story = boardText.predict;
-    let unlocked = false, guess = null, trial = false, showingShift = false;
+    let selected = 'gun', mode = 'view', message = null, story = patterns.gun.story;
+    let showingShift = false, inView = false;
     let live = new Set(), old = new Set(), seed = new Set();
-    let generation = 0, rate = 4, playing = false, custom = false;
+    let generation = 0, rate = 8, playing = false, custom = false;
     let center = [0, 0], cursor = [0, 0], zoom = 0, pointer = null;
     let changedAt = 0, lastTick = 0, frame = 0;
     const milestones = { glider:4, block:1, blinker:2, pulsar:3, spaceship:4 };
@@ -200,15 +207,29 @@
       return { size, x: surface.w / 2 - center[0] * size, y: surface.h / 2 - center[1] * size };
     }
 
-    function select(name) {
+    function fitGun() {
+      center = [5, 9];
+      zoom = 0;
+      const available = Math.min(surface.w / 49, surface.h / 34);
+      while (zoom > -9 && cellSize() > available) zoom--;
+    }
+
+    function select(name, preview = false) {
       selected = name;
       const pattern = patterns[name];
-      story = unlocked ? pattern.story : boardText.predict;
+      story = pattern.story;
       const width = Math.max(0, ...pattern.cells.map(([x]) => x)) + 1;
       const height = Math.max(0, ...pattern.cells.map(([, y]) => y)) + 1;
       seed = new Set(pattern.cells.map(([x, y]) => key(x - Math.floor(width / 2), y - Math.floor(height / 2))));
       custom = false;
       restart();
+      if (preview) {
+        for (let i = 0; i < 92; i++) live = nextGeneration(live);
+        old = live;
+        generation = 92;
+        playing = !reduceMotion.matches;
+        update();
+      }
     }
 
     function restart(note = null) {
@@ -218,7 +239,8 @@
       old = live;
       generation = 0;
       seedBounds = bounds(seed);
-      recenter(seed, true);
+      if (selected === 'gun' && !custom) fitGun();
+      else recenter(seed, true);
       cursor = center.map(Math.floor);
       changedAt = 0;
       message = note;
@@ -230,22 +252,19 @@
       write($('board-story'), story);
       write($('board-note'), message);
       write(playButton, playing ? boardText.pause : reduceMotion.matches ? boardText.burst : boardText.play);
-      $('board-predict').hidden = unlocked;
-      $('board-run').hidden = $('board-more').hidden = !unlocked;
-      $('board-meters').hidden = !unlocked && !trial;
-      $('board-generation').textContent = generation;
-      $('board-population').textContent = live.size;
+      const gun = selected === 'gun' && !custom;
+      $('gun-legend').hidden = !gun;
+      write($('board-caption'), gun ? boardText.gunCaption : seed.size ? boardText.patternCaption : boardText.emptyCaption);
+      updateMeters();
       $('board-rate').value = rate;
-      guessButtons.forEach(button => button.setAttribute('aria-disabled', String(trial)));
-      press(guessButtons, 'boardGuess', guess);
       press(patternButtons, 'pattern', custom ? '' : selected);
       press(modeButtons, 'boardMode', mode);
       canvas.dataset.mode = mode;
-      canvas.setAttribute('role', unlocked ? 'application' : 'img');
-      if (unlocked) {
-        canvas.tabIndex = 0;
-        canvas.setAttribute('aria-describedby', 'board-keys board-meters');
-      }
+    }
+
+    function updateMeters() {
+      $('board-generation').textContent = generation;
+      $('board-population').textContent = live.size;
     }
 
     function draw(time) {
@@ -253,8 +272,9 @@
       const { size, x, y } = view();
       ctx.clearRect(0, 0, w, h);
       const glow = ctx.createRadialGradient(w / 2, h * .48, 0, w / 2, h * .48, Math.max(w, h) * .62);
-      glow.addColorStop(0, '#1a3c34');
-      glow.addColorStop(1, '#0b2424');
+      glow.addColorStop(0, '#163d38');
+      glow.addColorStop(.55, '#0f2b2a');
+      glow.addColorStop(1, '#081b20');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, w, h);
       ctx.strokeStyle = palette.grid;
@@ -268,8 +288,29 @@
       }
       ctx.stroke();
 
-      const tween = reduceMotion.matches || !changedAt ? 1 : clamp((time - changedAt) / 165, 0, 1);
+      const gun = selected === 'gun' && !custom;
+      if (gun) {
+        ctx.strokeStyle = '#96d1b49c';
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(x + size * 7, y + size * 7);
+        ctx.lineTo(x + size * 37, y + size * 37);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      const tween = reduceMotion.matches || !changedAt ? 1 : clamp((time - changedAt) / Math.min(165, 850 / rate), 0, 1);
       const inset = Math.max(.6, Math.min(2.2, size * .1));
+      if (tween < 1) {
+        ctx.fillStyle = '#83ecc2';
+        ctx.globalAlpha = .26 * (1 - tween) ** 2;
+        for (const cell of old) {
+          if (live.has(cell)) continue;
+          const [cx, cy] = point(cell);
+          ctx.fillRect(x + cx * size + inset, y + cy * size + inset, size - 2 * inset, size - 2 * inset);
+        }
+        ctx.globalAlpha = 1;
+      }
       for (const cell of live) {
         const [cx, cy] = point(cell);
         const px = x + cx * size, py = y + cy * size;
@@ -277,12 +318,17 @@
         const born = !old.has(cell);
         const grow = born ? (1 - tween) ** 2 * size * .2 : 0;
         const edge = inset + grow;
-        ctx.fillStyle = born ? palette.born : palette.live;
+        const launched = gun && cy > 5;
+        if (launched) {
+          ctx.fillStyle = '#86ffc332';
+          ctx.fillRect(px - 1, py - 1, size + 2, size + 2);
+        }
+        ctx.fillStyle = born || launched ? palette.born : palette.live;
         ctx.beginPath();
         ctx.roundRect(px + edge, py + edge, size - edge * 2, size - edge * 2, Math.min(6, size * .19));
         ctx.fill();
       }
-      if (seedBounds) {
+      if (seedBounds && !gun) {
         const { left, right, top, bottom } = seedBounds;
         ctx.strokeStyle = palette.faint;
         ctx.setLineDash([5, 5]);
@@ -322,31 +368,27 @@
       generation++;
       showingShift = false;
       changedAt = time;
-      if (!custom && generation === milestones[selected]) message = boardText[selected];
-      if (trial && generation === 4) {
-        const focusWasInChoices = guessButtons.includes(document.activeElement);
-        playing = trial = false;
-        unlocked = showingShift = true;
-        story = boardText.glider;
-        message = guess === 'move' ? boardText.correct : boardText.surprised;
+      if (!custom && generation === milestones[selected]) {
+        message = boardText[selected];
+        showingShift = selected === 'glider';
         update();
-        if (focusWasInChoices) stepButton.focus({ preventScroll:true });
       }
       if (!live.size) {
         playing = false;
         message = boardText.extinct;
+        update();
       }
-      update();
+      updateMeters();
     }
 
     function paintFrame(time) {
       frame = 0;
-      if (playing && time - lastTick >= (trial ? 320 : 1000 / rate)) {
+      if (playing && inView && !document.hidden && time - lastTick >= 1000 / rate) {
         lastTick = time;
         advance(time);
       }
       const animating = draw(time);
-      if (playing || animating) request();
+      if ((playing && inView && !document.hidden) || animating) request();
     }
 
     function request() {
@@ -383,7 +425,7 @@
     }
 
     canvas.addEventListener('pointerdown', event => {
-      if (!unlocked || mode === 'view' || pointer || event.button !== 0) return;
+      if (mode === 'view' || pointer || event.button !== 0) return;
       canvas.focus({ preventScroll:true });
       const cell = eventCell(event);
       pointer = { id:event.pointerId, at:cell, x:event.clientX, y:event.clientY, center:[...center] };
@@ -457,20 +499,16 @@
     function makeThumbnail(cells) {
       const icon = document.createElement('i');
       icon.setAttribute('aria-hidden', 'true');
-      const mini = document.createElement('canvas');
-      mini.width = 116; mini.height = 54;
-      const ink = mini.getContext('2d');
       const width = Math.max(0, ...cells.map(([x]) => x)) + 1;
       const height = Math.max(0, ...cells.map(([, y]) => y)) + 1;
-      const size = Math.min(12, 100 / width, 43 / height);
-      ink.fillStyle = palette.live;
-      for (const [x, y] of cells) ink.fillRect((116 - width * size) / 2 + x * size, (54 - height * size) / 2 + y * size, size * .86, size * .86);
-      if (!cells.length) {
-        ink.strokeStyle = palette.faint;
-        ink.setLineDash([4, 4]);
-        ink.strokeRect(43, 12, 30, 30);
+      const size = Math.min(6, 50 / width, 21 / height);
+      icon.style.setProperty('--thumb-cell', `${size * .86}px`);
+      for (const [x, y] of cells) {
+        const cell = document.createElement('span');
+        cell.style.left = `${(58 - width * size) / 2 + x * size}px`;
+        cell.style.top = `${(27 - height * size) / 2 + y * size}px`;
+        icon.append(cell);
       }
-      icon.append(mini);
       return icon;
     }
 
@@ -485,7 +523,6 @@
       button.append(makeThumbnail(pattern.cells), label);
       button.onclick = () => {
         mode = id === 'empty' ? 'draw' : 'view';
-        if (id === 'empty') $('board-tools').open = true;
         select(id);
         if (id === 'empty') canvas.focus();
       };
@@ -496,20 +533,7 @@
     modeButtons.forEach(button => {
       button.onclick = () => { mode = button.dataset.boardMode; message = boardText[mode]; update(); };
     });
-    guessButtons.forEach(button => {
-      button.onclick = () => {
-        if (trial) return;
-        guess = button.dataset.boardGuess;
-        trial = true;
-        playing = true;
-        lastTick = performance.now();
-        message = boardText.testing;
-        update();
-        if (reduceMotion.matches) for (let i = 0; i < 4; i++) advance(lastTick);
-        request();
-      };
-    });
-    stepButton.onclick = () => { playing = false; advance(performance.now()); request(); };
+    stepButton.onclick = () => { playing = false; advance(performance.now()); update(); request(); };
     playButton.onclick = () => {
       if (reduceMotion.matches) {
         for (let i = 0; i < 4 && live.size; i++) advance(performance.now());
@@ -545,147 +569,127 @@
       mode = 'draw'; select('empty'); canvas.focus();
     };
     $('launch-gun').onclick = () => {
-      trial = false;
-      unlocked = true;
-      mode = 'view'; select('gun');
-      $('board-more').open = $('board-tools').open = true;
+      mode = 'view'; select('gun', true);
       canvas.focus();
     };
-    ['board-more', 'board-tools'].forEach(id => $(id).addEventListener('toggle', () => {
-      if ($(id).open) return;
-      playing = false; mode = 'view'; update(); request();
-    }));
     $('board-speed').oninput = event => { rate = +event.currentTarget.value; update(); };
-    new ResizeObserver(() => { surface.fit(); if (generation === 0 && !custom && selected === 'gun') recenter(seed, true); request(); }).observe(canvas);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && playing && !trial) { playing = false; update(); }
-    });
+    new ResizeObserver(() => {
+      surface.fit();
+      if (!generation && !custom && selected === 'gun') fitGun();
+      request();
+    }).observe(canvas);
+    watchStage(canvas, visible => { inView = visible; lastTick = performance.now(); if (visible) request(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && inView) request(); });
     reduceMotion.addEventListener('change', () => {
-      if (reduceMotion.matches && playing) {
-        playing = false;
-        while (trial) advance(performance.now());
-      }
+      if (reduceMotion.matches) playing = false;
       update(); request();
     });
     surface.fit();
-    select('glider');
+    select('gun', true);
+    draw(performance.now());
+    const glider = new Set(patterns.glider.cells.map(([x, y]) => key(x, y)));
+    let shifted = glider;
+    for (let i = 0; i < 4; i++) shifted = nextGeneration(shifted);
+    for (const [id, cells] of [['glider-before', glider], ['glider-after', shifted]]) {
+      for (let i = 0; i < 16; i++) {
+        const cell = document.createElement('i');
+        cell.classList.toggle('lit', cells.has(key(i % 4, Math.floor(i / 4))));
+        $(id).append(cell);
+      }
+    }
     Lab.onLang(() => { update(); if (document.activeElement === canvas) announceCursor(); });
   }
 
+  const line = ['.....', '.....', '.ooo.', '.....', '.....'];
   const puzzleRounds = [
-    {
-      start: ['.....', '.....', '.ooo.', '.....', '.....'], target: [2, 1],
-      why: say('Three neighbors light the dark square. This is birth.', '暗格有三个活邻居，于是点亮了。这叫诞生。')
-    },
-    {
-      start: ['.....', '.....', '.ooo.', '.....', '.....'], target: [2, 2],
-      why: say('Two neighbors keep the middle square lit. This is survival.', '中间格有两个活邻居，会继续亮着。这叫存活。')
-    },
-    {
-      start: ['.....', '.....', '.ooo.', '.....', '.....'], target: [1, 2],
-      why: say('The end square has just one live neighbor, so it goes dark.', '端点只有一个活邻居，所以会熄灭。')
-    },
-    {
-      start: ['.....', '..o..', '.ooo.', '..o..', '.....'], target: [2, 2],
-      why: say('The middle square has four live neighbors. That is too many to stay lit.', '中间格有四个活邻居，太拥挤了，所以会熄灭。')
-    }
+    { start:line, target:[2, 2] },
+    { start:line, target:[2, 1] },
+    { start:line, target:[1, 2] },
+    { start:['.....', '..o..', '.ooo.', '..o..', '.....'], target:[2, 2] }
   ];
   const puzzleText = {
-    right: say('That matches!', '猜对了！'),
-    retry: say('Look at the marked neighbors.', '看看标记出来的邻居。'),
-    badge: say('✦ Four cases explored!', '✦ 四种情况都看过了！'),
-    next: say('Try the next square', '试试下一格'),
-    reveal: say('The answer appears after your prediction.', '选完就能看到结果。'),
-    lit: say('The target square is lit.', '框住的格子亮着。'),
-    dark: say('The target square is dark.', '框住的格子暗着。'),
-    stage: pair('Puzzle {n} of 4', '第 {n} 个谜题，共 4 个'),
-    neighbors: pair('Directions to lit neighbors: {directions}.', '亮着的邻居在{directions}。')
+    lit: say('The framed cell is lit in the next generation.', '下一代里，框里的格子亮着。'),
+    dark: say('The framed cell is dark in the next generation.', '下一代里，框里的格子暗着。'),
+    birth: say('It lights up. A dark cell needs exactly three live neighbors.', '它点亮了。暗格恰好有三个活邻居才会点亮。'),
+    survival: say('It stays lit. Two or three live neighbors keep it alive.', '它继续亮着。两个或三个活邻居能让它存活。'),
+    under: say('It goes dark. It has fewer than two live neighbors.', '它熄灭了。活邻居不到两个。'),
+    over: say('It goes dark. It has more than three live neighbors.', '它熄灭了。活邻居超过三个。'),
+    staysDark: say('It stays dark. A dark cell needs exactly three live neighbors.', '它保持暗着。暗格恰好有三个活邻居才会点亮。'),
+    positions: [
+      pair('Upper left', '左上'), pair('Above', '上方'), pair('Upper right', '右上'),
+      pair('Left', '左边'), pair('Framed cell', '框里的格子'), pair('Right', '右边'),
+      pair('Lower left', '左下'), pair('Below', '下方'), pair('Lower right', '右下')
+    ]
   };
+  const neighborCounts = Array.from({ length:9 }, (_, n) =>
+    say(`${n} live ${n === 1 ? 'neighbor' : 'neighbors'}`, `${n} 个活邻居`));
 
   function setupPuzzle() {
-    const options = all('[data-cell-guess]');
-    let round = 0, guess = null;
-    const directions = [
-      pair('upper left', '左上方'), pair('above', '上方'), pair('upper right', '右上方'),
-      pair('left', '左边'), null, pair('right', '右边'),
-      pair('lower left', '左下方'), pair('below', '下方'), pair('lower right', '右下方')
-    ];
-
-    function showGrid(element, cells, target, hidden, describeNeighbors) {
-      const fragment = document.createDocumentFragment();
-      for (let y = 0; y < 5; y++) {
-        for (let x = 0; x < 5; x++) {
-          const square = document.createElement('i');
-          const focus = x === target[0] && y === target[1];
-          square.classList.toggle('lit', !hidden && cells.has(key(x, y)));
-          square.classList.toggle('target', focus);
-          square.classList.toggle('waiting', hidden && focus);
-          const adjacent = Math.abs(x - target[0]) <= 1 && Math.abs(y - target[1]) <= 1;
-          square.classList.toggle('clue', describeNeighbors && guess !== null && !focus && adjacent && cells.has(key(x, y)));
-          fragment.append(square);
-        }
+    const now = $('puzzle-now');
+    const after = $('puzzle-after');
+    let round = 0;
+    let cells;
+    const squares = puzzleText.positions.map((position, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'puzzle-cell';
+      const output = document.createElement('i');
+      output.setAttribute('aria-hidden', 'true');
+      if (index === 4) {
+        button.classList.add('target');
+        output.classList.add('target');
       }
-      element.replaceChildren(fragment);
-      const [tx, ty] = target;
-      const description = hidden ? puzzleText.reveal : cells.has(key(...target)) ? puzzleText.lit : puzzleText.dark;
-      const neighborDirections = directions.flatMap((direction, i) =>
-        direction && cells.has(key(tx + i % 3 - 1, ty + Math.floor(i / 3) - 1)) ? [L(direction)] : []);
-      const coordinate = Lab.lang === 'zh' ? `目标在第 ${ty + 1} 行，第 ${tx + 1} 列。` : `Target: row ${ty + 1}, column ${tx + 1}.`;
-      const clues = Lab.fmt(puzzleText.neighbors, { directions:neighborDirections.join(Lab.lang === 'zh' ? '、' : ', ') });
-      element.setAttribute('aria-label', `${L(description)} ${coordinate}${describeNeighbors ? ' ' + clues : ''}`);
+      now.append(button);
+      after.append(output);
+      button.onclick = () => {
+        const cell = positionAt(index);
+        if (cells.has(cell)) cells.delete(cell);
+        else cells.add(cell);
+        render();
+      };
+      return { button, output, position };
+    });
+
+    function positionAt(index) {
+      const [column, row] = puzzleRounds[round].target;
+      return key(column + index % 3 - 1, row + Math.floor(index / 3) - 1);
     }
 
     function render() {
-      const { start, target, why } = puzzleRounds[round];
-      const cells = new Set(cellsFromRows(start).map(([x, y]) => key(x, y)));
       const next = nextGeneration(cells);
-      const answered = guess !== null;
-      showGrid($('puzzle-now'), cells, target, false, true);
-      showGrid($('puzzle-after'), next, target, !answered, false);
-      $('puzzle-count').textContent = Lab.fmt(puzzleText.stage, { n:round + 1 });
-      $('puzzle-choices').hidden = $('puzzle-prompt').hidden = answered;
-      const message = $('puzzle-feedback');
-      const parts = answered
-        ? [guess === Number(next.has(key(...target))) ? puzzleText.right : puzzleText.retry, why]
-        : [];
-      const complete = answered && round === puzzleRounds.length - 1;
-      if (complete) parts.push(puzzleText.badge);
-      message.replaceChildren(...parts.flatMap((text, index) => {
-        const span = document.createElement('span');
-        span.textContent = L(text);
-        return index ? [' ', span] : [span];
-      }));
-      $('puzzle-next').hidden = !answered || complete;
-      write($('puzzle-next'), puzzleText.next);
-      $('puzzle-actions').hidden = !answered && round === 0;
-      $('life-rules').hidden = !complete;
+      let neighbors = 0;
+      squares.forEach(({ button, output, position }, index) => {
+        const cell = positionAt(index);
+        const lit = cells.has(cell);
+        button.setAttribute('aria-label', L(position));
+        button.setAttribute('aria-pressed', String(lit));
+        if (lit && index !== 4) neighbors++;
+        output.classList.toggle('lit', next.has(cell));
+      });
+      const lit = cells.has(positionAt(4));
+      const staysLit = next.has(positionAt(4));
+      const result = lit ? (staysLit ? 'survival' : neighbors < 2 ? 'under' : 'over')
+        : staysLit ? 'birth' : 'staysDark';
+      write($('puzzle-count'), neighborCounts[neighbors]);
+      write($('puzzle-feedback'), puzzleText[result]);
+      write($('puzzle-state'), staysLit ? puzzleText.lit : puzzleText.dark);
     }
 
-    options.forEach(button => {
-      button.onclick = () => {
-        if (guess !== null) return;
-        guess = +button.dataset.cellGuess;
-        render();
-        const next = $('puzzle-next');
-        (next.hidden ? $('life-rules').querySelector('summary') : next).focus();
-      };
-    });
-    $('puzzle-next').onclick = () => { round++; guess = null; render(); options[0].focus(); };
-    $('puzzle-reset').onclick = () => {
-      round = 0; guess = null; $('life-rules').open = false; render(); options[0].focus();
-    };
-    render();
+    function showExample(index) {
+      round = index;
+      cells = new Set(cellsFromRows(puzzleRounds[round].start).map(([x, y]) => key(x, y)));
+      render();
+    }
+
+    $('puzzle-next').onclick = () => showExample((round + 1) % puzzleRounds.length);
+    $('puzzle-reset').onclick = () => showExample(0);
+    showExample(0);
     Lab.onLang(render);
   }
 
   const printerText = {
-    triangle: say('✦ Rule 90 grows a Sierpiński triangle. Its gaps repeat at smaller sizes.', '✦ 规则 90 长出谢尔宾斯基三角形。三角形的空隙有大有小，一层套一层。'),
-    surprise: say('Rule 90 made the triangle! Try Rule 30 to find the stripe.', '规则 90 印出了三角形！试试规则 30，看看锯齿条纹。'),
-    thirty: say('Rule 30 makes a jagged stripe. The center looks random, even with one fixed rule.', '规则 30 印出锯齿条纹。规则一直相同，中间的花纹却看似随机。'),
-    other: say('Same starting pixel, different rule. Look for streaks, gaps, or shapes that repeat.', '起点相同，规则变了。找找条纹、空隙，或重复出现的形状。'),
-    seedCaption: say('Find the starting pixel at the top.', '找找顶上那一个亮格。'),
-    triangleCaption: say('Each row is the next generation. Look for triangles tucked inside bigger triangles.', '往下每一行都是新的一代。看看大三角形里套着哪些小三角形。'),
-    stripeCaption: say('Read down row by row. Compare the repeating edge with the jagged center.', '从上往下看。对比反复出现的边缘和杂乱的中间。'),
+    triangleCaption: say('Look for smaller triangles inside the Sierpiński triangle.', '看看谢尔宾斯基三角形里套着哪些小三角形。'),
+    stripeCaption: say('Compare the repeating left edge with the jagged center.', '对比左边重复的花纹和中间杂乱的花纹。'),
     otherCaption: say('The top row is the starting pixel. Each lower row shows one update.', '顶上是起初那个亮格。往下每一行表示更新一次。'),
     bits: pair('Above: {a}, {b}, {c}. Below: {d}.', '上一行从左到右：{a}、{b}、{c}。下一行：{d}。')
   };
@@ -694,12 +698,11 @@
     const surface = canvasSurface($('printer'));
     const { ctx } = surface;
     const presetButtons = all('[data-rule]');
-    const predictor = all('[data-printer-guess]');
     const dial = $('rule-dial');
     const width = 65, height = 32;
     const values = [];
-    let rule = 90, guess = null, message = null, rows = [];
-    let frame = 0, revealStart = 0;
+    let rule = 90, rows = [];
+    let frame = 0, revealStart = 0, hasShown = false, openingRows = 12;
 
     function runRule() {
       let row = new Uint8Array(width);
@@ -725,36 +728,33 @@
       const size = Math.min((w - 14) / width, (h - 18) / height);
       const originX = (w - width * size) / 2;
       const originY = (h - height * size) / 2;
-      const progress = !guess ? 0 : !revealStart || reduceMotion.matches ? 1 : clamp((time - revealStart) / 460, 0, 1);
-      const visible = 1 + Math.floor(progress * (height - 1));
+      const progress = reduceMotion.matches ? 1 : revealStart ? clamp((time - revealStart) / 1250, 0, 1) : Number(hasShown);
+      const visible = openingRows + Math.floor(progress * (height - openingRows));
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = '#173b35';
-      ctx.fillRect(originX, originY, width * size, height * size);
-      if (!guess) {
-        ctx.shadowColor = palette.live;
-        ctx.shadowBlur = 14;
-        ctx.fillStyle = palette.born;
-        ctx.fillRect(w / 2 - 4, originY, 8, 8);
-        ctx.shadowBlur = 0;
-        return;
-      }
+      const light = ctx.createLinearGradient(0, 0, 0, h);
+      light.addColorStop(0, '#193c36');
+      light.addColorStop(1, '#0b2526');
+      ctx.fillStyle = light;
+      ctx.fillRect(0, 0, w, h);
       for (let y = 0; y < visible; y++) {
         ctx.fillStyle = y % 4 === 0 ? palette.born : palette.live;
         for (let x = 0; x < width; x++) {
           if (rows[y][x]) ctx.fillRect(originX + x * size, originY + y * size, size * .92, size * .92);
         }
       }
-      if (guess && progress < 1 && !frame) frame = requestAnimationFrame(draw);
+      if (revealStart && progress < 1) request();
+      else revealStart = 0;
+    }
+
+    function request() {
+      if (!frame) frame = requestAnimationFrame(draw);
     }
 
     function render() {
-      $('printer-compare').hidden = $('printer-more').hidden = !guess;
-      $('printer-predict').hidden = $('printer-prompt').hidden = !!guess;
-      write($('printer-message'), message);
-      const caption = !guess ? printerText.seedCaption : rule === 90 ? printerText.triangleCaption
+      const caption = rule === 90 ? printerText.triangleCaption
         : rule === 30 ? printerText.stripeCaption : printerText.otherCaption;
       write($('printer-caption'), caption);
-      press(presetButtons, 'rule', guess ? rule : '');
+      press(presetButtons, 'rule', rule);
       dial.value = rule;
       $('rule-value').value = rule;
       values.forEach(({ button, output, bits, index }) => {
@@ -764,14 +764,14 @@
         const state = number => Lab.lang === 'zh' ? (number ? '亮' : '暗') : (number ? 'lit' : 'dark');
         button.setAttribute('aria-label', Lab.fmt(printerText.bits, { a:state(bits[0]), b:state(bits[1]), c:state(bits[2]), d:state(on) }));
       });
-      if (!frame) frame = requestAnimationFrame(draw);
+      request();
     }
 
-    function setRule(number, text) {
+    function setRule(number) {
       rule = number;
-      message = text ?? (rule === 90 ? printerText.triangle : rule === 30 ? printerText.thirty : printerText.other);
       runRule();
-      revealStart = guess && !$('printer-compare').hidden ? 0 : performance.now();
+      hasShown = true;
+      revealStart = 0;
       render();
     }
 
@@ -795,25 +795,21 @@
       $('rule-bits').append(button);
       values.push({ button, output, bits, index });
     }
-    predictor.forEach(button => {
-      button.onclick = () => {
-        guess = button.dataset.printerGuess;
-        setRule(90, guess === 'triangle' ? printerText.triangle : printerText.surprise);
-        presetButtons[1].focus({ preventScroll:true });
-      };
-    });
     presetButtons.forEach(button => { button.onclick = () => setRule(+button.dataset.rule); });
     dial.oninput = () => setRule(+dial.value);
     $('printer-reset').onclick = () => {
-      guess = null;
-      $('printer-more').open = $('printer-edit').open = false;
-      rule = 90;
-      message = null;
-      runRule();
-      render();
-      predictor[0].focus();
+      hasShown = true;
+      openingRows = 1;
+      revealStart = performance.now();
+      request();
     };
-    new ResizeObserver(() => { surface.fit(); if (!frame) frame = requestAnimationFrame(draw); }).observe($('printer'));
+    new ResizeObserver(() => { surface.fit(); request(); }).observe($('printer'));
+    watchStage($('printer'), visible => {
+      if (!visible || hasShown) return;
+      hasShown = true;
+      revealStart = performance.now();
+      request();
+    });
     surface.fit();
     runRule();
     render();
@@ -821,17 +817,8 @@
   }
 
   const flockText = {
-    start: say('Keep flying', '继续飞'), pause: say('Pause flight', '暂停飞行'), burst: say('Fly a short stretch', '再飞一小段'),
-    testing: say('Watch the arrows turn. Then try the other rule from the same start.', '留意箭头怎么转向。再从相同的起点试另一条规则。'),
-    match: say('✦ Look for groups pointing the same way. Each bird lines up with nearby birds.', '✦ 找找朝向一致的小群。每只鸟都会调整朝向，跟近邻飞得更整齐。'),
-    close: say('Birds gather as they steer toward nearby birds. Compare their directions with the other trial.', '鸟朝附近的同伴飞，就会聚在一起。试试另一条规则，对比两次的朝向。'),
-    blend: say('Watch how birds turn together, gather, and steer away when crowded.', '看看鸟怎样一起转向、相互靠近，又怎样在太挤时躲开。'),
-    separation: say('Look for birds steering away from close neighbors.', '留意哪些鸟在躲开贴得太近的同伴。'),
-    alignment: say('Watch how nearby arrows turn toward the same direction.', '看看相邻的箭头怎样转向同一个方向。'),
-    cohesion: say('Watch the gaps between nearby birds.', '留意附近小鸟之间的间距。'),
-    reset: say('Same birds, same starting positions. Try either rule again.', '还是同一群鸟，从原来的位置出发。再挑一条规则试试。'),
-    emergence: say('Simple actions add up to a bigger pattern. That’s emergence.', '简单的行动汇在一起，形成了整体的图案。这叫涌现。'),
-    noPairs: say('No nearby pairs', '没有相邻的鸟')
+    start: say('Fly', '起飞'), pause: say('Pause flight', '暂停飞行'), burst: say('Advance flight', '再飞一小段'),
+    noPairs: say('No pairs', '没有近邻')
   };
 
   function setupFlock() {
@@ -839,7 +826,6 @@
     const surface = canvasSurface(canvas);
     const { ctx } = surface;
     const controls = ['separation', 'alignment', 'cohesion'];
-    const guesses = all('[data-flock-guess]');
     const examples = all('[data-world]');
     const worldWidth = 480, worldHeight = 272;
     const radius = 66, personalSpace = 23;
@@ -856,10 +842,10 @@
         u:Math.cos(heading), v:Math.sin(heading)
       };
     });
-    const weight = { separation:0, alignment:0, cohesion:0 };
-    let birds = freshBirds(), selected = null, text = null, example = null;
-    let unlocked = false, playing = false, frame = 0, last = 0, carry = 0;
-    let remaining = 0, lastReading = 0, finishText = null;
+    const blend = { separation:72, alignment:70, cohesion:46 };
+    const weight = { ...blend };
+    let birds = freshBirds(), example = 'ants';
+    let playing = !reduceMotion.matches, inView = false, frame = 0, last = 0, carry = 0, lastReading = 0;
 
     function gather(bird, flock) {
       const group = { count:0, x:0, y:0, u:0, v:0, sx:0, sy:0, agreement:0 };
@@ -961,13 +947,8 @@
 
     function render() {
       write($('flock-play'), playing ? flockText.pause : reduceMotion.matches ? flockText.burst : flockText.start);
-      write($('flock-message'), text);
-      press(guesses, 'flockGuess', selected);
       press(examples, 'world', example);
-      $('world-message').hidden = !example;
-      write($('world-message'), example ? flockText.emergence : null);
       examples.forEach(button => { $(`world-${button.dataset.world}`).hidden = example !== button.dataset.world; });
-      for (const id of ['flock-controls', 'flock-meter', 'flock-more', 'emergence']) $(id).hidden = !unlocked;
       for (const id of controls) {
         $(id).value = weight[id];
         $(`${id}-value`).value = `${weight[id]}%`;
@@ -979,94 +960,53 @@
 
     function animate(now) {
       frame = 0;
-      if (!playing) return;
+      if (!playing || !inView || document.hidden) return;
       carry += Math.min(50, now - last);
       last = now;
       const dt = 1000 / 60;
-      while (carry >= dt && remaining > 0) { steer(); carry -= dt; remaining--; }
+      while (carry >= dt) { steer(); carry -= dt; }
       draw();
       if (now - lastReading >= 140) { updateMeter(); lastReading = now; }
-      if (remaining === 0) {
-        stop();
-        if (finishText) text = finishText;
-        render();
-        return;
-      }
       frame = requestAnimationFrame(animate);
     }
 
-    function flyFor(steps, after = null) {
-      stop();
-      remaining = steps;
-      finishText = after;
-      playing = !reduceMotion.matches;
+    function resume() {
+      if (frame || !playing || !inView || document.hidden) return;
       last = performance.now();
       carry = 0;
-      if (playing) frame = requestAnimationFrame(animate);
-      else {
-        for (let step = 0; step < steps; step++) steer();
-        if (finishText) text = finishText;
-      }
-      render();
+      frame = requestAnimationFrame(animate);
     }
 
-    function stop() {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-      playing = false;
-    }
-
-    guesses.forEach(button => {
-      button.onclick = () => {
-        selected = button.dataset.flockGuess;
-        unlocked = true;
-        birds = freshBirds();
-        controls.forEach(id => { weight[id] = id === selected ? 82 : 0; });
-        text = flockText.testing;
-        flyFor(150, selected === 'alignment' ? flockText.match : flockText.close);
-      };
-    });
     $('flock-play').onclick = () => {
-      if (playing) {
-        stop();
-        if (finishText) text = finishText;
-        render();
-      } else flyFor(reduceMotion.matches ? 30 : Infinity);
+      if (reduceMotion.matches) for (let step = 0; step < 30; step++) steer();
+      else playing = !playing;
+      resume();
+      render();
     };
     $('flock-reset').onclick = () => {
-      stop(); birds = freshBirds(); selected = null; text = flockText.reset; unlocked = false; example = null;
-      controls.forEach(id => { weight[id] = 0; });
-      $('flock-more').open = $('emergence').open = false;
+      birds = freshBirds();
+      Object.assign(weight, blend);
       render();
-      guesses[0].focus();
     };
     $('flock-all').onclick = () => {
-      selected = null;
-      Object.assign(weight, { separation:72, alignment:70, cohesion:46 });
-      text = flockText.blend;
-      flyFor(150);
+      Object.assign(weight, blend);
+      if (!playing) for (let step = 0; step < 8; step++) steer();
+      render();
     };
     for (const id of controls) {
       $(id).oninput = event => {
         weight[id] = +event.currentTarget.value;
-        selected = null;
-        finishText = null;
-        text = flockText[id];
         if (!playing) for (let step = 0; step < 8; step++) steer();
         render();
       };
     }
     examples.forEach(button => { button.onclick = () => { example = button.dataset.world; render(); }; });
-    function pause() {
-      if (!playing) return;
-      stop();
-      if (finishText) text = finishText;
-      render();
-    }
-    document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-    reduceMotion.addEventListener('change', () => { if (reduceMotion.matches) pause(); render(); });
+    watchStage(canvas, visible => { inView = visible; resume(); });
+    document.addEventListener('visibilitychange', resume);
+    reduceMotion.addEventListener('change', () => { if (reduceMotion.matches) playing = false; render(); });
     new ResizeObserver(() => { surface.fit(); draw(); }).observe(canvas);
     surface.fit();
+    for (let step = 0; step < 100; step++) steer();
     render();
     Lab.onLang(render);
   }
@@ -1202,19 +1142,12 @@
       box.innerHTML = html.replace(/(<span\b|<br\s*\/?>)/gi, ' $1');
       return box.textContent.trim();
     };
-    const text = all('.life-hero [data-zh], .life-lesson [data-zh]').map(el => pair(el.dataset.en, el.dataset.zh));
-    text.push(...all('.life-hero [data-zh-html]').map(el => pair(plain(el.dataset.enHtml), plain(el.dataset.zhHtml))));
-    text.push(pair('Thane Plambeck', 'Thane Plambeck'), pair('CC BY 2.0', 'CC BY 2.0'), pair('Kieff', 'Kieff'));
+    const text = all('.life-lesson [data-zh]').filter(el => !el.closest('[data-noread]'))
+      .map(el => pair(el.dataset.en, el.dataset.zh));
+    text.push(...all('.life-lesson [data-zh-html]').filter(el => !el.closest('[data-noread]'))
+      .map(el => pair(plain(el.dataset.enHtml), plain(el.dataset.zhHtml))));
     text.push(...all('section[data-nav]').map(el => pair(el.dataset.nav, el.dataset.navZh)));
     return rowsForSpeech(text);
-  }
-
-  function puzzleSpeech() {
-    return puzzleRounds.flatMap(({ why }, index) => [puzzleText.right, puzzleText.retry].flatMap(feedback => {
-      const parts = [feedback, why];
-      if (index === puzzleRounds.length - 1) parts.push(puzzleText.badge);
-      return ['en', 'zh'].map(lang => [parts.map(part => part[lang]).join(' '), lang]);
-    }));
   }
 
   function formattedSpeech(template, values) {
@@ -1250,9 +1183,8 @@
     setupFlock();
     setupQuiz();
     Lab.readAll(() => [
-      ...staticSpeech(), ...rowsForSpeech(speech), ...puzzleSpeech(), ...readoutSpeech(),
+      ...staticSpeech(), ...rowsForSpeech(speech), ...readoutSpeech(),
       ...rowsForSpeech([pair('Full screen', '全屏'), pair('Exit full screen', '退出全屏')]),
-      ...Array.from({ length:puzzleRounds.length }, (_, i) => formattedSpeech(puzzleText.stage, { n:i + 1 })).flat(),
       ...Array.from({ length:quiz.length }, (_, i) => formattedSpeech(quizText.count, { n:i + 1, total:quiz.length })).flat(),
       ...Array.from({ length:quiz.length + 1 }, (_, i) => formattedSpeech(quizText.score, { n:i, total:quiz.length })).flat()
     ]);

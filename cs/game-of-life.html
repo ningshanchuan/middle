@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Game of Life: Simple Rules, Living Patterns · 生命游戏：简单规则，涌现生命 | Genius Classroom 天才课堂</title>
-<meta name="description" content="Send a glider across a pixel garden, grow a fractal, and steer a flock. 放飞滑翔机，长出分形图案，试着让群鸟一起飞。">
+<meta name="description" content="Watch a glider gun launch, grow a triangle from one pixel, and steer a flock. 看滑翔机接连起飞，让一格长出三角形，再为鸟群调一调飞行规则。">
 <link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/cs/game-of-life.html">
 <link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/cs/game-of-life.html?lang=zh">
 <link rel="alternate" hreflang="x-default" href="https://shanchuan.org/middle/cs/game-of-life.html">
@@ -20,204 +20,232 @@
 </head>
 <body data-subject="cs" data-topic="game-of-life">
 <div id="lab-nav"></div>
-<header class="wrap life-hero">
-  <span class="life-kicker" data-zh="计算机科学 · 课外拓展">Computer science · Enrichment</span>
-  <h1 data-zh-html="生命游戏<span>简单规则，涌现生命</span>">The Game of Life<span>Simple rules, living patterns</span></h1>
-  <p data-zh="想象游戏里有五个像素亮了起来。只靠亮灭，它们能飞多远？">Five pixels light up, like a sprite in a game. Can they travel across the board?</p>
-</header>
 <main class="life-lesson">
 <section class="wrap" id="life-board" data-nav="Life board" data-nav-zh="生命棋盘">
+  <header class="life-hero">
+    <h1 data-zh="生命游戏">The Game of Life</h1>
+    <p data-zh="一格格亮了又灭，竟能拼出一队向远处飞去的滑翔机。">Squares blink on and off. A fleet of tiny gliders sails away.</p>
+  </header>
   <div class="life-card board-card" data-fs>
-    <div class="board-head">
-      <h2 data-zh="像素花园">The pixel garden</h2>
-      <div class="life-meters" id="board-meters" hidden>
-        <p><span data-zh="代数">Generation</span> <span id="board-generation">0</span></p>
-        <p><span data-zh="活细胞">Live cells</span> <span id="board-population">5</span></p>
-      </div>
-    </div>
-    <figure class="life-figure board-figure">
-      <canvas id="garden" role="img" aria-labelledby="board-caption"></canvas>
-      <figcaption id="board-caption" data-zh="方格亮着，就叫活细胞。虚线框标出图案的起点。">A lit square is a live cell. The dashed frame marks where the pattern started.</figcaption>
-      <p id="board-keys" class="life-sr" data-zh="用方向键选格。画格或擦格时，按空格键或回车键编辑。按住 Shift 再按方向键可移动视野。">Use arrow keys to select a square. In Draw or Erase mode, press Space or Enter to edit. Hold Shift with an arrow key to pan.</p>
-    </figure>
-    <div class="life-inset board-controls">
-      <p id="board-story"></p>
-      <div class="life-controls" id="board-predict" role="group" aria-labelledby="board-story">
-        <button type="button" data-board-guess="move" data-zh="会移到框外">Outside the frame</button>
-        <button type="button" data-board-guess="stay" data-zh="会留在框里">Inside the frame</button>
-      </div>
-      <div class="life-controls" id="board-run" hidden>
-        <button type="button" class="life-primary" id="board-step" data-zh="走一代">Step one generation</button>
-        <button type="button" id="board-reset" data-zh="重来">Reset</button>
-      </div>
-      <p class="life-message" id="board-note" role="status"></p>
-      <p class="life-sr" id="board-cursor" role="status"></p>
-    </div>
-    <details class="life-details" id="board-more" hidden>
-      <summary data-zh="换个图案">Try another pattern</summary>
-      <div id="pattern-library" class="pattern-library" role="group" aria-labelledby="pattern-label"></div>
-      <p id="pattern-label" class="life-sr" data-zh="图案库">Pattern library</p>
-      <details class="life-details life-nested" id="board-tools">
-        <summary data-zh="自己画，或连续播放">Draw or play continuously</summary>
-        <div class="life-tools">
-          <div class="life-controls" role="group" aria-labelledby="edit-label">
-            <span id="edit-label" class="life-label" data-zh="棋盘工具">Board tool</span>
-            <button type="button" data-board-mode="draw" data-zh="画格子">Draw</button>
-            <button type="button" data-board-mode="erase" data-zh="擦格子">Erase</button>
-            <button type="button" data-board-mode="pan" data-zh="拖动视野">Pan</button>
-            <button type="button" data-board-mode="view" data-zh="浏览棋盘">View only</button>
+    <div class="life-exhibit">
+      <figure class="life-figure board-figure" data-lab-scroll-stage>
+        <div class="board-stage">
+          <canvas id="garden" tabindex="0" role="application" aria-labelledby="board-caption" aria-describedby="board-keys board-meters"></canvas>
+          <div class="board-legend" id="gun-legend">
+            <span data-zh="发射器">Launcher</span>
+            <span data-zh="飞行轨迹">Flight path</span>
           </div>
-          <div class="life-controls" role="group" aria-labelledby="view-label">
-            <span id="view-label" class="life-label" data-zh="视野">View</span>
-            <button type="button" id="board-out" data-zh="缩小">Zoom −</button>
-            <button type="button" id="board-in" data-zh="放大">Zoom +</button>
-            <button type="button" id="board-center" data-zh="找到图案">Find my pattern</button>
-          </div>
-          <div class="life-controls"><button type="button" id="board-play"></button></div>
-          <label class="life-range" for="board-speed"><span data-zh="每秒走几代">Generations per second</span><output id="board-rate" aria-hidden="true" for="board-speed"></output><input id="board-speed" type="range" min="1" max="16" value="4"></label>
         </div>
-        <p class="life-tip" data-zh="选「画格子」，轻点可翻转一格，拖动可连续画。滑翔机飞远了？点「找到图案」。">In Draw mode, tap to flip a square or drag to paint. Pattern drifted away? Select “Find my pattern.”</p>
+        <figcaption id="board-caption" data-zh="留意发射器下方。五个亮格拼成一架滑翔机，沿虚线斜着飞。">Look below the launcher. Five lit squares form a glider that follows the dashed path.</figcaption>
+        <p id="board-keys" class="life-sr" data-zh="方向键选格。画格或擦格时，按空格键或回车键编辑。按住 Shift 再按方向键可移动视野。">Use arrow keys to select a square. In Draw or Erase mode, press Space or Enter to edit. Hold Shift with an arrow key to pan.</p>
+      </figure>
+      <div class="life-side board-controls" data-lab-scroll-panel>
+        <h2 data-zh="接连起飞">A fleet takes flight</h2>
+        <div class="life-meters" id="board-meters">
+          <p><span data-zh="代数">Generation</span> <span id="board-generation">92</span></p>
+          <p><span data-zh="活细胞">Live cells</span> <span id="board-population">58</span></p>
+        </div>
+        <p id="board-story">Pause, then step once. Notice which squares light up.</p>
+        <div class="life-controls board-run">
+          <button type="button" class="life-primary" id="board-play">Pause</button>
+          <button type="button" id="board-step" data-zh="走一代">Step</button>
+          <button type="button" id="board-reset" data-zh="重来">Reset</button>
+        </div>
+        <div class="life-controls" role="group" aria-labelledby="edit-label">
+          <span id="edit-label" class="life-sr" data-zh="棋盘工具">Board tool</span>
+          <button type="button" data-board-mode="draw" data-zh="画格">Draw</button>
+          <button type="button" data-board-mode="erase" data-zh="擦格">Erase</button>
+          <button type="button" data-board-mode="pan" data-zh="拖动">Pan</button>
+          <button type="button" data-board-mode="view" data-zh="浏览">View</button>
+        </div>
+        <label class="life-range" for="board-speed"><span data-zh="每秒走几代">Generations per second</span><output id="board-rate" aria-hidden="true" for="board-speed">8</output><input id="board-speed" type="range" min="1" max="16" value="8"></label>
+        <div class="life-readout board-readout"><p id="board-note" role="status"></p></div>
+        <p class="life-sr" id="board-cursor" role="status"></p>
+      </div>
+    </div>
+    <div class="life-inset board-explore">
+      <div id="pattern-library" class="pattern-library" role="group" aria-labelledby="pattern-label"></div>
+      <p id="pattern-label" class="life-sr" data-zh="切换棋盘图案">Change the board pattern</p>
+      <details class="life-details" id="board-tools">
+        <summary data-zh="缩放与画图技巧">Zoom and drawing tips</summary>
+        <div class="life-controls" role="group" aria-labelledby="view-label">
+          <span id="view-label" class="life-sr" data-zh="视野">View</span>
+          <button type="button" id="board-out" data-zh="缩小">Zoom out</button>
+          <button type="button" id="board-in" data-zh="放大">Zoom in</button>
+          <button type="button" id="board-center" data-zh="找到图案">Find my pattern</button>
+        </div>
+        <p class="life-tip" data-zh="用「画格」轻点一格可以翻转亮灭，拖动可以连画。选「浏览」后，可以从棋盘上滑动页面。">In Draw mode, tap to flip a square or drag to paint. Switch to View to scroll over the board.</p>
       </details>
-      <details class="life-details life-nested">
-        <summary data-zh="自己造一架滑翔机">Build your own glider</summary>
-        <p data-zh="选「空棋盘」，点亮五格。你的图案能像滑翔机那样斜着走吗？">Start with an empty board and light five squares. Can your pattern travel diagonally?</p>
+    </div>
+    <div class="life-inset life-explain">
+      <h3 data-zh="滑翔机靠亮灭前进">A glider moves by blinking</h3>
+      <div class="life-explain-grid">
+        <div>
+          <p data-zh="每个方格叫一个细胞。亮着是活的，暗着是死的。整张棋盘更新一次，就是一代。">Each square is a cell. Lit means alive. Dark means dead. One update of the whole board is a generation.</p>
+          <p data-zh="选「滑翔机」，走四代。五个亮格重新拼成原样，位置却向右、向下各移了一格。">Select Glider and step four times. Five lit cells rebuild the same shape, one square right and one down.</p>
+          <p data-zh="戈斯珀发射器靠亮灭恢复原样，每 30 代放出一架滑翔机。">The Gosper gun rebuilds itself and releases a fresh glider every 30 generations.</p>
+        </div>
+        <figure class="life-diagram">
+          <div class="glider-diagram" aria-hidden="true">
+            <div id="glider-before" class="glider-mini"></div><span>↘</span><div id="glider-after" class="glider-mini"></div>
+          </div>
+          <figcaption><span data-zh="第 0 代">Generation 0</span><span data-zh="第 4 代 · 向右下各一格">Generation 4 · one right, one down</span></figcaption>
+        </figure>
+      </div>
+      <details class="life-details">
+        <summary data-zh="深入探索：造一架滑翔机">Go deeper · Build a glider</summary>
+        <p data-zh="在空棋盘上照着图点亮五格。滑翔机的飞行方向会随图案一起旋转。试试把图案转四分之一圈再画。">Copy the five lit squares onto an empty board. Then rotate the pattern a quarter turn and draw it again.</p>
+        <p data-zh="在生命游戏里，滑翔机可以传递信号。设计者让滑翔机相撞，用碰撞结果做逻辑运算。">Life builders send gliders as signals. They can use glider collisions to perform logic operations.</p>
         <div class="life-controls"><button type="button" id="board-build" data-zh="打开空棋盘">Open an empty board</button></div>
       </details>
-    </details>
+    </div>
   </div>
 </section>
 
-<section class="wrap" id="cell-lab" data-nav="Cell puzzle" data-nav-zh="细胞谜题">
-  <div class="life-card life-split">
-    <h2 class="life-section-title" data-zh="下一代，这格会亮吗？">Will this square light up?</h2>
-    <div class="puzzle-visuals">
-      <figure class="life-figure">
-        <div id="puzzle-now" class="puzzle-grid" role="img"></div>
-        <figcaption data-zh="这一代">This generation</figcaption>
-      </figure>
-      <figure class="life-figure">
-        <div id="puzzle-after" class="puzzle-grid" role="img"></div>
-        <figcaption data-zh="下一代，找框住的格子">Next generation. Look for the framed square.</figcaption>
-      </figure>
-    </div>
-    <div class="life-inset life-side">
-      <p id="puzzle-count"></p>
-      <p id="puzzle-prompt" data-zh="数一数框住的格子周围有几格亮着。猜猜它下一代会怎样。">Count the lit squares around the frame. Guess what the framed square will do.</p>
-      <div class="life-controls" id="puzzle-choices" role="group" aria-labelledby="puzzle-prompt">
-        <button type="button" data-cell-guess="1" data-zh="会亮">It’ll be lit</button>
-        <button type="button" data-cell-guess="0" data-zh="会暗">It’ll be dark</button>
+<section class="wrap" id="cell-lab" data-nav="Cell workshop" data-nav-zh="细胞工坊">
+  <div class="life-card life-inset">
+    <h2 data-zh="三格横线变竖线">Three lit cells flip from row to column</h2>
+    <div class="life-exhibit">
+      <div class="puzzle-visuals" data-lab-scroll-stage>
+        <figure class="life-figure">
+          <div id="puzzle-now" class="puzzle-grid" role="group" aria-labelledby="puzzle-now-label" aria-describedby="puzzle-tip"></div>
+          <figcaption id="puzzle-now-label" data-zh="这一代 · 点格子">Now · tap a square</figcaption>
+        </figure>
+        <figure class="life-figure">
+          <div id="puzzle-after" class="puzzle-grid" role="img" aria-labelledby="puzzle-next-label" aria-describedby="puzzle-state"></div>
+          <figcaption id="puzzle-next-label" data-zh="下一代 · 看虚线框">Next · watch the frame</figcaption>
+          <p id="puzzle-state" class="life-sr"></p>
+        </figure>
       </div>
-      <p class="life-message" id="puzzle-feedback" role="status"></p>
-      <div class="life-controls" id="puzzle-actions" hidden>
-        <button type="button" class="life-primary" id="puzzle-next" hidden></button>
-        <button type="button" id="puzzle-reset" data-zh="从头再来">Start over</button>
+      <div class="life-side" data-lab-scroll-panel>
+        <p id="puzzle-tip" data-zh="点左边的格子，右图立刻更新。试着在框旁边再点亮两格。">Tap a square on the left. The next grid updates instantly. Try lighting two more neighbors.</p>
+        <div class="life-readout puzzle-readout" role="status"><p id="puzzle-count"></p><p id="puzzle-feedback"></p></div>
+        <div class="life-controls">
+          <button type="button" id="puzzle-next" data-zh="换个观察位置">Next example</button>
+          <button type="button" id="puzzle-reset" data-zh="重置横线">Reset the line</button>
+        </div>
       </div>
     </div>
-    <details id="life-rules" class="life-details rule-notes" hidden>
-      <summary data-zh="四条规则和一个小算法">Four rules and a tiny algorithm</summary>
-      <div class="rule-cards">
-        <div><b data-zh="诞生">Birth</b><p data-zh="暗格恰好有 3 个活邻居，就会点亮。其余暗格继续暗着。">A dark square lights up with exactly 3 live neighbors. Other dark squares stay dark.</p></div>
-        <div><b data-zh="存活">Survival</b><p data-zh="亮格有 2 或 3 个活邻居，就会继续亮着。">A lit square stays lit with 2 or 3 live neighbors.</p></div>
-        <div><b data-zh="太孤单">Too few</b><p data-zh="亮格只有 0 或 1 个活邻居，就会熄灭。">A lit square goes dark with 0 or 1 live neighbor.</p></div>
-        <div><b data-zh="太拥挤">Too many</b><p data-zh="亮格有 4 个或更多活邻居，也会熄灭。">A lit square goes dark with 4 or more live neighbors.</p></div>
+    <div class="life-explain">
+      <h3 data-zh="八个邻居，四种变化">Eight neighbors, four outcomes</h3>
+      <p data-zh="框里的细胞有八个邻居。旁边四格、斜角四格都算，中间那格本身不算。">The framed cell has eight neighbors. Count the four beside it and the four diagonal ones.</p>
+      <div id="life-rules" class="rule-cards">
+        <div><b data-zh="诞生 · 3 个">Birth · 3</b><p data-zh="暗格恰好有 3 个活邻居，就会点亮。其余暗格继续暗着。">A dark cell lights up with exactly three live neighbors. Other dark cells stay dark.</p></div>
+        <div><b data-zh="存活 · 2 或 3 个">Survival · 2 or 3</b><p data-zh="亮格有 2 或 3 个活邻居，就会继续亮着。">A lit cell stays lit with two or three live neighbors.</p></div>
+        <div><b data-zh="太少 · 0 或 1 个">Too few · 0 or 1</b><p data-zh="亮格只有 0 或 1 个活邻居，就会熄灭。">A lit cell goes dark with zero or one live neighbor.</p></div>
+        <div><b data-zh="太多 · 4 个以上">Too many · 4 or more</b><p data-zh="亮格有 4 个或更多活邻居，也会熄灭。">A lit cell goes dark with four or more live neighbors.</p></div>
       </div>
-      <ol class="life-algorithm">
-        <li data-zh="对每一格，数出旧棋盘上亮着的邻居。">For each square, count lit neighbors on the old board.</li>
-        <li data-zh="照规则判断，把结果写到另一张棋盘上。">Apply the rule and record the result on a separate board.</li>
-        <li data-zh="全部算完，再换上新棋盘。这就走完了一代。">When all squares are ready, swap boards. That’s one generation.</li>
-      </ol>
-      <p data-zh="每一格都根据自己和近邻的状态变化。这样的棋盘叫元胞自动机。">Each square follows the same rule using nearby squares. This grid is a cellular automaton.</p>
-      <p data-zh="把这些步骤画成流程图，再用方块和闪烁子检验。">Draw a flowchart for these steps. Test it with a block and a blinker.</p>
-    </details>
+      <p data-zh="横线中间有两个活邻居，继续亮着。两端各只有一个，都熄灭。正上方和正下方各有三个，都点亮了。">The middle has two live neighbors and stays lit. Each end has one and goes dark. Above and below the middle, three neighbors light two new cells.</p>
+      <p data-zh="每次都用同一张旧棋盘计数，再一起换上新棋盘。这样的网格模型叫元胞自动机。">Count from the same old board. Then update every cell at once. This kind of grid model is called a cellular automaton.</p>
+      <details class="life-details">
+        <summary data-zh="深入探索：不动的方块和来回翻转的横线">Go deeper · A block and a blinker</summary>
+        <p data-zh="两乘两的方块里，每个亮格都有三个活邻居。周围的暗格最多只有两个。整个图案不变，叫静物。">In a two-by-two block, each lit cell has three live neighbors. Nearby dark cells have at most two. The block stays fixed. It is a still life.</p>
+        <p data-zh="三格线每两代回到原样，叫闪烁子。图案在原地周期性变化，就叫振荡子。">The three-cell line returns after two steps. It is a blinker. A pattern that repeats in place is an oscillator.</p>
+        <p data-zh="程序可以把一代写进另一张棋盘。这样，先算左边还是右边，结果都一样。">Programs can write each update to a second board. That way, starting on the left or right gives the same result.</p>
+      </details>
+    </div>
   </div>
 </section>
 
 <section class="wrap" id="rule-lab" data-nav="Pixel printer" data-nav-zh="像素打印机">
-  <div class="life-card life-split" data-fs>
-    <h2 class="life-section-title" data-zh="一个像素能长出什么？">What can one pixel grow?</h2>
-    <figure class="life-figure printer-figure">
-      <canvas id="printer" role="img" aria-labelledby="printer-caption" aria-describedby="printer-message"></canvas>
-      <figcaption id="printer-caption"></figcaption>
-    </figure>
-    <div class="life-inset life-side">
-      <p id="printer-prompt" data-zh="打印机会从这一个亮格开始。猜猜它会印出哪种花纹？">The printer starts with one lit pixel. What will it print?</p>
-      <div class="life-controls" id="printer-predict" role="group" aria-labelledby="printer-prompt">
-        <button type="button" data-printer-guess="triangle" data-zh="镂空三角形">Lace triangle</button>
-        <button type="button" data-printer-guess="stripe" data-zh="锯齿条纹">Jagged stripe</button>
+  <div class="life-card life-inset" data-fs>
+    <h2 class="life-section-title" data-zh="一格长出层层三角形">One pixel grows a triangle</h2>
+    <div class="life-exhibit">
+      <figure class="life-figure printer-figure" data-lab-scroll-stage>
+        <canvas id="printer" role="img" aria-labelledby="printer-caption"></canvas>
+        <figcaption id="printer-caption">Look for triangles tucked inside bigger triangles.</figcaption>
+      </figure>
+      <div class="life-side" data-lab-scroll-panel>
+        <p data-zh="同样从一个亮格出发。切到规则 30，对比两次印出的花纹。再拨动滑杆，换一条规则。">Start with the same lit pixel. Switch to Rule 30 to compare the prints. Move the slider to try another rule.</p>
+        <div class="life-controls printer-compare">
+          <button type="button" data-rule="90" data-zh="规则 90">Rule 90</button>
+          <button type="button" data-rule="30" data-zh="规则 30">Rule 30</button>
+          <button type="button" id="printer-reset" data-zh="重新打印">Print again</button>
+        </div>
+        <label class="life-range" for="rule-dial"><span data-zh="规则编号">Rule number</span><output id="rule-value" aria-hidden="true" for="rule-dial">90</output><input id="rule-dial" type="range" min="0" max="255" value="90"></label>
+        <details class="life-details" id="printer-edit">
+          <summary data-zh="翻转一张规则牌">Flip a rule tile</summary>
+          <p data-zh="每张牌上方是上一行的三格。点一下，翻转下方格子的亮灭。">Each tile shows three cells from the row above. Tap it to flip the output cell.</p>
+          <div id="rule-bits" class="rule-bits"></div>
+        </details>
       </div>
-      <div class="life-controls printer-compare" id="printer-compare" hidden>
-        <button type="button" data-rule="90" data-zh="规则 90">Rule 90</button>
-        <button type="button" data-rule="30" data-zh="规则 30">Rule 30</button>
-        <button type="button" id="printer-reset" data-zh="回到一格">Back to one pixel</button>
-      </div>
-      <p class="life-message" id="printer-message" role="status"></p>
     </div>
-    <details id="printer-more" class="life-details rule-notes" hidden>
-      <summary data-zh="试试另外 254 条规则">Try the other 254 rules</summary>
-      <p data-zh="一代只有一行。这叫一维元胞自动机。">Each generation is a single row. This is a one-dimensional cellular automaton.</p>
-      <label class="life-range" for="rule-dial"><span data-zh="规则编号">Rule number</span><output id="rule-value" aria-hidden="true" for="rule-dial">90</output><input id="rule-dial" type="range" min="0" max="255" value="90"></label>
-      <details class="life-details life-nested" id="printer-edit">
-        <summary data-zh="改写一条规则">Change how a rule works</summary>
-        <p data-zh="每张牌上方是上一行的三个格子。点一下牌，翻转下方格子的亮灭。">Each card shows three squares from the previous row. Tap to flip its bottom square.</p>
-        <div id="rule-bits" class="rule-bits"></div>
-        <p class="life-tip" data-zh="实心格亮，空心格暗。留意每张牌的下方格子。">Filled squares are lit. Outlined squares are dark. Watch the square at the bottom.</p>
+    <div class="life-explain">
+      <h3 data-zh="同样的起点，不同的规则">Same start, different rules</h3>
+      <div class="life-explain-grid">
+        <div>
+          <p data-zh="每一行代表一代。规则 90 只看上一行左右两格。恰好一格亮，下方的新格就亮。">Each row is one generation. Rule 90 checks the upper left and upper right. Exactly one lit neighbor lights the new cell.</p>
+          <p data-zh="前三行依次有 1、2、2 个亮格。这个图案叫谢尔宾斯基三角形。相同的形状在不同大小下重复，这叫分形。">The first three rows have one, two, and two lit cells. This is a Sierpiński triangle. Its shape repeats at different scales, so it is a fractal.</p>
+          <p data-zh="规则 30 的中间看似杂乱，却始终按同一条规则更新。早期的 Mathematica 用它生成看似随机的整数。">Rule 30 looks irregular in the middle, even though its rule stays fixed. Early Mathematica used it to generate random-looking integers.</p>
+        </div>
+        <figure class="life-diagram printer-diagram">
+          <div class="print-example" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <figcaption><span data-zh="上一行 · 亮、暗、暗">Row above · lit, dark, dark</span><span data-zh="下一行 · 中间亮">Next row · middle lights up</span></figcaption>
+        </figure>
+      </div>
+      <details class="life-details">
+        <summary data-zh="深入探索：为什么有 256 条规则">Go deeper · Why there are 256 rules</summary>
+        <p data-zh="上一行的左、中、右三格，各有亮和暗两种状态。三个位置组合起来，一共有 8 种情况。每种情况都可独立选亮或暗，合起来有 256 条规则。">Each of the three input cells can be lit or dark. That gives eight input patterns. Each gets its own on-or-off output, making 256 possible rules.</p>
       </details>
-    </details>
+    </div>
   </div>
 </section>
 
 <section class="wrap" id="flock-lab" data-nav="Flock sandbox" data-nav-zh="鸟群沙盘">
-  <div class="life-card life-split" data-fs>
-    <h2 class="life-section-title" data-zh="谁在带领鸟群？">Who leads the flock?</h2>
-    <figure class="life-figure flock-figure">
-      <canvas id="flock" role="img" aria-labelledby="flock-caption" aria-describedby="flock-message"></canvas>
-      <figcaption id="flock-caption" data-zh="小箭头是鸟。圆圈标出一只鸟能看见同伴的范围。">The arrows are birds. The ring shows how far one bird can see.</figcaption>
-      <div class="flock-meter" id="flock-meter" hidden>
-        <p><span id="flock-meter-label" data-zh="近邻朝向一致度">How closely neighbors match</span></p>
-        <meter id="flock-agreement" aria-labelledby="flock-meter-label" min="0" max="100" value="0"></meter>
-        <p><span data-zh="起点">Start</span> <span id="flock-baseline"></span></p>
-        <p><span data-zh="现在">Now</span> <span id="flock-percent"></span></p>
+  <div class="life-card life-inset" data-fs>
+    <h2 class="life-section-title" data-zh="鸟群一起转弯">A flock turns as one</h2>
+    <div class="life-exhibit">
+      <figure class="life-figure flock-figure" data-lab-scroll-stage>
+        <canvas id="flock" role="img" aria-labelledby="flock-caption"></canvas>
+        <figcaption id="flock-caption" data-zh="箭头是鸟。跟住带圆圈的那一只。外侧虚线圈是它能感知同伴的范围。">The arrows are birds. Follow the circled bird. The dashed ring shows its neighborhood.</figcaption>
+        <div class="flock-meter" id="flock-meter">
+          <span id="flock-meter-label" data-zh="近邻朝向一致度">Heading agreement</span>
+          <meter id="flock-agreement" aria-labelledby="flock-meter-label" min="0" max="100" value="0"></meter>
+          <p><span data-zh="起点">Start</span> <span id="flock-baseline">0%</span></p>
+          <p><span data-zh="现在">Now</span> <span id="flock-percent">0%</span></p>
+        </div>
+      </figure>
+      <div class="life-side" data-lab-scroll-panel>
+        <p data-zh="把「跟同伴同向」调低一点。看看附近的鸟怎样转向，再试试另外两个滑杆。">Turn down “Match directions.” Watch nearby birds turn, then try the other sliders.</p>
+        <div class="flock-sliders">
+          <label class="life-range" for="separation"><span data-zh="保持距离">Keep apart</span><output id="separation-value" aria-hidden="true" for="separation">72%</output><input type="range" id="separation" min="0" max="100" value="72"></label>
+          <label class="life-range" for="alignment"><span data-zh="跟同伴同向">Match directions</span><output id="alignment-value" aria-hidden="true" for="alignment">70%</output><input type="range" id="alignment" min="0" max="100" value="70"></label>
+          <label class="life-range" for="cohesion"><span data-zh="向同伴靠拢">Move closer</span><output id="cohesion-value" aria-hidden="true" for="cohesion">46%</output><input type="range" id="cohesion" min="0" max="100" value="46"></label>
+        </div>
+        <div class="life-controls">
+          <button type="button" class="life-primary" id="flock-play">Pause flight</button>
+          <button type="button" id="flock-reset" data-zh="重置鸟群">Reset flock</button>
+          <button type="button" id="flock-all" data-zh="混合三条规则">Blend all three</button>
+        </div>
       </div>
-    </figure>
-    <div class="life-inset life-side">
-      <p id="flock-prompt" data-zh="想象你和朋友一起滑冰。哪条规则更容易让大家朝同一方向移动？">Picture skating with friends. Which rule would send everyone in the same direction?</p>
-      <div class="life-controls" role="group" aria-labelledby="flock-prompt">
-        <button type="button" data-flock-guess="alignment" data-zh="跟同伴朝同一方向">Match their direction</button>
-        <button type="button" data-flock-guess="cohesion" data-zh="向同伴靠拢">Move closer together</button>
-      </div>
-      <div id="flock-controls" class="life-controls" hidden>
-        <button type="button" id="flock-play"></button>
-        <button type="button" id="flock-reset" data-zh="重来">Reset</button>
-      </div>
-      <p class="life-message" id="flock-message" role="status"></p>
     </div>
-    <details id="flock-more" class="life-details rule-notes" hidden>
-      <summary data-zh="混合三条飞行规则">Mix three flying rules</summary>
-      <div class="flock-sliders">
-        <label class="life-range" for="separation"><span data-zh="保持距离">Keep apart</span><output id="separation-value" aria-hidden="true" for="separation"></output><input type="range" id="separation" min="0" max="100" value="0"></label>
-        <label class="life-range" for="alignment"><span data-zh="跟同伴朝同一方向">Match their direction</span><output id="alignment-value" aria-hidden="true" for="alignment"></output><input type="range" id="alignment" min="0" max="100" value="0"></label>
-        <label class="life-range" for="cohesion"><span data-zh="向同伴靠拢">Move closer together</span><output id="cohesion-value" aria-hidden="true" for="cohesion"></output><input type="range" id="cohesion" min="0" max="100" value="0"></label>
+    <div class="life-explain">
+      <h3 data-zh="每只鸟只看近邻">Each bird reacts to its neighbors</h3>
+      <div class="rule-cards flock-rules">
+        <div><span aria-hidden="true">← · →</span><b data-zh="分离">Separation</b><p data-zh="太挤时，向远离同伴的方向转。">Steer away from very close birds.</p></div>
+        <div><span aria-hidden="true">↗ ↗ ↗</span><b data-zh="对齐">Alignment</b><p data-zh="向近邻的平均朝向转。">Turn toward the neighbors’ average heading.</p></div>
+        <div><span aria-hidden="true">→ · ←</span><b data-zh="聚合">Cohesion</b><p data-zh="朝近邻所在位置的中心飞。">Head toward the center of the nearby group.</p></div>
       </div>
-      <div class="life-controls"><button type="button" id="flock-all" data-zh="合用三条规则">Blend all three</button></div>
-      <p class="life-tip" data-zh="0% 表示关闭，100% 表示最强。鸟飞出一边，会从另一边飞回来。">At 0%, a rule is off. At 100%, it is strongest. Birds wrap around the screen.</p>
-      <p class="life-tip" data-zh="一致度比较每一对近邻的朝向。全部同向时，一致度是 100%。">The meter compares each nearby pair of birds. It reaches 100% when every pair points the same way.</p>
-    </details>
-    <details id="emergence" class="life-details rule-notes" hidden>
-      <summary data-zh="除了鸟，还有谁会这样？">Where else does this happen?</summary>
-      <div class="life-controls" id="world-choices">
-        <button type="button" data-world="ants" data-zh="蚂蚁小路">Ant trail</button>
-        <button type="button" data-world="traffic" data-zh="环路堵车">Traffic wave</button>
-      </div>
-      <figure id="world-ants" class="world-diagram" hidden>
-        <div class="world-path ants-path" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-        <figcaption data-zh="一只只蚂蚁走过，气味小路越变越明显。">One ant passes, then another. Their scent trail gets stronger.</figcaption>
-      </figure>
-      <figure id="world-traffic" class="world-diagram" hidden>
-        <div class="world-path traffic-path" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-        <figcaption data-zh="想想放学时排队离校的车。车向右开，减速却一辆接一辆向左传。">Picture cars leaving school. Cars roll right, while the slowdown ripples left.</figcaption>
-      </figure>
-      <p id="world-message" class="life-message" role="status" hidden></p>
-    </details>
+      <p data-zh="沙盘里的 42 只鸟各自转向。近邻全都同向时，一致度是 100%。群体的形状由各自的动作形成，这叫涌现。">The 42 birds steer individually. Agreement reaches 100% when all nearby pairs point the same way. A group pattern arising from individual actions is called emergence.</p>
+      <p data-zh="克雷格·雷诺兹用这些规则制作了 Boids 模型。电影《蝙蝠侠归来》用类似的群体动画做出了蝙蝠群。">Craig Reynolds used these rules in his Boids model. The film Batman Returns used flock animation for its bats.</p>
+      <details class="life-details" id="emergence">
+        <summary data-zh="深入探索：蚂蚁小路和堵车波">Go deeper · Ant trails and traffic waves</summary>
+        <div class="life-controls" id="world-choices">
+          <button type="button" data-world="ants" data-zh="蚂蚁小路">Ant trail</button>
+          <button type="button" data-world="traffic" data-zh="环路堵车">Traffic wave</button>
+        </div>
+        <figure id="world-ants" class="world-diagram">
+          <div class="world-path ants-path" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <figcaption data-zh="蚂蚁会顺着附近的气味转向。走过的蚂蚁越多，留下的气味越明显，逐渐形成一条小路。">Ants turn toward nearby scent. As more ants leave scent along the route, a trail forms.</figcaption>
+        </figure>
+        <figure id="world-traffic" class="world-diagram" hidden>
+          <div class="world-path traffic-path" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <figcaption><span data-zh="← 减速波">← Slowdown</span><span data-zh="车流 →">Cars →</span></figcaption>
+          <p data-zh="日本的杉山雄规等人让 22 辆车绕着 230 米长的环道行驶。车向前开，减速却一辆接一辆往后传。">In Japan, Yuki Sugiyama’s team drove 22 cars around a 230-meter track. The cars moved forward. The slowdown traveled backward.</p>
+          <p data-zh="中国的姜锐和同事用 25 辆车做跟驰实验。他们记录到车速的波动沿车队逐渐放大。">In China, Rui Jiang’s team studied 25 cars following one another. Speed fluctuations grew along the line.</p>
+        </figure>
+      </details>
+    </div>
   </div>
 </section>
 
@@ -228,18 +256,22 @@
       <figure>
         <img src="game-of-life/conway.jpg" alt="John Conway at a mathematics workshop in Banff" data-alt-zh="约翰·康威在班夫参加数学研讨会" width="1280" height="850" loading="lazy">
         <figcaption><b data-zh="发明游戏的人">Meet the inventor</b><p data-zh="约翰·康威发明了生命游戏。1970 年 10 月，马丁·加德纳在《科学美国人》介绍了它。最早，人们用棋子摆出一代代图案。">John Conway invented Life. Martin Gardner introduced it in Scientific American in October 1970. Early players changed each cell by hand using counters.</p>
-          <small><a href="https://commons.wikimedia.org/wiki/File:John_H_Conway_2005.jpg" data-zh="维基共享资源">Wikimedia Commons</a> · Thane Plambeck · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></small>
+          <small data-noread><a href="https://commons.wikimedia.org/wiki/File:John_H_Conway_2005.jpg" data-zh="维基共享资源">Wikimedia Commons</a> · Thane Plambeck · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></small>
         </figcaption>
       </figure>
       <figure>
         <img class="gun-photo" src="game-of-life/gosper.png" alt="Black-and-white diagram of the Gosper glider gun" data-alt-zh="戈斯珀滑翔机枪的黑白图" width="506" height="128" loading="lazy">
-        <figcaption><b data-zh="会发射滑翔机的图案">A pattern that makes gliders</b><p data-zh="戈斯珀滑翔机枪每 30 代发出一架滑翔机。回到棋盘，看看能不能等到下一架。">The Gosper gun sends out a glider every 30 generations. Try to catch the next launch.</p>
-          <small><a href="https://commons.wikimedia.org/wiki/File:Game_of_life_glider_gun.png" data-zh="维基共享资源">Wikimedia Commons</a> · Kieff · <span data-zh="公有领域">Public domain</span></small>
-          <div class="life-controls"><button type="button" id="launch-gun" data-zh="在棋盘上试试">Open on the board</button></div>
+        <figcaption><b data-zh="会发射滑翔机的图案">A pattern that makes gliders</b><p data-zh="1970 年，比尔·戈斯珀与麻省理工学院的伙伴找到了这个图案。图中的大团格子留在原地，一次次放出小滑翔机。">Bill Gosper’s group at MIT found this pattern in 1970. The large cluster stays in place and launches little gliders.</p>
+          <small data-noread><a href="https://commons.wikimedia.org/wiki/File:Game_of_life_glider_gun.png" data-zh="维基共享资源">Wikimedia Commons</a> · Kieff · <span data-zh="公有领域">Public domain</span></small>
+          <div class="life-controls"><button type="button" id="launch-gun" data-zh="回到棋盘看发射">Watch it launch on the board</button></div>
         </figcaption>
       </figure>
     </div>
-    <p class="life-video"><a href="https://www.youtube.com/watch?v=R9Plq-D1gEk" data-zh="听康威讲生命游戏是怎么诞生的（Numberphile，英语）">Watch Conway tell how he invented Life (Numberphile, English)</a></p>
+    <p class="life-video"><a href="https://www.youtube.com/watch?v=R9Plq-D1gEk" data-zh="听康威讲生命游戏是怎么诞生的">Watch Conway tell how he invented Life</a> <small data-noread data-zh="Numberphile · 英语">Numberphile · English</small></p>
+    <div class="life-explain">
+      <h3 data-zh="纸上能做的，电脑也能做">From counters to code</h3>
+      <p data-zh="在纸上，先记下每格的变化，再一起移动棋子。电脑可以每秒重复多次，让人看见长时间才出现的图案。">On paper, mark changes first and then move the counters together. A computer repeats the steps quickly, revealing patterns that take many generations to appear.</p>
+    </div>
     <div class="linkgrid life-links">
       <a class="linkcard" href="../math/fractals.html" data-lab-link><b data-zh="分形">Fractals</b><span data-zh="寻找更小的三角形里藏着的相同图案。">Find the same pattern inside smaller triangles.</span></a>
       <a class="linkcard" href="cs-algorithms.html" data-lab-link><b data-zh="算法">Algorithms</b><span data-zh="用一串清楚的步骤解决问题。">Solve a problem with a clear set of steps.</span></a>
@@ -250,7 +282,7 @@
 
 <section class="wrap" id="check" data-nav="Quiz" data-nav-zh="测验">
   <div class="life-card life-inset">
-    <h2 data-zh="你看出了哪些门道？">What patterns can you explain?</h2>
+    <h2 data-zh="最后的知识挑战">Final knowledge check</h2>
     <div class="game" id="life-quiz">
       <div class="qprog" aria-hidden="true"><div></div></div>
       <p id="quiz-count" class="life-count"></p>
@@ -267,9 +299,11 @@
       <ul>
         <li><a href="https://www.scientificamerican.com/article/mathematical-games-1970-10/" data-zh="马丁·加德纳 1970 年的专栏">Martin Gardner’s 1970 column</a></li>
         <li><a href="https://mathworld.wolfram.com/GameofLife.html" data-zh="MathWorld：生命游戏">MathWorld on the Game of Life</a></li>
+        <li><a href="https://conwaylife.com/wiki/Gosper_glider_gun" data-zh="LifeWiki：戈斯珀滑翔机枪">LifeWiki on the Gosper glider gun</a> · <a href="https://conwaylife.com/wiki/Logic_gate" data-zh="LifeWiki：逻辑门">LifeWiki on logic gates</a></li>
         <li><a href="https://mathworld.wolfram.com/Rule30.html" data-zh="MathWorld：规则 30">MathWorld on Rule 30</a> · <a href="https://mathworld.wolfram.com/Rule90.html" data-zh="MathWorld：规则 90">MathWorld on Rule 90</a></li>
         <li><a href="https://www.red3d.com/cwr/boids/" data-zh="克雷格·雷诺兹的群体运动模型">Craig Reynolds’s Boids model</a></li>
         <li><a href="https://arxiv.org/abs/1201.5827" data-zh="蚂蚁气味路径实验">Ant scent-trail experiment</a> · <a href="https://ir.library.osaka-u.ac.jp/repo/ouka/all/93262/NewJPhys_10_033001.pdf" data-zh="环形道路堵车实验">Ring-road traffic experiment</a></li>
+        <li><a href="https://doi.org/10.1371/journal.pone.0094351" data-zh="姜锐等人的 25 辆车跟驰实验">Rui Jiang and colleagues’ 25-car experiment</a></li>
         <li><a href="https://csteachers.org/wp-content/uploads/2025/03/2017-csta-k-12-standards-progression-chart.pdf" data-zh="美国课程衔接：CSTA 2-AP-10（2017 年版）">US curriculum connection (enrichment): CSTA 2-AP-10 (2017)</a><p data-zh="用流程图表示细胞更新算法，并用不同图案检验。练习用局部规则理解整个系统。">Use a flowchart to describe cell updates, then test it with several patterns. Explore how local rules shape a system.</p></li>
         <li><a href="https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582361024968.pdf" data-zh="中国课程衔接：《义务教育信息科技课程标准（2022 年版）》">China curriculum connection: Compulsory Education Information Technology Standards (2022)</a><p data-zh="信息科技课外拓展：用流程图描述算法。">Information technology enrichment. Describe an algorithm with a flowchart.</p></li>
       </ul>

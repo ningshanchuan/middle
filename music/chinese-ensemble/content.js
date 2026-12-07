@@ -127,9 +127,10 @@
   const notes = [1, 2, 3, 5, 6].map((note, i) => pair(note + ' · ' + ['Do', 'Re', 'Mi', 'Sol', 'La'][i], '简谱 ' + note));
   const holes = Array.from({length: 6}, (_, i) => pair('Hole ' + (i + 1), '第 ' + (i + 1) + ' 孔'));
   const guqin = pair('Guqin', '古琴');
+  const commons = 'https://commons.wikimedia.org/wiki/File:';
   const rounds = [
     {
-      instrument: 'erhu', page: '%E4%BA%8C%E6%B3%89%E6%98%A0%E6%9C%88.ogg', seconds: 10,
+      instrument: 'erhu', source: commons + '%E4%BA%8C%E6%B3%89%E6%98%A0%E6%9C%88.ogg', seconds: 10,
       clue: pair('A long note glides in pitch. The player draws hair across strings.', '长音在滑动。演奏者用弓毛擦过琴弦。'),
       fix: pair('Listen for the long, sliding notes of a bowed string.', '留意弓弦乐器拉出的长音和滑音。'),
       fact: pair('Erhu. A moving bow carries the long notes in “Moon Reflected in Erquan Spring.”', '是二胡。《二泉映月》里的长音是拉弓拉出来的。'),
@@ -137,27 +138,27 @@
       license: 'CC BY-SA 4.0', terms: 'https://creativecommons.org/licenses/by-sa/4.0/'
     },
     {
-      instrument: 'pipa', page: 'Pipa_-_sound.ogg', seconds: 8,
+      instrument: 'pipa', source: 'https://freesound.org/people/xserra/sounds/162087/', seconds: 8,
       clue: pair('Quick, clear plucks come from a pear-shaped instrument with frets.', '声音短促清脆，来自一件梨形的、有琴品的弹拨乐器。'),
       fix: pair('Listen for sharp attacks. Each pluck starts a new sound.', '听一听每个音清脆的开头。每拨一下，就有一个新音。'),
       fact: pair('Pipa. Fingers give these strings a bright, quick attack.', '是琵琶。手指拨弦时，每个音的开头都短促清亮。'),
-      credit: pair('Pipa sound · Francesc Fort', '琵琶音色 · Francesc Fort'),
-      license: 'CC BY-SA 4.0', terms: 'https://creativecommons.org/licenses/by-sa/4.0/'
+      credit: pair('Pipa recital at the Central Conservatory of Music, Beijing · recorded by xserra', '中央音乐学院琵琶演奏会片段 · xserra 录音'),
+      license: 'CC BY 4.0', terms: 'https://creativecommons.org/licenses/by/4.0/'
     },
     {
-      instrument: 'dizi', page: 'DiZi_Chinese_Flute_Sample.ogg', seconds: 8,
+      instrument: 'dizi', source: 'https://freesound.org/people/CarlosCarty/sounds/427849/', seconds: 8,
       clue: pair('A breathy note has a bright edge. Air moves through a bamboo tube.', '气息声里带着明亮的音色。气流穿过一根竹管。'),
       fix: pair('Listen for the airy sound of breath and the bright buzz.', '留意气流声，还有那一点明亮的嗡鸣。'),
       fact: pair('Dizi. Air in the tube and the vibrating membrane give it that color.', '是笛子。竹管里的空气和笛膜一起振动，形成这种音色。'),
-      credit: pair('Dizi sample · Gorgoroth6669', '笛子音色 · Gorgoroth6669'),
-      license: 'CC0 1.0', terms: 'https://creativecommons.org/publicdomain/zero/1.0/'
+      credit: pair('Dizi solo · performed and recorded by Carlos Carty', '笛子独奏片段 · Carlos Carty 演奏并录音'),
+      license: 'CC BY 4.0', terms: 'https://creativecommons.org/licenses/by/4.0/'
     },
     {
-      instrument: 'guqin', page: 'Jiu_Kuang.ogg', seconds: 10,
+      instrument: 'guqin', source: commons + 'Jiu_Kuang.ogg', seconds: 10,
       clue: pair('The player plucks a seven-string instrument with thirteen small markers.', '演奏者拨动一件有七根弦、十三个徽位的乐器。'),
       fix: pair('Listen for rounded plucks. Think back to the string with thirteen markers.', '听听圆润的拨弦声。想一想哪件乐器有十三个徽位。'),
       fact: pair('Guqin. Listen for the space between the plucks in this recording of “Jiu Kuang.”', '是古琴。听听这段《酒狂》中，拨弦之后留下的空隙。'),
-      credit: pair('Jiu Kuang · Charlie Huang', '《酒狂》· Charlie Huang'),
+      credit: pair('Jiu Kuang on guqin · performed by Charlie Huang', '古琴曲《酒狂》演奏片段 · Charlie Huang'),
       license: 'CC BY 2.5', terms: 'https://creativecommons.org/licenses/by/2.5/'
     }
   ];

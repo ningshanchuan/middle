@@ -159,5 +159,19 @@ window.LinearPond = (() => {
     polygon(ctx, mark, colors.gold, colors.gold, 1);
   }
 
-  return { identity, colors, apply, multiply, mix, circle, line, frame, grid, arrow, polygon, koi, lily, tile };
+  function ripples(f, matrix) {
+    const { ctx, map } = f;
+    const rings = [[[-1.6, .85], [.82, 1.14, 1.48]], [[.8, -1.25], [.68, .96]], [[1.88, 1.75], [.59, .83]]];
+    for (const [[x, y], radii] of rings) {
+      for (const radius of radii) {
+        const arc = Array.from({ length: 31 }, (_, i) => {
+          const angle = .3 + i * .169;
+          return map([x + radius * Math.cos(angle), y + radius * .62 * Math.sin(angle)], matrix);
+        });
+        line(ctx, arc, '#8ae7c946', 1.1);
+      }
+    }
+  }
+
+  return { identity, colors, apply, multiply, mix, circle, line, frame, grid, arrow, polygon, koi, lily, tile, ripples };
 })();

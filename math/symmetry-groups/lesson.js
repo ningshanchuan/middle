@@ -3,12 +3,116 @@
   const $ = Lab.$;
   const L = Lab.L;
   const words = (en, zh) => ({en, zh});
+  const displayed = new WeakMap();
   const show = (id, copy) => {
     const element = $(id), value = L(copy);
-    if (element.textContent !== value) element.textContent = value;
+    if (displayed.get(element) === value) return;
+    displayed.set(element, value);
+    element.textContent = value;
   };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const asReadRows = entries => entries.flatMap(entry => [[entry.en, 'en'], [entry.zh, 'zh']]);
+  const startCrystal = words('Play crystal', '播放雪晶旋转');
+  const pauseCrystal = words('Pause crystal', '暂停雪晶旋转');
+
+  function onFirstView(element, play) {
+    if (!window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      if (!reduced.matches) play();
+    }, {threshold: .35});
+    observer.observe(element);
+  }
+
+  function setupCrystal() {
+    const stage = $('#crystalStage'), crystal = $('#crystalSpin');
+    const slider = $('#crystalAngle'), output = $('#crystalDegrees'), play = $('#crystalPlay');
+    let angle = 0, animation = 0, playing = false, visible = !window.IntersectionObserver;
+
+    function draw(degrees) {
+      angle = degrees;
+      crystal.setAttribute('transform', 'rotate(' + degrees + ')');
+      const rounded = Math.round(degrees);
+      if (+slider.value !== rounded) slider.value = rounded;
+      const label = rounded + '°';
+      if (output.value !== label) {
+        output.value = label;
+        slider.setAttribute('aria-valuetext', label);
+      }
+    }
+    function stop() {
+      cancelAnimationFrame(animation);
+      animation = 0;
+    }
+    function turn(target, loop = false) {
+      if (reduced.matches) {
+        draw(target);
+        return;
+      }
+      const from = angle, start = performance.now();
+      const duration = loop ? 2100 : 420;
+      function frame(now) {
+        const time = Math.min(1, Math.max(0, (now - start) / duration));
+        const phase = Math.min(1, time / (loop ? .73 : 1));
+        const eased = (1 - Math.cos(Math.PI * phase)) / 2;
+        draw(from + (target - from) * eased);
+        if (time < 1) animation = requestAnimationFrame(frame);
+        else {
+          animation = 0;
+          if (loop && playing && visible) next(true);
+        }
+      }
+      animation = requestAnimationFrame(frame);
+    }
+    function next(loop) {
+      if (angle === 360) draw(0);
+      turn((Math.floor(angle / 60) + 1) * 60, loop);
+    }
+    function updatePlay() {
+      show('#crystalPlay', playing ? pauseCrystal : startCrystal);
+    }
+    function pause() {
+      playing = false;
+      stop();
+      updatePlay();
+    }
+    function resume() {
+      playing = true;
+      updatePlay();
+      if (visible && !animation) next(true);
+    }
+    play.onclick = () => {
+      if (playing) pause();
+      else if (reduced.matches) next(false);
+      else resume();
+    };
+    $('#crystalStep').onclick = () => {
+      pause();
+      next(false);
+    };
+    slider.oninput = () => {
+      const value = +slider.value;
+      pause();
+      draw(value);
+    };
+    function motionPreference() {
+      if (reduced.matches) pause();
+      play.hidden = reduced.matches;
+    }
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (!playing) return;
+        if (visible && !animation) next(true);
+        else if (!visible) stop();
+      }, {threshold: .15}).observe(stage);
+    }
+    reduced.addEventListener('change', motionPreference);
+    Lab.onLang(updatePlay);
+    motionPreference();
+    if (!reduced.matches) resume();
+  }
 
   const shapes = [
     {sides: 3, angle: -90, name: words('Equilateral triangle (D₃)', '正三角形（D₃）'),
@@ -171,17 +275,6 @@
     return words('Move ' + index + '. ' + name.en, '第 ' + index + ' 步。' + name.zh);
   };
 
-  const fitOptions = [
-    words('Pick a guess', '选一个猜想'),
-    words('It will match', '会重合'),
-    words('It will miss', '不会重合')
-  ];
-  const promises = [
-    words('★ You called it!', '★ 猜对了！'),
-    words('Try watching the outline.', '再仔细看看虚线轮廓。'),
-    words('Watch the outline.', '看看虚线轮廓。')
-  ];
-  const tileFit = words('The corner moved. The outline still fits. A move like this is a symmetry.', '顶点换了位置，轮廓却仍然重合。这样的变换叫对称变换。');
   const tileReset = words('Back at the start. Try another turn or flip.', '回到起点了。再试试旋转或翻折。');
   const cornerNames = [words('Top left', '左上角'), words('Top right', '右上角'), words('Bottom right', '右下角'), words('Bottom left', '左下角')];
   const cornerOf = move => mod(move.turn + Number(move.flip), 4);
@@ -192,19 +285,17 @@
     : words(angle + '°. The outline fits.', angle + '°，轮廓刚好重合。');
 
   function setupMachine() {
-    const select = $('#shapeSelect'), guess = $('#tileGuess'), scrub = $('#scrubTile');
-    const turn = $('#turnTile'), flip = $('#flipTile'), reset = $('#resetTile'), details = $('#tileDetails');
-    let shape = square, pose = identity, history = [], explored = false, locked = false;
+    const select = $('#shapeSelect'), scrub = $('#scrubTile');
+    const turn = $('#turnTile'), flip = $('#flipTile'), reset = $('#resetTile');
+    let shape = square, pose = identity, history = [], locked = false;
     let angle = null, status = noMoves;
     makeTile('tile', shape, 86);
     function render() {
       show('#turnTile', turnButton(shape.sides));
-      $('#tilePrediction').hidden = explored;
-      flip.hidden = $('#tileExtras').hidden = !explored;
       show('#tileNow', status);
       show('#shapeCount', shape.count);
       show('#tilePoint', shape === square ? pointText(pose) : otherPoint);
-      $('#tilePoint').hidden = angle !== null;
+      $('#tilePoint').style.visibility = angle === null ? '' : 'hidden';
       $('#tileAngle').textContent = scrub.value + '°';
       scrub.setAttribute('aria-valuetext', L(scrubCopy(shape.sides, +scrub.value)));
       const recent = history.slice(-8).map(move => describe(move, shape.sides)[0]).join(' → ');
@@ -232,8 +323,7 @@
       try {
         pose = await animateMove('tile', pose, move, shape.sides);
         history.push(move);
-        status = explored ? machineState(pose, shape.sides) : join(promises[+guess.value === 1 ? 0 : +guess.value === 2 ? 1 : 2], tileFit);
-        explored = true;
+        status = machineState(pose, shape.sides);
       } finally {
         locked = false;
         select.disabled = scrub.disabled = false;
@@ -254,15 +344,6 @@
       status = scrubCopy(shape.sides, angle);
       render();
     };
-    details.ontoggle = () => {
-      if (!details.open && angle !== null) {
-        angle = null;
-        scrub.value = '0';
-        drawPose('tile', pose, shape.sides);
-        status = machineState(pose, shape.sides);
-        render();
-      }
-    };
     turn.onclick = () => step(quarter);
     flip.onclick = () => step(mirror);
     reset.onclick = () => { if (!locked) restart(); };
@@ -270,11 +351,10 @@
       const firstLoad = select.options.length === 0;
       translateSelect(select, shapes.map(item => item.name));
       if (firstLoad) select.value = '1';
-      translateSelect(guess, fitOptions);
       render();
     });
-    return () => [status, ...(explored ? [shape.name, shape.count] : []),
-      ...(angle === null && shape === square ? [pointText(pose)] : []),
+    return () => [status, shape.name, shape.count,
+      ...(angle === null ? [shape === square ? pointText(pose) : otherPoint] : []),
       ...history.slice(-8).map((move, index) => historyStep(index + 1, move, shape.sides))];
   }
 
@@ -282,16 +362,10 @@
   const tableProgress = count => count === 64
     ? words('★ All 64 cells discovered!', '★ 64 格全部填完了！')
     : words(count + ' of 64 cells discovered', '已发现 ' + count + ' / 64 格');
-  const pickPair = words('Take a guess, then play both moves.', '先猜一猜，再播放这两步。');
+  const pickPair = words('Ready at the starting corner.', 'A 点已回到起始角。');
   const waitPair = words('Follow the gold A.', '盯住金色的 A 点。');
   const tableReset = words('Table cleared. Pick two moves to start again.', '表格已清空。选两步重新开始。');
-  const chooseTurn = words('Choose a corner', '选一个角');
   const landing = point => words('A lands at ' + point.en.toLowerCase() + '.', 'A 点落在' + point.zh + '。');
-  const pairGuessCopy = [
-    words('Here’s where it lands.', '看看 A 点落在哪里。'),
-    words('★ Good prediction!', '★ 猜对了！'),
-    words('Look at the second move again.', '可以再看看第二步。')
-  ];
   const orderExamples = [[1, 4], [4, 1]];
   const movesName = index => squareOptionLabels[index];
   function pairPlan(first, second) {
@@ -317,24 +391,24 @@
     return join(words(plan.en + '.', plan.zh + '。'), landing(cornerNames[cornerOf(squareMoves[product(first, second)])]));
   }
   function setupTable() {
-    const firstSelect = $('#firstMove'), secondSelect = $('#secondMove'), guess = $('#pairGuess');
+    const firstSelect = $('#firstMove'), secondSelect = $('#secondMove');
     const board = $('#cayley'), body = document.createElement('tbody'), head = document.createElement('thead');
     const found = new Map();
     const controls = [$('#runPair'), $('#runFromTable'), $('#swapPair'), $('#resetTable')];
     const tabs = [$('#showTurns'), $('#showFlips')];
     const labels = squareMoves.map(move => moveLabel(move, 4));
-    let first = 1, second = 4, bank = 1, locked = false, outcome, prediction = 0;
-    let tableStatus, compared = false, hasRun = false, focusCell = [1, 0];
+    let first = 1, second = 4, bank = 1, locked = false, outcome;
+    let tableStatus, interacted = false, focusCell = [1, 0];
     makeTile('pair', square, 70);
     board.append(head, body);
 
     function selectPair(a, b) {
       if (locked) return;
+      interacted = true;
       first = a;
       second = b;
       bank = Math.floor(b / 4);
       focusCell = [a, b % 4];
-      guess.value = '0';
       outcome = tableStatus = undefined;
       drawPose('pair', identity, 4);
       render();
@@ -372,7 +446,7 @@
     function visibleResult() {
       if (locked) return waitPair;
       if (outcome === undefined) return pickPair;
-      return join(pairGuessCopy[prediction && (prediction - 1 === cornerOf(squareMoves[outcome]) ? 1 : 2)], landing(cornerNames[cornerOf(squareMoves[outcome])]));
+      return landing(cornerNames[cornerOf(squareMoves[outcome])]);
     }
     function render() {
       firstSelect.value = first;
@@ -381,22 +455,19 @@
       show('#tableCount', tableProgress(found.size));
       show('#pairResult', visibleResult());
       show('#tableResult', tableStatus || pairPlan(first, second));
-      $('#swapPair').hidden = $('#readTable').hidden = !hasRun;
-      $('#orderCompare').hidden = !orderExamples.some(([a, b]) => found.has(a * 8 + b));
-      $('#orderWhy').hidden = !compared;
       orderExamples.forEach(([a, b], index) => {
         const element = $(index ? '#flipTurn' : '#turnFlip');
-        element.hidden = !found.has(a * 8 + b);
-        element.textContent = L(comparisonCopy(a, b));
+        show(index ? '#flipTurn' : '#turnFlip', comparisonCopy(a, b));
+        element.classList.toggle('sym-active-order', first === a && second === b);
       });
       renderGrid();
     }
-    async function run() {
+    async function run(record = true) {
       if (locked) return;
       locked = true;
-      prediction = +guess.value;
+      interacted ||= record;
       controls.forEach(button => button.setAttribute('aria-disabled', 'true'));
-      firstSelect.disabled = secondSelect.disabled = guess.disabled = true;
+      firstSelect.disabled = secondSelect.disabled = true;
       drawPose('pair', identity, 4);
       tableStatus = waitPair;
       render();
@@ -404,14 +475,12 @@
         const mid = await animateMove('pair', identity, squareMoves[first], 4);
         const end = await animateMove('pair', mid, squareMoves[second], 4);
         outcome = moveIndex(end, 4);
-        found.set(first * 8 + second, outcome);
+        if (record) found.set(first * 8 + second, outcome);
         tableStatus = pairCopy(first, second, outcome);
-        compared ||= orderExamples.every(([a, b]) => found.has(a * 8 + b));
-        hasRun = true;
       } finally {
         locked = false;
         controls.forEach(button => button.removeAttribute('aria-disabled'));
-        firstSelect.disabled = secondSelect.disabled = guess.disabled = false;
+        firstSelect.disabled = secondSelect.disabled = false;
         render();
       }
     }
@@ -436,23 +505,26 @@
         renderGrid();
       };
     });
-    $('#runPair').onclick = $('#runFromTable').onclick = run;
-    $('#swapPair').onclick = () => selectPair(second, first);
+    $('#runPair').onclick = $('#runFromTable').onclick = () => run();
+    $('#swapPair').onclick = () => {
+      if (locked) return;
+      selectPair(second, first);
+      run();
+    };
     $('#resetTable').onclick = () => {
       if (locked) return;
       found.clear();
-      compared = false;
       selectPair(1, 4);
       tableStatus = tableReset;
       render();
     };
     Lab.onLang(() => {
       for (const select of [firstSelect, secondSelect]) translateSelect(select, squareOptionLabels);
-      translateSelect(guess, [chooseTurn, ...cornerNames]);
       render();
     });
+    onFirstView($('#pairStage'), () => { if (!interacted) run(false); });
     return () => [pairPlan(first, second), visibleResult(), tableProgress(found.size),
-      ...(tableStatus ? [tableStatus] : []), ...orderExamples.filter(([a, b]) => found.has(a * 8 + b)).map(([a, b]) => comparisonCopy(a, b))];
+      ...(tableStatus ? [tableStatus] : []), ...orderExamples.map(([a, b]) => comparisonCopy(a, b))];
   }
 
   const motifs = [
@@ -480,15 +552,15 @@
     words('Wallpaper repeats in two directions. This one repeats across and down.', '平面图案沿两个不平行的方向重复。这个图案可以横着铺，也可以竖着铺。')
   ];
   const patternTurns = [words('Add half-turns', '加入旋转半周的副本'), words('Add quarter-turns', '加入旋转四分之一圈的副本')];
-  const patternOptions = [fitOptions[0], words('Same design', '花纹不变'), words('Different design', '花纹会变')];
   const slideCopy = words('A matching copy slid into the frame. This move is called a translation.', '一模一样的花纹滑进了金框。这样的移动叫平移。');
-  const slideFeedback = [promises[0], words('Look at the copy that slid in.', '看看滑进金框的那一格。'), words('The design matches again.', '框里的花纹还是一样。')];
   const patternWatching = words('Watch the white outline move one repeat.', '看白框向右移动一格。');
+  const patternBetween = words('The motif is between repeats.', '纹样正在向下一格移动。');
   const patternEdit = words('Try another slide with your new pattern.', '用新图案再试一次平移。');
   const copyCount = count => words(count + (count === 1 ? ' stamp in each repeat.' : ' stamps in each repeat.'), '每个单元有 ' + count + ' 个纹样。');
+  const repeats = count => words(count + (count === 1 ? ' repeat' : ' repeats'), count + ' 格');
 
   function setupStudio() {
-    const select = $('#motifSelect'), guess = $('#patternGuess');
+    const select = $('#motifSelect'), offset = $('#patternOffset'), distance = $('#patternDistance');
     const reflect = $('#patternMirror'), turn = $('#patternTurn');
     const slide = $('#slidePattern'), field = $('#patternField'), tracer = $('#movingUnit');
     const modeButtons = [$('#stripPattern'), $('#planePattern')];
@@ -503,14 +575,13 @@
       }
     }
     $('#fishTiles').innerHTML = tiles.join('');
-    let mode = 0, animations = [], explored = false, status = copyCount(1), copies = 1;
+    let mode = 1, animation = 0, interacted = false, status = copyCount(8), copies = 8;
     function render() {
       const motif = motifs[+select.value];
       modeButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === mode)));
       show('#patternTurnLabel', patternTurns[mode]);
       show('#patternModeText', patternModes[mode]);
       show('#patternMotifText', motif.note);
-      $('#studioExtras').hidden = !explored;
       fish.hidden = motif !== motifs[2];
       const amount = turn.checked ? (mode ? 4 : 2) : 1;
       copies = amount * (reflect.checked ? 2 : 1);
@@ -530,28 +601,48 @@
       show('#slideResult', status);
     }
     function stopSlide() {
-      for (const animation of animations) animation.cancel();
-      animations = [];
+      cancelAnimationFrame(animation);
+      animation = 0;
       tracer.setAttribute('hidden', '');
       slide.removeAttribute('aria-disabled');
     }
+    function movePattern(value) {
+      const tick = Math.round(value / 5) * 5;
+      const count = tick / 100;
+      if (+offset.value !== tick) offset.value = tick;
+      if (Number(distance.value) !== count) {
+        distance.value = count;
+        offset.setAttribute('aria-valuetext', L(repeats(count)));
+      }
+      const transform = 'translate(' + 96 * value / 100 + ' 0)';
+      field.setAttribute('transform', transform);
+      tracer.setAttribute('transform', transform);
+    }
     function edit() {
+      interacted = true;
       stopSlide();
-      guess.value = '0';
       render();
       status = join(copyCount(copies), patternEdit);
       show('#slideResult', status);
     }
-    slide.onclick = () => {
-      if (animations.length) return;
-      const result = join(slideFeedback[+guess.value === 1 ? 0 : +guess.value === 2 ? 1 : 2], slideCopy);
+    offset.oninput = () => {
+      interacted = true;
+      stopSlide();
+      const value = +offset.value;
+      movePattern(value);
+      status = value === 100 ? slideCopy : value === 0 ? copyCount(copies) : patternBetween;
+      show('#slideResult', status);
+    };
+    function slideRepeat() {
+      if (animation) return;
+      movePattern(0);
       function finish() {
         stopSlide();
-        explored = true;
-        status = result;
+        movePattern(100);
+        status = slideCopy;
         render();
       }
-      if (reduced.matches || !field.animate) {
+      if (reduced.matches) {
         finish();
         return;
       }
@@ -559,10 +650,20 @@
       show('#slideResult', status);
       slide.setAttribute('aria-disabled', 'true');
       tracer.removeAttribute('hidden');
-      animations = [field, tracer].map(element => element.animate(
-        [{transform: 'translateX(0)'}, {transform: 'translateX(96px)'}],
-        {duration: 650, easing: 'ease-in-out'}));
-      animations[0].onfinish = finish;
+      const start = performance.now();
+      function frame(now) {
+        const time = Math.min(1, Math.max(0, (now - start) / 650));
+        if (time === 1 || reduced.matches) finish();
+        else {
+          movePattern(50 * (1 - Math.cos(Math.PI * time)));
+          animation = requestAnimationFrame(frame);
+        }
+      }
+      animation = requestAnimationFrame(frame);
+    }
+    slide.onclick = () => {
+      interacted = true;
+      slideRepeat();
     };
     reflect.onchange = turn.onchange = select.onchange = edit;
     modeButtons.forEach((button, index) => {
@@ -572,40 +673,41 @@
       };
     });
     $('#resetPattern').onclick = () => {
-      mode = 0;
-      select.value = '0';
-      reflect.checked = turn.checked = false;
+      mode = 1;
+      select.value = '1';
+      reflect.checked = turn.checked = true;
+      movePattern(0);
       edit();
     };
     Lab.onLang(() => {
+      const initial = select.options.length === 0;
       translateSelect(select, motifs.map(motif => motif.name));
-      translateSelect(guess, patternOptions);
+      if (initial) select.value = '1';
+      offset.setAttribute('aria-valuetext', L(repeats(+offset.value / 100)));
       render();
     });
-    return () => [status, ...(explored ? [patternModes[mode], motifs[+select.value].name, motifs[+select.value].note] : []),
+    onFirstView($('#patternStage'), () => { if (!interacted) slideRepeat(); });
+    return () => [status, patternModes[mode], motifs[+select.value].name, motifs[+select.value].note,
       ...(fish.hidden ? [] : [fishCaption])];
   }
 
   const goal = Array.from({length: 16}, (_, index) => (index + 1) % 16);
   const starts = [[...goal.slice(0, 13), 0, 14, 15], [...goal.slice(0, 13), 15, 14, 0]];
   const puzzlePrompts = [
-    words('Try sliding 14 into the space. Can you find the last move?', '先把 14 滑进空格。你能找到最后一步吗？'),
+    words('Slide 14, then 15, to bring the tiles home.', '先滑动 14，再滑动 15，数字块就都归位了。'),
     words('Only 14 and 15 have traded places. Try a few slides.', '只有 14 和 15 换了位置。试着滑动几步。')
   ];
-  const puzzleOptions = [fitOptions[0], words('Yes, it can be solved', '可以复原'), words('No, it can’t be solved', '无法复原')];
   const puzzleSolved = words('★ Solved! Every tile is in order.', '★ 解开了！数字块都排好了。');
   const illegalSlide = words('Try a tile touching the space along an edge.', '试试和空格共边的数字块。');
   const puzzleMove = tile => words('Slid tile ' + tile + '.', '数字块 ' + tile + ' 滑进了空格。');
   const parityWord = odd => odd ? words('The sum is odd.', '和是奇数。') : words('The sum is even.', '和是偶数。');
-  const puzzleWhy = words('The goal has an odd sum. The swapped board stays even after every legal slide.', '目标的和是奇数。换过数字块的开局，无论怎么合法滑动，和都是偶数。');
-  const puzzleFeedback = [words('Here’s the trick.', '谜底就在这里。'), words('It looks close. Check the sum after each slide.', '看起来只差一点。每滑一步，都可以看看两数之和。'), promises[0]];
   const emptySlot = words('Empty space', '空格');
   const tileName = (tile, adjacent) => adjacent ? words('Slide tile ' + tile, '滑动数字块 ' + tile) : words('Tile ' + tile, '数字块 ' + tile);
   const inversionCount = n => words('Inversions: ' + n + '.', '逆序数为 ' + n + '。');
   const blankCount = n => words('Blank row from bottom: ' + n + '.', '空格在倒数第 ' + n + ' 行。');
   const sumCount = n => words('Sum: ' + n + '.', '两数之和为 ' + n + '。');
   function setupPuzzle() {
-    const play = $('#puzzleBoard'), guess = $('#puzzleGuess');
+    const play = $('#puzzleBoard');
     const presets = [$('#nearPuzzle'), $('#swappedPuzzle')];
     const buttons = goal.map(() => {
       const button = document.createElement('button');
@@ -613,7 +715,7 @@
       return button;
     });
     play.replaceChildren(...buttons);
-    let tiles, mode, status, inversions, blankFromBottom, focusIndex, answer;
+    let tiles, mode, status, inversions, blankFromBottom, focusIndex;
     const row = index => Math.floor(index / 4);
     function legal(index, empty) {
       return Math.abs(row(index) - row(empty)) + Math.abs(index % 4 - empty % 4) === 1;
@@ -629,9 +731,6 @@
       });
       blankFromBottom = 4 - row(blank);
       show('#puzzleStatus', status);
-      $('#puzzlePrediction').hidden = mode !== 1 || !!answer;
-      $('#parityPanel').hidden = !answer;
-      if (answer) show('#parityAnswer', answer);
       show('#parityNow', parityWord((inversions + blankFromBottom) % 2));
       $('#inversions').textContent = inversions;
       $('#blankRow').textContent = blankFromBottom;
@@ -649,8 +748,6 @@
     }
     function load(index) {
       mode = index;
-      answer = undefined;
-      guess.value = '0';
       status = puzzlePrompts[index];
       tiles = starts[index].slice();
       focusIndex = index === 0 ? 14 : 13;
@@ -694,18 +791,10 @@
     };
     presets.forEach((button, index) => { button.onclick = () => load(index); });
     $('#resetPuzzle').onclick = () => load(mode);
-    $('#puzzleReveal').onclick = () => {
-      answer = join(puzzleFeedback[+guess.value], puzzleWhy);
-      render();
-      $('#parityAnswer').focus();
-    };
     load(0);
-    Lab.onLang(() => {
-      translateSelect(guess, puzzleOptions);
-      render();
-    });
-    return () => [status, ...(answer ? [answer, inversionCount(inversions), blankCount(blankFromBottom),
-      sumCount(inversions + blankFromBottom), parityWord((inversions + blankFromBottom) % 2)] : []),
+    Lab.onLang(render);
+    return () => [status, inversionCount(inversions), blankCount(blankFromBottom),
+      sumCount(inversions + blankFromBottom), parityWord((inversions + blankFromBottom) % 2),
       ...[0, 1, 2, 3].map(index => {
         const cells = tiles.slice(index * 4, index * 4 + 4);
         return words('Row ' + (index + 1) + '. ' + cells.map(tile => tile || 'space').join(', ') + '.',
@@ -738,14 +827,14 @@
       page: 'https://commons.wikimedia.org/wiki/File:Snowflake_-_By_Wilson_Bentley_ca._1905_-_MoPA.jpg',
       credit: 'Wilson A. Bentley · MoPA', license: publicDomain,
       kind: words('Snow crystal', '雪晶'),
-      en: 'Wilson Bentley photographed this crystal around 1905 in the US. Compare its six arms. Can you spot small differences?',
-      zh: '约在 1905 年，威尔逊·本特利在美国拍下了这枚雪晶。比较它的六条枝杈，你能找出细节上的差别吗？'
+      en: 'Wilson Bentley photographed this crystal around 1905 in the US. Compare the fine branches on each of its six arms.',
+      zh: '约在 1905 年，威尔逊·本特利在美国拍下了这枚雪晶。比较六条主枝上的细小分叉。'
     },
     {
       type: 'youtube', yt: 'mH0oCDa74tE', credit: '3Blue1Brown', license: 'YouTube',
       kind: words('Video · English', '视频 · 英语'),
-      en: 'Start with the snowflake and square. When does swapping the moves change the result?',
-      zh: '先看影片开头的雪花和方砖。什么时候交换操作顺序，会得到不同的结果？'
+      en: 'Watch the snowflake and square. Follow the marked points as the order of moves changes.',
+      zh: '从雪花和方砖看起。交换操作顺序时，留意标记点的位置。'
     }
   ];
   const question = (q, options, explain) => ({q, options, explain, answer: 0});
@@ -816,8 +905,10 @@
   function setupGallery() {
     const gallery = $('#symGallery'), dialog = $('#symMedia'), viewer = $('#mediaView');
     const source = $('#mediaSource'), close = $('#closeMedia');
+    const zoom = $('#mediaZoom'), zoomControls = $('#mediaZoomControls'), zoomValue = $('#mediaZoomValue');
     let index = 0;
     function decorate() {
+      Lab.$$('.lp-credit', gallery).forEach(credit => { credit.dataset.noread = ''; });
       Lab.$$('.lp-card', gallery).forEach((card, i) => {
         const wrap = $('.lp-imgwrap', card), item = photos[i];
         if (!wrap || $('.sym-media-trigger', wrap)) return;
@@ -835,7 +926,10 @@
           cue.setAttribute('aria-hidden', 'true');
           trigger.append(cue);
         }
-        trigger.onclick = () => open(i);
+        trigger.onclick = event => {
+          event.stopPropagation();
+          open(i);
+        };
         wrap.append(trigger);
       });
     }
@@ -852,6 +946,10 @@
     function open(next) {
       index = next;
       const item = photos[index];
+      zoom.value = '100';
+      zoom.oninput();
+      zoomControls.hidden = Boolean(item.yt);
+      viewer.classList.toggle('sym-photo-view', !item.yt);
       source.href = item.yt ? 'https://www.youtube.com/watch?v=' + item.yt : item.page;
       if (item.yt && location.protocol !== 'file:') {
         const frame = document.createElement('iframe');
@@ -863,9 +961,11 @@
         const img = new Image();
         img.referrerPolicy = 'no-referrer';
         img.onerror = () => {
+          if (viewer.firstElementChild !== img) return;
           const note = document.createElement('p');
           note.textContent = L(mediaRecovery);
           viewer.replaceChildren(note);
+          zoomControls.hidden = true;
         };
         img.src = item.yt ? 'https://i.ytimg.com/vi/' + item.yt + '/hqdefault.jpg' : item.full || item.src;
         viewer.replaceChildren(img);
@@ -874,6 +974,13 @@
       dialog.showModal();
       close.focus();
     }
+    zoom.oninput = () => {
+      zoomValue.value = zoom.value + '%';
+      zoom.setAttribute('aria-valuetext', zoomValue.value);
+      viewer.style.setProperty('--photo-zoom', zoom.value + '%');
+      viewer.scrollLeft = (viewer.scrollWidth - viewer.clientWidth) / 2;
+      viewer.scrollTop = (viewer.scrollHeight - viewer.clientHeight) / 2;
+    };
     close.onclick = () => dialog.close();
     dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
     dialog.onclose = () => {
@@ -887,7 +994,7 @@
     decorate();
     new MutationObserver(decorate).observe(gallery, {childList: true, subtree: true});
     Lab.onLang(() => { if (dialog.open) renderCaption(); });
-    return () => photos.flatMap(item => [item.kind, item, mediaCredit(item), mediaLabel(item)]);
+    return () => photos.flatMap(item => [item.kind, item, mediaLabel(item)]);
   }
 
   const quizPositive = words('★ You got it.', '★ 答对了。');
@@ -930,15 +1037,15 @@
 
   function registerReading(panels) {
     const reading = [
-      noMoves, tileReset, footerCopy, voiceLabel, Lab.UI.theme, ...fitOptions, ...cornerNames, chooseTurn, ...patternOptions, ...puzzleOptions,
-      ...promises.map(item => join(item, tileFit)),
+      noMoves, tileReset, otherPoint, footerCopy, voiceLabel, Lab.UI.theme, startCrystal, pauseCrystal,
       ...squareOptionLabels, pickPair, waitPair, tableReset,
-      ...cornerNames.flatMap(point => pairGuessCopy.map(item => join(item, landing(point)))),
+      ...cornerNames.map(landing),
       ...orderExamples.map(([a, b]) => comparisonCopy(a, b)),
-      ...patternModes, ...patternTurns, ...slideFeedback.map(item => join(item, slideCopy)), patternWatching,
+      ...patternModes, ...patternTurns, slideCopy, patternWatching, patternBetween,
+      ...Array.from({length: 21}, (_, value) => repeats(value / 20)),
       ...[1, 2, 4, 8].flatMap(count => [copyCount(count), join(copyCount(count), patternEdit)]),
       ...motifs.flatMap(item => [item.name, item.note]),
-      ...puzzlePrompts, puzzleSolved, illegalSlide, ...puzzleFeedback.map(item => join(item, puzzleWhy)),
+      ...puzzlePrompts, puzzleSolved, illegalSlide,
       parityWord(true), parityWord(false), emptySlot, mediaOpen, mediaSource, videoSource, mediaRecovery,
       ...goal.filter(Boolean).flatMap(tile => [words(String(tile), String(tile)), puzzleMove(tile), tileName(tile, true), tileName(tile, false)]),
       ...Array.from({length: 106}, (_, n) => inversionCount(n)),
@@ -972,9 +1079,13 @@
     for (let s = 0; s <= quiz.length; s++) reading.push(format(Lab.UI.done, {s, t: quiz.length}));
 
     // Register closed challenges and controls as well as the visible reading blocks.
+    const bilingualHead = $('.sym-hero h1');
+    const plain = markup => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
     Lab.readAll(() => asReadRows([
       ...reading, ...Object.values(panels).flatMap(readPanel => readPanel()),
+      words(plain(bilingualHead.dataset.enHtml), plain(bilingualHead.dataset.zhHtml)),
       ...Lab.$$('main [data-zh], .sym-hero [data-zh]')
+        .filter(el => !el.closest('[data-noread]'))
         .map(el => words(el.dataset.en ?? el.textContent, el.dataset.zh))
     ]));
     Lab.registerPool(asReadRows(quiz.flatMap(item => [item.q, ...item.options, item.explain])));
@@ -991,6 +1102,7 @@
   }
   Lab.ready(() => {
     Lab.onLang(translateSharedControls);
+    setupCrystal();
     const panels = {machine: setupMachine(), table: setupTable(), patterns: setupStudio(),
       puzzle: setupPuzzle(), gallery: setupGallery()};
     Lab.$$('.sym-listen').forEach(button => {

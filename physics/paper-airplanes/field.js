@@ -77,11 +77,11 @@ window.PaperField = (() => {
         [origin + x * sx - z * lateral, ground - x * (height * .21 / scale.x) - h * sy + z * lateral * .63] :
         [origin + x * sx, ground - h * sy];
       palette = theme ? {
-        sky: '#111e34', glow: '#364352', hillFar: '#324b5b', hillNear: '#28474d', turf: '#1a3b3b',
+        sky: '#101c35', glow: '#766168', hillFar: '#46586b', hillNear: '#2d474f', turf: '#1a3b3b',
         runway: '#326057', grid: '#658d7d', sun: '#eecb9a', ink: '#f8e9cf', trace: '#ffc098', old: '#8bd3ff',
         marker: '#ffc098', cloud: '#ccd7d1', lift: '#ffc480', drag: '#8de5db', weight: '#faf3e4'
       } : {
-        sky: '#a8cdc9', glow: '#fff2d7', hillFar: '#93b3a8', hillNear: '#779f93', turf: '#3b7064',
+        sky: '#9fc7cb', glow: '#ffe4b7', hillFar: '#9caeaa', hillNear: '#678f85', turf: '#365f55',
         runway: '#375f58', grid: '#a6c1b0', sun: '#fff0bd', ink: '#193e40', trace: '#a52e16', old: '#1d5692',
         marker: '#fff2cf', cloud: '#fff6e2', lift: '#a63719', drag: '#085d58', weight: '#1b3344'
       };
@@ -94,13 +94,16 @@ window.PaperField = (() => {
       sky.addColorStop(1, palette.glow);
       bg.fillStyle = sky;
       bg.fillRect(0, 0, width, height);
-      const sun = [width * .73, height * .32];
-      const sunRadius = Math.min(width * .09, height * .094);
-      bg.globalAlpha = theme ? .15 : .25;
-      dot(bg, sun, sunRadius * 1.35, palette.sun);
-      bg.globalAlpha = .87;
+      const sun = [width * .75, height * .38];
+      const sunRadius = Math.min(width * .14, height * .15);
+      const halo = bg.createRadialGradient(...sun, 0, ...sun, sunRadius * 2.35);
+      halo.addColorStop(0, palette.sun + 'd0');
+      halo.addColorStop(.53, palette.sun + '49');
+      halo.addColorStop(1, palette.sun + '00');
+      bg.fillStyle = halo;
+      bg.fillRect(0, 0, width, height);
       dot(bg, sun, sunRadius, palette.sun);
-      bg.globalAlpha = .37;
+      bg.globalAlpha = .45;
       for (const [x, y, f] of [[.18,.26,1],[.53,.37,.71],[.87,.44,.56]]) {
         bg.save();
         bg.translate(x * width, y * height);
@@ -114,7 +117,7 @@ window.PaperField = (() => {
         bg.restore();
       }
       bg.globalAlpha = 1;
-      for (const [color, wave, drift] of [[palette.hillFar, .055, 0], [palette.hillNear, .043, .35]]) {
+      for (const [color, wave, drift] of [[palette.hillFar, .074, 0], [palette.hillNear, .039, .35]]) {
         const ridge = [];
         for (let i = 0; i <= 100; i++) {
           const f = i / 100;
@@ -130,7 +133,10 @@ window.PaperField = (() => {
         for (const z of [-1.2, 0, 1.2]) line(bg, [onGround(-2,z), onGround(end,z)], palette.grid, 1, z ? [] : [6, 8]);
         line(bg, [onGround(0,-1.2),onGround(0,1.2)], palette.marker, 2);
       } else {
-        bg.fillStyle = palette.turf;
+        const foreground = bg.createLinearGradient(0, ground, 0, height);
+        foreground.addColorStop(0, palette.turf);
+        foreground.addColorStop(1, theme ? '#142b32' : '#244744');
+        bg.fillStyle = foreground;
         bg.fillRect(0, ground, width, height - ground);
         bg.fillStyle = palette.runway;
         bg.fillRect(0, ground, width, 9);
@@ -156,7 +162,7 @@ window.PaperField = (() => {
       const dihedral = Math.tan(rad(run.settings.dihedral));
       const anchor = project(p);
       const side = Math.min(1.18, 12 / scale.x) * (width < 470 ? 2.3 : 1.9);
-      const screenSize = width < 470 ? 43 : 52;
+      const screenSize = width < 470 ? 52 : 72;
       const model = ([x, z, h]) => {
         const lateral = z * Math.cos(roll) - h * Math.sin(roll);
         const vertical = z * Math.sin(roll) + h * Math.cos(roll);
@@ -204,6 +210,7 @@ window.PaperField = (() => {
     }
 
     function draw(run, visible, previous, nextView, forceArrows, preview, landingZone = true) {
+      visible = Math.max(0, Math.min(run.points.length - 1, Math.round(visible) || 0));
       const maxX = Math.max(run.end.x, previous?.end.x || 0);
       const maxH = Math.max(run.peak, previous?.peak || 0);
       const x = Math.max(10, Math.ceil((maxX + .7) / 2) * 2);
@@ -235,11 +242,19 @@ window.PaperField = (() => {
         knots.push(project(result.points[finish]));
         return knots;
       };
-      if (previous) line(ctx, path(previous, previous.points.length - 1), palette.old, 2, [6, 5]);
-      if (visible) {
-        const knots = path(run, visible);
-        line(ctx, knots, theme ? '#202a38' : '#fff5dd', 5);
-        line(ctx, knots, palette.trace, 2.3);
+      const underlay = theme ? '#202a38' : '#fff5dd';
+      if (previous) {
+        const comparison = path(previous, previous.points.length - 1);
+        line(ctx, comparison, underlay, 4, [7, 5]);
+        line(ctx, comparison, palette.old, 2, [7, 5]);
+        dot(ctx, comparison.at(-1), 3.2, palette.old, underlay);
+      }
+      const trailEnd = preview ? run.points.length - 1 : visible;
+      if (trailEnd) {
+        const knots = path(run, trailEnd);
+        line(ctx, knots, underlay, 5);
+        line(ctx, knots, palette.trace, 2.7);
+        if (preview) dot(ctx, knots.at(-1), 4, palette.trace, underlay);
       }
       if (preview) {
         const angle = rad(run.settings.angle), start = project(p);
@@ -296,7 +311,7 @@ window.PaperField = (() => {
       return;
     }
     const minSetting = groups[0].setting, maxSetting = groups.at(-1).setting;
-    const maxDistance = Math.max(1, Math.ceil(Math.max(...rows.map(r => r.distance))));
+    const maxDistance = words.maxDistance ?? Math.max(1, Math.ceil(Math.max(...rows.map(r => r.distance))));
     const px = v => left + 8 + (maxSetting === minSetting ? .5 : (v - minSetting) / (maxSetting - minSetting)) * (right - left - 16);
     const py = v => bottom - v / maxDistance * (bottom - top);
     for (let i = 0; i <= 2; i++) {

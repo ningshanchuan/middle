@@ -34,19 +34,16 @@
     attached: words('Flow follows wing', '气流贴着机翼'),
     edge: words('Near lift peak', '接近升力峰值'),
     stalled: words('Stall · flow separates', '失速 · 气流分离'),
-    stallNote: words('See the loops? Air peels away from the wing. Lift drops and drag grows.', '看到涡旋了吗？气流脱离翼面，升力下降，阻力增大。'),
-    angleNote: words('The dashed wing line tilts into the wind. That tilt is the angle of attack.', '看机翼上的虚线。它和迎面气流的夹角叫作迎角。'),
-    introCaption: words('Watch the air behind the wing. Picture a paper plane leaving that trail.', '看着机翼后方的气流，就像在看纸飞机留下的尾迹。'),
-    right: words('★ You spotted the stall. The steeper wing gave less lift.', '★ 你猜到了！机翼抬得更高，升力反而下降了。这就是失速。'),
-    surprise: words('The steeper wing gave less lift. That drop is called a stall.', '机翼抬得更高，升力反而下降了。这就是失速。'),
-    dragCaption: words('Watch the wake behind the wing. Drag pushes right here, along the air’s motion.', '观察机翼后方的尾迹。机翼固定，阻力沿气流方向向右。')
+    stallNote: words('The curls mark separated flow. The wing has lost some lift, and drag is growing.', '卷曲的线表示气流已脱离翼面。升力减小，阻力增大。'),
+    angleNote: words('Try 22°. Watch the flow behind the wing and compare the lift readings.', '试着调到 22°。留意机翼后的气流，再对比升力读数。'),
+    pause: words('Pause motion', '暂停动画'),
+    play: words('Play motion', '播放动画')
   };
 
   const wingShapes = {
     curved: { stall: 15, lift: .24, slope: .074, profile: 'M108 112Q133 74 250 112Q163 122 108 112Z', high: 'M108 112Q164 122 250 112Q176 154 107 129Z', low: 'M108 112Q133 74 250 112Q175 56 112 88Z' },
     symmetric: { stall: 14, lift: 0, slope: .087, profile: 'M108 112Q135 82 250 112Q135 142 108 112Z', high: 'M108 112Q135 142 250 112Q172 163 106 128Z', low: 'M108 112Q135 82 250 112Q172 61 106 96Z' }
   };
-  const wind = { guess: null, verdict: null };
   const degrees = value => words(`${value}°`, `${value}°`);
   const velocity = value => words(`${value} m/s`, `每秒 ${value} 米`);
   const newtons = value => words(`${value} N`, `${value} 牛`);
@@ -107,8 +104,13 @@
     put('#lift', newtons(force.lift.toFixed(1)));
     put('#drag', newtons(force.drag.toFixed(1)));
     put('#flow-state', condition);
-    put('#wind-note', stalled ? windText.stallNote : windText.angleNote);
+    const note = L(stalled ? windText.stallNote : windText.angleNote);
+    if ($('#wind-note').textContent !== note) $('#wind-note').textContent = note;
     $('#wind-wing').style.transform = `rotate(${angle}deg)`;
+    const radians = angle * Math.PI / 180;
+    const arcX = 174 + 48 * Math.cos(radians);
+    const arcY = 112 + 48 * Math.sin(radians);
+    $('#wind-angle-mark').setAttribute('d', angle === 0 ? '' : `M222 112A48 48 0 0 1 ${arcX} ${arcY}`);
     $('#wind-profile').setAttribute('d', shape.profile);
     $('#wind-low').setAttribute('d', shape.low);
     $('#wind-high').setAttribute('d', shape.high);
@@ -120,35 +122,14 @@
       const path = windPath(index, angle, shaped, stalled);
       pair.forEach(node => node.setAttribute('d', path));
     });
-    $('#wind-wake').innerHTML = stalled ? '<path d="M210 90q23-14 41 1t28 15m-34-5c20-10 24 17 10 12m18-3q20-9 35 8m-10 0q13-4 18 7"/>' : '';
+    $('#wind-wake').innerHTML = stalled ? '<path class="wake-curls" d="M199 85c23-13 42 0 35 11-6 9-20 4-15-4m29 10c24-13 39 6 28 9-7 3-12-4-7-7m23 14c17-8 35 1 28 8-6 6-13 1-10-3m-61 2q16-9 31 9t32 8"/>' : '';
     const liftLength = Math.min(67, force.lift * 1.41 + 8);
     $('#wind-lift-arrow').setAttribute('d', force.lift < .05 ? '' : `M170 85v-${liftLength}`);
     $('#wind-drag-arrow').setAttribute('d', `M257 ${112 + angle * 1.18}h${Math.min(57, force.drag * 3.5 + 8)}`);
-    toggleButtons('#wind-guesses', 'data-guess', wind.guess);
-    const revealed = Boolean(wind.verdict);
-    $('#wind-test').hidden = !wind.guess;
-    for (const selector of ['#wind-compare', '#wind-freeplay', '#wind-instruments', '#wind-options', '#wind-why', '#wind-model']) {
-      $(selector).hidden = !revealed;
-    }
-    $('#pressure-key').hidden = !revealed || force.lift < .05;
-    put('#wind-caption', revealed ? windText.dragCaption : windText.introCaption);
+    $('#pressure-key').classList.toggle('is-inactive', force.lift < .05);
     toggleButtons('#wind-views', 'data-angle', shaped && speed === 12 ? angle : null);
-    $('#wind-result').textContent = L(wind.verdict);
   }
 
-  $$('#wind-guesses button').forEach(button => {
-    button.onclick = () => {
-      wind.guess = button.dataset.guess;
-      paintWind();
-    };
-  });
-  $('#wind-test').onclick = () => {
-    $('#airspeed').value = 12;
-    $('#wing-shape').value = 'curved';
-    wind.verdict = wind.guess === 'less' ? windText.right : windText.surprise;
-    $('#attack').value = 22;
-    paintWind();
-  };
   $$('#wind-views button').forEach(button => {
     button.onclick = () => {
       $('#airspeed').value = 12;
@@ -162,25 +143,22 @@
     $(selector).oninput = paintWind;
   }
   $('#wind-reset').onclick = () => {
-    wind.guess = null;
-    wind.verdict = null;
-    $('#attack').value = 14;
+    $('#attack').value = 6;
     $('#airspeed').value = 12;
     $('#wing-shape').value = 'curved';
-    $('#wind-options').open = false;
     paintWind();
   };
 
+  function paintMotion() {
+    const paused = document.body.classList.contains('flight-paused');
+    put('#flight-motion', paused ? windText.play : windText.pause);
+  }
+  $('#flight-motion').onclick = () => {
+    document.body.classList.toggle('flight-paused');
+    paintMotion();
+  };
+
   const droneText = {
-    hover: words('Hold the drone still', '让无人机悬停'),
-    climb: words('Lift the drone higher', '让无人机上升'),
-    yaw: words('Turn the nose in place', '原地转动机头'),
-    forward: words('Nudge the drone forward', '让无人机前飞'),
-    flat: words('All at hover speed', '都用悬停转速'),
-    fast: words('Speed up all four', '四个都加速'),
-    diagonal: words('Speed one diagonal, slow the other', '一组对角旋翼加速，另一组减速'),
-    rear: words('Boost rear, slow front', '后侧加速，前侧减速'),
-    next: words('Next maneuver →', '下一个动作 →'),
     course: words('Open the obstacle course →', '打开绕障挑战 →'),
     practice: words('Back to practice', '返回练习'),
     fromMap: words('Follow the nose triangle past the rocks. Check your height in 3D.', '跟着机头的小三角绕过岩石。在立体图里查看高度。'),
@@ -192,7 +170,6 @@
     column: words('Column {n}', '第 {n} 列'),
     row: words('Row {n}', '第 {n} 行'),
     gateCount: words('{n} of 2 gates', '已过 {n} / 2 道门'),
-    step: words('Move {n} of 4', '第 {n} / 4 个动作'),
     altitude: words('Height {m} m', '高度 {m} 米'),
     gateHeight: words('You reached the ring. Adjust your height to 2 m.', '已经飞到圆环处。把高度调到 2 米。'),
     wrongGate: words('That’s gate B. Pass through gate A first.', '这里是 B 门。先穿过 A 门。'),
@@ -208,23 +185,18 @@
     up: words('All four sped up. Total thrust rose and the drone climbed.', '四个旋翼一起加速，总推力增加，无人机上升。'),
     down: words('All four slowed. The drone descended.', '四个旋翼一起减速，无人机下降。'),
     turned: words('Unequal twisting forces turned the nose.', '两组旋翼的扭转作用不再抵消，机头转了。'),
-    noClimb: words('It stayed level. Try speeding up all four rotors.', '它停在原处。试试让四个旋翼一起加速。'),
-    noHover: words('It climbed. Bring all four back to hover speed to balance weight.', '它上升了。把四个旋翼调回悬停转速，让推力与重力平衡。'),
-    noTurn: words('It climbed. To turn in place, change the two diagonal pairs differently.', '它上升了。要原地转向，两组对角旋翼的转速得有区别。'),
-    noForward: words('The thrust stayed straight up. Give the rear rotors more push than the front.', '推力仍然竖直向上。试着让后侧旋翼的推力大于前侧。'),
-    gotHover: words('✓ Hover! Upward thrust matches weight, and the opposing twists balance.', '✓ 悬停成功！向上的推力等于重力，两组相反的扭转作用也抵消了。'),
-    gotClimb: words('✓ Climb! All four push harder, so thrust is greater than weight.', '✓ 上升成功！四个旋翼都更用力，推力超过了重力。'),
-    gotYaw: words('✓ One pair twisted harder, so the nose turned. That turn is yaw.', '✓ 一组旋翼的扭转作用更强，机头转了过来。这种转动叫作偏航。'),
-    gotForward: words('✓ The rear lifts, the nose dips, and part of the thrust points forward.', '✓ 后侧抬高，机头压低，一部分推力就朝向前方。'),
+    gotHover: words('Thrust balances weight. The opposite spins balance the twisting forces.', '推力与重力平衡。转向相反的旋翼让扭转作用互相抵消。'),
+    gotClimb: words('All four push harder. Thrust exceeds weight, so the drone accelerates up.', '四个旋翼都更用力。推力超过重力，无人机向上加速。'),
+    gotYaw: words('One diagonal pair speeds up. The other slows down. The nose turns.', '一组对角旋翼加速，另一组减速，机头转动。'),
+    gotForward: words('The nose dips. Part of the thrust points forward.', '机头下压，一部分推力朝前。'),
+    custom: words('The pose shows the effect of your rotor settings.', '机身的姿态反映了你设置的旋翼转速。'),
     manualHeight: words('Upward thrust', '向上的推力'),
     manualWeight: words('Weight', '重力'),
     manualHover: words('The vertical forces nearly balance.', '竖直方向上的力接近平衡。'),
     manualRise: words('The extra upward force makes it rise.', '合力向上，无人机上升。'),
     manualFall: words('Weight wins, so it moves downward.', '重力更大，无人机下降。'),
     manualTilt: words('Uneven thrust tilts the body.', '推力不均，机身倾斜。'),
-    manualYaw: words('The diagonal pairs twist the body.', '两组对角旋翼的扭转作用使机身偏航。'),
-    massRight: words('You predicted it. The lighter drone starts upward faster.', '猜对了！质量较小的无人机起步时向上加速更快。'),
-    massSurprise: words('Compare the bars. The lighter drone starts upward faster.', '看两根条形。质量较小的无人机起步时向上加速更快。')
+    manualYaw: words('The diagonal pairs twist the body.', '两组对角旋翼的扭转作用使机身偏航。')
   };
 
   // In the model, thrust is proportional to squared rotor speed.
@@ -241,12 +213,12 @@
     forward: rpmMix([.70, .70, 1.33, 1.33])
   };
   const maneuvers = [
-    { title: droneText.hover, prompt: words('Hover means staying in one spot. Which speeds can hold it still?', '悬停就是停在空中。选哪组转速能让它停稳？'), choices: [['hover', droneText.flat], ['climb', droneText.fast]], good: droneText.gotHover, retry: droneText.noHover },
-    { title: droneText.climb, prompt: words('Which speeds give an extra upward push without tilting the drone?', '哪组转速能增加向上的推力，同时让机身保持水平？'), choices: [['climb', droneText.fast], ['hover', droneText.flat]], good: droneText.gotClimb, retry: droneText.noClimb },
-    { title: droneText.yaw, prompt: words('Two rotors spin each way. Can you make one diagonal pair twist harder?', '两组对角旋翼转向相反。怎样让其中一组的扭转作用更强？'), choices: [['climb', droneText.fast], ['left', droneText.diagonal]], good: droneText.gotYaw, retry: droneText.noTurn },
-    { title: droneText.forward, prompt: words('To move forward, the nose needs to dip. Which end should push harder?', '要向前飞，机头得往下压。哪一侧的旋翼该更用力？'), choices: [['hover', droneText.flat], ['forward', droneText.rear]], good: droneText.gotForward, retry: droneText.noForward }
+    ['hover', words('Hover', '悬停'), droneText.gotHover],
+    ['climb', words('Climb', '上升'), droneText.gotClimb],
+    ['left', words('Turn in place', '原地转向'), droneText.gotYaw],
+    ['forward', words('Fly forward', '向前飞'), droneText.gotForward]
   ];
-  const correctMix = ['hover', 'climb', 'left', 'forward'];
+
   const headings = [droneText.north, droneText.east, droneText.south, droneText.west];
   const directions = [[0, -1], [1, 0], [0, 1], [-1, 0]];
   const rocks = [[2, 2], [2, 3], [3, 2]];
@@ -261,13 +233,12 @@
   ];
   const startDrone = () => ({ x: 0, y: 2, z: 1, yaw: 1, turn: 1, gates: 0, pitch: 0, roll: 0 });
   const drone = {
-    step: 0, choice: null, tested: false, course: false, unlocked: false,
+    choice: 'hover', course: false,
     pose: startDrone(), speeds: [...mixes.hover], courseMessage: droneText.startCourse, manual: null
   };
   let displayedPose = { ...drone.pose };
   let poseFrame = 0;
-  let renderedStep = -1;
-  let renderedPracticeLanguage = '';
+  let practiceLanguage;
   let parkedPractice;
 
   function stylePose(value) {
@@ -313,7 +284,7 @@
       const power = (drone.speeds[i] / hoverSpeed) ** 2;
       const top = bladeRim.map(([u, v]) => project(x * 1.75 + u, y * 1.75 + v, 3));
       const [hx, hy] = project(x * 1.75, y * 1.75, 5);
-      return `<path d="M${px} ${+py + 3}v${Math.min(34, 17 * power)}" stroke="#b6eee4" stroke-opacity=".66" stroke-width="${Math.max(1, 2 * power)}" stroke-dasharray="3 4"/>`
+      return `<path class="rotor-trail" d="M${px} ${+py + 3}v${Math.min(34, 17 * power)}" stroke="#b6eee4" stroke-opacity=".66" stroke-width="${Math.max(1, 2 * power)}" stroke-dasharray="3 4"/>`
         + svgPolygon(top, power > 1.1 ? '#b79e65' : '#39727e', power > 1.1 ? '#ffe0a8' : '#ace5dd')
         + `<circle cx="${hx}" cy="${hy}" r="3" fill="#f5efcf"/>`;
     }).join('');
@@ -330,7 +301,8 @@
     const from = displayedPose;
     const start = performance.now();
     const draw = now => {
-      const fraction = reduceMotion.matches ? 1 : clamp((now - start) / 400, 0, 1);
+      const fraction = reduceMotion.matches || document.body.classList.contains('flight-paused')
+        ? 1 : clamp((now - start) / 400, 0, 1);
       const ease = 1 - (1 - fraction) ** 3;
       displayedPose = { ...to };
       for (const key of ['x', 'z', 'turn', 'pitch', 'roll']) displayedPose[key] = from[key] + (to[key] - from[key]) * ease;
@@ -373,8 +345,7 @@
     $('#rotor-readings').innerHTML = drone.speeds.map((speed, i) => `<div><span aria-label="${L(rotorLabels[i])}" data-read-label>${i + 1} ${i % 2 ? '↺' : '↻'}</span><strong>${L(percent(Math.round(speed)))}</strong></div>`).join('');
     $('#drone-practice').hidden = drone.course;
     $('#course-controls').hidden = !drone.course;
-    $('#rotor-options').hidden = !drone.unlocked || drone.course;
-    $('#drone-mode').hidden = !drone.unlocked && !drone.course;
+    $('#rotor-options').hidden = drone.course;
     put('#drone-mode', drone.course ? droneText.practice : droneText.course);
     if (drone.course) {
       const { x, y, gates: count } = drone.pose;
@@ -389,29 +360,16 @@
       put('#course-feedback', drone.courseMessage);
       $$('#course-actions button').forEach(button => { button.disabled = count === 2; });
     } else {
-      const step = maneuvers[drone.step];
-      put('#drone-task', step.title);
-      $('#drone-step').textContent = fmt(droneText.step, { n: drone.step + 1 });
-      put('#drone-prompt', step.prompt);
-      if (renderedStep !== drone.step || renderedPracticeLanguage !== Lab.lang) {
-        choices('#drone-choices', step.choices, drone.choice, key => {
+      if (practiceLanguage !== Lab.lang) {
+        choices('#drone-choices', maneuvers, drone.choice, key => {
           drone.choice = key;
-          drone.tested = false;
-          drone.manual = null;
           drone.speeds = [...mixes[key]];
-          drone.pose = practicePose();
-          paintDrone();
+          applyRotorSpeeds();
         });
-        renderedStep = drone.step;
-        renderedPracticeLanguage = Lab.lang;
+        practiceLanguage = Lab.lang;
       }
       toggleButtons('#drone-choices', 'data-choice', drone.choice);
-      const win = drone.tested && drone.choice === correctMix[drone.step];
-      $('#drone-pulse').hidden = !drone.choice;
-      $('#drone-feedback').hidden = !drone.tested;
-      put('#drone-feedback', win ? step.good : step.retry);
-      $('#drone-next').hidden = !win;
-      put('#drone-next', drone.step === maneuvers.length - 1 ? droneText.course : droneText.next);
+      put('#drone-feedback', maneuvers.find(([key]) => key === drone.choice)?.[2] ?? droneText.custom);
     }
     $$('#rotor-sliders input').forEach((slider, i) => {
       const speed = Math.round(drone.speeds[i]);
@@ -427,33 +385,29 @@
       put('#manual-weight-label', droneText.manualWeight);
       put('#manual-weight', newtons(weight.toFixed(1)));
       $('#manual-feedback').replaceChildren(...manualSummary().map(text => {
-        const line = document.createElement('span');
+        const line = document.createElement('p');
         line.textContent = L(text);
         return line;
       }));
     }
   }
 
-  const practicePose = () => ({ ...startDrone(), x: 0, y: 0 });
-
-  function startPractice(step = 0) {
-    drone.step = step;
-    drone.choice = null;
-    drone.tested = false;
-    drone.manual = null;
+  function startPractice() {
+    drone.choice = 'hover';
     drone.speeds = [...mixes.hover];
-    drone.pose = practicePose();
+    applyRotorSpeeds();
   }
 
   function resetCourse() {
     drone.pose = startDrone();
     drone.speeds = [...mixes.hover];
     drone.courseMessage = droneText.startCourse;
+    drone.manual = null;
   }
 
   function setCourse(value) {
     if (value) {
-      parkedPractice = { pose: drone.pose, speeds: drone.speeds };
+      parkedPractice = { pose: drone.pose, speeds: drone.speeds, manual: drone.manual };
       resetCourse();
     } else Object.assign(drone, parkedPractice);
     drone.course = value;
@@ -513,13 +467,11 @@
     slider.oninput = () => {
       drone.speeds[i] = +slider.value;
       drone.choice = null;
-      drone.tested = false;
-      drone.manual = null;
-      drone.pose = practicePose();
-      paintDrone();
+      applyRotorSpeeds();
     };
   });
-  $('#manual-pulse').onclick = () => {
+
+  function applyRotorSpeeds() {
     const [fl, fr, rr, rl] = drone.speeds.map(speed => (speed / hoverSpeed) ** 2);
     const pitch = clamp((rr + rl - fl - fr) * 13, -28, 28);
     const roll = clamp((fr + rr - fl - rl) * 13, -28, 28);
@@ -532,36 +484,15 @@
       turn: 1 - clamp(twist, -1, 1), yaw: (1 - Math.round(clamp(twist, -1, 1)) + 4) % 4
     };
     paintDrone();
-  };
-  $('#drone-pulse').onclick = () => {
-    drone.tested = true;
-    drone.unlocked = true;
-    drone.manual = null;
-    drone.pose = {
-      ...practicePose(), x: drone.choice === 'forward' ? .8 : 0,
-      z: drone.choice === 'climb' ? 2 : 1, turn: drone.choice === 'left' ? 0 : 1,
-      yaw: drone.choice === 'left' ? 0 : 1, pitch: drone.choice === 'forward' ? 12 : 0
-    };
-    paintDrone();
-  };
-  $('#drone-next').onclick = () => {
-    if (drone.step === maneuvers.length - 1) {
-      setCourse(true);
-      $('#course-actions button').focus();
-    } else {
-      startPractice(drone.step + 1);
-      paintDrone();
-      $('#drone-choices button').focus();
-    }
-  };
+  }
   $('#drone-reset').onclick = () => {
-    $('#rotor-options').open = false;
-    if (drone.course) resetCourse();
-    else {
-      drone.unlocked = false;
+    if (drone.course) {
+      resetCourse();
+      paintDrone();
+    } else {
+      $('#rotor-options').open = false;
       startPractice();
     }
-    paintDrone();
   };
   $('#drone-mode').onclick = () => setCourse(!drone.course);
   $$('#course-actions button').forEach(button => {
@@ -570,36 +501,28 @@
       if (drone.pose.gates === 2) $('#drone-reset').focus();
     };
   });
-  startPractice();
+  const massModels = [['empty', .6], ['loaded', .9]];
+  const acceleration = (thrust, mass) => (thrust / mass - 9.81).toFixed(1);
+  const accelerationWords = value => words(`${value} m/s²`, `${value} 米/秒²`);
 
-  let massGuess = null;
-  $$('#mass-choices button').forEach(button => {
-    button.onclick = () => {
-      massGuess = button.dataset.mass;
-      toggleButtons('#mass-choices', 'data-mass', massGuess);
-      $('#mass-test').hidden = false;
-      $('#mass-result').hidden = true;
-    };
-  });
-  $('#mass-test').onclick = () => {
-    $('#mass-result').hidden = false;
-    put('#mass-feedback', massGuess === '0.6' ? droneText.massRight : droneText.massSurprise);
-  };
-  $('#mass-reset').onclick = () => {
-    massGuess = null;
-    toggleButtons('#mass-choices', 'data-mass', null);
-    $('#mass-test').hidden = true;
-    $('#mass-result').hidden = true;
-    $('#mass-choices button').focus();
-  };
+  function paintMass() {
+    const thrust = +$('#mass-thrust').value;
+    put('#mass-thrust-value', newtons(thrust));
+    $('#mass-thrust').setAttribute('aria-valuetext', L(newtons(thrust)));
+    for (const [key, mass] of massModels) {
+      const value = acceleration(thrust, mass);
+      const output = $('#mass-' + key);
+      output.textContent = L(accelerationWords(value));
+      output.previousElementSibling.firstElementChild.style.transform = `scaleX(${value / 16})`;
+    }
+  }
+  $('#mass-thrust').oninput = paintMass;
 
   const flyerText = {
     air: words('In air', '有空气'),
     space: words('Vacuum near Earth', '近地真空'),
     remove: words('Remove the air', '抽走空气'),
     restore: words('Bring back air', '恢复空气'),
-    right: words('You called it.', '猜对了。'),
-    surprise: words('Look at what happened to the arrows.', '看看力的箭头有什么变化。'),
     lift: words('Lift', '升力'),
     weight: words('Weight', '重力'),
     thrust: words('Thrust', '推力'),
@@ -657,35 +580,23 @@
   ];
   const skyLines = '<path d="M0 178q32-13 57-5 34-20 68 1m93-89q23-14 55-3 30-16 76 2M10 61q45-22 94-5m175 151q33-7 71-1" fill="none" stroke="#96cec9" stroke-opacity=".3" stroke-width="2"/><path d="M33 218Q170 197 327 219" fill="none" stroke="#84b9b8" stroke-opacity=".25"/>';
   const stars = '<path d="M32 46h9m-4-4v9m277 74h11m-5-5v10M86 174h7m-3-3v7m182-116h9m-4-4v9" fill="none" stroke="#d0dfdd" stroke-opacity=".8"/><circle cx="66" cy="112" r="1.3" fill="#d0dfdd"/><circle cx="267" cy="193" r="1.4" fill="#d0dfdd"/><circle cx="200" cy="49" r="1.1" fill="#d0dfdd"/>';
-  const flyerState = { key: 'plane', guess: null, vacuum: false, explored: false };
+  const flyerState = { key: 'plane', vacuum: false };
   let flyerLanguage = '';
 
   function paintFlyers() {
     const flyer = flyers.find(item => item.key === flyerState.key);
     if (flyerLanguage !== Lab.lang) {
       choices('#flyer-choices', flyers.map(item => [item.key, item.name]), flyer.key, key => {
-        Object.assign(flyerState, { key, guess: null, vacuum: false });
+        flyerState.key = key;
         paintFlyers();
-        $('#vacuum-guesses button').focus();
       });
       flyerLanguage = Lab.lang;
     }
     toggleButtons('#flyer-choices', 'data-choice', flyer.key);
-    toggleButtons('#vacuum-guesses', 'data-vacuum', flyerState.guess);
-    $$('#vacuum-guesses button').forEach(button => { button.disabled = flyerState.vacuum; });
     put('#flyer-name', flyer.name);
     put('#flyer-medium', flyerState.vacuum ? flyerText.space : flyerText.air);
-    put('#flyer-story', flyer.story);
-    $('#flyer-story').hidden = !flyerState.vacuum;
+    put('#flyer-story', flyerState.vacuum ? flyer.vacuum : flyer.story);
     put('#vacuum-toggle', flyerState.vacuum ? flyerText.restore : flyerText.remove);
-    $('#vacuum-toggle').hidden = !flyerState.guess;
-    $('#flyer-options').hidden = !flyerState.explored;
-    $('#vacuum-feedback').hidden = !flyerState.vacuum;
-    if (flyerState.vacuum) {
-      const correct = (flyerState.guess === 'yes') === (flyer.key === 'rocket');
-      put('#vacuum-verdict', correct ? flyerText.right : flyerText.surprise);
-      put('#vacuum-reason', flyer.vacuum);
-    }
     $('.flyer-screen').classList.toggle('is-space', flyerState.vacuum);
     $('#flyer-setting').innerHTML = flyerState.vacuum ? stars : skyLines;
     const motion = !flyerState.vacuum || flyer.key === 'rocket';
@@ -708,19 +619,12 @@
     }).join('');
   }
 
-  $$('#vacuum-guesses button').forEach(button => {
-    button.onclick = () => { flyerState.guess = button.dataset.vacuum; paintFlyers(); };
-  });
   $('#vacuum-toggle').onclick = () => {
     flyerState.vacuum = !flyerState.vacuum;
-    flyerState.explored = true;
-    if (!flyerState.vacuum) flyerState.guess = null;
     paintFlyers();
-    if (!flyerState.vacuum) $('#vacuum-guesses button').focus();
   };
   $('#flyer-reset').onclick = () => {
-    Object.assign(flyerState, { key: 'plane', guess: null, vacuum: false, explored: false });
-    $('#flyer-options').open = false;
+    Object.assign(flyerState, { key: 'plane', vacuum: false });
     paintFlyers();
   };
 
@@ -730,16 +634,12 @@
     '↗': words('Up and right', '斜向右上'), '↖': words('Up and left', '斜向左上')
   };
   const publicDomain = words('Public domain', '公有领域');
-  const timelineMatch = words('✓ You got it!', '✓ 猜对了！');
-  const timelineReveal = words('Here’s what happened.', '真实情况是这样的。');
   const milestones = [
     {
       year: '1903', date: words('December 17, 1903 · North Carolina, USA', '1903 年 12 月 17 日 · 美国北卡罗来纳州'),
       title: words('The Wright brothers get off the ground', '莱特兄弟的第一次动力飞行'),
-      question: words('How long did the first flight last?', '第一次飞行持续了多久？'),
-      guesses: [words('12 seconds', '12 秒'), words('About a minute', '约 1 分钟')],
-      correct: 0,
-      story: words('Orville Wright flew for 12 seconds. He covered about 37 meters, roughly two bowling lanes.', '奥维尔·莱特飞了 12 秒，飞行距离约 37 米，相当于两条保龄球球道。'),
+      number: words('12 seconds', '12 秒'),
+      story: words('Orville Wright flew about 37 meters, roughly the length of two bowling lanes.', '奥维尔·莱特飞了约 37 米，相当于两条保龄球球道的长度。'),
       image: 'wright.jpg', size: [960, 622], caption: words('The first flight of the Wright Flyer. Wilbur runs alongside.', '“飞行者一号”首次飞行，威尔伯在机旁跑动。'),
       alt: words('A biplane lifts above the sand as Wilbur Wright runs beside it.', '一架双翼机飞离沙地，威尔伯·莱特在旁边跑动。'),
       credit: words('John T. Daniels · Wikimedia Commons', '约翰·T·丹尼尔斯 · 维基共享资源'), license: publicDomain,
@@ -749,9 +649,7 @@
     {
       year: '1909', date: words('September 21, 1909 · Oakland, USA', '1909 年 9 月 21 日 · 美国奥克兰'),
       title: words('Feng Ru flies his own design', '冯如驾驶自己设计的飞机'),
-      question: words('Which came first for Feng Ru?', '对冯如来说，哪件事先发生？'),
-      guesses: [words('Return to China', '回到中国'), words('Test his biplane', '试飞双翼机')],
-      correct: 1,
+      number: words('1909', '1909 年'),
       story: words('The engineer from Guangdong built and flew a biplane in California. He later continued his aviation work in China.', '来自广东的冯如在加州造出双翼飞机，并亲自试飞。后来，他回到中国继续发展航空事业。'),
       image: 'feng.jpg', size: [459, 600], caption: words('A portrait of Feng Ru from 1909.', '1909 年刊登的冯如肖像。'),
       alt: words('A black-and-white portrait of Feng Ru.', '冯如的黑白肖像。'),
@@ -762,9 +660,7 @@
     {
       year: '1952', date: words('May 2, 1952 · United Kingdom', '1952 年 5 月 2 日 · 英国'),
       title: words('The Comet opens the jet age', '“彗星”号开启喷气客运时代'),
-      question: words('Was the first commercial jet built for 36 or 180 passengers?', '第一款喷气客机能搭载 36 人，还是 180 人？'),
-      guesses: [words('36 passengers', '36 名乘客'), words('180 passengers', '180 名乘客')],
-      correct: 0,
+      number: words('36 passengers', '36 名乘客'),
       story: words('The Comet carried up to 36 passengers. It was the first jet airliner in commercial service.', '“彗星”号最多搭载 36 名乘客。它是首款投入商业运营的喷气客机。'),
       image: 'comet.jpg', size: [1300, 704], caption: words('The first Comet prototype, photographed at Hatfield in 1949.', '1949 年在哈特菲尔德拍摄的首架“彗星”号原型机。'),
       alt: words('A black-and-white side view of the Comet prototype on the ground.', '地面上一架“彗星”号原型机的黑白侧面照。'),
@@ -775,9 +671,7 @@
     {
       year: '2017', date: words('May 5, 2017 · Shanghai, China', '2017 年 5 月 5 日 · 中国上海'),
       title: words('The C919 takes off', 'C919 首飞'),
-      question: words('When could passengers first buy a ticket to fly on a C919?', '乘客在哪一年首次坐上了 C919 的商业航班？'),
-      guesses: [words('2017', '2017 年'), words('2023', '2023 年')],
-      correct: 1,
+      number: words('2017 to 2023', '2017 至 2023 年'),
       story: words('The C919 first flew in Shanghai in 2017. Its first commercial flight took passengers from Shanghai to Beijing on May 28, 2023.', 'C919 于 2017 年在上海首飞。2023 年 5 月 28 日，它从上海飞往北京，完成了首次商业载客飞行。'),
       image: 'c919.jpg', size: [960, 540], caption: words('A China Eastern C919 at the 2024 Singapore Airshow.', '2024 年新加坡航展上的中国东方航空 C919。'),
       alt: words('A China Eastern C919 at the Singapore Airshow.', '新加坡航展上的中国东方航空 C919 客机。'),
@@ -788,9 +682,7 @@
     }
   ];
   let year = milestones[0].year;
-  const timelineAnswers = new Map();
   let timelineReady = false;
-  let timelineQuestion = '';
   function paintTimeline() {
     if (!timelineReady) {
       choices('#timeline-years', milestones.map(event => [event.year, words(event.year, event.year)]), year, key => {
@@ -801,18 +693,7 @@
     }
     const event = milestones.find(item => item.year === year);
     toggleButtons('#timeline-years', 'data-choice', year);
-    for (const key of ['date', 'title', 'question', 'story', 'caption']) put('#timeline-' + key, event[key]);
-    if (timelineQuestion !== year + Lab.lang) {
-      choices('#timeline-guesses', event.guesses.map((label, i) => [i, label]), timelineAnswers.get(year), index => {
-        timelineAnswers.set(year, index);
-        paintTimeline();
-      });
-      timelineQuestion = year + Lab.lang;
-    }
-    const guess = timelineAnswers.get(year);
-    toggleButtons('#timeline-guesses', 'data-choice', guess);
-    $('#timeline-answer').hidden = guess == null;
-    put('#timeline-verdict', guess === event.correct ? timelineMatch : timelineReveal);
+    for (const key of ['date', 'title', 'number', 'story', 'caption']) put('#timeline-' + key, event[key]);
     const image = $('#timeline-photo');
     const url = 'flight/' + event.image;
     if (image.getAttribute('src') !== url) image.setAttribute('src', url);
@@ -887,6 +768,8 @@
   const a11yText = [
     ['#wind-instruments', words('Wind tunnel readings', '风洞读数')],
     ['#lift', words('Lift', '升力')], ['#drag', words('Drag', '阻力')],
+    ['#drone-choices', words('Flight maneuvers', '试飞动作')],
+    ['#flyer-choices', words('Aircraft and rocket', '飞行器与火箭')],
     ['#timeline-years', words('Flight milestones', '飞行里程碑')]
   ];
   const navLabels = [
@@ -896,7 +779,7 @@
   const pageTitle = words('How Things Fly: Wings, Rotors and Drones', '飞行器是怎样飞起来的');
   const footerText = words('Physics enrichment', '物理 · 课外拓展');
   const paperFallback = words('Fly a paper airplane with NASA ↗', '跟 NASA 一起试飞纸飞机 ↗');
-  const description = words('Tilt a wing, find its stall, and pilot a quadcopter.', '调整机翼迎角，观察失速，再驾驶四旋翼无人机。');
+  const description = words('Watch air bend around a wing, fly a quadcopter, and follow the forces behind flight.', '看气流怎样绕过机翼，试飞四旋翼无人机，认识飞行中的力。');
   const formatPair = (pair, values) => words(...['en', 'zh'].map(lang => Object.entries(values).reduce(
     (text, [key, value]) => text.replace('{' + key + '}', value), pair[lang]
   )));
@@ -908,16 +791,15 @@
   ];
 
   function registerNarration() {
-    const staticCopy = $$('[data-zh]').filter(node => !node.closest('.lab-vpanel')).map(node =>
+    const staticCopy = $$('[data-zh]').filter(node => !node.closest('.lab-vpanel,[data-noread]')).map(node =>
       words(node.dataset.en ?? node.textContent.trim(), node.dataset.zh));
     const dynamic = [
       ...Object.values(windText), ...Object.values(droneText), ...Object.values(flyerText),
-      ...Object.values(forceDirections), ...maneuvers.map(step => step.prompt), ...rotorLabels,
+      ...Object.values(forceDirections), ...maneuvers.map(([, label]) => label), ...rotorLabels,
       ...[...a11yText, ...navLabels].map(([, pair]) => pair), ...quizControls, footerText, paperFallback,
-      timelineMatch, timelineReveal,
       ...flyers.flatMap(flyer => [flyer.name, flyer.story, flyer.vacuum]),
       ...milestones.flatMap(event => [words(event.year, event.year), event.date, event.title, event.story,
-        event.question, ...event.guesses, event.caption, event.alt, event.credit, event.license, event.sourceName])
+        event.number, event.caption, event.alt, event.sourceName])
     ].filter(pair => !pair.en.includes('{'));
     Lab.readAll(() => bilingualRows([...staticCopy, ...dynamic]));
     if (!Lab.collectAll) return;
@@ -937,26 +819,29 @@
       }
       return bilingualRows([
         ...angles.map(degrees), ...speeds.map(velocity), ...Array.from(forceValues, newtons), ...range(0, 100).map(percent),
+        ...range(9, 15).map(newtons),
+        ...range(9, 15).flatMap(thrust => massModels.map(([, mass]) => accelerationWords(acceleration(thrust, mass)))),
         ...range(0, 30).map(n => formatPair(droneText.altitude, { m: n % 10 ? (n / 10).toFixed(1) : n / 10 })),
         ...range(1, 5).map(n => formatPair(droneText.column, { n })),
         ...range(1, 4).map(n => formatPair(droneText.row, { n })),
-        ...range(1, 4).map(n => formatPair(droneText.step, { n })),
         ...range(0, 2).map(n => formatPair(droneText.gateCount, { n }))
       ]);
     });
   }
 
   const readTargets = [
-    'h2', 'h3', 'p:not([data-read-split])', 'figcaption', 'summary', 'a', 'button', 'option', 'output', 'label > span',
+    'h1', 'h2', 'h3', 'p:not([data-read-split])', 'figcaption', 'summary', 'a', 'button', 'option', 'output',
+    'label > span', 'label[for="wing-shape"]',
     '.screen-labels span', '.flight-instruments span', '.flight-instruments strong', '[data-read-label]', '.rotor-readings strong',
-    '.mass-figure div > span:first-child', '#course-location span', '.manual-forces span', '#manual-feedback span',
-    '#vacuum-feedback span', '#timeline-answer span', '#timeline-license', '#quiz .qtext small', '#quiz .feedback', '#quiz .explain'
+    '.mass-figure div > span:first-child', '#course-location span', '.manual-forces span',
+    '.rotor-diagram span', '#quiz .feedback', '#quiz .explain'
   ].join(',');
   const readText = node => node.matches('[data-read-label]') ? node.getAttribute('aria-label') :
     Lab.mixText ? Lab.mixText(node, Lab.lang) : node.textContent.trim();
   function listen(section) {
     const parts = $$(readTargets, $('#' + section)).filter(node => {
-      if (!node.getClientRects().length || node.matches('[data-listen]')) return false;
+      if (!node.getClientRects().length || node.closest('[data-noread]') || node.matches('[data-listen]') ||
+          getComputedStyle(node).visibility === 'hidden') return false;
       const closed = node.closest('details:not([open])');
       if (closed && node !== closed.querySelector('summary')) return false;
       return !node.parentElement.closest(readTargets);
@@ -964,7 +849,7 @@
     if (section === 'check') {
       const question = $('#quiz .qtext').cloneNode(true);
       question.querySelector('small')?.remove();
-      parts.splice(question.querySelector('[data-noread]') ? 1 : 2, 0, readText(question));
+      parts.splice(1, 0, readText(question));
     }
     const sayNext = index => {
       if (index < parts.length) Lab.speak(parts[index], { lang: Lab.lang, onend: ok => { if (ok) sayNext(index + 1); } });
@@ -996,12 +881,16 @@
     };
     new MutationObserver(updateQuizTone).observe(feedback, { childList: true });
     $$('[data-listen]').forEach(button => { button.onclick = () => listen(button.dataset.listen); });
-    const screen = $('.wind-screen');
+    const stages = $$('.wind-screen, .drone-views, .flyer-screen');
     if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(([entry]) => screen.classList.toggle('is-visible', entry.isIntersecting));
-      observer.observe(screen);
-    } else screen.classList.add('is-visible');
+      const observer = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
+        target.classList.toggle('is-visible', isIntersecting);
+      }));
+      stages.forEach(stage => observer.observe(stage));
+    } else stages.forEach(stage => stage.classList.add('is-visible'));
   });
+
+  startPractice();
 
   Lab.onLang(() => {
     a11yText.forEach(([selector, label]) => { $(selector)?.setAttribute('aria-label', L(label)); });
@@ -1024,9 +913,10 @@
       paper.textContent = L(paperFallback);
     }
     paintWind();
+    paintMotion();
     paintDrone();
     paintFlyers();
     paintTimeline();
-    if (!$('#mass-result').hidden) put('#mass-feedback', massGuess === '0.6' ? droneText.massRight : droneText.massSurprise);
+    paintMass();
   });
 })();

@@ -26,7 +26,6 @@
   const houseEdges = [[0,1], [1,2], [2,3], [0,3], [2,4], [3,4], [0,2], [1,3]].map(([a,b]) => makeEdge(a,b));
 
   const text = {
-    preview: pair('Two islands in old Königsberg. Each number marks a bridge.', '这是柯尼斯堡旧城里的两座岛。每个数字都标着一座桥。'),
     river: pair('Find the numbered crossings between two islands and two riverbanks.', '找找连接两座岛和两岸的桥，每座桥都有编号。'),
     abstract: pair('Same crossings, simpler map. Each dot stands for a piece of land.', '简化后的图保留了桥的连接关系。每个点代表一块陆地。'),
     sketch: pair('Connect the lettered dots to make a puzzle.', '连接带字母的点，设计自己的一笔画谜题。'),
@@ -34,7 +33,7 @@
     crossed: pair('Crossings made', '已过的桥'),
     strokes: pair('Lines traced', '已描过的线'),
     first: pair('Choose a bridge number to cross. See how far you can get.', '选一个编号过桥，看看能走多远。'),
-    custom: pair('Choose a line to trace. Can you use every line once?', '选一条线描画。能把每条线只画一遍吗？'),
+    custom: pair('Trace each line once. Start with a line that touches your chosen dot.', '每条线只走一次。先选一条连着起点的线。'),
     picked: pair('Starting point set. Try a line that touches it.', '起点选好了。试试与它相连的线。'),
     already: pair('You’ve used that line. Look for an unused one beside your dot.', '这条线已经走过了。找找与当前位置相连、还没走过的线。'),
     elsewhere: pair('That line starts elsewhere. Follow one touching your current dot.', '这条线不连着你所在的点。试试从当前位置出发的线。'),
@@ -42,13 +41,11 @@
     dead: pair('You’ve used all the lines here. Undo a move or get a clue.', '这里的线都走过了。退一步，或者看看窍门。'),
     moved: pair('Nice crossing. Choose an unused line beside your dot.', '走过一条了！接着选与当前位置相连、还没走过的线。'),
     clue: pair('Four odd dots! A one-stroke walk has room for only two endpoints.', '有四个奇数度点！一笔画最多只有两个端点。'),
-    guessedNo: pair('You spotted the trap! Four odd dots need endpoints. A walk has at most two.', '你猜中了！四个奇数度点都需要做端点。路线最多有两个端点。'),
-    guessedYes: pair('Here’s the trap. Four odd dots need endpoints. A walk has at most two.', '难点在这里：四个奇数度点都需要做端点。路线最多有两个端点。'),
     repair: pair('Two dots have odd degree. Try starting at either dashed circle.', '有两个奇数度点。从任意一个虚线圆圈出发试试。'),
     circuit: pair('All degrees are even. A full walk can return to its start.', '所有点的度数都是偶数。一笔画完可以回到起点。'),
     tooMany: pair('More than two dots are odd. Try changing the design.', '奇数度点超过两个。试着改一下图。'),
     disconnected: pair('The lines split into groups. Add a link between them to make one walk.', '线分成了几组。把它们连在一起，才能一笔画完。'),
-    house: pair('Can you draw this house in one stroke? Start at a bottom corner.', '能一笔画完这座小屋吗？试试从下面的一个角开始。'),
+    house: pair('Try tracing the house from a bottom corner.', '试试从下面的一个角开始描这座小屋。'),
     draw: pair('Choose two dots to draw a line between them.', '选两个点，在它们之间画一条线。'),
     selected: pair('First dot selected. Choose another dot to join it.', '选好了第一个点。再选一个点来连线。'),
     added: pair('Line drawn. Add another or take the graph for a walk.', '连上了！再画一条，或者试走这张图。'),
@@ -136,7 +133,6 @@
     const dots = $('#bridge-dots');
     const keys = $('#bridge-edges');
     let mode = 'bridges';
-    let guess = null;
     let clue = false;
     let simple = false;
     let repaired = false;
@@ -225,7 +221,7 @@
       elements.push(button);
     }
 
-    function renderBoard(edges, facts, canWalk) {
+    function renderBoard(edges, facts) {
       const historical = mode === 'bridges';
       const river = historical && !simple;
       const points = historical ? landmarks : house;
@@ -246,8 +242,9 @@
         const badge = used ? `✓${number}` : String(number);
         const label = edgeLabel(number, historical, editing, used);
         const variant = used ? 'is-used' : blocked ? 'is-blocked' : position == null || editing ? '' : 'is-next';
-        overlayNodes.push(mapLabel(x, y, badge, `track-minutes ${variant}`));
-        if (!canWalk) return;
+        const marker = mapLabel(x, y, badge, `track-minutes ${variant}`);
+        marker.dataset.edge = id;
+        overlayNodes.push(marker);
         hit(`edge${id}`, label, badge, variant, () => step(edge), edgeButtons);
         const button = edgeButtons.at(-1);
         button.querySelector('span').textContent = `${badge} · ${letters[a]}–${letters[b]}`;
@@ -260,13 +257,11 @@
         const variant = `${odd ? 'odd' : ''} ${active ? 'active' : ''}`;
         picture += `<circle class="bridge-dot ${variant}" cx="${x}" cy="${y}" r="17"/>`;
         overlayNodes.push(mapLabel(x, y, letters[i], `map-dot ${active ? 'is-current' : ''}`));
-        if (canWalk) {
-          const label = dotLabel(letters[i], showDegree ? facts.degrees[i] : null, active);
-          hit(`dot${i}`, label, showDegree ? `${letters[i]} · ${facts.degrees[i]}` : letters[i],
-            [odd ? 'is-odd' : '', active ? 'is-current' : ''].join(' '), () => selectDot(i), dotButtons);
-          dotButtons.at(-1).setAttribute('aria-pressed', String(active));
-          if (path.length) dotButtons.at(-1).disabled = true;
-        }
+        const label = dotLabel(letters[i], showDegree ? facts.degrees[i] : null, active);
+        hit(`dot${i}`, label, showDegree ? `${letters[i]} · ${facts.degrees[i]}` : letters[i],
+          [odd ? 'is-odd' : '', active ? 'is-current' : ''].join(' '), () => selectDot(i), dotButtons);
+        dotButtons.at(-1).setAttribute('aria-pressed', String(active));
+        if (path.length) dotButtons.at(-1).disabled = true;
       });
       $('#bridge-svg').innerHTML = picture;
       overlay.replaceChildren(...overlayNodes);
@@ -280,30 +275,21 @@
 
     function render() {
       const historical = mode === 'bridges';
-      const canWalk = !historical || guess != null;
-      const walking = canWalk && !editing;
+      const walking = !editing;
       const current = board();
       const facts = graphFacts(current, historical ? 4 : 5);
-      $('#bridge-controls').hidden = !canWalk;
-      renderBoard(current, facts, canWalk);
-      $('#bridge-prompt').hidden = !historical;
-      $('#bridge-guess').hidden = !historical || canWalk;
+      renderBoard(current, facts);
       $('#bridge-actions').hidden = !walking;
       $('#bridge-undo').disabled = !path.length;
       $('#bridge-score').hidden = !walking;
-      $('#bridge-position').hidden = !walking || position == null;
-      $('#bridge-clue').hidden = !walking || (historical && path.length < 2 && !clue);
       $('#bridge-clue').setAttribute('aria-pressed', String(clue));
-      $('#bridge-status').hidden = !canWalk;
-      $('#bridge-rule').hidden = !clue || !walking;
-      $('#bridge-unlocked').hidden = !historical || !clue || !canWalk;
+      $('#bridge-unlocked').hidden = !historical;
       $('#bridge-graph').setAttribute('aria-pressed', String(simple));
       $('#bridge-repair').setAttribute('aria-pressed', String(repaired));
       $('#bridge-edit').hidden = mode !== 'custom';
-      $('#bridge-more').hidden = guess == null;
       $('#bridge-clear').hidden = !editing;
       $('#bridge-more').querySelector('#bridge-edit > p').hidden = !editing;
-      show('#bridge-caption', !canWalk ? text.preview : historical ? (simple ? text.abstract : text.river) : editing ? text.sketch : text.pen);
+      show('#bridge-caption', historical ? (simple ? text.abstract : text.river) : editing ? text.sketch : text.pen);
       show('#bridge-count', total(path.length, current.length));
       show('#bridge-count-label', historical ? text.crossed : text.strokes);
       show('#bridge-position', position == null ? null : dotLabel(letters[position], null, true));
@@ -314,11 +300,11 @@
       pressed('#bridge-modes button', 'mode', mode);
     }
 
-    $$('#bridge-guess button').forEach(button => button.addEventListener('click', () => {
-      guess = button.dataset.guess;
-      render();
-      keys.querySelector('button')?.focus({ preventScroll: true });
-    }));
+    overlay.addEventListener('click', event => {
+      const marker = event.target.closest('[data-edge]');
+      const edge = marker && board().find(item => item.id === Number(marker.dataset.edge));
+      if (edge) step(edge);
+    });
     $$('#bridge-modes button').forEach(button => button.addEventListener('click', () => setup(button.dataset.mode)));
     $('#bridge-undo').addEventListener('click', () => {
       position = path.pop().from;
@@ -329,13 +315,8 @@
     $('#bridge-reset').addEventListener('click', () => { clearWalk(modeBanner()); render(); });
     $('#bridge-clue').addEventListener('click', () => {
       clue = !clue;
-      if (clue && mode === 'bridges' && !repaired && guess) {
-        feedback = guess === 'no' ? text.guessedNo : text.guessedYes;
-      } else {
-        feedback = clue ? clueText(graphFacts(board(), mode === 'bridges' ? 4 : 5)) : path.length ? text.moved : modeBanner();
-      }
+      feedback = clue ? clueText(graphFacts(board(), mode === 'bridges' ? 4 : 5)) : path.length ? text.moved : modeBanner();
       render();
-      if ($('#bridge-clue').hidden) keys.firstElementChild?.focus({ preventScroll: true });
     });
     $('#bridge-graph').addEventListener('click', () => { simple = !simple; render(); });
     $('#bridge-repair').addEventListener('click', () => {
