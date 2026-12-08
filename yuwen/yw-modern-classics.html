@@ -85,7 +85,7 @@ html:not(.yw-line-mode) [data-line-audio],
 .yw-line-mode [data-line-text] { cursor:pointer }
 </style>
 </head>
-<body data-subject="yuwen" data-topic="yw-modern-classics" class="mc-wrap">
+<body data-subject="yuwen" data-topic="yw-modern-classics" data-read-max="600" class="mc-wrap">
 <div id="lab-nav"></div>
 <header class="hero wrap">
   <div class="eyebrow" data-zh="语文 · 统编版七至九年级">Chinese language arts · Grades 7–9</div>
@@ -1919,39 +1919,7 @@ html:not(.yw-line-mode) [data-line-audio],
     event.target.closest('[data-line-text]')?.closest('.mc-line').querySelector('[data-line-audio]').click();
   });
   const readingLength = text => [...text].length;
-  // Keep sentence endings and closing quotes together. Use clause breaks for oversized sentences.
-  function readingUnits(text, limit = 150){
-    if (readingLength(text) <= limit) return [text];
-    const ends = /[。！？.!?]+(?:[”’」』》）]+[。！？.!?]*)*/gu;
-    const sentences = [];
-    let start = 0;
-    for (const end of text.matchAll(ends)){
-      const next = end.index + end[0].length;
-      sentences.push(text.slice(start, next));
-      start = next;
-    }
-    if (start < text.length) sentences.push(text.slice(start));
-    const units = [];
-    let group = '';
-    for (const sentence of sentences){
-      const clauses = readingLength(sentence) <= limit ? [sentence] :
-        sentence.split(/(?<=[；;])/u).flatMap(clause =>
-          readingLength(clause) <= limit ? [clause] : clause.split(/(?<=[，、：,:])/u));
-      for (const clause of clauses){
-        const chars = [...clause];
-        for (let i = 0; i < chars.length; i += limit){
-          const part = chars.slice(i, i + limit).join('');
-          if (readingLength(group) + readingLength(part) > limit){
-            units.push(group);
-            group = '';
-          }
-          group += part;
-        }
-      }
-    }
-    if (group) units.push(group);
-    return Lab.joinReadPunctuation(units);
-  }
+  const readingUnits = text => Lab.paragraphClips(text, 'zh');
   const paragraphUnits = (text, target) => readingUnits(text).map(text => ({text, target}));
 
   function sourceReading(lines, lang, poem, stanza, work) {
@@ -1962,12 +1930,12 @@ html:not(.yw-line-mode) [data-line-audio],
     });
     const credit = lang === 'zh' ? work.title.zh + '。' + (poem ? work.author.zh + '。' : '') : '';
     const full = credit + lines.join(poem ? '\n' : '');
-    const short = readingLength(full) <= 150;
+    const short = readingLength(full) <= Lab.readMax('zh');
     return {blocks, credit, full, short};
   }
   function sourceParagraph(block, poem, credit, index, target) {
     const text = block.join(poem ? '\n' : '');
-    return poem ? [{text:(index === 0 ? credit : '') + text, target}] : paragraphUnits(text, target);
+    return paragraphUnits(poem && index === 0 ? credit + text : text, target);
   }
   const sourceLines = (block, poem) => poem ? block : sentenceLines(block[0]);
   const hasEvidenceAudio = w => !w.edition?.lang;
@@ -1988,9 +1956,13 @@ html:not(.yw-line-mode) [data-line-audio],
     return guidedOriginals[w.id].blocks.map((block, index) => {
       const verse = Array.isArray(block);
       const prefix = index === 0 ? credit : '';
-      const chunks = verse ? [block.join('\n')] : readingUnits(block, 150 - readingLength(prefix));
-      const parts = chunks.map((text, i) => ({text, speech:(i === 0 ? prefix : '') + text}));
-      return {parts, meta:{style:verse ? 'verse' : 'prose', work}};
+      const text = verse ? block.join('\n') : block;
+      const clips = readingUnits(text);
+      const first = prefix + clips[0];
+      const parts = clips.map(text => ({text, speech:text}));
+      if (readingLength(first) <= Lab.readMax('zh')) parts[0].speech = first;
+      const intro = parts[0].speech === first ? '' : prefix;
+      return {parts, intro, meta:{style:verse ? 'verse' : 'prose', work}};
     });
   }
   function guidedOriginalReader(w, original) {
@@ -2005,10 +1977,14 @@ html:not(.yw-line-mode) [data-line-audio],
       text.lang = 'zh-CN';
       text.dataset.nopy = '';
       const units = [];
-      for (const {parts, meta} of guidedOriginalBlocks(w)) {
+      for (const {parts, intro, meta} of guidedOriginalBlocks(w)) {
         const verse = meta.style === 'verse';
         const paragraph = el('div', null, verse ? '' : 'mc-original-paragraph');
         markOriginal(paragraph, meta);
+        if (parts.some(({text}) => /\p{Script=Han}/u.test(text))) {
+          paragraph.dataset.readPara = JSON.stringify(parts.map(part => part.speech));
+        }
+        if (intro) units.push({text:intro, target:paragraph});
         for (const {text:part, speech} of parts) {
           const target = el(verse ? 'div' : 'p', part, verse ? 'pline' : '');
           paragraph.append(target);
@@ -2055,9 +2031,11 @@ html:not(.yw-line-mode) [data-line-audio],
         copy.append(paragraph);
         continue;
       }
+      const units = sourceParagraph(block, poem, credit, index, paragraph);
+      paragraph.dataset.readPara = JSON.stringify(units.map(unit => unit.text));
+      paragraph.lang = 'zh';
       if (!poem || !short) {
         const label = poem ? B('🔊 Read stanza','🔊 朗读本节') : B('🔊 Read paragraph','🔊 朗读本段');
-        const units = sourceParagraph(block, poem, credit, index, group);
         if (!poem) paragraphs.push(...units);
         const paragraphAudio = button(label, () => playReading(units));
         paragraphAudio.dataset[poem ? 'stanza' : 'paragraph'] = '';
@@ -2603,7 +2581,7 @@ html:not(.yw-line-mode) [data-line-audio],
   function sourceSpeech(lines, poem, stanza, work) {
     const {blocks, credit, full, short} = sourceReading(lines, 'zh', poem, stanza, work);
     const whole = short ? readingUnits(full) : [];
-    const paragraphs = poem && short ? [] : blocks.flatMap((block, i) => sourceParagraph(block, poem, credit, i).map(unit => unit.text));
+    const paragraphs = blocks.flatMap((block, i) => sourceParagraph(block, poem, credit, i).map(unit => unit.text));
     const sentences = blocks.flatMap(block => sourceLines(block, poem).flatMap(line => readingUnits(line)));
     return [...whole, ...paragraphs, ...sentences].map(text => [text, 'zh']);
   }
@@ -2622,7 +2600,8 @@ html:not(.yw-line-mode) [data-line-audio],
         if (chineseTranslations[w.id]) texts.push(...sourceSpeech(chineseTranslations[w.id], !!poem, stanza, w));
       }
       if (guidedOriginals[w.id]) {
-        for (const {parts, meta} of guidedOriginalBlocks(w)) {
+        for (const {parts, intro, meta} of guidedOriginalBlocks(w)) {
+          if (intro) texts.push([intro, 'zh', meta]);
           for (const {text:part, speech} of parts) {
             if (!/\p{Script=Han}/u.test(part)) continue;
             // The on-demand reader flattens stanza line breaks to spaces.

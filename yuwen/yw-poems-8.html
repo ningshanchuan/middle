@@ -1216,17 +1216,20 @@ function poemReading(poem){
 const stanzaText = (poem, credit, index) => (index === 0 ? credit : '') + poem.stanzas[index].map(row => row.text).join('');
 Lab.readAll(() => poems.flatMap(poem => {
   const {credit, full} = poemReading(poem);
-  const units = readingLength(full) <= 150 ? [full] : poem.stanzas.map((_, i) => stanzaText(poem, credit, i));
+  const stanzas = poem.stanzas.map((_, i) => stanzaText(poem, credit, i));
+  const units = readingLength(full) <= Lab.readMax('zh') ? [full, ...stanzas.filter(text => text !== full)] : stanzas;
   const lines = verseRows(poem).flatMap(chunks);
   return [...[...units, ...lines].map(text => [text, 'zh', {style:'verse', work:poem.title.zh}]),
     ...['zh', 'en'].map(lang => [poem.reading[lang] ?? poem.reading.en ?? '', lang])];
 }));
 
 function poemCard(item, index) {
-  const short = readingLength(poemReading(item).full) <= 150;
+  const {credit, full} = poemReading(item);
+  const short = readingLength(full) <= Lab.readMax('zh');
   const stanzaAudio = i => !short ? '<button type="button" class="btn ghost" data-stanza="' + i + '">' +
     glue('span',B('🔊 Read stanza','🔊 朗读本节')) + '</button>' : '';
-  const speech = item.stanzas.map((stanza, i) => '<div class="stanza">' + stanzaAudio(i) + stanza.flatMap(chunks).map(phrase => {
+  const speech = item.stanzas.map((stanza, i) => '<div class="stanza" lang="zh" data-read-style="verse" data-work="' +
+    esc(item.title.zh) + '" data-read-para="' + esc(JSON.stringify([stanzaText(item, credit, i)])) + '">' + stanzaAudio(i) + stanza.flatMap(chunks).map(phrase => {
     const key = item.targets.some(target => phrase.includes(target));
     return '<div class="verse-row"><p data-line-text data-read-style="verse" data-work="' + esc(item.title.zh) + '" class="' + (key ? 'key' : '') + '">' + esc(phrase) + '</p>' +
       '<button type="button" class="btn line-audio" data-line-audio data-say="' + esc(phrase) + '">🔊</button></div>';

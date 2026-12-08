@@ -1064,7 +1064,7 @@ document.addEventListener('click', event => {
 });
 const readingLength = text => [...text].length;
 // Keep sentence endings and closing quotes together. Use clause breaks for oversized sentences.
-function readingUnits(text, limit = 150){
+function readingUnits(text, limit = Lab.readMax('zh')){
   if (readingLength(text) <= limit) return [text];
   const ends = /[。！？.!?]+(?:[”’」』》）]+[。！？.!?]*)*/gu;
   const sentences = [];
@@ -1101,7 +1101,7 @@ const paragraphUnits = (text, target) => readingUnits(text).map(text => ({text, 
 const fullText = reading => reading.title.zh + '。' + reading.parts.map(part => part[0]).join('');
 Lab.readAll(() => readings.flatMap(reading => {
   const full = fullText(reading);
-  const whole = readingLength(full) <= 150 ? readingUnits(full) : [];
+  const whole = readingLength(full) <= Lab.readMax('zh') ? readingUnits(full) : [];
   const parts = reading.parts.flatMap(([text]) => [...readingUnits(text), ...splitLines(text).flatMap(line => readingUnits(line))]);
   return [...[...whole, ...parts].map(text => [text, 'zh', {style:'wenyan', work:reading.title.zh}]),
     ...['zh', 'en'].map(lang => [reading.analysis[lang] ?? reading.analysis.en ?? '', lang])];
@@ -1124,7 +1124,7 @@ function renderPassage(reading) {
   const paragraphs = [];
   const passage = element('div');
   const controls = element('div', null, {class:'yw-read-actions'});
-  if (readingLength(full) <= 150) {
+  if (readingLength(full) <= Lab.readMax('zh')) {
     const whole = action(bi('🔊 Read full text','🔊 朗读全文'), {'data-whole':''});
     whole.addEventListener('click', () => playReading(full, passage));
     controls.append(whole);
@@ -1142,6 +1142,10 @@ function renderPassage(reading) {
     const controls = element('div', null, {class:'yw-read-actions'});
     const paragraph = action(bi('🔊 Read paragraph','🔊 朗读本段'), {'data-paragraph':''});
     const units = paragraphUnits(text, lines);
+    lines.lang = 'zh';
+    lines.dataset.readStyle = 'wenyan';
+    lines.dataset.work = reading.title.zh;
+    lines.dataset.readPara = JSON.stringify(units.map(unit => unit.text));
     paragraphs.push(...units);
     paragraph.addEventListener('click', () => playReading(units));
     controls.append(paragraph);

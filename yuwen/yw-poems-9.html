@@ -828,11 +828,12 @@ function notesSpeech({bg, read}, lang = Lab.lang) {
   const local = value => value[lang] ?? value.en ?? '';
   const parts = [local(bg), local(read)];
   const full = parts.join(' ');
-  return readingLength(full) <= (lang === 'zh' ? 150 : 400) ? [full] : parts;
+  return readingLength(full) <= Lab.readMax(lang) ? [full] : parts;
 }
 Lab.readAll(() => poems.flatMap(poem => {
   const {stanzas, credit, full} = poemReading(poem);
-  const units = readingLength(full) <= 150 ? [full] : stanzas.map((lines, i) => stanzaText(poem, credit, lines, i));
+  const paragraphs = stanzas.map((lines, i) => stanzaText(poem, credit, lines, i));
+  const units = readingLength(full) <= Lab.readMax('zh') ? [full, ...paragraphs.filter(text => text !== full)] : paragraphs;
   const original = [...units, ...stanzas.flat()];
   if (poem.pre) original.push(poem.pre);
   return [...original.map(text => [text, 'zh', {style:'verse', work:poem.title.zh}]), ...['zh', 'en'].flatMap(lang => notesSpeech(poem, lang).map(text => [text, lang]))];
@@ -844,9 +845,9 @@ function createPoem(poem) {
   el.className = 'card p9-poem';
   el.id = 'p9-' + poem.id;
   const {stanzas, credit, full} = poemReading(poem);
-  const short = readingLength(full) <= 150;
+  const short = readingLength(full) <= Lab.readMax('zh');
   let rowNumber = 0;
-  const rows = stanzas.map((lines, stanza) => `<div class="p9-stanza">
+  const rows = stanzas.map((lines, stanza) => `<div class="p9-stanza" lang="zh" data-read-style="verse" data-work="${esc(poem.title.zh)}" data-read-para="${esc(JSON.stringify([stanzaText(poem, credit, lines, stanza)]))}">
     ${!short ? `<button type="button" class="btn ghost" data-stanza="${stanza}">${localized(B('🔊 Read stanza','🔊 朗读本节'))}</button>` : ''}
     ${lines.map((line, i) => {
       const index = rowNumber++;

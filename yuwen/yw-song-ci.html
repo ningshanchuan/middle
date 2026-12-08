@@ -688,7 +688,7 @@ function ciReading(ci){
 const ciOn = (sentence, stanza) => RS.now === -2 || RS.now === sentence || RS.stanza === stanza;
 function ciSentences(ci){ const out = []; let cur = []; ci.c.forEach(x => { if (x === '|') return; cur.push(x); if (/[。？！]/.test(x[3])){ out.push(cur); cur = []; } }); if (cur.length) out.push(cur); return out; }
 const ciLines = ci => ciSentences(ci).map(sentence => sentence.map(part => part[0]).join('，'));
-const isShortCi = reading => [...reading.full].length <= 150;
+const isShortCi = reading => [...reading.full].length <= Lab.readMax('zh');
 Lab.readAll(() => [
   ...PAIS.map(([id]) => {
     const ci = CI.find(ci => ci.id === id);
@@ -701,7 +701,7 @@ Lab.readAll(() => [
   }),
   ...CI.flatMap(ci => {
     const reading = ciReading(ci);
-    const units = isShortCi(reading) ? [reading.full] : reading.stanzas;
+    const units = isShortCi(reading) ? [reading.full, ...reading.stanzas.filter(text => text !== reading.full)] : reading.stanzas;
     const characters = new Set(ci.c.filter(line => line !== '|').flatMap(line => [...line[0]]));
     return [...[...units, ...ciLines(ci)].map(text => [text, 'zh', {style:'verse', work:ciTitle(ci)}]),
       ...[...characters].map(text => [text, 'zh'])];
@@ -730,16 +730,18 @@ function ciDraw(){
       }
     }, .78);
   });
-  let stanza = 0, html = `<span class="half">${Lab.L(o('Stanza 1 · 上阕','上阕'))}</span>`;
+  const stanzaStart = i => `<div lang="zh" data-read-para="${YW.esc(JSON.stringify([reading.stanzas[i]]))}">
+    <span class="half">${Lab.L(i === 0 ? o('Stanza 1 · 上阕','上阕') : o('Stanza 2 · 下阕','下阕'))}</span>`;
+  let stanza = 0, html = stanzaStart(stanza);
   ci.c.forEach((x, xi) => {
-    if (x === '|'){ stanza++; html += `<span class="half">${Lab.L(o('Stanza 2 · 下阕','下阕'))}</span>`; return; }
+    if (x === '|'){ html += '</div>' + stanzaStart(++stanza); return; }
     const sIdx = sents.findIndex(s => s.includes(x));
     html += `<span class="pline ${ciOn(sIdx, stanza) ? 'on-s' : ''}" data-s="${sIdx}" data-half="${stanza}" data-read-style="verse" data-work="${ciTitle(ci)}">` + YW.cells(x[0], x[1], i => { const id = xi + '-' + i, last = i === x[0].length - 1 && x[2];
       return (ciOn(sIdx, stanza) ? 'on ' : '') + (RS.det ? (tp.ok.has(id) ? 'ok ' : '') + (tp.badSet && tp.badSet.has(id) ? 'no ' : '') + (tp.show && last && !tp.ok.has(id) ? 'miss ' : '') : '') + '" data-id="' + id; }) + `<span class="yp">${x[3]}</span></span>`;
     if (/[。？！]/.test(x[3])) html += '<br>';
   });
   Lab.$('#ciText').className = 'ci kai' + (RS.py ? ' showpy' : '') + (RS.det ? ' rd' : '');
-  Lab.$('#ciText').innerHTML = (ci.pre ? `<p style="font-size:15px;margin:0 0 6px" class="muted ci-pre ${RS.now === -2 || RS.stanza === 0 ? 'on' : ''}" ${Lab.lang === 'zh' ? `data-read-style="verse" data-work="${ciTitle(ci)}"` : ''}><span ${Lab.lang === 'en' ? 'class="pline"' : ''} data-read-style="verse" data-work="${ciTitle(ci)}">${ci.pre}</span>${Lab.lang === 'en' ? '<br><span style="font-family:Nunito">' + ci.preEn + '</span>' : ''}</p>` : '') + html;
+  Lab.$('#ciText').innerHTML = (ci.pre ? `<p style="font-size:15px;margin:0 0 6px" class="muted ci-pre ${RS.now === -2 || RS.stanza === 0 ? 'on' : ''}" ${Lab.lang === 'zh' ? `data-read-style="verse" data-work="${ciTitle(ci)}"` : ''}><span ${Lab.lang === 'en' ? 'class="pline"' : ''} data-read-style="verse" data-work="${ciTitle(ci)}">${ci.pre}</span>${Lab.lang === 'en' ? '<br><span style="font-family:Nunito">' + ci.preEn + '</span>' : ''}</p>` : '') + html + '</div>';
   renderRecitation(Lab.$('#ciRecitation'), ci.id);
   const total = ci.c.filter(x => x !== '|' && x[2]).length;
   if (RS.det) Lab.$$('#ciText .yc').forEach(c => c.onclick = () => ciTap(c.dataset.id));

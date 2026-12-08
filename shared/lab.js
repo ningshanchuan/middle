@@ -417,6 +417,41 @@
   // On-demand texts get the same from the nearest element with data-read-style (+ data-work).
   const readAllFns = [];
   const punctuationOnly = t => /^[\p{P}\s]+$/u.test(t);
+  // Longest text read as ONE clip; a paragraph up to this is never cut (owner 2026-12-07: whole paragraphs, quality first).
+  // It equals the TTS server's one-piece cap (chunk_chars; the owner set 600 on 2026-12-07) and the recorder's MAX_CHARS
+  // (tools/readaloud/home_audio.py). Pilot pages opt in with <body data-read-max="600">; the site default moves there
+  // after the pilot. Every page-side cut must use this, not its own number.
+  Lab.readMax = lang => +(document.body && document.body.dataset.readMax) || (lang === 'zh' ? 150 : 400);
+  Lab.paragraphClips = (text, lang) => {
+    const max = Lab.readMax(lang);
+    const length = s => [...s].length;
+    if (length(text) <= max) return [text];
+    const ends = /[。！？.!?]+(?:[”’」』》）"')\]]+[。！？.!?]*)*/gu;
+    const sentences = [];
+    let start = 0;
+    for (const end of text.matchAll(ends)){
+      const next = end.index + end[0].length;
+      sentences.push(text.slice(start, next));
+      start = next;
+    }
+    if (start < text.length) sentences.push(text.slice(start));
+    const clips = [];
+    let clip = '', size = 0;
+    for (const sentence of sentences){
+      const clauses = length(sentence) <= max ? [sentence] : sentence.split(/(?<=[；;，、：,:])/u);
+      for (const clause of clauses){
+        const chars = [...clause];
+        for (let i = 0; i < chars.length; i += max){
+          const part = chars.slice(i, i + max);
+          if (size + part.length > max){ clips.push(clip); clip = ''; size = 0; }
+          clip += part.join('');
+          size += part.length;
+        }
+      }
+    }
+    if (clip) clips.push(clip);
+    return clips;
+  };
   Lab.joinReadPunctuation = parts => {
     const out = [];
     let leading = '';
@@ -596,8 +631,12 @@
   const ondemand = (() => {
     const on = () => store.get('labHoverRead') !== '0';
     const BLOCK = 'p,li,dd,dt,h1,h2,h3,h4,h5,td,th,figcaption,blockquote,caption,.job,.memory,.mix,.quote,.qtext,.explain,.opts>button,.pline';
+    const PARA = '[data-read-para]';   // JSON array of the exact paragraph clips registered by the lesson
+    const LINE = '[data-line-text]';
+    const lineMode = () => document.documentElement.classList.contains('yw-line-mode');
     const NO = '.lab-nav,#lab-nav,.lab-vpanel,.lab-player,.lab-footer,#lab-footer,footer,.lab-hsay,.ma-player,.ma-narration,script,style,svg,canvas,input,select,textarea,code,pre,[aria-hidden=true],[data-noread]';
-    const CLICKY = 'button,a[href],[role=button],[role=tab],[onclick],[data-k],[data-key],[data-i],[data-idx],[data-n],[data-id],[data-l],[data-step],.chip,.tab,.pill,.opt,.yc';
+    const CONTROL = 'button,a[href],[role=button],[role=tab],[onclick]';
+    const CLICKY = CONTROL + ',[data-k],[data-key],[data-i],[data-idx],[data-n],[data-id],[data-l],[data-step],.chip,.tab,.pill,.opt,.yc';
     const zhOf = t => { const han = (t.match(/\p{Script=Han}/gu) || []).length, lat = (t.match(/[A-Za-z]/g) || []).length; return han > 0 && han * 3 >= lat; };
     // the text exactly as it is read: no pinyin, no buttons, no emoji; maths as words where the step-player helper is loaded
     // text as laid out: words shown side by side in separate boxes (flex items, chips, tiles …) keep a space between
@@ -641,10 +680,22 @@
     };
     const worth = t => (t.match(/\p{Script=Han}/gu) || []).length >= 2 || (t.match(/[A-Za-z]{2,}/g) || []).length >= 2;
     const vis = el => el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
-    const blockOf = t => { const b = t && t.closest && t.closest(BLOCK); return b && !b.closest(NO) && vis(b) ? b : null; };
-    const chunk = (t, zh) => {   // sentence-sized clips (≤150 Chinese / ≤400 English characters)
-      const max = zh ? 150 : 400; if (t.length <= max) return [t];
-      const parts = t.match(zh ? /[^。！？；!?;]+[。！？；!?;]*[”’」』）)]*/g : /[^.!?;]+[.!?;]*["”’)]*\s*/g) || [t], out = []; let cur = '';
+    const paragraphOf = el => {
+      if (lineMode()) return null;
+      const para = el.closest(PARA);
+      return para?.hasAttribute('data-read-para-lines') && el !== para && !el.closest(LINE) ? null : para;
+    };
+    const blockOf = t => {
+      if (!t?.closest) return null;
+      let b = paragraphOf(t) || t.closest(BLOCK);
+      const line = lineMode() && t.closest(LINE);
+      if (line && (!b || b.contains(line))) b = line;
+      return b && !b.closest(NO) && vis(b) ? b : null;
+    };
+    const chunk = (t, lang) => {
+      if (document.body?.dataset.readMax) return Lab.paragraphClips(t, lang);
+      const max = Lab.readMax(lang); if (t.length <= max) return [t];
+      const parts = t.match(lang === 'zh' ? /[^。！？；!?;]+[。！？；!?;]*[”’」』）)]*/g : /[^.!?;]+[.!?;]*["”’)]*\s*/g) || [t], out = []; let cur = '';
       for (const p of parts){ if (cur && (cur + p).length > max){ out.push(cur.trim()); cur = ''; } cur += p; }
       if (cur.trim()) out.push(cur.trim());
       return Lab.joinReadPunctuation(out.flatMap(s => s.length <= max ? [s] : s.match(new RegExp('[\\s\\S]{1,' + max + '}', 'g'))));
@@ -659,22 +710,29 @@
     };
     const worthEs = t => (t.match(/\p{L}{2,}/gu) || []).length >= 1;
     const units = el => { const t = textOf(el), la = langAttr(el);
-      if (la === 'es') return worthEs(t) ? { lang: 'es', parts: chunk(t, false) } : null;
-      if (!worth(t)) return null; const zh = zhOf(t); return { lang: zh ? 'zh' : 'en', parts: chunk(t, zh) }; };
+      if (la === 'es') return worthEs(t) ? { lang: 'es', parts: chunk(t, 'es') } : null;
+      if (!worth(t)) return null; const lang = zhOf(t) ? 'zh' : 'en'; return { lang, parts: chunk(t, lang) }; };
+    const paragraphUnits = el => {
+      const parts = JSON.parse(el.dataset.readPara);
+      return parts.length ? {lang: langAttr(el) || (zhOf(parts[0]) ? 'zh' : 'en'), parts} : null;
+    };
+    const readUnits = el => { const para = paragraphOf(el); return para ? paragraphUnits(para) : units(el); };
+    const readable = el => el.matches(PARA) && paragraphOf(el) ? !!paragraphUnits(el) : worth(textOf(el));
     let reading = null;
     const endRead = () => { if (reading){ reading.classList.remove('lab-hreading'); reading = null; } if (pb.hold){ pb.onStop = null; pbSet('hold', false); } };
     const stopReading = () => { Lab.stopSpeech(); endRead(); };
     const read = el => {
       // the same paragraph again (double-click / 🔊 / ⏹) while it is being read: stop (the user, 2026-11-21)
       if (reading === el){ stopReading(); return; }
-      const u = units(el); if (!u) return;
+      const u = readUnits(el); if (!u) return;
       auto.stop(); halted = false;
       if (reading) reading.classList.remove('lab-hreading');
       reading = el; el.classList.add('lab-hreading');
       pb.onStop = endRead; pbSet('hold', true);   // the floating stop bar stays up while the paragraph is read
       let k = 0;
       const go = ok => {
-        if (ok === false || k >= u.parts.length){ if (reading === el) endRead(); return; }
+        if (reading !== el) return;
+        if (ok === false || k >= u.parts.length){ endRead(); return; }
         Lab.speak(u.parts[k++], { lang: u.lang, inner: true, onend: go });
       };
       go(true);
@@ -707,12 +765,13 @@
       if (el === cur){ clearTimeout(hideT); return; }
       clearTimeout(showT);
       if (cur){ clearTimeout(hideT); hideT = setTimeout(hide, 350); }
-      if (el && worth(textOf(el))) showT = setTimeout(() => { clearTimeout(hideT); show(el); }, 550);
+      if (el && readable(el)) showT = setTimeout(() => { clearTimeout(hideT); show(el); }, 550);
     }, true);
     document.addEventListener('mouseout', e => { if (cur && !e.relatedTarget){ clearTimeout(hideT); hideT = setTimeout(hide, 350); } }, true);
     document.addEventListener('dblclick', e => {
       if (!on() || !e.isTrusted) return;
-      const t = e.target.closest ? e.target : e.target.parentElement; if (!t || t.closest(CLICKY) || t.closest(NO)) return;
+      const t = e.target.closest ? e.target : e.target.parentElement;
+      if (!t || t.closest(NO) || t.closest(paragraphOf(t) ? CONTROL : CLICKY)) return;
       const el = blockOf(t); if (el){ hide(); read(el); }
     }, true);
     // Esc stops whatever is being read (desktop)
@@ -725,7 +784,7 @@
       if (!on()) return;
       const el = blockOf(e.target); if (!el) return;
       const x = e.clientX, y = e.clientY;
-      lp = { x, y, t: setTimeout(() => { lp = null; if (worth(textOf(el))) show(el, true); }, 550) };
+      lp = { x, y, t: setTimeout(() => { lp = null; if (readable(el)) show(el, true); }, 550) };
     }, true);
     const cancelLp = e => { if (lp && (!e || e.type !== 'pointermove' || Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10)){ clearTimeout(lp.t); lp = null; } };
     ['pointerup', 'pointercancel', 'pointermove'].forEach(ev => document.addEventListener(ev, cancelLp, true));
@@ -734,17 +793,26 @@
     // every visible text as it would be read on demand, for the read-aloud crawler (tools/tts/drive.js)
     Lab.blockTexts = (root = document) => {
       const out = [], seen = new Set();
-      const blocks = $$(BLOCK, root);
-      if (root.matches?.(BLOCK)) blocks.unshift(root);
-      for (const el of blocks){
-        if (el.closest(NO) || !vis(el)) continue;
-        const u = units(el); if (!u) continue;
-        const sty = el.closest('[data-read-style]'), meta = sty ? { style: sty.dataset.readStyle, work: sty.dataset.work || undefined } : null;
-        for (const p of u.parts){ const k = u.lang + '|' + p; if (!seen.has(k)){ seen.add(k); out.push(meta ? [p, u.lang, meta] : [p, u.lang]); } }
+      const collect = (selector, getUnits, ancestor) => {
+        const blocks = $$(selector, root);
+        if (ancestor && ancestor !== root) blocks.unshift(ancestor);
+        if (root.matches?.(selector)) blocks.unshift(root);
+        for (const el of blocks){
+          if (el.closest(NO) || !vis(el)) continue;
+          const u = getUnits(el); if (!u) continue;
+          const sty = el.closest('[data-read-style]') || (selector === PARA && el.querySelector('[data-read-style]'));
+          const meta = sty ? { style: sty.dataset.readStyle, work: sty.dataset.work || undefined } : null;
+          for (const p of u.parts){ const k = u.lang + '|' + p; if (!seen.has(k)){ seen.add(k); out.push(meta ? [p, u.lang, meta] : [p, u.lang]); } }
+        }
+      };
+      collect(BLOCK, units);   // keep recording keys used by line mode and existing lesson controls
+      if (lineMode()) collect(LINE, units);
+      else {
+        collect(PARA, paragraphUnits, root.matches && !root.closest(NO) ? paragraphOf(root) : null);
       }
       return out;
     };
-    Lab.readUnits = el => units(el);   // the clips a double-click on el would read (for texts the page has not shown yet, e.g. quiz items)
+    Lab.readUnits = readUnits;   // also used for texts the page has not shown yet, e.g. quiz items
     return { on, hide };
   })();
   // voice settings popover (opened from the 🔊 nav button)

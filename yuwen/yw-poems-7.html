@@ -838,16 +838,18 @@ function poemReading(poem){
 const stanzaText = (poem, credit, index) => (index === 0 ? credit : '') + poem.stanzas[index].join('');
 Lab.readAll(() => POEMS.flatMap(poem => {
   const {credit, full} = poemReading(poem);
-  const units = readingLength(full) <= 150 ? [full] : poem.stanzas.map((_, i) => stanzaText(poem, credit, i));
+  const stanzas = poem.stanzas.map((_, i) => stanzaText(poem, credit, i));
+  const units = readingLength(full) <= Lab.readMax('zh') ? [full, ...stanzas.filter(text => text !== full)] : stanzas;
   return [...[...units, ...poem.lines].map(text => [text, 'zh', {style:'verse', work:poem.title.zh}]),
     ...['zh', 'en'].map(lang => [poem.reading[lang] ?? poem.reading.en ?? '', lang])];
 }));
 
 function originalVerse(poem, short) {
   let index = 0;
+  const {credit} = poemReading(poem);
   const stanzaAudio = i => !short
     ? local('button', B('🔊 朗读本节','🔊 Read stanza'), `type="button" class="tbtn" data-stanza="${i}"`) : '';
-  return poem.stanzas.map((stanza, stanzaIndex) => `<div class="verse-stanza">${stanzaAudio(stanzaIndex)}${stanza.map(line => {
+  return poem.stanzas.map((stanza, stanzaIndex) => `<div class="verse-stanza" lang="zh" data-read-style="verse" data-work="${esc(poem.title.zh)}" data-read-para="${esc(JSON.stringify([stanzaText(poem, credit, stanzaIndex)]))}">${stanzaAudio(stanzaIndex)}${stanza.map(line => {
     const i = index++;
     return `<div class="verse-row"><span lang="zh" data-line-text data-read-style="verse" data-work="${esc(poem.title.zh)}" class="pline ${poem.keys.includes(i) ? 'key-line' : ''}">${esc(line)}</span>
       <button class="tbtn line-audio" type="button" data-line-audio data-audio="${i}">🔊</button></div>`;
@@ -857,7 +859,7 @@ function originalVerse(poem, short) {
 function poemCard(poem) {
   const [authorZh, authorEn, era] = AUTHORS[poem.author];
   const credit = B(`${ERAS[era].zh} · ${authorZh}`, `${ERAS[era].en} · ${authorEn}（${authorZh}）`);
-  const short = readingLength(poemReading(poem).full) <= 150;
+  const short = readingLength(poemReading(poem).full) <= Lab.readMax('zh');
   return `<details class="card poem-card" id="${poem.id}"${poem.id === 'sea' ? ' open' : ''}>
     <summary>${local('strong', titleWithChinese(poem))}${local('small', credit)}</summary>
     <div class="poem-body">

@@ -733,7 +733,7 @@ document.addEventListener('click', event => {
 });
 const readingLength = text => [...text].length;
 // Keep sentence endings and closing quotes together. Use clause breaks for oversized sentences.
-function readingUnits(text, limit = 150){
+function readingUnits(text, limit = Lab.readMax('zh')){
   if (readingLength(text) <= limit) return [text];
   const ends = /[。！？.!?]+(?:[”’」』》）]+[。！？.!?]*)*/gu;
   const sentences = [];
@@ -773,7 +773,7 @@ const fullText = work => work.title.zh + '。' + work.parts.map(paragraphText).j
 const readingMeta = work => ({style:groups.novels.ids.includes(work.id) ? 'prose' : 'wenyan', work:work.title.zh});
 Lab.readAll(() => readings.flatMap(work => {
   const full = fullText(work);
-  const whole = readingLength(full) <= 150 ? readingUnits(full) : [];
+  const whole = readingLength(full) <= Lab.readMax('zh') ? readingUnits(full) : [];
   const parts = work.parts.flatMap(part => [...readingUnits(paragraphText(part)), ...paragraphLines(part).flatMap(line => readingUnits(line))]);
   const notes = [work.context, work.analysis];
   return [...[...whole, ...parts].map(text => [text, 'zh', readingMeta(work)]),
@@ -801,7 +801,7 @@ function buildWork(work) {
   const paragraphs = [];
   const passage = el('div');
   const controls = el('div',null,'yw-read-actions');
-  if (readingLength(full) <= 150) {
+  if (readingLength(full) <= Lab.readMax('zh')) {
     const whole = button(pair('🔊 Read full text','🔊 朗读全文'), () => playReading(full, passage));
     whole.dataset.whole = '';
     controls.append(whole);
@@ -817,6 +817,10 @@ function buildWork(work) {
     const lane = el('div',null,'reader');
     const column = el('div',null,'no-places');
     const units = paragraphUnits(paragraphText(part), column);
+    column.lang = 'zh';
+    column.dataset.readStyle = meta.style;
+    column.dataset.work = meta.work;
+    column.dataset.readPara = JSON.stringify(units.map(unit => unit.text));
     paragraphs.push(...units);
     const paragraph = button(pair('🔊 Read paragraph','🔊 朗读本段'), () => playReading(units));
     paragraph.dataset.paragraph = '';

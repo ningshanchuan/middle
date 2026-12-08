@@ -450,7 +450,8 @@ const MAIN = ERAS.filter(e => !e.ctx);                 // the 19 eras on the sli
 const PARALLEL = [ { k:'liao', len:210, c:COL.liao, name:o('Liao','辽'), dates:o('916–1125','916—1125年') }, { k:'wxia', len:190, c:COL.wxia, name:o('Western Xia','西夏'), dates:o('1038–1227','1038—1227年') }, { k:'jin', len:120, c:COL.jin, name:o('Jin','金'), dates:o('1115–1234','1115—1234年') } ];
 const USA = { k:'usa', len:250, c:'var(--accent)', name:o('USA (so far)','美国（至今）'), dates:o('1776–today','1776年至今') };
 const RHYME = ['夏商与西周，东周分两段；','春秋和战国，一统秦两汉；','三分魏蜀吴，二晋前后延；','南北朝并立，隋唐五代传；','宋元明清后，皇朝至此完。'];
-Lab.readAll(() => [[RHYME.join(''), 'zh', { style:'verse', work:'朝代歌' }]]);
+const rhymeText = RHYME.join('');
+Lab.readAll(() => [[rhymeText, 'zh', { style:'verse', work:'朝代歌' }]]);
 const RHYME_OF = { xia:0, shang:0, wzhou:0, ezhou:0, qin:1, whan:1, ehan:1, sanguo:2, xijin:2, dongjin:2, nanbei:3, sui:3, tang:3, wudai:3, nsong:4, ssong:4, yuan:4, ming:4, qing:4 };
 </script>
 <script>
@@ -702,12 +703,17 @@ const TOK_EN = { xia:'Xia', shang:'Shang', wzhou:'W. Zhou', ezhou:'E. Zhou', cq:
 (function(){
   const TOKS = []; SONG.forEach((l, li) => l.t.forEach((t, ti) => { if (t[1]) TOKS.push({ li, ti, s:t[0], k:t[1] }); }));
   const Sg = { lv:1, blanks:new Set(), state:{}, run:false, seq:[], pos:-1, timer:null, wait:null, score:0, streak:0, ok:0, n:0, sound:true, ac:null, msg:null };
+  const song = Lab.$('#sLines');
+  song.lang = 'zh';
+  song.dataset.readParaLines = '';
   const BEAT = 430, WAITB = 4, WAITMS = 650;
   function tick(hi){ if (!Sg.sound || !Sg.ac) return; try { const t = Sg.ac.currentTime, os = Sg.ac.createOscillator(), gn = Sg.ac.createGain(); os.frequency.value = hi ? 1250 : 820; gn.gain.setValueAtTime(.12, t); gn.gain.exponentialRampToValueAtTime(.001, t + .06); os.connect(gn).connect(Sg.ac.destination); os.start(t); os.stop(t + .07); } catch(e){} }
   function pickBlanks(){ const n = Sg.lv === 1 ? 5 : Sg.lv === 2 ? 10 : 18; Sg.blanks = new Set(Lab.shuffle(TOKS.map((_, i) => i)).slice(0, n)); Sg.state = {}; }
   function draw(){
     let ti = 0;
-    Lab.$('#sLines').innerHTML = SONG.map((l, li) => `<div class="sl ${Sg.cur && Sg.cur.li === li ? 'now' : ''}"><div class="zhl" data-nopy data-read-style="verse" data-work="朝代歌">${l.t.map(t => {
+    if (Sg.run) delete song.dataset.readPara;
+    else song.dataset.readPara = JSON.stringify([rhymeText]);
+    song.innerHTML = SONG.map((l, li) => `<div class="sl ${Sg.cur && Sg.cur.li === li ? 'now' : ''}"><div class="zhl" data-line-text data-nopy data-read-style="verse" data-work="朝代歌">${l.t.map(t => {
       if (!t[1]) return [...t[0]].map(c => `<span class="ch">${c}</span>`).join('');
       const i = ti++, b = Sg.blanks.has(i), st = Sg.state[i];
       return `<span class="tok ${b && !st ? 'blank' : ''} ${st === 'got' ? 'got' : st === 'miss' ? 'miss' : ''} ${Sg.wait && Sg.wait.i === i ? 'now' : ''}" data-i="${i}">${[...t[0]].map(c => `<span class="ch">${b && !st ? '　' : c}</span>`).join('')}</span>`; }).join('')}</div>${Lab.lang === 'zh' ? '' : `<div class="enl">${l.en}</div>`}</div>`).join('');
@@ -756,7 +762,7 @@ const TOK_EN = { xia:'Xia', shang:'Shang', wzhou:'W. Zhou', ezhou:'E. Zhou', cq:
   Lab.$('#sStart').onclick = start;
   Lab.$$('[data-lv]').forEach(b => b.onclick = () => { stop(); Sg.lv = +b.dataset.lv; pickBlanks(); draw(); });
   Lab.$('#sSound').onclick = () => { Sg.sound = !Sg.sound; draw(); };
-  Lab.$('#sRead').onclick = () => { if (!window.speechSynthesis) return; speechSynthesis.cancel(); if (Lab.speak){ Lab.speak(RHYME.join(''), { lang:'zh', rate:.8 }); return; } const u = new SpeechSynthesisUtterance(RHYME.join('')); u.lang = 'zh-CN'; u.rate = .8; speechSynthesis.speak(u); };
+  Lab.$('#sRead').onclick = () => { if (!window.speechSynthesis) return; speechSynthesis.cancel(); if (Lab.speak){ Lab.speak(rhymeText, { lang:'zh', rate:.8 }); return; } const u = new SpeechSynthesisUtterance(rhymeText); u.lang = 'zh-CN'; u.rate = .8; speechSynthesis.speak(u); };
   Lab.onLang(draw);
   pickBlanks(); draw();
 })();

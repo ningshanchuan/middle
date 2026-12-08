@@ -1038,7 +1038,7 @@ document.addEventListener('click', event => {
 });
 const readingLength = text => [...text].length;
 // Keep sentence endings and closing quotes together. Use clause breaks for oversized sentences.
-function readingUnits(text, limit = 150){
+function readingUnits(text, limit = Lab.readMax('zh')){
   if (readingLength(text) <= limit) return [text];
   const ends = /[。！？.!?]+(?:[”’」』》）]+[。！？.!?]*)*/gu;
   const sentences = [];
@@ -1089,23 +1089,26 @@ function readingCredit(work){
 const fullText = work => (work.id === 'mulan' ? readingCredit(work) : work.title.zh + '。') + originalText(work.lines);
 
 const stanzaText = (work, text, index) => (index === 0 ? readingCredit(work) : '') + text;
+const originalParagraphClips = (work, lines, index) => {
+  const text = originalText(lines);
+  return readingUnits(work.id === 'mulan' ? stanzaText(work, text, index) : text);
+};
 function explanationSpeech(work, lang = Lab.lang) {
   const parts = [work.background, ...work.lenses.map(item => item.explanation)]
     .map(value => value[lang] ?? value.en ?? '');
   const full = parts.join(' ');
-  const limit = lang === 'zh' ? 150 : 400;
+  const limit = Lab.readMax(lang);
   if (readingLength(full) <= limit) return [{text:full}];
   return parts.flatMap((part, index) => readingUnits(part, limit).map(text => ({text, index})));
 }
 const readingMeta = work => ({style:work.id === 'mulan' ? 'verse' : 'wenyan', work:work.title.zh.replace(/[《》]/g, '')});
 Lab.readAll(() => WORKS.flatMap(work => {
   const full = fullText(work);
-  const short = readingLength(full) <= 150;
+  const short = readingLength(full) <= Lab.readMax('zh');
   const whole = short ? readingUnits(full) : [];
-  const parts = readingParts(work).flatMap((part, i) => {
-    const text = originalText(part.lines);
-    if (work.id !== 'mulan') return readingUnits(text);
-    return short ? [] : readingUnits(stanzaText(work, text, i));
+  const parts = readingParts(work).flatMap(({lines}, i) => {
+    const clips = originalParagraphClips(work, lines, i);
+    return work.id === 'mulan' && short ? clips.filter(text => !whole.includes(text)) : clips;
   });
   const lines = work.lines.flatMap(line => readingUnits(line.original));
   return [...[...whole, ...parts, ...lines].map(text => [text, 'zh', readingMeta(work)]),
@@ -1131,7 +1134,7 @@ function textMarkup(work) {
   const poem = work.id === 'mulan';
   const listen = poem ? B('🔊 Read stanza','🔊 朗读本节') : B('🔊 Read paragraph','🔊 朗读本段');
   const full = poem ? B('🔊 Read aloud','🔊 朗读') : B('🔊 Read full text','🔊 朗读全文');
-  const short = readingLength(fullText(work)) <= 150;
+  const short = readingLength(fullText(work)) <= Lab.readMax('zh');
   const sequence = B('🔊 Read by paragraph','🔊 分段朗读');
   const notes = work.notes.map(item => `<div><dt><b lang="zh-Hans">${esc(item.word)}</b><span>${esc(item.pinyin)}</span></dt>
     <dd ${trait(item.meaning)}>${esc(item.meaning.en)}</dd></div>`).join('');
@@ -1156,7 +1159,7 @@ function textMarkup(work) {
       </div>
       <ol class="wj-paragraphs">${parts.map(({start, lines}, i) => `<li class="wj-paragraph" data-part="${i}">
         ${!poem || !short ? `<div class="yw-read-actions"><button class="wj-control" type="button" ${poem ? 'data-stanza' : 'data-paragraph'}>${bi(listen)}</button></div>` : ''}
-        <ol class="wj-lines">${lines.map((line, j) => readLine(line, start + j, meta)).join('')}</ol>
+        <ol class="wj-lines" lang="zh" data-read-para-lines data-read-para="${esc(JSON.stringify(originalParagraphClips(work, lines, i)))}">${lines.map((line, j) => readLine(line, start + j, meta)).join('')}</ol>
       </li>`).join('')}</ol>
       ${recitationHTML(work.id)}
       <h4>${bi(B('Vocabulary & pronunciation','字词注释与读音'))}</h4><dl class="wj-notes" data-nopy>${notes}</dl>
