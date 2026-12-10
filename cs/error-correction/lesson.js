@@ -41,35 +41,23 @@
   const same = (a, b) => a.every((bit, i) => bit === b[i]);
   const parity = bits => bits.reduce((sum, bit) => sum ^ bit, 0);
 
-  const boardText = {
-    deal:line('Deal the first check card', '添上第一张检查卡'),
-    dealPrompt:line('The top row has three dark cards. What makes it an even count?', '第一行有三张黑牌。添哪张，黑牌数就会变成偶数？'),
-    retry:line('A white card leaves three dark cards. Try making four.', '添白牌还是三张黑牌。试着凑成四张吧。'),
-    dealt:line('Four is even. Each new card is a parity bit that keeps its line even.', '四是偶数。每张检查卡都是一个奇偶校验位，让所在行或列的黑牌数保持偶数。'),
-    flip:line('Flip any card', '随手翻一张牌'),
-    predict:line('Which lines turn odd?', '哪几条线会变成奇数？'),
-    good:line('You got both lines. One flip changes two counts.', '两条线都找对了。翻一张牌，两个计数都会变。'),
-    surprise:line('Surprise! A card belongs to a row and a column. Both counts change.', '看，两条线都变了！一张牌同时在一行和一列里。'),
-    fix:line('Repair the crossing', '修好交点上的卡'),
-    fixPrompt:line('Follow both marked lines. Flip the card where they meet.', '沿着标出的一行一列走，点一下交点上的牌。'),
-    fixRetry:line('Follow the two marked lines to the same card.', '顺着两条标出的线走，找到它们相交的那张牌。'),
-    fixed:line('Every line is even again', '每行每列都恢复成偶数了'),
-    fixedPrompt:line('That extra border just revealed the hidden change.', '多加的那一圈牌，帮你找到了变化。'),
-    fixedStatus:line('★ Card repaired. Ready for a mystery flip?', '★ 卡片修好了。来找找偷偷翻过的牌吧？'),
-    mystery:line('Deal a mystery flip', '偷偷翻一张'),
-    hidden:line('Which card moved?', '哪张卡被翻过？'),
-    cornerGood:line('★ Every line stays even. Each affected line had two flips.', '★ 每条线仍是偶数。受影响的每条线都翻了两张。'),
-    cornerSurprise:line('They slipped through! Each affected line had two flips, so it stayed even.', '它们躲过检查啦！受影响的每条线都翻了两张，黑牌数仍是偶数。')
-  };
-  const stepText = [
-    line('Step 1 of 3 · Deal', '第 1 步（共 3 步）· 摆牌'),
-    line('Step 2 of 3 · Flip', '第 2 步（共 3 步）· 翻牌'),
-    line('Step 3 of 3 · Find', '第 3 步（共 3 步）· 找牌'),
-    line('Trick complete', '魔术成功')
-  ];
-  const gridHints = Array.from({ length:6 }, (_, i) =>
-    Array.from({ length:6 }, (_, j) =>
-      line(`Row ${i + 1} and column ${j + 1} are odd.`, `第 ${i + 1} 行和第 ${j + 1} 列的黑牌数是奇数。`)));
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const exhibitObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (!isIntersecting) return;
+      exhibitObserver.unobserve(target);
+      target.dispatchEvent(new Event('exhibitview'));
+    });
+  }, { threshold:.18 }) : null;
+  function onView(node, play) {
+    if (!exhibitObserver) {
+      play();
+      return;
+    }
+    node.addEventListener('exhibitview', play, { once:true });
+    exhibitObserver.observe(node);
+  }
+
   const initialCards = [
     [1, 0, 1, 1, 0],
     [0, 1, 1, 0, 1],
@@ -79,33 +67,56 @@
   ];
   const corners = [7, 10, 25, 28];
   const hiddenFlips = [22, 5, 32, 27, 13, 35];
-  const grid = { stage:0, cards:[], hint:blank, tone:'', flipped:-1, active:0,
-    cornerGuess:null, mystery:false, mysteryIndex:0 };
+  const grid = { cards:[], border:true, mystery:false, cornerFlip:false, fixed:false, active:0, round:0 };
+  const gridCopy = {
+    even:line('All rows and columns are even.', '每行每列的黑牌数都是偶数。'),
+    bare:line('Check cards are off the table. Deal the border to make every line even.', '校验牌收起来了。加上校验边，就能把每条线凑成偶数。'),
+    multi:line('Several lines are odd. Follow the marks to see what each flip changed.', '有几条线是奇数。顺着标记，看看每次翻牌改变了哪里。'),
+    corners:line('Four corners flipped. Every row and column still passes.', '四角都翻了，每一行、每一列却仍能通过检查。'),
+    fixed:line('★ Repaired. Every line is even again.', '★ 修复成功。每条线又都是偶数了。')
+  };
+  const gridHints = Array.from({ length:6 }, (_, row) =>
+    Array.from({ length:6 }, (_, col) =>
+      line(`Row ${row + 1} and column ${col + 1} are odd.`, `第 ${row + 1} 行和第 ${col + 1} 列的黑牌数是奇数。`)));
+  const gridAxis = Array.from({ length:2 }, (_, axis) => Array.from({ length:6 }, (_, i) => {
+    const tag = document.createElement('span');
+    tag.className = 'ec-axis';
+    tag.style.gridArea = axis ? `1 / ${i + 2}` : `${i + 2} / 1`;
+    tag.setAttribute('aria-hidden', 'true');
+    return tag;
+  }));
   const gridNodes = Array.from({ length:36 }, (_, index) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.addEventListener('click', () => touchCard(index));
-    button.addEventListener('focus', () => {
+    button.style.gridArea = `${Math.floor(index / 6) + 2} / ${index % 6 + 2}`;
+    button.onclick = () => {
+      grid.cards[index] ^= 1;
+      finishGridEdit(grid.mystery && grid.cards.every((bit, i) => bit === fullBoardState[i]));
+    };
+    button.onfocus = () => {
       gridNodes[grid.active].tabIndex = -1;
       grid.active = index;
       button.tabIndex = 0;
-    });
-    button.addEventListener('keydown', event => {
+    };
+    button.onkeydown = event => {
       const delta = { ArrowLeft:-1, ArrowRight:1, ArrowUp:-6, ArrowDown:6 }[event.key];
       if (typeof delta !== 'number') return;
       event.preventDefault();
-      gridNodes[Math.max(0, Math.min(35, index + delta))].focus();
-    });
+      const col = index % 6;
+      const edge = grid.border ? 5 : 4;
+      if ((delta === -1 && col === 0) || (delta === 1 && col === edge)) return;
+      gridNodes[index + delta]?.focus();
+    };
     return button;
   });
-  $('#parity-grid').append(...gridNodes);
-  const cornerNodes = corners.map(() => document.createElement('span'));
-  $('#corner-preview').append(...cornerNodes);
-  function fullBoard() {
-    const rows = initialCards.map(row => [...row, parity(row)]);
+  const parityGrid = $('#parity-grid');
+  parityGrid.append(...gridAxis.flat(), ...gridNodes);
+  function fullBoard(data) {
+    const rows = data.map(row => [...row, parity(row)]);
     rows.push(rows[0].map((_, col) => parity(rows.map(row => row[col]))));
     return rows.flat();
   }
+  let fullBoardState = fullBoard(initialCards);
   function boardLines() {
     const odd = predicate => Array.from({ length:6 }, (_, i) => i)
       .filter(i => parity(grid.cards.filter((_, index) => predicate(index, i))));
@@ -114,128 +125,88 @@
       cols:odd((index, col) => index % 6 === col)
     };
   }
+  function gridCrossing({ rows, cols }) {
+    return rows.length === 1 && cols.length === 1 ? rows[0] * 6 + cols[0] : -1;
+  }
   function updateGrid() {
-    const { stage, cards, cornerGuess, mystery } = grid;
-    const { rows, cols } = stage === 3 ? boardLines() : { rows:[], cols:[] };
-    const crossing = rows[0] * 6 + cols[0];
-    const cornerPreview = stage === 4 && $('#parity-limit').open;
-    const playable = stage === 1 || stage === 3;
+    const { rows, cols } = grid.border ? boardLines() : { rows:[], cols:[] };
+    const crossing = gridCrossing({ rows, cols });
+    const fixable = crossing >= 0 && grid.cards.filter((bit, i) => bit !== fullBoardState[i]).length === 1;
+    gridAxis.forEach((axis, i) => axis.forEach((tag, j) => {
+      tag.textContent = language(i ? pair(`C${j + 1}`, `列${j + 1}`) : pair(`R${j + 1}`, `行${j + 1}`));
+      tag.classList.toggle('is-odd', (i ? cols : rows).includes(j));
+    }));
     gridNodes.forEach((node, i) => {
       const row = Math.floor(i / 6);
       const col = i % 6;
       const check = row === 5 || col === 5;
-      const bit = cards[i];
-      const face = [pair('white', '白面'), pair('black', '黑面')][bit] ?? pair('empty', '空位');
-      const kind = check ? pair('check card', '检查卡') : pair('card', '卡片');
+      const bit = grid.cards[i];
+      const face = bit ? pair('dark, 1', '黑面，1') : pair('light, 0', '白面，0');
+      const kind = check ? pair('check card', '校验牌') : pair('card', '牌');
       const rowOdd = rows.includes(row);
       const colOdd = cols.includes(col);
-      const endMark = (rowOdd && col === 5) || (colOdd && row === 5);
-      const axis = pair(`Row ${row + 1}, column ${col + 1}`, `第 ${row + 1} 行，第 ${col + 1} 列`);
-      node.disabled = !playable;
-      node.tabIndex = playable && i === grid.active ? 0 : -1;
+      node.disabled = check && !grid.border;
+      node.tabIndex = !node.disabled && i === grid.active ? 0 : -1;
       node.className = 'ec-tile';
       node.classList.toggle('is-check', check);
-      node.classList.toggle('is-one', bit === 1);
-      node.classList.toggle('is-empty', bit === null);
-      node.classList.toggle('is-first', stage === 0 && row === 0);
+      node.classList.toggle('is-one', !node.disabled && bit === 1);
+      node.classList.toggle('is-empty', node.disabled);
       node.classList.toggle('is-row', rowOdd);
       node.classList.toggle('is-col', colOdd);
-      node.classList.toggle('is-end', endMark);
-      node.classList.toggle('is-mark', (stage === 2 && i === grid.flipped) ||
-        (!mystery && i === crossing) || (cornerGuess !== null && corners.includes(i)));
-      node.classList.toggle('is-preview', cornerPreview && corners.includes(i));
-      node.textContent = bit === null ? '·' : bit === 1 ? '●' : '○';
+      node.classList.toggle('is-end', (rowOdd && col === 5) || (colOdd && row === 5));
+      node.classList.toggle('is-mark', !grid.mystery && i === crossing);
+      node.classList.toggle('is-preview', grid.cornerFlip && corners.includes(i));
+      node.textContent = node.disabled ? '·' : String(bit);
+      const axis = pair(`Row ${row + 1}, column ${col + 1}`, `第 ${row + 1} 行，第 ${col + 1} 列`);
       node.setAttribute('aria-label', [axis, kind, face].map(language).join(' · '));
     });
-    cornerNodes.forEach((node, i) => {
-      const bit = cards[corners[i]];
-      node.className = `ec-tile${bit === 1 ? ' is-one' : ''}`;
-      node.textContent = bit === 1 ? '●' : '○';
-    });
-    write('#grid-step', stepText[Math.min(stage, 2) + Number(stage === 4)]);
-    write('#grid-title', [boardText.deal, boardText.flip, boardText.predict,
-      mystery ? boardText.hidden : boardText.fix, boardText.fixed][stage]);
-    write('#grid-prompt', [boardText.dealPrompt, blank, blank, boardText.fixPrompt, boardText.fixedPrompt][stage]);
-    const hint = stage === 3 && mystery && grid.hint === blank ? gridHints[rows[0]][cols[0]] : grid.hint;
-    status('#grid-status', hint, grid.tone);
-    status('#grid-corner-note', cornerGuess === null ? blank :
-      cornerGuess ? boardText.cornerSurprise : boardText.cornerGood, 'good');
-    write('#grid-next', boardText.mystery);
-    visible('#grid-choices', stage === 0);
-    visible('#grid-predict', stage === 2);
-    visible('#grid-next', stage === 4);
-    visible('#grid-reset', stage !== 0 || grid.hint !== blank);
-    visible('#parity-why', stage === 4);
-    visible('#parity-limit', stage === 4);
-    visible('#corner-choices', cornerGuess === null);
-    visible('#grid-corners', cornerGuess !== null);
+    const note = !grid.border ? gridCopy.bare : grid.fixed ? gridCopy.fixed :
+      crossing >= 0 ? gridHints[rows[0]][cols[0]] : rows.length || cols.length ? gridCopy.multi :
+      grid.cornerFlip ? gridCopy.corners : gridCopy.even;
+    status('#grid-status', note, grid.fixed ? 'good' : '');
+    $('#grid-fix').disabled = !fixable;
+    $('#grid-corners').disabled = !grid.border;
+    pressed($('#grid-border'), grid.border);
+    pressed($('#grid-corners'), grid.cornerFlip);
   }
-  function resetGrid() {
-    Object.assign(grid, {
-      stage:0, cards:[...initialCards.flatMap(row => [...row, null]), ...Array(6).fill(null)],
-      hint:blank, tone:'', flipped:-1, active:0, cornerGuess:null, mystery:false, mysteryIndex:0
-    });
-    $('#parity-limit').open = $('#parity-why').open = false;
+  function finishGridEdit(fixed = false) {
+    Object.assign(grid, { mystery:false, cornerFlip:false, fixed });
     updateGrid();
   }
-  function setGridStage(stage, hint, tone = '') {
-    Object.assign(grid, { stage, hint, tone });
+  function dealBoard(flip = -1, mystery = false) {
+    fullBoardState = fullBoard(initialCards);
+    Object.assign(grid, { border:true, cards:fullBoardState.slice(), cornerFlip:false, fixed:false, mystery });
+    if (flip >= 0) grid.cards[flip] ^= 1;
     updateGrid();
   }
-  function touchCard(index) {
-    if (grid.stage === 1) {
-      grid.cards[index] ^= 1;
-      grid.flipped = index;
-      setGridStage(2, blank);
-      $('#grid-title').focus();
-      return;
+  $('#grid-fix').onclick = () => {
+    const crossing = gridCrossing(boardLines());
+    grid.cards[crossing] ^= 1;
+    finishGridEdit(true);
+    gridNodes[crossing].focus({ preventScroll:true });
+  };
+  $('#grid-next').onclick = () => dealBoard(hiddenFlips[grid.round++ % hiddenFlips.length], true);
+  $('#grid-reset').onclick = () => dealBoard();
+  $('#grid-border').onclick = () => {
+    grid.border = !grid.border;
+    if (grid.border) {
+      const data = initialCards.map((_, row) => grid.cards.slice(row * 6, row * 6 + 5));
+      fullBoardState = fullBoard(data);
+      grid.cards = fullBoardState.slice();
+    } else if (grid.active % 6 === 5 || grid.active >= 30) {
+      grid.active = 0;
     }
-    if (grid.stage !== 3) return;
-    const { rows, cols } = boardLines();
-    if (index !== rows[0] * 6 + cols[0]) {
-      setGridStage(3, boardText.fixRetry, 'warn');
-      return;
-    }
-    grid.cards[index] ^= 1;
-    setGridStage(4, boardText.fixedStatus, 'good');
-    $('#grid-next').focus();
-  }
-  $('#guess-zero').onclick = () => {
-    grid.cards[5] = 0;
-    setGridStage(0, boardText.retry, 'warn');
+    finishGridEdit();
   };
-  $('#guess-one').onclick = () => {
-    grid.cards = fullBoard();
-    setGridStage(1, boardText.dealt, 'good');
-    gridNodes[grid.active].focus();
-  };
-  function predictLines(correct) {
-    setGridStage(3, correct ? boardText.good : boardText.surprise, 'good');
-    gridNodes[grid.active].focus();
-  }
-  $('#grid-row-only').onclick = () => predictLines(false);
-  $('#grid-row-col').onclick = () => predictLines(true);
-  $('#grid-next').onclick = () => {
-    grid.cards = fullBoard();
-    grid.cornerGuess = null;
-    grid.mystery = true;
-    grid.active = 0;
-    grid.cards[hiddenFlips[grid.mysteryIndex++ % hiddenFlips.length]] ^= 1;
-    $('#parity-limit').open = $('#parity-why').open = false;
-    setGridStage(3, blank);
-    gridNodes[grid.active].focus();
-  };
-  $('#grid-reset').onclick = () => { resetGrid(); $('#guess-one').focus(); };
-  $('#parity-limit').addEventListener('toggle', updateGrid);
-  function tryCorners(guess) {
-    grid.cornerGuess = guess;
-    corners.forEach(i => { grid.cards[i] ^= 1; });
+  $('#grid-corners').onclick = () => {
+    const flip = !grid.cornerFlip;
+    grid.cards = fullBoardState.slice();
+    if (flip) corners.forEach(i => { grid.cards[i] ^= 1; });
+    Object.assign(grid, { cornerFlip:flip, fixed:false, mystery:false });
     updateGrid();
-    $(guess === null ? '#corners-even' : '#grid-corners').focus();
-  }
-  $('#corners-odd').onclick = () => tryCorners(true);
-  $('#corners-even').onclick = () => tryCorners(false);
-  $('#grid-corners').onclick = () => tryCorners(null);
+  };
+  onView(parityGrid, () => parityGrid.classList.add('ec-visit'));
+
 
   const message = [0, 1, 1, 0];
   const dataSlots = [2, 4, 5, 6];
@@ -281,14 +252,6 @@
     line('3 moves changed', '有 3 步变了'),
     line('4 moves changed', '有 4 步变了')
   ];
-  const channelCopy = {
-    left:line('★ Left wins, two votes to one. Your character takes the right path.', '★ 向左以两票对一票胜出。角色走对啦！'),
-    right:line('Look at the outside arrows. Left wins, two votes to one.', '看两边的箭头。向左以两票对一票胜出。'),
-    compared:line('Both codes saved four moves. Hamming used five fewer bits this time.', '两种编码都保住了四步指令。这一轮，汉明码少发了五位。'),
-    clean:line('Every lane delivered the original four moves.', '三条线路都传对了原来的四步指令。'),
-    split:line('Some moves changed. More than one flip can overwhelm a code.', '有些动作变了。翻转不止一位，纠错码就可能救不回来。')
-  };
-  const signal = { guess:null, compared:false, sample:null };
   function makeMoves(bits) {
     const node = document.createElement('p');
     node.className = 'ec-moves';
@@ -344,75 +307,62 @@
     lane.append(heading, packet, result);
     return lane;
   }
+  const channelCopy = {
+    compared:line('Both codes saved all four moves from one flip.', '只翻转一位时，两种纠错码都保住了四步指令。'),
+    clean:line('Every lane delivered the original moves.', '三条线路都传对了原来的指令。'),
+    split:line('Some moves changed along the way.', '有些动作在路上变了。')
+  };
+  const sliderValues = Array.from({ length:46 }, (_, chance) =>
+    line(`Chance each bit flips ${chance}%`, `每位翻转的概率 ${chance}%`));
+  const noiseInput = $('#noise');
+  let noiseSample = null;
   function updateSignal() {
-    const sent = signal.guess !== null;
-    const noise = Number($('#noise').value);
-    const failed = signal.sample ? i => signal.sample[i] < noise / 100 : i => i === 1;
+    const noise = Number(noiseInput.value);
+    const failed = noiseSample ? i => noiseSample[i] < noise / 100 : i => i === 1;
     showMoves($('#moves'), message);
     showMoves($('#vote-moves'), [0, 1, 0]);
-    $('#vote-moves').dataset.revealed = String(sent);
-    if (signal.compared) {
-      $('#signal-lanes').replaceChildren(...schemes.map(scheme => receiveLane(scheme, failed)));
-    }
+    $('#signal-lanes').replaceChildren(...schemes.map(scheme => receiveLane(scheme, failed)));
     $('#noise-value').textContent = `${noise}%`;
-    $('#noise').setAttribute('aria-valuetext', language(pair(`${noise} percent`, `百分之 ${noise}`)));
-    let note = blank;
-    if (sent) note = signal.compared ? channelCopy.compared : channelCopy[signal.guess];
-    status('#signal-status', signal.sample ? blank : note, 'good');
-    const randomResult = signal.sample ? schemes.every(scheme =>
-      same(scheme.decode(scheme.bits.map((bit, i) => bit ^ Number(failed(i)))), message)) : false;
-    status('#noise-status', signal.sample ? channelCopy[randomResult ? 'clean' : 'split'] : blank);
-    visible('#signal-guess', !sent);
-    visible('#signal-compare', sent && !signal.compared);
-    visible('#signal-reset', sent);
-    visible('#signal-why', signal.compared && !signal.sample);
-    ['#signal-lanes', '#signal-key', '#noise-details', '#hamming-details'].forEach(id => visible(id, signal.compared));
+    noiseInput.setAttribute('aria-valuetext', language(sliderValues[noise]));
+    const clean = schemes.every(scheme => same(scheme.decode(scheme.bits.map((bit, i) => bit ^ Number(failed(i)))), message));
+    status('#signal-status', noiseSample ? channelCopy[clean ? 'clean' : 'split'] : channelCopy.compared);
   }
-  function send(guess) {
-    signal.guess = guess;
-    updateSignal();
-    $('#signal-compare').focus();
+  const trace = $('.ec-signal-trace');
+  function playSignal() {
+    if (reducedMotion.matches) return;
+    trace.querySelectorAll('span').forEach((pulse, i) => {
+      pulse.getAnimations().forEach(animation => animation.cancel());
+      pulse.animate([
+        { transform:'translateX(0)', opacity:0 },
+        { opacity:1, offset:.14 },
+        { opacity:1, offset:.84 },
+        { transform:'translateX(var(--ec-trace-run))', opacity:0 }
+      ], { duration:780, delay:100 * i, easing:'ease-out' });
+    });
   }
-  $('#send-left').onclick = () => send('left');
-  $('#send-right').onclick = () => send('right');
-  $('#signal-compare').onclick = () => {
-    signal.compared = true;
+  const rollSignal = () => Array.from({ length:12 }, () => Math.random());
+  noiseInput.oninput = () => {
+    noiseSample ??= rollSignal();
     updateSignal();
-    $('#signal-lanes').focus();
+    playSignal();
   };
-  function rollSignal() { signal.sample = Array.from({ length:12 }, () => Math.random()); }
-  $('#noise').oninput = () => {
-    if (!signal.sample) rollSignal();
-    updateSignal();
-  };
-  $('#send-again').onclick = () => { rollSignal(); updateSignal(); };
+  $('#send-again').onclick = () => { noiseSample = rollSignal(); updateSignal(); playSignal(); };
   $('#signal-reset').onclick = () => {
-    signal.guess = null;
-    signal.compared = false;
-    signal.sample = null;
-    $('#noise').value = 10;
-    $('#noise-details').open = false;
-    $('#hamming-details').open = false;
+    noiseSample = null;
+    noiseInput.value = 10;
     updateSignal();
-    resetHamming();
-    $('#send-left').focus();
+    playSignal();
   };
+  onView($('[data-motion-exhibit] .ec-vote'), playSignal);
 
-  const hamRounds = [5, 2, 6, 4, 0, 3, 1];
-  const ham = { round:0, flips:new Set([hamRounds[0]]), picked:null, experiment:false };
+  const hamFlips = new Set([5]);
   const hamCopy = {
-    mystery:line('One slot flipped. Find the slot listed in exactly the odd checks.', '有一位翻转了。找出恰好属于这些奇数检查组的那一位。'),
-    experiment:line('Tap to flip slots. Watch where the checks point when two or more flip.', '点一位就能翻转。翻转两位或更多时，看看检查会指向哪里。'),
-    allEven:line('Every check counts an even number of ones.', '每组数出来的 1 都是偶数个。'),
-    beyond:line('Two or more flips can fool the checks. A repair might change a good bit.', '翻两位或更多时，检查可能指错位置。尝试修复时，甚至可能改坏原本正确的一位。'),
-    missed:line('Every check passes, but several bits are still flipped.', '检查全都通过了，但其中几位已经翻转。')
+    even:line('Every check counts an even number of ones.', '每组中的 1 都是偶数个。'),
+    beyond:line('Several bits flipped. The checks can point to the wrong slot.', '翻了好几位。检查可能会指错位置。'),
+    missed:line('Every check passes even though several bits flipped.', '有好几位翻转了，但每组检查都通过了。')
   };
-  const hamPositions = Array.from({ length:7 }, (_, i) => ({
-    found:line(`★ You found it. Slot ${i + 1} flipped.`, `★ 找到了！翻转的是第 ${i + 1} 位。`),
-    reveal:line(`Look for the slot with exactly those checks. It’s slot ${i + 1}.`, `找找恰好属于这些检查组的位置。答案是第 ${i + 1} 位。`),
-    point:line(`The odd checks point to slot ${i + 1}.`, `变成奇数的检查组指向第 ${i + 1} 位。`),
-    beyond:line(`The checks point to slot ${i + 1}. ${hamCopy.beyond.en}`, `检查指向第 ${i + 1} 位。${hamCopy.beyond.zh}`)
-  }));
+  const hamPositions = Array.from({ length:7 }, (_, i) =>
+    line(`The odd checks point to slot ${i + 1}.`, `变成奇数的检查组指向第 ${i + 1} 位。`));
   const hamChecks = checkGroups.map((group, i) => {
     const slots = group.map(slot => slot + 1).join(' · ');
     return [
@@ -426,14 +376,9 @@
     node.className = 'ec-btn ec-secondary ec-h-tile';
     node.innerHTML = '<small aria-hidden="true"></small><span aria-hidden="true"></span>';
     node.onclick = () => {
-      if (ham.experiment) {
-        if (ham.flips.has(i)) ham.flips.delete(i);
-        else ham.flips.add(i);
-      } else {
-        ham.picked = i;
-      }
+      if (hamFlips.has(i)) hamFlips.delete(i);
+      else hamFlips.add(i);
       updateHamming();
-      if (!ham.experiment) $('#ham-next').focus();
     };
     return node;
   });
@@ -441,11 +386,9 @@
   const hamCheckNodes = checkGroups.map(() => document.createElement('p'));
   $('#ham-checks').append(...hamCheckNodes);
   function updateHamming() {
-    const bits = schemes[2].bits.map((bit, i) => bit ^ Number(ham.flips.has(i)));
+    const bits = schemes[2].bits.map((bit, i) => bit ^ Number(hamFlips.has(i)));
     const flags = checks(bits);
     const slot = pointedSlot(flags);
-    const revealed = ham.picked !== null || ham.experiment;
-    write('#ham-prompt', ham.experiment ? hamCopy.experiment : hamCopy.mystery);
     hamNodes.forEach((node, i) => {
       const bit = bits[i];
       const extra = schemes[2].isExtra(i);
@@ -454,44 +397,19 @@
       node.lastElementChild.textContent = String(bit);
       node.setAttribute('aria-label', language(pair(`Slot ${i + 1}, ${role.en}, value ${bit}`, `第 ${i + 1} 位，${role.zh}，值为 ${bit}`)));
       node.classList.toggle('is-check', extra);
-      node.classList.toggle('is-point', revealed && i + 1 === slot);
-      node.disabled = !ham.experiment && revealed;
-      if (ham.experiment) pressed(node, ham.flips.has(i));
-      else node.removeAttribute('aria-pressed');
+      node.classList.toggle('is-point', i + 1 === slot);
+      pressed(node, hamFlips.has(i));
     });
     flags.forEach((flag, i) => {
       hamCheckNodes[i].textContent = language(hamChecks[i][flag]);
       hamCheckNodes[i].classList.toggle('is-warn', flag === 1);
     });
-    let note = blank;
-    if (ham.experiment) {
-      if (ham.flips.size === 0) note = hamCopy.allEven;
-      else if (!slot) note = hamCopy.missed;
-      else note = hamPositions[slot - 1][ham.flips.size === 1 ? 'point' : 'beyond'];
-    } else if (revealed) {
-      note = hamPositions[slot - 1][ham.picked + 1 === slot ? 'found' : 'reveal'];
-    }
-    status('#ham-status', note, ham.flips.size > 1 ? 'warn' : '');
-    visible('#ham-why', revealed && !ham.experiment);
-    visible('#ham-next', revealed && !ham.experiment);
-    visible('#ham-experiment', revealed && !ham.experiment);
-    visible('#ham-reset', ham.experiment);
+    const note = hamFlips.size === 0 ? hamCopy.even : !slot ? hamCopy.missed :
+      hamFlips.size === 1 ? hamPositions[slot - 1] : hamCopy.beyond;
+    status('#ham-status', note, hamFlips.size > 1 ? 'warn' : '');
   }
-  function resetHamming(round = 0) {
-    Object.assign(ham, { round, picked:null, experiment:false, flips:new Set([hamRounds[round]]) });
-    updateHamming();
-  }
-  $('#ham-next').onclick = () => {
-    resetHamming((ham.round + 1) % hamRounds.length);
-    hamNodes[0].focus();
-  };
-  $('#ham-experiment').onclick = () => {
-    ham.experiment = true;
-    ham.flips.clear();
-    updateHamming();
-    hamNodes[0].focus();
-  };
-  $('#ham-reset').onclick = () => { resetHamming(); hamNodes[0].focus(); };
+  $('#ham-reset').onclick = () => { hamFlips.clear(); hamFlips.add(5); updateHamming(); };
+
 
   // Version 3 fixes the module count so the same damage can be compared at all four levels.
   const symbolSize = 29;
@@ -505,31 +423,25 @@
   };
   const secrets = line('MEET AT THE MOON', '月球上见');
   const heroText = {
-    hit:line('★ It worked! “MEET AT THE MOON.”', '★ 猜中了！扫出来的是：“月球上见。”'),
-    surprise:line('Surprise! The scanner found “MEET AT THE MOON.”', '居然扫出来了！上面写着：“月球上见。”'),
-    miss:line('The scanner lost the message. Try a different smudge in the studio.', '扫描器没读出来。去工坊试试别样的污渍。')
+    hit:line('“MEET AT THE MOON”', '“月球上见”'),
+    miss:line('Message unreadable', '消息无法读取')
   };
   const qrText = {
-    scan:line('Scan the code', '扫描二维码'),
-    guessYes:line('Yes. Test it!', '猜能，试扫'),
-    guessRight:line('Your prediction matched the scan.', '猜中了！扫描结果跟你想的一样。'),
-    guessSurprise:line('The scan went the other way. Try covering a different spot.', '扫描结果跟猜的不一样。换个地方遮一遮吧。'),
-    success:line('✓ The message survived.', '✓ 消息保住了。'),
-    starterHit:line('✓ The message survived. “MEET AT THE MOON”', '✓ 消息保住了：“月球上见”。'),
+    success:line('✓ Message recovered', '✓ 消息已恢复'),
     mismatch:line('The scanner read a different message.', '扫描器读出了另一条消息。'),
-    miss:line('The scanner could not read it. Try less damage or change the level.', '扫描器没读出来。少遮一点，或者换个等级试试。'),
-    ready:line('Ready for another scan.', '可以再扫一次了。'),
-    alreadyCovered:line('That spot is covered. Try painting somewhere else.', '那里已经遮住了。试着涂另一个地方。'),
-    empty:line('Type a short message to make a code.', '写一句短话，就能生成二维码。'),
-    tooLong:line('This message is too long for this level. Shorten it or choose a lower level.', '这句话在此等级放不下。写短一点，或选低一点的等级。')
+    miss:line('Scan failed. Try a smaller mark or a different level.', '没扫出来。试试缩小污渍，或换个等级。'),
+    empty:line('Enter a short message to make a code.', '写一句短话，就能生成二维码。'),
+    tooLong:line('Too many bytes for this level. Use shorter text or a lower level.', '字节数超过本级上限。请缩短文字，或调低等级。')
   };
   const studio = {
-    level:'H', text:'', custom:false, symbol:null, damaged:new Set(), tested:false, outcome:null, guess:null,
-    keyX:14, keyY:14, pointer:null, last:null, repeated:false
+    level:'H', text:'', custom:false, symbol:null, damaged:new Set(),
+    keyX:14, keyY:14, pointer:null, last:null
   };
   const encoder = new TextEncoder();
   qrcode.stringToBytes = value => Array.from(encoder.encode(value));
   const byteSize = value => encoder.encode(value).length;
+
+
   function makeSymbol(value, level) {
     const code = qrcode(3, level);
     code.addData(value, 'Byte');
@@ -554,11 +466,6 @@
     const pixels = canvas.getContext('2d', { willReadFrequently:true }).getImageData(0, 0, canvas.width, canvas.height);
     return jsQR(pixels.data, pixels.width, pixels.height, { inversionAttempts:'dontInvert' })?.data ?? null;
   }
-  function scanSweep(frame) {
-    frame.style.setProperty('--ec-travel', `${Math.round(frame.clientHeight * .76)}px`);
-    frame.classList.remove('ec-scanning');
-    requestAnimationFrame(() => requestAnimationFrame(() => frame.classList.add('ec-scanning')));
-  }
   function stamp(damaged, x, y, w, h) {
     for (let row = Math.max(0, y); row < Math.min(y + h, symbolSize); row++) {
       for (let col = Math.max(0, x); col < Math.min(x + w, symbolSize); col++) {
@@ -566,115 +473,109 @@
       }
     }
   }
+  function scanSweep(frame) {
+    if (reducedMotion.matches) return;
+    const beam = frame.querySelector('.ec-beam');
+    beam.getAnimations().forEach(animation => animation.cancel());
+    beam.animate([
+      { opacity:0, transform:'translateY(0)' },
+      { opacity:1, offset:.13 },
+      { opacity:.9, offset:.86 },
+      { opacity:0, transform:`translateY(${frame.clientHeight * .8}px)` }
+    ], { duration:620, easing:'ease-out' });
+  }
+
   const heroCanvas = $('#hero-code');
-  const heroSmudge = new Set();
-  stamp(heroSmudge, 10, 11, 8, 4);
-  stamp(heroSmudge, 14, 14, 6, 4);
-  let heroGuess = null;
-  const heroCodeName = line('Smudged QR code', '有污渍的二维码');
+  const heroSlider = $('#hero-damage');
+  const heroTicket = $('.ec-ticket');
+  const heroReadout = $('#hero-status');
+  const heroCodeName = line('QR code with an adjustable smudge', '可以调整污渍大小的二维码');
+  const damageSizes = [0, 3, 6, 8, 12, 15, 19, 23, 29];
+  function heroDamage(size) {
+    const damage = new Set();
+    const start = Math.floor((symbolSize - size) / 2);
+    stamp(damage, start, start, size, size);
+    return damage;
+  }
+  const heroCoverage = damageSizes.map(size => {
+    const percent = Math.round(100 * heroDamage(size).size / symbolSize ** 2);
+    return line(`Smudge size ${percent}%`, `污渍大小 ${percent}%`);
+  });
   function updateHero() {
     const value = language(secrets);
+    const size = Number(heroSlider.value);
+    const damage = heroDamage(damageSizes[size]);
     heroCanvas.setAttribute('aria-label', language(heroCodeName));
-    paintCode(heroCanvas, makeSymbol(value, 'H'), heroSmudge);
-    const tested = heroGuess !== null;
-    const found = tested && readCode(heroCanvas) === value;
-    const result = found ? heroText[heroGuess ? 'hit' : 'surprise'] : heroText.miss;
-    status('#hero-status', tested ? result : blank, found ? 'good' : 'warn');
-    visible('#hero-why', found);
-    visible('#hero-scan', !tested);
-    visible('#hero-no', !tested);
-    visible('#hero-next', tested);
-    visible('#hero-reset', tested);
+    paintCode(heroCanvas, makeSymbol(value, 'H'), damage);
+    const decoded = readCode(heroCanvas);
+    const match = decoded === value;
+    status('#hero-status', match ? heroText.hit : heroText.miss, match ? 'good' : 'warn');
+    const percent = Math.round(100 * damage.size / symbolSize ** 2);
+    $('#hero-value').textContent = `${percent}%`;
+    heroSlider.setAttribute('aria-valuetext', language(heroCoverage[size]));
   }
-  function scanHero(guess) {
-    heroGuess = guess;
-    $('.ec-hero-art').dataset.scanned = '';
-    scanSweep($('.ec-ticket'));
-    updateHero();
-    $('#hero-next').focus();
+  function playHero() {
+    scanSweep(heroTicket);
+    if (reducedMotion.matches) return;
+    heroReadout.getAnimations().forEach(animation => animation.cancel());
+    heroReadout.animate([{ opacity:.28 }, { opacity:1 }], { duration:620, easing:'ease-in' });
   }
-  $('#hero-scan').onclick = () => scanHero(true);
-  $('#hero-no').onclick = () => scanHero(false);
-  $('#hero-reset').onclick = () => {
-    heroGuess = null;
-    delete $('.ec-hero-art').dataset.scanned;
-    updateHero();
-    $('#hero-scan').focus();
-  };
+  heroSlider.oninput = () => { updateHero(); playHero(); };
+  $('#hero-scan').onclick = () => { updateHero(); playHero(); };
+  onView($('.ec-hero-art'), playHero);
 
   const studioCanvas = $('#studio-code');
+  const studioFrame = $('.ec-qr-frame');
   const studioCodeName = line('QR painting area', '二维码涂画区');
   const studioInput = $('#qr-message');
   const levelButtons = $$('#qr-levels button');
+  let queuedScan = 0;
   function updateCounts() {
     $('#qr-covered').textContent = String(studio.damaged.size);
     $('#qr-percent').textContent = `${(100 * studio.damaged.size / (symbolSize ** 2)).toFixed(1)}%`;
     $('#qr-bytes').textContent = `${byteSize(studio.text)} / ${levels[studio.level].limit}`;
   }
-  function updateScanResult() {
-    const printed = $('#qr-decoded');
-    const predicting = Boolean(studio.symbol && studio.damaged.size && studio.outcome === null);
-    visible('#qr-clear', studio.damaged.size > 0);
-    visible('#qr-guess-prompt', predicting);
-    visible('#qr-guess-no', predicting);
-    visible('#qr-why', Boolean(studio.damaged.size && studio.symbol && studio.outcome !== null));
-    write('#qr-scan', predicting ? qrText.guessYes : qrText.scan);
-    const match = studio.guess === (studio.outcome === studio.text);
-    write('#qr-guess-note', studio.outcome !== null && studio.guess !== null ? qrText[match ? 'guessRight' : 'guessSurprise'] : blank);
-    printed.textContent = '';
-    visible('#qr-decoded', false);
-    if (studio.outcome === null) {
-      status('#qr-status', studio.repeated ? qrText.alreadyCovered : studio.tested && studio.symbol ? qrText.ready : blank);
-    } else if (studio.outcome === studio.text && studio.outcome === language(secrets)) {
-      status('#qr-status', qrText.starterHit, 'good');
-    } else if (studio.outcome === false) {
-      status('#qr-status', qrText.miss, 'warn');
-    } else {
-      const correct = studio.outcome === studio.text;
-      status('#qr-status', correct ? qrText.success : qrText.mismatch, correct ? 'good' : 'warn');
-      printed.textContent = studio.outcome;
-      visible('#qr-decoded', true);
-    }
+  function scanStudio(animate = false) {
+    clearTimeout(queuedScan);
+    queuedScan = 0;
+    const decoded = studio.symbol ? readCode(studioCanvas) : null;
+    const match = decoded === studio.text;
+    const note = !studio.symbol ? blank : decoded === null ? qrText.miss : match ? qrText.success : qrText.mismatch;
+    status('#qr-status', note, match ? 'good' : 'warn');
+    const message = $('#qr-decoded');
+    if (message.textContent !== (decoded ?? '')) message.textContent = decoded ?? '';
+    if (animate && studio.symbol) scanSweep(studioFrame);
+  }
+  function repaintStudio() {
+    paintCode(studioCanvas, studio.symbol, studio.damaged);
+    updateCounts();
   }
   function rebuildStudio() {
     const level = levels[studio.level];
     const valid = Boolean(studio.text.trim()) && byteSize(studio.text) <= level.limit;
     studio.symbol = valid ? makeSymbol(studio.text, studio.level) : null;
-    studioCanvas.setAttribute('aria-label', language(studioCodeName));
-    $('#qr-scan').disabled = !valid;
-    $('#qr-smudge').disabled = !valid;
-    $('#qr-corner').disabled = !valid;
+    ['#qr-scan', '#qr-smudge', '#qr-corner'].forEach(id => { $(id).disabled = !valid; });
     studioInput.setAttribute('aria-invalid', String(!valid));
+    studioCanvas.setAttribute('aria-label', language(studioCodeName));
     status('#qr-input-status', valid ? blank : studio.text.trim() ? qrText.tooLong : qrText.empty, valid ? '' : 'warn');
-    if (!valid) $('#qr-options').open = $('#qr-editor').open = true;
-    studio.outcome = null;
-    studio.guess = null;
-    studio.repeated = false;
+    if (!valid) $('#qr-editor').open = true;
     levelButtons.forEach(button => {
       pressed(button, button.dataset.level === studio.level);
       button.setAttribute('aria-label', language(levels[button.dataset.level].note));
     });
     write('#qr-level-note', level.note);
     repaintStudio();
+    scanStudio();
   }
-  function repaintStudio() {
-    paintCode(studioCanvas, studio.symbol, studio.damaged);
-    updateCounts();
-    updateScanResult();
-  }
-  function editDamage(change, reportRepeat = false) {
+  function editDamage(change, animate = false) {
     const before = studio.damaged.size;
     change();
-    studio.repeated = reportRepeat && before === studio.damaged.size;
-    if (studio.repeated) {
-      status('#qr-guess-note', qrText.alreadyCovered);
-      return;
-    }
-    if (before === studio.damaged.size) return;
-    studio.outcome = null;
-    studio.guess = null;
-    repaintStudio();
+    if (before !== studio.damaged.size) repaintStudio();
+    if (animate) scanStudio(true);
+    else if (before !== studio.damaged.size && !queuedScan) queuedScan = setTimeout(scanStudio, 75);
   }
+
+
   function paintStroke(from, to) {
     const dx = to.x - from.x;
     const dy = to.y - from.y;
@@ -732,20 +633,16 @@
     }
   };
   $('#qr-smudge').onclick = () => editDamage(() => stamp(studio.damaged, 9, 9, 12, 11), true);
-  $('#qr-clear').onclick = () => {
-    editDamage(() => studio.damaged.clear());
-    $(studio.symbol ? '#qr-smudge' : '#qr-message').focus();
-  };
   $('#qr-corner').onclick = () => editDamage(() => stamp(studio.damaged, 0, 0, 8, 8), true);
+  $('#qr-clear').onclick = () => editDamage(() => studio.damaged.clear(), true);
+  $('#qr-scan').onclick = () => scanStudio(true);
   $('#qr-reset').onclick = () => {
-    Object.assign(studio, { level:'H', custom:false, tested:false, keyX:14, keyY:14 });
+    Object.assign(studio, { level:'H', custom:false, keyX:14, keyY:14 });
     studio.damaged.clear();
+    $('#qr-editor').open = false;
     startText();
     rebuildStudio();
     brushCursor();
-    $('#qr-options').open = $('#qr-editor').open = false;
-    visible('#qr-options', false);
-    $('#qr-smudge').focus();
   };
   studioInput.addEventListener('input', () => {
     studio.custom = true;
@@ -756,93 +653,58 @@
     button.onclick = () => {
       studio.level = button.dataset.level;
       rebuildStudio();
+      scanSweep(studioFrame);
     };
   });
-  function scanStudio(guess) {
-    if (!studio.symbol) return;
-    studio.tested = true;
-    studio.repeated = false;
-    studio.guess = guess;
-    studio.outcome = readCode(studioCanvas) ?? false;
-    scanSweep($('.ec-qr-frame'));
-    updateScanResult();
-    visible('#qr-options', true);
-  }
-  $('#qr-scan').onclick = () => scanStudio($('#qr-guess-no').hidden ? null : true);
-  $('#qr-guess-no').onclick = () => {
-    scanStudio(false);
-    $('#qr-scan').focus({ preventScroll:true });
-  };
+  onView($('.ec-qr-stage'), () => scanSweep(studioFrame));
 
   const world = {
+    neptune:{
+      title:line('A faint signal from Neptune', '来自海王星的微弱信号'),
+      trouble:line('Radio signals weaken as they spread through space.', '无线电信号在太空中向四周扩散，渐渐变弱。'),
+      fix:line('Voyager 2 sent check data with each picture so receivers could repair some errors.', '旅行者 2 号把校验数据和照片一起发送。接收端就能修复部分错误。'),
+      url:'https://www.nasa.gov/solar-system/30-years-ago-voyager-2s-historic-neptune-flyby/'
+    },
     voyager:{
-      question:line('A radio signal travels four hours. Can it still carry a sharp photo?', '无线电信号飞了四小时。它还能带来清晰的照片吗？'),
-      answer:true,
-      trouble:line('At Neptune, Voyager 2’s pictures took about four hours to reach Earth.', '旅行者 2 号在海王星拍下的照片，大约四小时才传到地球。'),
-      fix:line('Two codes protected the faint signal. One was Reed–Solomon, also used in QR codes.', '两种纠错码一起保护微弱的信号。二维码也用了其中一种：里德—所罗门码。'),
+      title:line('Listening from Earth', '在地球上接收信号'),
+      trouble:line('Earth turns, so one antenna cannot always see the spacecraft.', '地球在转动，一座天线无法一直对着探测器。'),
+      fix:line('The Deep Space Network uses dishes in California, Spain and Australia to track distant probes.', '深空网络在美国加州、西班牙和澳大利亚设有天线，用来追踪遥远的探测器。'),
       url:'https://www.nasa.gov/solar-system/30-years-ago-voyager-2s-historic-neptune-flyby/'
     },
     cd:{
-      question:line('Can a scratched music CD still play clearly?', '音乐光盘刮花了，还能听得清吗？'),
-      answer:true,
-      trouble:line('A scratch can hide a string of tiny marks on a music CD.', '一条划痕可能遮住音乐光盘上一连串的小刻痕。'),
-      fix:line('Reed–Solomon codes can recover some of the sounds hidden by a scratch.', '里德—所罗门码能找回一部分因划痕而漏读的声音数据。'),
+      title:line('A scratch across a music CD', '音乐光盘上的一道划痕'),
+      trouble:line('A scratch can block a player from reading a stretch of audio data.', '一道划痕可能让播放器读不到连续的一段声音数据。'),
+      fix:line('The disc spreads nearby data out. Reed–Solomon checks can recover some of the missing data.', '光盘把相邻数据分开存。里德—所罗门校验能找回部分漏读的数据。'),
       url:'https://mediatheoryjournal.org/2021/06/23/eamonn-bell-interleaving-and-the-audio-cd/'
     },
     phone:{
-      question:line('Can check bits make a phone’s radio waves travel faster?', '校验位能让手机的无线电波跑得更快吗？'),
-      answer:false,
-      trouble:line('Radio waves travel at the same speed with or without check bits.', '加不加校验位，无线电波的速度都一样。'),
-      fix:line('Check bits help a 5G phone recover data amid interference. LDPC is one code it uses.', '有干扰时，校验位帮助 5G 手机恢复数据。低密度奇偶校验码就是一种例子。'),
+      title:line('5G signals amid interference', '干扰中的 5G 信号'),
+      trouble:line('Interference can make a phone misread bits.', '受到干扰时，手机可能会把数据位读错。'),
+      fix:line('A 5G data channel uses low-density parity-check codes. They combine many small, overlapping checks to recover data.', '5G 数据信道使用低密度奇偶校验码。许多小组的校验互相重叠，合力找回数据。'),
       url:'https://www.etsi.org/deliver/etsi_ts/138200_138299/138212/17.02.00_60/ts_138212v170200p.pdf'
     }
   };
-  const worldFeedback = {
-    yes:line('★ Yes, it can.', '★ 可以。'),
-    no:line('★ No, it can’t.', '★ 不可以。'),
-    surpriseYes:line('It can! Here’s how.', '居然可以！来看看为什么。'),
-    surpriseNo:line('It can’t. Here’s what check bits do.', '不行。来看看校验位能做什么。')
-  };
-  let pickedWorld = 'voyager';
-  let worldGuess = null;
+  let pickedWorld = 'neptune';
   const worldGroup = line('Choose a scene', '选择场景');
+  const worldButtons = $$('#world-buttons button');
+  const worldPhotos = $$('[data-world-photo]');
   function updateWorld() {
     const story = world[pickedWorld];
-    const tested = worldGuess !== null;
-    const match = worldGuess === story.answer;
-    const reply = story.answer ? (match ? 'yes' : 'surpriseYes') : (match ? 'no' : 'surpriseNo');
-    write('#world-question', story.question);
-    status('#world-answer', tested ? worldFeedback[reply] : blank, 'good');
+    write('#world-title', story.title);
     write('#world-trouble', story.trouble);
     write('#world-fix', story.fix);
-    visible('#world-story', tested);
-    visible('#world-choices', !tested);
-    visible('#world-tools', tested);
     $('#world-source').href = story.url;
     $('#world-buttons').setAttribute('aria-label', language(worldGroup));
-    $$('#world-buttons button').forEach(button => pressed(button, button.dataset.world === pickedWorld));
-    $$('[data-world-photo]').forEach(figure => { figure.hidden = figure.dataset.worldPhoto !== pickedWorld; });
+    worldButtons.forEach(button => pressed(button, button.dataset.world === pickedWorld));
+    worldPhotos.forEach(figure => { figure.hidden = figure.dataset.worldPhoto !== pickedWorld; });
   }
-  $$('#world-buttons button').forEach(button => {
+  worldButtons.forEach(button => {
     button.onclick = () => {
-      if (pickedWorld === button.dataset.world) return;
       pickedWorld = button.dataset.world;
-      worldGuess = null;
       updateWorld();
     };
   });
-  function answerWorld(guess) {
-    worldGuess = guess;
-    updateWorld();
-    $('#world-reset').focus();
-  }
-  $('#world-yes').onclick = () => answerWorld(true);
-  $('#world-no').onclick = () => answerWorld(false);
-  $('#world-reset').onclick = () => {
-    worldGuess = null;
-    updateWorld();
-    $('#world-yes').focus();
-  };
+
 
   const filmFallback = line('Open the video on YouTube when viewing this lesson from disk.', '直接打开本地课件时，请到 YouTube 观看这段视频。');
   const filmLanguage = pair('en', 'zh-CN');
@@ -951,69 +813,60 @@
     question.focus();
   };
 
-  const baseReading = $$('main [data-zh], header [data-zh], main [data-zh-html], header [data-zh-html]').map(node => {
-    if (!node.dataset.zhHtml) return pair(node.dataset.en ?? node.textContent, node.dataset.zh);
-    const translate = document.createElement('div');
-    translate.innerHTML = node.dataset.zhHtml.replaceAll('<br>', ' ');
-    const english = document.createElement('div');
-    english.innerHTML = node.dataset.enHtml ?? node.innerHTML;
-    english.querySelectorAll('em').forEach(el => el.before(' '));
-    return pair(english.textContent, translate.textContent);
-  });
+  const baseReading = $$('main [data-zh], header [data-zh], main [data-zh-html], header [data-zh-html]')
+    .filter(node => !node.closest('[data-noread]'))
+    .map(node => {
+      if (!node.dataset.zhHtml) return pair(node.dataset.en ?? node.textContent, node.dataset.zh);
+      const chinese = document.createElement('div');
+      chinese.innerHTML = node.dataset.zhHtml;
+      const english = document.createElement('div');
+      english.innerHTML = node.dataset.enHtml ?? node.innerHTML;
+      english.querySelectorAll('em').forEach(node => node.before(' '));
+      return pair(english.textContent, chinese.textContent);
+    });
   const readRows = texts => texts.flatMap(text => ['en', 'zh'].map(lang => {
     const copy = text[lang].replace(/[\p{Extended_Pictographic}️‍☆★✓✔✗✘●○◆◇■□▶◀►◄]/gu, ' ');
     return [Lab.speechNorm(copy), lang];
   }));
-  const allSpeech = [...baseReading, ...reading, Lab.UI.right, Lab.UI.nextQ, Lab.UI.again];
   const fill = (text, fields) => Object.fromEntries(Object.entries(text).map(([lang, value]) =>
     [lang, value.replace(/\{(\w+)\}/g, (_, key) => fields[key])]));
+  const quizSpeech = [Lab.UI.right, Lab.UI.nextQ, Lab.UI.again];
   for (let i = 0; i <= quiz.length; i++) {
-    if (i) allSpeech.push(fill(Lab.UI.q, { n:i, t:quiz.length }));
-    allSpeech.push(fill(Lab.UI.done, { s:i, t:quiz.length }));
+    if (i) quizSpeech.push(fill(Lab.UI.q, { n:i, t:quiz.length }));
+    quizSpeech.push(fill(Lab.UI.done, { s:i, t:quiz.length }));
   }
   const questionPool = quiz.flatMap(q => {
     const answer = q.options[q.answer];
     const wrong = pair(Lab.UI.wrong.en + answer.en, Lab.UI.wrong.zh + answer.zh);
     return [q.q, ...q.options, q.explain, wrong];
   });
-  Object.keys(levels).forEach(level => allSpeech.push(pair(level, level)));
-  for (let chance = 0; chance <= 45; chance++) {
-    allSpeech.push(pair(`Chance each bit flips ${chance}%`, `每位翻转的概率 ${chance}%`));
-  }
+  const levelNames = Object.keys(levels).map(level => pair(level, level));
   Lab.readAll(() => {
     const count = `${$('#qr-covered').textContent} / ${symbolSize ** 2} (${$('#qr-percent').textContent})`;
     const bytes = $('#qr-bytes').textContent;
-    return readRows([...allSpeech, ...questionPool,
-      pair(`Squares covered ${count}`, `遮住的方格 ${count}`),
-      pair(`Bytes used ${bytes}`, `已用字节数 ${bytes}`)]);
+    const decoded = $('#qr-decoded').textContent;
+    return [
+      ...readRows([...baseReading, ...reading, ...quizSpeech, ...questionPool, ...levelNames,
+        pair(`Squares covered ${count}`, `遮住的方格 ${count}`),
+        pair(`Bytes used ${bytes}`, `已用字节数 ${bytes}`)]),
+      [Lab.speechNorm(decoded), Lab.lang]
+    ];
   });
-  if (Lab.collectAll) {
-    Lab.registerPool(() => readRows([...questionPool, ...laneOutcomes, channelCopy.clean, channelCopy.split]));
-  }
+  Lab.registerPool(() => readRows([...questionPool, ...laneOutcomes, ...Object.values(channelCopy)]));
+
   const startText = () => {
     if (!studio.custom) studioInput.value = language(secrets);
     studio.text = studioInput.value;
   };
-  resetGrid();
+  dealBoard(22);
   brushCursor();
   Lab.onLang(() => {
     updateGrid();
     updateSignal();
     updateHamming();
     updateHero();
-    const oldText = studio.text;
-    const oldOutcome = studio.outcome;
-    const oldGuess = studio.guess;
     startText();
     rebuildStudio();
-    if (oldText === studio.text && oldOutcome !== null) {
-      studio.outcome = oldOutcome;
-      studio.guess = oldGuess;
-      updateScanResult();
-    } else if (studio.tested && oldOutcome !== null && studio.symbol) {
-      studio.outcome = readCode(studioCanvas) ?? false;
-      updateScanResult();
-    }
     updateWorld();
     updateFilmLabels();
   });

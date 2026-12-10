@@ -29,10 +29,14 @@
   };
   const localized = (id, pair) => {
     const node = $(id);
-    const content = L(pair);
+    const content = pair ? L(pair) : '';
     if (node.dataset.origamiText !== content) {
       node.textContent = content;
       node.dataset.origamiText = content;
+      if (Lab.lang === 'zh' && node instanceof HTMLElement &&
+          !node.matches('output') && $('.lab-py')?.getAttribute('aria-pressed') === 'true') {
+        window.LabPinyin?.annotate(node);
+      }
     }
   };
   const localizedTitle = (id, pair) => $(id).setAttribute('aria-label', L(pair));
@@ -115,25 +119,18 @@
   }
 
   const foldCopy = {
-    across: words('Yes! The dot lands across the crease, just as far away.', '猜对了！圆点翻到另一侧，到折痕的距离不变。'),
-    guessCrease: words('Watch the dot cross the crease. Only points on the crease stay in place.', '看看圆点怎样翻到另一侧。折痕上的点才会留在原地。'),
-    reflection: words('The dashed line acts like a mirror. This flip is called a reflection.', '虚线像一面镜子。这样的翻折叫作轴对称变换。'),
-    move: words('Fold again to see the new reflection.', '再折一次，看看新的对称点。'),
     unfold: words('Unfold', '展开'),
     fold: words('Fold', '翻折'),
     circle: words('Slide the crease', '平移折痕'),
-    diamond: words('Turn the crease', '旋转折痕'),
-    equal: words('The dotted outline shows where the dot started. Matching marks show equal distances.', '空心圆是圆点的原位。相同的短线表示两段距离相等。'),
-    near: words('The dot is close to the crease. Its reflection is close too.', '圆点靠近折痕。它翻折后的落点也靠近折痕。'),
-    fixed: words('The dot sits on the crease. Watch it stay in place.', '圆点就在折痕上，翻折后还在原地。')
+    diamond: words('Turn the crease', '旋转折痕')
   };
-  const fold = { angle: 0, offset: 0, phase: 0, folded: false, guess: '', moved: false, busy: false, started: false };
+  const fold = { angle: 0, offset: 0, phase: Math.PI, target: Math.PI };
   const sheet = [[-97, -97], [97, -97], [97, 97], [-97, 97]];
-  const paperDot = [51, -37];
+  const paperDot = [48.5, -37];
   const foldSvg = $('#fold-view');
   const foldZoomX = .78, foldZoomY = .65;
   const foldProject = ([x, y, z = 0]) => [180 + foldZoomX * (x + .21 * y), 142 + foldZoomY * (.87 * y - .51 * z)];
-  const foldMotion = motion(drawFold);
+  const foldMotion = motion(() => { drawFold(); showFlapAngle(); });
 
   function drawFold() {
     const normal = vector(fold.angle * deg, 1);
@@ -156,14 +153,23 @@
     let marks = '';
     if (flat && Math.abs(crease.distance(paperDot)) > 7) {
       const foot = crease.projectToCrease(paperDot);
+      const corner = [add(foot, mul(axis, 8)), add(add(foot, mul(axis, 8)), mul(normal, 8)), add(foot, mul(normal, 8))];
       marks = line(start, finish, 'o-distance-halo', 'stroke-dasharray="3 5"') +
-        line(start, finish, 'o-trace', 'stroke-dasharray="3 5"') + circle(start, 7, 'o-distance-ring');
+        line(start, finish, 'o-trace', 'stroke-dasharray="3 5"') +
+        '<polyline class="o-trace" points="' + points(corner.map(foldProject)) + '"/>';
       [midpoint(paperDot, foot), midpoint(crease.rotate(paperDot, Math.PI), foot)].forEach(p => {
         const a = foldProject(add(p, mul(axis, -4))), b = foldProject(add(p, mul(axis, 4)));
         marks += line(a, b, 'o-distance-halo') + line(a, b, 'o-trace');
       });
     }
-    const showGrips = $('#crease-options').open && !fold.busy && !fold.folded;
+    if (Math.hypot(...sub(start, finish)) > 24) {
+      const direction = start[0] > finish[0] ? 1 : -1;
+      marks += circle(start, 7, 'o-distance-ring') +
+        label(add(start, [13 * direction, -10]), 'A', direction < 0 ? 'text-anchor="end"' : '') +
+        label(add(finish, [-13 * direction, -10]), flat ? 'A′' : 'A', direction > 0 ? 'text-anchor="end"' : '');
+    } else {
+      marks += label(add(finish, [10, -10]), flat ? 'A′' : 'A');
+    }
     const original = sheet.map(foldProject);
     const creaseMark = endpoints.length >= 2
       ? line(foldProject(endpoints[0]), foldProject(endpoints[1]), 'o-crease-halo') +
@@ -176,37 +182,19 @@
       polygon(shadow, 'class="o-shadow" opacity=".28"') +
       polygon(lifted.map(foldProject), 'class="o-sheet" style="fill:url(#' + (fold.phase > Math.PI / 2 ? 'paper-back' : 'paper-front') + ')"') +
       creaseMark +
-      marks + circle(finish, 7.5, 'o-dot') + (showGrips
-        ? circle(shiftCenter, 10, 'o-target') +
-          polygon([[0, -10], [10, 0], [0, 10], [-10, 0]].map(p => add(turnCenter, p)), 'class="o-target"')
-        : '');
+      marks + circle(finish, 7.5, 'o-dot') + circle(shiftCenter, 10, 'o-target') +
+      polygon([[0, -10], [10, 0], [0, 10], [-10, 0]].map(p => add(turnCenter, p)), 'class="o-target"');
     [[shiftCenter, '#shift-grip'], [turnCenter, '#turn-grip']].forEach(([[x, y], id]) => {
       const grip = $(id);
       grip.setAttribute('cx', x);
       grip.setAttribute('cy', y);
-      grip.style.display = showGrips ? '' : 'none';
     });
   }
 
-  const defaultFoldCaption = {
-    en: $('#fold-caption').dataset.en || $('#fold-caption').textContent,
-    zh: $('#fold-caption').dataset.zh
-  };
-  $('#fold-caption').removeAttribute('data-zh');
   const turnValue = angle => ({ en: angle + '°', zh: angle + '°' });
   const shiftValue = cm => ({ en: cm + ' cm', zh: cm + ' 厘米' });
   function showFoldText() {
-    $('#fold-choices').hidden = fold.started;
-    $('#fold-replay').hidden = !fold.started;
-    $('#crease-options').hidden = !fold.started;
-    $('#fold-toggle').setAttribute('aria-disabled', String(fold.busy));
-    localized('#fold-toggle', fold.folded ? foldCopy.unfold : foldCopy.fold);
-    const distance = Math.abs(dot(vector(fold.angle * deg, 1), paperDot) - fold.offset);
-    const finalCaption = distance > 7 ? foldCopy.equal : distance < 1e-8 ? foldCopy.fixed : foldCopy.near;
-    localized('#fold-caption', fold.folded && !fold.busy ? finalCaption : defaultFoldCaption);
-    localized('#fold-note', fold.busy || !fold.guess ? null :
-      fold.folded && !fold.moved ? combined(foldCopy[fold.guess], foldCopy.reflection) :
-        !fold.folded && fold.moved ? foldCopy.move : foldCopy.reflection);
+    localized('#fold-toggle', fold.target >= Math.PI / 2 ? foldCopy.unfold : foldCopy.fold);
     const cm = f(fold.offset / 9.7);
     $('#crease-angle').value = fold.angle;
     $('#crease-shift').value = cm;
@@ -214,51 +202,38 @@
     localized('#crease-shift-value', shiftValue(cm));
     $('#crease-angle').setAttribute('aria-valuetext', L(turnValue(fold.angle)));
     $('#crease-shift').setAttribute('aria-valuetext', L(shiftValue(cm)));
-    for (const button of $$('#fold-choices button')) {
-      const choice = button.dataset.guess === 'crease' ? 'guessCrease' : 'across';
-      button.setAttribute('aria-pressed', String(choice === fold.guess));
-    }
+    showFlapAngle();
   }
 
-  function animateFold(target) {
-    const start = fold.phase;
-    fold.folded = target;
-    fold.busy = true;
-    showFoldText();
-    foldMotion.run(690, t => { fold.phase = lerp(start, target ? Math.PI : 0, ease(t)); }, () => {
-      const moveFocus = $('#fold-choices').contains(document.activeElement);
-      fold.busy = false;
-      fold.started = true;
-      showFoldText();
-      drawFold();
-      if (moveFocus) $('#fold-toggle').focus({ preventScroll: true });
-    });
+  function showFlapAngle() {
+    const angle = Math.round(fold.phase / deg);
+    $('#fold-phase').value = angle;
+    localized('#fold-phase-value', turnValue(angle));
+    $('#fold-phase').setAttribute('aria-valuetext', L(turnValue(angle)));
   }
-  $('#fold-choices').addEventListener('click', event => {
-    const button = event.target.closest('[data-guess]');
-    if (!button || fold.busy) return;
-    fold.guess = button.dataset.guess === 'crease' ? 'guessCrease' : 'across';
-    animateFold(true);
-  });
+
   $('#fold-toggle').addEventListener('click', () => {
-    if (!fold.busy) animateFold(!fold.folded);
+    const start = fold.phase;
+    fold.target = fold.target >= Math.PI / 2 ? 0 : Math.PI;
+    showFoldText();
+    foldMotion.run(690, t => { fold.phase = lerp(start, fold.target, ease(t)); });
+  });
+  $('#fold-phase').addEventListener('input', event => {
+    foldMotion.cancel();
+    fold.phase = fold.target = +event.target.value * deg;
+    showFoldText();
+    drawFold();
   });
   $('#fold-reset').addEventListener('click', () => {
     foldMotion.cancel();
-    Object.assign(fold, { angle: 0, offset: 0, phase: 0, folded: false, guess: '', moved: false, busy: false, started: false });
-    $('#crease-options').open = false;
+    Object.assign(fold, { angle: 0, offset: 0, phase: Math.PI, target: Math.PI });
     showFoldText();
     drawFold();
-    $('#fold-choices button').focus();
-  });
-  $('#crease-options').addEventListener('toggle', () => {
-    if ($('#crease-options').open && fold.folded && !fold.busy) animateFold(false);
-    else drawFold();
   });
 
   function setCrease(angle, shift) {
-    foldMotion.cancel();
-    Object.assign(fold, { angle, offset: shift, phase: 0, folded: false, busy: false, moved: true });
+    fold.angle = angle;
+    fold.offset = shift;
     showFoldText();
     drawFold();
   }
@@ -294,49 +269,39 @@
 
   const challenge = {
     center: {
-      guess: [words('At the crossing', '两条折痕的交点'), words('On an edge', '一条边上')],
-      feedback: [words('Exactly. Two halfway lines meet at the center.', '猜对了！两条中线相交的地方就是中心。'),
-        words('Each fold gives a halfway line. Their crossing is halfway in both directions.', '每一折都找出一条中线。交点在横竖两个方向上都居中。')],
       steps: [
         [words('Find the center', '找到正方形的中心'),
-          words('Fold this square like a note. Where will the two creases mark its center?', '像折便笺一样把正方形纸对折两次。折痕会在哪里标出中心？'),
-          words('Look at the four corners of the square.', '看看正方形的四个角。'),
+          words('Fold the left edge to the right edge. Then fold the bottom edge to the top.', '先把左边折到右边，再把下边折到上边。'),
+          words('Match opposite edges. The first crease will run straight down the middle.', '让两条对边重合。第一道折痕会穿过纸面的正中。'),
           words('Fold left to right', '把左边折到右边')],
         [words('Left edge meets right edge', '左边和右边重合'),
           words('Open the sheet. The first crease is halfway across the square.', '把纸打开。第一道折痕平分正方形的宽度。'),
           words('The vertical crease is equally far from the two side edges.', '竖折痕到左右两边的距离相等。'),
           words('Fold bottom to top', '把下边折到上边')],
         [words('★ Center found', '★ 找到中心了'),
-          words('The two halfway creases cross at the center. Each corner is equally far away.', '两条中线相交于中心。四个角到中心的距离相等。'),
+          words('The two creases cross at O, the center. Every corner is the same distance from O.', '两道折痕相交于中心 O。四个角到 O 的距离都相等。'),
           words('Unfold both times. The creases leave a cross.', '两次对折后都打开，折痕就会形成一个十字。')]
       ]
     },
     bisect: {
-      guess: [words('Two equal angles', '两个角一样大'), words('One angle is bigger', '一个角比较大')],
-      feedback: [
-        words('Exactly! Matching the sides splits the corner into two equal angles.', '猜对了！让角的两边重合，就能把角分成两等份。'),
-        words('Watch the two sides match. Each side tilts the same amount toward the crease.', '看，两边重合了。每条边转到折痕的角度都相同。')
-      ],
       steps: [
         [words('Fold a corner in half', '把一个角对折'),
-          words('Match the two sides of a paper pennant. What will the crease make?', '让纸小旗的两条边重合。折痕会把尖角分成什么样？'),
-          words('Watch the two edges that meet at the tip.', '留意小旗尖端相交的两条边。')],
+          words('Match the two sides of the paper pennant to split the corner in half.', '让纸小旗的两条边重合，把尖角平分。'),
+          words('Watch the two edges that meet at the tip.', '留意小旗尖端相交的两条边。'),
+          words('Match the two sides', '让角的两边重合')],
         [words('★ An angle bisector', '★ 角平分线'),
           words('An angle bisector splits an angle into two equal angles. Here, each is 35°.', '角平分线把一个角分成两个相等的角。这里每份都是 35°。'),
           words('The two arcs mark equal angles.', '两道弧线标出两个相等的角。')]
       ]
     },
     triangle: {
-      guess: [words('All three sides', '三条边都相等'), words('Just two sides', '只有两条边相等')],
-      feedback: [words('Exactly. The midline makes the third side match too.', '猜对了！中线让第三条边也一样长。'),
-        words('You found the first match. The midline makes the other side match too.', '你找到了两条等长边。顶点落在中线上，第三条边也等长。')],
       steps: [
-        [words('Can a square hide a triangle?', '正方形里藏着三角形吗？'),
+        [words('Fold a triangle from a square', '用正方形折出三角形'),
           words('First, mark a line halfway across the square.', '先在正方形的中间折一道竖折痕。'),
           words('Match the left and right edges, then open the paper.', '左右两边对齐，然后把纸展开。'),
           words('Mark the middle', '折出中线')],
         [words('Keep one corner still', '固定一个角'),
-          words('Fold A to the middle line while B stays put. How many sides will match?', '把 A 折到中线上，B 留在原地。会有几条边一样长？'),
+          words('Fold A to the middle line while B stays put. Watch where A lands.', '把 A 折到中线上，B 留在原地。留意 A 的落点。'),
           words('A will move. B will stay at the bottom corner.', 'A 会移动，B 留在右下角。'),
           words('Make the fold', '翻折')],
         [words('★ Three equal sides', '★ 三条边一样长'),
@@ -345,16 +310,13 @@
       ]
     },
     abe: {
-      guess: [words('Both together', '能同时对齐'), words('One at a time', '一次只能对齐一个')],
-      feedback: [words('Exactly. This crease can land both points at once.', '猜对了！一道折痕就能让两点同时对齐。'),
-        words('Try this crease. It lands both dots on their target lines.', '试试这道折痕。两个点会同时落在各自的目标线上。')],
       steps: [
         [words('Split an angle three ways', '把角分成三等份'),
           words('Choose an angle. Then add two guide creases near the corner.', '选一个角。接着在纸角附近折出两条辅助线。'),
           words('The slanted ray and the bottom edge form the angle at B.', '斜线和底边在 B 点组成一个角。'),
           words('Add two guide creases', '折出两条辅助线')],
         [words('Two dots, two targets', '两个点，各有目标'),
-          words('Can one fold put E on the slope and B on the lower guide?', '一道折痕能让 E 落在斜线上，同时让 B 落在下方的辅助线上吗？'),
+          words('Use one fold to place E on the slope and B on the lower guide.', '用一道折痕让 E 落在斜线上，同时把 B 折到下方的辅助线上。'),
           words('The two horizontal guide creases are evenly spaced above B.', 'B 点上方的两条水平折痕间距相等。'),
           words('Fold both dots into place', '同时对齐两点')],
         [words('Crease through the layers', '隔着几层纸再折一道'),
@@ -371,12 +333,9 @@
       ]
     },
     cube: {
-      guess: [words('Twice as long', '变成 2 倍'), words('A little longer', '只长一点')],
-      feedback: [words('Doubling every edge would give eight times the volume. Try a smaller change.', '棱长翻倍，体积会变成 8 倍。试试增加少一点。'),
-        words('Exactly. A small increase affects length, width, and height together.', '猜对了！长、宽、高一起增加一点，体积会大得多。')],
       steps: [
         [words('Double the cube', '把正方体的体积翻倍'),
-          words('Imagine a cube-shaped gift box. How much longer makes room for twice as much?', '想象一个正方体礼盒。每条棱要加长多少，盒子才能装下两倍的东西？'),
+          words('Imagine a cube-shaped gift box. Doubling its edge makes eight times as much space.', '想象一个正方体礼盒。棱长翻倍，盒子的体积就变成 8 倍。'),
           words('The dashed outline shows what happens if each edge doubles.', '虚线框显示棱长翻倍后的大小。'),
           words('Try Messer’s fold', '试试梅塞尔折法')],
         [words('Line up two points', '让两个点同时对齐'),
@@ -385,12 +344,12 @@
           words('Fold and compare', '翻折并比较')],
         [words('★ Twice the volume', '★ 体积翻倍了'),
           words('The longer piece is about 1.26 times the shorter. Use those lengths as cube edges.', '长线段约是短线段的 1.26 倍。把这两段长度分别当作正方体的棱长。'),
-          words('The left edge holds both lengths. Compare the two colored segments.', '左边的两段彩色线段分别给出了两种棱长。')]
+          words('The two lengths on the left edge are marked 1 and about 1.26.', '左边的两段长度分别标为 1 和约 1.26。')]
       ]
     }
   };
   const stepWord = (step, total) => ({ en: 'Step ' + step + ' of ' + total, zh: '第 ' + step + ' 步，共 ' + total + ' 步' });
-  const construct = { kind: 'center', step: 0, phase: 1, guess: -1, angle: 60, playing: false };
+  const construct = { kind: 'center', step: 0, phase: 1, angle: 60, playing: false };
   const constructMotion = motion(drawConstruction);
   const buildProject = ([x, y, z = 0]) => [70 + x + z * .08, 239 - y - z * .37];
   const buildSheet = [[0, 0], [200, 0], [200, 200], [0, 200]];
@@ -432,7 +391,7 @@
       [[0, 0], [0, 200], [200, 0], [200, 200]].forEach(p => {
         art += diagramLine(p, [100, 100]) + markEqual(p, [100, 100]);
       });
-      art += circle(buildProject([100, 100]), 8, 'o-dot');
+      art += diagramPoint([100, 100], 'O', 11, -8);
     }
     return art;
   }
@@ -556,53 +515,33 @@
     zh: a + '° 可以三等分成三个 ' + a / 3 + '° 的角。'
   });
   const constructionOutcome = words('1.26 × 1.26 × 1.26 is about 2.', '1.26 × 1.26 × 1.26 约等于 2。');
-  const constructionWatch = words('Watch the paper move.', '看看纸面怎样移动。');
   const trisectionLimit = words('General angle trisection is beyond compass and unmarked straightedge. Some angles, like 45°, are exceptions.',
     '单靠尺规无法三等分任意角。有些角例外，比如 45°。');
   const cubeLimit = words('This exact edge ratio is beyond compass and unmarked straightedge.', '这个精确的棱长比无法用尺规作出。');
 
+  const replayConstruction = words('Replay from the start', '从头再看');
   function showConstruction() {
-    const { kind, step, guess, angle, playing } = construct;
-    const { steps, feedback } = challenge[kind];
+    const { kind, step, angle, playing } = construct;
+    const { steps } = challenge[kind];
     const [title, copy, caption, next] = steps[step];
-    localized('#construct-title', playing ? steps[step - 1][0] : title);
-    localized('#construct-copy', playing ? constructionWatch : copy);
-    localized('#construct-caption', playing ? constructionWatch : caption);
-    localized('#construct-progress', stepWord(step + 1, steps.length));
-    $('#construct-back').hidden = step === 0 || playing;
-    localized('#construct-next', next);
-    $('#abe-options').hidden = kind !== 'abe' || step > 0;
-    const guessStep = kind === 'triangle' || kind === 'abe' ? 1 : 0;
-    const guessBox = $('#construct-guesses');
-    guessBox.hidden = step !== guessStep || playing;
-    $('#construct-next').hidden = !next || !guessBox.hidden || playing;
-    $('#construct-reset').hidden = step === 0 || playing;
-    if (!guessBox.hidden) {
-      for (const [i, option] of challenge[kind].guess.entries()) {
-        const button = guessBox.children[i];
-        button.textContent = L(option);
-        button.setAttribute('aria-pressed', String(i === guess));
-      }
-    }
+    const progress = stepWord(step + 1, steps.length);
+    localized('#construct-title', title);
+    localized('#construct-copy', copy);
+    localized('#construct-caption', caption);
+    localized('#construct-progress', progress);
+    const scrubber = $('#construct-step');
+    scrubber.max = steps.length - 1;
+    scrubber.value = step;
+    scrubber.setAttribute('aria-valuetext', L(progress));
+    $('#construct-back').disabled = step === 0;
+    $('#construct-next').setAttribute('aria-disabled', String(playing));
+    localized('#construct-next', next || replayConstruction);
+    $('#abe-options').hidden = kind !== 'abe';
     const final = step === steps.length - 1;
-    const notes = !playing && guess >= 0 && (final || (kind === 'abe' && step === 2)) ? [feedback[guess]] : [];
-    if (final && !playing && kind === 'abe') notes.push(angleResult(angle), trisectionLimit);
-    if (final && !playing && kind === 'cube') notes.push(constructionOutcome, cubeLimit);
-    $('#construct-note').hidden = !notes.length;
-    localized('#construct-note', notes.length ? {
-      en: notes.map(note => note.en).join(' '), zh: notes.map(note => note.zh).join('')
-    } : null);
+    localized('#construct-note', final && kind === 'abe' ? combined(angleResult(angle), trisectionLimit) :
+      final && kind === 'cube' ? combined(constructionOutcome, cubeLimit) : null);
   }
-  for (let i = 0; i < 2; i++) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'o-btn';
-    button.addEventListener('click', () => {
-      construct.guess = i;
-      advanceConstruction();
-    });
-    $('#construct-guesses').append(button);
-  }
+
   function stepConstruction(step, animate = false) {
     constructMotion.cancel();
     construct.step = step;
@@ -615,66 +554,50 @@
       showConstruction();
     });
   }
-  function advanceConstruction() {
-    if (construct.playing) return;
-    $('#construct-title').focus({ preventScroll: true });
-    stepConstruction(construct.step + 1, true);
-  }
   $('#construction-kind').addEventListener('change', event => {
     construct.kind = event.target.value;
-    construct.guess = -1;
     stepConstruction(0);
   });
   $('#abe-angle').addEventListener('change', event => {
     construct.angle = +event.target.value;
-    drawConstruction();
+    stepConstruction(construct.step);
   });
-  $('#construct-next').addEventListener('click', advanceConstruction);
-  $('#construct-back').addEventListener('click', () => {
-    $('#construct-title').focus({ preventScroll: true });
-    stepConstruction(construct.step - 1);
+  $('#construct-step').addEventListener('input', event => stepConstruction(+event.target.value));
+  $('#construct-next').addEventListener('click', () => {
+    if (construct.playing) return;
+    const step = (construct.step + 1) % challenge[construct.kind].steps.length;
+    stepConstruction(step, step > 0);
   });
-  $('#construct-reset').addEventListener('click', () => {
-    $('#construct-title').focus({ preventScroll: true });
-    construct.guess = -1;
-    stepConstruction(0);
-  });
+  $('#construct-back').addEventListener('click', () => stepConstruction(construct.step - 1));
+  $('#construct-reset').addEventListener('click', () => stepConstruction(0));
 
   const rightAngles = [90, 90, 90, 90];
   const unevenAngles = [65, 95, 105, 95];
-  const vertex = { pattern: 'right', mountains: [true, true, false, false], guess: '', checked: false, unlocked: false, phase: 0 };
+  const vertex = { pattern: 'right', mountains: [true, true, true, false], phase: 0 };
   const vertexMotion = motion(drawVertex);
   const vertexWords = {
     mountain: words('Mountain', '山折'),
     valley: words('Valley', '谷折'),
-    test: words('Test this pattern', '试着压平'),
-    right: words('Your guess fits.', '你猜对了。'),
-    reconsider: words('Watch what happens.', '看看折出来的结果。'),
-    works: words('★ It folds flat. One fold type has two more creases than the other.', '★ 能压平！一种折法比另一种多两道折痕。'),
-    count: words('Count again. One fold type needs exactly two more creases. Try switching one.', '再数一数。两种折法的数量要正好相差 2。试着改一道。'),
-    angles: words('Add the angles in each matching pair. Both sums need to be 180°.', '把同色的两个角相加。两组的角度和都要等于 180°。'),
-    both: words('Both checks fail. Switch one fold, then try four right angles.', '两项检查都没通过。先改一道折痕，再试试换成四个直角。'),
+    stack: words('Stack the slices', '叠起四片纸'),
+    open: words('Open the sheet', '把纸展开'),
+    works: words('These slices can fold into one quarter-circle.', '这四片纸能叠成四分之一个圆。'),
+    count: words('The counts differ by zero or four. Try switching a crease to make the difference two.', '两种折法的数量相差 0 或 4。试着切换一道，让两种折法相差 2。'),
+    angles: words('The angle sums differ. Try the right-angle pattern to see the slices stack.', '两组角的和不同。试试四个直角的图案，看看纸片怎样叠起来。'),
+    both: words('The angle sums differ. Try four right angles, then switch one crease.', '两组角的和不同。先换成四个直角，再切换一道折痕。'),
     flatCaption: words('Four slices stack into one quarter-circle. Open the paper to change a crease.', '四片纸叠成四分之一个圆。展开纸面后可以更改折痕。'),
-    editCaption: words('Tap a numbered crease to flip it between mountain and valley.', '点一个编号，把那道折痕在山折和谷折之间切换。'),
+    editCaption: words('Four creases meet at one point. Notice how the angle labels alternate A and B.', '四道折痕交于一点。留意隔一个出现的同字母角。'),
     folding: words('Watch two folds stack the four slices.', '看看两次翻折怎样把四片纸叠起来。')
   };
-  const vertexCaption = $('#vertex-caption');
-  const vertexOpenCaption = words(vertexCaption.dataset.en || vertexCaption.textContent, vertexCaption.dataset.zh);
-  vertexCaption.removeAttribute('data-zh');
   const vertexCount = m => ({
     en: m + (m === 1 ? ' mountain' : ' mountains') + ' · ' + (4 - m) + (m === 3 ? ' valley' : ' valleys'),
     zh: m + ' 道山折 · ' + (4 - m) + ' 道谷折'
   });
   const vertexSums = angles => {
     const a = angles[0] + angles[2], b = angles[1] + angles[3];
-    return { en: angles[0] + '° + ' + angles[2] + '° = ' + a + '° · ' + angles[1] + '° + ' + angles[3] + '° = ' + b + '°',
-      zh: angles[0] + '° ＋ ' + angles[2] + '° ＝ ' + a + '° · ' + angles[1] + '° ＋ ' + angles[3] + '° ＝ ' + b + '°' };
+    return { en: 'A ' + angles[0] + '° + ' + angles[2] + '° = ' + a + '° · B ' + angles[1] + '° + ' + angles[3] + '° = ' + b + '°',
+      zh: 'A ' + angles[0] + '° + ' + angles[2] + '° = ' + a + '° · B ' + angles[1] + '° + ' + angles[3] + '° = ' + b + '°' };
   };
   const rayTitle = (i, kind) => ({ en: 'Crease ' + (i + 1) + ', ' + kind.en, zh: '第 ' + (i + 1) + ' 道折痕，' + kind.zh });
-  const vertexMessage = (good, result) => {
-    const prefix = good ? vertexWords.right : vertexWords.reconsider;
-    return { en: prefix.en + ' ' + result.en, zh: prefix.zh + result.zh };
-  };
   const vertexLayout = () => {
     const angles = vertex.pattern === 'right' ? rightAngles : unevenAngles;
     const rays = [-90];
@@ -703,7 +626,6 @@
   function drawVertex() {
     const { angles, rays } = vertexLayout();
     const center = [180, 140];
-    const showAngles = $('#vertex-more').open || vertex.pattern === 'skew';
     let art = '';
     if (vertex.phase > 0 && vertexTest().canFold) {
       const m = vertex.mountains.filter(Boolean).length;
@@ -751,15 +673,12 @@
         const from = rays[i] * deg, to = rays[i + 1] * deg;
         const end = add(center, vector(from, 102));
         const isMountain = vertex.mountains[i];
-        if (vertex.checked && !vertexTest().anglesOk) {
-          const sector = [center, ...Array.from({ length: 13 }, (_, j) => add(center, vector(lerp(from, to, j / 12), 100)))];
-          art += polygon(sector, 'fill="' + (i % 2 ? 'var(--o-coral)' : 'var(--o-mint)') + '"');
-        }
+        const arc = Array.from({ length: 13 }, (_, j) => add(center, vector(lerp(from, to, j / 12), 100)));
+        art += polygon([center, ...arc], 'fill="' + (i % 2 ? 'var(--o-coral)' : 'var(--o-mint)') + '"');
         art += line(center, end, '', isMountain ? 'stroke="#a53247" stroke-width="3.1"' :
           'stroke="#225d57" stroke-width="3.1" stroke-dasharray="5 5"');
-        if (showAngles) {
-          art += label(add(center, add(vector((from + to) / 2, 56), [0, 5])), angles[i] + '°', 'text-anchor="middle"');
-        }
+        art += label(add(center, add(vector((from + to) / 2, 63), [0, 5])),
+          (i % 2 ? 'B ' : 'A ') + angles[i] + '°', 'text-anchor="middle"');
       }
       art += circle(center, 5.5, 'o-dot');
     }
@@ -774,73 +693,41 @@
     const { angles } = vertexLayout();
     const m = vertex.mountains.filter(Boolean).length;
     const { countOk, anglesOk, canFold } = vertexTest();
-    $('#vertex-count').hidden = !vertex.unlocked;
     localized('#vertex-count', vertexCount(m));
     localized('#vertex-sums', vertexSums(angles));
-    localized('#vertex-check', vertexWords.test);
+    localized('#vertex-check', vertex.phase ? vertexWords.open : vertexWords.stack);
+    $('#vertex-check').setAttribute('aria-disabled', String(!canFold));
     localized('#vertex-caption', vertex.phase >= 1 ? vertexWords.flatCaption :
-      vertex.phase > 0 ? vertexWords.folding : vertex.unlocked ? vertexWords.editCaption : vertexOpenCaption);
-    $('#ray-buttons').hidden = !vertex.unlocked || vertex.phase > 0;
-    $('#vertex-open').hidden = vertex.phase === 0;
-    $('#vertex-check').hidden = vertex.phase > 0;
-    localized('#vertex-open', vertexOpen);
-    $('#vertex-try').hidden = !vertex.unlocked;
-    $('#vertex-guess').hidden = vertex.unlocked;
-    $$('#vertex-guess button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.flat === vertex.guess)));
+      vertex.phase > 0 ? vertexWords.folding : vertexWords.editCaption);
+    $('#ray-buttons').hidden = vertex.phase > 0;
     $$('#vertex-patterns button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.pattern === vertex.pattern)));
     rayButtons.forEach((button, i) => {
       button.dataset.valley = String(!vertex.mountains[i]);
       button.textContent = (i + 1) + (vertex.mountains[i] ? ' ∧' : ' ∨');
       button.setAttribute('aria-label', L(rayTitle(i, vertex.mountains[i] ? vertexWords.mountain : vertexWords.valley)));
     });
-    const result = canFold ? vertexWords.works : anglesOk ? vertexWords.count : countOk ? vertexWords.angles : vertexWords.both;
-    const verdict = vertex.guess ? vertexMessage((vertex.guess === 'yes') === canFold, result) : result;
-    localized('#vertex-note', vertex.checked && (!vertex.phase || vertex.phase >= 1) ? verdict : null);
+    localized('#vertex-note', canFold ? vertexWords.works : anglesOk ? vertexWords.count : countOk ? vertexWords.angles : vertexWords.both);
     drawVertex();
   }
   function cancelVertex() {
     vertexMotion.cancel();
-    vertex.checked = false;
     vertex.phase = 0;
-    vertex.guess = '';
   }
-  $('#vertex-guess').addEventListener('click', event => {
-    const button = event.target.closest('[data-flat]');
-    if (!button) return;
-    cancelVertex();
-    vertex.guess = button.dataset.flat;
-    testVertex();
-  });
-  function testVertex() {
-    const focused = document.activeElement;
-    vertex.checked = true;
-    vertex.unlocked = true;
-    $('#vertex-more').hidden = false;
-    const { canFold } = vertexTest();
-    if (canFold) {
-      vertex.phase = .001;
-      vertexMotion.run(1100, t => { vertex.phase = Math.max(.001, t); }, showVertex);
+  $('#vertex-check').addEventListener('click', () => {
+    if (!vertexTest().canFold) return;
+    if (vertex.phase) {
+      cancelVertex();
+      showVertex();
+      return;
     }
+    vertex.phase = .001;
     showVertex();
-    if ($('#vertex-guess').contains(focused) || focused === $('#vertex-check')) {
-      (canFold ? $('#vertex-open') : $('#vertex-check')).focus({ preventScroll: true });
-    }
-  }
-  $('#vertex-check').addEventListener('click', testVertex);
-  $('#vertex-check').insertAdjacentHTML('afterend', '<button class="o-btn" type="button" id="vertex-open" hidden></button>');
-  const vertexOpen = words('Open the sheet', '把纸展开');
-  $('#vertex-open').addEventListener('click', () => {
-    cancelVertex();
-    showVertex();
-    rayButtons[0].focus();
+    vertexMotion.run(1100, t => { vertex.phase = Math.max(.001, t); }, showVertex);
   });
   $('#vertex-reset').addEventListener('click', () => {
     cancelVertex();
-    Object.assign(vertex, { pattern: 'right', mountains: [true, true, false, false], unlocked: false });
-    $('#vertex-more').hidden = true;
-    $('#vertex-more').open = false;
+    Object.assign(vertex, { pattern: 'right', mountains: [true, true, true, false] });
     showVertex();
-    $('#vertex-guess button').focus();
   });
   $('#vertex-patterns').addEventListener('click', event => {
     const button = event.target.closest('[data-pattern]');
@@ -849,7 +736,6 @@
     vertex.pattern = button.dataset.pattern;
     showVertex();
   });
-  $('#vertex-more').addEventListener('toggle', drawVertex);
 
   const landmarks = [
     { name: words('Book', '一本书'), size: words('2 cm', '2 厘米'), meters: .02 },
@@ -857,19 +743,13 @@
     { name: words('Everest', '珠峰'), size: words('8.85 km', '8.85 千米'), meters: 8848.86 },
     { name: words('Moon', '月球'), size: words('384,400 km', '384,400 千米'), meters: 384400000 }
   ];
-  const moon = { folds: 0, guess: 0, tested: false };
-  const moonMotion = motion(() => paintMoon(moon.folds));
+  const moon = { folds: 42 };
+  const moonMotion = motion(drawMoon);
   const moonWords = {
-    low: words('Past Everest! The stack still falls short of the Moon. Try 41 folds.', '超过珠峰了！离月球还很远。试试对折 41 次。'),
-    small: words('Each fold doubles the stack. Try a bigger jump toward the Moon.', '每对折一次，厚度就翻倍。试试多折几次，一下子向月球靠近。'),
-    almost: words('41 folds get you more than halfway. What can one extra fold do?', '对折 41 次已经走过一半多了。再折一次会怎样？'),
-    exact: words('★ One more fold doubles the stack. 42 folds pass the Moon!', '★ 再折一次就翻倍。对折 42 次就超过地月平均距离了！'),
-    high: words('The stack has passed the Moon. Slide back to find the first fold that reaches it.', '纸叠超过了月球。把滑块往回拖，找找第一次够到月球的位置。'),
-    growing: words('Watch the stack climb.', '看看纸叠怎样长高。'),
-    compare: words('Compare with 41 folds', '对比对折 41 次'),
+    compare: words('Show fold 41', '查看第 41 次'),
     one: words('Try one more fold', '再对折一次')
   };
-  const moonGuess = n => ({ en: n + ' folds', zh: '对折 ' + n + ' 次' });
+  const moonFolds = n => ({ en: n + (n === 1 ? ' fold' : ' folds'), zh: '对折 ' + n + ' 次' });
   const measure = n => new Intl.NumberFormat('en-US', { maximumFractionDigits: n >= 10 ? 1 : 2 }).format(n);
   const thickness = n => {
     const m = .0001 * 2 ** n;
@@ -881,18 +761,6 @@
     const size = thickness(n);
     return { en: 'Thickness · ' + size.en, zh: '厚度 · ' + size.zh };
   };
-  const guesses = [28, 42];
-  for (const n of guesses) {
-    const button = document.createElement('button');
-    button.className = 'o-btn';
-    button.type = 'button';
-    button.dataset.folds = n;
-    button.addEventListener('click', () => {
-      moon.guess = n;
-      testMoon(n);
-    });
-    $('#moon-guesses').append(button);
-  }
   const landmarkNodes = landmarks.map(({ meters }) => {
     const entry = document.createElement('span');
     entry.append(document.createElement('b'), document.createElement('small'));
@@ -905,21 +773,12 @@
     return { entry, mark };
   });
   function drawMoon() {
-    const { folds, guess, tested } = moon;
-    $('#moon-controls').hidden = !guess;
-    $('#moon-guesses').hidden = Boolean(guess);
+    const { folds } = moon;
     $('#fold-count').value = folds;
-    $('#fold-count').setAttribute('aria-valuetext', L(combined(moonGuess(folds), stackLabel(folds))));
-    localized('#fold-count-value', moonGuess(folds));
+    $('#fold-count').setAttribute('aria-valuetext', L(combined(moonFolds(folds), stackLabel(folds))));
+    localized('#fold-count-value', moonFolds(folds));
     localized('#moon-readout', stackLabel(folds));
     localized('#moon-step', folds === 41 ? moonWords.one : moonWords.compare);
-    const result = folds < 27 ? moonWords.small : folds < 41 ? moonWords.low :
-      folds === 41 ? moonWords.almost : folds === 42 ? moonWords.exact : moonWords.high;
-    localized('#moon-note', tested ? result : guess ? moonWords.growing : null);
-    $$('#moon-guesses button').forEach(button => {
-      button.textContent = L(moonGuess(+button.dataset.folds));
-      button.setAttribute('aria-pressed', String(+button.dataset.folds === guess));
-    });
     paintMoon(folds);
   }
   function paintMoon(folds) {
@@ -949,37 +808,26 @@
   function setMoon(n) {
     moonMotion.cancel();
     moon.folds = clamp(n, 0, 45);
-    moon.tested = true;
     drawMoon();
-  }
-  function testMoon(target) {
-    const start = moon.folds;
-    const moveFocus = $('#moon-guesses').contains(document.activeElement);
-    moon.tested = false;
-    drawMoon();
-    if (moveFocus) $('#moon-step').focus({ preventScroll: true });
-    moonMotion.run(620, t => { moon.folds = Math.round(lerp(start, target, ease(t))); }, () => setMoon(target));
   }
   $('#fold-count').addEventListener('input', event => setMoon(+event.target.value));
-  $('#moon-step').addEventListener('click', () => testMoon(moon.folds === 41 ? 42 : 41));
-  $('#moon-reset').addEventListener('click', () => {
-    moonMotion.cancel();
-    Object.assign(moon, { folds: 0, guess: 0, tested: false });
-    $('#moon-more').open = false;
-    drawMoon();
-    $('#moon-guesses button').focus();
+  $('#moon-step').addEventListener('click', () => {
+    const start = moon.folds;
+    const target = start === 41 ? 42 : 41;
+    moonMotion.run(530, t => { moon.folds = Math.round(lerp(start, target, ease(t))); });
   });
+  $('#moon-reset').addEventListener('click', () => setMoon(0));
 
-  const miura = { open: 12, guess: '', tried: false, moving: false };
+  const miuraStart = 18;
+  const miura = { open: miuraStart, demo: false };
   const miuraMotion = motion(drawMiura);
   const miuraWords = {
-    open: words('Open the sheet', '展开纸面'),
-    close: words('Pack it up', '收拢纸面'),
-    test: words('Pull to test your guess.', '拉一拉，检验你的猜想。'),
-    yes: words('★ Both grew! That’s the Miura fold. Linked panels turn together.', '★ 两个方向都变长了！这就是三浦折叠。相连的纸面会一起转动。'),
-    no: words('Look at the depth too. In a Miura fold, linked panels grow wider and deeper together.',
-      '再看看前后长度。三浦折叠展开时，相连的纸面让两个方向同时变长。'),
-    preview: words('The Miura fold moves in both directions. Pull farther to compare the two measurements.', '三浦折叠会在两个方向同时展开。再拉开一点，比较两个方向的变化。')
+    open: words('Open sheet', '展开纸面'),
+    close: words('Pack sheet', '收拢纸面'),
+    play: words('Play demo', '播放演示'),
+    pause: words('Pause demo', '暂停演示'),
+    width: words('Width', '宽度'),
+    depth: words('Depth', '前后长度')
   };
   const miuraGrid = { columns: 6, rows: 5, a: 39, b: 27, cos: Math.cos(68 * deg) };
   const miuraDimensions = (width, depth) => ({ en: 'Width ' + width + '% · depth ' + depth + '%',
@@ -1003,7 +851,7 @@
   function drawMiura() {
     const { ax, az, bx, by, width, depth } = miuraGeometry(miura.open);
     const { columns, rows } = miuraGrid;
-    const project = ([x, y, z]) => [180 + x + y * .29, 157 + y * .68 - z * .72];
+    const project = ([x, y, z]) => [153 + x * .95 + y * .27, 101 + y * .68 - z * .75];
     const node = (i, j) => [i * ax + (j % 2) * bx - width / 2, j * by - depth / 2, (i % 2) * az];
     const bounds = [[-width / 2, -depth / 2, 0], [width / 2, -depth / 2, 0], [width / 2, depth / 2, 0], [-width / 2, depth / 2, 0]];
     const faces = [];
@@ -1017,7 +865,7 @@
     const fullBounds = bounds.map(([x, y]) => project([x * fullyOpen.width / width, y * fullyOpen.depth / depth, 0]));
     let art = polygon(fullBounds, 'fill="none" stroke="var(--o-grid)" stroke-width="2" stroke-dasharray="5 4"');
     art += polygon(bounds.map(p => add(project(p), [4, 8])), 'class="o-shadow"');
-    const colors = ['#bedbc9', '#64a89a', '#fff1c8', '#e8ac8c'];
+    const colors = ['#b9e7d5', '#6baf9e', '#fff2c9', '#df9d7e'];
     faces.sort((a, b) => a.depthOrder - b.depthOrder).forEach(({ vertices, i, j }) => {
       const color = colors[(i % 2) + (j % 2) * 2];
       art += polygon(vertices.map(project), 'class="o-sheet" style="fill:' + color + '"');
@@ -1029,70 +877,126 @@
     [add(left, [0, 15]), add(right, [0, 15]), add(far, [14, 0]), add(near, [14, 0])].forEach(p => {
       art += circle(p, 2.5, '', 'fill="var(--o-selected)"');
     });
+    art += label([153 + depth * .135, left[1] + 37], L(miuraWords.width), 'text-anchor="middle"');
+    art += label(add(midpoint(far, near), [14, 5]), L(miuraWords.depth));
     $('#miura-view').innerHTML = art;
-    $('#miura-range').value = miura.open;
-    localized('#miura-value', percent(miura.open));
-    localized('#miura-dimensions', miuraSizes(miura.open));
+    const open = Math.round(miura.open);
+    $('#miura-range').value = open;
+    $('#miura-range').setAttribute('aria-valuetext', L(percent(open)));
+    localized('#miura-value', percent(open));
+    showMiura();
+    localized('#miura-dimensions', miuraSizes(open));
   }
   function showMiura() {
-    const { open, guess, tried } = miura;
-    $('#miura-guess').hidden = Boolean(guess);
-    $('#miura-controls').hidden = !guess;
-    $('#miura-toggle').setAttribute('aria-disabled', String(miura.moving));
-    localized('#miura-toggle', open >= 60 ? miuraWords.close : miuraWords.open);
-    localized('#miura-note', tried ? guess === 'both' ? miuraWords.yes : guess === 'one' ? miuraWords.no : miuraWords.preview : miuraWords.test);
-    $$('#miura-guess button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.miura === guess)));
+    localized('#miura-toggle', miura.open >= 60 ? miuraWords.close : miuraWords.open);
+    localized('#miura-play', miura.demo ? miuraWords.pause : miuraWords.play);
   }
-  $('#miura-guess').addEventListener('click', event => {
-    const button = event.target.closest('[data-miura]');
-    if (!button) return;
-    miura.guess = button.dataset.miura;
-    animateMiura(100);
-    if (document.activeElement === document.body || document.activeElement === button) {
-      $('#miura-toggle').focus({ preventScroll: true });
-    }
-  });
-  function setMiura(value) {
+  function stopMiura() {
     miuraMotion.cancel();
-    miura.moving = false;
-    miura.open = Math.round(clamp(value, 0, 100));
-    miura.tried = miura.open >= 45 || miura.tried;
+    miura.demo = false;
+    showMiura();
+  }
+  function setMiura(value) {
+    stopMiura();
+    miura.open = clamp(value, 0, 100);
     drawMiura();
     showMiura();
   }
-  $('#miura-range').addEventListener('input', event => setMiura(+event.target.value));
-  function animateMiura(end) {
+  const miuraStage = $('.o-miura-stage');
+  let miuraIntro;
+  const cancelIntro = () => miuraIntro?.disconnect();
+  function animateMiura(end, demo = false) {
     const start = miura.open;
-    miura.moving = true;
+    miura.demo = demo;
     showMiura();
-    miuraMotion.run(790, t => { miura.open = Math.round(lerp(start, end, ease(t))); }, () => {
-      miura.moving = false;
-      miura.tried = end === 100 || miura.tried;
-      showMiura();
-    });
+    miuraMotion.run(demo ? 3600 : 850, t => { miura.open = lerp(start, end, ease(t)); }, stopMiura);
   }
+  function playMiura() {
+    if (miura.open >= 99) setMiura(miuraStart);
+    animateMiura(100, true);
+  }
+  $('#miura-range').addEventListener('input', event => {
+    cancelIntro();
+    setMiura(+event.target.value);
+  });
   $('#miura-toggle').addEventListener('click', () => {
-    if (!miura.moving) animateMiura(miura.open < 60 ? 100 : 0);
+    cancelIntro();
+    animateMiura(miura.open < 60 ? 100 : 0);
+  });
+  $('#miura-play').addEventListener('click', () => {
+    cancelIntro();
+    if (miura.demo) stopMiura();
+    else playMiura();
   });
   $('#miura-reset').addEventListener('click', () => {
-    Object.assign(miura, { open: 12, guess: '', tried: false });
-    $('#miura-more').open = false;
-    setMiura(12);
-    $('#miura-guess button').focus();
+    cancelIntro();
+    setMiura(miuraStart);
   });
   let pull;
-  const miuraStage = $('.o-miura-stage');
   miuraStage.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
+    cancelIntro();
+    stopMiura();
     miuraStage.setPointerCapture(event.pointerId);
     pull = { pointer: event.pointerId, x: event.clientX, open: miura.open };
   });
   miuraStage.addEventListener('pointermove', event => {
-    if (pull?.pointer !== event.pointerId || Math.abs(event.clientX - pull.x) < 2) return;
-    if (!miura.guess) miura.guess = 'drag';
+    if (pull?.pointer !== event.pointerId) return;
     setMiura(pull.open + (event.clientX - pull.x) * 180 / miuraStage.clientWidth);
   });
   miuraStage.addEventListener('lostpointercapture', () => { pull = null; });
+  if ('IntersectionObserver' in window && !reduced.matches) {
+    miuraIntro = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        cancelIntro();
+        playMiura();
+      }
+    }, { threshold: .35 });
+    miuraIntro.observe(miuraStage);
+  }
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) {
+      cancelIntro();
+      stopMiura();
+    }
+  });
+
+  const webbWords = {
+    center: words('Center', '中央'),
+    port: words('Port wing', '左舷镜翼'),
+    starboard: words('Starboard wing', '右舷镜翼'),
+    states: [
+      words('Both wings folded back', '两侧镜翼收拢'),
+      words('Port wing open', '左舷镜翼已展开'),
+      words('Both wings open', '两侧镜翼已展开')
+    ]
+  };
+  const webbValue = n => ({ en: n + ' of 2', zh: '已展开 ' + n + '／2' });
+  const webbSegments = { port: '', center: '', starboard: '' };
+  // A ring of 18 gold hexagons. The outer columns each belong to a hinged wing.
+  for (let column = -2; column <= 2; column++) {
+    for (let row = -2; row <= 2; row++) {
+      if ((column === 0 && row === 0) || Math.abs(column + row) > 2) continue;
+      const center = [180 + 27 * column, 78 + 18 * Math.sqrt(3) * (row + column / 2)];
+      const hex = Array.from({ length: 6 }, (_, i) => add(center, vector(i * Math.PI / 3, 17)));
+      webbSegments[column === -2 ? 'port' : column === 2 ? 'starboard' : 'center'] += polygon(hex, 'class="o-mirror-segment"');
+    }
+  }
+  $('#webb-view').innerHTML = Object.entries(webbSegments).map(([side, hexes]) =>
+    '<g class="o-mirror-' + side + '">' + hexes + '</g>').join('') +
+    line([126, 120], [102, 140], 'o-guide') + line([234, 120], [258, 140], 'o-guide') +
+    ['port', 'center', 'starboard'].map((side, i) =>
+      '<text id="webb-' + side + '" class="o-svg-text" text-anchor="middle" x="' + (80 + 100 * i) + '" y="157"></text>'
+    ).join('');
+  function showWebb() {
+    const count = +$('#webb-range').value;
+    $('#webb-view').dataset.wings = count;
+    localized('#webb-value', webbValue(count));
+    localized('#webb-state', webbWords.states[count]);
+    $('#webb-range').setAttribute('aria-valuetext', L(webbWords.states[count]));
+    for (const side of ['center', 'port', 'starboard']) localized('#webb-' + side, webbWords[side]);
+  }
+  $('#webb-range').addEventListener('input', showWebb);
 
   const quiz = [
     {
@@ -1163,37 +1067,40 @@
     template.innerHTML = html;
     return template.content.textContent.trim();
   };
-  const staticTexts = $$('.lab-nav [data-zh], .origami-hero [data-zh], .origami-hero [data-zh-html], main [data-zh]').map(node => ({
+  const staticTexts = $$('.lab-nav [data-zh], .origami-hero [data-zh], .origami-hero [data-zh-html], main [data-zh], main [data-zh-html]').filter(node => !node.closest('[data-noread]')).map(node => ({
     en: plain(node.dataset.enHtml ?? node.dataset.en ?? node.innerHTML),
     zh: plain(node.dataset.zhHtml ?? node.dataset.zh)
   }));
   const combined = (...parts) => ({ en: parts.map(part => part.en).join(' '), zh: parts.map(part => part.zh).join('') });
   const ariaRelated = words('Related lessons', '相关课程');
-  dynamicTexts.push(defaultFoldCaption, combined(foldCopy.across, foldCopy.reflection), combined(foldCopy.guessCrease, foldCopy.reflection));
+  for (const section of $$('[data-nav]')) {
+    words(section.dataset.nav, section.dataset.navZh);
+  }
   dynamicTexts.push({ en: 'EN', zh: 'EN' }, { en: '中文', zh: '中文' }, { zh: '拼' });
-  for (const [kind, { steps, feedback }] of Object.entries(challenge)) {
+  for (const { steps } of Object.values(challenge)) {
     steps.forEach((_, i) => dynamicTexts.push(stepWord(i + 1, steps.length)));
-    if (kind === 'cube') feedback.forEach(note => dynamicTexts.push(combined(note, constructionOutcome, cubeLimit)));
   }
-  for (const angle of [45, 60, 75]) {
-    dynamicTexts.push(combined(angleResult(angle), trisectionLimit));
-    for (const note of challenge.abe.feedback) dynamicTexts.push(combined(note, angleResult(angle), trisectionLimit));
-  }
+  dynamicTexts.push(combined(constructionOutcome, cubeLimit));
+  for (const angle of [45, 60, 75]) dynamicTexts.push(combined(angleResult(angle), trisectionLimit));
+  for (let count = 0; count <= 2; count++) dynamicTexts.push(webbValue(count));
   for (let angle = -180; angle <= 180; angle++) dynamicTexts.push(turnValue(angle));
   for (let i = -40; i <= 40; i++) dynamicTexts.push(shiftValue(i / 10));
-  for (const symbol of ['A', 'B', 'E', 'P', 'Q', 'B′', 'E′', 'P′', 'Q′', '≈ 1.26', '1', '35°']) {
+  for (const symbol of ['A', 'A′', 'B', 'E', 'O', 'P', 'Q', 'B′', 'E′', 'P′', 'Q′', '≈ 1.26', '1', '35°', '45°', '60°', '75°']) {
     dynamicTexts.push({ en: symbol, zh: symbol });
   }
   for (const { name } of landmarks) dynamicTexts.push({ en: '✓ ' + name.en, zh: '✓ ' + name.zh });
   for (let i = 0; i <= 4; i++) dynamicTexts.push(vertexCount(i));
-  for (const angles of [rightAngles, unevenAngles]) dynamicTexts.push(vertexSums(angles));
+  for (const angles of [rightAngles, unevenAngles]) {
+    dynamicTexts.push(vertexSums(angles));
+    angles.forEach((angle, i) => {
+      const text = (i % 2 ? 'B ' : 'A ') + angle + '°';
+      dynamicTexts.push({ en: text, zh: text });
+    });
+  }
   for (const kind of [vertexWords.mountain, vertexWords.valley]) {
     for (let i = 0; i < 4; i++) dynamicTexts.push(rayTitle(i, kind));
   }
-  for (const result of [vertexWords.works, vertexWords.count, vertexWords.angles, vertexWords.both]) {
-    dynamicTexts.push(vertexMessage(true, result), vertexMessage(false, result));
-  }
-  for (let i = 0; i <= 45; i++) dynamicTexts.push(moonGuess(i), stackLabel(i));
+  for (let i = 0; i <= 45; i++) dynamicTexts.push(moonFolds(i), stackLabel(i), combined(moonFolds(i), stackLabel(i)));
   for (let i = 0; i <= 100; i++) dynamicTexts.push(miuraSizes(i), percent(i));
   const quizUI = Lab.UI;
   const fill = (pair, values) => Object.fromEntries(['en', 'zh'].map(lang => [
@@ -1238,7 +1145,7 @@
     reading = null;
     Lab.stopSpeech();
   }
-  for (const stage of $$('.o-section .o-stage, .o-field, .o-ending')) {
+  for (const stage of $$('.o-split .o-stage, .o-field, .o-ending')) {
     const section = stage.closest('.o-section');
     const button = document.createElement('button');
     button.type = 'button';
@@ -1249,8 +1156,8 @@
       const same = reading === button;
       stopReading();
       if (same) return;
-      const selector = 'h2,h3,figcaption,p:not(.o-legend,.o-credit),.o-credit :is(span,a),.o-legend>span>span,summary,.o-btn,output,label>span,select,.o-landmarks b,.o-landmarks small,.o-ray-buttons button,.o-svg-text,.qtext,.qtext small,.opt,.feedback,.explain,.qnext,.o-links a,.o-sources a';
-      const lines = $$(selector, section).filter(node => node.getClientRects().length).flatMap(node => {
+      const selector = 'h2,h3,figcaption,p:not(.o-legend,.o-credit),.o-legend>span>span,summary,.o-btn,output,label>span,select,.o-landmarks b,.o-landmarks small,.o-ray-buttons button,.o-svg-text,.qtext,.qtext small,.opt,.feedback,.explain,.qnext,.o-links a,.o-sources a';
+      const lines = $$(selector, section).filter(node => node.getClientRects().length && !node.closest('[data-noread]')).flatMap(node => {
         if (node.matches('select')) {
           const selected = Array.from(node.options).find(option => option.value === node.value);
           return [selected?.textContent || ''];
@@ -1297,7 +1204,7 @@
     drawConstruction();
     showVertex();
     drawMoon();
-    showMiura();
     drawMiura();
+    showWebb();
   });
 })();

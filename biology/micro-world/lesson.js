@@ -33,9 +33,9 @@
   });
   const photos = {
     hand: image('hand.jpg', 'JfHands0005closefvf.JPG', 'Judgefloro', 'sa4', kind.photo,
-      words('Human hands', '人的双手'), words('Hold up your hand. Can you see the lines on your fingertips?', '举起手。你能看到指尖的纹路吗？')),
+      words('Human hands', '人的双手'), words('Hold up your hand and look for the lines on your fingertips.', '举起手，看看指尖的细纹。')),
     ridges: image('ridges.jpg', 'Macro_Fingerprints.jpg', 'D. Sharon Pruitt', 'by2', kind.macro,
-      words('Fingerprint ridges', '指纹纹路'), words('These raised lines curve and loop. See how they match prints on a phone screen.', '这些凸起的细纹弯弯绕绕。看看手机屏幕上的指纹，有没有一样的纹路？')),
+      words('Fingerprint ridges', '指纹纹路'), words('These raised lines curve and loop. They leave prints on smooth surfaces.', '这些凸起的细纹弯弯绕绕。指尖碰到光滑的表面时，会留下指纹。')),
     skin: image('skin.jpg', 'Skin_surface_(human).jpg', words('Bruce Wetzel / National Cancer Institute', 'Bruce Wetzel／美国国家癌症研究所'), 'pd', kind.sem,
       words('Skin surface', '皮肤表面'), words('Skin looks like rough terrain up close. Find the tiny flakes.', '放大后，皮肤像一片起伏的地面。找找表面细小的皮屑。'), bar(100)),
     mite: image('mite.jpg', 'House_Dust_Mite.jpg', words('U.S. Food and Drug Administration', '美国食品药品监督管理局'), 'pd', kind.sem,
@@ -49,7 +49,7 @@
     phage: image('phage.jpg', 'Enterobacteria_phage_T2_transmission_electron_micrograph.jpg', 'SnaxMikn', 'sa4', kind.tem,
       words('A virus', '病毒'), words('This virus is a bacteriophage. It makes copies using a bacterial cell.', '这种病毒叫噬菌体。它借助细菌细胞复制自己。'), bar(100, 'nm')),
     tardigrade: image('tardigrade.jpg', 'Hypsibiusdujardini.jpg', 'Willow Gabriel / Goldstein Lab', 'sa25', kind.sem,
-      words('Tardigrade', '水熊虫'), words('These tiny animals walk on eight short legs. Look for claws at their tips.', '水熊虫用八条短腿走路。看看腿的末端，有小爪子。')),
+      words('Tardigrade', '水熊虫'), words('These tiny animals walk on eight short legs. Look for the claws at their tips.', '水熊虫用八条短腿走路。看看腿的末端，有小爪子。')),
     diatoms: image('diatoms.png', 'Back_to_the_basics.png', 'Nicholas Wedige', 'pd', kind.light,
       words('Diatoms', '硅藻'), words('These algae have glasslike shells made of silica. Their shapes can differ widely.', '硅藻有用二氧化硅做成的玻璃状外壳，形状多种多样。')),
     pollen: image('pollen.jpg', 'Misc_pollen_colorized.jpg', words('Dartmouth Electron Microscope Facility / Color by Medium69', '达特茅斯学院电子显微镜中心／Medium69 着色'), 'pd', kind.color,
@@ -58,10 +58,10 @@
   const model = (key, name, type, fact, scale) => ({ key, name, type, fact, scale });
   const dna = model('helix', words('The DNA double helix', 'DNA 双螺旋'),
     words('Model · trace the two strands', '模型 · 找找缠绕的两条链'),
-    words('Its two winding strands form a double helix, like a twisted ladder.', '两条链缠绕在一起，形成双螺旋，像一架扭转的梯子。'), words('Helix width · about 2 nm', '双螺旋直径 · 约 2 纳米'));
+    words('DNA stores genetic information. Two strands wind around each other like a twisted ladder.', 'DNA 储存遗传信息。两条链缠绕在一起，像一架扭转的梯子。'), words('Helix width · about 2 nm', '双螺旋直径 · 约 2 纳米'));
   const rungs = model('rungs', words('Inside the DNA ladder', '看清 DNA 的梯级'),
     words('Model · look for the rungs', '模型 · 找找横向的梯级'),
-    words('The rungs are pairs of bases. Atoms join together to make each base.', '梯级由一对对碱基组成。每个碱基又由原子组成。'), words('Typical gap between rungs · 0.34 nm', '相邻梯级间距 · 约 0.34 纳米'));
+    words('Each rung is a pair of chemical units called bases. Each base is made of atoms.', '每个梯级由一对碱基构成。每个碱基又由原子组成。'), words('Typical gap between rungs · 0.34 nm', '相邻梯级间距 · 约 0.34 纳米'));
   const carbon = model('atom', words('A carbon atom', '一个碳原子'),
     words('Model · find the bright center', '模型 · 找找发亮的中心'),
     words('The center is the nucleus. The soft cloud shows where electrons may be found.', '中心是原子核。周围的云状区域表示电子可能出现的位置。'), words('Size is on the order of 0.1 nm.', '大小约为 0.1 纳米量级。'));
@@ -79,7 +79,6 @@
     words('An 80 µm hair spans about 800,000 lengths of 0.1 nm.', '80 微米宽的头发，大约相当于 80 万段 0.1 纳米的长度。')
   ];
 
-  const creditName = sample => typeof sample.credit === 'string' ? words(sample.credit, sample.credit) : sample.credit;
   function externalLink(text, href) {
     const link = document.createElement('a');
     link.href = href;
@@ -106,17 +105,13 @@
     return words(`${amount.toLocaleString('en-US')} ${unit[0]}`, `${amount.toLocaleString('zh-CN')} ${unit[1]}`);
   }
   const zoom = $('#zoomRange');
-  const seen = new Set([0]);
-  let miteOpen = false;
-  let lastSample;
-  let zoomFrame = 0;
-  let railPosition = 0;
+  const seen = new Set();
+  const heroStops = [...tour, photos.mite];
   const progress = series(tour.length, () => document.createElement('i'));
   $('#zoomVisit').append(...progress);
-  const layers = [...tour, photos.mite].map(sample => {
+  const layers = heroStops.map(sample => {
     const layer = document.createElement('div');
     layer.className = 'mw-layer';
-    layer.setAttribute('aria-hidden', 'true');
     const art = document.createElement(sample.file ? 'img' : 'canvas');
     if (sample.file) {
       art.src = asset(sample.file);
@@ -126,9 +121,24 @@
     layer.append(art);
     return { layer, sample, art };
   });
-  $('#specimens').append(...layers.map(({layer}) => layer));
-  const swapToMite = words('See a dust mite', '看看屋尘螨');
-  const swapToSkin = words('Back to skin', '返回皮肤照片');
+  $('#specimens').append(...layers.map(({ layer }) => layer));
+  const zoomText = {
+    mite:words('See a dust mite', '看看屋尘螨'),
+    skin:words('Back to skin', '返回皮肤照片'),
+    play:words('Play the zoom', '播放缩放之旅'),
+    pause:words('Pause the zoom', '暂停缩放之旅')
+  };
+  const zoomStage = $('.mw-window');
+  let miteOpen = false;
+  let lastSample;
+  let railPosition = Number(zoom.value);
+  let zoomFrame = 0;
+  let stepFrame = 0;
+  let playing = !reducedMotion.matches;
+  let stageVisible = false;
+  let elapsed = 0;
+  let previousFrame = 0;
+  let helixAngle = .6;
   function paintRail(value) {
     railPosition = value;
     layers.forEach(({ layer, sample }, index) => {
@@ -137,7 +147,7 @@
       const weight = Math.max(0, 1 - Math.abs(distance));
       const swapped = (sample === photos.skin && miteOpen) || (sample === photos.mite && !miteOpen);
       layer.style.opacity = swapped ? 0 : weight;
-      layer.style.transform = sample.file || reducedMotion.matches ? '' : `scale(${1 + 0.16 * Math.max(-1, Math.min(1, distance))})`;
+      layer.style.transform = reducedMotion.matches || !weight ? '' : `scale(${1 + .17 * distance})`;
     });
   }
   function renderZoom() {
@@ -156,53 +166,114 @@
     set('specimenKind', sample.type);
     set('specimenBar', sample.scale);
     set('hairCompare', comparisons[index]);
-    const language = Lab.lang;
-    if (lastSample?.sample !== sample || lastSample.language !== language) {
+    set('zoomPlay', playing ? zoomText.pause : zoomText.play);
+    if (lastSample?.sample !== sample || lastSample.language !== Lab.lang) {
       paintCredit('specimenCredit', sample);
-      lastSample = { sample, language };
+      lastSample = { sample, language:Lab.lang };
     }
     show('swapMite', index === 2);
-    set('swapMite', miteOpen ? swapToSkin : swapToMite);
+    set('swapMite', miteOpen ? zoomText.skin : zoomText.mite);
     pressed($('#swapMite'), miteOpen);
-    show('zoomReset', value > 0);
-    show('zoomOut', value > 0);
     show('zoomFinish', value === 90);
+    $('#zoomOut').disabled = value === 0;
     $('#zoomIn').disabled = value === 90;
   }
-  function moveZoom(value, animated) {
-    cancelAnimationFrame(zoomFrame);
-    const start = railPosition;
+  function moveZoom(value) {
     zoom.value = value;
+    paintRail(value);
     renderZoom();
-    if (!animated || reducedMotion.matches || Math.abs(value - start) > 16) { paintRail(value); return; }
+    paintVisibleMolecules();
+  }
+  function queueZoomFrame() {
+    if (playing && stageVisible && !document.hidden && !zoomFrame) zoomFrame = requestAnimationFrame(animateZoom);
+  }
+  function animateZoom(now) {
+    zoomFrame = 0;
+    if (previousFrame) elapsed += now - previousFrame;
+    previousFrame = now;
+    const start = Number(zoom.value);
+    if (!reducedMotion.matches) {
+      helixAngle += .012;
+      const t = Math.max(0, Math.min(1, (elapsed - 2150) / 1050));
+      paintRail(start + (Math.min(start + 10, 90) - start) * t * t * (3 - 2 * t));
+      paintVisibleMolecules();
+    }
+    if (elapsed >= 3200) {
+      elapsed = 0;
+      moveZoom(Math.min(start + 10, 90));
+      if (Number(zoom.value) === 90) setPlaying(false);
+    }
+    queueZoomFrame();
+  }
+  function stopZoomFrame() {
+    cancelAnimationFrame(zoomFrame);
+    zoomFrame = 0;
+    previousFrame = 0;
+  }
+  function setPlaying(value) {
+    playing = value;
+    elapsed = 0;
+    stopZoomFrame();
+    cancelAnimationFrame(stepFrame);
+    if (!value) paintRail(Number(zoom.value));
+    set('zoomPlay', playing ? zoomText.pause : zoomText.play);
+    queueZoomFrame();
+  }
+  const stageObserver = new IntersectionObserver(([entry]) => {
+    stageVisible = entry.isIntersecting;
+    if (!stageVisible) stopZoomFrame();
+    queueZoomFrame();
+  }, { threshold:.15 });
+  stageObserver.observe(zoomStage);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopZoomFrame();
+    queueZoomFrame();
+  });
+  zoom.addEventListener('input', () => {
+    setPlaying(false);
+    moveZoom(Number(zoom.value));
+  });
+  function stepZoom(delta) {
+    setPlaying(false);
+    const start = railPosition;
+    const end = Math.max(0, Math.min(90, start + delta));
+    zoom.value = end;
+    renderZoom();
+    if (reducedMotion.matches) { moveZoom(end); return; }
     const began = performance.now();
     const tick = now => {
-      const t = Math.min(1, (now - began) / 280);
-      paintRail(start + (value - start) * (1 - (1 - t) ** 3));
-      if (t < 1) zoomFrame = requestAnimationFrame(tick);
+      const t = Math.min(1, (now - began) / 340);
+      paintRail(start + (end - start) * (1 - (1 - t) ** 3));
+      paintVisibleMolecules();
+      stepFrame = t < 1 ? requestAnimationFrame(tick) : 0;
     };
-    zoomFrame = requestAnimationFrame(tick);
+    stepFrame = requestAnimationFrame(tick);
   }
-  zoom.addEventListener('input', () => moveZoom(Number(zoom.value), false));
   $('#zoomIn').onclick = () => {
-    moveZoom(Math.min(90, Number(zoom.value) + 10), true);
+    stepZoom(10);
     if ($('#zoomIn').disabled) $('#zoomOut').focus({ preventScroll:true });
   };
   $('#zoomOut').onclick = () => {
-    moveZoom(Math.max(0, Number(zoom.value) - 10), true);
-    if (Number(zoom.value) === 0) $('#zoomIn').focus({ preventScroll:true });
+    stepZoom(-10);
+    if ($('#zoomOut').disabled) $('#zoomIn').focus({ preventScroll:true });
   };
-  $('#zoomReset').onclick = () => { miteOpen = false; seen.clear(); moveZoom(0, false); $('#zoomIn').focus(); };
-  $('#swapMite').onclick = () => { miteOpen = !miteOpen; renderZoom(); paintRail(railPosition); };
-  $('#specimens').setAttribute('aria-hidden', 'true');
-  reducedMotion.addEventListener('change', () => {
-    moveZoom(Number(zoom.value), false);
-    if (reducedMotion.matches && cube.piecesPerEdge > 1) {
-      cancelAnimationFrame(cube.frame);
-      cube.separation = 1;
-      paintCube();
-    }
-  });
+  $('#zoomPlay').onclick = () => {
+    if (!playing && Number(zoom.value) === 90) moveZoom(0);
+    setPlaying(!playing);
+  };
+  $('#zoomReset').onclick = () => {
+    setPlaying(false);
+    miteOpen = false;
+    seen.clear();
+    moveZoom(0);
+  };
+  $('#swapMite').onclick = () => {
+    setPlaying(false);
+    miteOpen = !miteOpen;
+    renderZoom();
+    paintRail(Number(zoom.value));
+  };
+
 
   function canvasContext(canvas) {
     const width = canvas.clientWidth;
@@ -227,45 +298,64 @@
     const { ctx, width, height } = view;
     const x = width / 2, y = height / 2, unit = Math.min(width, height) / 10;
     if (type === 'atom') {
-      for (const [dx, dy, scale] of [[0,0,3.3],[-.9,.2,2.4],[.9,-.36,2.4]]) {
-        const rx = x + dx * unit, ry = y + dy * unit, radius = scale * unit;
-        const glow = ctx.createRadialGradient(rx, ry, 0, rx, ry, radius);
-        glow.addColorStop(0, '#af8bffb3'); glow.addColorStop(.45, '#9772eca0'); glow.addColorStop(1, '#8c70ff00');
-        dot(ctx, rx, ry, radius, glow);
-      }
-      dot(ctx, x, y, 3.5, '#fff4d7');
+      const radius = unit * 4.2;
+      const cloud = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      cloud.addColorStop(0, '#fff0b2');
+      cloud.addColorStop(.1, '#99f3d7dc');
+      cloud.addColorStop(.32, '#57c7bab5');
+      cloud.addColorStop(.67, '#4687b658');
+      cloud.addColorStop(1, '#4d63ad00');
+      dot(ctx, x, y, radius, cloud);
+      dot(ctx, x, y, 3.5, '#fff6d4');
       return;
     }
-    ctx.save(); ctx.translate(x, y); ctx.rotate(-.34);
     const close = type === 'rungs';
-    const length = height * (close ? 1.24 : .86);
-    const radius = unit * (close ? 2.6 : 1.25);
-    const turns = close ? .72 : 2.2;
-    const points = series(close ? 8 : 24, i => {
-      const t = i / (close ? 7 : 23);
-      return { x: Math.cos(t * Math.PI * 2 * turns) * radius, y: (t - .5) * length };
-    });
-    for (const [i, point] of points.entries()) {
-      const gradient = ctx.createLinearGradient(-radius, 0, radius, 0);
-      gradient.addColorStop(0, '#ea9cba'); gradient.addColorStop(.48, '#ffe4c2'); gradient.addColorStop(1, '#aaeeda');
-      ctx.strokeStyle = gradient; ctx.lineWidth = close ? 5 : 2.5; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(point.x, point.y); ctx.lineTo(-point.x, point.y); ctx.stroke();
-      if (close) for (const fraction of [.2, .4, .6, .8]) dot(ctx, point.x * (1 - 2 * fraction), point.y, 4, i % 2 ? '#ffb9c6' : '#e4cef9');
+    const length = height * (close ? 1.3 : .85);
+    const radius = unit * (close ? 2.75 : 1.35);
+    const turns = close ? .72 : 1.8;
+    const point = (fraction, offset) => {
+      const angle = fraction * Math.PI * 2 * turns + offset + helixAngle;
+      const depth = Math.sin(angle);
+      return [Math.cos(angle) * radius, (fraction - .5) * length + depth * unit * .25, depth];
+    };
+    const shape = [];
+    const rungCount = close ? 8 : 20;
+    for (let i = 0; i < rungCount; i++) {
+      const t = i / (rungCount - 1);
+      shape.push({ a:point(t, 0), b:point(t, Math.PI), depth:0, rung:true });
     }
-    for (const [sign, color] of [[1, '#bfabff'], [-1, '#86dfcf']]) {
-      ctx.beginPath();
-      for (let i = 0; i <= 120; i++) {
-        const t = i / 120;
-        ctx.lineTo(sign * Math.cos(t * Math.PI * 2 * turns) * radius, (t - .5) * length);
+    const strandSegments = 120;
+    for (const [offset, color] of [[0, '#8ef6d1'], [Math.PI, '#f6bb8f']]) {
+      for (let i = 0; i < strandSegments; i++) {
+        const a = point(i / strandSegments, offset);
+        const b = point((i + 1) / strandSegments, offset);
+        shape.push({ a, b, depth:(a[2] + b[2]) / 2, color });
       }
-      ctx.strokeStyle = color; ctx.lineWidth = close ? 6 : 4; ctx.stroke();
+    }
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(.47);
+    ctx.lineCap = 'round';
+    for (const { a, b, depth, color, rung } of shape.sort((a, b) => a.depth - b.depth)) {
+      ctx.globalAlpha = rung ? .72 : .65 + depth * .25;
+      ctx.strokeStyle = color || '#ecedcf';
+      ctx.lineWidth = rung ? (close ? 5 : 2) : unit * (.12 + .04 * depth);
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
+      if (rung && close) dot(ctx, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 4, '#fff0bb');
     }
     ctx.restore();
   }
-  const zoomObserve = new ResizeObserver(() => requestAnimationFrame(() => {
-    layers.filter(({ sample }) => !sample.file).forEach(({ art, sample }) => paintMolecule(art, sample.key));
-  }));
+  function paintVisibleMolecules() {
+    for (const { art, layer, sample } of layers.slice(7, 10)) {
+      if (Number(layer.style.opacity) > 0) paintMolecule(art, sample.key);
+    }
+  }
+  const zoomObserve = new ResizeObserver(paintVisibleMolecules);
   zoomObserve.observe($('#specimens'));
+
 
   function choices(host, items, click, current) {
     const buttons = items.map((text, index) => {
@@ -281,292 +371,218 @@
       pressed(button, index === current());
     });
   }
-  const measurements = [words('20 µm', '20 微米'), words('40 µm', '40 微米'), words('80 µm', '80 微米')];
-  const measureResults = [
-    words('20 µm is one bar. Check how many bars fit under the bracket.', '20 微米是一根比例尺的长度。看看括号下面能放几根。'),
-    words('✦ Exactly! Two bars of 20 µm give 40 µm.', '✦ 正好！两根 20 微米的比例尺合起来是 40 微米。'),
-    words('80 µm would need four bars. Try fitting just two under the bracket.', '80 微米需要四根比例尺。试试把两根放在括号下面。')
-  ];
-  let measured = -1;
-  const paintMeasure = () => {
-    measureButtons();
-    set('measureUnit', measurements[0]);
-    set('measureUnitAgain', measurements[0]);
-    set('measureFeedback', measureResults[measured]);
-    show('measureSecond', measured === 1);
-    show('measureReset', measured >= 0);
-  };
-  const measureButtons = choices('#measureChoices', measurements, i => { measured = i; paintMeasure(); }, () => measured);
-  $('#measureReset').onclick = () => { measured = -1; paintMeasure(); $('#measureChoices button').focus({ preventScroll:true }); };
+  const magnification = value => words(`${value}×`, `${value} 倍`);
+  const scaleUnit = words('20 µm', '20 微米');
+  const scaleCounts = [words('1 bar', '1 根'), words('2 bars', '2 根')];
+  const scaleWidths = [words('20 µm covered', '已量出 20 微米'), words('40 µm covered', '已量出 40 微米')];
+  const measureRange = $('#measureRange');
+  function paintMeasure() {
+    const count = Number(measureRange.value);
+    show('measureSecond', count > 1);
+    set('measureUnit', scaleUnit);
+    set('measureUnitAgain', scaleUnit);
+    set('measureWidth', scaleWidths[count - 1]);
+    set('measureCount', scaleCounts[count - 1]);
+    measureRange.setAttribute('aria-valuetext', L(scaleCounts[count - 1]));
+  }
+  measureRange.addEventListener('input', paintMeasure);
 
   const instruments = [
-    { name:words('Hand lens', '手持放大镜'), limit:20000, note:words('A hand lens can show details like ridges on a fingertip.', '手持放大镜能看清指尖隆线之类的细节。') },
-    { name:words('Light microscope', '光学显微镜'), limit:200, note:words('A good light microscope can show whole cells and some cell parts.', '好的光学显微镜能看到完整的细胞和部分细胞结构。') },
-    { name:words('Electron microscope', '电子显微镜'), limit:1, note:words('An electron microscope can show details as small as the outline of a virus.', '电子显微镜能看清病毒外形等微小细节。') }
+    { name:words('Hand lens', '手持放大镜'), limit:20000, label:words('Model resolution · 20 µm', '模型分辨率 · 20 微米') },
+    { name:words('Light microscope', '光学显微镜'), limit:200, label:words('Model resolution · 200 nm', '模型分辨率 · 200 纳米') },
+    { name:words('Electron microscope', '电子显微镜'), limit:1, label:words('Model resolution · 1 nm', '模型分辨率 · 1 纳米') }
   ];
-  const gapNames = [words('120 nm', '120 纳米'), words('400 nm', '400 纳米'), words('40 µm', '40 微米')];
-  const gapSizes = [120, 400, 40000];
-  const scopeWords = {
-    initial:words('Model view. Look for bright centers in the eyepiece.', '模拟视野。找找圆形视野里最亮的地方。'),
-    separate:words('Model view. The two bright centers are separate.', '模拟视野。可以看到两个分开的亮点。'),
-    merged:words('Model view. The two dots blend into one patch.', '模拟视野。两个光点合成了一团。'),
-    bigger:words('Double the image size', '把画面放大两倍'),
-    magnified:words('Still one blur! The same patch looks twice as wide.', '还是一团光斑！放大后，它看起来有原来的两倍宽。'),
-    predicted:words('You called it. At twice the size, it is still one blur.', '猜对了。放大两倍，还是只有一团光斑。'),
-    definition:words('Resolution tells you how close two details can be while still looking separate.', '分辨率表示两个细节靠得多近时，仍能被分开看清。'),
-    compare:words('Try the electron microscope', '试试电子显微镜'),
-    compared:words('✦ Two centers! This microscope resolves details closer together.', '✦ 看见两个亮点了！这台显微镜能分辨挨得更近的细节。'),
-    switch:words('Switch microscopes', '切换观察工具'),
-    spacing:words('Distance between the dots', '两个光点的间距'),
-    saved:words('Prediction saved. Now test it.', '猜好了，现在动手验证。')
+  const gapSizes = [60, 90, 120, 160, 200, 300, 400, 800, 2000, 10000, 20000, 40000];
+  const gaps = gapSizes.map(n => n < 1000 ? words(`${n} nm`, `${n} 纳米`) : words(`${n / 1000} µm`, `${n / 1000} 微米`));
+  const scopeText = {
+    caption:words('Simulation. Look for two bright centers inside the circle.', '模拟视野。留意圆圈里能不能看到两个亮点。'),
+    separate:words('Two bright centers are visible.', '可以看到两个分开的亮点。'),
+    merged:words('The dots blend into one bright patch.', '两个光点合成一团光斑。')
   };
-  const scopeCaptions = gapNames.map(gap => words(`Dot gap · ${gap.en}`, `光点间距 · ${gap.zh}`));
-  const instrumentLimits = [
-    words('Model resolution · 20 µm', '模型分辨率 · 20 微米'),
-    words('Model resolution · 200 nm', '模型分辨率 · 200 纳米'),
-    words('Model resolution · 1 nm', '模型分辨率 · 1 纳米')
-  ];
-  const scope = { guess:'', tested:false, compared:false, tool:1, gap:0 };
   const scopeCanvas = $('#scopeCanvas');
-  const toolButtons = choices('#scopeTools', instruments.map(tool => tool.name), i => {
-    scope.tool = i;
-    renderScope();
-  }, () => scope.tool);
-  const gapButtons = choices('#scopeGaps', gapNames, i => { scope.gap = i; renderScope(); }, () => scope.gap);
-  $$('[data-guess]').forEach(button => {
-    button.onclick = () => { scope.guess = button.dataset.guess; renderScope(); };
-  });
-  $('#scopeZoom').onclick = () => {
-    scope.tested = true;
-    renderScope();
-    $('#scopeCompare').focus({ preventScroll:true });
-  };
-  $('#scopeCompare').onclick = () => {
-    Object.assign(scope, { compared:true, tool:2 });
-    renderScope();
-    $('#scopeMore summary').focus({ preventScroll:true });
-  };
-  $('#scopeReset').onclick = () => {
-    Object.assign(scope, { guess:'', tested:false, compared:false, tool:1, gap:0 });
-    $('#scopeMore').open = false;
-    renderScope();
-    $('[data-guess]').focus();
-  };
-
-  function renderScope() {
-    const instrument = instruments[scope.tool];
-    const resolved = gapSizes[scope.gap] >= instrument.limit;
-    set('scopeTool', instrument.name);
-    set('scopeCaption', scope.tested ? (resolved ? scopeWords.separate : scopeWords.merged) : scopeWords.initial);
-    set('scopeZoom', scopeWords.bigger);
-    set('scopeCompare', scopeWords.compare);
-    show('scopePrompt', !scope.tested);
-    show('scopeGuess', !scope.tested);
-    show('scopeZoom', Boolean(scope.guess) && !scope.tested);
-    show('scopeCompare', scope.tested && !scope.compared);
-    show('scopeMore', scope.compared);
-    show('scopeReset', Boolean(scope.guess));
-    $$('[data-guess]').forEach(button => pressed(button, button.dataset.guess === scope.guess));
-    $('#scopeTools').setAttribute('aria-label', L(scopeWords.switch));
-    $('#scopeGaps').setAttribute('aria-label', L(scopeWords.spacing));
-    toolButtons(); gapButtons();
-    set('scopeLimit', instrumentLimits[scope.tool]);
-    const feedback = scope.compared
-      ? (scope.tool === 2 && scope.gap === 0 ? scopeWords.compared : instrument.note)
-      : scope.tested ? (scope.guess === 'no' ? scopeWords.predicted : scopeWords.magnified)
-        : scope.guess ? scopeWords.saved : null;
-    set('scopeFeedback', feedback);
-    show('scopeDefinition', scope.tested);
-    set('scopeDefinition', scopeWords.definition);
-    set('scopeGap', scopeCaptions[scope.gap]);
-    paintScope();
+  const scopeZoom = $('#scopeZoom');
+  const scopeGap = $('#scopeGap');
+  let scopeTool = 1;
+  let scopeFrame = 0;
+  let scopeView = [];
+  const toolButtons = choices('#scopeTools', instruments.map(tool => tool.name), index => {
+    scopeTool = index;
+    renderScope(true);
+  }, () => scopeTool);
+  function renderScope(animate = false) {
+    const instrument = instruments[scopeTool];
+    const gap = Number(scopeGap.value);
+    const ratio = gapSizes[gap] / instrument.limit;
+    const zoom = Number(scopeZoom.value);
+    const zoomReadout = magnification(zoom);
+    set('scopeCaption', scopeText.caption);
+    set('scopeZoomValue', zoomReadout);
+    set('scopeGapValue', gaps[gap]);
+    set('scopeLimit', instrument.label);
+    set('scopeFeedback', ratio >= 1 ? scopeText.separate : scopeText.merged);
+    scopeZoom.setAttribute('aria-valuetext', L(zoomReadout));
+    scopeGap.setAttribute('aria-valuetext', L(gaps[gap]));
+    toolButtons();
+    const next = [(.9 * ratio / (1 + ratio)) * zoom, (.08 + .245 / (1 + ratio)) * zoom];
+    cancelAnimationFrame(scopeFrame);
+    if (!animate || reducedMotion.matches || !scopeView.length) {
+      scopeView = next;
+      paintScope();
+      return;
+    }
+    const start = scopeView;
+    const began = performance.now();
+    const tick = now => {
+      const t = Math.min(1, (now - began) / 260);
+      scopeView = start.map((value, i) => value + (next[i] - value) * (1 - (1 - t) ** 3));
+      paintScope();
+      if (t < 1) scopeFrame = requestAnimationFrame(tick);
+    };
+    scopeFrame = requestAnimationFrame(tick);
   }
-
+  scopeZoom.addEventListener('input', () => renderScope(true));
+  scopeGap.addEventListener('input', () => renderScope(true));
   function paintScope() {
     const view = canvasContext(scopeCanvas);
-    if (!view) return;
+    if (!view || !scopeView.length) return;
     const { ctx, width, height } = view;
-    const x = width / 2, y = height / 2, rim = Math.min(width, height) * .445;
-    const zoomFactor = scope.tested && !scope.compared ? 2 : 1;
-    const ratio = gapSizes[scope.gap] / instruments[scope.tool].limit;
-    const separation = rim * .45 * zoomFactor;
-    const resolved = ratio >= 1;
-    const blur = rim * zoomFactor * (resolved ? Math.max(.12, .37 / Math.sqrt(ratio)) : .43);
-    dot(ctx, x, y, rim, '#13122b');
+    const x = width / 2, y = height / 2, rim = Math.min(width, height) * .422;
+    const [separation, spread] = scopeView.map(value => value * rim);
+    const radius = 3.25 * spread;
+    dot(ctx, x, y, rim, '#0a2026');
     ctx.save();
     ctx.clip();
-    ctx.strokeStyle = '#352c56'; ctx.lineWidth = 1;
+    ctx.strokeStyle = '#24434c';
+    ctx.lineWidth = 1;
     for (let i = -5; i <= 5; i++) {
       const offset = i * rim / 5;
-      ctx.beginPath(); ctx.moveTo(x + offset, y - rim); ctx.lineTo(x + offset, y + rim); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x - rim, y + offset); ctx.lineTo(x + rim, y + offset); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x + offset, y - rim);
+      ctx.lineTo(x + offset, y + rim);
+      ctx.moveTo(x - rim, y + offset);
+      ctx.lineTo(x + rim, y + offset);
+      ctx.stroke();
     }
     ctx.globalCompositeOperation = 'screen';
-    for (const side of (resolved ? [-1, 1] : [0])) {
-      const dx = x + side * separation / 2;
-      ctx.save();
-      ctx.translate(dx, y);
-      if (!resolved) ctx.scale(1.22, 1);
-      const spot = ctx.createRadialGradient(0, 0, 0, 0, 0, blur);
-      spot.addColorStop(0, '#ddfff0'); spot.addColorStop(.33, '#82d8c3c2');
-      spot.addColorStop(.64, '#577bb675'); spot.addColorStop(1, '#577bb600');
-      dot(ctx, 0, 0, blur, spot);
-      ctx.restore();
+    for (const side of [-1, 1]) {
+      const center = x + side * separation / 2;
+      const spot = ctx.createRadialGradient(center, y, 0, center, y, radius);
+      for (let i = 0; i <= 8; i++) {
+        const t = i / 8;
+        const opacity = i === 8 ? 0 : .88 * Math.exp(-.5 * (3.25 * t) ** 2);
+        spot.addColorStop(t, `rgba(168, 245, 220, ${opacity})`);
+      }
+      dot(ctx, center, y, radius, spot);
     }
     ctx.restore();
-    ctx.beginPath(); ctx.arc(x, y, rim, 0, Math.PI * 2); ctx.strokeStyle = '#ab93dd'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x, y, rim, 0, Math.PI * 2);
+    ctx.strokeStyle = '#8dc8be';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
   }
 
   const zoo = [
     {
-      photo:photos.tardigrade, size:[500, 411], spot:[20, 82], answer:1,
+      photo:photos.tardigrade, size:[500, 411], spot:[20, 82],
       alt:words('Two plump tardigrades with short legs curled toward the viewer.', '两只圆滚滚的水熊虫，短腿朝向镜头弯曲。'),
-      prompt:words('Find a tiny claw. Where would you look?', '找一只小爪子。你会往哪里看？'),
-      choices:[words('On its head', '头上'), words('At the tip of a leg', '腿的末端')],
-      hint:words('Look near the lower end of the animal on the left.', '看看左边那只水熊虫的下半身。'),
-      found:words('✦ You found a claw! Tardigrades have eight short legs.', '✦ 找到小爪子了！水熊虫有八条短腿。')
+      label:words('Claw at the tip of a leg', '腿末端的小爪'),
+      fact:words('Tardigrades are tiny animals with eight short legs. These claws help them grip as they crawl.', '水熊虫是有八条短腿的小动物。爬行时，小爪可以抓住表面。')
     },
     {
-      photo:photos.diatoms, size:[960, 547], spot:[11, 46], answer:0,
+      photo:photos.diatoms, size:[960, 547], spot:[11, 46],
       alt:words('Five diatoms. The leftmost has three corners. The rightmost is oval.', '照片中有五个硅藻。最左边的有三个角，最右边的是椭圆形。'),
-      prompt:words('Which side has a triangle-shaped shell?', '三角形的外壳在哪一边？'),
-      choices:[words('Left', '左边'), words('Right', '右边')],
-      hint:words('Count corners. The striped shell on the right is oval.', '数一数角。右边那个带条纹的外壳是椭圆形。'),
-      found:words('✦ There it is! Diatoms are algae with glasslike shells made of silica.', '✦ 找到了！硅藻有玻璃状外壳，主要成分是二氧化硅。')
+      label:words('Triangular silica wall', '三角形的硅质细胞壁'),
+      fact:words('Each diatom is one algal cell. Its glasslike wall is made of silica, the main ingredient in glass.', '每个硅藻都是一个藻类细胞。外壳由二氧化硅构成，这也是玻璃的主要成分。')
     },
     {
-      photo:photos.pollen, size:[960, 731], spot:[69, 17], answer:1,
-      alt:words('Pollen with many shapes, including smooth orange stars and pointed yellow balls.', '形态各异的花粉，有光滑的橙色星形，也有表面长着尖刺的黄色球形。'),
-      prompt:words('Which shape has a coat of sharp spikes?', '哪种形状的花粉粒外面长满了尖刺？'),
-      choices:[words('Orange star', '橙色星形'), words('Yellow ball', '黄色球形')],
-      hint:words('Check the edges. Look for something like a tiny burr.', '看看边缘，找一找像小苍耳一样的尖刺。'),
-      found:words('✦ The yellow grain is spiky! Pollen helps plants reproduce.', '✦ 找到黄色的刺球了！花粉与植物繁殖有关。')
+      photo:photos.pollen, size:[960, 731], spot:[69, 17],
+      alt:words('Pollen includes smooth orange stars and spiky yellow balls.', '花粉有光滑的橙色星形，也有带尖刺的黄色球形。'),
+      label:words('Spiky pollen wall', '带尖刺的花粉外壁'),
+      fact:words('Pollen carries cells for plant reproduction. Its outer wall varies in shape, which helps scientists identify different plants.', '花粉携带与植物繁殖有关的细胞。不同植物的花粉外壁形状各异，可以用来辨认植物。')
     },
     {
-      photo:photos.blood, size:[386, 404], spot:[41, 49], answer:0,
+      photo:photos.blood, size:[386, 404], spot:[41, 49],
       alt:words('Round red blood cells. Many look like little dishes with raised rims.', '圆形的红细胞，许多像边缘隆起的小碟子。'),
-      prompt:words('Is this red blood cell thinner at its center or its rim?', '红细胞的中央和边缘，哪一处更薄？'),
-      choices:[words('Center', '中央'), words('Rim', '边缘')],
-      hint:words('Follow a bright rim around one of the darker centers.', '找一找亮红色的边缘，再看看它围住的暗色中央。'),
-      found:words('✦ The center is thinner. Each side curves inward like a shallow bowl.', '✦ 中央更薄。红细胞的两面都像浅碟一样往里凹。')
+      label:words('Sunken center of a red blood cell', '红细胞凹下去的中央'),
+      fact:words('Each face curves inward like a shallow bowl. This gives the cell more surface area for exchanging gases.', '红细胞的两面像浅碟一样向内凹。这样有更多表面可以交换气体。')
     },
     {
-      photo:photos.phage, name:words('Bacteriophage', '噬菌体'), size:[960, 960], spot:[43, 75], answer:1,
+      photo:photos.phage, name:words('Bacteriophage', '噬菌体'), size:[960, 960], spot:[43, 75],
       alt:words('A bacteriophage with a wide head and a narrow extension below it.', '一个噬菌体，上方是宽宽的头部，下方伸出细长的结构。'),
-      prompt:words('Which part of this virus is its tail?', '这种病毒的尾巴是哪一部分？'),
-      choices:[words('Wide shape at the top', '上方宽宽的部分'), words('Narrow part below', '下方细长的部分')],
-      hint:words('Look for the narrow piece that sticks out of the head.', '找找从头部伸出的细长部分。'),
-      found:words('✦ You found the tail! The wide head holds genetic material.', '✦ 找到尾巴了！宽大的头部里装着遗传物质。')
+      label:words('Tail below the wide head', '宽头下方的细尾巴'),
+      fact:words('A bacteriophage is a virus that infects bacteria. The wide head holds its genetic material.', '噬菌体是感染细菌的病毒。宽大的头部装着遗传物质。')
     }
   ];
-  const nextSpecimen = words('Next specimen →', '下一件标本 →');
-  const zooAgain = words('Explore again ↺', '再逛一圈 ↺');
-  const zooGroup = words('Choose a specimen', '选择标本');
-  const zooState = { index:0, picked:-1 };
-  function goToSpecimen(index) {
-    Object.assign(zooState, { index, picked:-1 });
-    paintZoo();
-  }
-  const zooButtons = choices('#zooTabs', zoo.map(item => item.name || item.photo.name), goToSpecimen, () => zooState.index);
-  const zooPicks = [0, 1].map(i => {
-    const button = document.createElement('button');
-    button.className = 'mw-button';
-    button.type = 'button';
-    button.onclick = () => { zooState.picked = i; paintZoo(); };
-    $('#zooChoices').append(button);
-    return button;
-  });
-  $('#zooNext').onclick = () => {
-    goToSpecimen((zooState.index + 1) % zoo.length);
-    zooPicks[0].focus({ preventScroll:true });
-  };
-  $('#zooReset').onclick = () => {
-    goToSpecimen(zooState.index);
-    zooPicks[0].focus({ preventScroll:true });
-  };
+  const zooZoom = $('#zooZoom');
+  let zooIndex = 0;
   let creditedPhoto;
+  const zooButtons = choices('#zooTabs', zoo.map(item => item.name || item.photo.name), index => {
+    zooIndex = index;
+    zooZoom.value = 1;
+    paintZoo();
+  }, () => zooIndex);
+  function zoomGallery() {
+    const value = Number(zooZoom.value);
+    const readout = magnification(value);
+    $('#zooFrame').style.setProperty('--photo-zoom', value);
+    set('zooZoomValue', readout);
+    zooZoom.setAttribute('aria-valuetext', L(readout));
+  }
+  zooZoom.addEventListener('input', zoomGallery);
   function paintZoo() {
-    const item = zoo[zooState.index];
-    const photo = item.photo;
-    const found = zooState.picked === item.answer;
+    const item = zoo[zooIndex];
+    const { photo } = item;
     const img = $('#zooImage');
     if (img.getAttribute('src') !== asset(photo.file)) img.src = asset(photo.file);
     img.width = item.size[0];
     img.height = item.size[1];
     img.alt = L(item.alt);
-    $('#zooFrame').style.setProperty('--photo-ratio', item.size[0] / item.size[1]);
-    const marker = $('#zooMarker');
-    marker.style.left = `${item.spot[0]}%`;
-    marker.style.top = `${item.spot[1]}%`;
-    show('zooMarker', found);
+    const frame = $('#zooFrame');
+    frame.style.setProperty('--photo-ratio', item.size[0] / item.size[1]);
+    frame.style.setProperty('--spot-x', `${item.spot[0]}%`);
+    frame.style.setProperty('--spot-y', `${item.spot[1]}%`);
     set('zooKind', photo.type);
+    set('zooFeature', item.label);
     set('zooName', item.name || photo.name);
-    set('zooPrompt', item.prompt);
-    show('zooScale', photo.scale !== noBar);
     set('zooScale', photo.scale);
-    set('zooFact', found ? item.found : zooState.picked >= 0 ? item.hint : null);
-    set('zooNext', zooState.index === zoo.length - 1 ? zooAgain : nextSpecimen);
-    show('zooNext', found);
-    show('zooReset', zooState.picked >= 0);
-    zooPicks.forEach((button, i) => {
-      if (button.dataset.mwText !== L(item.choices[i])) {
-        button.textContent = L(item.choices[i]);
-        button.dataset.mwText = L(item.choices[i]);
-      }
-      pressed(button, i === zooState.picked);
-    });
-    $('#zooTabs').setAttribute('aria-label', L(zooGroup));
+    set('zooFact', item.fact);
     zooButtons();
+    zoomGallery();
     if (creditedPhoto?.photo !== photo || creditedPhoto.language !== Lab.lang) {
       paintCredit('zooCredit', photo);
       creditedPhoto = { photo, language:Lab.lang };
     }
   }
 
-  const cube = { piecesPerEdge:1, guess:'', separation:0, frame:0 };
+  const cube = { piecesPerEdge:1, separation:0, frame:0 };
   const cubeCanvas = $('#cubeCanvas');
+  const cubeRange = $('#cubeRange');
   const cubeLevels = [1, 2, 4];
-  const cutFirst = words('Split into 8 pieces', '切成 8 块');
-  const cutAgain = words('Try smaller pieces', '试试切得更小');
-  const appleModel = words('One cube, 4 cm along each edge.', '一个方块，边长 4 厘米。');
   const cubeMath = [
     words('Six faces × 4 cm × 4 cm = 96 cm².', '6 个面 × 4 厘米 × 4 厘米 = 96 平方厘米。'),
     words('8 pieces × 6 faces × 2 cm × 2 cm = 192 cm².', '8 块 × 6 个面 × 2 厘米 × 2 厘米 = 192 平方厘米。'),
     words('64 pieces × 6 faces × 1 cm × 1 cm = 384 cm².', '64 块 × 6 个面 × 1 厘米 × 1 厘米 = 384 平方厘米。')
   ];
-  const cubeReady = words('Prediction saved. Split the model to see what changes.', '猜好了。切开模型，看看有什么变化。');
-  const cubeGrew = words('✦ You called it! The new faces doubled the exposed area.', '✦ 猜对了！新切面让外露面积翻了一倍。');
-  const cubeSurprise = words('Surprise! The new faces doubled the exposed area.', '发现变化了吗？新切面让外露面积翻了一倍。');
-  const cubeSmall = words('✦ Four times the starting area, with the same amount of apple.', '✦ 外露面积是原来的四倍，苹果的总量没变。');
-  const cellLink = words('A smaller cell of the same shape has more membrane for each bit of volume.', '形状相同时，细胞越小，每单位体积对应的细胞膜面积越大。');
-  const cellWhy = words('The cell membrane is a thin boundary. Materials enter and leave the cell through it.', '细胞膜是一层薄薄的边界。物质通过它进出细胞。');
-  const cubeCaptions = cubeLevels.map(n => n === 1 ? appleModel : words(
-    `${n ** 3} pieces. Pale faces mark the cuts.`, `共 ${n ** 3} 块。浅色的面是新切面。`));
+  const cubeCaptions = cubeLevels.map(n => n === 1
+    ? words('One cube, 4 cm along each edge. Look at the outside skin.', '一个方块，边长 4 厘米。看看原来的外表。')
+    : words(`${n ** 3} cubes. Stripes mark the fresh faces.`, `共 ${n ** 3} 块。斜纹标出新切面。`));
+  const cubeCounts = cubeLevels.map(n => words(`${n} per edge`, `每条棱 ${n} 段`));
   const cubeAreas = cubeLevels.map(n => words(`${96 * n} cm²`, `${96 * n} 平方厘米`));
   const cubeVolume = words('64 cm³', '64 立方厘米');
-  const cubeRatios = [1.5, 3, 6].map(n => words(`Each cm³ has ${n} cm² of exposed surface.`, `每立方厘米对应 ${n} 平方厘米的外露面积。`));
-
+  const cubeRatios = [1.5, 3, 6].map(n => words(`${n} cm² of surface for each cm³.`, `每立方厘米对应 ${n} 平方厘米的外露面积。`));
   function renderCube() {
-    const index = cubeLevels.indexOf(cube.piecesPerEdge);
+    const index = Number(cubeRange.value);
     set('cubeCaption', cubeCaptions[index]);
-    show('cubePrompt', index === 0);
-    show('cubeGuess', index === 0);
-    show('cubeControls', Boolean(cube.guess));
-    show('cubeMath', index > 0);
-    show('cubeStats', index > 0);
-    show('cubeCell', index > 0);
+    set('cubeCount', cubeCounts[index]);
+    cubeRange.setAttribute('aria-valuetext', L(cubeCounts[index]));
     set('cubeArea', cubeAreas[index]);
     set('cubeVolume', cubeVolume);
-    set('cubeFeedback', [cube.guess ? cubeReady : null, cube.guess === 'grow' ? cubeGrew : cubeSurprise, cubeSmall][index]);
-    show('cubeCut', index < 2);
-    set('cubeCut', index === 0 ? cutFirst : cutAgain);
     set('cubeFormula', cubeMath[index]);
     set('cubeRatio', cubeRatios[index]);
-    set('cubeCell', cellLink);
-    set('cubeWhy', cellWhy);
-    $$('[data-cube-guess]').forEach(button => pressed(button, button.dataset.cubeGuess === cube.guess));
     paintCube();
   }
+
   function paintCube() {
     const view = canvasContext(cubeCanvas);
     if (!view) return;
@@ -577,31 +593,48 @@
     const offset = (n + (n - 1) * gap) / 2;
     const scale = 4 / n;
     const point = (x, y, z) => [width / 2 + (x - y) * .91 * unit * scale, height * .53 + (x + y - 2 * offset) * .45 * unit * scale - (z - offset) * unit * scale];
-    const face = (corners, color) => {
-      ctx.beginPath(); corners.forEach(corner => ctx.lineTo(...point(...corner))); ctx.closePath();
-      ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = '#4d2e51'; ctx.lineWidth = 1.2; ctx.stroke();
+    const face = (corners, color, cut) => {
+      const projected = corners.map(corner => point(...corner));
+      ctx.beginPath();
+      projected.forEach(([x, y]) => ctx.lineTo(x, y));
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = '#543940';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      if (!cut) return;
+      ctx.save();
+      ctx.clip();
+      const xs = projected.map(([x]) => x);
+      const ys = projected.map(([, y]) => y);
+      const top = Math.min(...ys), bottom = Math.max(...ys);
+      ctx.strokeStyle = '#8a566968';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = Math.min(...xs) - (bottom - top); x < Math.max(...xs); x += 7) {
+        ctx.moveTo(x, top);
+        ctx.lineTo(x + bottom - top, bottom);
+      }
+      ctx.stroke();
+      ctx.restore();
     };
     const pieces = [];
     for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) pieces.push({ x, y, z });
     pieces.sort((a, b) => (a.x + a.y + a.z) - (b.x + b.y + b.z));
     for (const piece of pieces) {
       const x = piece.x * (1 + gap), y = piece.y * (1 + gap), z = piece.z * (1 + gap);
-      face([[x + 1,y,z],[x + 1,y + 1,z],[x + 1,y + 1,z + 1],[x + 1,y,z + 1]], piece.x === n - 1 ? '#a64f6d' : '#eeaa94');
-      face([[x,y + 1,z],[x + 1,y + 1,z],[x + 1,y + 1,z + 1],[x,y + 1,z + 1]], piece.y === n - 1 ? '#ca6582' : '#efba96');
-      face([[x,y,z + 1],[x + 1,y,z + 1],[x + 1,y + 1,z + 1],[x,y + 1,z + 1]], piece.z === n - 1 ? '#ff9aa8' : '#ffe5ba');
+      face([[x + 1,y,z],[x + 1,y + 1,z],[x + 1,y + 1,z + 1],[x + 1,y,z + 1]], piece.x === n - 1 ? '#a64f6d' : '#eeaa94', piece.x < n - 1);
+      face([[x,y + 1,z],[x + 1,y + 1,z],[x + 1,y + 1,z + 1],[x,y + 1,z + 1]], piece.y === n - 1 ? '#ca6582' : '#efba96', piece.y < n - 1);
+      face([[x,y,z + 1],[x + 1,y,z + 1],[x + 1,y + 1,z + 1],[x,y + 1,z + 1]], piece.z === n - 1 ? '#ff9aa8' : '#ffe5ba', piece.z < n - 1);
     }
   }
-  $$('[data-cube-guess]').forEach(button => {
-    button.onclick = () => { cube.guess = button.dataset.cubeGuess; renderCube(); };
-  });
-  $('#cubeCut').onclick = () => {
-    if (cube.piecesPerEdge >= 4) return;
+  cubeRange.addEventListener('input', () => {
     cancelAnimationFrame(cube.frame);
-    cube.piecesPerEdge *= 2;
+    cube.piecesPerEdge = cubeLevels[Number(cubeRange.value)];
     cube.separation = reducedMotion.matches ? 1 : 0;
     renderCube();
-    if (cube.piecesPerEdge === 4) $('#cubeReset').focus();
-    if (reducedMotion.matches) return;
+    if (reducedMotion.matches || cube.piecesPerEdge === 1) return;
     const began = performance.now();
     const tick = now => {
       const t = Math.min(1, (now - began) / 440);
@@ -610,30 +643,32 @@
       if (t < 1) cube.frame = requestAnimationFrame(tick);
     };
     cube.frame = requestAnimationFrame(tick);
-  };
-  $('#cubeReset').onclick = () => {
-    cancelAnimationFrame(cube.frame);
-    Object.assign(cube, { piecesPerEdge:1, guess:'', separation:0 });
-    $('#cubeMath').open = false;
-    renderCube();
-    $('[data-cube-guess]').focus();
-  };
-  const labObserve = new ResizeObserver(() => requestAnimationFrame(() => { paintScope(); paintCube(); }));
+  });
+  const labObserve = new ResizeObserver(() => { paintScope(); paintCube(); });
   labObserve.observe(scopeCanvas);
   labObserve.observe(cubeCanvas);
+  reducedMotion.addEventListener('change', () => {
+    setPlaying(false);
+    moveZoom(Number(zoom.value));
+    renderScope();
+    cancelAnimationFrame(cube.frame);
+    cube.separation = 1;
+    paintCube();
+  });
 
-  const filmChoices = [words('Out to space', '飞向太空'), words('Into the skin', '钻进皮肤')];
-  const filmResults = [
-    words('✦ You called it! The film zooms out over Chicago and toward distant galaxies.', '✦ 猜对了！镜头先从芝加哥向外拉远，一直到了遥远的星系。'),
-    words('Watch for the turnaround. The camera goes out to space before coming back to the hand.', '留意镜头转向的时刻。它先飞向太空，才回到手上。')
-  ];
-  let filmGuess = -1;
-  const filmButtons = choices('#filmGuess', filmChoices, i => { filmGuess = i; paintFilm(); }, () => filmGuess);
+  const filmRange = $('#filmRange');
+  const filmWidths = [1, 10, 100].map(n => words(`${n} m`, `${n} 米`));
   function paintFilm() {
-    filmButtons();
-    set('filmFeedback', filmResults[filmGuess]);
-    $('#filmLink').href = `https://www.youtube.com/watch?v=${Lab.lang === 'zh' ? 'KCrLW209ySY' : '0fKBhvDjuy0'}`;
+    const step = Number(filmRange.value);
+    $('#filmFrame').style.setProperty('--film-scale', 10 ** -step);
+    set('filmWidth', filmWidths[step]);
+    filmRange.setAttribute('aria-valuetext', L(filmWidths[step]));
+    $('#filmLink').href = Lab.lang === 'zh'
+      ? 'https://www.youtube.com/watch?v=KCrLW209ySY'
+      : 'https://www.youtube.com/watch?v=0fKBhvDjuy0';
   }
+  filmRange.addEventListener('input', paintFilm);
+
 
   const question = (q, correct, distractors, explain) => ({ q, options:[correct, ...distractors], answer:0, explain });
   const quiz = [
@@ -709,7 +744,10 @@
   Lab.onLang(() => {
     renderZoom();
     labels.forEach((label, index) => { label.textContent = L(widthAt(milestones[index])); });
-    paintMeasure(); renderScope(); paintZoo(); renderCube();
+    paintMeasure();
+    renderScope();
+    paintZoo();
+    renderCube();
     paintFilm();
     const voice = $('.lab-voice');
     if (voice) {
@@ -720,39 +758,33 @@
     $('.lab-nav .home')?.setAttribute('aria-label', L(Lab.UI.home));
     $$('.lab-lang button').forEach(button => pressed(button, button.dataset.lang === Lab.lang));
     document.title = `${L(words(englishTitle, chineseTitle))} · ${L(Lab.UI.home)}`;
-    set('microAlignment', alignment);
+    if ($('#microAlignment')) set('microAlignment', alignment);
+    window.LabPinyin?.refresh();
   });
-  paintRail(0);
+  moveZoom(Number(zoom.value));
 
-  // Register the closed drawers and every interaction state for recordings in both languages.
-  const speechRows = items => items.flatMap(message => message == null ? [] : typeof message === 'string'
-    ? [[message, 'en'], [message, 'zh']]
-    : [[message.en, 'en'], [message.zh, 'zh']]);
-  const staticTexts = $$('main [data-zh], header [data-zh]').map(node => words((node.dataset.en ?? node.textContent).trim(), node.dataset.zh));
+  // Include closed drawers and every interactive readout in the recording inventory.
+  const speechRows = messages => messages.flatMap(({ en, zh }) => [[en, 'en'], [zh, 'zh']]);
+  const staticTexts = $$('main [data-zh]').filter(node => !node.closest('[data-noread]'))
+    .map(node => words((node.dataset.en ?? node.textContent).trim(), node.dataset.zh));
   const heading = words('Powers of Ten From your hand to an atom', '微观之旅从人体到原子');
-  const creditText = item => {
-    const name = creditName(item);
-    const license = licenses[item.license];
-    return words(`${name.en} · ${license.en || license} · ${commons.en}`, `${name.zh} · ${license.zh || license} · ${commons.zh}`);
-  };
-  const filmCredit = words('Film and thumbnail · Eames Office · Film notes', '短片与封面 · 伊姆斯事务所 · 影片介绍');
-  const featured = [...tour, photos.mite, ...zoo.map(item => item.photo)];
   const quizLine = (template, vars) => Object.fromEntries(['en', 'zh'].map(lang => [
     lang, template[lang].replace(/\{(\w+)\}/g, (_, key) => vars[key])
   ]));
+  const quizWrong = quiz.map(q => words(Lab.UI.wrong.en + q.options[q.answer].en, Lab.UI.wrong.zh + q.options[q.answer].zh));
   const quizControls = [Lab.UI.right, Lab.UI.nextQ, Lab.UI.again,
     ...series(quizCount, i => quizLine(Lab.UI.q, { n:i + 1, t:quizCount })),
     ...series(quizCount + 1, score => quizLine(Lab.UI.done, { s:score, t:quizCount }))];
-  const quizWrong = quiz.map(q => words(Lab.UI.wrong.en + q.options[q.answer].en, Lab.UI.wrong.zh + q.options[q.answer].zh));
   const interactionTexts = [
-    ...featured.flatMap(sample => [sample.type, sample.name, sample.fact, sample.scale, sample.source && creditText(sample)]).filter(Boolean),
-    ...series(91, widthAt), ...comparisons, swapToMite, swapToSkin, ...measurements, ...measureResults,
-    ...Object.values(scopeWords), ...instruments.flatMap(tool => [tool.name, tool.note]), ...instrumentLimits, ...gapNames, ...scopeCaptions,
-    ...zoo.flatMap(item => [item.prompt, item.name, item.alt, ...item.choices, item.found, item.hint]), nextSpecimen, zooAgain, zooGroup,
-    ...cubeCaptions, ...cubeAreas, cubeVolume, ...cubeMath, ...cubeRatios, cubeReady, cubeGrew, cubeSurprise, cubeSmall, cellLink, cellWhy, cutFirst, cutAgain,
-    commons, ...Object.values(licenses), ...filmChoices, ...filmResults, filmCredit, ...quizControls, ...quizWrong
+    ...heroStops.flatMap(sample => [sample.type, sample.name, sample.fact, sample.scale]),
+    ...series(91, widthAt), ...comparisons, ...Object.values(zoomText),
+    scaleUnit, ...scaleCounts, ...scaleWidths,
+    ...instruments.flatMap(instrument => [instrument.name, instrument.label]), ...gaps, ...Object.values(scopeText),
+    ...series(7, i => magnification(1 + i / 4)),
+    ...zoo.flatMap(({ photo, name, alt, label, fact }) => [photo.name, photo.type, photo.scale, alt, label, fact, ...(name ? [name] : [])]),
+    ...cubeCaptions, ...cubeCounts, ...cubeAreas, cubeVolume, ...cubeMath, ...cubeRatios, ...filmWidths
   ];
-  Lab.readAll(() => speechRows([heading, alignment, ...staticTexts, ...interactionTexts]));
+  Lab.readAll(() => speechRows([heading, alignment, ...staticTexts, ...interactionTexts, ...quizControls, ...quizWrong]));
   if (Lab.collectAll) {
     Lab.registerPool(speechRows(quiz.flatMap(q => [q.q, ...q.options, q.explain]).concat(quizWrong)));
   }

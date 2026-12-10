@@ -45,34 +45,41 @@
   }
 
   function platform(ctx, w, h) {
-    ctx.fillStyle = gradient(ctx, 0, h, [[0, '#0c172b'], [.7, '#32566b'], [1, '#17263a']]);
+    ctx.fillStyle = gradient(ctx, 0, h, [[0, '#0b152a'], [.44, '#263653'], [.72, '#ab6b69'], [1, '#192843']]);
     ctx.fillRect(0, 0, w, h);
-    const horizon = h * .65;
-    ctx.fillStyle = '#14263b';
+    const horizon = h * .77;
+    const glow = ctx.createRadialGradient(w * .79, h * .43, 2, w * .79, h * .43, h * .29);
+    glow.addColorStop(0, '#ffdb9850');
+    glow.addColorStop(1, '#ffdb9800');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, horizon);
+    ctx.beginPath();
+    ctx.arc(w * .79, h * .43, h * .085, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffd5a7';
+    ctx.fill();
+    ctx.fillStyle = '#162339';
     ctx.fillRect(0, horizon, w, h - horizon);
-    for (let x = -5; x < w; x += 15) {
-      const roof = horizon - (6 + ((x + 5) * 37 % 26)) * h / 150;
-      ctx.fillStyle = '#233d54';
-      ctx.fillRect(x, roof, 10, horizon - roof);
-      ctx.fillStyle = '#a3c5d370';
-      ctx.fillRect(x + 4, roof + 5, 2, 2);
+    for (let index = 0; index < 23; index++) {
+      const x = index * w / 21;
+      const roof = horizon - (.07 + (index * 13 % 17) / 94) * h;
+      ctx.fillStyle = index % 3 ? '#26334c' : '#313952';
+      ctx.fillRect(x, roof, w * .039, horizon - roof);
+      ctx.fillStyle = '#ffe1a880';
+      for (let y = roof + 5; y < horizon - 3; y += 10) {
+        if ((index + Math.round(y)) % 3) ctx.fillRect(x + 3, y, 2, 2);
+      }
     }
-    for (const y of [.1, .19, .77, .86, .94]) {
-      line(ctx, [[0, h * y], [w, h * y]], '#54708480', 1);
+    for (let x = -40; x < w; x += 27) {
+      line(ctx, [[x + 32, h * .865], [x, h * .96]], '#45536a', 3);
     }
-    for (const x of [w * .07, w * .93]) {
-      line(ctx, [[x, 0], [x, h * .67]], '#65829980', 4);
-      line(ctx, [[x - 4, h * .18], [x + 4, h * .18]], '#c6e9ef', 2);
-    }
-    line(ctx, [[0, h * .90], [w, h * .90]], '#f7bd7b80', 2);
-    ctx.fillStyle = '#0e1929';
-    ctx.fillRect(0, h * .945, w, h * .06);
+    for (const y of [.86, .955]) line(ctx, [[0, h * y], [w, h * y]], '#7a8095', 2);
+    line(ctx, [[0, h * .986], [w, h * .986]], '#c89478', 2);
   }
 
   function cabin(ctx, w, h) {
-    ctx.fillStyle = gradient(ctx, 0, h, [[0, '#172e43'], [.56, '#325970'], [1, '#132239']]);
+    ctx.fillStyle = gradient(ctx, 0, h, [[0, '#0c182a'], [.52, '#273e54'], [1, '#0e192b']]);
     ctx.fillRect(0, 0, w, h);
-    const windowFill = gradient(ctx, h * .14, h * .7, [[0, '#0e2036'], [.83, '#45738c'], [1, '#a6c8cb']]);
+    const windowFill = gradient(ctx, h * .14, h * .7, [[0, '#192842'], [.57, '#574d6a'], [1, '#de8f79']]);
     for (const x of [.06, .52]) {
       plate(ctx, w * x, h * .115, w * .42, h * .60, 14, windowFill, '#92afb9');
       ctx.save();
@@ -86,10 +93,10 @@
         ctx.fillStyle = j % 2 ? '#274357' : '#355b72';
         ctx.fill();
       }
-      line(ctx, [[w * (x + .09), h * .69], [w * (x + .27), h * .137]], '#d6f8f219', w * .055);
+      line(ctx, [[w * (x + .09), h * .69], [w * (x + .27), h * .137]], '#ffe2d426', w * .055);
       ctx.restore();
     }
-    line(ctx, [[0, h * .055], [w, h * .055]], '#afeddfc0', 2);
+    for (const y of [.045, .077]) line(ctx, [[w * .05, h * y], [w * .95, h * y]], '#97e2d69a', 2);
     line(ctx, [[0, h * .8], [w, h * .8]], '#6a90aa', 2);
     for (const x of [w * .10, w * .78]) {
       plate(ctx, x, h * .65, w * .12, h * .27, 10, '#183748', '#7fa6b4');
@@ -99,7 +106,7 @@
 
   function train(ctx, x, w, h, factor) {
     const half = w * .315 / factor;
-    const top = h * .16;
+    const top = h * .37;
     const bottom = h * .81;
     ctx.save();
     ctx.translate(x, 0);
@@ -133,12 +140,16 @@
   function photon(ctx, x, restX, shift, y, separation, fraction, trackColor) {
     const up = [restX + shift / 2, y - separation];
     const bottom = [x, y - separation * (1 - Math.abs(2 * fraction - 1))];
+    ctx.save();
+    ctx.setLineDash([4, 5]);
+    line(ctx, [[restX, y], up, [restX + shift, y]], trackColor, 1.5);
+    ctx.restore();
     // Draw only the portion of the path already traveled.
     if (fraction > 0) {
-      ctx.shadowBlur = 7;
+      ctx.shadowBlur = 11;
       ctx.shadowColor = trackColor;
       const route = fraction <= .5 ? [[restX, y], bottom] : [[restX, y], up, bottom];
-      line(ctx, route, trackColor, 2);
+      line(ctx, route, trackColor, 2.5);
       ctx.shadowBlur = 0;
     }
     for (const mirrorY of [y - separation, y]) {
@@ -191,7 +202,7 @@
     // A half tick spans one mirror gap vertically and beta * gamma gaps horizontally.
     const spread = 2 * beta * factor;
     const room = outside.width * (.91 - .63 / factor);
-    const separation = Math.min(inside.height * .42, room / Math.max(1, spread));
+    const separation = Math.min(inside.height * .30, room / Math.max(1, spread));
     const shift = 2 * separation * beta * factor;
     const center = outside.width / 2 - shift / 2;
     const x = center + stationFraction * shift;

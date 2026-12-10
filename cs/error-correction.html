@@ -23,12 +23,18 @@
 <meta property="og:description" content="Flip cards, send noisy signals, and scan a damaged QR code. 翻牌找错、模拟传输、实测破损二维码。">
 <meta property="og:url" content="https://shanchuan.org/middle/cs/error-correction.html">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Error-Correcting Codes: Why a Scratched QR Code Still Works","alternateName":"纠错码：二维码脏了为什么还能扫","url":"https://shanchuan.org/middle/cs/error-correction.html","inLanguage":["en","zh-Hans"],"educationalLevel":"Middle school (grades 6–9)","learningResourceType":"Interactive lesson","isAccessibleForFree":true}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/lab.css">
 <link rel="stylesheet" href="error-correction/lesson.css">
+<link rel="icon" href="data:,">
+<script>
+  document.documentElement.classList.add('ec-loading');
+  document.addEventListener('DOMContentLoaded', () => {
+    window.LabPinyin?.refresh();
+    document.documentElement.classList.remove('ec-loading');
+  }, { once:true });
+</script>
 <script src="../shared/catalog.js"></script>
+<script src="../shared/pinyin.js"></script>
 <script src="../shared/lab.js"></script>
 <script defer src="error-correction/qrcode.min.js"></script>
 <script defer src="error-correction/jsQR.min.js"></script>
@@ -39,249 +45,282 @@
 <header class="hero wrap ec-wrap">
   <div class="ec-hero">
     <div class="ec-intro">
-      <span class="eyebrow" data-zh="信息科技 · 课外拓展">Computer Science · Enrichment</span>
-      <h1 data-zh-html="纠错码<em>二维码脏了，<br>为什么还能扫？</em>">Error-Correcting Codes<em>Why a scratched QR code still works</em></h1>
+      <h1 data-zh-html="纠错码<em>污渍盖住了二维码，消息还在</em>">Error‑Correcting Codes<em>The message that survived a smudge</em></h1>
     </div>
-    <figure class="ec-hero-art">
+    <figure class="ec-hero-art" data-lab-scroll-stage>
       <div class="ec-orbit" aria-hidden="true"></div>
       <div class="ec-ticket">
-        <canvas id="hero-code" width="296" height="296" role="img" aria-label="Smudged QR code" aria-describedby="hero-caption"></canvas>
+        <canvas id="hero-code" width="296" height="296" role="img" aria-describedby="hero-caption"></canvas>
         <div class="ec-beam" aria-hidden="true"></div>
       </div>
-      <figcaption id="hero-caption" data-zh="看中间那团污渍。三个大方框还露在外面。">Spot the smudge. The three big squares are still visible.</figcaption>
+      <figcaption id="hero-caption" data-zh="看扫描线掠过污渍。三个大方框帮它定位。">Watch the beam sweep over the smudge. Three big squares help the scanner find the code.</figcaption>
     </figure>
     <div class="ec-hero-play">
-      <p class="lead" data-zh="这张二维码蹭花了。扫描器还能读出里面藏的话吗？">This QR code has a smudge. Can a scanner still read its secret message?</p>
-      <div class="ec-actions">
-        <button class="ec-btn ec-primary" type="button" id="hero-scan" data-zh="猜能扫出">It’ll scan</button>
-        <button class="ec-btn ec-secondary" type="button" id="hero-no" data-zh="猜扫不出">Too smudged</button>
-        <a class="ec-btn ec-primary" id="hero-next" href="#card-trick" hidden data-zh="来变个魔术">Try the card trick</a>
-        <button class="ec-btn ec-secondary" type="button" id="hero-reset" hidden data-zh="再猜一次">Guess again</button>
+      <div class="ec-readout">
+        <p class="ec-step" data-zh="扫描结果">Scanner readout</p>
+        <p class="ec-status" id="hero-status" role="status"></p>
       </div>
-      <p class="ec-status ec-hero-status" id="hero-status" role="status"></p>
-      <p id="hero-why" hidden data-zh="码里多存了校验数据，能帮忙补回一些读错的信息。">Extra check data helps recover some of the information a scanner misreads.</p>
+      <label class="ec-slider-label" for="hero-damage"><span data-zh="污渍大小">Smudge size</span> <output id="hero-value" for="hero-damage">8%</output></label>
+      <input id="hero-damage" type="range" min="0" max="8" step="1" value="3" aria-describedby="hero-try">
+      <p id="hero-try" data-zh="把污渍调大，看看消息能撑到哪一步。">Grow the smudge and watch how long the message survives.</p>
+      <div class="ec-actions">
+        <button class="ec-btn ec-primary" type="button" id="hero-scan" data-zh="重播扫描">Replay scan</button>
+        <a class="ec-btn ec-secondary" href="#card-trick" data-zh="看看纠错怎么做到">See how recovery works</a>
+      </div>
+      <p class="ec-hero-explain" data-zh="污渍盖住了一些小格。纠错码利用额外存下的信息，找回部分读错的数据。">The smudge hides some squares. An error-correcting code uses extra information to recover some misread data.</p>
     </div>
   </div>
 </header>
 
 <main>
 <section class="wrap ec-wrap" id="card-trick" data-nav="Card trick" data-nav-zh="翻牌魔术">
-  <div class="sec-head ec-head">
-    <h2 data-zh="翻一张，我来找">Flip a card. I’ll find it.</h2>
-  </div>
+  <div class="sec-head ec-head"><h2 data-zh="一张翻牌，两条线索">One flip, two clues</h2></div>
   <div class="ec-lab ec-split">
-    <figure class="ec-board">
+    <figure class="ec-board" data-lab-scroll-stage>
       <div class="ec-grid" id="parity-grid" role="group" aria-labelledby="grid-caption"></div>
-      <figcaption id="grid-caption" data-zh="实线是原来的牌。虚线是新加的检查卡。用方向键也能选牌。">Solid cards are the originals. Dashed cards are checks. Arrow keys move between cards.</figcaption>
+      <figcaption id="grid-caption" data-zh="虚线牌负责检查。感叹号标出黑牌数为奇数的行或列。">Dashed cards carry checks. An exclamation mark shows a line with an odd count.</figcaption>
     </figure>
-    <div class="ec-controls">
-      <p class="ec-step" id="grid-step"></p>
-      <h3 id="grid-title" tabindex="-1"></h3>
-      <p id="grid-prompt"></p>
-      <div class="ec-actions" id="grid-choices">
-        <button class="ec-btn ec-secondary" id="guess-zero" type="button" data-zh="白牌">White card</button>
-        <button class="ec-btn ec-primary" id="guess-one" type="button" data-zh="黑牌">Black card</button>
-      </div>
-      <div class="ec-actions" id="grid-predict" hidden>
-        <button class="ec-btn ec-secondary" id="grid-row-only" type="button" data-zh="只有那一行">Just the row</button>
-        <button class="ec-btn ec-primary" id="grid-row-col" type="button" data-zh="一行加一列">A row and a column</button>
+    <div class="ec-controls" data-lab-scroll-panel>
+      <h3 data-zh="翻牌台">The card table</h3>
+      <p data-zh="随手翻几张牌，留意哪些线亮了。也可以用方向键选牌。">Flip a few cards and watch which lines light up. Arrow keys also move between cards.</p>
+      <p class="ec-status ec-grid-status" id="grid-status" role="status"></p>
+      <div class="ec-actions">
+        <button class="ec-btn ec-primary" id="grid-fix" type="button" data-zh="修复交点上的牌">Repair the crossing</button>
+        <button class="ec-btn ec-secondary" id="grid-next" type="button" data-zh="偷偷翻一张">Deal a mystery flip</button>
+        <button class="ec-btn ec-secondary" id="grid-reset" type="button" data-zh="重摆牌阵">Reset cards</button>
       </div>
       <div class="ec-actions">
-        <button class="ec-btn ec-primary" id="grid-next" type="button" hidden></button>
-        <button class="ec-btn ec-secondary" id="grid-reset" type="button" hidden data-zh="重来">Reset</button>
+        <button class="ec-btn ec-secondary" id="grid-border" type="button" aria-pressed="true" data-zh="加上校验边">Deal check cards</button>
+        <button class="ec-btn ec-secondary" id="grid-corners" type="button" aria-pressed="false" data-zh="翻转长方形的四角">Flip four rectangle corners</button>
       </div>
-      <p class="ec-status" id="grid-status" role="status"></p>
-      <details class="ec-peek" id="parity-why" hidden>
-        <summary data-zh="魔术是怎么变的？">How does the trick work?</summary>
-        <p data-zh="黑面记作 1，白面记作 0。每张牌代表一个比特，也就是一个二进制位。">Dark means 1. Light means 0. Each card holds one bit, a single binary digit.</p>
-        <p data-zh="检查卡让每行和每列的黑牌数都是偶数。翻一张，它所在的两条线就变成奇数。">Check cards make every dark-card count even. A flip makes its row and column odd.</p>
-        <p data-zh="发现错误叫检错。找到交点并把牌翻回来，就完成了纠错。">Spotting an error is detection. Flipping the card back at the crossing is correction.</p>
-      </details>
-      <details class="ec-peek" id="parity-limit" hidden>
-        <summary data-zh="挑战：四张牌能躲过检查吗？">Can four flips hide?</summary>
-        <div class="ec-corner-preview" id="corner-preview" aria-hidden="true"></div>
-        <p data-zh="一起翻开标出的四个角。会有奇数行或奇数列吗？">Flip the four marked corners together. Will any row or column turn odd?</p>
-        <div class="ec-actions" id="corner-choices">
-          <button class="ec-btn ec-secondary" id="corners-odd" type="button" data-zh="会，翻翻看">Yes. Flip them!</button>
-          <button class="ec-btn ec-secondary" id="corners-even" type="button" data-zh="不会，翻翻看">No. Flip them!</button>
-        </div>
-        <p class="ec-status" id="grid-corner-note" role="status"></p>
-        <button class="ec-btn ec-secondary" id="grid-corners" type="button" hidden data-zh="把四张牌翻回去">Flip them back</button>
-      </details>
     </div>
   </div>
+  <div class="ec-explain">
+    <div>
+      <h3 data-zh="数一数黑牌">Count the dark cards</h3>
+      <p data-zh="白面是 0，黑面是 1。一张牌存一个比特，也就是一位二进制数。">Light is 0 and dark is 1. Each card holds one bit, a single binary digit.</p>
+      <p data-zh="每行、每列都添校验位，让黑牌总数变成偶数。这条规则叫偶校验。">Each row and column gets a check bit to make its dark-card count even. That rule is even parity.</p>
+      <p data-zh="发现数据变了，叫检错。只翻一张时，两条奇数线的交点就是错处。翻回来，就完成了纠错。">Spotting a change is error detection. With one flip, the odd lines cross at the error. Flipping that card back is error correction.</p>
+      <p data-zh="有些芯片会在一串数据末尾添一个校验位，让接收端检查数据有没有读错。">Some chips add one parity bit to a string of data. The receiver uses it to check for errors.</p>
+    </div>
+    <figure class="ec-diagram">
+      <figcaption data-zh="第一行怎样凑成偶数">Making the top row even</figcaption>
+      <div class="ec-equation" aria-hidden="true"><span>1</span><span>0</span><span>1</span><span>1</span><span>0</span><span class="ec-dashed">1</span></div>
+      <p data-zh="原来有 3 张黑牌。虚线校验牌添了 1 张，凑成 4 张。">Start with 3 dark cards. The dashed check card adds 1, making 4.</p>
+    </figure>
+  </div>
+  <details class="ec-peek">
+    <summary data-zh="深入一点：四角翻牌怎样躲过检查">Go deeper · Four flips that slip through</summary>
+    <p data-zh="翻转一个长方形的四角。受影响的每一行、每一列都翻了两张，所以仍是偶数。">Flip four corners of a rectangle. Each affected row and column gets two flips. Every count stays even.</p>
+  </details>
 </section>
 
 <section class="wrap ec-wrap" id="signal-lab" data-nav="Signal lab" data-nav-zh="信号实验">
-  <div class="sec-head ec-head">
-    <h2 data-zh="信号路上出岔子">A bump in the signal</h2>
-  </div>
-  <div class="ec-lab ec-signal">
+  <div class="sec-head ec-head"><h2 data-zh="让三份信号投票">Let the signals vote</h2></div>
+  <div class="ec-lab ec-signal" data-motion-exhibit>
     <div class="ec-send-top">
       <div>
-        <p class="ec-step" data-zh="游戏角色的四步指令">Four moves for your game character</p>
+        <p class="ec-step" data-zh="发出的四步指令">Four moves sent</p>
         <p class="ec-moves" id="moves"></p>
       </div>
-      <figure class="ec-vote" aria-labelledby="vote-caption">
-        <figcaption id="vote-caption" data-zh="第一步发了三份。中间那份在路上变了方向。">The first move was sent three times. The middle copy came back flipped.</figcaption>
+      <figure class="ec-vote">
+        <figcaption data-zh="第一步发了三份。中间那份被翻转，另外两份仍指向左边。">The first move goes out three times. The middle copy flips. Two still point left.</figcaption>
         <p class="ec-moves" id="vote-moves"></p>
+        <div class="ec-signal-trace" aria-hidden="true"><span></span><span></span><span></span></div>
       </figure>
-      <div class="ec-actions" id="signal-guess" role="group" aria-labelledby="signal-question">
-        <p id="signal-question" data-zh="让三份投票。游戏角色第一步会往哪边走？">Let the copies vote. Which way will your character move?</p>
-        <button class="ec-btn ec-primary" id="send-left" type="button" data-zh="向左">Left</button>
-        <button class="ec-btn ec-secondary" id="send-right" type="button" data-zh="向右">Right</button>
-      </div>
+    </div>
+    <div class="ec-noise">
+      <label class="ec-slider-label" for="noise"><span data-zh="每位翻转的概率">Chance each bit flips</span> <output id="noise-value" for="noise">10%</output></label>
+      <input id="noise" type="range" min="0" max="45" step="1" value="10">
+      <button class="ec-btn ec-primary" id="send-again" type="button" data-zh="再发一次">Send again</button>
+    </div>
+    <p data-zh="一开始，三条线路都只翻转第 2 位。拉动滑块试试随机干扰。">Start with just bit 2 flipped in each lane. Move the slider to try random interference.</p>
+    <div class="ec-lanes" id="signal-lanes"></div>
+    <div class="ec-actions">
+      <button class="ec-btn ec-secondary" id="signal-reset" type="button" data-zh="回到单次翻转">Restore the single flip</button>
       <p class="ec-status" id="signal-status" role="status"></p>
     </div>
-    <div class="ec-actions">
-      <button class="ec-btn ec-primary" id="signal-compare" type="button" hidden data-zh="比较三种发法">Compare three ways to send</button>
-      <button class="ec-btn ec-secondary" id="signal-reset" type="button" hidden data-zh="重玩信号实验">Reset signal</button>
-    </div>
-    <div class="ec-lanes" id="signal-lanes" tabindex="-1" hidden></div>
-    <p class="ec-lane-key" id="signal-key" hidden data-zh="带 × 的位在路上翻转了。虚线框是多发的位。多发一些位保护消息，叫作增加冗余。">A × marks a flipped bit. Dashed boxes show extra bits. Those extra bits are called redundancy.</p>
-    <p id="signal-why" hidden data-zh="一位只有 0 或 1 两种值。这里，0 向左，1 向右。三种发法都翻了第二位。">A bit holds a 0 or a 1. Here, 0 means left and 1 means right. Each lane’s second bit flips.</p>
-    <details class="ec-peek" id="noise-details" hidden>
-      <summary data-zh="加大干扰试试">Try a noisier signal</summary>
-      <div class="ec-noise">
-        <label for="noise"><span data-zh="每位翻转的概率">Chance each bit flips</span> <output id="noise-value" for="noise">10%</output></label>
-        <input id="noise" type="range" min="0" max="45" step="1" value="10">
-        <button class="ec-btn ec-primary" id="send-again" type="button" data-zh="再发一次">Send again</button>
-      </div>
-      <p data-zh="翻转概率调得越高，这一轮翻转的位就越多。再发一次会换一组干扰。">Raise the chance to add flips to this round. Send again for a fresh pattern.</p>
-      <p class="ec-status" id="noise-status" role="status"></p>
-    </details>
-    <details class="ec-peek" id="hamming-details" hidden>
-      <summary data-zh="挑战：猜猜哪一位变了">Challenge: Which slot flipped?</summary>
-      <div class="ec-hamming">
-        <div>
-          <p id="ham-prompt"></p>
-          <div class="ec-h-bits" id="ham-bits" role="group" aria-labelledby="ham-caption"></div>
-          <p class="ec-lane-key" id="ham-caption" data-zh="位置从 1 数到 7。虚线框里的 1、2、4 号位负责检查。">Slots run from 1 to 7. Dashed slots 1, 2 and 4 carry check bits.</p>
-        </div>
-        <div>
-          <div class="ec-h-checks" id="ham-checks"></div>
-          <p class="ec-status" id="ham-status" role="status"></p>
-        </div>
-      </div>
-      <p id="ham-why" hidden data-zh="三组检查相互重叠。只翻了一位时，没通过的组号相加，就是它的位置。">Three checks overlap. With one flip, their odd group numbers add up to its slot.</p>
-      <div class="ec-actions">
-        <button class="ec-btn ec-primary" id="ham-next" type="button" hidden data-zh="再猜一轮">Another mystery</button>
-        <button class="ec-btn ec-secondary" id="ham-experiment" type="button" hidden data-zh="试试翻多位">Try more than one flip</button>
-        <button class="ec-btn ec-secondary" id="ham-reset" type="button" hidden data-zh="回到猜谜">Back to the mystery</button>
-      </div>
-    </details>
+    <p class="ec-lane-key" data-zh="× 表示翻转的位，虚线框表示多发的位。右侧箭头是收到后还原的动作。">A × marks a flip. Dashed boxes show extra bits. The last arrows show the decoded moves.</p>
   </div>
+  <div class="ec-explain">
+    <div>
+      <h3 data-zh="多发几位，保住消息">Send extra bits to save a message</h3>
+      <p data-zh="这里，0 表示向左，1 表示向右。干扰会让接收端把一位读反。">Here, 0 means left and 1 means right. Interference can make the receiver read a bit backwards.</p>
+      <p data-zh="为了保护消息而多发的信息叫冗余。每位发三遍，接收端就能按多数票决定。">Extra information sent to protect a message is called redundancy. With three copies, the receiver takes a majority vote.</p>
+      <p data-zh="发四步指令，三份重复要 12 位。汉明码把 4 位数据和 3 位校验合成 7 位。">For four moves, tripling uses 12 bits. Hamming (7,4) combines 4 data bits with 3 check bits.</p>
+      <p data-zh="汉明码让校验组互相重叠，从而找出一位错误。有些计算机内存用扩展汉明码保护数据。">Hamming’s checks overlap so the receiver can locate one flipped bit. Some computer memory uses an extended Hamming code.</p>
+    </div>
+    <figure class="ec-diagram">
+      <figcaption data-zh="一次两票对一票的表决">A two-to-one vote</figcaption>
+      <div class="ec-equation" aria-hidden="true"><span>1</span><span class="ec-dashed">0</span><span class="ec-dashed">1</span><b>→</b><span>1</span></div>
+      <p data-zh="把 1 发三遍。收到的是 1、0、1。两份仍是 1，接收端就选 1。">Send 1 three times. It arrives as 1, 0, 1. Two copies still say 1, so the receiver picks 1.</p>
+    </figure>
+  </div>
+  <details class="ec-peek" id="hamming-details">
+    <summary data-zh="深入一点：用三组检查找错位">Go deeper · Locate a flip with three checks</summary>
+    <p data-zh="点任意一位，再看看哪几组变成奇数。虚线框里的第 1、2、4 位存校验信息。">Flip any slot and watch which groups turn odd. Dashed slots 1, 2 and 4 carry check bits.</p>
+    <div class="ec-hamming">
+      <div>
+        <p class="ec-step" id="ham-caption" data-zh="收到的位，按位置编号">Received bits, numbered by position</p>
+        <div class="ec-h-bits" id="ham-bits" role="group" aria-labelledby="ham-caption"></div>
+        <button class="ec-btn ec-secondary" id="ham-reset" type="button" data-zh="恢复第 6 位翻转的例子">Restore the flip at slot 6</button>
+      </div>
+      <div>
+        <div class="ec-h-checks" id="ham-checks"></div>
+        <p class="ec-status" id="ham-status" role="status"></p>
+      </div>
+    </div>
+    <p data-zh="每个位置对应一组独特的校验组合。第 6 位翻转时，检查 2 和 4 都变奇。2 加 4 就是 6。">Each slot has its own mix of checks. If slot 6 flips, checks 2 and 4 turn odd. Add 2 and 4 to get 6.</p>
+    <p data-zh="汉明码（7,4）能修正一位错误。翻转两位时，按这个规则修复可能会改错另一位。">Hamming (7,4) can correct one bit. With two flips, that same repair rule can change a good bit.</p>
+    <p data-zh="理查德·汉明在贝尔实验室工作，1950 年发表了这些想法。">Richard Hamming published these ideas in 1950 while at Bell Labs.</p>
+  </details>
 </section>
 
 <section class="wrap ec-wrap" id="qr-studio" data-nav="QR studio" data-nav-zh="二维码工坊">
-  <div class="sec-head ec-head">
-    <h2 data-zh="把二维码弄脏">Make a mess of a QR code</h2>
-  </div>
+  <div class="sec-head ec-head"><h2 data-zh="给二维码画一块污渍">Paint over a QR code</h2></div>
   <div class="ec-lab ec-split ec-qr">
-    <figure class="ec-qr-stage">
+    <figure class="ec-qr-stage" data-lab-scroll-stage>
       <div class="ec-qr-frame">
-        <canvas id="studio-code" width="296" height="296" tabindex="0" aria-label="QR painting area" aria-describedby="qr-caption qr-keys"></canvas>
+        <canvas id="studio-code" width="296" height="296" tabindex="0" aria-describedby="qr-caption qr-keys"></canvas>
         <div class="ec-qr-cursor" aria-hidden="true"></div>
         <div class="ec-beam" aria-hidden="true"></div>
       </div>
-      <figcaption id="qr-caption" data-zh="想象这是中国一家奶茶店的贴纸。看看污渍遮住了哪儿。">Picture this sticker at a bubble tea shop in China. Watch where the smudge lands.</figcaption>
-      <p id="qr-keys" data-zh="可以直接拖着涂。用键盘时，方向键移动，空格键涂画。">Drag to paint. Use arrow keys to move the brush and Space to paint.</p>
+      <figcaption id="qr-caption" data-zh="先涂中间，再试试盖住左上角的大方框。">Paint across the middle, then try covering the big top-left square.</figcaption>
+      <p id="qr-keys" data-zh="拖动就能涂。用键盘时，方向键移动画笔，空格键涂画。">Drag to paint. With a keyboard, use arrows to move the brush and Space to paint.</p>
     </figure>
-    <div class="ec-controls">
+    <div class="ec-controls" data-lab-scroll-panel>
       <div class="ec-actions">
-        <button class="ec-btn ec-secondary" id="qr-smudge" type="button" data-zh="贴一块污渍">Stamp a smudge</button>
-        <button class="ec-btn ec-secondary" id="qr-clear" type="button" hidden data-zh="擦干净">Wipe clean</button>
+        <button class="ec-btn ec-secondary" id="qr-smudge" type="button" data-zh="盖住中间一块">Stamp the middle</button>
+        <button class="ec-btn ec-secondary" id="qr-corner" type="button" data-zh="盖住定位框">Cover a finder square</button>
+        <button class="ec-btn ec-secondary" id="qr-clear" type="button" data-zh="擦干净">Wipe clean</button>
       </div>
       <p class="ec-lane-key"><span data-zh="遮住的方格">Squares covered</span> <output id="qr-covered">0</output> / 841 (<output id="qr-percent">0.0%</output>)</p>
-      <p id="qr-guess-prompt" hidden data-zh="这次还能扫出来吗？">Will it scan this time?</p>
-      <div class="ec-actions">
-        <button class="ec-btn ec-primary" id="qr-scan" type="button"></button>
-        <button class="ec-btn ec-secondary" id="qr-guess-no" type="button" hidden data-zh="猜不能，试扫">No. Test it!</button>
+      <div class="ec-readout ec-studio-readout">
+        <p class="ec-step" data-zh="扫描结果">Scanner readout</p>
+        <p class="ec-status" id="qr-status" role="status"></p>
+        <p class="ec-decoded" id="qr-decoded" dir="auto"></p>
       </div>
-      <p class="ec-status" id="qr-status" role="status"></p>
-      <p id="qr-guess-note" class="ec-lane-key" role="status"></p>
-      <p class="ec-decoded" id="qr-decoded" dir="auto" hidden></p>
-      <p id="qr-why" hidden data-zh="二维码留了一些空间放校验数据。换个等级，用同一块污渍再试一次。">A QR code saves room for check data. Try the same smudge at another level.</p>
-      <details class="ec-peek" id="qr-options" hidden>
-        <summary data-zh="用同一块污渍测试其他等级">Test other levels with the same smudge</summary>
-        <fieldset class="ec-fieldset">
-          <legend data-zh="纠错等级 · 污渍保留在原位">Correction level · keeps the same damage</legend>
-          <div class="ec-levels" id="qr-levels">
-            <button class="ec-btn ec-secondary" type="button" data-level="L" aria-pressed="false">L</button>
-            <button class="ec-btn ec-secondary" type="button" data-level="M" aria-pressed="false">M</button>
-            <button class="ec-btn ec-secondary" type="button" data-level="Q" aria-pressed="false">Q</button>
-            <button class="ec-btn ec-secondary" type="button" data-level="H" aria-pressed="true">H</button>
-          </div>
-        </fieldset>
-        <p id="qr-level-note"></p>
-        <div class="ec-actions">
-          <button class="ec-btn ec-secondary" id="qr-corner" type="button" data-zh="盖住定位框">Cover a finder square</button>
+      <fieldset class="ec-fieldset">
+        <legend data-zh="换纠错等级，污渍留在原位">Change the level with the smudge in place</legend>
+        <div class="ec-levels" id="qr-levels">
+          <button class="ec-btn ec-secondary" type="button" data-level="L" aria-pressed="false">L</button>
+          <button class="ec-btn ec-secondary" type="button" data-level="M" aria-pressed="false">M</button>
+          <button class="ec-btn ec-secondary" type="button" data-level="Q" aria-pressed="false">Q</button>
+          <button class="ec-btn ec-secondary" type="button" data-level="H" aria-pressed="true">H</button>
         </div>
-        <p class="ec-lane-key" data-zh="恢复比例针对码字，每个码字有 8 位。位置也重要。遮住定位框可能让扫描器找不到二维码。">Recovery counts codewords, groups of eight bits. Location matters too. Covering a finder square can stop a scan.</p>
-        <details class="ec-peek ec-editor" id="qr-editor">
-          <summary data-zh="写一句要藏的话">Write your own secret message</summary>
-          <label class="ec-message" for="qr-message">
-            <span data-zh="要藏的话">Secret message</span>
-            <input id="qr-message" type="text" autocomplete="off" maxlength="60" aria-describedby="qr-byte-note qr-input-status">
-          </label>
-          <p id="qr-byte-note"><span data-zh="已用字节数">Bytes used</span> <output id="qr-bytes" for="qr-message"></output></p>
-          <p data-zh="一个字节有 8 位。这里，A 到 Z 的大小写字母各占 1 字节。常见汉字各占 3 字节。">A byte is 8 bits. Here, letters A to Z take one byte each. Most Chinese characters take three.</p>
-          <p class="ec-status" id="qr-input-status" role="status"></p>
-        </details>
+      </fieldset>
+      <p id="qr-level-note"></p>
+      <div class="ec-actions">
+        <button class="ec-btn ec-primary" id="qr-scan" type="button" data-zh="重播扫描">Replay scan</button>
         <button class="ec-btn ec-secondary" id="qr-reset" type="button" data-zh="重开工坊">Reset studio</button>
+      </div>
+      <details class="ec-peek ec-editor" id="qr-editor">
+        <summary data-zh="写一句要藏的话">Write a secret message</summary>
+        <label class="ec-message" for="qr-message">
+          <span data-zh="要藏的话">Secret message</span>
+          <input id="qr-message" type="text" autocomplete="off" maxlength="60" aria-describedby="qr-byte-note qr-input-status">
+        </label>
+        <p id="qr-byte-note"><span data-zh="已用字节数">Bytes used</span> <output id="qr-bytes" for="qr-message"></output></p>
+        <p data-zh="一个字节有 8 位。这里，英文字母各占 1 字节，常用汉字各占 3 字节。">One byte is 8 bits. Here, English letters take one byte each. Common Chinese characters take three each.</p>
+        <p class="ec-status" id="qr-input-status" role="status"></p>
       </details>
     </div>
   </div>
+  <div class="ec-explain">
+    <div>
+      <h3 data-zh="先定位，再纠错">Find the square, then recover the text</h3>
+      <p data-zh="三个定位框让扫描器找到码的位置和方向。在北京，用乘车码进地铁站也要先对准扫码器。">Three finder squares tell the scanner where the code is and which way it faces. Beijing subway gates also read QR codes.</p>
+      <p data-zh="里德—所罗门码用校验数据恢复部分读错的码字。这里，一个码字有 8 位。">A Reed–Solomon code uses check data to recover some misread codewords. Here, a codeword is eight bits.</p>
+      <p data-zh="同样是 29 格见方，L 级可放 53 字节，H 级可放 24 字节。H 级把更多空间留给校验。">In this 29-by-29 code, L holds 53 text bytes and H holds 24. H reserves more space for checks.</p>
+    </div>
+    <figure class="ec-diagram">
+      <figcaption data-zh="扫描器先找三个角">The three corners a scanner looks for</figcaption>
+      <div class="ec-qr-map" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
+      <p data-zh="黑白大方框用来定位。杏色斑块代表污渍，可能盖住存放数据的小格。">The bold square frames help locate the code. The peach patch represents damage that can hide data squares.</p>
+    </figure>
+  </div>
+  <details class="ec-peek">
+    <summary data-zh="深入一点：30% 指什么">Go deeper · What the 30% measures</summary>
+    <p data-zh="H 级约能恢复 30% 的码字。涂掉 30% 的小格，不一定还能扫出来。">Level H can recover about 30% of the codewords. Covering 30% of the squares may still prevent a scan.</p>
+    <p data-zh="污渍可能碰到许多不同的码字，也可能挡住定位框。试试用相近的面积盖住不同的位置。">A smudge can affect many different codewords or hide a finder square. Try similar-sized marks in different places.</p>
+    <p data-zh="1994 年，日本工程师原昌宏带领电装团队开发二维码，用来追踪汽车零件。">In 1994, Japanese engineer Masahiro Hara led the Denso team that developed QR codes to track car parts.</p>
+  </details>
 </section>
 
 <section class="wrap ec-wrap" id="deep-space" data-nav="In the wild" data-nav-zh="真实应用">
   <div class="sec-head ec-head">
-    <h2 data-zh="从光盘到星际空间">From CDs to the space between stars</h2>
+    <h2 data-zh="海王星的照片传回了家">A picture makes it home from Neptune</h2>
   </div>
-  <div class="ec-world ec-lab">
-    <figure data-world-photo="voyager">
+  <div class="ec-world ec-lab ec-split">
+    <div class="ec-world-stage" data-lab-scroll-stage>
+    <figure data-world-photo="neptune">
+      <img src="error-correction/neptune.jpg" width="1920" height="1080" loading="lazy" alt="">
+      <figcaption>
+        <b data-zh="旅行者 2 号拍到的海王星。深色椭圆是一场风暴。">Neptune from Voyager 2. The dark oval is a storm.</b>
+        <span class="lp-credit" data-noread><span data-zh="照片：NASA/JPL-Caltech">Image: NASA/JPL-Caltech</span> · <a href="https://science.nasa.gov/image-detail/pia01492-neptune-full-disk-16x9/" data-zh="来源">Source</a></span>
+      </figcaption>
+    </figure>
+    <figure data-world-photo="voyager" hidden>
       <img src="error-correction/voyager.jpg" width="1920" height="1080" loading="lazy" alt="">
       <figcaption>
         <b id="voyager-caption" data-zh="飞入星际空间的旅行者号（艺术想象图）">Voyager in interstellar space (artist’s concept)</b>
-        <span class="lp-credit"><span data-zh="图片：NASA/JPL-Caltech 惠供 · 美国公有领域">Image: Courtesy NASA/JPL-Caltech · U.S. public domain</span> · <a href="https://commons.wikimedia.org/wiki/File:NASA%E2%80%99s_Voyager_Probe_Speeds_Through_Space_(Artist%E2%80%99s_Concept)_(PIA26353).jpg" data-zh="来源">Source</a></span>
+        <span class="lp-credit" data-noread><span data-zh="图片：NASA/JPL-Caltech 惠供 · 美国公有领域">Image: Courtesy NASA/JPL-Caltech · U.S. public domain</span> · <a href="https://commons.wikimedia.org/wiki/File:NASA%E2%80%99s_Voyager_Probe_Speeds_Through_Space_(Artist%E2%80%99s_Concept)_(PIA26353).jpg" data-zh="来源">Source</a></span>
       </figcaption>
     </figure>
     <figure data-world-photo="cd" hidden>
       <img src="error-correction/damaged-disc.jpg" width="1024" height="681" loading="lazy" alt="">
       <figcaption>
         <b id="cd-caption" data-zh="一张边缘缺损的 CD-R 光盘">A damaged CD-R with a chipped edge</b>
-        <span class="lp-credit"><span data-zh="照片：Jes">Photo: Jes</span> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · <a href="https://commons.wikimedia.org/wiki/File:CD-R_with_surface_damage_and_chipped_side.jpg" data-zh="来源">Source</a></span>
+        <span class="lp-credit" data-noread><span data-zh="照片：Jes">Photo: Jes</span> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · <a href="https://commons.wikimedia.org/wiki/File:CD-R_with_surface_damage_and_chipped_side.jpg" data-zh="来源">Source</a></span>
       </figcaption>
     </figure>
     <figure data-world-photo="phone" hidden>
       <img src="error-correction/5g-antennas.jpg" width="960" height="640" loading="lazy" alt="">
       <figcaption>
         <b id="phone-caption" data-zh="通信塔上的 5G 天线">5G antennas on a cell tower</b>
-        <span class="lp-credit"><span data-zh="照片：Tony Webster">Photo: Tony Webster</span> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Cellular_5G_Equipment_-_Cell_Tower_Antennas.jpg" data-zh="来源">Source</a></span>
+        <span class="lp-credit" data-noread><span data-zh="照片：Tony Webster">Photo: Tony Webster</span> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Cellular_5G_Equipment_-_Cell_Tower_Antennas.jpg" data-zh="来源">Source</a></span>
       </figcaption>
     </figure>
-    <div class="ec-controls">
+    </div>
+    <div class="ec-controls" data-lab-scroll-panel>
       <div class="ec-actions ec-world-buttons" id="world-buttons" role="group" aria-label="Choose a scene">
-        <button class="ec-btn ec-secondary" type="button" data-world="voyager" aria-pressed="true" data-zh="旅行者号">Voyager</button>
+        <button class="ec-btn ec-secondary" type="button" data-world="neptune" aria-pressed="true" data-zh="海王星">Neptune</button>
+        <button class="ec-btn ec-secondary" type="button" data-world="voyager" aria-pressed="false" data-zh="旅行者号">Voyager</button>
         <button class="ec-btn ec-secondary" type="button" data-world="cd" aria-pressed="false" data-zh="音乐 CD">Music CD</button>
         <button class="ec-btn ec-secondary" type="button" data-world="phone" aria-pressed="false" data-zh="5G 手机">5G phone</button>
       </div>
-      <h3 id="world-question"></h3>
-      <div class="ec-actions" id="world-choices" role="group" aria-labelledby="world-question">
-        <button class="ec-btn ec-primary" id="world-yes" type="button" data-zh="猜能">Yes</button>
-        <button class="ec-btn ec-secondary" id="world-no" type="button" data-zh="猜不能">No</button>
-      </div>
-      <div class="ec-world-story" id="world-story" aria-live="polite" hidden>
-        <p class="ec-status" id="world-answer"></p>
+      <p data-zh="点选另一个场景，看看消息会遇到什么麻烦。">Switch scenes to see what can get in the way of a message.</p>
+      <h3 id="world-title"></h3>
+      <div class="ec-world-story" id="world-story" aria-live="polite">
         <p id="world-trouble"></p>
         <p id="world-fix"></p>
       </div>
-      <div class="ec-actions" id="world-tools" hidden>
-        <button class="ec-btn ec-secondary" id="world-reset" type="button" data-zh="再猜一次">Guess again</button>
+      <div class="ec-actions">
         <a id="world-source" href="#" data-zh="看看资料">See the source</a>
       </div>
     </div>
   </div>
+  <div class="ec-explain">
+    <div>
+      <h3 data-zh="错了几位，也能把消息拼回来">Check data makes a faint signal useful</h3>
+      <p data-zh="1989 年，旅行者 2 号飞过海王星。照片化作无线电信号，飞了约四小时才到地球。">Voyager 2 flew past Neptune in 1989. Its pictures took about four hours to reach Earth as radio signals.</p>
+      <p data-zh="地面的深空网络天线接收信号。接收端用两层纠错保护照片，其中一层是里德—所罗门码。">Deep Space Network dishes picked up the signal. Two layers of coding protected the pictures. One used Reed–Solomon.</p>
+      <p data-zh="光盘和手机也会遇到读错的数据。各自选用的纠错办法，要适合常见的错误。">Disc players and phones can also misread data. Each system uses codes suited to the errors it expects.</p>
+    </div>
+    <figure class="ec-diagram ec-route">
+      <figcaption data-zh="一张海王星照片的旅程">A Neptune picture’s journey</figcaption>
+      <ol>
+        <li data-zh="探测器为照片加上校验数据">The probe adds check data</li>
+        <li data-zh="无线电信号飞行约四小时">Radio travels for about four hours</li>
+        <li data-zh="地面接收端修复部分读错的数据">Earth’s receiver repairs some misread data</li>
+      </ol>
+    </figure>
+  </div>
+  <details class="ec-peek">
+    <summary data-zh="深入一点：擦伤和无线干扰">Go deeper · Scratches and interference</summary>
+    <p data-zh="光盘把原本相邻的数据打散存放，叫交织。这样，一道划痕造成的错误会分散到几组，由各组纠错。">A CD stores nearby pieces apart. This is called interleaving. Damage from one scratch is spread across several groups. The code can repair errors in each group.</p>
+    <p data-zh="土耳其学者埃尔达尔·阿里坎发明了极化码。童文和华为团队参与了研究，推动它用于部分 5G 控制信号。">Turkish researcher Erdal Arıkan invented polar codes. Wen Tong and his Huawei colleagues helped develop them for some 5G control signals.</p>
+  </details>
   <div class="ec-films" id="videos">
     <h3 data-zh="看看真实场景">See it in action</h3>
     <p data-zh="两段英语短片。留意翻牌魔术的检查卡，以及旅行者号的地面天线。">Two films in English. Spot the check cards and Voyager’s ground antennas.</p>
@@ -294,7 +333,7 @@
           </summary>
           <div class="ec-film-player"></div>
         </details>
-        <p data-zh="视频：坎特伯雷大学计算机科学教育团队">Video by UC Computer Science Education</p>
+        <p class="lp-credit" data-noread data-zh="视频：坎特伯雷大学计算机科学教育团队">Video by UC Computer Science Education</p>
         <a href="https://www.youtube.com/watch?v=OXz64qCjZ6k" target="_blank" rel="noopener" data-zh="在 YouTube 观看（新标签页）">Watch on YouTube (new tab)</a>
       </article>
       <article class="ec-film">
@@ -305,7 +344,7 @@
           </summary>
           <div class="ec-film-player"></div>
         </details>
-        <p data-zh="视频：美国国家航空航天局喷气推进实验室">Video by NASA Jet Propulsion Laboratory</p>
+        <p class="lp-credit" data-noread data-zh="视频：美国国家航空航天局喷气推进实验室">Video by NASA Jet Propulsion Laboratory</p>
         <a href="https://www.youtube.com/watch?v=uJpJ79AxrzI" target="_blank" rel="noopener" data-zh="在 YouTube 观看（新标签页）">Watch on YouTube (new tab)</a>
       </article>
     </div>
@@ -314,7 +353,7 @@
 
 <section class="wrap ec-wrap" id="check" data-nav="Quiz" data-nav-zh="小测">
   <div class="sec-head ec-head">
-    <h2 data-zh="纠错小挑战">Can you catch the glitch?</h2>
+    <h2 data-zh="纠错小挑战">Error correction quiz</h2>
   </div>
   <div class="card quiz ec-quiz" id="quiz"></div>
   <button class="ec-btn ec-secondary" id="quiz-reset" type="button" hidden data-zh="重做小测">Restart quiz</button>
@@ -334,11 +373,18 @@
     <p data-zh="美国课外拓展：联系 CSTA 2-DA-07（数据编码）和 2-NI-04（网络传输协议）。">US enrichment links: CSTA 2-DA-07 (data encoding) and 2-NI-04 (network protocols).</p>
     <ul>
       <li><a href="https://www.csunplugged.org/en/topics/error-detection-and-correction/parity-magic/" data-zh="坎特伯雷大学 · 不插电的翻牌魔术">University of Canterbury · CS Unplugged Parity Magic</a></li>
+      <li><a href="https://onlinedocs.microchip.com/oxy/GUID-010260B4-17F3-4FE8-8E04-90F3705BF991-en-US-15/GUID-0E513134-A72C-4F19-A8EA-7558C1FE7357.html" data-zh="微芯科技 · 芯片怎样做奇偶校验">Microchip · Parity checks in a chip</a></li>
       <li><a href="https://web.mit.edu/6.02/www/f2014/handouts/L05_slides.pdf#page=8" data-zh="麻省理工学院 · 汉明码检查表">MIT · Hamming code check table</a></li>
       <li><a href="https://www.qrcode.com/en/about/error_correction.html" data-zh="DENSO WAVE · 二维码纠错">DENSO WAVE · QR error correction</a></li>
       <li><a href="https://www.qrcode.com/en/about/version.html" data-zh="DENSO WAVE · 二维码版本与容量">DENSO WAVE · QR versions and capacity</a></li>
       <li><a href="https://ntrs.nasa.gov/citations/20060042332" data-zh="美国国家航空航天局 · 里德—所罗门码与太空探索">NASA · Reed–Solomon codes and space exploration</a></li>
       <li><a href="https://csteachers.org/wp-content/uploads/2025/03/2017-csta-k12-computer-science-standards-al.pdf" data-zh="美国计算机科学教师协会 · 2017 年课程标准">CSTA · 2017 K–12 Computer Science Standards</a></li>
+      <li><a href="https://onlinelibrary.wiley.com/doi/10.1002/j.1538-7305.1950.tb00463.x" data-zh="理查德·汉明 · 1950 年论文">Richard Hamming · 1950 paper</a></li>
+      <li><a href="https://chipsalliance.github.io/Cores-VeeR-EH2/html/error-protection.html" data-zh="CHIPS 联盟 · 内存纠错">CHIPS Alliance · Memory error protection</a></li>
+      <li><a href="https://www.denso-wave.com/en/technology/vol1.html" data-zh="电装波动 · 二维码的诞生">DENSO WAVE · Developing the QR code</a></li>
+      <li><a href="https://jtw.beijing.gov.cn/zmhd/cjwt/202005/t20200515_1898501.html" data-zh="北京市交通委员会 · 公交地铁乘车码">Beijing transport authority · Transit QR codes</a></li>
+      <li><a href="https://www.huawei.com/cn/news/2018/7/Huawei-Dr-Erdal-Arikan-Polar-Codes/" data-zh="华为 · 极化码与 5G 背后的研究者">Huawei · Researchers behind polar coding for 5G</a></li>
+      <li><a href="https://www.etsi.org/deliver/etsi_ts/138200_138299/138212/17.02.00_60/ts_138212v170200p.pdf" data-zh="欧洲电信标准协会 · 5G 信道编码规范">ETSI · 5G channel coding specification</a></li>
     </ul>
     <p data-zh-html="二维码生成：<a href='error-correction/qrcode-LICENSE.txt'>qrcode-generator 1.4.4（MIT 许可）</a>。解码：<a href='error-correction/jsQR-LICENSE.txt'>jsQR 1.4.0（Apache 2.0 许可）</a>。">QR generation: <a href="error-correction/qrcode-LICENSE.txt">qrcode-generator 1.4.4 (MIT)</a>. Decoding: <a href="error-correction/jsQR-LICENSE.txt">jsQR 1.4.0 (Apache 2.0)</a>.</p>
   </details>

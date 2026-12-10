@@ -191,24 +191,44 @@ globalThis.ComplexScenes = (() => {
   }
 
   function sky(ctx, mode) {
-    const colors = mode === 'fish' ? ['#18535c', '#0c2d48'] : mode === 'swarm' ? ['#45445d', '#1f2b47'] : ['#31596a', '#161e39'];
-    terrain(ctx, colors, 593, '#e7f1ee44');
-    if (mode === 'birds') {
-      const moon = ctx.createRadialGradient(510, 82, 3, 510, 82, 122);
-      moon.addColorStop(0, '#edd4ad58');
-      moon.addColorStop(1, '#edd4ad00');
-      ctx.fillStyle = moon;
-      ctx.fillRect(0, 0, W, H);
-      dot(ctx, 510, 82, 30, '#f4deba');
-      dot(ctx, 524, 72, 30, '#4c6471');
+    if (mode !== 'birds') {
+      const colors = mode === 'fish' ? ['#18535c', '#0c2d48'] : ['#45445d', '#1f2b47'];
+      terrain(ctx, colors, 593, '#e7f1ee44');
+      return;
     }
-    for (let i = 0; i < 4; i++) {
+
+    const dusk = ctx.createLinearGradient(0, 0, 60, H);
+    dusk.addColorStop(0, '#101e37');
+    dusk.addColorStop(.48, '#263b56');
+    dusk.addColorStop(.76, '#685360');
+    dusk.addColorStop(1, '#c38b72');
+    ctx.fillStyle = dusk;
+    ctx.fillRect(0, 0, W, H);
+
+    const moon = ctx.createRadialGradient(506, 117, 17, 506, 117, 140);
+    moon.addColorStop(0, '#ffe2b588');
+    moon.addColorStop(.22, '#ffbc7b48');
+    moon.addColorStop(1, '#ffbc7b00');
+    ctx.fillStyle = moon;
+    ctx.fillRect(0, 0, W, H);
+    dot(ctx, 506, 117, 29, '#ffe8ba');
+    oval(ctx, 501, 112, 9, 4, '#ebbc8a66');
+    oval(ctx, 514, 126, 6, 3, '#ebbc8a66');
+
+    const rng = M.random(593);
+    for (let i = 0; i < 120; i++) {
+      const x = rng() * W, y = rng() * 240;
+      if (Math.hypot(x - 506, y - 117) > 35) dot(ctx, x, y, .3 + rng(), '#e7f1ee54');
+    }
+    for (let i = 0; i < 3; i++) {
       ctx.beginPath();
-      ctx.moveTo(0, 298 + i * 17);
-      ctx.bezierCurveTo(155, 316 - i * 5, 495, 338 + i * 2, 660, 245 + i * 25);
-      ctx.strokeStyle = '#adcfd833';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
+      ctx.moveTo(0, 290 + i * 17);
+      ctx.bezierCurveTo(126, 294 + i * 16, 191, 354 + i * 19, 342, 326 + i * 14);
+      ctx.bezierCurveTo(480, 302 + i * 9, 552, 269 + i * 20, W, 298 + i * 24);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.fillStyle = ['#4f495e', '#343d53', '#243347'][i];
+      ctx.fill();
     }
   }
 
@@ -227,6 +247,14 @@ globalThis.ComplexScenes = (() => {
     for (const a of model.agents) {
       const x = wrap(a.oldX + delta(a.oldX, a.x, W) * mix, W);
       const y = wrap(a.oldY + delta(a.oldY, a.y, H) * mix, H);
+      let from = [x, y];
+      if (!isSwarm) a.wake.forEach((to, i) => {
+        if (Math.abs(to[0] - from[0]) > 60 || Math.abs(to[1] - from[1]) > 60) return;
+        ctx.globalAlpha = .37 * (1 - i / a.wake.length);
+        line(ctx, [from, to], a.index === 0 ? '#ffebb9' : '#98e7df', a.index === 0 ? 2.8 : 1.3);
+        from = to;
+      });
+      ctx.globalAlpha = 1;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(Math.atan2(a.vy, a.vx));
@@ -238,8 +266,17 @@ globalThis.ComplexScenes = (() => {
         dot(ctx, 0, 0, 4.2, color);
         line(ctx, [[-7,0],[2,0]], color, 1.3);
       } else {
-        const wing = 8 + 2.4 * Math.sin((model.ticks + mix + a.index) / 3);
-        shape(ctx, [[12,0],[-7,-wing],[-2,0],[-7,wing]], color);
+        const wing = 7 + 3 * Math.sin((model.ticks + mix + a.index) / 3);
+        const points = [[11,0],[3,-1],[-3,-wing],[-10,-wing*.72],[-5,-1],[-9,0],
+          [-5,1],[-10,wing*.72],[-3,wing],[3,1]];
+        shape(ctx, points, color);
+        ctx.strokeStyle = '#071427';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        if (a.index === 0) {
+          ctx.lineWidth = 1.5;
+          oval(ctx, 0, 0, 17, 13, null, '#fff1c1');
+        }
       }
       ctx.restore();
     }

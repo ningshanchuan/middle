@@ -10,238 +10,299 @@
     words.push(pair);
     return pair;
   }
-  const glowCopy = {
-    before: text('Look through the plastic. The narrow glass vial holds one of the liquids.', '透过外面的塑料管，找找装着其中一种液体的玻璃小管。'),
-    after: text('Mixed. The inner glass vial has cracked. The outer tube stays sealed.', '已混合。里面的玻璃小管裂开了，外面的塑料管仍是密封的。'),
-    yes: text('You found it! The two liquids mix and react. Some energy escapes as light.', '猜对啦！两种液体混合后发生反应，部分能量以光的形式释放。'),
-    try: text('Bending cracks the vial. The glow starts when the two liquids mix and react.', '弯曲时，里面的小管裂开。两种液体混合、反应，才发出光。'),
-    dim: text('Glow is faint.', '光很微弱。'),
-    med: text('Glow is visible.', '还能看见光。'),
-    bright: text('Glow is bright.', '光很亮。'),
-    temperatures: [5, 10, 15, 20, 25, 30, 35].map(n => text(`${n} °C`, `${n} 摄氏度`)),
-    hours: Array.from({ length: 7 }, (_, n) => text(`${n} ${n === 1 ? 'hour' : 'hours'}`, `${n} 小时`))
+
+  const numberLabels = (max, en, zh) => Array.from({ length: max + 1 }, (_, n) => text(en(n), zh(n)));
+  const degrees = numberLabels(42, n => n + ' °C', n => n + ' 摄氏度');
+  const percent = numberLabels(100, n => n + '%', n => '百分之 ' + n);
+  const seconds = numberLabels(40, n => n + ' s', n => n + ' 秒');
+  const minutes = numberLabels(15, n => n + ' min', n => n + ' 分钟');
+  const hours = numberLabels(6, n => n + ' h', n => n + ' 小时');
+  const layers = numberLabels(3, n => n + (n === 1 ? ' layer' : ' layers'), n => n + ' 层');
+  const zoomLabels = Array.from({ length: 9 }, (_, i) => {
+    const zoom = 1 + i / 4;
+    return text(zoom + '×', zoom + ' 倍');
+  });
+  const brightness = numberLabels(100, n => 'Relative brightness ' + n + '%', n => '相对亮度 ' + n + '%');
+  const foamCopy = [
+    text('Peroxide starts breaking down.', '过氧化氢开始分解。'),
+    text('All three mixes release oxygen.', '三组都在放出氧气。'),
+    text('The iodide tower fills first.', '碘化钾组最先升到顶。'),
+    text('Two towers have reached the top.', '已有两组升到顶。'),
+    text('All three have released the same amount of oxygen.', '三组最终放出的氧气一样多。')
+  ];
+  const crystalCopy = [
+    text('The drops start to cool.', '两滴溶液开始降温。'),
+    text('Particles join the seed first.', '粒子先附着在晶种上。'),
+    text('New crystals also appear on the right.', '右边也长出了新的晶体。')
+  ];
+  const shapes = {
+    salt: text('Salt often grows in cubes.', '食盐晶体常呈立方体。'),
+    sugar: text('Rock candy can form slanted faces.', '冰糖晶体可以长出倾斜的晶面。'),
+    alum: text('Alum can grow with eight triangular faces.', '明矾可以长成有八个三角形晶面的晶体。'),
+    snow: text('This snowflake has six main branches.', '这片雪花有六条主枝。')
   };
-  const foamCopy = {
-    start: text('Watch the foam climb.', '看泡沫往上冲。'),
-    yes: text('Your pick wins this run! The iodide group releases oxygen fastest here.', '你猜的这组赢啦！这个模型里，碘化钾组放出氧气最快。'),
-    yeast: text('Yeast speeds things up. In this model, the iodide tower climbs even faster.', '酵母能让反应加快。这个模型里，碘化钾组的泡沫冲得更快。'),
-    early: text('All three start with equal amounts of hydrogen peroxide.', '三组起初的过氧化氢用量相同。'),
-    middle: text('The towers climb at different speeds. Actual speeds depend on the conditions.', '三座泡沫塔上升的快慢不同。实际速度取决于反应条件。'),
-    late: text('★ Same total oxygen, different speeds. The model uses foam height to show oxygen released.', '★ 氧气总量相同，放出的速度不同。模型用泡沫高度表示已放出的氧气量。'),
-    times: Array.from({ length: 41 }, (_, n) => text(`${n} ${n === 1 ? 'second' : 'seconds'}`, `${n} 秒`))
-  };
-  const crystalCopy = {
-    start: text('Watch the center of each drop as it cools.', '降温时，留意两滴液体的中心。'),
-    yes: text('Your pick grew first! Particles line up on the tiny crystal, called a seed.', '你猜的这滴长得快！粒子排列在小晶体上，这颗小晶体叫晶种。'),
-    try: text('See the crystal on the left? That tiny starter, called a seed, gives it a head start.', '看到左边的晶体了吗？那颗小晶体叫晶种，让左边先长了起来。'),
-    stages: [
-      text('Warm · Saturated', '温热 · 已饱和'), text('Just cooled', '刚降温'),
-      text('First growth', '开始生长'), text('Later', '过了一会儿')
-    ],
-    notes: [
-      text('Both warm drops hold as much dissolved alum as they can at this temperature.', '在这个温度下，两滴液体里溶解的明矾都达到了上限。'),
-      text('Cooling leaves extra alum dissolved for a while.', '降温后，多出来的明矾暂时还溶在水里。'),
-      text('Particles join the existing crystal on the left.', '左边的粒子开始附着在晶种上。'),
-      text('★ The right drop catches up. Its particles cluster into tiny crystals.', '★ 右边也开始生长了。粒子聚在一起，长出了小晶体。')
-    ],
-    grain: text('This speck is the grain before you zoom in.', '放大前，盐粒只是一个小亮点。'),
-    cube: text('You spotted the shape! Salt particles fit together in a repeating pattern.', '猜对啦！盐里的粒子按重复的规律排列。'),
-    branch: text('Six branches fit a snowflake. Zoomed in, this grain has flat faces like a die.', '六条枝像雪花。这粒盐放大后，有像骰子一样的平面。'),
-    shapes: {
-      salt: text('Look for three square faces, like the sides of a die.', '找找三个方形的面，像骰子朝向你的三面。'),
-      sugar: text('Look for slanted faces. Their angles reflect how sugar molecules fit together.', '找找斜斜的晶面。角度和糖分子的排列有关。'),
-      alum: text('Find the wide middle. Alum often looks like two pyramids joined at their bases.', '找找最宽的中间。明矾常长得像两个底面对接的四棱锥。'),
-      snow: text('Count six arms. They grow as water vapor joins the ice.', '数数六条枝。水蒸气遇上冰晶，直接凝成冰，枝条就长长了。')
-    }
-  };
-  const more = text('See the next step', '看下一步');
-  const exhibits = {
+  const growthCopy = {
     garden: {
-      name: text('Chemical garden', '化学花园'),
-      switchTo: text('Try the chemical garden', '试试化学花园'),
-      caption: text('Watch the colored grains on the bottom, then follow the tube tips.', '先看看底部的彩色颗粒，再跟着管尖看。'),
-      prompt: text('These grains can grow tubes like coral. What makes the tubes longer?', '这些颗粒能长出像珊瑚一样的细管。是什么让细管越长越长？'),
-      options: [text('A root pushes up', '根往上顶'), text('The coating breaks and reforms', '薄膜破裂，又重新形成')],
-      correct: 1,
-      yes: text('Yes. The wall can break and grow again.', '猜对了。管壁会破开，再长出新的一截。'),
-      try: text('It looks like a plant. The tube grows where its wall splits and reforms.', '看起来像植物。其实管壁破开又长好，细管就在这里变长。'),
+      caption: text('Follow the growing tube tips.', '留意小管顶端怎样往上长。'),
       steps: [
-        [text('The grains get a skin', '颗粒外裹上一层膜'), text('Two liquids meet. A solid forms where they touch. That solid is called a precipitate.', '两种液体在颗粒表面相遇，生成固体。这种固体叫沉淀。')],
-        [text('Water pushes in', '水往里渗'), text('Water crosses the skin. Pressure builds inside and the skin can split.', '水穿过薄膜，里面的压力变大，薄膜可能破裂。')],
-        [text('★ Tubes grow', '★ 细管变长'), text('Liquid escapes. It meets the outer liquid and forms more solid. The cycle repeats.', '里面的液体流出来，遇到外面的液体，又生成固体。接着再重复一遍。')]
+        text('Solid walls form around the salt.', '盐粒周围生成固体薄壁。'),
+        text('Water moves in. The walls break.', '水进入，薄壁破裂。'),
+        text('New solid forms at the tips.', '小管顶端生成新的固体。')
       ]
     },
     silver: {
-      name: text('Silver tree', '银树'),
-      switchTo: text('Try the silver tree', '试试银树'),
-      caption: text('Follow the branches on the copper. Watch for blue in the liquid.', '沿着铜丝看分枝，也留意液体有没有泛蓝。'),
-      prompt: text('A copper wire sits in clear liquid. Where will the silver tree sprout?', '一根铜丝泡在透明液体里。银树会从哪儿冒出来？'),
-      options: [text('On the copper', '铜丝表面'), text('Far from the copper', '远离铜丝的地方')],
-      correct: 0,
-      yes: text('Yes. The first silver appears right on the copper.', '猜对啦！银最先出现在铜丝上。'),
-      try: text('Watch the copper surface. The silver starts there.', '盯住铜丝表面。银就从那里开始长出。'),
+      caption: text('Follow the branches on the copper wire and watch the liquid turn blue.', '观察铜丝上的分枝，以及溶液怎样变蓝。'),
       steps: [
-        [text('Silver appears on copper', '铜丝上出现银'), text('Silver ions are charged particles in the liquid. They turn into solid silver at the copper surface.', '银离子是液体里带电的粒子。它们在铜丝表面变成固态银。')],
-        [text('The liquid turns blue', '溶液开始变蓝'), text('Copper atoms lose electrons. They enter the liquid as copper ions, giving it a blue tint.', '铜原子失去电子，变成铜离子进入液体，使液体泛蓝。')],
-        [text('★ Silver branches out', '★ 银长出分枝'), text('Silver crystals grow into branches. Copper took silver’s place in the liquid. This is a displacement reaction.', '银晶体长出了分枝。铜取代了液体里的银。这叫置换反应。')]
+        text('Copper meets dissolved silver ions.', '铜遇到溶液里的银离子。'),
+        text('Silver grows on the wire. Copper ions enter the liquid.', '银在铜丝上生长。铜离子进入溶液。'),
+        text('Silver branches spread. Copper ions color the liquid blue.', '银色分枝伸展开，铜离子让溶液显蓝色。')
       ]
     }
   };
-  const shownText = new WeakMap();
-  function fill(target, pair) {
-    const node = typeof target === 'string' ? $(target) : target;
+  const heatCopy = [
+    text('Both packs start at the same temperature.', '两个暖袋起初温度相同。'),
+    text('Without a sleeve, both packs cool at the same rate.', '都没有保温套时，两组冷却得一样快。'),
+    text('The test pack retains heat longer.', '测试组保暖更久。')
+  ];
+  const heatTarget = text('Target · 35 °C at ten minutes', '目标 · 十分钟后至少 35 摄氏度');
+  const heatAward = text('★ Target reached. Your sleeve keeps the pack warm.', '★ 达成目标。保温套留住了暖意。');
+
+  const shown = new WeakMap();
+  function fill(id, pair) {
+    const node = document.getElementById(id);
     const value = Lab.L(pair);
-    if (shownText.get(node) !== value) {
-      node.textContent = value;
-      shownText.set(node, value);
+    if (shown.get(node) === value && node.textContent) return;
+    shown.set(node, value);
+    node.textContent = value;
+  }
+  function updateRange(input, value, label) {
+    if (input.valueAsNumber !== value) input.value = value;
+    const spoken = Lab.L(label);
+    if (input.getAttribute('aria-valuetext') !== spoken) input.setAttribute('aria-valuetext', spoken);
+    fill(input.id + 'Value', label);
+  }
+
+  // Keep each preview finite and off the animation loop after leaving the viewport.
+  // Moving any control takes over the model immediately.
+  const previews = [];
+  function timeline(stage, id, button, previewStart, duration, render, finish = () => {}) {
+    const input = document.getElementById(id);
+    const end = Number(input.max);
+    let value = Number(input.value);
+    let frame = 0;
+    function stop() {
+      cancelAnimationFrame(frame);
+      frame = 0;
     }
-  }
-
-  function reveal(key, answered) {
-    $(`#${key}Predict`).hidden = answered;
-    $(`#${key}Result`).hidden = !answered;
-    $(`#${key}Reset`).hidden = !answered;
-  }
-
-  function focusQuietly(node) {
-    node.focus({ preventScroll: true });
-    const bounds = node.getBoundingClientRect();
-    if (bounds.bottom > window.innerHeight || bounds.top < 60) {
-      node.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    function show(at) {
+      value = at;
+      render(value, input);
     }
-  }
-
-  function answerFocus(key) {
-    const feedback = $(`#${key}Feedback`);
-    feedback.tabIndex = -1;
-    focusQuietly(feedback);
-  }
-
-  function valueOf(id, pair) {
-    fill(`#${id}Value`, pair);
-    $(`#${id}`).setAttribute('aria-valuetext', Lab.L(pair));
-  }
-
-  function play(duration, draw) {
-    let frame;
-    const start = performance.now();
-    function tick(now) {
-      const fraction = reducedMotion.matches ? 1 : Math.min(1, (now - start) / duration);
-      draw(fraction);
-      if (fraction < 1) frame = requestAnimationFrame(tick);
+    function play(from, user) {
+      stop();
+      if (reducedMotion.matches) {
+        show(end);
+        if (user) finish();
+        return;
+      }
+      const start = performance.now();
+      function step(now) {
+        const progress = clamp((now - start) / duration);
+        show(from + (end - from) * progress);
+        if (progress < 1) frame = requestAnimationFrame(step);
+        else {
+          frame = 0;
+          if (user) finish();
+        }
+      }
+      show(from);
+      frame = requestAnimationFrame(step);
     }
-    tick(start);
-    return () => cancelAnimationFrame(frame);
+    const preview = { stage: $(stage), played: false, stop, start: () => play(previewStart, false) };
+    previews.push(preview);
+    input.addEventListener('input', () => {
+      preview.played = true;
+      stop();
+      show(Number(input.value));
+      finish();
+    });
+    $(button).addEventListener('click', () => {
+      preview.played = true;
+      play(0, true);
+    });
+    return {
+      refresh: () => show(value),
+      takeOver() {
+        preview.played = true;
+        stop();
+      }
+    };
   }
 
-  let glowGuess = '';
-  let glowBent = false;
-  const glow = $('#glowDisplay');
+  const glowDisplay = $('#glowDisplay');
+  const glowTemp = $('#glowTemp');
+  const glowTime = $('#glowTime');
+  const glowCaptions = {
+    fresh: text('The intact glass vial keeps the two liquids apart.', '完整的玻璃小管把两种液体隔开。'),
+    lit: text('Watch the glow spread from the break in the inner glass vial.', '观察亮光怎样从玻璃小管裂开的地方向两端扩散。')
+  };
+  let glowMixed = true;
+  const glowPreview = {
+    stage: glowDisplay,
+    played: false,
+    stop: () => glowDisplay.classList.remove('igniting'),
+    start: () => glowDisplay.classList.add('igniting')
+  };
+  previews.push(glowPreview);
+
+  function watchExhibits() {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const exhibit = previews.find(item => item.stage === entry.target);
+        if (!entry.isIntersecting) exhibit.stop();
+        else if (!exhibit.played && !reducedMotion.matches) {
+          exhibit.played = true;
+          exhibit.start();
+        }
+      }
+    }, { threshold: [.3] });
+    previews.forEach(exhibit => observer.observe(exhibit.stage));
+    reducedMotion.addEventListener('change', ({ matches }) => {
+      if (matches) previews.forEach(exhibit => exhibit.stop());
+    });
+  }
+
   function paintGlow() {
-    const active = glowBent;
-    const temp = Number($('#glowTemp').value);
-    const hours = Number($('#glowTime').value);
-    const rate = .38 * Math.pow(2, (temp - 20) / 10);
-    const shine = active ? .93 * Math.sqrt(rate / 1.08 * Math.exp(-rate * hours)) : 0;
-    glow.classList.toggle('active', active);
-    glow.style.setProperty('--shine', shine.toFixed(3));
-    fill('#glowCaption', active ? glowCopy.after : glowCopy.before);
-    if (active) {
-      fill('#glowFeedback', glowGuess === 'mix' ? glowCopy.yes : glowCopy.try);
-      fill('#glowReading', shine > .49 ? glowCopy.bright : shine > .14 ? glowCopy.med : glowCopy.dim);
-    }
-    valueOf('glowTemp', glowCopy.temperatures[(temp - 5) / 5]);
-    valueOf('glowTime', glowCopy.hours[hours]);
+    const temp = Number(glowTemp.value);
+    const time = Number(glowTime.value);
+    // Model only. A warmer stick starts brighter and consumes its reactants faster.
+    const rate = 2 ** ((temp - 20) / 22);
+    const shine = .6 * rate * Math.exp(-.29 * rate * time);
+    const reading = glowMixed ? Math.round(100 * Math.min(1, shine)) : 0;
+    glowDisplay.classList.toggle('unmixed', !glowMixed);
+    glowDisplay.style.setProperty('--shine', reading / 100);
+    updateRange(glowTemp, temp, degrees[temp]);
+    updateRange(glowTime, time, hours[time]);
+    fill('glowReading', brightness[reading]);
+    fill('glowCaption', glowCaptions[glowMixed ? 'lit' : 'fresh']);
   }
-  $$('[data-glow-guess]').forEach(button => button.addEventListener('click', () => {
-    glowGuess = button.dataset.glowGuess;
-    $$('[data-glow-guess]').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
-    $('#glowBend').hidden = false;
-    focusQuietly($('#glowBend'));
+
+  [glowTemp, glowTime].forEach(input => input.addEventListener('input', () => {
+    glowPreview.played = true;
+    glowPreview.stop();
+    if (input === glowTime) glowMixed = true;
+    paintGlow();
   }));
-  $('#glowBend').onclick = () => {
-    glowBent = true;
-    reveal('glow', true);
+  $('#glowBend').addEventListener('click', () => {
+    glowPreview.played = true;
+    glowMixed = true;
+    glowTime.value = 0;
     paintGlow();
-    answerFocus('glow');
-  };
-  $('#glowReset').onclick = () => {
-    glowGuess = '';
-    glowBent = false;
-    $$('[data-glow-guess]').forEach(button => button.setAttribute('aria-pressed', 'false'));
-    $('#glowBend').hidden = true;
-    $('#glowTemp').value = 20;
-    $('#glowTime').value = 0;
-    $('#glowCompare').open = false;
-    $('#glowTemperatureWhy').hidden = true;
-    reveal('glow', false);
+    glowPreview.stop();
+    if (!reducedMotion.matches) {
+      // Restart the cutaway even when the student bends another fresh stick mid-animation.
+      void glowDisplay.offsetWidth;
+      glowPreview.start();
+    }
+  });
+  $('#glowReset').addEventListener('click', () => {
+    glowPreview.played = true;
+    glowPreview.stop();
+    glowMixed = false;
+    glowTime.value = 0;
     paintGlow();
-    focusQuietly($('[data-glow-guess]'));
-  };
-  $('#glowTemp').oninput = paintGlow;
-  $('#glowTime').oninput = () => {
-    paintGlow();
-    $('#glowTemperatureWhy').hidden = Number($('#glowTime').value) === 0;
-  };
+  });
+  $('.tube-wave', glowDisplay).addEventListener('animationend', glowPreview.stop);
 
   const foamTowers = $$('.foam-fill');
   const foamEnd = [38, 15, 5];
-  let foamGuess = null;
-  let foamRacing = false;
-  let stopFoam = () => {};
-  function paintFoam(seconds) {
+  const foam = timeline('#foam .ex-stage', 'foamTime', '#foamPlay', 0, 4200, (time, input) => {
     foamTowers.forEach((tower, i) => {
-      const step = Math.min(1, seconds / foamEnd[i]);
+      const step = Math.min(1, time / foamEnd[i]);
       tower.style.setProperty('--fill', 1 - (1 - step) ** 2);
     });
+    const state = time >= 38 ? 4 : time >= 15 ? 3 : time >= 5 ? 2 : time > 0 ? 1 : 0;
+    const shownTime = Math.round(time);
+    updateRange(input, shownTime, seconds[shownTime]);
+    fill('foamReading', foamCopy[state]);
+  });
+
+  const droplets = timeline('#crystals .ex-stage', 'crystalTime', '#crystalPlay', 22, 4000, (value, input) => {
+    crystalStage = value * .03;
+    crystalScene();
+    const shownValue = Math.round(value);
+    updateRange(input, shownValue, percent[shownValue]);
+    fill('crystalReading', crystalCopy[value < 30 ? 0 : value < 75 ? 1 : 2]);
+  });
+
+  function paintShape() {
+    const zoom = $('#shapeZoom');
+    shapeZoom = Number(zoom.value);
+    updateRange(zoom, shapeZoom, zoomLabels[(shapeZoom - 100) / 25]);
+    fill('shapeReading', shapes[shape]);
+    shapeScene();
   }
-  function foamLabels() {
-    const seconds = Number($('#foamTime').value);
-    valueOf('foamTime', foamCopy.times[seconds]);
-    fill('#foamReading', seconds >= 38 ? foamCopy.late : seconds > 0 ? foamCopy.middle : foamCopy.early);
-    if (foamGuess) {
-      fill('#foamFeedback', foamRacing ? foamCopy.start : foamGuess === '2' ? foamCopy.yes : foamCopy.yeast);
+
+  $('#shapeZoom').addEventListener('input', paintShape);
+  $$('[data-shape]').forEach(button => button.addEventListener('click', () => {
+    shape = button.dataset.shape;
+    $$('[data-shape]').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+    paintShape();
+  }));
+
+  const growth = timeline('#garden .ex-stage', 'gardenTime', '#gardenPlay', 33, 4000, (value, input) => {
+    exhibitGrowth = value * .03;
+    const { caption, steps } = growthCopy[exhibit];
+    const shownValue = Math.round(value);
+    updateRange(input, shownValue, percent[shownValue]);
+    fill('gardenCaption', caption);
+    fill('gardenReading', steps[value < 35 ? 0 : value < 58 ? 1 : 2]);
+    gardenScene();
+  });
+
+  [['#gardenMode', 'garden'], ['#silverMode', 'silver']].forEach(([id, key]) => {
+    $(id).addEventListener('click', () => {
+      growth.takeOver();
+      exhibit = key;
+      $('#gardenMode').setAttribute('aria-pressed', String(key === 'garden'));
+      $('#silverMode').setAttribute('aria-pressed', String(key === 'silver'));
+      growth.refresh();
+    });
+  });
+
+  const heatSleeve = $('#heatSleeve');
+  const packs = $$('.pack-lane');
+  let earnedStar = false;
+  // Newton-style cooling in a 20 °C room. The layer constants are illustrative.
+  const coolingRate = [.101, .065, .038, .024];
+  const packTemperature = (time, layer) => 20 + 22 * Math.exp(-coolingRate[layer] * time);
+  function checkHeatTarget() {
+    if (!earnedStar && Number($('#heatTime').value) >= 10 && packTemperature(10, Number(heatSleeve.value)) >= 35) {
+      earnedStar = true;
+      fill('heatStar', heatAward);
     }
   }
-  $$('[data-foam-guess]').forEach(button => button.addEventListener('click', () => {
-    foamGuess = button.dataset.foamGuess;
-    foamRacing = true;
-    reveal('foam', true);
-    $('#foamTime').value = 10;
-    foamLabels();
-    answerFocus('foam');
-    stopFoam = play(950, fraction => {
-      paintFoam(10 * (1 - (1 - fraction) ** 2));
-      if (fraction < 1) return;
-      foamRacing = false;
-      foamLabels();
-      $('#foamFinish').hidden = false;
+  const cooling = timeline('#heat .ex-stage', 'heatTime', '#heatPlay', 0, 3800, (time, input) => {
+    const layer = Number(heatSleeve.value);
+    const shownTime = Math.round(time);
+    updateRange(heatSleeve, layer, layers[layer]);
+    updateRange(input, shownTime, minutes[shownTime]);
+    [0, layer].forEach((count, i) => {
+      const temp = packTemperature(time, count);
+      fill(i === 0 ? 'packBare' : 'packCoat', degrees[Math.round(temp)]);
+      packs[i].style.setProperty('--warmth', (temp - 20) / 22);
     });
-  }));
-  $('#foamFinish').onclick = () => {
-    $('#foamTime').value = 40;
-    $('#foamFinish').hidden = true;
-    $('#foamTimeline').hidden = false;
-    paintFoam(40);
-    foamLabels();
-    focusQuietly($('#foamTime'));
-  };
-  $('#foamTime').oninput = () => {
-    stopFoam();
-    paintFoam(Number($('#foamTime').value));
-    foamLabels();
-  };
-  $('#foamReset').onclick = () => {
-    stopFoam();
-    foamGuess = null;
-    foamRacing = false;
-    $('#foamFinish').hidden = $('#foamTimeline').hidden = true;
-    $('#foamTime').value = 0;
-    $('#foamWhy').open = false;
-    reveal('foam', false);
-    paintFoam(0);
-    focusQuietly($('[data-foam-guess]'));
-  };
+    const sleeve = $('.pack', packs[1]);
+    sleeve.classList.toggle('sleeved', layer > 0);
+    sleeve.style.setProperty('--layers', layer);
+    fill('heatReading', heatCopy[time === 0 ? 0 : layer === 0 ? 1 : 2]);
+    fill('heatStar', earnedStar ? heatAward : heatTarget);
+  }, checkHeatTarget);
+  heatSleeve.addEventListener('input', () => {
+    cooling.takeOver();
+    cooling.refresh();
+    checkHeatTarget();
+  });
 
   const clamp = value => Math.max(0, Math.min(1, value));
   function sphere(ctx, x, y, r, edge, middle) {
@@ -301,7 +362,7 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(radius, radius);
-    ctx.strokeStyle = '#edfdffb8';
+    ctx.strokeStyle = '#edfdffdb';
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     ctx.lineWidth = .018;
@@ -333,14 +394,9 @@
     ctx.restore();
   }
 
-  let crystalGuess = '';
-  let crystalStage = 0;
-  let crystalCooling = false;
-  let stopCrystal = () => {};
-  let shape = 'salt';
-  let shapeGuess = '';
-  let shapeRadius = 5;
-  let stopShape = () => {};
+  let crystalStage = 1.8;
+  let shape = "salt";
+  let shapeZoom = 150;
   const shapeScene = scene('#shapeCanvas', (ctx, width, height) => {
     const x = width / 2;
     const y = height / 2;
@@ -352,7 +408,8 @@
     ctx.arc(x, y, Math.min(height / 2 - 6, 65), 0, 2 * Math.PI);
     ctx.stroke();
     ctx.setLineDash([]);
-    crystal(ctx, x, y, shapeRadius, shape);
+    const scale = Math.min(width, height) * (.13 + (shapeZoom - 100) / 870);
+    crystal(ctx, x, y, scale, shape);
   });
 
   const crystalScene = scene('#crystalCanvas', (ctx, width, height) => {
@@ -386,100 +443,8 @@
       }
     }
   });
-  function crystalLabels() {
-    const step = Number($('#crystalTime').value);
-    valueOf('crystalTime', crystalCopy.stages[step]);
-    fill('#crystalReading', crystalCopy.notes[step]);
-    if (crystalGuess) {
-      fill('#crystalFeedback', crystalCooling ? crystalCopy.start : crystalGuess === 'seed' ? crystalCopy.yes : crystalCopy.try);
-    }
-  }
-  function growDrops(step, duration, done) {
-    stopCrystal();
-    const initial = crystalStage;
-    stopCrystal = play(duration, fraction => {
-      crystalStage = initial + (step - initial) * (1 - (1 - fraction) ** 2);
-      crystalScene();
-      if (fraction === 1) done();
-    });
-  }
-  $$('[data-crystal-guess]').forEach(button => button.addEventListener('click', () => {
-    crystalGuess = button.dataset.crystalGuess;
-    crystalCooling = true;
-    reveal('crystal', true);
-    $('#crystalTime').value = 2;
-    crystalLabels();
-    answerFocus('crystal');
-    growDrops(2, 950, () => {
-      crystalCooling = false;
-      crystalLabels();
-      $('#crystalFinish').hidden = false;
-    });
-  }));
-  $('#crystalFinish').onclick = () => {
-    $('#crystalTime').value = 3;
-    $('#crystalFinish').hidden = true;
-    $('#crystalTimeline').hidden = false;
-    focusQuietly($('#crystalTime'));
-    growDrops(3, 430, crystalLabels);
-  };
-  $('#crystalTime').oninput = () => {
-    stopCrystal();
-    crystalStage = Number($('#crystalTime').value);
-    crystalScene();
-    crystalLabels();
-  };
-  $('#crystalReset').onclick = () => {
-    stopCrystal();
-    crystalGuess = '';
-    crystalCooling = false;
-    $('#crystalFinish').hidden = $('#crystalTimeline').hidden = true;
-    crystalStage = 0;
-    $('#crystalTime').value = 0;
-    $('#crystalWhy').open = false;
-    reveal('crystal', false);
-    crystalScene();
-    focusQuietly($('[data-crystal-guess]'));
-  };
-  function shapeLabels() {
-    fill('#shapeCaption', shapeGuess ? crystalCopy.shapes[shape] : crystalCopy.grain);
-    if (shapeGuess) fill('#shapeFeedback', crystalCopy[shapeGuess]);
-  }
-  function chooseShape(kind) {
-    shape = kind;
-    $$('[data-shape]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.shape === kind)));
-    shapeLabels();
-    stopShape();
-    stopShape = play(290, fraction => {
-      shapeRadius = 5 + 44 * (1 - (1 - fraction) ** 3);
-      shapeScene();
-    });
-  }
-  $$('[data-shape-guess]').forEach(button => button.addEventListener('click', () => {
-    shapeGuess = button.dataset.shapeGuess;
-    reveal('shape', true);
-    chooseShape('salt');
-    answerFocus('shape');
-  }));
-  $$('[data-shape]').forEach(button => button.addEventListener('click', () => chooseShape(button.dataset.shape)));
-  $('#shapeReset').onclick = () => {
-    shapeGuess = '';
-    stopShape();
-    shape = 'salt';
-    shapeRadius = 5;
-    $('#shapeMore').open = false;
-    reveal('shape', false);
-    shapeLabels();
-    shapeScene();
-    focusQuietly($('[data-shape-guess]'));
-  };
-
-  let exhibit = 'garden';
-  let exhibitStep = 0;
-  let exhibitGrowth = 0;
-  let exhibitGuess = -1;
-  let gardenUnlocked = false;
-  let stopGarden = () => {};
+  let exhibit = "garden";
+  let exhibitGrowth = 2.46;
   const gardenTubes = [
     { x: -.32, lean: -.15, rise: .62, phase: .8, light: '#a3e9ec', shade: '#388da4' },
     { x: -.17, lean: -.05, rise: .83, phase: 2, light: '#ecaee0', shade: '#8b519c' },
@@ -567,93 +532,13 @@
     if (exhibit === 'garden') drawGarden(ctx, width, height, left, top, bottom);
     else drawSilver(ctx, width, height, left, top, bottom);
   });
-  function gardenLabels() {
-    const data = exhibits[exhibit];
-    const answered = exhibitGuess >= 0;
-    reveal('garden', answered);
-    if (answered) {
-      const showFeedback = exhibit === 'garden' ? exhibitStep === 3 : exhibitStep === 1;
-      if (showFeedback) fill('#gardenFeedback', exhibitGuess === data.correct ? data.yes : data.try);
-      $('#gardenFeedback').hidden = !showFeedback;
-      fill('#gardenStep', data.steps[exhibitStep - 1][0]);
-      fill('#gardenReading', data.steps[exhibitStep - 1][1]);
-      $('#gardenNext').hidden = exhibitStep === 3;
-      fill('#gardenNext', more);
-    } else {
-      fill('#gardenStep', data.name);
-      fill('#gardenPrompt', data.prompt);
-      $$('[data-garden-guess]').forEach((button, i) => fill(button, data.options[i]));
+  function focusQuietly(node) {
+    node.focus({ preventScroll: true });
+    const bounds = node.getBoundingClientRect();
+    if (bounds.bottom > window.innerHeight || bounds.top < 60) {
+      node.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     }
-    fill('#gardenCaption', data.caption);
-    fill('#gardenSwitch', exhibits[exhibit === 'garden' ? 'silver' : 'garden'].switchTo);
-    $('#gardenSwitch').hidden = !gardenUnlocked;
   }
-  function resetGarden(returnFocus) {
-    stopGarden();
-    exhibitGuess = -1;
-    exhibitStep = exhibitGrowth = 0;
-    gardenLabels();
-    gardenScene();
-    if (returnFocus) focusQuietly($('[data-garden-guess]'));
-  }
-  function advanceGarden() {
-    stopGarden();
-    const initial = exhibitGrowth;
-    exhibitStep++;
-    gardenLabels();
-    stopGarden = play(550, fraction => {
-      exhibitGrowth = initial + (exhibitStep - initial) * (1 - (1 - fraction) ** 2);
-      gardenScene();
-    });
-  }
-  $('#gardenSwitch').onclick = () => {
-    exhibit = exhibit === 'garden' ? 'silver' : 'garden';
-    resetGarden(true);
-  };
-  $$('[data-garden-guess]').forEach(button => button.addEventListener('click', () => {
-    exhibitGuess = Number(button.dataset.gardenGuess);
-    gardenUnlocked = true;
-    advanceGarden();
-    focusGardenStep();
-  }));
-  function focusGardenStep() {
-    const heading = $('#gardenStep');
-    heading.tabIndex = -1;
-    focusQuietly(heading);
-  }
-  $('#gardenNext').onclick = () => {
-    advanceGarden();
-    focusGardenStep();
-  };
-  $('#gardenReset').onclick = () => resetGarden(true);
-
-  let heatGuess = '';
-  const heatCopy = {
-    start: text('Both start equally warm. The sleeve is like a coat for the pack.', '两个暖袋起初同样暖。保温套像给暖袋穿了一件外套。'),
-    end: text('Compare the temperatures after ten minutes in air at 20 °C, about room temperature.', '比较在 20 摄氏度左右的室温下，放了十分钟的两个暖袋。'),
-    yes: text('★ Your pick stays warmer. The sleeve keeps it 7 °C warmer in this model.', '★ 你猜的这组更暖。模型中，保温套让它的温度高了 7 摄氏度。'),
-    try: text('The pack with a sleeve cools slower. Compare the two temperatures.', '有保温套的暖袋冷得更慢。比比两组的温度。'),
-    temperatures: [42, 28, 35].map(n => text(`${n} °C`, `${n} 摄氏度`))
-  };
-  function paintHeat() {
-    const tested = Boolean(heatGuess);
-    reveal('heat', tested);
-    fill('#heatCaption', tested ? heatCopy.end : heatCopy.start);
-    fill('#packBare', heatCopy.temperatures[tested ? 1 : 0]);
-    fill('#packCoat', heatCopy.temperatures[tested ? 2 : 0]);
-    $$('.pack-lane').forEach((lane, i) => lane.style.setProperty('--warmth', tested ? [.36, .68][i] : .99));
-    if (tested) fill('#heatFeedback', heatGuess === 'coat' ? heatCopy.yes : heatCopy.try);
-  }
-  $$('[data-heat-guess]').forEach(button => button.addEventListener('click', () => {
-    heatGuess = button.dataset.heatGuess;
-    paintHeat();
-    answerFocus('heat');
-  }));
-  $('#heatReset').onclick = () => {
-    heatGuess = '';
-    paintHeat();
-    focusQuietly($('[data-heat-guess]'));
-  };
 
   const photoDescriptions = [
     text('Purple, green, orange, and blue glow sticks against black.', '黑色背景上，荧光棒发出紫、绿、橙、蓝四种颜色的光。'),
@@ -732,7 +617,9 @@
       copy.setAttribute('inert', '');
       document.body.append(copy);
       try {
-        const labels = $$('[data-zh], [data-zh-html]', copy).map(node => [node.textContent, lang]);
+        const labels = $$('[data-zh], [data-zh-html]', copy)
+          .filter(node => !node.closest('[data-noread]'))
+          .map(node => [node.textContent, lang]);
         const blocks = $$('p,li,h1,h2,h3,figcaption,.pline', copy).flatMap(node => {
           const units = Lab.readUnits(node);
           return units ? units.parts.map(part => [part, units.lang]) : [];
@@ -773,7 +660,7 @@
   ];
 
   Lab.ready(() => {
-    $$('.ex-btn, .ex-range span, .ex-range output, .media-line small, .safety a, .lp-credit a, .related a, .media-line a').forEach(node => node.classList.add('pline'));
+    $$('.safety a, .related a, .media-line a').forEach(node => node.classList.add('pline'));
     const snapshot = $('main').cloneNode(true);
     const quizText = quiz.flatMap(item => [item.q, ...item.options, item.explain]);
     const quizSet = new Set(quizText);
@@ -812,6 +699,7 @@
     const localPreview = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
     $('#oscillationLink').hidden = !localPreview && !Lab.subject?.topics.some(topic => topic.id === 'oscillating-reactions');
     setupQuiz();
+    watchExhibits();
     Lab.onLang(() => {
       $('.lab-vpanel')?.remove();
       navigationNames.forEach(([selector, pair]) => {
@@ -821,16 +709,20 @@
         if (node.hasAttribute('title')) node.title = Lab.L(pair);
         if (node.dataset.lang) node.setAttribute('aria-pressed', String(node.dataset.lang === Lab.lang));
       });
+
       paintGlow();
-      foamLabels();
-      crystalLabels();
-      shapeLabels();
-      gardenLabels();
-      paintHeat();
+      foam.refresh();
+      droplets.refresh();
+      paintShape();
+      growth.refresh();
+      cooling.refresh();
+      $$('[data-aria-zh]').forEach(node => {
+        node.dataset.ariaEn ??= node.getAttribute('aria-label');
+        node.setAttribute('aria-label', Lab.lang === 'zh' ? node.dataset.ariaZh : node.dataset.ariaEn);
+      });
       $$('main img').forEach((image, i) => { image.alt = Lab.L(photoDescriptions[i]); });
-      crystalScene();
-      shapeScene();
-      gardenScene();
+      // Lay out the annotations and the nav toggle in the same frame as the translation.
+      window.LabPinyin?.refresh();
     });
   });
 })();

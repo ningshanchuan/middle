@@ -28,6 +28,7 @@ window.OpticalArt = (() => {
       <linearGradient id="checker-cylinder"><stop stop-color="#6551a2"/><stop offset=".42" stop-color="#a690d1"/><stop offset="1" stop-color="#554180"/></linearGradient>
       <clipPath id="checker-edge"><polygon points="${polygon(edge)}"/></clipPath>
       <clipPath id="checker-band"><polygon points="${polygon(band)}"/></clipPath>
+      <clipPath id="checker-window"><rect x="${ax - 10}" width="0" height="220"/></clipPath>
     </defs>
     <rect width="360" height="220" fill="url(#checker-wall)"/>
     <ellipse cx="183" cy="191" rx="163" ry="19" fill="#9c85b7" opacity=".21"/>
@@ -40,12 +41,17 @@ window.OpticalArt = (() => {
     <path d="M207 35h34v47c0 10-34 10-34 0z" fill="url(#checker-cylinder)"/>
     <ellipse cx="224" cy="35" rx="17" ry="7" fill="#b9a6df"/>
     <ellipse cx="224" cy="35" rx="13" ry="5" fill="none" stroke="#d9caf3" stroke-opacity=".7"/>
-    <g class="vision-reveal-mark">
-      <path d="M${ax} ${ay}L${bx} ${by}" stroke="#dcd1ed" stroke-width="25" stroke-linecap="round"/>
+    <g clip-path="url(#checker-window)">
       <path d="M${ax} ${ay}L${bx} ${by}" stroke="${sample}" stroke-width="20" stroke-linecap="round"/>
     </g>
     ${marker(ax, ay, 'A')}${marker(bx, by, 'B')}
     ${label(ax, ay, 'A', '#fff')}${label(bx, by, 'B', '#fff')}`;
+  }
+
+  function setChecker(svg, percent) {
+    const [left] = point([1.5, 1.5]);
+    const [right] = point([4.5, 3.5]);
+    svg.querySelector('#checker-window rect').setAttribute('width', (right - left + 20) * percent / 100);
   }
 
   function lines() {
@@ -78,7 +84,7 @@ window.OpticalArt = (() => {
   function circles() {
     const neighbors = (x, orbit, radius, count) => Array.from({length: count}, (_, i) => {
       const t = Math.PI * 2 * i / count + Math.PI / 6;
-      return `<circle cx="${x + orbit * Math.cos(t)}" cy="${105 + orbit * Math.sin(t)}" r="${radius}"/>`;
+        return `<circle cx="${x + orbit * Math.cos(t)}" cy="${105 + orbit * Math.sin(t)}" r="${radius}" data-radius="${radius}"/>`;
     }).join('');
     return `<rect width="360" height="220" fill="#f3eaf5"/>
     <g class="vision-context" fill="#b8a5d4" stroke="#a18bc3" stroke-width="1.2">
@@ -89,6 +95,12 @@ window.OpticalArt = (() => {
       <path d="M91 85H269M91 125H269"/>
     </g>
     ${pair(196)}`;
+  }
+
+  function setNeighbors(svg, percent) {
+    svg.querySelectorAll('[data-radius]').forEach(circle => {
+      circle.setAttribute('r', Number(circle.dataset.radius) * percent / 100);
+    });
   }
 
   function color() {
@@ -172,7 +184,7 @@ window.OpticalArt = (() => {
       <linearGradient id="signal-wash" x2="1" y2="1"><stop stop-color="#e5dbf6"/><stop offset="1" stop-color="#f6ece2"/></linearGradient>
       <marker id="signal-arrow" markerWidth="6" markerHeight="6" refX="4.8" refY="3" orient="auto"><path d="M0 0l6 3-6 3z" fill="#79518b"/></marker>
     </defs>
-    <rect width="360" height="145" fill="url(#signal-wash)"/>
+    <rect width="360" height="160" fill="url(#signal-wash)"/>
     <path d="M0 119h360" stroke="#aa94c3" stroke-opacity=".32"/>
     <ellipse cx="61" cy="117" rx="29" ry="5" fill="#b691b5" opacity=".38"/>
     <g id="signal-ball">
@@ -186,6 +198,9 @@ window.OpticalArt = (() => {
     <g id="signal-brain" fill="#d5bddc" stroke="#6b4b83" stroke-width="2.2" stroke-linecap="round">
       <path d="M255 77c-7-13 1-29 14-31 7-13 21-12 28-5 12-2 26 6 28 18 12 12 3 29-11 30-9 11-21 5-25 2-10 4-22-1-24-8-4-1-8-3-10-6z"/>
       <path d="M292 42q-8 8-2 16m-20-10q-3 7 5 14m24-6q10-3 16 5m-46 15q9-10 18-3m8 15q-4-9 4-15" fill="none"/>
+    </g>
+    <g class="signal-labels" aria-hidden="true">
+      ${label(60, 138, '')}${label(174, 138, '')}${label(291, 138, '')}
     </g>`;
   }
 
@@ -212,5 +227,5 @@ window.OpticalArt = (() => {
   function icon(id) {
     return `<svg class="vision-icon" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icons[id]}</svg>`;
   }
-  return {draw, setLine, icon, signal, video};
+  return {draw, setChecker, setLine, setNeighbors, icon, signal, video};
 })();

@@ -4,14 +4,6 @@
   const $ = id => document.getElementById(id);
   const pair = (en, zh) => ({ en, zh });
   const text = {
-    ready: pair('Ready', '就绪'),
-    clockRunning: pair('Follow both flashes back to the lower mirror.', '跟着两道光，看看它们何时回到下方的镜子。'),
-    trainSame: pair('Now compare. The platform clocks measure a longer bounce.', '对比一下。站台上的钟测出这次往返用时更长。'),
-    trainLonger: pair('You called it! The platform clocks measure a longer bounce.', '猜对了！站台上的钟测出这次往返用时更长。'),
-    clockTie: pair('Both clocks agree when the train is parked.', '列车停着时，两边测出的用时相同。'),
-    clockLonger: pair('The flash takes longer to return in the platform view.', '在站台上测得的往返用时更长。'),
-    clockWhy: pair('The diagonal path is longer. Light travels at the same speed in both views. This extra time is called time dilation.', '斜着走的路更长。两个视角测得的光速相同。站台上测得用时变长，这叫时间膨胀。'),
-    clockWhyParked: pair('Both views show the same path. Slide to give the train some speed.', '两边看到的光路相同。拖动滑块，让列车开起来。'),
     clockResult: pair('One tick takes {cabin} on board and {platform} on the platform.', '一格用时：车厢内 {cabin}，站台上 {platform}。'),
     trainGoal: pair('★ You found it! The platform tick is within 0.1 ns of 2 ns.', '★ 找到了！站台测得的一格用时与 2 纳秒相差不到 0.1 纳秒。'),
     trainLow: pair('Aim for 2 ns. Slide faster to stretch the platform tick.', '目标是 2 纳秒。再快一点，站台测得的一格会更长。'),
@@ -23,29 +15,13 @@
     elapsed: pair('{n} years passed', '过了 {n} 年'),
     gap: pair('{n} years', '{n} 年'),
     destination: pair('{star} · {distance} light-years', '{star} · {distance} 光年'),
-    flight: pair('Follow Lin’s ship out and back. The bars compare time passed.', '跟着小林的飞船飞个来回。看看两条计时条走了多远。'),
-    twinSame: pair('Surprise! Lin comes back younger than Yu.', '结果出乎意料：小林回来时比小雨更年轻。'),
-    twinTraveler: pair('You picked Lin! Her clock records less time on the round trip.', '你猜中了！小林的表在这次往返中走过的时间更短。'),
-    twinReunion: pair('Reunited! Compare their ages below.', '重逢啦！看看两人的年龄差了多少。'),
-    tripPreview: pair('At this speed, Yu ages by {earth} years and Lin by {ship} years.', '这个速度下，小雨长大 {earth} 岁，小林长大 {ship} 岁。'),
-    lengthShorter: pair('You called it! At this speed the platform measures just 60 meters.', '猜对了！这个速度下，站台上量出来只有 60 米。'),
-    lengthSame: pair('A rider measures 100 meters. At this speed the platform measures just 60 meters.', '乘客量得 100 米。这个速度下，站台上量出来只有 60 米。'),
-    lengthMeasured: pair('The marks show where both ends are at the same instant.', '两道刻线标出同一时刻车头和车尾的位置。'),
     measuredLength: pair('Platform reading · {n} m', '站台读数 · {n} 米'),
     energy: pair('Total energy · {n}× the train’s energy at rest', '总能量 · 列车静止时能量的 {n} 倍'),
-    satLead: pair('You got it! The diamond shows the satellite clock pulling ahead.', '猜对了！菱形向右移，表示卫星钟走快了。'),
-    satLag: pair('Motion does slow the clock. The boost from weaker gravity is bigger.', '运动确实让钟变慢，但高处引力较弱，钟走快的效应更大。'),
-    satCompare: pair('The diamond shows the offset after one day.', '菱形标出一天后累积的时间偏差。'),
-    satFixed: pair('★ Clocks aligned! The rate correction balances this drift.', '★ 对齐了！速率修正抵消了这项偏差。'),
-    satReleased: pair('Correction off. The satellite clock pulls ahead again.', '校正已关闭。卫星钟又走在前面了。'),
     satFixedNet: pair('Clocks in sync · 0 microseconds apart', '两钟同步 · 相差 0 微秒'),
     satAheadNet: pair('Satellite ahead by {n} microseconds after one day', '一天后，卫星钟比地面钟快 {n} 微秒'),
     satEffect: pair('{sign}{n} microseconds per day', '每天 {sign}{n} 微秒'),
-    satRange: pair('One signal’s range drifts by {km} km · about {fields} soccer fields', '一颗卫星的信号测距偏差：{km} 千米，约合 {fields} 个足球场的长度'),
+    satRange: pair('One signal’s range error · {km} km', '单颗卫星的信号测距偏差 · {km} 千米'),
     satZero: pair('Range drift from this effect · 0 km', '这项效应造成的测距偏差 · 0 千米'),
-    muonFew: pair('Surprise! Plenty make it. Squares mark the particles that reach the detector.', '结果出乎意料：抵达的缪子还不少。小方块标出到达探测器的缪子。'),
-    muonSome: pair('Good estimate! Squares mark the particles that reach the detector.', '估得真准！小方块标出到达探测器的缪子。'),
-    muonCompare: pair('Compare the squares at the detector with the last shower.', '和上一场缪子雨比一比，看看有几个小方块到达了探测器。'),
     muonArrival: pair('About {n} out of 100 arrive', '每 100 个缪子，约有 {n} 个到达'),
     muonGround: pair('Average distance: {n} km. With no time dilation, it would be {plain} km.', '平均飞行距离是 {n} 千米。如果没有时间膨胀，平均只能飞 {plain} 千米。'),
     muonRide: pair('The ground rushes toward the muon. The moving 10 km gap measures just {n} km.', '地面迎着缪子冲过来。跟着缪子量，这段原本 10 千米的距离只有 {n} 千米。'),
@@ -72,39 +48,32 @@
     const wording = key ? localized(text[key], variables) : '';
     if ($(id).textContent !== wording) $(id).textContent = wording;
   };
-  const visible = (ids, show) => ids.forEach(id => { $(id).hidden = !show; });
-  const options = (attribute, handler) => document.querySelectorAll('[' + attribute + ']').forEach(button => {
-    button.addEventListener('click', () => handler(button.getAttribute(attribute), document.activeElement === button));
-  });
-  const focus = id => $(id).focus({ preventScroll: true });
-  const resetFocus = game => document.querySelector('[data-' + game + '-guess]').focus({ preventScroll: true });
   const progressBar = (id, fraction) => { $(id).style.transform = 'scaleX(' + fraction + ')'; };
+  const trainSpeed = $('trainSpeed');
+  const challengeSpeed = $('challengeSpeed');
+  const trainPause = $('trainPause');
+  const cabinCanvas = $('trainCabin');
+  const platformCanvas = $('trainStation');
+  const plotCanvas = $('gammaPlot');
 
-  function sliderValue(inputId, outputId) {
-    const value = $(inputId).value;
-    $(outputId).textContent = value + '%';
-    $(inputId).setAttribute('aria-valuetext', localized(text.speedValue, { n: value }));
+  function sliderValue(input, outputId) {
+    $(outputId).textContent = input.value + '%';
+    input.setAttribute('aria-valuetext', localized(text.speedValue, { n: input.value }));
   }
 
-  function closeOptions(id) {
-    $(id).open = false;
-    $(id).querySelectorAll('details').forEach(detail => { detail.open = false; });
-  }
-
-  function playback(milliseconds, update, done) {
-    let frame = 0;
+  function playback(duration, update, done) {
     if (motionPreference.matches) {
       update(1);
-      done();
+      done?.();
       return () => {};
     }
+    let frame;
     const start = performance.now();
     function tick(now) {
-      const fraction = Math.max(0, Math.min(1, (now - start) / milliseconds));
-      const position = motionPreference.matches ? 1 : fraction;
-      update(position);
-      if (position < 1) frame = requestAnimationFrame(tick);
-      else done();
+      const progress = motionPreference.matches ? 1 : Math.min(1, (now - start) / duration);
+      update(progress);
+      if (progress < 1) frame = requestAnimationFrame(tick);
+      else done?.();
     }
     update(0);
     frame = requestAnimationFrame(tick);
@@ -112,95 +81,98 @@
   }
 
   function watchSize(element, redraw) {
-    let frame;
-    new ResizeObserver(() => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(redraw);
-    }).observe(element);
+    new ResizeObserver(redraw).observe(element);
   }
 
-  const clock = { fraction: 0, feedback: '', complete: false, cancel: () => {} };
-  const cabinCanvas = $('trainCabin');
-  const platformCanvas = $('trainStation');
-  const plotCanvas = $('gammaPlot');
+  const clock = { fraction: 1, inView: false, paused: false, announced: false, timer: 0, cancel: () => {} };
+
   function drawClock() {
-    const beta = percent($('trainSpeed'));
-    const cabinFraction = Math.min(1, clock.fraction * gamma(beta));
-    draw(cabinCanvas, platformCanvas, beta, cabinFraction, clock.fraction);
-    progressBar('cabinProgress', cabinFraction);
+    const beta = percent(trainSpeed);
+    const cabin = Math.min(1, clock.fraction * gamma(beta));
+    draw(cabinCanvas, platformCanvas, beta, cabin, clock.fraction);
+    progressBar('cabinProgress', cabin);
     progressBar('stationProgress', clock.fraction);
-    if (cabinFraction === 1 && !clock.complete) {
-      tell('trainTime', 'nanoseconds', { n: '1.00' });
-      cabinCanvas.parentElement.classList.remove('is-running');
-    }
   }
   function drawPlot() {
-    if ($('trainMore').open) plot(plotCanvas, percent($('trainSpeed')));
+    if ($('trainMore').open) plot(plotCanvas, percent(trainSpeed));
   }
   function clockWords() {
-    const factor = gamma(percent($('trainSpeed')));
-    const cabin = { n: '1.00' };
+    const factor = gamma(percent(trainSpeed));
     const platform = { n: num(factor, 2) };
-    sliderValue('trainSpeed', 'trainRate');
-    tell('trainTime', clock.complete ? 'nanoseconds' : 'ready', cabin);
-    tell('stationTime', clock.complete ? 'nanoseconds' : 'ready', platform);
-    cabinCanvas.parentElement.classList.toggle('is-running', !clock.complete && Boolean(clock.feedback));
-    platformCanvas.parentElement.classList.toggle('is-running', !clock.complete && Boolean(clock.feedback));
-    tell('trainFeedback', clock.feedback);
-    tell('trainAnnounce', clock.complete ? 'clockResult' : '', {
-      cabin: localized(text.nanoseconds, cabin), platform: localized(text.nanoseconds, platform)
-    });
-    tell('trainReason', factor === 1 ? 'clockWhyParked' : 'clockWhy');
+    sliderValue(trainSpeed, 'trainRate');
+    sliderValue(challengeSpeed, 'challengeRate');
+    tell('trainTime', 'nanoseconds', { n: '1.00' });
+    tell('stationTime', 'nanoseconds', platform);
     tell('gammaNow', 'multiplier', platform);
     const target = Math.abs(factor - 2) <= .1 ? 'trainGoal' : factor < 2 ? 'trainLow' : 'trainHigh';
     tell('trainChallenge', target);
     $('trainChallenge').classList.toggle('earned', target === 'trainGoal');
   }
-  function sendFlash(guess, moveFocus) {
+  function announceClock() {
+    clock.announced = true;
+    tell('trainAnnounce', 'clockResult', {
+      cabin: $('trainTime').textContent, platform: $('stationTime').textContent
+    });
+  }
+  function stopClock() {
+    clearTimeout(clock.timer);
     clock.cancel();
-    Object.assign(clock, { fraction: 0, feedback: 'clockRunning', complete: false });
-    $('trainPredict').hidden = true;
-    $('trainTools').hidden = false;
-    if (moveFocus) focus('trainReplay');
-    clockWords();
-    const factor = gamma(percent($('trainSpeed')));
-    clock.cancel = playback(650 * factor, fraction => {
+  }
+  function queueFlash(delay) {
+    if (clock.inView && !clock.paused && !motionPreference.matches && !document.hidden) {
+      clock.timer = setTimeout(sendFlash, delay);
+    }
+  }
+  function sendFlash(announce = false) {
+    stopClock();
+    clock.cancel = playback(850 * gamma(percent(trainSpeed)), fraction => {
       clock.fraction = fraction;
       drawClock();
     }, () => {
-      clock.complete = true;
-      clock.feedback = guess === 'platform' ? 'trainLonger' : guess === 'same' ? 'trainSame' : factor === 1 ? 'clockTie' : 'clockLonger';
-      $('trainWhy').hidden = false;
-      clockWords();
-      drawPlot();
+      if (announce) announceClock();
+      queueFlash(950);
     });
   }
-  options('data-train-guess', sendFlash);
-  $('trainReplay').addEventListener('click', () => sendFlash());
-  $('trainSpeed').addEventListener('input', () => {
-    clock.cancel();
-    Object.assign(clock, { complete: true, fraction: 1, feedback: Number($('trainSpeed').value) ? 'clockLonger' : 'clockTie' });
+  function refreshAutoplay() {
+    stopClock();
+    queueFlash(0);
+  }
+  function syncMotionPreference() {
+    trainPause.disabled = motionPreference.matches;
+    clock.fraction = 1;
     drawClock();
-    clockWords();
-    drawPlot();
+    refreshAutoplay();
+  }
+  $('trainReplay').addEventListener('click', () => sendFlash(true));
+  trainPause.addEventListener('click', () => {
+    clock.paused = !clock.paused;
+    trainPause.setAttribute('aria-pressed', String(clock.paused));
+    refreshAutoplay();
   });
-  $('trainReset').addEventListener('click', () => {
-    clock.cancel();
-    Object.assign(clock, { fraction: 0, feedback: '', complete: false });
-    $('trainSpeed').value = 80;
-    $('trainPredict').hidden = false;
-    closeOptions('trainMore');
-    visible(['trainTools', 'trainWhy'], false);
-    clockWords();
-    drawClock();
-    resetFocus('train');
-  });
+  motionPreference.addEventListener('change', syncMotionPreference);
+  document.addEventListener('visibilitychange', refreshAutoplay);
+  for (const speed of [trainSpeed, challengeSpeed]) {
+    speed.addEventListener('input', () => {
+      stopClock();
+      trainSpeed.value = challengeSpeed.value = speed.value;
+      clock.fraction = 1;
+      clockWords();
+      drawClock();
+      drawPlot();
+    });
+    speed.addEventListener('change', () => {
+      announceClock();
+      queueFlash(420);
+    });
+  }
   watchSize(cabinCanvas, drawClock);
+  watchSize(platformCanvas, drawClock);
   watchSize(plotCanvas, drawPlot);
   $('trainMore').addEventListener('toggle', drawPlot);
 
-  const twins = { feedback: '', progress: 0, cancel: () => {} };
+  const twins = { progress: 1, cancel: () => {} };
   const starSelect = $('tripStar');
+  const tripSpeed = $('tripSpeed');
   stars.forEach((star, index) => starSelect.add(new Option(Lab.L(star.name), index)));
 
   function tripTimes(star, beta) {
@@ -214,99 +186,54 @@
     $('tripShip').classList.toggle('homebound', progress > .5 && progress < 1);
     $('tripShip').classList.toggle('in-flight', progress > 0 && progress < 1);
     progressBar('earthProgress', progress);
-    progressBar('shipProgress', progress / gamma(percent($('tripSpeed'))));
+    progressBar('shipProgress', progress / gamma(percent(tripSpeed)));
   }
   function twinWords() {
-    stars.forEach((star, index) => { starSelect.options[index].text = Lab.L(star.name); });
     const star = stars[starSelect.selectedIndex];
-    const { earth, ship } = tripTimes(star, percent($('tripSpeed')));
+    const { earth, ship } = tripTimes(star, percent(tripSpeed));
     tell('tripDestination', 'destination', { star: Lab.L(star.name), distance: star.distance });
     $('tripStarArt').style.setProperty('--star', star.color);
-    sliderValue('tripSpeed', 'tripRate');
+    sliderValue(tripSpeed, 'tripRate');
     tell('earthAge', 'age', { n: num(14 + earth, 1) });
     tell('shipAge', 'age', { n: num(14 + ship, 1) });
     tell('earthYears', 'elapsed', { n: num(earth, 1) });
     tell('shipYears', 'elapsed', { n: num(ship, 1) });
     tell('ageGap', 'gap', { n: num(earth - ship, 1) });
-    tell('tripPreview', 'tripPreview', { earth: num(earth, 1), ship: num(ship, 1) });
-    tell('tripFeedback', twins.feedback);
   }
-  function fly(guess, moveFocus) {
+  function fly() {
     twins.cancel();
-    twins.feedback = 'flight';
-    $('tripPredict').hidden = true;
-    $('tripActions').hidden = false;
-    if (moveFocus) focus('tripReplay');
-    twinWords();
-    twins.cancel = playback(1650, progress => {
+    twins.cancel = playback(2500, progress => {
       twins.progress = progress;
       twinRoute();
-    }, () => {
-      twins.feedback = guess === 'traveler' ? 'twinTraveler' : guess === 'same' ? 'twinSame' : 'twinReunion';
-      $('tripResults').hidden = false;
-      twinWords();
     });
   }
-  options('data-trip-guess', fly);
-  $('tripReplay').addEventListener('click', () => fly());
-  starSelect.addEventListener('change', () => fly());
-  $('tripSpeed').addEventListener('input', () => {
-    twins.cancel();
-    Object.assign(twins, { progress: 1, feedback: 'twinReunion' });
-    twinRoute();
+  $('tripReplay').addEventListener('click', fly);
+  starSelect.addEventListener('change', () => {
     twinWords();
+    fly();
   });
-  $('tripReset').addEventListener('click', () => {
+  tripSpeed.addEventListener('input', () => {
     twins.cancel();
-    Object.assign(twins, { progress: 0, feedback: '' });
-    $('tripSpeed').value = 80;
-    starSelect.selectedIndex = 0;
-    closeOptions('tripOptions');
-    visible(['tripActions', 'tripResults'], false);
-    $('tripPredict').hidden = false;
+    twins.progress = 1;
     twinRoute();
     twinWords();
-    resetFocus('trip');
   });
 
-  let rulerResult = '';
   function rulerWords() {
-    const factor = gamma(percent($('lengthSpeed')));
-    sliderValue('lengthSpeed', 'lengthRate');
-    $('rulerArt').style.setProperty('--ruler-width', (rulerResult ? 100 / factor : 100) + '%');
-    $('rulerArt').classList.toggle('is-measured', Boolean(rulerResult));
-    const reading = { n: num(100 / factor, 1) };
-    tell('rulerLength', 'measuredLength', reading);
-    tell('rulerPreview', 'measuredLength', reading);
+    const speed = $('lengthSpeed');
+    const factor = gamma(percent(speed));
+    sliderValue(speed, 'lengthRate');
+    $('rulerArt').style.setProperty('--ruler-width', 100 / factor + '%');
+    tell('rulerLength', 'measuredLength', { n: num(100 / factor, 1) });
     tell('energyNow', 'energy', { n: num(factor, 2) });
-    progressBar('energyBar', Math.min(1, factor / gamma(.99)));
-    tell('lengthFeedback', rulerResult);
+    progressBar('energyBar', factor / gamma(.99));
   }
-  options('data-length-guess', (guess, moveFocus) => {
-    rulerResult = guess === 'shorter' ? 'lengthShorter' : 'lengthSame';
-    rulerWords();
-    visible(['lengthTools', 'lengthWhy'], true);
-    $('lengthPredict').hidden = true;
-    if (moveFocus) focus('lengthReset');
-  });
-  $('lengthSpeed').addEventListener('input', () => {
-    rulerResult = 'lengthMeasured';
-    rulerWords();
-  });
-  $('lengthReset').addEventListener('click', () => {
-    rulerResult = '';
-    $('lengthSpeed').value = 80;
-    rulerWords();
-    visible(['lengthTools', 'lengthWhy'], false);
-    closeOptions('lengthMore');
-    $('lengthPredict').hidden = false;
-    resetFocus('length');
-  });
+  $('lengthSpeed').addEventListener('input', rulerWords);
 
-  let satResult = '';
   let corrected = false;
   function satelliteWords() {
-    const { motion, gravity } = satellites[$('satSystem').value];
+    const system = $('satSystem').value;
+    const { motion, gravity } = satellites[system];
     const offset = motion + gravity;
     const km = offset * cKmPerMicrosecond;
     tell('satMotion', 'satEffect', { sign: '−', n: num(-motion, 2) });
@@ -314,49 +241,30 @@
     tell('satNet', corrected ? 'satFixedNet' : 'satAheadNet', { n: num(offset, 2) });
     $('satMarker').style.left = (26 + (corrected ? 0 : offset * 1.35)) + '%';
     $('satSync').classList.toggle('aligned', corrected);
-    $('orbitArt').classList.toggle('beidou', $('satSystem').value === 'beidou');
-    tell('satDistance', corrected ? 'satZero' : 'satRange', { km: num(km, 1), fields: num(km / .105) });
+    $('orbitArt').classList.toggle('beidou', system === 'beidou');
+    tell('satDistance', corrected ? 'satZero' : 'satRange', { km: num(km, 2) });
     $('satCorrect').setAttribute('aria-pressed', String(corrected));
-    tell('satFeedback', corrected ? 'satFixed' : satResult);
+  }
+
+  function animateClass(element, name) {
+    element.classList.remove(name);
+    void element.offsetWidth;
+    element.classList.add(name);
   }
   function ping() {
-    const art = $('orbitArt');
-    art.classList.remove('sending');
-    void art.offsetWidth;
-    art.classList.add('sending');
+    animateClass($('orbitArt'), 'sending');
   }
-  options('data-sat-guess', (guess, moveFocus) => {
-    satResult = guess === 'lead' ? 'satLead' : 'satLag';
-    visible(['satTools', 'satResults', 'satSync'], true);
-    $('satPredict').hidden = true;
-    satelliteWords();
-    ping();
-    if (moveFocus) focus('satCorrect');
-  });
   $('satSystem').addEventListener('change', () => {
-    satResult = 'satCompare';
     satelliteWords();
     ping();
   });
   $('satCorrect').addEventListener('click', () => {
     corrected = !corrected;
-    satResult = 'satReleased';
     satelliteWords();
     ping();
   });
-  $('satReset').addEventListener('click', () => {
-    satResult = '';
-    corrected = false;
-    $('satSystem').value = 'gps';
-    $('satPredict').hidden = false;
-    visible(['satTools', 'satResults', 'satSync'], false);
-    closeOptions('satMore');
-    $('orbitArt').classList.remove('sending');
-    satelliteWords();
-    resetFocus('sat');
-  });
 
-  let muonResult = '';
+  const muonSpeed = $('muonSpeed');
   const muonLayer = $('muonDots');
   const muonDots = Array.from({ length: 32 }, (_, index) => {
     const dot = document.createElement('i');
@@ -371,57 +279,52 @@
     return { factor, plain, mean: plain * factor };
   }
   function muonWords() {
-    const { factor, plain, mean } = muonData(Number($('muonSpeed').value));
+    const { factor, plain, mean } = muonData(percent(muonSpeed));
+    sliderValue(muonSpeed, 'muonRate');
     tell('muonArrival', 'muonArrival', { n: num(100 * Math.exp(-10 / mean)) });
     tell('muonGround', 'muonGround', { n: num(mean, 1), plain: num(plain, 2) });
     tell('muonRide', 'muonRide', { n: num(10 / factor, 2) });
     progressBar('muonFrameBar', 1 / factor);
-    tell('muonFeedback', muonResult);
   }
-  function drawShower(animate = false) {
+  function drawShower() {
     const height = Math.max(0, muonLayer.clientHeight - 9);
-    const { mean } = muonData(Number($('muonSpeed').value));
+    const { mean } = muonData(percent(muonSpeed));
     muonDots.forEach((dot, index) => {
       // Even survival quantiles, permuted to spread the arrivals across the detector.
       const rank = ((index * 13) % muonDots.length + .5) / muonDots.length;
-      const fraction = -Math.log(rank) * mean / 10;
-      dot.style.setProperty('--end', muonResult ? height * Math.min(fraction, 1) : 0);
-      dot.style.setProperty('--fall-time', Math.round(760 * Math.min(fraction, 1)) + 'ms');
-      dot.classList.toggle('arrived', Boolean(muonResult) && fraction >= 1);
+      const fraction = Math.min(1, -Math.log(rank) * mean / 10);
+      dot.style.setProperty('--end', height * fraction);
+      dot.style.setProperty('--fall-time', Math.round(1180 * fraction) + 'ms');
+      dot.classList.toggle('arrived', fraction === 1);
     });
-    if (animate) {
-      muonLayer.classList.remove('falling');
-      void muonLayer.offsetWidth;
-      muonLayer.classList.add('falling');
-    }
   }
-  options('data-muon-guess', (guess, moveFocus) => {
-    muonResult = guess === 'some' ? 'muonSome' : 'muonFew';
-    muonWords();
-    visible(['muonTools', 'muonResults'], true);
-    $('muonPredict').hidden = true;
-    drawShower(true);
-    if (moveFocus) focus('muonReplay');
-  });
-  $('muonSpeed').addEventListener('change', () => {
-    muonResult = 'muonCompare';
-    muonWords();
-    drawShower(true);
-  });
-  $('muonReplay').addEventListener('click', () => drawShower(true));
-  $('muonReset').addEventListener('click', () => {
-    muonResult = '';
-    $('muonSpeed').value = '0.998';
-    $('muonPredict').hidden = false;
-    closeOptions('muonMore');
-    visible(['muonTools', 'muonResults'], false);
+  function shower() {
+    drawShower();
+    animateClass(muonLayer, 'falling');
+  }
+  muonSpeed.addEventListener('input', () => {
     muonLayer.classList.remove('falling');
     muonWords();
     drawShower();
-    resetFocus('muon');
   });
+  muonSpeed.addEventListener('change', shower);
+  $('muonReplay').addEventListener('click', shower);
   watchSize(muonLayer, drawShower);
 
+  const previews = new Map([[$('tripArt'), fly], [$('orbitArt'), ping], [$('muonSky'), shower]]);
+  const exhibitObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === platformCanvas) {
+        clock.inView = entry.isIntersecting;
+        refreshAutoplay();
+      } else if (entry.isIntersecting) {
+        previews.get(entry.target)();
+        exhibitObserver.unobserve(entry.target);
+      }
+    }
+  }, { threshold: .25 });
+  exhibitObserver.observe(platformCanvas);
+  for (const stage of previews.keys()) exhibitObserver.observe(stage);
 
   const quiz = [
     {
@@ -471,12 +374,15 @@
     return items.flatMap(item => [[item.en, 'en'], [item.zh, 'zh']]).filter(([wording]) => wording);
   }
   const renderedPair = (key, variables) => pair(fill(text[key].en, variables), fill(text[key].zh, variables));
-  const staticText = Array.from(document.querySelectorAll('.rel [data-zh], .rel-hero [data-zh], .rel-hero [data-zh-html], .rel-skip'), el => {
-    if (el.dataset.zh) return pair(el.textContent.trim(), el.dataset.zh);
+  const staticText = Array.from(document.querySelectorAll('.rel [data-zh], .rel [data-zh-html], .rel-skip'), el => {
+    if (el.closest('[data-noread]')) return null;
+    if (el.dataset.zh) return pair((el.dataset.en ?? el.textContent).trim(), el.dataset.zh);
     const template = document.createElement('template');
+    template.innerHTML = el.dataset.enHtml ?? el.innerHTML;
+    const english = template.content.textContent.trim().replace(/\s+/g, ' ');
     template.innerHTML = el.dataset.zhHtml;
-    return pair(el.innerText.trim().replace(/\s+/g, ' '), template.content.textContent);
-  });
+    return pair(english, template.content.textContent.trim().replace(/\s+/g, ' '));
+  }).filter(Boolean);
   const footerNote = pair('Enrichment · Motion, light, GPS and BeiDou', '课外拓展 · 机械运动、光、GPS 与北斗');
   const voiceLabel = pair('Read-aloud voice', '朗读声音');
   const fullscreenText = [pair('Full screen', '全屏'), pair('Exit full screen', '退出全屏')];
@@ -489,9 +395,9 @@
       fill(text.destination.zh, { star: star.name.zh, distance: star.distance }))
   ]);
   const liveReadingIds = [
-    'trainTime', 'stationTime', 'trainAnnounce', 'trainRate', 'gammaNow', 'tripRate', 'tripPreview',
+    'trainTime', 'stationTime', 'trainAnnounce', 'trainRate', 'challengeRate', 'gammaNow', 'tripRate', 'tripDestination', 'trainChallenge',
     'earthAge', 'shipAge', 'earthYears', 'shipYears', 'ageGap', 'lengthRate', 'rulerLength',
-    'energyNow', 'satMotion', 'satGravity', 'satNet', 'satDistance', 'muonArrival', 'muonGround', 'muonRide'
+    'energyNow', 'satMotion', 'satGravity', 'satNet', 'satDistance', 'muonRate', 'muonArrival', 'muonGround', 'muonRide'
   ];
   Lab.readAll(() => [
     ...rows([...staticText, ...stableText, ...starText, ...navText, ...fullscreenText, footerNote, voiceLabel, Lab.UI.theme, ...(preview ? [preview] : [])]),
@@ -529,7 +435,6 @@
           add('elapsed', { n: num(earth, 1) });
           add('elapsed', { n: num(ship, 1) });
           add('gap', { n: num(earth - ship, 1) });
-          add('tripPreview', { earth: num(earth, 1), ship: num(ship, 1) });
         }
       }
       for (const { motion, gravity } of Object.values(satellites)) {
@@ -538,15 +443,18 @@
         add('satEffect', { sign: '−', n: num(-motion, 2) });
         add('satEffect', { sign: '+', n: num(gravity, 2) });
         add('satAheadNet', { n: num(offset, 2) });
-        add('satRange', { km: num(km, 1), fields: num(km / .105) });
+        add('satRange', { km: num(km, 2) });
       }
-      for (const speed of [.998, .95]) {
-        const { factor, plain, mean } = muonData(speed);
+      for (let tenths = 950; tenths <= 998; tenths++) {
+        const speed = tenths / 10;
+        const { factor, plain, mean } = muonData(speed / 100);
+        readings.push(pair(speed + '%', speed + '%'));
+        add('speedValue', { n: speed });
         add('muonArrival', { n: num(100 * Math.exp(-10 / mean)) });
         add('muonGround', { n: num(mean, 1), plain: num(plain, 2) });
         add('muonRide', { n: num(10 / factor, 2) });
       }
-      readings.push(pair('99.8%', '99.8%'), ...[1, 2, 3].map(n => pair(n + '×', n + '×')));
+      readings.push(...[1, 2, 3].map(n => pair(n + '×', n + '×')));
       return rows(readings);
     });
     Lab.registerPool(() => {
@@ -609,13 +517,19 @@
       }
       $('proximaImage').alt = Lab.L(text.proximaAlt);
       $('gpsImage').alt = Lab.L(text.gpsAlt);
+      stars.forEach((star, index) => { starSelect.options[index].text = Lab.L(star.name); });
       clockWords();
-      drawClock();
+      if (clock.announced) announceClock();
+      syncMotionPreference();
       drawPlot();
       twinWords();
+      twinRoute();
       rulerWords();
       satelliteWords();
       muonWords();
+      drawShower();
+      // Pinyin and its navigation control take up space. Apply them with the translation.
+      window.LabPinyin?.refresh();
     });
   });
 })();

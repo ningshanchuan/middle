@@ -31,178 +31,167 @@
     blue: say('Blue-black', '蓝黑色')
   };
 
+  const playback = {
+    play: say('Play', '播放'),
+    pause: say('Pause', '暂停'),
+    resume: say('Resume', '继续'),
+    result: say('Show the result', '查看结果')
+  };
+
+  function animateInView(stage, canRun, update) {
+    let visible = false;
+    let frame = 0;
+    let previous = 0;
+    function tick(now) {
+      frame = 0;
+      if (!visible || document.hidden || !canRun()) return;
+      update(previous ? Math.min(now - previous, 40) : 0);
+      previous = now;
+      if (canRun()) frame = requestAnimationFrame(tick);
+      else previous = 0;
+    }
+    function sync() {
+      if (visible && !document.hidden && canRun()) {
+        if (!frame) frame = requestAnimationFrame(tick);
+      } else {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        previous = 0;
+      }
+    }
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(stage);
+    document.addEventListener('visibilitychange', sync);
+    return sync;
+  }
+
   function setupClock() {
     const maker = byId('maker');
     const remover = byId('remover');
-    const guesses = $$('[data-guess]');
-    const note = byId('clock-note');
+    const timeLabel = byId('clock-time');
+    const play = byId('clock-play');
+    const reset = byId('clock-reset');
+    const timing = byId('clock-timing');
     const challenge = byId('clock-challenge');
-    const text = {
-      ready: say('B has more iodine-making reactant per drop. Pick a winner to start the race.', 'B 杯里能生成碘的反应物更浓。选一杯，马上开赛。'),
-      racing: say('Watch the bars shrink. Which beaker runs out first?', '看看两条进度条怎样缩短。哪杯先用完消耗碘的物质？'),
-      level: say('Iodine maker', '生成碘的反应物'),
-      baseline: say('baseline concentration', '基准浓度'),
-      done: say('✦ Tie made! B used its larger reserve faster.', '✦ 打平了！B 杯的储备虽多，却用得更快。'),
-      challenge: say('Can you tie while B still makes iodine faster?', '让 B 杯继续更快地生成碘，还能打平吗？'),
-      advanced: say('Set the sliders. Then pick the winner or call a tie.', '调好滑块，再猜哪杯先变蓝，或是同时变蓝。'),
-      again: say('Pick a beaker to race again, or try the tie challenge.', '选一杯再赛一次，或者试试打平挑战。')
-    };
-    const clockResult = {
-      match: {
-        a: say('You called it! A ran out first and turned blue.', '猜中了！A 杯先用完消耗碘的物质，所以先变蓝。'),
-        b: say('You called it! B ran out first and turned blue.', '猜中了！B 杯先用完消耗碘的物质，所以先变蓝。'),
-        tie: say('You called it! Both beakers ran out together.', '猜中了！两杯同时用完消耗碘的物质。')
-      },
-      miss: {
-        a: say('Watch the bars. A ran out first, so it turned blue first.', '看进度条：A 杯先用完消耗碘的物质，所以先变蓝。'),
-        b: say('Watch the bars. B ran out first, so it turned blue first.', '看进度条：B 杯先用完消耗碘的物质，所以先变蓝。'),
-        tie: say('It’s a tie. Both beakers ran out at the same time.', '打平了！两杯同时用完消耗碘的物质。')
-      }
-    };
-    const state = { time: 0, phase: 'ready', frame: 0, tuning: false, guess: '' };
-    const a = { maker: 1, remover: 1 };
-    const getB = () => ({ maker: Number(maker.value) / 100, remover: Number(remover.value) / 100 });
-    const delay = cup => 6 * cup.remover / cup.maker;
-    const timingText = (aTime, bTime) => pair(
-      `A took ${number(aTime)} seconds. B took ${number(bTime)} seconds.`,
-      `A 杯 ${number(aTime)} 秒，B 杯 ${number(bTime)} 秒。`
+    const stage = byId('clock-bench');
+    const readouts = ['a', 'b'].map(letter => ({
+      glass: byId('glass-' + letter),
+      state: byId('clock-' + letter + '-state'),
+      level: byId('clock-' + letter + '-level'),
+      reserve: byId('reserve-' + letter),
+      chart: byId('chart-' + letter),
+      marker: byId('mark-' + letter)
+    }));
+    const tie = say('★ Tie found. Extra remover balanced faster iodine production.', '★ 打平了！更多的硫代硫酸根抵消了碘生成加快的影响。');
+    const tieHint = say('Leave A at its baseline. Match its time with the two settings for B.', 'A 杯保持不变。调一调 B 杯的两个滑块，让两杯用时相同。');
+    const replay = say('Run again', '再跑一次');
+    const timingText = seconds => pair(
+      `Time to blue in the model · A: 6 s · B: ${number(seconds)} s`,
+      `模型中的变蓝时间 · A 杯 6 秒 · B 杯 ${number(seconds)} 秒`
     );
-    const levelText = amount => pair(`${text.level.en} · ${number(amount)}×`, `${text.level.zh} · ${number(amount)} 倍`);
     const multiplier = amount => pair(`${number(amount)}×`, `${number(amount)} 倍`);
-    const readout = time => pair(`${number(time)} s`, `${number(time)} 秒`);
-    const readoutValues = new Set(Array.from({ length: 25 }, (_, i) => i));
-    for (let amount = .5; amount <= 2.5; amount += .25) {
-      readPairs.push(levelText(amount), multiplier(amount));
-    }
+    const elapsed = seconds => pair(`${number(seconds)} s`, `${number(seconds)} 秒`);
+    const a = { maker: 1, remover: 1, delay: 6 };
+    let b;
+    let end;
+    let time = 0;
+    let running = !reduced.matches;
+    let star = false;
+    const knownTimes = new Set(Array.from({ length: 25 }, (_, i) => i));
     for (let make = .5; make <= 2.5; make += .25) {
+      readPairs.push(multiplier(make));
       for (let remove = .5; remove <= 2; remove += .25) {
-        const bTime = delay({ maker: make, remover: remove });
-        readPairs.push(timingText(delay(a), bTime));
-        readoutValues.add(Math.max(delay(a), bTime));
+        const seconds = 6 * remove / make;
+        readPairs.push(timingText(seconds));
+        knownTimes.add(seconds);
       }
     }
-    readPairs.push(...[...readoutValues].map(readout));
-    for (let tick = 6; tick <= 24; tick++) readPairs.push(pair(String(tick), String(tick)));
+    readPairs.push(...[...knownTimes].map(elapsed));
 
-    function drawChart(b) {
-      const end = Math.max(12, 2 * Math.ceil(Math.max(delay(a), delay(b)) / 2));
-      write(byId('axis-middle'), number(end / 2));
-      write(byId('axis-end'), number(end));
-      for (const [letter, cup] of [['a', a], ['b', b]]) {
-        const untilBlue = delay(cup);
-        const x = t => 300 * t / end;
-        const y = v => 106 - 52 * v;
-        const t = Math.min(state.time, untilBlue);
-        const left = cup.remover * (1 - t / untilBlue);
-        const ending = state.time > untilBlue ? ` H${x(state.time)}` : '';
-        byId(`chart-${letter}`).setAttribute('d', `M0 ${y(cup.remover)} L${x(t)} ${y(left)}${ending}`);
-        const mark = byId(`mark-${letter}`);
-        mark.setAttribute('cx', x(untilBlue));
-        mark.style.visibility = state.time >= untilBlue ? 'visible' : 'hidden';
-      }
+    function updateSettings() {
+      b = { maker: Number(maker.value) / 100, remover: Number(remover.value) / 100 };
+      b.delay = 6 * b.remover / b.maker;
+      end = Math.max(a.delay, b.delay);
+      const axisEnd = Math.max(12, 2 * Math.ceil(end / 2));
+      byId('axis-middle').textContent = axisEnd / 2;
+      byId('axis-end').textContent = axisEnd;
+      [a, b].forEach((cup, i) => {
+        const endX = 300 * cup.delay / axisEnd;
+        readouts[i].chart.setAttribute('d', `M0 ${106 - 52 * cup.remover} L${endX} 106 H300`);
+        readouts[i].marker.setAttribute('cx', endX);
+      });
     }
 
     function paint() {
-      const b = getB();
-      for (const [letter, cup] of [['a', a], ['b', b]]) {
-        const untilBlue = delay(cup);
-        const blue = state.time >= untilBlue;
-        byId(`glass-${letter}`).dataset.color = blue ? 'blue' : 'clear';
-        write(byId(`clock-${letter}-state`), blue ? colors.blue : colors.clear);
-        byId(`reserve-${letter}`).style.transform = `scaleX(${cup.remover / 2 * Math.max(0, 1 - state.time / untilBlue)})`;
-      }
-      write(byId('clock-time'), readout(state.phase === 'done' ? state.time : Math.floor(state.time)));
-      if (state.phase === 'done') drawChart(b);
+      [a, b].forEach((cup, i) => {
+        const view = readouts[i];
+        const blue = time >= cup.delay;
+        view.glass.dataset.color = blue ? 'blue' : 'clear';
+        write(view.state, blue ? colors.blue : colors.clear);
+        view.reserve.style.transform = `scaleX(${cup.remover / 2 * Math.max(0, 1 - time / cup.delay)})`;
+        view.marker.style.visibility = blue ? 'visible' : 'hidden';
+      });
+      write(timeLabel, elapsed(time === end ? end : Math.floor(time)));
     }
 
     function render() {
-      const racing = state.phase === 'racing';
-      const done = state.phase === 'done';
-      const b = getB();
-      write(byId('clock-prompt'), racing ? text.racing : state.tuning ? text.advanced : done ? text.again : text.ready);
-      for (const [letter, cup] of [['a', a], ['b', b]]) {
-        write(byId(`clock-${letter}-level`), levelText(cup.maker));
+      readouts.forEach((view, i) => write(view.level, multiplier(i === 0 ? 1 : b.maker)));
+      for (const [input, value] of [[maker, b.maker], [remover, b.remover]]) {
+        const label = multiplier(value);
+        write(byId(input.id + '-value'), label);
+        input.setAttribute('aria-valuetext', T(label));
       }
-      for (const [input, amount] of [[maker, b.maker], [remover, b.remover]]) {
-        const label = multiplier(amount);
-        write(byId(`${input.id}-value`), label);
-        input.setAttribute('aria-valuetext', `${T(label)} ${T(text.baseline)}`);
-        input.disabled = racing;
-      }
-      byId('clock-tie').hidden = !state.tuning;
-      pressed(guesses, button => button.dataset.guess === state.guess);
-      guesses.forEach(button => button.setAttribute('aria-disabled', String(racing)));
-      byId('clock-actions').hidden = state.phase === 'ready' && !state.tuning;
-      byId('clock-options').hidden = !done || state.tuning;
-      byId('clock-options').setAttribute('aria-expanded', String(state.tuning));
-      byId('clock-tuning').hidden = !state.tuning;
-      byId('clock-reveal').hidden = !done;
-      note.hidden = !done;
-      const timing = byId('clock-timing');
-      timing.hidden = !done;
-      if (done) {
-        const aTime = delay(a);
-        const bTime = delay(b);
-        const winner = Math.abs(aTime - bTime) < 1e-6 ? 'tie' : aTime < bTime ? 'a' : 'b';
-        const tieWon = state.tuning && winner === 'tie' && b.maker > 1;
-        write(note, tieWon ? text.done : clockResult[state.guess === winner ? 'match' : 'miss'][winner]);
-        write(timing, timingText(aTime, bTime));
-      }
-      write(challenge, text.challenge);
+      write(timing, timingText(b.delay));
+      write(challenge, star ? tie : tieHint);
+      write(play, running ? playback.pause : reduced.matches ? playback.result : time >= end ? replay : playback.play);
       paint();
     }
 
-    function resetTrial() {
-      cancelAnimationFrame(state.frame);
-      state.time = 0;
-      state.phase = 'ready';
-      state.guess = '';
-      render();
-    }
-
-    function race(guess) {
-      if (state.phase === 'racing') return;
-      state.time = 0;
-      state.guess = guess;
-      state.phase = 'racing';
-      const end = Math.max(delay(a), delay(getB()));
-      const finish = () => {
-        state.time = end;
-        state.phase = 'done';
+    updateSettings();
+    const sync = animateInView(stage, () => running, delta => {
+      time = Math.min(end, time + delta / 1000);
+      if (time === end) {
+        running = false;
         render();
-      };
-      if (reduced.matches) { finish(); return; }
-      render();
-      const start = performance.now();
-      const duration = Math.min(6000, end * 400);
-      const animate = now => {
-        state.time = Math.min(end, end * (now - start) / duration);
-        if (state.time >= end || reduced.matches) { finish(); return; }
+      } else {
         paint();
-        state.frame = requestAnimationFrame(animate);
-      };
-      state.frame = requestAnimationFrame(animate);
-    }
-
-    guesses.forEach(button => button.addEventListener('click', () => race(button.dataset.guess)));
-    for (const input of [maker, remover]) input.addEventListener('input', resetTrial);
-    byId('clock-reset').addEventListener('click', () => {
-      maker.value = '200';
-      remover.value = '100';
-      state.tuning = false;
-      resetTrial();
-      guesses[0].focus();
+      }
     });
-    byId('clock-options').addEventListener('click', () => {
-      state.tuning = true;
-      resetTrial();
-      maker.focus();
+    for (const input of [maker, remover]) {
+      input.addEventListener('input', () => {
+        updateSettings();
+        time = Math.min(time, end);
+        star ||= b.maker > 1 && b.maker === b.remover;
+        render();
+      });
+    }
+    play.addEventListener('click', () => {
+      if (reduced.matches) {
+        time = end;
+      } else {
+        if (time >= end) time = 0;
+        running = !running;
+      }
+      render();
+      sync();
+    });
+    reset.addEventListener('click', () => {
+      time = 0;
+      running = !reduced.matches;
+      render();
+      sync();
+    });
+    reduced.addEventListener('change', () => {
+      if (reduced.matches) running = false;
+      render();
+      sync();
     });
     return render;
   }
 
-  // Two-substance Brusselator with a constant feed. Integrate to its repeating orbit,
-  // then take one full period between successive upward crossings of the same level.
+
   function brusselatorCycle() {
     const feed = 3.2;
     const dt = 0.0125;
@@ -230,119 +219,95 @@
   function setupLoop() {
     const cycle = brusselatorCycle();
     const play = byId('loop-play');
-    const note = byId('loop-note');
-    const text = {
-      play: say('Play', '播放'),
-      pause: say('Pause', '暂停'),
-      right: say('You called it! The liquid turns clear again.', '猜中了！液体又变透明了。'),
-      surprise: say('Blue fades to clear. Watch for blue to come back.', '蓝色褪去后变回透明。看看蓝色会不会回来。'),
-      watch: say('Watch what happens to the blue.', '留意蓝色接下来会怎样。'),
-      repeat: say('✦ Blue came back! A repeating change is called an oscillation.', '✦ 蓝色回来了！这种来回反复的变化叫振荡。')
-    };
-    const state = { index: 0, running: false, guess: '', sawClear: false, repeated: false, more: false, frame: 0, remaining: 0 };
-    const firstClear = cycle.findIndex(([x]) => x < .84);
-    const firstAmber = cycle.findIndex(([x], i) => i > firstClear && x >= .84);
-    const nextBlue = cycle.findIndex(([x], i) => i > firstAmber && x >= 1.9);
-    const meterText = amount => number(Math.round(amount * 10) / 10);
-    const levels = new Set(cycle.flatMap(sample => sample.map(meterText)));
-    readPairs.push(...[...levels].map(value => pair(value, value)));
-    // Use the three observed Briggs–Rauscher colors to mark phases of this model's orbit.
-    const colorAt = i => i < firstClear || i >= nextBlue ? 'blue' : i < firstAmber ? 'clear' : 'amber';
+    const slider = byId('loop-phase');
+    const phaseValue = byId('loop-phase-value');
+    const glass = byId('loop-glass');
+    const label = byId('loop-color');
+    const levelX = byId('level-x');
+    const levelY = byId('level-y');
+    const meterX = byId('meter-x');
+    const meterY = byId('meter-y');
+    const phases = $$('[data-phase]');
+    const clear = cycle.findIndex(([x]) => x < .84);
+    const amber = cycle.findIndex(([x], i) => i > clear && x >= .84);
+    const blue = cycle.findIndex(([x], i) => i > amber && x >= 1.9);
+    let position = 0;
+    let running = !reduced.matches;
+    let lastColor;
+    const colorAt = i => i < clear || i >= blue ? 'blue' : i < amber ? 'clear' : 'amber';
+    const colorAtPosition = p => colorAt((Math.floor(p) + clear) % cycle.length);
+    const percentText = percent => pair(`${percent}%`, `${percent}%`);
+    readPairs.push(...Array.from({ length: 101 }, (_, i) => percentText(i)));
+    const meterText = amount => amount.toFixed(1);
+    readPairs.push(...[...new Set(cycle.flatMap(sample => sample.map(meterText)))].map(value => pair(value, value)));
 
     function paint() {
-      const [x, y] = cycle[state.index];
-      const color = colorAt(state.index);
-      byId('loop-glass').dataset.color = color;
-      write(byId('loop-color'), colors[color]);
-      byId('meter-x').style.transform = `scaleX(${Math.min(x / 6, 1)})`;
-      byId('meter-y').style.transform = `scaleX(${Math.min(y / 6, 1)})`;
-      write(byId('level-x'), meterText(x));
-      write(byId('level-y'), meterText(y));
-      if (state.guess && color === 'clear' && !state.sawClear) {
-        state.sawClear = true;
-        render();
-      } else if (state.sawClear && color === 'blue' && !state.repeated) {
-        state.repeated = true;
-        render();
+      const [x, y] = cycle[(Math.floor(position) + clear) % cycle.length];
+      const color = colorAtPosition(position);
+      glass.dataset.color = color;
+      write(label, colors[color]);
+      meterX.style.transform = `scaleX(${Math.min(x / 6, 1)})`;
+      meterY.style.transform = `scaleX(${Math.min(y / 6, 1)})`;
+      write(levelX, meterText(x));
+      write(levelY, meterText(y));
+      const percent = Math.round(100 * position / cycle.length);
+      slider.value = percent;
+      write(phaseValue, percentText(percent));
+      if (color !== lastColor) {
+        phases.forEach(phase => phase.setAttribute('aria-current', String(phase.dataset.phase === color)));
+        lastColor = color;
       }
     }
 
+    const step = say('Step cycle', '推进循环');
     function render() {
-      const started = Boolean(state.guess);
-      byId('loop-guesses').hidden = started;
-      byId('loop-prompt').hidden = started;
-      byId('loop-actions').hidden = !started;
-      byId('loop-more').hidden = !state.sawClear;
-      byId('loop-more').setAttribute('aria-expanded', String(state.more));
-      byId('loop-pulse').hidden = byId('loop-reveal').hidden = !state.more;
-      note.hidden = !started;
-      play.hidden = reduced.matches;
-      write(play, state.running ? text.pause : text.play);
-      write(note, state.repeated ? text.repeat : state.sawClear ? (state.guess === 'cycle' ? text.right : text.surprise) : text.watch);
+      write(play, running ? playback.pause : reduced.matches ? step : playback.play);
       paint();
     }
 
-    function pause() {
-      cancelAnimationFrame(state.frame);
-      state.running = false;
-      write(play, text.play);
-    }
-
-    function run() {
-      if (reduced.matches) return;
-      state.running = true;
-      state.remaining = 2 * cycle.length;
-      let previous = performance.now();
-      let pending = 0;
-      write(play, text.pause);
-      const animate = now => {
-        pending += (now - previous) * cycle.length / 5600;
-        previous = now;
-        const advance = Math.min(Math.floor(pending), state.remaining, Math.ceil(cycle.length / 30));
-        if (advance > 0) {
-          pending -= advance;
-          state.index = (state.index + advance) % cycle.length;
-          state.remaining -= advance;
-          paint();
-        }
-        if (state.remaining && !reduced.matches) state.frame = requestAnimationFrame(animate);
-        else pause();
-      };
-      state.frame = requestAnimationFrame(animate);
-    }
-
-    $$('#loop-guesses button').forEach(button => button.addEventListener('click', () => {
-      state.guess = button.dataset.loopGuess;
-      if (reduced.matches) state.index = firstClear;
-      render();
-      if (!reduced.matches) run();
-      (reduced.matches ? byId('loop-step') : play).focus();
-    }));
-    play.addEventListener('click', () => state.running ? pause() : run());
-    byId('loop-step').addEventListener('click', () => {
-      pause();
-      state.index = { blue: firstClear, clear: firstAmber, amber: nextBlue }[colorAt(state.index)];
+    const sync = animateInView(byId('loop-glass'), () => running, delta => {
+      position = (position + delta * cycle.length / 5600) % cycle.length;
       paint();
     });
-    byId('loop-more').addEventListener('click', () => {
-      state.more = !state.more;
+    function nextColor() {
+      running = false;
+      const current = colorAtPosition(position);
+      do {
+        position = (Math.floor(position) + 1) % cycle.length;
+      } while (colorAtPosition(position) === current);
       render();
+      sync();
+    }
+
+    slider.addEventListener('input', () => {
+      running = false;
+      position = Number(slider.value) * cycle.length / 100;
+      render();
+      sync();
     });
+    play.addEventListener('click', () => {
+      if (reduced.matches) return nextColor();
+      running = !running;
+      render();
+      sync();
+    });
+    byId('loop-step').addEventListener('click', nextColor);
     byId('loop-reset').addEventListener('click', () => {
-      pause();
-      state.index = 0;
-      state.guess = '';
-      state.sawClear = state.repeated = state.more = false;
+      position = 0;
       render();
-      $('#loop-guesses button').focus();
     });
-    reduced.addEventListener('change', () => { if (reduced.matches) pause(); render(); });
+    reduced.addEventListener('change', () => {
+      if (reduced.matches) running = false;
+      render();
+      sync();
+    });
     return render;
   }
 
+
   const dishSize = 128;
   const center = (dishSize - 1) / 2;
-  const wavePalette = [[24, 15, 43], [88, 41, 106], [217, 106, 152], [255, 219, 158]];
+  const wavePalette = [[19, 12, 35], [93, 38, 113], [230, 104, 157], [255, 228, 178]];
   const patterns = {
     leopard: { title: say('Leopard', '豹斑'), feed: .0367, loss: .0649, seed: 'dots', warm: 420,
       palette: [[40, 24, 48], [110, 53, 72], [223, 119, 78], [255, 220, 155]],
@@ -366,8 +331,8 @@
     if (!ctx) {
       const unavailable = say('This browser cannot draw the dish. Watch the real spiral below.', '此浏览器无法绘制培养皿。可以到下方观看真实的螺旋波。');
       hit.disabled = true;
-      byId('dish-predict').hidden = byId('dish-guesses').hidden = true;
-      byId('dish-action').hidden = byId('dish-keys').hidden = true;
+      byId('dish-presets').disabled = true;
+      for (const button of $$('.hero-actions button')) button.disabled = true;
       return () => write(byId('dish-caption'), unavailable);
     }
     const image = ctx.createImageData(n, n);
@@ -378,29 +343,20 @@
     let nextU = new Float32Array(n * n);
     let nextV = new Float32Array(n * n);
     const presets = $$('[data-preset]');
-    const guesses = $$('[data-dish-guess]');
-    const curlGuesses = $$('[data-curl]');
     const caption = byId('dish-caption');
     const pause = byId('dish-pause');
-    const note = byId('dish-note');
+    const modeAction = byId('dish-action');
+    const cursor = byId('dish-cursor');
     const text = {
-      waves: say('BZ waves', 'BZ 波纹'),
-      play: say('Resume', '继续'),
-      pause: say('Pause', '暂停'),
-      ready: say('Place a drop and see what grows.', '滴入一滴，看看会出现什么。'),
+      addWave: say('Tap the dish to start a new wave.', '点一下培养皿，掀起一道新波。'),
+      addPattern: say('Tap the dish to plant a new spot.', '点一下培养皿，种下一块新斑点。'),
+      spiral: say('In the model, bright fronts sweep around the spiral centers.', '模型中的亮边绕着螺旋中心转动。'),
       front: say('Watch the bright front move away from the drop.', '留意亮色波前怎样从落点向外移动。'),
-      curl: say('Watch the free end of the wave curl as it travels.', '留意波前的断端怎样一边移动、一边卷起来。'),
-      grow: say('Watch the edges of the pattern after you add a drop.', '滴入一滴后，看看花纹的边缘怎样变化。'),
-      normal: say('A ring grows as each nearby patch reacts in turn.', '周围的液体接连起反应，波纹就一圈圈向外扩展。'),
-      right: say('You predicted it! The change travels outward in a ring.', '猜中了！变化沿着一圈波纹向外传开。'),
-      surprise: say('The center changes first. Then its neighbors light up.', '中心先变色，紧接着周围也亮了起来。'),
-      curled: say('You called it! The free ends curl inward.', '猜中了！波纹的断端会向内卷。'),
-      cut: say('Look at the gap. The free ends bend into curls.', '看看缺口。波纹的断端会慢慢卷起来。'),
-      drop: say('Drop added. Watch where the pattern changes.', '已滴入一滴。看看花纹从哪里开始变化。'),
+      curl: say('Watch the broken ends curl as they travel.', '留意波前的断端怎样一边移动、一边卷起来。'),
+      step: say('Step the dish', '推进波纹')
     };
     const state = {
-      mode: 'waves', guess: '', curl: '', touched: false, running: false,
-      added: false, paused: false, frame: 0, visible: false,
+      mode: 'waves', scene: 'spiral', running: !reduced.matches,
       x: center, y: center
     };
 
@@ -464,8 +420,6 @@
         image.data[pixel + 3] = 255;
       }
       ctx.putImageData(image, 0, 0);
-      byId('dish-cursor').style.left = `${state.x * 100 / (n - 1)}%`;
-      byId('dish-cursor').style.top = `${state.y * 100 / (n - 1)}%`;
     }
 
     function plant(x, y, radius) {
@@ -508,104 +462,12 @@
       solve(model.warm);
     }
 
-    function render() {
-      const model = patterns[state.mode];
-      write(byId('dish-mode'), model ? model.title : text.waves);
-      byId('dish-mode').hidden = !state.touched;
-      write(caption, model ? text.grow : state.curl ? text.curl : state.touched ? text.front : text.ready);
-      write(pause, state.running ? text.pause : text.play);
-      pressed(guesses, b => b.dataset.dishGuess === state.guess);
-      pressed(curlGuesses, b => b.dataset.curl === state.curl);
-      pressed(presets, b => b.dataset.preset === state.mode);
-      byId('dish-actions').hidden = !state.touched;
-      pause.hidden = reduced.matches;
-      byId('dish-step').hidden = state.running;
-      byId('dish-more').hidden = !state.touched;
-      byId('dish-guesses').hidden = byId('dish-predict').hidden = state.touched;
-      byId('wave-tools').hidden = !state.touched || Boolean(model);
-      byId('dish-reveal').hidden = !state.touched;
-      byId('wave-note').hidden = Boolean(model);
-      byId('turing-note').hidden = byId('nature').hidden = !model;
-      note.hidden = !state.touched;
-      const observation = model ? (state.added ? text.drop : model.note) : state.curl ? (state.curl === 'curl' ? text.curled : text.cut)
-        : state.guess === 'spread' ? text.right : state.guess === 'stay' ? text.surprise : text.normal;
-      write(note, observation);
-      draw();
-    }
-
-    function stopFrame() {
-      cancelAnimationFrame(state.frame);
-      state.frame = 0;
-    }
-
-    function stream(now) {
-      state.frame = 0;
-      if (!state.running || !state.visible || document.hidden || reduced.matches) return;
-      if (now - state.lastTick > 15) {
-        state.lastTick = now;
-        solve(state.mode === 'waves' ? 3 : 8);
-        draw();
-      }
-      state.frame = requestAnimationFrame(stream);
-    }
-
-    function resumeFrame() {
-      if (!state.frame && state.visible && !document.hidden && state.running && !reduced.matches) {
-        state.lastTick = 0;
-        state.frame = requestAnimationFrame(stream);
-      }
-    }
-
-    function run() {
-      state.running = !reduced.matches && !state.paused;
-      render();
-      resumeFrame();
-    }
-
-    function drop() {
-      state.touched = state.added = true;
-      state.curl = '';
-      hit.dataset.used = '';
-      plant(state.x, state.y, state.mode === 'waves' ? 4 : 6);
-      solve(state.mode === 'waves' ? (reduced.matches || state.paused ? 165 : 36) : 18);
-      run();
-    }
-
-    function setPoint(x, y) {
-      const dx = x - center;
-      const dy = y - center;
-      const factor = Math.min(1, 56 / (Math.hypot(dx, dy) || 1));
-      state.x = center + dx * factor;
-      state.y = center + dy * factor;
-    }
-
-    const direction = { ArrowLeft: [-7, 0], ArrowRight: [7, 0], ArrowUp: [0, -7], ArrowDown: [0, 7] };
-    hit.addEventListener('keydown', event => {
-      const offset = direction[event.key];
-      if (!offset) return;
-      event.preventDefault();
-      setPoint(state.x + offset[0], state.y + offset[1]);
-      draw();
-    });
-    hit.addEventListener('click', event => {
-      if (event.detail) {
-        const box = hit.getBoundingClientRect();
-        setPoint((event.clientX - box.left) / box.width * n, (event.clientY - box.top) / box.height * n);
-      }
-      drop();
-    });
-    guesses.forEach(button => button.addEventListener('click', () => {
-      state.guess = button.dataset.dishGuess;
-      setPoint(center, center);
-      drop();
-      hit.focus();
-    }));
-    curlGuesses.forEach(button => button.addEventListener('click', () => {
-      state.curl = button.dataset.curl;
+    function cutFront() {
+      state.mode = 'waves';
       seed(null);
       plant(center, center, 4);
       solve(150);
-      // Clear a wedge of the front and leave that patch briefly unable to react.
+      // Clear one sector of the front and leave that patch briefly unable to react.
       for (let y = 0; y < n; y++) {
         for (let x = 0; x < n; x++) {
           const dx = x - center;
@@ -617,73 +479,121 @@
           }
         }
       }
-      solve(reduced.matches || state.paused ? 345 : 18);
-      run();
-    }));
-    presets.forEach(button => button.addEventListener('click', () => {
-      state.mode = button.dataset.preset;
-      state.curl = '';
-      state.added = false;
-      seed(patterns[state.mode]);
-      if (state.mode === 'waves') {
-        plant(center, center, 4);
-        solve(reduced.matches || state.paused ? 165 : 36);
-      }
-      run();
-    }));
-    pause.addEventListener('click', () => {
-      state.paused = state.running;
-      if (state.paused) stopFrame();
-      run();
-    });
-    byId('dish-step').addEventListener('click', () => {
-      solve(state.mode === 'waves' ? 14 : 38);
+    }
+
+    function showSpirals() {
+      cutFront();
+      solve(960);
+      state.scene = 'spiral';
+    }
+
+    function render() {
+      const model = patterns[state.mode];
+      write(caption, model ? model.note : text[state.scene]);
+      write(modeAction, model ? text.addPattern : text.addWave);
+      write(pause, reduced.matches ? text.step : state.running ? playback.pause : playback.resume);
+      pressed(presets, button => button.dataset.preset === state.mode);
+      draw();
+    }
+
+    let pending = 0;
+    const sync = animateInView(hit, () => state.running, delta => {
+      pending += delta;
+      if (pending < 16) return;
+      const steps = Math.floor(pending / 16);
+      pending -= steps * 16;
+      solve(steps * (state.mode === 'waves' ? 3 : 8));
       draw();
     });
-    byId('dish-reset').addEventListener('click', () => {
-      stopFrame();
-      state.running = state.touched = state.added = state.paused = false;
-      state.mode = 'waves';
-      state.guess = state.curl = '';
-      byId('dish-more').open = false;
-      state.x = state.y = center;
-      delete hit.dataset.used;
-      seed(null);
+
+    function drop() {
+      state.scene = 'front';
+      plant(state.x, state.y, state.mode === 'waves' ? 4 : 6);
+      solve(state.mode === 'waves' ? (state.running ? 24 : 135) : 18);
       render();
-      hit.focus();
+    }
+
+    function setPoint(x, y) {
+      const dx = x - center;
+      const dy = y - center;
+      const factor = Math.min(56 / (Math.hypot(dx, dy) || 1), 1);
+      state.x = center + dx * factor;
+      state.y = center + dy * factor;
+      cursor.style.left = `${state.x * 100 / (n - 1)}%`;
+      cursor.style.top = `${state.y * 100 / (n - 1)}%`;
+    }
+
+    const direction = { ArrowLeft: [-7, 0], ArrowRight: [7, 0], ArrowUp: [0, -7], ArrowDown: [0, 7] };
+    hit.addEventListener('keydown', event => {
+      const offset = direction[event.key];
+      if (!offset) return;
+      event.preventDefault();
+      setPoint(state.x + offset[0], state.y + offset[1]);
     });
-    const observer = new IntersectionObserver(([entry]) => {
-      state.visible = entry.isIntersecting;
-      if (state.visible) resumeFrame();
-      else stopFrame();
+    hit.addEventListener('click', event => {
+      if (event.detail) {
+        const box = hit.getBoundingClientRect();
+        setPoint((event.clientX - box.left) / box.width * n, (event.clientY - box.top) / box.height * n);
+      }
+      drop();
     });
-    observer.observe(hit);
-    document.addEventListener('visibilitychange', () => document.hidden ? stopFrame() : resumeFrame());
+    byId('dish-cut').addEventListener('click', () => {
+      cutFront();
+      state.scene = 'curl';
+      solve(state.running ? 18 : 345);
+      render();
+    });
+    presets.forEach(button => button.addEventListener('click', () => {
+      state.mode = button.dataset.preset;
+      if (state.mode === 'waves') showSpirals();
+      else seed(patterns[state.mode]);
+      render();
+    }));
+    function step() {
+      state.running = false;
+      solve(state.mode === 'waves' ? 16 : 38);
+      render();
+      sync();
+    }
+    pause.addEventListener('click', () => {
+      if (reduced.matches) return step();
+      state.running = !state.running;
+      render();
+      sync();
+    });
+    byId('dish-step').addEventListener('click', step);
+    byId('dish-reset').addEventListener('click', () => {
+      setPoint(center, center);
+      showSpirals();
+      render();
+    });
     reduced.addEventListener('change', () => {
-      if (reduced.matches) stopFrame();
-      if (state.touched) run();
-      else render();
+      if (reduced.matches) state.running = false;
+      render();
+      sync();
     });
+    showSpirals();
     return render;
   }
+
 
   const videos = [
     {
       id: 'sEVk_tp_3Xc', start: 92, kind: 'clock',
       title: say('Iodine clock', '碘钟反应'),
-      source: say('Royal Society of Chemistry', '英国皇家化学学会'),
+      source: pair('Royal Society of Chemistry', '英国皇家化学学会'),
       clue: say('Watch the clear beaker turn dark in one sudden step.', '留意透明液体怎样一下子变深。')
     },
     {
       id: 'tHJYA2yJQIA', start: 200, kind: 'osc',
       title: say('Briggs–Rauscher reaction', '布里格斯—劳舍尔反应'),
-      source: say('Royal Society of Chemistry', '英国皇家化学学会'),
+      source: pair('Royal Society of Chemistry', '英国皇家化学学会'),
       clue: say('Look for the same colors to return in the stirred beaker.', '看搅拌中的烧杯怎样反复出现同样的颜色。')
     },
     {
       id: 'jRQAndvF4sM', start: 7, kind: 'waves',
       title: say('Belousov–Zhabotinsky reaction', '别洛乌索夫—扎博廷斯基反应'),
-      source: say('Michael C. Rogers and Stephen Morris · University of Toronto', 'Michael C. Rogers 与 Stephen Morris · 多伦多大学'),
+      source: pair('Michael C. Rogers and Stephen Morris · University of Toronto', 'Michael C. Rogers 与 Stephen Morris · 多伦多大学'),
       clue: say('Follow the rings, then look for curls. The footage runs at 8× speed.', '先追着圆环看，再找卷起的螺旋。这段视频以 8 倍速播放。')
     }
   ];
@@ -697,10 +607,8 @@
     const external = say('Open on YouTube ↗', '在 YouTube 打开 ↗');
     let current = null;
     let lastButton = null;
-    let playerLanguage;
     const direct = clip => `https://www.youtube.com/watch?v=${clip.id}&t=${clip.start}s`;
     const playerSrc = (clip, autoplay) => {
-      playerLanguage = Lab.lang;
       return `https://www.youtube-nocookie.com/embed/${clip.id}?start=${clip.start}&autoplay=${Number(autoplay)}&hl=${Lab.lang === 'zh' ? 'zh-CN' : 'en'}`;
     };
     const cards = videos.map(clip => {
@@ -713,7 +621,7 @@
       card.className = 'card film-card';
       card.innerHTML = `<button class="film-poster" type="button" data-kind="${clip.kind}" aria-controls="film-stage" aria-expanded="false">
         <span class="poster-art" aria-hidden="true">${art}</span><span class="play-mark"><span aria-hidden="true">▶</span> <span class="film-time"></span></span></button>
-        <div class="film-copy"><h3></h3><p class="fine"></p><p></p><div class="film-actions">
+        <div class="film-copy"><h3></h3><p class="fine media-credit" data-noread></p><p></p><div class="film-actions">
         <a target="_blank" rel="noopener noreferrer"></a></div></div>`;
       grid.append(card);
       $('a', card).href = direct(clip);
@@ -721,7 +629,6 @@
       button.addEventListener('click', () => {
         current = clip;
         lastButton = button;
-        stage.hidden = false;
         const iframe = document.createElement('iframe');
         iframe.src = playerSrc(clip, true);
         iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -729,7 +636,7 @@
         iframe.allowFullscreen = true;
         host.replaceChildren(iframe);
         render();
-        byId('film-close').focus();
+        stage.showModal();
       });
       return { card, button, clip, label };
     });
@@ -751,19 +658,17 @@
         write(byId('film-caption'), current.clue);
         const iframe = $('iframe', host);
         iframe.title = T(current.title);
-        if (playerLanguage !== Lab.lang) iframe.src = playerSrc(current, false);
         byId('film-backup').href = direct(current);
       }
     }
     function close() {
-      stage.hidden = true;
       host.replaceChildren();
       current = null;
       render();
       lastButton?.focus();
     }
-    byId('film-close').addEventListener('click', close);
-    stage.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
+    byId('film-close').addEventListener('click', () => stage.close());
+    stage.addEventListener('close', close);
     return render;
   }
 
@@ -820,27 +725,23 @@
 
   function setupAtoms() {
     const visual = byId('atom-pair');
-    const note = byId('atom-result');
-    const guesses = $$('[data-atom]');
-    const reset = byId('atom-reset');
-    const before = say('One iodine molecule', '一个碘分子');
-    const after = say('Two iodide ions', '两个碘离子');
-    const right = say('✦ You counted two! The same atoms are now in separate ions.', '✦ 数对了！还是那两颗碘原子，现在分在两个离子里。');
-    const miss = say('Count the circles again. Both iodine atoms are still here.', '再数数这两个圆，两颗碘原子都还在。');
-    let guess = '';
+    const toggle = byId('atom-toggle');
+    const count = byId('atom-count');
+    const before = say('One iodine molecule · two iodine atoms', '一个碘分子 · 两颗碘原子');
+    const after = say('Two iodide ions · two iodine atoms', '两个碘离子 · 两颗碘原子');
+    const splitLabel = say('Turn into iodide ions', '变成碘离子');
+    const joinLabel = say('Show the original molecule', '看看原来的碘分子');
+    let split = false;
     function render() {
-      const split = Boolean(guess);
       visual.classList.toggle('split', split);
       for (const label of $$('span', visual)) label.textContent = split ? 'I⁻' : 'I';
-      write(byId('atom-count'), split ? after : before);
-      write(note, guess === 'two' ? right : miss);
-      note.hidden = byId('atom-why').hidden = reset.hidden = !split;
-      pressed(guesses, button => button.dataset.atom === guess);
+      write(count, split ? after : before);
+      write(toggle, split ? joinLabel : splitLabel);
     }
-    guesses.forEach(button => button.addEventListener('click', () => { guess = button.dataset.atom; render(); }));
-    reset.addEventListener('click', () => { guess = ''; render(); guesses[0].focus(); });
+    toggle.addEventListener('click', () => { split = !split; render(); });
     return render;
   }
+
 
   function setupQuiz() {
     const quiz = byId('quiz');
@@ -902,7 +803,7 @@
     // Include closed details, model steps, control labels, and all possible feedback.
     // Live measurements are rendered in place rather than enumerating every numeric value.
     if (Lab.readAll) Lab.readAll(() => {
-      const staticText = $$('[data-zh],[data-zh-html],[data-alt-zh],[data-label-zh]', byId('reaction-lesson')).map(el => {
+      const staticText = $$('[data-zh],[data-zh-html],[data-alt-zh],[data-label-zh]', byId('reaction-lesson')).filter(el => !el.closest('[data-noread]')).map(el => {
         if (el.dataset.altZh) return pair(el.dataset.originalAlt, el.dataset.altZh);
         if (el.dataset.labelZh) return pair(el.dataset.originalLabel, el.dataset.labelZh);
         if (el.dataset.zhHtml) {
@@ -911,8 +812,8 @@
         }
         return pair(el.dataset.en || el.textContent, el.dataset.zh);
       });
-      const invariant = ['CC BY 4.0', 'CC BY-SA 3.0', 'CC BY-SA 2.0', '0', '1', '2', 'I', 'I⁻'].map(text => pair(text, text));
-      const current = $$('[data-live-text]', byId('reaction-lesson')).map(el => [el.dataset.liveText, Lab.lang]);
+      const invariant = ['I', 'I⁻', ...Array.from({ length: 25 }, (_, i) => String(i))].map(text => pair(text, text));
+      const current = $$('[data-live-text]', byId('reaction-lesson')).filter(el => !el.closest('[data-noread]')).map(el => [el.dataset.liveText, Lab.lang]);
       return rows(staticText.concat(invariant, readPairs)).concat(current, Lab.blockTexts?.(byId('reaction-lesson')) || []);
     });
 
@@ -929,7 +830,9 @@
         button.setAttribute('aria-label', T(label));
       }
       renderers.forEach(fn => fn());
+      window.LabPinyin?.refresh();
     }
     Lab.onLang(render);
+    document.documentElement.classList.remove('reaction-initializing');
   });
 })();

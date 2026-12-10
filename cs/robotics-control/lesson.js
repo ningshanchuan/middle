@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   'use strict';
 
   const $ = id => document.getElementById(id);
@@ -7,115 +7,122 @@
   const M = window.RobotModels;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const text = {
-    predict: B('First test · No steering', '第一次试跑 · 不调整方向'),
-    fixed: B('Will it make the bend?', '小车能过弯吗？'),
-    fixedPrompt: B('The wheels point straight ahead. Make a guess to send it off.', '车轮直朝前方。选一个猜想，就能发车。'),
-    drift: B('It drifts', '会跑偏'),
-    follow: B('It follows', '能跟住'),
-    hard: B('Second test · Read the line', '第二次试跑 · 读取黑线'),
-    hardTitle: B('Can its eyes save it?', '看见黑线就能过弯吗？'),
-    hardPrompt: B('The rover now turns sharply toward the darker reading. Will it finish a lap?', '现在小车会朝读数更暗的一侧急转。这样能跑完一圈吗？'),
-    hardYes: B('It finishes', '能跑完'),
-    hardNo: B('It loses the line', '会丢失黑线'),
-    p: B('Third test · Match the turn', '第三次试跑 · 按差值转向'),
-    pTitle: B('Can small turns hug the line?', '轻轻转，会更贴线吗？'),
-    pPrompt: B('Small sensor differences now make small turns. Will that keep the rover closer?', '现在两侧读数差得少，小车就少转一点。这样会更贴近黑线吗？'),
-    pYes: B('It stays closer', '会更贴线'),
-    pNo: B('Hard turns stay closer', '急转更贴线'),
-    workshop: B('Workshop', '调试工坊'),
-    workshopTitle: B('Can you smooth the ride?', '你能让小车开得更稳吗？'),
-    workshopPrompt: B('Aim for an average gap under 2 cm. Can you keep reversals to five?', '试着把平均偏离控制在 2 厘米内。转向反转能控制在五次以内吗？'),
-    running: B('Rover on the move.', '小车正在行驶。'),
-    openWorkshop: B('Try the tuning challenge', '挑战：调稳小车'),
-    closeWorkshop: B('Hide tuning controls', '收起调试选项'),
+    ready: B('The rover is at the start line.', '小车停在起跑线上。'),
+    running: B('The rover is following its steering rule.', '小车正在按照设定的规则行驶。'),
+    live: B('Live tuning. Run a measured lap to record this setting.', '正在实时调试。试跑一圈就能记录这组设置。'),
     pause: B('Pause', '暂停'),
     resume: B('Resume', '继续'),
     paused: B('Paused. The rover holds its place.', '已暂停。小车停在原处。'),
-    openYes: B('You called it! It drove straight off the bend. Ignoring the readings is open-loop control.', '猜对了！小车在弯道上直直地冲了出去。不用读数调整，就是开环控制。'),
-    openNo: B('See where it left the tape? It ignored the readings. That is open-loop control.', '看见它在哪里离开黑线了吗？它没有用读数调整方向，这就是开环控制。'),
-    hardDone: B('It made it! Using sensor readings to steer is feedback. Passing the line’s center is overshoot.', '它跑完了！用传感器读数调整方向，这叫反馈。转过了线的中心，就是超调。'),
-    hardSurprise: B('It made a full lap! Sharp turns overshot the line. Sensor feedback kept bringing it back.', '它跑完了一圈！急转会让小车冲过黑线。传感器的反馈让小车一次次回到线上。'),
-    pDone: B('Proportional turns hugged the line more closely. But the rover swung side to side more often.', '比例转向让小车更贴线，但左右换向的次数更多了。'),
-    pSurprise: B('Surprise! Proportional turns kept it closer on average. It still swung side to side.', '没想到吧！比例转向让小车平均更贴线，但它还是会左右摆动。'),
-    wobble: B('Repeated swinging is called oscillation. Can you tame it?', '反复摆动叫作振荡。你能让小车更稳吗？'),
-    earned: B('Smooth lap earned! You stayed close and kept the swings down.', '赢得平稳一圈！小车贴着线，摆动也少了。'),
-    trialLap: B('Lap complete. Compare the two measures in the run log.', '跑完一圈。试跑记录里有两项数据可以比较。'),
-    trialLost: B('The sensors lost the line. Try a different gain or draw a gentler curve.', '传感器找不到黑线了。换个增益，或把弯道画缓一点。'),
-    trialLimit: B('The rover reached the test limit. Try a wider loop.', '试跑到达时间上限。试试画个更宽的环。'),
-    openRule: B('Straight ahead', '直行'),
+    earned: B('Smooth lap! The rover stayed close with five reversals or fewer.', '平稳一圈！小车贴着线，来回换向不超过五次。'),
+    trialLap: B('Lap complete. Compare the two measures in the run log.', '跑完一圈。去试跑记录里比较两项数据。'),
+    trialLost: B('The rover lost the tape. Switch steering rules or try a gentler curve.', '小车丢了黑线。试试换条转向规则，或把弯道画缓些。'),
+    trialLimit: B('The run ended before a full lap. Try a wider loop.', '这次没有跑完一圈。试试画个更宽的环。'),
+    openRule: B('Straight ahead', '只走直线'),
     hardRule: B('Hard turns', '固定幅度转向'),
     proportionalRule: B('Proportional', '比例转向'),
-    brakeRule: B('Proportional + derivative', '比例＋微分'),
+    brakeRule: B('Proportional + derivative', '比例加微分'),
     finished: B('Full lap', '跑完一圈'),
     lost: B('Lost the line', '丢失黑线'),
-    timed: B('Test limit', '到达时限'),
+    timed: B('Incomplete lap', '未完成一圈'),
     avg: B('average gap', '平均偏离'),
-    switches: B('steering reversals', '次转向反转'),
+    switches: B('steering reversals', '次来回换向'),
     gainLog: B('Gain', '增益'),
     brakeLog: B('Damping', '微分'),
-    emptyTrials: B('Your completed tests will appear here.', '这里会显示已结束的试跑。'),
-    drawTitle: B('Sketch a loop', '画一个环'),
-    drawPrompt: B('Make wide curves. The large dot marks the start.', '把弯道画宽一些。大圆点是起点。'),
+    emptyTrials: B('Completed runs will appear here.', '这里会显示已结束的试跑。'),
     drawShort: B('Give the rover more room. Draw a wider loop with at least five points.', '给小车留点空间。画个更宽的环，至少经过五个点。'),
-    drawBounds: B('That loop reaches the edge. Try a shorter sketch away from the mat’s edges.', '线伸到边上了。试试画短一点，离画布边缘远一点。'),
-    drawSaved: B('Track ready. Test your settings on the new loop.', '赛道画好了。用你的设置试跑一圈。'),
-    originalReady: B('Original circuit restored. Start a fresh comparison.', '已恢复原赛道。从头开始比较。'),
+    drawBounds: B('That loop reaches the edge. Try a shorter sketch away from the edges.', '赛道伸到边上了。试试画短一点，离画布边缘远一点。'),
+    drawSaved: B('Track ready. Run a measured lap on your loop.', '赛道画好了。让小车在你画的赛道上试跑一圈。'),
+    originalReady: B('Original circuit restored. Start a fresh comparison.', '已恢复原赛道。可以开始新的对比。'),
     sketchName: B('Track mat. Use arrow keys to draw, or drag and tap.', '赛道画布。用方向键画线，也可以拖画或点选。'),
-    drawActive: B('Sketch on the mat above. Use this track when your loop is ready.', '在上方的画布上画一圈，画好后选择“使用这条赛道”。'),
-    emptyBlock: B('Add a block', '放入积木'),
-    blockSense: B('Read the distance', '读取距离'),
-    blockThink: B('If too close, turn', '太近就转弯'),
-    blockAct: B('Turn the wheels', '让轮子转向'),
+    drawActive: B('Sketch a loop on the mat. Make the curves wide.', '在画布上画个环。弯道画宽一些。'),
+    emptyBlock: B('Empty', '空位'),
+    blockSense: B('Read distance', '读取距离'),
+    blockThink: B('Check the distance', '判断距离'),
+    blockAct: B('Drive the wheels', '驱动车轮'),
     program: B('Robot program', '机器人程序'),
-    blockFirst: B('A chair is ahead. What should the vacuum do first?', '前方有把椅子。扫地机器人该先做什么？'),
-    blockSecond: B('Choose the next block. Then test your program.', '再选下一块积木，看看程序能不能跑通。'),
-    blockThird: B('One space left. Add the last block.', '还差一步。放入最后一块积木吧。'),
-    blockFull: B('Press Run to see the program in action.', '点“运行积木”，看看机器人怎么走。'),
-    blockReady: B('Three blocks in place. Run them to see what happens.', '三个积木放好了。运行看看会发生什么。'),
-    blockNeedsSense: B('The robot needs a distance reading first. Try starting with the sensor.', '机器人得先知道距离。把读取距离放在第一步试试。'),
-    blockNeedsThink: B('It has a reading. What should it decide before the wheels move?', '已经测到距离了。轮子转动前，程序要先判断什么？'),
-    blockRead: B('Sense · The sensor detects a nearby chair leg.', '感知 · 传感器发现椅子腿就在前面。'),
-    blockDecide: B('Think · The rule chooses a turn because the chair is close.', '判断 · 椅子太近了，程序决定转弯。'),
-    blockMove: B('Act · Motors turn the wheels away from the chair.', '行动 · 电机带动车轮，转向避开椅子。'),
-    blockSuccess: B('It got around the chair! The next reading starts another loop.', '绕开椅子了！下一次测量开始新一轮循环。'),
-    balanceOn: B('The cart checks the lean and moves to catch the pole.', '小车测量倾斜，移动底座来接住杆。'),
-    balanceOff: B('The pole starts with the same lean. This time the cart stays still.', '杆从同样的倾斜角度开始。这次小车不动。'),
-    balanceCaught: B('It caught the pole! With feedback, the cart moves under the falling tip.', '接住了！开启反馈时，小车会追到杆顶下方。'),
-    balanceRedirect: B('Watch the track under the tip. The cart moved right first, under the falling pole.', '看杆顶下方的轨道。小车先向右移动，接住快倒的杆。'),
-    balanceFell: B('Down it goes. With feedback off, the cart makes no correction.', '杆倒了。关闭反馈后，小车不会纠正倾斜。'),
-    heatBegin: B('Both rooms start at the same temperature. The windows open at minute four.', '两间房的起始温度相同。第 4 分钟，两扇窗一起打开。'),
-    heatDraft: B('Windows open. Watch when each heater switches on.', '窗户打开了。看看两边的暖气各在什么时候亮起。'),
-    heatYes: B('You picked it. The thermostat room came back close to the starting temperature.', '猜对了。恒温房间回到了接近起始温度的位置。'),
-    heatNo: B('Follow the dashed line. The timer room cooled more after the windows opened.', '沿着虚线看。开窗后，定时房间降温更多。'),
+    blockReady: B('The sensor is ready.', '传感器已就绪。'),
+    blockEdit: B('Add blocks in the order you want them to run.', '按照你想要的运行顺序放入积木。'),
+    blockNeedsSense: B('The controller needs a distance reading first.', '控制器要先拿到距离读数。'),
+    blockNeedsThink: B('The wheels need a command from the controller.', '车轮要先收到控制器的指令。'),
+    blockRead: B('Sense · The sensor measures the gap.', '感知 · 传感器测量距离。'),
+    blockDecide: B('Think · The chair is inside the limit. Turn.', '判断 · 椅子在转弯界限内，准备转弯。'),
+    blockStraight: B('Think · The chair is still beyond the limit. Go straight.', '判断 · 椅子还在转弯界限外，继续直行。'),
+    blockMove: B('Act · The motors turn the wheels away.', '行动 · 电机带动车轮避让。'),
+    blockMoveStraight: B('Act · The vacuum moves one step toward the chair.', '行动 · 小车向椅子靠近一步。'),
+    blockSuccess: B('The vacuum clears the chair. The next reading starts a new loop.', '扫地机器人绕过椅子。下一次测量开启新的一轮。'),
+    balanceReady: B('The cart is ready.', '小车已就绪。'),
+    balanceOn: B('Feedback on', '反馈已开启'),
+    balanceOff: B('Feedback off', '反馈已关闭'),
+    feedbackLabel: B('Balance feedback', '平衡反馈'),
+    balanceCatch: B('The cart moves under the pole tip.', '小车移到杆顶下方。'),
+    balanceStill: B('The cart stays still as the pole leans.', '杆倾斜时，小车停在原处。'),
+    balanceCaught: B('The cart kept the pole upright.', '小车稳住了杆。'),
+    balanceFell: B('The pole fell. Try the same lean with feedback on.', '杆倒了。开启反馈，用同样的角度再试一次。'),
+    balanceLimit: B('The cart ran out of room. Try a smaller lean.', '小车没有足够的空间。把倾斜角度调小点试试。'),
+    balanceUpright: B('With no starting lean, the pole stays upright.', '杆一开始就竖直，因此没有倒下。'),
+    heatReady: B('Both rooms start at 20 °C.', '两间房都从 20 °C 开始。'),
+    heatBegin: B('The windows will open at minute four.', '第 4 分钟，两扇窗一起打开。'),
+    heatCompare: B('The heaters respond to the same room conditions.', '两台暖气面对相同的房间条件。'),
+    heatDraft: B('Windows open. Watch when each heater switches on.', '窗户打开了。留意两台暖气各在什么时候开启。'),
+    heatClosed: B('Windows closed. Less heat escapes.', '窗户关上了。热量散失得慢一些。'),
+    heatDone: B('The graph shows both rooms after 16 minutes.', '曲线显示两间房在 16 分钟里的温度变化。'),
     heatOn: B('Heater on', '暖气开启'),
     heatOff: B('Heater off', '暖气关闭'),
     heatIdle: B('Ready', '准备就绪'),
-    marsCameras: B('Exactly. Look at the rings around the camera masts. The pictures help the rovers choose a route.', '答对了。看圆圈标出的位置，那是相机桅杆。地形照片能帮助火星车选择路线。'),
-    marsSteering: B('Look at the rings around the camera masts. Cameras send pictures so software can plan a route.', '看圆圈标出的位置，那是相机桅杆。相机传回照片，程序再据此规划路线。'),
+    openWindows: B('Open windows', '打开窗户'),
+    closeWindows: B('Close windows', '关上窗户'),
     perseveranceAlt: B('Perseverance with its camera mast and six wheels', '毅力号的相机桅杆和六个车轮'),
     zhurongAlt: B('Zhurong rover model with broad solar panels', '祝融号模型展开宽大的太阳能电池板')
   };
 
-  // Keep the exact bilingual copy attached to each changing panel for narration and language switches.
+  // Keep the bilingual text available for read-aloud and in-place language changes.
   const liveCopy = new Map();
   function copy(id, value) {
     const el = $(id);
     const pair = typeof value === 'string' ? text[value] : value;
+    liveCopy.set(id, pair);
     const localized = Lab.L(pair);
-    if (pair) liveCopy.set(id, pair);
-    else liveCopy.delete(id);
-    if ((el.dataset.robotRendered ?? '') !== localized) {
+    if (el.dataset.robotRendered !== localized) {
       el.textContent = localized;
       el.dataset.robotRendered = localized;
     }
   }
-  function show(id, showIt) { $(id).hidden = !showIt; }
-  function status(id, message) {
-    copy(id, message);
-    show(id, Boolean(message));
+  function status(id, value) {
+    $(id).hidden = !value;
+    if (value) copy(id, value);
   }
   function selectButtons(selector, selected, field) {
     all(selector).forEach(button => button.setAttribute('aria-pressed', String(button.dataset[field] === selected)));
+  }
+  function numberValue(id, number, enUnit, zhUnit = enUnit) {
+    const pair = B(number + enUnit, number + zhUnit);
+    copy(id + '-value', pair);
+    $(id).setAttribute('aria-valuetext', Lab.L(pair));
+  }
+
+  const demos = new Map();
+  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const play = demos.get(entry.target);
+      observer.unobserve(entry.target);
+      demos.delete(entry.target);
+      if (!motion.matches) play?.();
+    }
+  }, { threshold: 0.3 }) : null;
+  function demo(id, play) {
+    const stage = $(id).querySelector('[data-lab-scroll-stage]');
+    if (!observer) {
+      if (!motion.matches) play();
+      return;
+    }
+    demos.set(stage, play);
+    observer.observe(stage);
+  }
+  function stopDemo(id) {
+    const stage = $(id).querySelector('[data-lab-scroll-stage]');
+    observer?.unobserve(stage);
+    demos.delete(stage);
   }
 
   // Each model uses reproducible fixed steps. Using reduced motion jumps to the final trace.
@@ -167,21 +174,20 @@
   const original = M.course(M.initialTrack);
   let track = original;
   let rover = M.makeRobot(track);
-  let phase = 0;
-  let prediction = 0;
-  let workshopOpen = false;
   let race = false;
   let paused = false;
-  let trackMessage = '';
-  let settings = { mode: 'open', gain: 0, brake: 0 };
+  let measured = false;
+  let trackMessage = 'ready';
+  let settings = { mode: 'p', gain: 7, brake: 0 };
   let runs = [];
+  let previousLap = [];
+  let lastLap = [];
   let sketch = null;
   let sketchPointer = null;
   const mat = $('track-view');
   const paintTrack = M.trackPainter(mat);
   function redrawTrack() {
-    const previous = race ? runs.at(-1) : runs.at(-2);
-    paintTrack(track, rover, sketch, previous?.result === 'lap' ? previous.trail : []);
+    paintTrack(track, rover, sketch, previousLap);
     for (const side of ['left', 'right']) {
       const value = Math.round(rover[side] * 100);
       $('sensor-' + side).value = value;
@@ -230,127 +236,99 @@
     host.append(list);
   }
   function renderTrack() {
-    const guided = phase < 3;
-    copy('track-phase', ['predict', 'hard', 'p', 'workshop'][phase]);
-    copy('track-title', sketch ? 'drawTitle' : ['fixed', 'hardTitle', 'pTitle', 'workshopTitle'][phase]);
-    copy('track-prompt', sketch ? 'drawPrompt' : ['fixedPrompt', 'hardPrompt', 'pPrompt', 'workshopPrompt'][phase]);
-    show('track-guess', guided && !race);
-    copy('track-guess-one', ['drift', 'hardYes', 'pYes'][phase]);
-    copy('track-guess-two', ['follow', 'hardNo', 'pNo'][phase]);
-    show('track-next-row', race || (!guided && !sketch));
-    show('track-pause', race);
-    show('track-challenge', !guided && !race);
-    copy('track-challenge', workshopOpen ? 'closeWorkshop' : 'openWorkshop');
-    $('track-challenge').setAttribute('aria-expanded', String(workshopOpen));
-    copy('track-pause', paused ? 'resume' : 'pause');
-    show('track-meters', phase > 0 && !sketch);
-    show('track-workshop', workshopOpen);
-    show('track-original', track !== original && !sketch);
-    show('draw-box', Boolean(sketch));
-    $('track-tune').disabled = race || Boolean(sketch);
-    $('track-draw').disabled = race || Boolean(sketch);
-    $('track-original').disabled = race;
-    $('steering').disabled = race || Boolean(sketch);
-    $('gain').disabled = race || Boolean(sketch) || ($('track-deeper').open && $('steering').value === 'hard');
-    $('brake').disabled = $('gain').disabled;
-    status('track-status', trackMessage);
-    const observation = !race && !sketch && ['pDone', 'pSurprise'].includes(trackMessage) ? 'wobble' : '';
-    copy('track-observation', observation);
-    show('track-observation', Boolean(observation));
+    copy('track-status', trackMessage);
     $('track-status').classList.toggle('lap-badge', trackMessage === 'earned');
+    copy('track-pause', paused ? 'resume' : 'pause');
+    $('track-pause').setAttribute('aria-disabled', String(!race || Boolean(sketch)));
+    $('track-tune').disabled = Boolean(sketch);
+    $('track-draw').disabled = Boolean(sketch);
+    $('track-original').disabled = track === original || Boolean(sketch);
+    $('steering').disabled = Boolean(sketch);
+    $('gain').disabled = Boolean(sketch) || $('steering').value !== 'p';
+    $('brake').disabled = $('gain').disabled;
+    $('draw-box').hidden = !sketch;
     redrawTrack();
   }
-  const nextTrackControl = () => $(phase < 3 ? 'track-guess-one' : workshopOpen ? 'track-tune' : 'track-challenge');
   function finishDrive() {
-    const hadPauseFocus = document.activeElement === $('track-pause');
     race = paused = false;
     const lap = rover.result === 'lap';
     const gap = rover.gapSum / rover.samples;
-    runs = [...runs.slice(-3), { ...settings, result: rover.result, gap,
-      seconds: rover.seconds, turns: rover.turns, trail: rover.trail }];
-    const outcome = (yes, no) => prediction === 0 ? yes : no;
-    if (settings.mode === 'open') {
-      phase = 1;
-      trackMessage = outcome('openYes', 'openNo');
-    } else if (phase === 1) {
-      phase = 2;
-      trackMessage = lap ? outcome('hardDone', 'hardSurprise') : 'trialLost';
-    } else if (phase === 2) {
-      phase = 3;
-      trackMessage = lap ? outcome('pDone', 'pSurprise') : 'trialLost';
-    } else {
-      trackMessage = lap
-        ? gap < 2 && rover.turns <= 5 ? 'earned' : 'trialLap'
-        : rover.result === 'lost' ? 'trialLost' : 'trialLimit';
+    if (lap) lastLap = rover.trail;
+    if (measured) {
+      runs = [...runs.slice(-3), { ...settings, result: rover.result, gap,
+        seconds: rover.seconds, turns: rover.turns }];
+      renderTrials();
     }
+    if (!lap) trackMessage = rover.result === 'lost' ? 'trialLost' : 'trialLimit';
+    else if (!measured) trackMessage = 'live';
+    else trackMessage = gap < 2 && rover.turns <= 5 ? 'earned' : 'trialLap';
     renderTrack();
-    renderTrials();
-    if (hadPauseFocus) nextTrackControl().focus({ preventScroll: true });
   }
-  const drive = animator(1.55, dt => {
+  const drive = animator(1.9, dt => {
     M.drive(track, rover, settings, dt);
     return Boolean(rover.result);
   }, redrawTrack, finishDrive);
-  function startDrive(mode, gain = 0, brake = 0) {
-    const guided = phase < 3;
-    settings = { mode, gain, brake };
+  function steeringSettings() {
+    const mode = $('steering').value;
+    return { mode, gain: mode === 'p' ? +$('gain').value : 0, brake: mode === 'p' ? +$('brake').value : 0 };
+  }
+  function startDrive(record = true) {
+    stopDemo('track');
+    settings = steeringSettings();
+    previousLap = lastLap;
     rover = M.makeRobot(track);
     race = true;
-    trackMessage = 'running';
+    paused = false;
+    measured = record;
+    trackMessage = record ? 'running' : 'live';
     renderTrack();
-    if (!motion.matches) $('track-pause').focus({ preventScroll: true });
     drive.start();
-    if (motion.matches && guided) nextTrackControl().focus({ preventScroll: true });
   }
-  all('[data-prediction]').forEach(button => button.onclick = () => {
-    prediction = Number(button.dataset.prediction);
-    startDrive(['open', 'hard', 'p'][phase], phase === 2 ? 7 : 0);
-  });
-  $('track-challenge').onclick = () => {
-    workshopOpen = !workshopOpen;
+  function tuneLive() {
+    if (!race || motion.matches) {
+      startDrive(false);
+      return;
+    }
+    settings = steeringSettings();
+    measured = false;
+    if (!paused) trackMessage = 'live';
     renderTrack();
-  };
+  }
+  $('track-tune').onclick = () => startDrive();
   $('track-pause').onclick = () => {
+    if (!race || sketch) return;
     paused = !paused;
     if (paused) drive.pause();
     else drive.resume();
-    trackMessage = paused ? 'paused' : 'running';
+    trackMessage = paused ? 'paused' : measured ? 'running' : 'live';
     renderTrack();
   };
   $('track-reset').onclick = () => {
+    stopDemo('track');
     drive.stop();
     endSketch();
-    phase = 0;
-    prediction = 0;
-    workshopOpen = false;
     track = original;
     runs = [];
+    previousLap = lastLap = [];
     $('steering').value = 'p';
     $('gain').value = 7;
     $('brake').value = 0;
-    $('track-deeper').open = false;
-    $('gain').oninput();
-    $('brake').oninput();
+    updateTrackValues();
     rover = M.makeRobot(track);
     race = paused = false;
-    trackMessage = '';
+    trackMessage = 'ready';
     renderTrack();
     renderTrials();
   };
-  $('track-tune').onclick = () => {
-    const advanced = $('track-deeper').open;
-    const mode = advanced ? $('steering').value : 'p';
-    if (mat.getBoundingClientRect().bottom < 200) {
-      $('track').scrollIntoView({ block: 'start', behavior: motion.matches ? 'instant' : 'smooth' });
-    }
-    startDrive(mode, mode === 'p' ? +$('gain').value : 0, mode === 'p' && advanced ? +$('brake').value : 0);
+  function updateTrackValues() {
+    numberValue('gain', (+$('gain').value).toFixed(1), '');
+    numberValue('brake', (+$('brake').value).toFixed(2), '');
+  }
+  $('steering').onchange = () => startDrive();
+  $('gain').oninput = $('brake').oninput = () => {
+    updateTrackValues();
+    tuneLive();
   };
-  $('steering').onchange = renderTrack;
-  $('track-deeper').ontoggle = renderTrack;
-  $('gain').oninput = () => copy('gain-value', B((+$('gain').value).toFixed(1), (+$('gain').value).toFixed(1)));
-  $('brake').oninput = () => copy('brake-value', B((+$('brake').value).toFixed(2), (+$('brake').value).toFixed(2)));
-  $('gain').oninput();
-  $('brake').oninput();
 
   function endSketch() {
     sketch = null;
@@ -364,6 +342,9 @@
     status('draw-feedback', '');
   }
   $('track-draw').onclick = () => {
+    stopDemo('track');
+    drive.stop();
+    race = paused = false;
     sketch = [];
     trackMessage = 'drawActive';
     mat.classList.add('drawing');
@@ -420,16 +401,20 @@
   };
   $('draw-cancel').onclick = () => {
     endSketch();
-    trackMessage = '';
+    rover = M.makeRobot(track);
+    trackMessage = 'ready';
     renderTrack();
     $('track-draw').focus({ preventScroll: true });
   };
   function changeTrack(next, message) {
     endSketch();
+    drive.stop();
+    race = paused = false;
     track = next;
     rover = M.makeRobot(track);
     trackMessage = message;
     runs = [];
+    previousLap = lastLap = [];
     renderTrack();
     renderTrials();
     $('track-tune').focus({ preventScroll: true });
@@ -453,140 +438,135 @@
   };
   $('track-original').onclick = () => changeTrack(original, 'originalReady');
 
-  let program = [];
+  const sampleProgram = ['sense', 'think', 'act'];
+  let program = [...sampleProgram];
   let blockTimers = [];
   let blockStep = -1;
   const blockLabels = { sense: 'blockSense', think: 'blockThink', act: 'blockAct' };
   function showProgram() {
     $('code-slots').setAttribute('aria-label', Lab.L(text.program));
-    copy('block-prompt', ['blockFirst', 'blockSecond', 'blockThird', 'blockFull'][program.length]);
-    $('code-slots').replaceChildren(...[0, 1, 2].map(i => {
+    $('code-slots').replaceChildren(...sampleProgram.map((_, i) => {
       const item = document.createElement('li');
       item.textContent = (i + 1) + ' · ' + Lab.L(text[blockLabels[program[i]] || 'emptyBlock']);
       item.classList.toggle('filled', Boolean(program[i]));
-      item.classList.toggle('active', blockStep === i);
+      if (blockStep === i) item.setAttribute('aria-current', 'step');
       return item;
     }));
     all('[data-block]').forEach(button => { button.disabled = program.includes(button.dataset.block); });
-    show('block-run', program.length < 3 || blockTimers.length === 0);
-    $('block-run').disabled = program.length < 3;
-    show('block-undo', program.length > 0 && blockTimers.length === 0);
+    $('block-run').disabled = program.length !== sampleProgram.length;
+    $('block-undo').disabled = !program.length;
   }
-  all('[data-block]').forEach(button => button.onclick = () => {
-    program.push(button.dataset.block);
-    showProgram();
-    if (program.length === 3) {
-      status('block-status', 'blockReady');
-      $('block-run').focus({ preventScroll: true });
-    } else {
-      all('[data-block]').find(control => !control.disabled).focus({ preventScroll: true });
-    }
-  });
-  function vacuumStep(step, failure) {
-    blockStep = step;
-    $('vacuum-bot').dataset.step = failure ? 'blocked' : step + 1;
-    $('vacuum-signal').classList.toggle('on', !failure && (step === 0 || step === 1));
-    status('block-status', failure || ['blockRead', 'blockDecide', 'blockMove', 'blockSuccess'][step]);
-    if (failure || step === 3) {
-      blockTimers = [];
-      show('block-why', !failure);
-    }
-    showProgram();
-  }
-  $('block-run').onclick = () => {
-    const stopAt = program[0] !== 'sense' ? 0 : program[1] !== 'think' ? 1 : 3;
-    const failure = ['blockNeedsSense', 'blockNeedsThink', '', ''][stopAt];
-    show('block-why', false);
-    if (motion.matches || stopAt === 0) {
-      vacuumStep(stopAt, failure);
-    } else {
-      blockTimers = Array.from({ length: stopAt }, (_, index) => {
-        const step = index + 1;
-        return setTimeout(() => vacuumStep(step, step === stopAt ? failure : ''), 620 * step);
-      });
-      $('block-reset').focus({ preventScroll: true });
-      vacuumStep(0, '');
-    }
-  };
-  function editBlocks() {
+  function stopBlocks() {
     blockTimers.forEach(clearTimeout);
     blockTimers = [];
     blockStep = -1;
-    delete $('vacuum-bot').dataset.step;
-    $('vacuum-signal').classList.remove('on');
-    status('block-status', '');
-    show('block-why', false);
-    showProgram();
-    all('[data-block]').find(button => !button.disabled)?.focus({ preventScroll: true });
   }
+  function updateVacuumValues() {
+    for (const id of ['chair', 'threshold']) numberValue(id, $(id).value, ' cm', ' 厘米');
+    $('vacuum-bot').closest('.vacuum-mat').style.setProperty('--chair-x', (47 + (+$('chair').value - 15) * 0.6) + '%');
+  }
+  function paintVacuum(step, turn, failure = '') {
+    blockStep = step;
+    const moves = turn
+      ? ['blockRead', 'blockDecide', 'blockMove', 'blockSuccess']
+      : ['blockRead', 'blockStraight', 'blockMoveStraight', 'blockMoveStraight'];
+    $('vacuum-bot').dataset.step = failure ? 'blocked' : step >= 2 && !turn ? 'ahead' : String(step + 1);
+    $('vacuum-signal').classList.toggle('on', !failure && step >= 0 && step < 2);
+    status('block-status', failure || moves[step]);
+    showProgram();
+  }
+  function runBlocks(immediate = false) {
+    stopDemo('blocks');
+    stopBlocks();
+    updateVacuumValues();
+    if (program.length < sampleProgram.length) {
+      paintVacuum(-1, false, 'blockEdit');
+      return;
+    }
+    const turn = +$('chair').value < +$('threshold').value;
+    const wrongStep = sampleProgram.findIndex((block, i) => program[i] !== block);
+    const end = wrongStep === -1 ? 3 : wrongStep;
+    const failure = wrongStep === 0 ? 'blockNeedsSense' : wrongStep === 1 ? 'blockNeedsThink' : '';
+    const runStep = step => {
+      paintVacuum(step, turn, step === end ? failure : '');
+      if (step === end) blockTimers = [];
+    };
+    if (immediate || motion.matches || !end) {
+      runStep(end);
+      return;
+    }
+    runStep(0);
+    for (let step = 1; step <= end; step++) blockTimers.push(setTimeout(() => runStep(step), 620 * step));
+  }
+  function editProgram() {
+    stopDemo('blocks');
+    stopBlocks();
+    $('vacuum-bot').dataset.step = '0';
+    $('vacuum-signal').classList.remove('on');
+    status('block-status', program.length === sampleProgram.length ? 'blockReady' : 'blockEdit');
+    showProgram();
+  }
+  all('[data-block]').forEach(button => button.onclick = () => {
+    program.push(button.dataset.block);
+    editProgram();
+    const next = all('[data-block]').find(control => !control.disabled) || $('block-run');
+    next.focus({ preventScroll: true });
+  });
+  $('block-run').onclick = () => runBlocks();
   $('block-undo').onclick = () => {
     program.pop();
-    editBlocks();
+    editProgram();
+    if ($('block-undo').disabled) $('sense-block').focus({ preventScroll: true });
   };
   $('block-reset').onclick = () => {
     program = [];
-    editBlocks();
+    editProgram();
+    $('sense-block').focus({ preventScroll: true });
   };
+  $('chair').oninput = $('threshold').oninput = () => runBlocks(true);
+  motion.addEventListener('change', () => {
+    if (motion.matches && blockTimers.length) runBlocks(true);
+  });
 
   let cart = M.makeBalance();
-  let balanceGuess = '';
   let feedbackOn = true;
-  let triedWithoutFeedback = false;
   const paintBalance = () => M.drawBalance($('balance-view'), cart);
   const balance = animator(1.35, dt => {
     M.balanceStep(cart, feedbackOn, dt);
     return cart.done;
   }, paintBalance, () => {
-    status('balance-status', cart.fell ? 'balanceFell' : balanceGuess === 'left' ? 'balanceRedirect' : 'balanceCaught');
-    show('balance-why', true);
-    show('balance-free', feedbackOn);
-    show('balance-run', triedWithoutFeedback);
-    if (document.activeElement === $('balance-reset')) {
-      $(feedbackOn ? 'balance-free' : 'balance-run').focus({ preventScroll: true });
-    }
+    const result = +$('lean').value === 0 ? 'balanceUpright' : cart.fell
+      ? feedbackOn ? 'balanceLimit' : 'balanceFell'
+      : 'balanceCaught';
+    status('balance-status', result);
   });
-  function startBalance(enabled) {
-    feedbackOn = enabled;
-    if (!enabled) triedWithoutFeedback = true;
-    cart = M.makeBalance();
+  function updateBalanceControls() {
+    const lean = +$('lean').value;
+    numberValue('lean', lean < 0 ? '−' + Math.abs(lean) : lean, '°');
+    $('lean').setAttribute('aria-valuetext', Lab.L(lean === 0 ? B('Upright', '竖直') :
+      lean < 0 ? B(Math.abs(lean) + '° left', '向左 ' + Math.abs(lean) + '°') :
+        B(lean + '° right', '向右 ' + lean + '°')));
+    $('balance-feedback').setAttribute('aria-pressed', String(feedbackOn));
+    $('balance-feedback').setAttribute('aria-label', Lab.L(text.feedbackLabel));
+    copy('balance-feedback', feedbackOn ? 'balanceOn' : 'balanceOff');
+  }
+  function startBalance() {
+    stopDemo('balance');
+    updateBalanceControls();
+    cart = M.makeBalance(+$('lean').value * Math.PI / 180);
     paintBalance();
-    show('balance-free', false);
-    show('balance-run', false);
-    show('balance-why', false);
-    status('balance-status', enabled ? 'balanceOn' : 'balanceOff');
+    status('balance-status', feedbackOn ? 'balanceCatch' : 'balanceStill');
     balance.start();
   }
-  all('[data-balance-guess]').forEach(button => button.onclick = () => {
-    balanceGuess = button.dataset.balanceGuess;
-    show('balance-guesses', false);
-    show('balance-actions', true);
-    $('balance-reset').focus({ preventScroll: true });
-    startBalance(true);
-  });
-  for (const id of ['balance-run', 'balance-free']) {
-    $(id).onclick = () => {
-      $('balance-reset').focus({ preventScroll: true });
-      startBalance(id === 'balance-run');
-    };
-  }
-  $('balance-reset').onclick = () => {
-    balance.stop();
-    balanceGuess = '';
-    triedWithoutFeedback = false;
-    show('balance-run', false);
-    show('balance-free', false);
-    cart = M.makeBalance();
-    paintBalance();
-    show('balance-guesses', true);
-    show('balance-actions', false);
-    show('balance-why', false);
-    status('balance-status', '');
-    all('[data-balance-guess]')[0].focus({ preventScroll: true });
+  $('balance-run').onclick = $('lean').oninput = startBalance;
+  $('balance-feedback').onclick = () => {
+    feedbackOn = !feedbackOn;
+    startBalance();
   };
 
   let rooms = M.makeHeat();
-  let heatGuess = '';
-  let draftReported = false;
+  let automaticDraft = true;
+  let heatRunning = false;
   function paintHeat() {
     M.drawHeat($('heat-view'), rooms);
     const label = temp => B(temp.toFixed(1) + ' °C', temp.toFixed(1) + ' °C');
@@ -596,112 +576,152 @@
     copy('feedback-state', !rooms.minute ? 'heatIdle' : rooms.heating ? 'heatOn' : 'heatOff');
     $('room-timer').classList.toggle('heating', rooms.minute > 0 && rooms.timerOn);
     $('room-feedback').classList.toggle('heating', rooms.minute > 0 && rooms.heating);
-    for (const id of ['room-timer', 'room-feedback']) $(id).classList.toggle('open', rooms.minute >= 4);
-    if (rooms.minute >= 4 && !draftReported) {
-      draftReported = true;
-      if (!motion.matches) status('heat-status', 'heatDraft');
-    }
+    for (const id of ['room-timer', 'room-feedback']) $(id).classList.toggle('open', rooms.windowOpen);
+    copy('heat-window', rooms.windowOpen ? 'closeWindows' : 'openWindows');
   }
   const heat = animator(4, dt => {
+    if (automaticDraft && !rooms.windowOpen && rooms.minute >= 4 - dt / 2) {
+      M.setDraft(rooms, true);
+      if (!motion.matches) status('heat-status', 'heatDraft');
+    }
     M.heatStep(rooms, dt);
     return rooms.minute >= 16;
   }, paintHeat, () => {
-    status('heat-status', heatGuess === 'timer' ? 'heatNo' : 'heatYes');
-    show('heat-why', true);
+    heatRunning = false;
+    status('heat-status', 'heatDone');
   });
-  function startHeat() {
-    draftReported = false;
-    rooms = M.makeHeat();
+  function startHeat(schedule = true, open = false) {
+    stopDemo('heat');
+    automaticDraft = schedule;
+    rooms = M.makeHeat(+$('target').value);
+    if (open) M.setDraft(rooms, true);
+    heatRunning = true;
     paintHeat();
-    show('heat-why', false);
-    status('heat-status', 'heatBegin');
+    status('heat-status', schedule ? 'heatBegin' : open ? 'heatDraft' : 'heatCompare');
     heat.start();
   }
-  all('[data-heat-guess]').forEach(button => button.onclick = () => {
-    heatGuess = button.dataset.heatGuess;
-    show('heat-guesses', false);
-    show('heat-actions', true);
-    $('heat-run').focus({ preventScroll: true });
-    startHeat();
-  });
-  $('heat-run').onclick = startHeat;
-  $('heat-reset').onclick = () => {
-    heat.stop();
-    rooms = M.makeHeat();
-    draftReported = false;
+  $('heat-run').onclick = () => startHeat();
+  $('heat-window').onclick = () => {
+    const open = !rooms.windowOpen;
+    if (!heatRunning) {
+      startHeat(false, open);
+      return;
+    }
+    automaticDraft = false;
+    M.setDraft(rooms, open);
+    status('heat-status', open ? 'heatDraft' : 'heatClosed');
     paintHeat();
-    show('heat-actions', false);
-    show('heat-guesses', true);
-    show('heat-why', false);
-    status('heat-status', '');
-    all('[data-heat-guess]')[0].focus({ preventScroll: true });
+  };
+  $('target').oninput = () => {
+    const target = +$('target').value;
+    numberValue('target', target.toFixed(1), ' °C');
+    if (heatRunning) {
+      rooms.target = target;
+      paintHeat();
+    } else startHeat(automaticDraft, !automaticDraft && rooms.windowOpen);
   };
   new MutationObserver(paintHeat).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintHeat);
 
-  all('[data-mars]').forEach(button => button.onclick = () => {
-    const choice = button.dataset.mars;
-    selectButtons('[data-mars]', choice, 'mars');
-    $('mars').classList.add('show-masts');
-    status('mars-status', choice === 'cameras' ? 'marsCameras' : 'marsSteering');
-    show('mars-notes', true);
-  });
-
-  const examples = {
-    car: {
-      caption: B('Watch the car on the hill.', '看看坡上的小车。'),
-      q: B('Cruise control holds a set speed uphill. What does it check?', '汽车开着定速巡航上坡。程序要看什么？'),
-      a: B('Road speed', '行驶速度'),
-      b: B('Fuel level', '剩余油量'),
-      right: B('Speed gives the feedback. If the car slows uphill, cruise control can add power.', '反馈来自车速。车上坡变慢时，定速巡航可以加大动力。'),
-      hint: B('Fuel tells you how much is left. Which reading shows that the car slowed?', '油量告诉你还能用多少油。哪个读数能看出车慢了？')
-    },
-    body: {
-      caption: B('Imagine one more play on a warm court.', '想象一下，在暖烘烘的球场上再打一回合。'),
-      q: B('You warm up during a ball game. What change helps trigger sweating?', '打球时身体热起来。什么变化会让你出汗？'),
-      a: B('Body temperature rises', '体温升高'),
-      b: B('The score goes up', '比分升高'),
-      right: B('Your body senses warmth. Sweat can cool the skin as it evaporates.', '身体感到热。汗液蒸发时会带走皮肤的热量。'),
-      hint: B('The score can change while you sit still. What changes when you heat up?', '坐着不动时比分也会变。身体发热时，什么会变？')
-    },
-    arm: {
-      caption: B('Watch the arm lift a box onto the shelf.', '看看机械臂怎样把箱子抬上货架。'),
-      q: B('A factory arm aims for a shelf. How can it check its motion?', '机械臂要把箱子放上架。它怎么知道自己转了多少？'),
-      a: B('Read joint angle', '读取关节角度'),
-      b: B('Count shelves', '数货架'),
-      right: B('Sensors report the joint angles. If a joint stops short, the controller can turn it farther.', '传感器测出关节的角度。如果关节转得不够，控制器可以让它再转一点。'),
-      hint: B('Counting shelves gives the layout. The arm needs to measure its own joints.', '数货架只能了解布局。机械臂得测量自己的关节。')
-    }
-  };
-  let example;
-  function chooseScene(scene) {
-    example = examples[scene];
-    const art = $('example-art');
-    art.dataset.scene = scene;
-    delete art.dataset.result;
-    selectButtons('[data-example]', scene, 'example');
-    for (const id of ['example-one', 'example-two']) $(id).setAttribute('aria-pressed', 'false');
-    copy('example-caption', example.caption);
-    copy('example-prompt', example.q);
-    copy('example-one', example.a);
-    copy('example-two', example.b);
-    status('example-status', '');
-  }
-  all('[data-example]').forEach(button => button.onclick = () => {
-    chooseScene(button.dataset.example);
-    $('example-one').focus({ preventScroll: true });
-  });
-  for (const id of ['example-one', 'example-two']) {
-    $(id).onclick = () => {
-      const correct = id === 'example-one';
-      $('example-art').dataset.result = correct ? 'show' : 'hint';
-      $('example-one').setAttribute('aria-pressed', String(correct));
-      $('example-two').setAttribute('aria-pressed', String(!correct));
-      status('example-status', correct ? example.right : example.hint);
-      show('example-choices', true);
+  for (const roverName of ['perseverance', 'zhurong']) {
+    const button = $('mars-' + roverName);
+    button.onclick = () => {
+      const selected = button.getAttribute('aria-pressed') !== 'true';
+      const photo = document.querySelector('[data-robot-alt="' + roverName + '"]').parentElement;
+      button.setAttribute('aria-pressed', String(selected));
+      photo.classList.toggle('show-mast', selected);
     };
   }
-  chooseScene('car');
+
+  // These three scenes illustrate the response. Their slider values are worked examples.
+  const examples = {
+    car: {
+      caption: B('Watch the car recover its speed on a hill.', '看汽车怎样在上坡时把车速提回来。'),
+      label: B('Hill grade', '坡度'),
+      min: 0, max: 10, value: 4, unit: '%', zhUnit: '%',
+      response: n => n
+        ? B('At ' + n + '% grade in this example, speed dips to ' + (60 - n) + ' km/h. Power brings it back to 60.', '在这个示例里，坡度为 ' + n + '% 时，时速降到 ' + (60 - n) + ' 公里。增加动力后回到 60 公里。')
+        : B('On flat ground the car is already at 60 km/h.', '在平地上，汽车已经达到设定的时速 60 公里。')
+    },
+    body: {
+      caption: B('The rising drops show the sweating response after exercise.', '水滴表示运动后身体开始出汗。'),
+      label: B('Temperature rise', '体温升幅'),
+      min: 0, max: 10, value: 5, unit: ' °C', zhUnit: ' °C',
+      response: n => n
+        ? B('In this example, body temperature rises by ' + (n / 10).toFixed(1) + ' °C. Evaporating sweat carries heat away.', '在这个示例里，体温升高了 ' + (n / 10).toFixed(1) + ' °C。汗液蒸发时带走热量。')
+        : B('There is no extra warming in this example.', '在这个示例里，体温没有额外升高。')
+    },
+    arm: {
+      caption: B('Watch the joint rotate as the box moves toward the shelf.', '看关节旋转时，箱子怎样向货架移动。'),
+      label: B('Target joint angle', '关节目标角度'),
+      min: 40, max: 60, value: 45, unit: '°', zhUnit: '°',
+      response: n => n > 40
+        ? B('The joint starts at 40°. The motor adds ' + (n - 40) + '° to reach ' + n + '°.', '关节从 40° 开始。电机再转 ' + (n - 40) + '°，就到 ' + n + '°。')
+        : B('The joint is already at its 40° target.', '关节已经达到目标角度 40°。')
+    }
+  };
+  let scene = 'car';
+  let sceneFrame = 0;
+  const exampleArt = $('example-art');
+  const exampleInput = $('example-input');
+  function paintExample(animate) {
+    const example = examples[scene];
+    const n = example.value;
+    numberValue('example-input', scene === 'body' ? (n / 10).toFixed(1) : n, example.unit, example.zhUnit);
+    copy('example-status', example.response(n));
+    exampleArt.style.setProperty('--slope', -n * 1.5 + 'deg');
+    exampleArt.style.setProperty('--rise', 5 - 3 * n + 'px');
+    exampleArt.style.setProperty('--lean-scene', (82 - n) + 'deg');
+    exampleArt.style.setProperty('--sweat', scene === 'body' ? n / 10 : 0);
+    cancelAnimationFrame(sceneFrame);
+    exampleArt.removeAttribute('data-motion');
+    if (animate && !motion.matches) {
+      // A fresh animation frame restarts the visual when a scene is played again.
+      sceneFrame = requestAnimationFrame(() => {
+        sceneFrame = requestAnimationFrame(() => { exampleArt.dataset.motion = ''; });
+      });
+    }
+  }
+  function chooseScene(next, animate = true) {
+    scene = next;
+    const example = examples[scene];
+    exampleArt.dataset.scene = scene;
+    selectButtons('[data-example]', scene, 'example');
+    copy('example-caption', example.caption);
+    copy('example-label', example.label);
+    exampleInput.min = example.min;
+    exampleInput.max = example.max;
+    exampleInput.value = example.value;
+    paintExample(animate);
+  }
+  all('[data-example]').forEach(button => button.onclick = () => {
+    stopDemo('everyday');
+    chooseScene(button.dataset.example);
+  });
+  exampleInput.oninput = () => {
+    stopDemo('everyday');
+    examples[scene].value = +exampleInput.value;
+    paintExample(true);
+  };
+
+  updateTrackValues();
+  renderTrack();
+  renderTrials();
+  updateVacuumValues();
+  showProgram();
+  status('block-status', 'blockReady');
+  updateBalanceControls();
+  paintBalance();
+  status('balance-status', 'balanceReady');
+  numberValue('target', '20.0', ' °C');
+  paintHeat();
+  status('heat-status', 'heatReady');
+  chooseScene('car', false);
+  demo('track', () => startDrive());
+  demo('blocks', runBlocks);
+  demo('balance', startBalance);
+  demo('heat', startHeat);
+  demo('everyday', () => paintExample(true));
 
   const questions = [
     {
@@ -777,11 +797,24 @@
       return [title + ' ' + summary, lang];
     });
   }
+  const staticPair = el => B(
+    el.dataset.en ?? el.dataset.enHtml ?? el.textContent,
+    el.dataset.zh ?? el.dataset.zhHtml
+  );
   Lab.readAll(() => {
     const staticPairs = all('.robotics [data-zh], .robotics [data-zh-html]')
-      .map(el => B(el.dataset.en ?? el.dataset.enHtml ?? el.textContent, el.dataset.zh ?? el.dataset.zhHtml));
+      .filter(el => !el.closest('[data-noread]'))
+      .map(staticPair);
+    const diagramPairs = all('.loop-nodes li').map(item => {
+      const [label, description] = [...item.children].map(staticPair);
+      return B(label.en + ' ' + description.en, label.zh + ' ' + description.zh);
+    });
     const slots = ['emptyBlock', ...Object.values(blockLabels)].flatMap(key =>
       [1, 2, 3].map(n => B(n + ' · ' + text[key].en, n + ' · ' + text[key].zh)));
+    const exampleCopy = Object.values(examples).flatMap(example => [
+      example.caption, example.label,
+      ...Array.from({ length: example.max - example.min + 1 }, (_, i) => example.response(example.min + i))
+    ]);
     const counters = Array.from({ length: questions.length }, (_, i) =>
       B(ui.q.en.replace('{n}', i + 1).replace('{t}', questions.length),
         ui.q.zh.replace('{n}', i + 1).replace('{t}', questions.length)));
@@ -789,9 +822,8 @@
       B(ui.done.en.replace('{s}', i).replace('{t}', questions.length),
         ui.done.zh.replace('{s}', i).replace('{t}', questions.length)));
     return both([
-      ...staticPairs, ...Object.values(text), ...Object.values(examples).flatMap(Object.values),
-      ...liveCopy.values(), ...slots, ...counters, ...scores, ui.right, ui.nextQ, ui.again, title, voice, ui.theme,
-      ...fullScreen
+      ...staticPairs, ...diagramPairs, ...Object.values(text), ...exampleCopy, ...liveCopy.values(),
+      ...slots, ...counters, ...scores, ui.right, ui.nextQ, ui.again, title, voice, ui.theme, ...fullScreen
     ]).concat(runs.flatMap(readingsForRun), Lab.blockTexts(document.querySelector('.robotics-main')));
   });
 
@@ -808,16 +840,22 @@
     }
     for (const [selector, label] of [['.lab-voice', voice], ['.lab-theme', ui.theme]]) {
       const button = document.querySelector(selector);
+      if (!button) continue;
       button.title = Lab.L(label);
       button.setAttribute('aria-label', Lab.L(label));
     }
     for (const [id, pair] of liveCopy) copy(id, pair);
     all('[data-robot-alt]').forEach(image => { image.alt = Lab.L(text[image.dataset.robotAlt + 'Alt']); });
     if (sketch) mat.setAttribute('aria-label', Lab.L(text.sketchName));
+    updateTrackValues();
     renderTrack();
     renderTrials();
+    updateVacuumValues();
     showProgram();
+    updateBalanceControls();
     paintBalance();
+    numberValue('target', (+$('target').value).toFixed(1), ' °C');
     paintHeat();
+    paintExample(false);
   });
 })();

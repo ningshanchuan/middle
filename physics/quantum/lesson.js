@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   'use strict';
 
   const $ = Lab.$;
@@ -7,25 +7,20 @@
   const say = (selector, words) => {
     const node = $(selector);
     const value = Lab.L(words);
-    if (node.textContent !== value) node.textContent = value;
+    if (node.dataset.copy !== value) {
+      node.dataset.copy = value;
+      node.textContent = value;
+    }
   };
   const show = (selector, visible) => { $(selector).hidden = !visible; };
   const pressed = (selector, value, key) => all(selector).forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset[key] === String(value)));
   });
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const phoneLayout = matchMedia('(max-width: 740px)');
-  function bringStageIntoView(selector) {
-    const stage = $(selector).closest('.q-instrument');
-    if (phoneLayout.matches && stage.getBoundingClientRect().bottom < 160) {
-      stage.scrollIntoView({ block: 'center', behavior: motion.matches ? 'instant' : 'smooth' });
-    }
-  }
   const pool = [];
   const remember = (...items) => {
     items.flat(Infinity).filter(item => item?.en && item?.zh).forEach(item => pool.push(item));
   };
-  const sequence = (...parts) => pair(parts.map(p => p.en).join(' '), parts.map(p => p.zh).join(' '));
   const fill = (words, n) => pair(words.en.replace('{n}', n), words.zh.replace('{n}', n));
   const format = (words, n) => Lab.L(fill(words, n));
   function renderBreadcrumb() {
@@ -68,7 +63,7 @@
     const ctx = canvas.getContext('2d');
     let width = 0;
     let height = 0;
-    function paint() {
+    function resize() {
       if (!ctx) return;
       const ratio = Math.min(2, window.devicePixelRatio || 1);
       width = canvas.clientWidth;
@@ -81,10 +76,14 @@
         canvas.height = pixelsHigh;
       }
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      paint();
+    }
+    function paint() {
+      if (!ctx || !width || !height) return;
       ctx.clearRect(0, 0, width, height);
       draw(ctx, width, height);
     }
-    new ResizeObserver(paint).observe(canvas);
+    new ResizeObserver(resize).observe(canvas);
     return paint;
   }
   function circle(ctx, x, y, radius, color) {
@@ -114,87 +113,65 @@
     return () => cancelAnimationFrame(frame);
   }
 
-  const steps = [
+
+  const slitModes = [
     {
-      mode: pair('Ripple tank', '水波槽'),
-      title: pair('When two ripples meet', '两道涟漪相遇时'),
-      prompt: pair('Picture pond ripples going through two gaps. Tap a guess to send the waves.', '想象池塘里的涟漪穿过两道窄缝。选一个猜想，让水波出发。'),
-      choices: [pair('Some paths stay calm', '有些地方很平静'), pair('Ripples everywhere', '到处都有波纹')],
-      again: pair('Replay ripples', '重放水波'),
-      next: pair('Next: try light', '下一步：换成光'),
-      caption: pair('Follow the ripples from two narrow openings. Look for quiet paths between moving water.', '顺着两条窄缝出来的水波看。找一找水面上几乎不动的地带。'),
-      result: pair('Look for quiet lanes between the ripples.', '留意波纹之间几乎不动的地带。'),
-      why: pair('A wave peak can cancel an equally deep dip. This overlap is called interference.', '同样高的波峰和同样深的波谷会抵消。波相遇时相互加强或减弱，叫作干涉。')
+      mode: pair('Water waves', '水波'),
+      title: pair('Watch ripples overlap', '看水波在缝后交叠'),
+      prompt: pair('Slide toward a longer wavelength. Watch the gap between the bands change.', '把波长调长。留意条带之间的距离怎样变化。'),
+      caption: pair('Two sets of ripples spread from the gaps. Look for still lanes between them.', '两道水波从窄缝向外扩散。留意几乎不动的水面。'),
+      observation: pair('The gauge is brightest where the waves move the water most.', '右侧标尺越亮，表示那里的水面起伏越大。')
     },
     {
-      mode: pair('Light beam', '光束'),
-      title: pair('Swap ripples for light', '把水波换成光'),
-      prompt: pair('Tap a guess to shine one color through the slits. What will the screen show?', '选一个猜想，让单色光穿过双缝。屏幕上会出现什么？'),
-      choices: [pair('An even glow', '均匀发亮'), pair('Bright and dark stripes', '明暗相间的条纹')],
-      again: pair('Replay light waves', '重放光波'),
-      next: pair('Next: send electrons', '下一步：发射电子'),
-      caption: pair('Compare the overlapping waves with the screen on the right.', '对照彼此交叠的波和右侧屏幕上的图案。'),
-      result: pair('The screen shows bright and dark stripes.', '屏幕上出现了明暗相间的条纹。'),
-      why: pair('Light waves add at bright stripes and cancel at dark ones. These stripes are fringes.', '光波在亮处加强，在暗处抵消。这样的条纹叫作干涉条纹。')
+      mode: pair('Light waves', '光波'),
+      title: pair('Spread the light bands', '拉开光的条纹'),
+      prompt: pair('Change the wavelength and compare the bright bands on the screen.', '改变波长，比较屏幕上的亮条纹。'),
+      caption: pair('Light waves from two slits overlap. Look for bright and dark bands at the right.', '两条缝出来的光波彼此交叠。留意右侧明暗相间的条纹。'),
+      observation: pair('Bright bands mark places where waves add together.', '亮条纹出现在光波相互加强的地方。')
     },
     {
-      mode: pair('Electron source', '电子源'),
-      title: pair('Build stripes from single dots', '一个个小点，拼出条纹'),
-      prompt: pair('What can thousands of hits draw? Tap a guess to send the first electron.', '几千个落点能画出什么？选一个猜想，发射第一个电子。'),
-      choices: [pair('A smooth cloud', '一片模糊的点云'), pair('A striped pattern', '一条条条纹')],
-      again: pair('Build to 3,200 hits', '累积到 3,200 个落点'),
-      repeat: pair('Run again', '再试一次'),
-      next: pair('Next: measure the paths', '下一步：测量路径'),
-      caption: pair('Each dot marks one arrival. The screen records where it lands.', '一个点代表一次探测。屏幕记录电子落在哪里。'),
-      result: pair('Thousands of single hits form fringes.', '数千个单独的落点形成了干涉条纹。'),
-      why: pair('The electron’s wave combines both possible paths. That combination is called superposition.', '电子的量子波包含两条可能的路径。这种组合叫作量子叠加。')
-    },
-    {
-      mode: pair('Which-slit detector', '路径探测器'),
-      title: pair('Find out which slit', '查一查电子走哪条缝'),
-      prompt: pair('Turn on a path detector. What happens when it records the slit each electron uses?', '打开路径探测器后，它会记录电子经过哪条缝。条纹会怎样？'),
-      choices: [pair('The stripes disappear', '干涉条纹消失'), pair('The stripes stay', '干涉条纹保留')],
-      again: pair('Run again', '再做一次'),
-      caption: pair('Compare the same number of hits with the path detector off and on.', '比较路径探测器关闭和开启时的图案。两组落点总数相同。'),
-      result: pair('The fringes disappear. Two broad, overlapping bands remain.', '干涉条纹消失了。剩下的是两条有重叠的宽带。'),
-      why: pair('The detector interacts with each electron. A clear path record removes interference.', '探测器与电子相互作用。能分清电子走哪条缝时，干涉条纹就会消失。')
+      mode: pair('Electrons', '电子'),
+      title: pair('Build the stripes', '让落点拼出条纹'),
+      prompt: pair('Move the slider back to one hit. Then add more electrons and compare.', '把滑块拉回一个落点。再多发些电子，比较图案。'),
+      caption: pair('Each dot marks one electron hit. Watch the stripes grow on the detector screen.', '每个点代表一次电子探测。看条纹在探测屏上渐渐成形。'),
+      observation: pair('The bright bands grow where electrons land more often.', '电子落得更密的地方，条带会越来越亮。')
     }
   ];
   const slitWords = {
-    model: pair('Model · top view', '模型 · 俯视'),
     gauge: pair('Wave gauge', '波动强度'),
-    screen: pair('Screen', '屏幕'),
-    hits: pair('Detected electrons', '记录到的电子数'),
-    hitsPerScreen: pair('Hits per screen', '每屏落点数'),
-    building: pair('Collecting hits…', '正在记录落点……'),
-    one: pair('One electron, one dot.', '一个电子，一个落点。'),
-    oneWhy: pair('Add thousands more, with only one electron in the model at a time.', '继续累积数千次。模型每次只发射一个电子。'),
-    correct: pair('You called it.', '你猜对了。'),
-    revisit: pair('Surprised?', '有点意外吗？'),
-    complete: pair('Double-slit investigation complete.', '双缝实验完成。'),
-    observe: pair('Watch the pattern grow.', '看图案渐渐成形。'),
-    fringes: pair('Yes. A wave model explains how adding or canceling makes stripes.', '对。波动模型能解释波怎样加强或抵消，形成条纹。'),
-    hitsModel: pair('Each hit fits a particle model. Wave interference explains how the stripes form.', '一次落点适合用粒子模型解释。条纹的形成则适合用波的干涉来解释。'),
-    comparison: pair('The left screen has no path record. The right screen records each path. Compare the stripes.', '左屏没有路径记录，右屏记录了每个电子的路径。比较两边的条纹。')
+    screen: pair('Detector screen', '探测屏'),
+    comparison: pair('Both screens use the same hit count. The right screen shows a run with a path record.', '两屏落点数相同。右屏开启了路径记录。'),
+    measured: pair('Compare the gaps on the left with the broad bands on the right.', '左边有细条纹，右边是较宽的亮带。'),
+    play: pair('Build up hits', '累积落点'),
+    pause: pair('Pause buildup', '暂停累积'),
+    replay: pair('Replay buildup', '重放累积过程'),
+    wavePlay: pair('Play waves', '播放波动'),
+    wavePause: pair('Pause waves', '暂停波动'),
+    waveStep: pair('Advance wave', '波形前进一步'),
+    hits: pair('{n} hits per screen', '每屏 {n} 个落点')
   };
-  steps.forEach(step => remember(Object.values(step)));
-  remember(Object.values(slitWords));
-  steps.forEach(step => {
-    remember(sequence(slitWords.correct, step.result), sequence(slitWords.revisit, step.result));
-  });
+  const wavelengthNames = [pair('Shortest', '最短'), pair('Short', '较短'), pair('Medium', '中等'), pair('Long', '较长'), pair('Longest', '最长')];
+  const wavelengths = [[.036, .043, .052, .062, .073], [.025, .029, .034, .041, .048]];
+  const hitStops = [0, 1, 25, 100, 400, 1000, 2000, 3200];
+  const totalHits = hitStops.at(-1);
+  const number = value => value.toLocaleString('en-US');
+  remember(slitModes.map(Object.values), Object.values(slitWords), wavelengthNames,
+    hitStops.map(n => fill(slitWords.hits, number(n))));
+  let stepIndex = 2;
+  let measured = false;
+  let waveLength = 2;
+  let wavePlaying = !motion.matches;
+  let phase = .8;
+  let count = motion.matches ? totalHits : 48;
+  let building = !motion.matches;
+  let slitVisible = false;
+  let lastFrame;
+  let slitFrame;
+  let referenceShots;
+  let slitShots;
+  const slitSlider = $('#slit-hits');
+  const waveSlider = $('#wave-length');
 
-  const totalHits = 3200;
-  const guesses = [null, null, null, null];
-  const answers = [0, 1, 1, 0];
-  let stepIndex = 0;
-  let unlocked = 0;
-  let phase = 0;
-  let activity = 'ready';
-  let cancelSlit;
-  let slitShots = [];
-  let referenceShots = [];
-  let count = 0;
-  let evidence;
 
   // Geometry uses fixed model coordinates so resizing leaves the same pattern in place.
   const waveNumber = wavelength => Math.PI * 2 / wavelength;
@@ -211,6 +188,27 @@
   const rasterContext = raster.getContext('2d');
   const waveImage = rasterContext?.createImageData(raster.width, raster.height);
   const fieldCache = new Map();
+  const waveOpacity = Uint8Array.from({ length: 512 }, (_, i) => Math.pow(i / 511, 1.48) * 211);
+  const gaugeCache = new Map();
+  function waveGauge(wavelength, water) {
+    if (gaugeCache.has(wavelength)) return gaugeCache.get(wavelength);
+    const gauge = document.createElement('canvas');
+    gauge.width = 48;
+    gauge.height = 220;
+    const g = gauge.getContext('2d');
+    for (let y = 0; y < gauge.height; y++) {
+      const fraction = y / gauge.height;
+      const fade = 1 - .46 * Math.pow(Math.abs(fraction * 2 - 1), 2);
+      const alpha = intensity(fraction, wavelength) * fade;
+      const gradient = g.createLinearGradient(0, 0, gauge.width, 0);
+      gradient.addColorStop(0, water ? 'rgba(134,255,213,' + alpha * .82 + ')' : 'rgba(206,192,255,' + alpha + ')');
+      gradient.addColorStop(1, water ? 'rgba(134,255,213,0)' : 'rgba(206,192,255,.04)');
+      g.fillStyle = gradient;
+      g.fillRect(0, y, gauge.width, 1);
+    }
+    gaugeCache.set(wavelength, gauge);
+    return gauge;
+  }
   function getField(wavelength) {
     if (fieldCache.has(wavelength)) return fieldCache.get(wavelength);
     const size = raster.width * raster.height;
@@ -235,7 +233,7 @@
   function drawWaveField(ctx, w, h) {
     if (!waveImage) return;
     const water = stepIndex === 0;
-    const wavelength = water ? .052 : .034;
+    const wavelength = wavelengths[stepIndex][waveLength];
     const field = getField(wavelength);
     const t = Math.sin(phase);
     const v = Math.cos(phase);
@@ -249,20 +247,11 @@
       data[i * 4] = color[0];
       data[i * 4 + 1] = color[1];
       data[i * 4 + 2] = color[2];
-      data[i * 4 + 3] = Math.pow(strength, 1.48) * 211;
+      data[i * 4 + 3] = waveOpacity[Math.round(strength * 511)];
     }
     rasterContext.putImageData(waveImage, 0, 0);
     ctx.drawImage(raster, 0, h * .06, w * .75, h * .88);
-    for (let y = 0; y < h * .88; y += 1) {
-      const brightness = intensity(y / (h * .88), wavelength);
-      const fade = 1 - .46 * Math.pow(Math.abs(y / (h * .88) * 2 - 1), 2);
-      const grad = ctx.createLinearGradient(w * .755, 0, w * .98, 0);
-      const alpha = brightness * fade;
-      grad.addColorStop(0, water ? 'rgba(134,255,213,' + alpha * .82 + ')' : 'rgba(206,192,255,' + alpha + ')');
-      grad.addColorStop(1, water ? 'rgba(134,255,213,0)' : 'rgba(206,192,255,.04)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(w * .755, y + h * .06, w * .225, 1.2);
-    }
+    ctx.drawImage(waveGauge(wavelength, water), w * .755, h * .06, w * .225, h * .88);
   }
 
   // A and B are two broad slit profiles. A path record removes only the cross term.
@@ -299,28 +288,32 @@
     ctx.fillStyle = color;
     for (let i = 0; i < n; i++) {
       const [u, v] = shots[i];
-      const size = n === 1 ? 3.4 : 1.05;
+      const size = n === 1 ? 3.4 : 1.2 + 1.1 / (1 + n / 340);
       ctx.fillRect(x + 4 + u * (width - 8), h * (.06 + v * .88), size, size);
     }
   }
 
+
   const paintSlit = canvasSurface('#slit-canvas', (ctx, w, h) => {
-    const detector = stepIndex === 3 && activity !== 'ready';
-    const left = w * (detector ? .345 : .40);
-    const screen = w * (detector ? .54 : .75);
+    const detector = stepIndex === 2 && measured;
+    const left = w * (stepIndex === 2 ? .27 : .40);
+    const screen = w * (stepIndex === 2 ? .47 : .75);
     const screenWidth = w * .983 - screen;
     const upper = h * (.06 + .38 * .88);
     const lower = h * (.06 + .62 * .88);
     const source = w * .115;
     const comparing = detector && count > 0;
-    const lit = stepIndex < 2 && activity !== 'ready';
+    const lit = stepIndex < 2;
 
-    ctx.fillStyle = '#081a18';
+    const background = ctx.createLinearGradient(0, 0, w, h);
+    background.addColorStop(0, '#0c201e');
+    background.addColorStop(1, '#141b32');
+    ctx.fillStyle = background;
     ctx.fillRect(0, 0, w, h);
     for (let x = 12; x < w; x += 17) {
       for (let y = 9; y < h; y += 17) circle(ctx, x, y, .72, '#24433d');
     }
-    ctx.fillStyle = '#0e2826';
+    ctx.fillStyle = lit ? '#0e2826' : '#101427';
     ctx.fillRect(screen, h * .05, screenWidth, h * .90);
     if (lit) drawWaveField(ctx, w, h);
     else {
@@ -340,10 +333,10 @@
     if (comparing) {
       const half = screenWidth / 2;
       ctx.strokeRect(screen + half, h * .05, half, h * .90);
-      drawDots(ctx, referenceShots, count, screen, half, h, '#c2bbff83');
-      drawDots(ctx, slitShots, count, screen + half, half, h, '#a3f8d470');
+      drawDots(ctx, referenceShots, Math.round(count), screen, half, h, '#c8c2ffb0');
+      drawDots(ctx, slitShots, Math.round(count), screen + half, half, h, '#a3f8d4a8');
     } else if (stepIndex >= 2 && count) {
-      drawDots(ctx, slitShots, count, screen, screenWidth, h, count === 1 ? '#f4f2ff' : '#b7aaff95');
+      drawDots(ctx, referenceShots, Math.round(count), screen, screenWidth, h, count < 100 ? '#efebffcf' : '#c0b4ffc0');
     }
     ctx.lineCap = 'round';
     ctx.lineWidth = 5;
@@ -360,161 +353,140 @@
     glow.addColorStop(0, stepIndex >= 2 ? '#b5a7ff88' : '#8df1c991');
     glow.addColorStop(1, '#0000');
     circle(ctx, source, h / 2, 27, glow);
-    if (!lit && stepIndex < 2) {
-      ctx.lineWidth = 1;
-      for (const radius of [13, 19, 26, 34]) {
-        ctx.strokeStyle = 'rgba(144,246,208,' + (1 - radius / 43) * .62 + ')';
-        ctx.beginPath();
-        ctx.arc(source, h / 2, radius, -1.18, 1.18);
-        ctx.stroke();
-      }
-    }
     circle(ctx, source, h / 2, 6, stepIndex >= 2 ? '#cfc6ff' : '#a0f7d3');
     circle(ctx, source, h / 2, 2, '#f1fff9');
   });
 
-  function renderSlit() {
-    const step = steps[stepIndex];
-    say('#slit-mode', step.mode);
-    say('#screen-label', stepIndex === 0 ? slitWords.gauge : slitWords.screen);
-    $('#slit-instrument').classList.toggle('is-compare', stepIndex === 3 && activity !== 'ready');
-    show('#screen-off', stepIndex === 3 && activity !== 'ready');
-    show('#screen-on', stepIndex === 3 && activity !== 'ready');
-    say('#slit-title', step.title);
-    say('#slit-prompt', step.prompt);
-    show('#slit-prompt', activity === 'ready');
-    show('.q-steps', unlocked > 0);
-    say('#slit-caption', stepIndex === 3 && count ? slitWords.comparison : step.caption);
-    renderSlitMeter();
-    all('[data-step]').forEach((button, i) => {
-      button.hidden = i > unlocked;
-      if (i === stepIndex) button.setAttribute('aria-current', 'step');
-      else button.removeAttribute('aria-current');
-    });
-    step.choices.forEach((choice, i) => say('[data-guess="' + i + '"]', choice));
-    pressed('[data-guess]', guesses[stepIndex], 'guess');
-    show('#slit-choices', activity === 'ready');
-    show('#slit-run', activity !== 'ready');
-    show('#slit-reset', activity !== 'ready');
-    $('#slit-run').setAttribute('aria-disabled', String(activity === 'running'));
-    say('#slit-run', activity === 'running' ? slitWords.building
-      : activity === 'one' ? step.again
-      : step.repeat || step.again);
-    const complete = activity === 'complete';
-    show('#slit-feedback', activity !== 'ready');
-    show('#slit-badge', complete && stepIndex === 3);
-    say('#slit-badge', slitWords.complete);
-    const match = guesses[stepIndex] === answers[stepIndex];
-    say('#slit-verdict', activity === 'running' ? slitWords.observe : activity === 'one' ? slitWords.one
-      : sequence(match ? slitWords.correct : slitWords.revisit, step.result));
-    show('#slit-why', complete || activity === 'one');
-    say('#slit-why', activity === 'one' ? slitWords.oneWhy : step.why);
-    show('#slit-next', complete && stepIndex < 3);
-    say('#slit-next', step.next || slitWords.complete);
+
+  function resetHits() {
+    referenceShots = sampleShots(false, totalHits);
+    slitShots = sampleShots(true, totalHits);
   }
-  function renderSlitMeter() {
-    $('#slit-meter').toggleAttribute('data-noread', activity === 'running');
-    if (stepIndex < 2) {
-      say('#slit-meter', slitWords.model);
-      return;
+  resetHits();
+
+  function renderSlitCount() {
+    const hits = Math.round(count);
+    const label = number(hits);
+    $('#slit-value').value = label;
+    $('#slit-meter').value = stepIndex === 2 ? label : '';
+    // Keep the thumb useful during autoplay. It represents the nearest labeled stop below the current count.
+    const stop = hitStops.findLastIndex(n => n <= hits);
+    slitSlider.value = stop;
+    const accessibleValue = format(slitWords.hits, building ? number(hitStops[stop]) : label);
+    if (slitSlider.getAttribute('aria-valuetext') !== accessibleValue) {
+      slitSlider.setAttribute('aria-valuetext', accessibleValue);
     }
-    const meter = sequence(stepIndex === 3 ? slitWords.hitsPerScreen : slitWords.hits, pair('· {n}', '· {n}'));
-    say('#slit-meter', fill(meter, count.toLocaleString('en-US')));
-  }
-  function resetSlit() {
-    cancelSlit?.();
-    cancelSlit = null;
-    count = 0;
-    phase = 0;
-    activity = 'ready';
-    guesses[stepIndex] = null;
-    renderSlit();
-    paintSlit();
-  }
-  function selectStep(index, focus) {
-    if (stepIndex === index) return;
-    stepIndex = index;
-    resetSlit();
-    if (focus) $('#slit-title').focus({ preventScroll: true });
-  }
-  function finishSlit() {
-    cancelSlit = null;
-    activity = 'complete';
-    unlocked = Math.max(unlocked, Math.min(3, stepIndex + 1));
-    renderSlit();
-  }
-  all('[data-step]').forEach(button => button.onclick = () => selectStep(Number(button.dataset.step), false));
-  all('[data-guess]').forEach(button => button.onclick = () => {
-    guesses[stepIndex] = Number(button.dataset.guess);
-    runSlit();
-    $('#slit-run').focus({ preventScroll: true });
-  });
-  $('#slit-reset').onclick = () => {
-    resetSlit();
-    $('#slit-title').focus({ preventScroll: true });
-  };
-  $('#slit-next').onclick = () => {
-    selectStep(stepIndex + 1, true);
-    bringStageIntoView('#slit-canvas');
-  };
-  $('#slit-run').onclick = runSlit;
-  function runSlit() {
-    if (activity === 'running') return;
-    bringStageIntoView('#slit-canvas');
-    cancelSlit?.();
-    if (stepIndex < 2) {
-      finishSlit();
-      phase = 0;
-      paintSlit();
-      cancelSlit = runAnimation(2100, paintSlit, progress => { phase = progress * Math.PI * 6; }, () => { cancelSlit = null; });
-      return;
-    }
-    if (stepIndex === 2 && (activity === 'ready' || activity === 'complete')) {
-      slitShots = sampleShots(false, totalHits);
-      count = 1;
-      activity = 'one';
-      renderSlit();
-      paintSlit();
-      return;
-    }
-    if (stepIndex === 3) {
-      referenceShots = referenceShots.length ? referenceShots : sampleShots(false, totalHits);
-      slitShots = sampleShots(true, totalHits);
-      count = 0;
-    }
-    const initial = count;
-    activity = 'running';
-    renderSlit();
-    cancelSlit = runAnimation(2500, paintSlit, progress => {
-      const eased = progress * progress * (3 - 2 * progress);
-      count = Math.max(1, Math.round(initial + (totalHits - initial) * eased));
-      renderSlitMeter();
-    }, () => {
-      if (stepIndex === 2) referenceShots = slitShots;
-      finishSlit();
-    });
   }
 
-  function renderEvidence() {
-    show('#evidence-result', Boolean(evidence));
-    if (evidence) say('#evidence-result', evidence === 'fringes' ? slitWords.fringes : slitWords.hitsModel);
-    pressed('[data-evidence]', evidence, 'evidence');
+  function renderSlit() {
+    const step = slitModes[stepIndex];
+    const electrons = stepIndex === 2;
+    const compare = electrons && measured;
+    pressed('[data-step]', stepIndex, 'step');
+    $('#slit-instrument').classList.toggle('is-electron', electrons);
+    $('#slit-instrument').classList.toggle('is-compare', compare);
+    show('#screen-off', compare);
+    show('#screen-on', compare);
+    show('#screen-label', !compare);
+    show('#hit-controls', electrons);
+    show('#wave-controls', !electrons);
+    say('#slit-mode', step.mode);
+    say('#slit-title', step.title);
+    say('#slit-prompt', step.prompt);
+    say('#slit-caption', compare ? slitWords.comparison : step.caption);
+    say('#slit-observation', compare ? slitWords.measured : step.observation);
+    say('#screen-label', stepIndex === 0 ? slitWords.gauge : slitWords.screen);
+    say('#slit-play', building ? slitWords.pause : count >= totalHits ? slitWords.replay : slitWords.play);
+    $('#slit-add').setAttribute('aria-disabled', String(count >= totalHits));
+    say('#wave-play', motion.matches ? slitWords.waveStep : wavePlaying ? slitWords.wavePause : slitWords.wavePlay);
+    say('#wave-value', wavelengthNames[waveLength]);
+    waveSlider.setAttribute('aria-valuetext', Lab.L(wavelengthNames[waveLength]));
+    renderSlitCount();
+    paintSlit();
   }
-  all('[data-evidence]').forEach(button => button.onclick = () => {
-    evidence = button.dataset.evidence;
-    renderEvidence();
+
+  function scheduleSlit() {
+    if (slitFrame || !slitVisible || (stepIndex === 2 ? !building : !wavePlaying)) return;
+    slitFrame = requestAnimationFrame(tickSlit);
+  }
+  function tickSlit(now) {
+    slitFrame = undefined;
+    const elapsed = Math.min(40, now - (lastFrame ?? now));
+    lastFrame = now;
+    if (stepIndex === 2) {
+      count = Math.min(totalHits, count + elapsed * (.14 + .0005 * count));
+      if (count >= totalHits) {
+        building = false;
+        renderSlit();
+      }
+      renderSlitCount();
+    } else {
+      phase = (phase + elapsed * .006) % (2 * Math.PI);
+    }
+    paintSlit();
+    scheduleSlit();
+  }
+  function resumeSlit() {
+    cancelAnimationFrame(slitFrame);
+    slitFrame = lastFrame = undefined;
+    renderSlit();
+    scheduleSlit();
+  }
+
+  new IntersectionObserver(([entry]) => {
+    slitVisible = entry.isIntersecting;
+    resumeSlit();
+  }).observe($('#slit-instrument'));
+  motion.addEventListener('change', () => {
+    if (motion.matches) {
+      building = wavePlaying = false;
+      if (count === 48) count = totalHits;
+    }
+    resumeSlit();
   });
+  all('[data-step]').forEach(button => button.onclick = () => {
+    stepIndex = Number(button.dataset.step);
+    resumeSlit();
+  });
+  slitSlider.oninput = () => {
+    building = false;
+    count = hitStops[Number(slitSlider.value)];
+    resumeSlit();
+  };
+  $('#slit-add').onclick = () => {
+    if (count >= totalHits) return;
+    building = false;
+    count = Math.round(count) + 1;
+    resumeSlit();
+  };
+  $('#slit-detector').onchange = event => {
+    measured = event.target.checked;
+    renderSlit();
+  };
+  $('#slit-play').onclick = () => {
+    if (count >= totalHits) {
+      resetHits();
+      count = 1;
+    }
+    if (motion.matches) count = totalHits;
+    else building = !building;
+    resumeSlit();
+  };
+  waveSlider.oninput = () => {
+    waveLength = Number(waveSlider.value);
+    renderSlit();
+  };
+  $('#wave-play').onclick = () => {
+    if (motion.matches) phase = (phase + .9) % (2 * Math.PI);
+    else wavePlaying = !wavePlaying;
+    resumeSlit();
+  };
 
 
   const photonTransitions = {
     3: { nm: 656.3, color: '#ff7474', top: .46, text: pair('Step 3 to 2 makes red light at 656.3 nm.', '从第 3 级跳到第 2 级，发出波长为 656.3 纳米的红光。') },
     4: { nm: 486.1, color: '#66e8ff', top: .27, text: pair('Step 4 to 2 makes blue-green light at 486.1 nm.', '从第 4 级跳到第 2 级，发出波长为 486.1 纳米的蓝绿色光。') },
     5: { nm: 434.0, color: '#8797ff', top: .15, text: pair('Step 5 to 2 makes blue-violet light at 434.0 nm.', '从第 5 级跳到第 2 级，发出波长为 434.0 纳米的蓝紫光。') }
-  };
-  const atomWords = {
-    search: pair('That made red. Try the other drop.', '这一跳发出了红光。试试另一个。'),
-    compare: pair('Now test the small drop.', '再试试较小的一跳。'),
-    shortest: pair('That’s the shortest wavelength here.', '这是这里波长最短的光。')
   };
   const lamplight = [
     {
@@ -542,23 +514,16 @@
       explanation: pair('Sodium has a famous yellow pair. The high-pressure lamp in the photo broadens the lines.', '钠有两条著名的黄色谱线。照片里的高压钠灯使谱线变宽了。')
     }
   ];
-  const lampWords = {
-    credit: pair('Wikimedia Commons', '维基共享资源'),
-    miss: pair('Try another lamp. Compare the gaps, then check where the strongest lines are.', '再试一盏灯。先比较空隙，再找最明显的谱线。'),
-    success: pair('Matched!', '配对成功！'),
-    finished: pair('All three lamps matched!', '三盏灯全部配对成功！'),
-    next: pair('Next lamp', '下一盏灯'),
-    reset: pair('Start again', '重新开始')
-  };
-  remember(Object.values(photonTransitions).map(transition => transition.text), Object.values(lampWords), Object.values(atomWords));
-  remember(sequence(photonTransitions[3].text, atomWords.search), sequence(photonTransitions[4].text, atomWords.compare),
-    sequence(photonTransitions[5].text, atomWords.shortest));
-  lamplight.forEach(lamp => remember(lamp.caption, lamp.explanation,
-    sequence(lampWords.success, lamp.explanation), sequence(lampWords.finished, lamp.explanation),
-    pair(lamp.author + ' · ' + lampWords.credit.en, lamp.author + ' · ' + lampWords.credit.zh), pair(lamp.license, lamp.license)));
-  let level;
+
+  const atomBlank = pair('Choose a drop to add a line.', '选一次跃迁，添加一条谱线。');
+  const lampComplete = pair('All three spectra explored.', '已经看过三种光谱。');
+  const commons = pair('Wikimedia Commons', '维基共享资源');
+  remember(Object.values(photonTransitions).map(transition => transition.text), atomBlank, lampComplete,
+    lamplight.map(lamp => [lamp.caption, lamp.explanation]));
+  let level = 3;
   let atomMotion = [];
-  const litLines = new Set();
+  let autoAtom = true;
+  const litLines = new Set([3]);
   const atomDot = $('#atom-dot');
   const photonDot = $('#atom-photon');
 
@@ -581,29 +546,19 @@
   }
   function renderAtom() {
     pressed('[data-level]', level, 'level');
-    const started = litLines.size > 0;
-    const compared = litLines.has(3) && litLines.has(4);
-    ['#atom-output', '#atom-reset', '#atom-axis', '.q-rung-2 span', '.q-rung-3 span', '.q-rung-4 span'].forEach(id => show(id, started));
-    show('#atom-why', compared);
-    show('#atom-more', compared);
-    show('.q-rung-5', litLines.has(5));
-    if (started) {
-      const result = photonTransitions[level].text;
-      const hint = level === 5 ? atomWords.shortest : compared ? null : level === 3 ? atomWords.search : atomWords.compare;
-      say('#atom-output', hint ? sequence(result, hint) : result);
-    }
+    say('#atom-output', level ? photonTransitions[level].text : atomBlank);
     drawSpectrum($('#atom-spectrum'), [...litLines].map(n => photonTransitions[n].nm));
   }
-  all('[data-level]').forEach(button => button.onclick = () => {
-    bringStageIntoView('#atom-dot');
-    level = Number(button.dataset.level);
+  function emitPhoton(nextLevel) {
+    autoAtom = false;
+    level = nextLevel;
     const { top, color } = photonTransitions[level];
     atomMotion.forEach(animation => animation.cancel());
     photonDot.style.setProperty('--photon', color);
     $('#atom-spectrum').style.setProperty('--active-line', color);
     if (!motion.matches) {
       const offset = (top - .79) * atomDot.parentElement.clientHeight;
-      const start = `translate(-50%, calc(-50% + ${offset}px))`;
+      const start = 'translate(-50%, calc(-50% + ' + offset + 'px))';
       const hop = atomDot.animate([{ transform: start }, { transform: start, offset: .24 }, { transform: 'translate(-50%, -50%)' }], { duration: 420, easing: 'ease-in-out' });
       const light = photonDot.animate([
         { left: '39%', top: '79%', opacity: 0 }, { left: '48%', top: '72%', opacity: 1 }, { left: '92%', top: '48%', opacity: 0 }
@@ -612,92 +567,82 @@
     }
     litLines.add(level);
     renderAtom();
-  });
+  }
+  all('[data-level]').forEach(button => button.onclick = () => emitPhoton(Number(button.dataset.level)));
   $('#atom-reset').onclick = () => {
+    autoAtom = false;
     atomMotion.forEach(animation => animation.cancel());
     level = undefined;
     litLines.clear();
-    $('#atom-more').open = false;
     $('#atom-spectrum').style.removeProperty('--active-line');
     renderAtom();
-    $('[data-level="3"]').focus();
   };
-
-  let lampOrder = Lab.shuffle(lamplight.map((_, i) => i));
-  let lampRound = 0;
-  let lampGuess;
-  const photo = $('#mystery-photo');
-  const photoCredit = $('#mystery-credit');
-  all('[data-lamp]').forEach((button, i) => {
-    drawSpectrum(button.querySelector('.q-ref-spectrum'), lamplight[i].lines);
-    button.onclick = () => {
-      if (lampGuess === lampOrder[lampRound]) return;
-      lampGuess = i;
-      renderMatch();
-    };
+  function showOnEntry(node, play) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      if (!motion.matches) play();
+    }, { threshold: .25 });
+    observer.observe(node);
+  }
+  showOnEntry($('#atom-stage'), () => { if (autoAtom) emitPhoton(3); });
+  motion.addEventListener('change', () => {
+    if (motion.matches) atomMotion.forEach(animation => animation.cancel());
   });
-  function renderMatch() {
-    const i = lampOrder[lampRound];
-    const lamp = lamplight[i];
+
+  let lampIndex = 0;
+  const visitedLamps = new Set([0]);
+  const photo = $('#lamp-photo');
+  const photoCredit = $('#lamp-credit');
+  function renderLamp() {
+    const lamp = lamplight[lampIndex];
+    const src = 'quantum/' + lamp.file;
     photo.alt = Lab.L(lamp.caption);
-    if (photo.getAttribute('src') !== 'quantum/' + lamp.file) photo.src = 'quantum/' + lamp.file;
-    photo.width = lamp.width;
-    photo.height = lamp.height;
+    if (photo.getAttribute('src') !== src) {
+      photo.width = lamp.width;
+      photo.height = lamp.height;
+      photo.src = src;
+    }
     photoCredit.href = 'https://commons.wikimedia.org/wiki/File:' + lamp.source;
-    photoCredit.textContent = lamp.author + ' · ' + Lab.L(lampWords.credit);
-    const license = $('#mystery-license');
+    photoCredit.textContent = lamp.author + ' · ' + Lab.L(commons);
+    const license = $('#lamp-license');
     license.href = lamp.license === 'CC0 1.0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : 'https://creativecommons.org/licenses/by-sa/3.0/';
     license.textContent = lamp.license;
-    say('#mystery-caption', lamp.caption);
-    pressed('[data-lamp]', lampGuess, 'lamp');
-    const matched = lampGuess === i;
-    const finished = matched && lampRound === lampOrder.length - 1;
-    show('#match-next', matched);
-    show('#match-reset', (lampRound > 0 || lampGuess !== undefined) && !finished);
-    say('#match-next', finished ? lampWords.reset : lampWords.next);
-    show('#match-result', lampGuess !== undefined);
-    $('#match-result').classList.toggle('q-complete', finished);
-    if (matched) {
-      say('#match-result', sequence(finished ? lampWords.finished : lampWords.success, lamp.explanation));
-    } else if (lampGuess !== undefined) say('#match-result', lampWords.miss);
-    all('[data-lamp]').forEach(button => button.setAttribute('aria-disabled', String(matched)));
+    say('#lamp-caption', lamp.caption);
+    say('#lamp-result', lamp.explanation);
+    pressed('[data-lamp]', lampIndex, 'lamp');
+    drawSpectrum($('#lamp-spectrum'), lamp.lines);
   }
-  function setLampRound(round) {
-    lampRound = round;
-    lampGuess = undefined;
-    renderMatch();
-    $('#match-title').focus();
-  }
-  function restartMatch() {
-    lampOrder = Lab.shuffle(lamplight.map((_, i) => i));
-    setLampRound(0);
-  }
-  $('#match-next').onclick = () => lampRound === lampOrder.length - 1 ? restartMatch() : setLampRound(lampRound + 1);
-  $('#match-reset').onclick = restartMatch;
+  all('[data-lamp]').forEach(button => button.onclick = () => {
+    lampIndex = Number(button.dataset.lamp);
+    visitedLamps.add(lampIndex);
+    renderLamp();
+    if (visitedLamps.size === lamplight.length) {
+      const completion = $('#lamp-complete');
+      say('#lamp-complete', lampComplete);
+      completion.classList.add('q-complete');
+    }
+  });
+
 
   const tunnelWords = {
-    none: pair('Ready to test', '准备试验'),
+    ready: pair('Ready to sample', '可以开始抽样'),
     ball: pair('0 / 100 through', '通过 0 / 100'),
     electron: pair('{n} / 100 through', '通过 {n} / 100'),
     width: pair('{n} pm', '{n} 皮米'),
-    lower: pair('New width. Try another batch at this setting.', '宽度变了。用这个宽度再试一轮。'),
-    outcome: pair('{n} of 100 electrons got through. The ball bounced back every time.', '这轮有 {n} 个电子穿过屏障，共试了 100 次。小球每次都被弹回。'),
-    noneThrough: pair('Zero got through this time. A tiny chance can give zero hits in 100 trials.', '这轮没有电子穿过。机会很小时，试 100 次也可能一次都碰不到。'),
-    guessYes: pair('You called it.', '你猜对了。'),
-    guessNo: pair('Here’s the surprise.', '结果有点出乎意料。'),
-    testing: pair('Testing both tracks…', '两条跑道都在试验中……'),
-    chance: pair('Model chance per electron: {n}%. Wider barriers lower the chance.', '模型预测：每个电子穿过的概率为 {n}%。屏障越宽，越难穿过。')
+    readyStatus: pair('The model is ready to run 100 trials.', '模型已就绪，可以试 100 次。'),
+    outcome: pair('{n} of 100 electrons got through. The ball always bounced back.', '100 个电子中有 {n} 个穿过屏障。小球每次都弹了回来。'),
+    noneThrough: pair('Zero got through this time. A small chance can give zero hits in 100 trials.', '这轮没有电子穿过。机会很小时，试 100 次也可能一次都碰不到。'),
+    testing: pair('Sampling both tracks…', '两条跑道都在抽样……'),
+    chance: pair('Model chance per electron · {n}%', '模型中单个电子的通过概率 · {n}%')
   };
   remember(Object.values(tunnelWords));
   let widthPm = 100;
-  let tunnelGuess;
   let tunnelTrials;
-  let tunnelStarted = false;
-  let tunnelTested = false;
-  let tunnelTime = 0;
+  let tunnelTime = .77;
   let cancelTunnel;
-  let widthChanged = false;
   let tunnelRunning = false;
+  let autoTunnel = true;
   // For a square barrier with V = 2E the transmission simplifies to sech²(kappa × width).
   // For a 2 eV electron, kappa is about 7.25 inverse nanometers.
   const transmitted = (width = widthPm) => 1 / Math.cosh(7.25 * width / 1000) ** 2;
@@ -706,8 +651,8 @@
   for (let n = 0; n <= 100; n++) {
     const outcome = n ? fill(tunnelWords.outcome, n) : tunnelWords.noneThrough;
     remember(fill(tunnelWords.electron, n), outcome);
-    if (n) remember(sequence(tunnelWords.guessYes, outcome), sequence(tunnelWords.guessNo, outcome));
   }
+
   const paintTunnel = canvasSurface('#tunnel-canvas', (ctx, w, h) => {
     ctx.fillStyle = '#081a18';
     ctx.fillRect(0, 0, w, h);
@@ -745,7 +690,7 @@
     const incident = tunnelTime < .48;
     const center = incident ? start + (edge - start) * tunnelTime / .48 : edge - (edge - start) * (tunnelTime - .48) / .52;
     const afterCenter = edge + obstacle + (lane - edge - obstacle) * (.27 + .35 * Math.max(0, (tunnelTime - .48) / .52));
-    const usePackets = tunnelStarted && tunnelTime >= .48;
+    const usePackets = tunnelTime >= .48;
     const transmission = transmitted();
     const amplitude = x => {
       const packet = pos => Math.exp(-Math.pow((x - pos) / (lane * .13), 2));
@@ -772,53 +717,39 @@
       ctx.stroke();
     }
   });
+
   function renderTunnel() {
     const done = tunnelTrials !== undefined;
-    pressed('[data-tunnel-guess]', tunnelGuess, 'tunnelGuess');
-    show('#tunnel-choices', !tunnelStarted);
-    show('#tunnel-prompt', !tunnelStarted);
-    show('#tunnel-result', tunnelStarted);
-    show('#tunnel-why', tunnelTested);
-    show('#tunnel-more', tunnelTested);
-    show('#tunnel-run', tunnelStarted);
-    show('#tunnel-reset', tunnelStarted);
-    $('#tunnel-run').setAttribute('aria-disabled', String(tunnelRunning));
-    $('#barrier-width').disabled = tunnelRunning;
     const widthLabel = format(tunnelWords.width, widthPm);
-    $('#tunnel-meter').textContent = widthLabel;
-    $('#barrier-value').textContent = widthLabel;
+    say('#tunnel-meter', fill(tunnelWords.width, widthPm));
+    say('#barrier-value', fill(tunnelWords.width, widthPm));
     $('#barrier-width').setAttribute('aria-valuetext', widthLabel);
     say('#tunnel-chance', tunnelChance(widthPm));
-    say('#ball-count', done ? tunnelWords.ball : tunnelWords.none);
-    if (done) $('#electron-count').textContent = format(tunnelWords.electron, tunnelTrials);
-    else say('#electron-count', tunnelWords.none);
-    if (done) {
-      const outcome = tunnelTrials ? fill(tunnelWords.outcome, tunnelTrials) : tunnelWords.noneThrough;
-      say('#tunnel-result', widthPm === 100 && tunnelTrials
-        ? sequence(tunnelGuess === 1 ? tunnelWords.guessYes : tunnelWords.guessNo, outcome) : outcome);
-    } else if (tunnelRunning) say('#tunnel-result', tunnelWords.testing);
-    else if (widthChanged) say('#tunnel-result', tunnelWords.lower);
+    say('#ball-count', done ? tunnelWords.ball : tunnelWords.ready);
+    say('#electron-count', done ? fill(tunnelWords.electron, tunnelTrials) : tunnelWords.ready);
+    say('#tunnel-result', done
+      ? (tunnelTrials ? fill(tunnelWords.outcome, tunnelTrials) : tunnelWords.noneThrough)
+      : (tunnelRunning ? tunnelWords.testing : tunnelWords.readyStatus));
+    $('#tunnel-run').setAttribute('aria-disabled', String(tunnelRunning));
   }
-  all('[data-tunnel-guess]').forEach(button => button.onclick = () => {
-    tunnelGuess = Number(button.dataset.tunnelGuess);
-    runTunnel();
-    $('#tunnel-run').focus({ preventScroll: true });
-  });
-  $('#barrier-width').oninput = event => {
-    widthPm = Number(event.target.value);
+  function setBarrier(width) {
+    autoTunnel = false;
+    cancelTunnel?.();
+    widthPm = width;
     tunnelTrials = undefined;
     tunnelTime = .77;
-    widthChanged = true;
+    tunnelRunning = false;
+    $('#barrier-width').value = width;
     renderTunnel();
     paintTunnel();
-  };
+  }
+  $('#barrier-width').oninput = event => setBarrier(Number(event.target.value));
+  $('#tunnel-reset').onclick = () => setBarrier(100);
   $('#tunnel-run').onclick = runTunnel;
   function runTunnel() {
     if (tunnelRunning) return;
-    bringStageIntoView('#tunnel-canvas');
-    tunnelStarted = true;
+    autoTunnel = false;
     tunnelRunning = true;
-    widthChanged = false;
     tunnelTrials = undefined;
     tunnelTime = 0;
     renderTunnel();
@@ -827,7 +758,6 @@
       tunnelTime = progress * .92;
     }, () => {
       tunnelRunning = false;
-      tunnelTested = true;
       const chance = transmitted();
       tunnelTrials = 0;
       for (let trial = 0; trial < 100; trial++) {
@@ -837,192 +767,130 @@
       paintTunnel();
     });
   }
-  $('#tunnel-reset').onclick = () => {
-    cancelTunnel?.();
-    widthPm = 100;
-    tunnelTime = 0;
-    tunnelGuess = undefined;
-    tunnelTrials = undefined;
-    tunnelStarted = tunnelTested = widthChanged = tunnelRunning = false;
-    $('#barrier-width').value = 100;
-    $('#tunnel-more').open = false;
-    renderTunnel();
-    paintTunnel();
-    $('#tunnel-title').focus({ preventScroll: true });
-  };
+  showOnEntry($('.q-tunnel-display'), () => { if (autoTunnel) runTunnel(); });
 
 
-  const tech = [
+  const deviceArt = [
+    '<path d="M-30 179 Q188 65 449 178 V220 H-30Z" fill="#153e35" stroke="#77ab97" stroke-width="2"/><path d="M-8 204 Q182 88 445 204" fill="none" stroke="#32675c" stroke-width="2" stroke-dasharray="4 8"/><g transform="translate(134 58) rotate(-14)" stroke="#aca8ee" stroke-width="2" fill="#3b4276"><rect x="-56" y="-10" width="41" height="20" rx="4"/><rect x="15" y="-10" width="41" height="20" rx="4"/><path d="M-43-9v18m14-18v18m58-18v18m14-18v18" stroke="#958ed8"/><rect x="-15" y="-15" width="30" height="30" rx="7" fill="#cec4ff"/><path d="M-8 17q8 12 16 0" fill="none"/></g><path class="signal pulse" d="M148 76L266 140" stroke="#a2f6d7" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 9"/><g transform="translate(275 146)" stroke="#c4ebd9" stroke-width="3" fill="none"><path d="M-16-16Q-18 1 3 0m-1 0-8 16M-16 16H5"/><circle class="signal" cx="-8" cy="-8" r="14" stroke="#a2f6d7"/></g>',
+    '<rect x="121" y="32" width="178" height="125" rx="24" fill="#183632" stroke="#64958a" stroke-width="2"/><g fill="#284640"><rect x="147" y="55" width="36" height="79" rx="9"/><rect x="192" y="55" width="36" height="79" rx="9"/><rect x="237" y="55" width="36" height="79" rx="9"/></g><g class="signal"><rect x="149" y="57" width="32" height="75" rx="8" fill="#ff8e96"/><rect x="194" y="57" width="32" height="75" rx="8" fill="#94fdb1"/><rect x="239" y="57" width="32" height="75" rx="8" fill="#96b4ff"/></g>',
+    '<rect x="51" y="78" width="95" height="37" rx="10" fill="#544985" stroke="#bfb3ff" stroke-width="2"/><path d="M132 80v33" stroke="#d8cffd" stroke-width="5"/><rect x="279" y="50" width="92" height="93" rx="14" fill="#a6c2b9"/><path d="M296 68v57m9-57v57m14-57v57m8-57v57m12-57v57m12-57v57" stroke="#152c2a" stroke-width="4"/><path class="signal pulse" d="M145 97H349" stroke="#ff9ea6" stroke-width="4" stroke-dasharray="12 3" stroke-linecap="round"/>',
+    '<rect x="135" y="23" width="150" height="142" rx="32" fill="#3a5b55" stroke="#9dc2b4" stroke-width="2"/><ellipse cx="210" cy="94" rx="49" ry="50" fill="#0d2220" stroke="#7faaa0" stroke-width="4"/><rect x="67" y="110" width="194" height="13" rx="6" fill="#89aa9f"/><path d="M135 107h69m56 20h-102" stroke="#d5eee6" stroke-width="4" stroke-linecap="round"/><circle cx="217" cy="104" r="8" fill="#bab6eb"/><g class="signal" fill="none" stroke="#a3f5d7" stroke-width="2"><ellipse cx="207" cy="85" rx="29" ry="20"/><ellipse cx="207" cy="85" rx="41" ry="30"/></g>',
+    '<rect x="150" y="40" width="120" height="112" rx="19" fill="#2e4d45" stroke="#8cb7ab" stroke-width="2"/><rect x="177" y="64" width="66" height="64" rx="12" fill="#4e4677" stroke="#b4a8e9" stroke-width="2"/><g stroke="#7bb0a1" fill="none" stroke-width="3"><path d="M66 65h63l22 12m-89 19h88m-84 34h63l22-12m118-41 22-12h63m-84 31h88m-89 22 22 12h63"/></g><g class="signal"><circle cx="195" cy="82" r="5" fill="#bcb1ff"/><circle cx="225" cy="82" r="5" fill="#bcb1ff"/><circle cx="195" cy="111" r="5" fill="#aaf8d4"/><circle cx="225" cy="111" r="5" fill="#aaf8d4"/><path class="pulse" d="M69 96h101m80 0h102" stroke="#aaf8d4" stroke-width="4" stroke-dasharray="6 8"/></g>'
+  ];
+  const devices = [
     {
-      title: pair('A key from orbit', '从太空分发密钥'),
-      intro: pair('Imagine sending a secret from space. What did Micius help share using light?', '想象从太空传来一个秘密。墨子号用光帮助共享了什么？'),
-      choices: [pair('A secret key', '一把密钥'), pair('A video call', '一次视频通话')],
-      answer: 0,
-      caption: pair('Follow the light from the satellite to the dish on Earth.', '顺着光看，从卫星一直到地面接收天线。'),
-      result: pair('China launched Micius in 2016. Its light pulses helped share a key to protect messages.', '2016 年，中国发射了墨子号。它用光脉冲帮助共享密钥，密钥可以保护消息。'),
-      extra: pair('Eavesdropping can disturb the signals. In 2017, the link reached 1,200 km, farther than Beijing to Shanghai.', '窃听可能会干扰信号。2017 年，这条星地链路最远达到 1,200 千米，比北京到上海的直线距离还远。'),
-      art: '<path d="M-30 179 Q188 65 449 178 V220 H-30Z" fill="#153e35" stroke="#77ab97" stroke-width="2"/><path d="M-8 204 Q182 88 445 204" fill="none" stroke="#32675c" stroke-width="2" stroke-dasharray="4 8"/><g transform="translate(134 58) rotate(-14)" stroke="#aca8ee" stroke-width="2" fill="#3b4276"><rect x="-56" y="-10" width="41" height="20" rx="4"/><rect x="15" y="-10" width="41" height="20" rx="4"/><path d="M-43-9v18m14-18v18m58-18v18m14-18v18" stroke="#958ed8"/><rect x="-15" y="-15" width="30" height="30" rx="7" fill="#cec4ff"/><path d="M-8 17q8 12 16 0" fill="none"/></g><path class="signal pulse" d="M148 76L266 140" stroke="#a2f6d7" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 9"/><g transform="translate(275 146)" stroke="#c4ebd9" stroke-width="3" fill="none"><path d="M-16-16Q-18 1 3 0m-1 0-8 16M-16 16H5"/><circle class="signal" cx="-8" cy="-8" r="14" stroke="#a2f6d7"/></g>'
+      mode: pair('Micius satellite', '墨子号卫星'),
+      title: pair('Send a light pulse', '发出光脉冲'),
+      prompt: pair('Send a pulse from the satellite to the station on Earth.', '从卫星向地面站发出一道光脉冲。'),
+      caption: pair('Follow the dashed link from the satellite to the ground station.', '沿虚线看，从卫星一直到地面站。'),
+      labels: [pair('Satellite','卫星'), pair('Light link','光链路'), pair('Ground station','地面站')],
+      button: pair('Send pulse', '发送脉冲'),
+      ready: pair('This sketch shows one pulse in a link that reached up to 1,200 km.', '图中画出星地链路上的一次脉冲。实验最远达到 1,200 千米。'),
+      active: pair('The ground station receives light. Many signals help the teams share a key.', '地面站接收光信号。实验团队用许多这样的信号共享密钥。')
     },
     {
-      title: pair('An LED pixel', '会发光的像素'),
-      intro: pair('Mix red, green, and blue light on a phone screen. What color can they make together?', '把手机屏幕上的红光、绿光、蓝光混在一起。它们能合成什么颜色？'),
-      choices: [pair('Black', '黑色'), pair('White', '白色')],
-      answer: 1,
-      caption: pair('Three tiny lights work together. Look for the result in the circle.', '三个小光源一起工作。留意圆圈里出现什么颜色。'),
-      result: pair('The three lights can add up to white. Each LED makes its own color.', '三种光可以合成白光。每个发光二极管发出自己的颜色。'),
-      extra: pair('Electrons in an LED drop in energy and emit light. The material sets the energy gap.', '发光二极管里的电子降低能量，发出光。能量差取决于所用材料。'),
-      art: '<rect x="121" y="32" width="178" height="125" rx="24" fill="#183632" stroke="#64958a" stroke-width="2"/><g fill="#284640"><rect x="147" y="55" width="36" height="79" rx="9"/><rect x="192" y="55" width="36" height="79" rx="9"/><rect x="237" y="55" width="36" height="79" rx="9"/></g><g class="signal"><rect x="149" y="57" width="32" height="75" rx="8" fill="#ff8e96"/><rect x="194" y="57" width="32" height="75" rx="8" fill="#94fdb1"/><rect x="239" y="57" width="32" height="75" rx="8" fill="#96b4ff"/></g>'
+      mode: pair('An LED pixel', '一个 LED 像素'),
+      title: pair('Mix three lights', '把三种光混合'),
+      prompt: pair('Turn one light down. Watch the circle change as the three lights add together.', '调低一路光。留意三路光混合后，圆形光斑怎样变化。'),
+      caption: pair('Three light bars feed the round color sample. The sliders show each level in numbers.', '三条光带合成右边的圆形光斑。滑块用数字显示每路光的强度。'),
+      labels: [pair('Light bars','光带'), pair('Add together','光相加'), pair('Mixed light','混合光')]
     },
     {
-      title: pair('Light in step', '步调一致的光'),
-      intro: pair('Imagine a barcode scanner. Will the light waves in its laser beam stay in step?', '想象一台条形码扫描器。它的激光束里，光波会保持同样的步调吗？'),
-      choices: [pair('They stay in step', '保持同样的步调'), pair('They drift out of step', '渐渐失去同步')],
-      answer: 0,
-      caption: pair('Watch the beam light up the barcode.', '看光束如何照亮条形码。'),
-      result: pair('The waves stay in step. In the laser, one photon can trigger a matching photon.', '光波保持同步。在激光器里，一个光子能触发材料发出一个与它相同的光子。'),
-      extra: pair('Keep real laser beams away from people. Never look into the beam.', '不要把真实的激光束对准任何人，也不要直视光束。'),
-      art: '<rect x="51" y="78" width="95" height="37" rx="10" fill="#544985" stroke="#bfb3ff" stroke-width="2"/><path d="M132 80v33" stroke="#d8cffd" stroke-width="5"/><rect x="279" y="50" width="92" height="93" rx="14" fill="#a6c2b9"/><path d="M296 68v57m9-57v57m14-57v57m8-57v57m12-57v57m12-57v57" stroke="#152c2a" stroke-width="4"/><path class="signal pulse" d="M145 97H349" stroke="#ff9ea6" stroke-width="4" stroke-dasharray="12 3" stroke-linecap="round"/>'
+      mode: pair('Barcode laser', '条形码激光器'),
+      title: pair('Light up a barcode', '照亮条形码'),
+      prompt: pair('Fire the model laser. Follow the beam to the stripes.', '打开模型中的激光器。看光束照到条形码上。'),
+      caption: pair('Follow the beam from the laser on the left to the stripes on the right.', '顺着光束看，从左边的激光器到右边的条形码。'),
+      labels: [pair('Laser','激光器'), pair('Light beam','光束'), pair('Barcode','条形码')],
+      button: pair('Pulse laser', '发出激光脉冲'),
+      ready: pair('One photon can trigger the emission of another in step with it.', '一个光子能触发另一个光子的发射，两者的光波步调一致。'),
+      active: pair('The beam lights the barcode. A reader can detect the reflected light.', '光束照亮条形码。读码器可以探测反射回来的光。')
     },
     {
-      title: pair('A map made with magnets', '用磁场看见身体内部'),
-      intro: pair('An MRI shows what’s inside a knee after a sports injury. What sends the signal?', '运动伤了膝盖，磁共振可以拍出内部图像。信号来自哪里？'),
-      choices: [pair('A camera flash', '相机的闪光灯'), pair('Hydrogen in the body', '人体里的氢')],
-      answer: 1,
-      caption: pair('Watch for the rings around the body inside the scanner.', '留意扫描仪里，身体周围出现的圆环。'),
-      result: pair('A magnet and radio pulse affect hydrogen nuclei. The nuclei give off signals as they relax.', '磁场和无线电脉冲会影响氢原子核。氢原子核恢复时会发出信号。'),
-      extra: pair('The scanner turns those signals into a picture.', '扫描仪把这些信号变成图像。'),
-      art: '<rect x="135" y="23" width="150" height="142" rx="32" fill="#3a5b55" stroke="#9dc2b4" stroke-width="2"/><ellipse cx="210" cy="94" rx="49" ry="50" fill="#0d2220" stroke="#7faaa0" stroke-width="4"/><rect x="67" y="110" width="194" height="13" rx="6" fill="#89aa9f"/><path d="M135 107h69m56 20h-102" stroke="#d5eee6" stroke-width="4" stroke-linecap="round"/><circle cx="217" cy="104" r="8" fill="#bab6eb"/><g class="signal" fill="none" stroke="#a3f5d7" stroke-width="2"><ellipse cx="207" cy="85" rx="29" ry="20"/><ellipse cx="207" cy="85" rx="41" ry="30"/></g>'
+      mode: pair('MRI scanner', '磁共振扫描仪'),
+      title: pair('Send a radio pulse', '发出无线电脉冲'),
+      prompt: pair('Pulse the scanner. Watch the rings around the body inside it.', '启动扫描脉冲。留意扫描仪里身体周围的圆环。'),
+      caption: pair('The rings mark the signal returning from hydrogen nuclei inside the body.', '圆环表示人体内氢原子核产生的信号。'),
+      labels: [pair('Body','人体'), pair('Magnet','磁体'), pair('Signal','信号')],
+      button: pair('Pulse scanner', '启动扫描脉冲'),
+      ready: pair('Hydrogen nuclei respond to the magnet and radio waves.', '氢原子核会受到磁场与无线电波的影响。'),
+      active: pair('The body produces a signal. A computer uses many signals to build an image.', '人体产生信号。计算机用许多这样的信号生成图像。')
     },
     {
-      title: pair('A chip with qubits', '带量子比特的芯片'),
-      intro: pair('Picture a new game console. Would a quantum chip speed up every task?', '想象一台新游戏机。量子芯片会让所有任务都变快吗？'),
-      choices: [pair('Every task', '所有任务都变快'), pair('Some tasks may benefit', '有些任务可能变快')],
-      answer: 1,
-      caption: pair('Follow the control signals to the four dots on this sketch of a chip.', '顺着控制信号看，芯片上的四个点亮了起来。'),
-      result: pair('Quantum computers use qubits. Those are bits that can combine quantum possibilities.', '量子计算机使用量子比特。量子比特可以把多种可能的状态叠加起来。'),
-      extra: pair('Interference can speed up certain problems. Qubits can still pick up errors.', '利用干涉可以加快某些问题的求解。量子比特也容易出错。'),
-      art: '<rect x="150" y="40" width="120" height="112" rx="19" fill="#2e4d45" stroke="#8cb7ab" stroke-width="2"/><rect x="177" y="64" width="66" height="64" rx="12" fill="#4e4677" stroke="#b4a8e9" stroke-width="2"/><g stroke="#7bb0a1" fill="none" stroke-width="3"><path d="M66 65h63l22 12m-89 19h88m-84 34h63l22-12m118-41 22-12h63m-84 31h88m-89 22 22 12h63"/></g><g class="signal"><circle cx="195" cy="82" r="5" fill="#bcb1ff"/><circle cx="225" cy="82" r="5" fill="#bcb1ff"/><circle cx="195" cy="111" r="5" fill="#aaf8d4"/><circle cx="225" cy="111" r="5" fill="#aaf8d4"/><path class="pulse" d="M69 96h101m80 0h102" stroke="#aaf8d4" stroke-width="4" stroke-dasharray="6 8"/></g>'
+      mode: pair('Quantum chip', '量子芯片'),
+      title: pair('Pulse a quantum chip', '向量子芯片发送脉冲'),
+      prompt: pair('Send a control pulse. Follow the lines toward the four dots.', '发送控制脉冲。沿着线路看向芯片上的四个点。'),
+      caption: pair('The dots represent qubits. A control signal changes their quantum state.', '圆点表示量子比特。控制信号会改变它们的量子状态。'),
+      labels: [pair('Control lines','控制线路'), pair('Qubits','量子比特'), pair('Readout lines','读取线路')],
+      button: pair('Send control pulse', '发送控制脉冲'),
+      ready: pair('A qubit is a quantum bit. The sketch shows four.', '量子比特是量子计算的信息单位。图中画了四个。'),
+      active: pair('The control changes the qubits. Interference changes which results are likely.', '控制信号改变量子比特。干涉会改变各个结果出现的概率。')
     }
   ];
-  tech.forEach(item => remember(item.title, item.intro, item.choices, item.caption, item.result, item.extra));
+  const rgbWords = {
+    white: pair('All three lights at full strength make white in this model.', '在这个模型里，三路光都最强时合成白光。'),
+    black: pair('All three lights are off. The sample is dark.', '三路光都关了。光斑变暗了。'),
+    gray: pair('The three lights are equal. A lower setting makes a darker gray.', '三路光一样强。一起调低时，合成的灰色更暗。'),
+    mixed: pair('The circle shows the three settings added together.', '圆形光斑显示三路光混合后的效果。')
+  };
+  remember(devices.map(Object.values), Object.values(rgbWords));
   let device = 1;
-  let techGuess;
+  let activated = false;
+  const art = $('#tech-art');
+  const colorSliders = all('[data-channel]');
+  function renderPixel() {
+    const values = colorSliders.map(input => {
+      const value = Number(input.value);
+      $('#value-' + input.dataset.channel).value = value + '%';
+      input.setAttribute('aria-valuetext', value + '%');
+      art.querySelector('.pixel-' + input.dataset.channel).style.opacity = value / 100;
+      return value;
+    });
+    const [r, g, b] = values;
+    art.querySelector('.pixel-mix').setAttribute('fill', 'rgb(' + values.map(n => Math.round(255 * n / 100)).join(',') + ')');
+    say('#tech-result', r === g && g === b
+      ? (r === 100 ? rgbWords.white : r === 0 ? rgbWords.black : rgbWords.gray)
+      : rgbWords.mixed);
+  }
   function renderTech() {
-    const item = tech[device];
+    const item = devices[device];
+    const pixel = device === 1;
     pressed('[data-device]', device, 'device');
+    say('#tech-mode', item.mode);
     say('#tech-title', item.title);
-    say('#tech-copy', item.intro);
+    say('#tech-prompt', item.prompt);
     say('#tech-caption', item.caption);
-    item.choices.forEach((choice, i) => say('[data-tech-guess="' + i + '"]', choice));
-    pressed('[data-tech-guess]', techGuess, 'techGuess');
-    const revealed = techGuess !== undefined;
-    show('#tech-feedback', revealed);
-    show('#tech-reset', revealed);
-    show('#tech-extra', Boolean(item.extra));
-    say('#tech-verdict', techGuess === item.answer ? slitWords.correct : slitWords.revisit);
-    say('#tech-result', item.result);
-    if (item.extra) say('#tech-extra', item.extra);
-    const art = $('#tech-art');
+    item.labels.forEach((label, i) => say('#tech-label-' + 'abc'[i], label));
+    show('#rgb-controls', pixel);
+    show('#tech-activate', !pixel);
     if (art.dataset.device !== String(device)) {
       art.dataset.device = device;
-      const mix = device === 1 ? '<circle cx="342" cy="95" r="24" fill="#101f22" stroke="#84a5ad" stroke-width="2"/><path d="M307 95h7" stroke="#84a5ad" stroke-width="2"/><circle class="signal pixel-mix" cx="342" cy="95" r="18" fill="#fbfff8"/>' : '';
-      art.innerHTML = '<svg viewBox="0 0 420 190" aria-hidden="true" focusable="false">' + item.art + mix + '</svg>';
+      const mix = pixel ? '<circle cx="342" cy="95" r="24" fill="#101f22" stroke="#84a5ad" stroke-width="2"/><path d="M307 95h7" stroke="#84a5ad" stroke-width="2"/><circle class="pixel-mix" cx="342" cy="95" r="18" fill="#fff"/>' : '';
+      art.innerHTML = '<svg viewBox="0 0 420 190" aria-hidden="true" focusable="false">' + deviceArt[device] + mix + '</svg>';
+      if (pixel) {
+        [...art.querySelectorAll('.signal rect')].forEach((rect, i) => rect.classList.add('pixel-' + colorSliders[i].dataset.channel));
+      }
     }
-    art.classList.toggle('is-on', revealed);
+    art.classList.toggle('is-on', pixel || activated);
+    if (pixel) renderPixel();
+    else {
+      say('#tech-activate', item.button);
+      say('#tech-result', activated ? item.active : item.ready);
+    }
   }
   all('[data-device]').forEach(button => button.onclick = () => {
     device = Number(button.dataset.device);
-    techGuess = undefined;
-    renderTech();
-    $('#tech-title').focus();
-  });
-  all('[data-tech-guess]').forEach(button => button.onclick = () => {
-    bringStageIntoView('#tech-art');
-    techGuess = Number(button.dataset.techGuess);
-    const art = $('#tech-art');
-    if (art.classList.contains('is-on') && !motion.matches) {
-      art.classList.remove('is-on');
-      void art.offsetWidth;
-    }
+    activated = false;
     renderTech();
   });
-  $('#tech-reset').onclick = () => {
-    techGuess = undefined;
+  colorSliders.forEach(input => input.oninput = renderPixel);
+  $('#tech-activate').onclick = () => {
+    art.classList.remove('is-on');
+    // Restart the signal animation on repeated presses.
+    void art.offsetWidth;
+    activated = true;
     renderTech();
-    $('[data-tech-guess="0"]').focus({ preventScroll: true });
   };
 
-  const myths = [
-    {
-      claim: pair('Looking at the screen is what erases the electron stripes.', '只要有人看屏幕，电子条纹就会消失。'),
-      fact: false,
-      why: pair('A detector must physically record which path the particle took. Reading the screen leaves that pattern intact.', '路径探测器要与粒子发生相互作用，才能记录它走哪边。单纯查看屏幕，不会改变已有的图案。')
-    },
-    {
-      claim: pair('One electron can leave a single dot in a wave-like pattern.', '每个电子都只留下一个点，累积起来却能形成像波一样的干涉图案。'),
-      fact: true,
-      why: pair('One hit is a dot. Many hits reveal the pattern of where electrons tend to land.', '一次探测留下一个点。许多次之后，才能看出电子更容易落在哪里。')
-    },
-    {
-      claim: pair('An electron can tunnel through a barrier without gaining energy.', '电子可以在不增加能量的情况下穿过屏障。'),
-      fact: true,
-      why: pair('Its wave can extend past the barrier. The electron can arrive with the same energy.', '电子的量子波可以延伸到屏障外。电子到达另一侧时，能量可以保持不变。')
-    },
-    {
-      claim: pair('A quantum computer makes every task faster.', '量子计算机什么都算得更快。'),
-      fact: false,
-      why: pair('Speedups depend on the task and the method. Qubits also pick up errors.', '能否加速，取决于任务和算法。量子比特也容易出错。')
-    }
-  ];
-  const mythWords = {
-    count: pair('Card {n} of 4', '第 {n} 张，共 4 张'),
-    well: pair('Good call.', '判断对了。'),
-    fact: pair('This one is true.', '这一条是真的。'),
-    myth: pair('This one is a myth.', '这一条是假的。'),
-    next: pair('Next card', '下一张'),
-    reset: pair('Replay cards', '重玩卡片'),
-    finish: pair('Four cards explored.', '四张卡片都探索完了。')
-  };
-  remember(Object.values(mythWords));
-  myths.forEach((card, i) => {
-    const alternate = card.fact ? mythWords.fact : mythWords.myth;
-    remember(card.claim, card.why, fill(mythWords.count, i + 1));
-    for (const verdict of [mythWords.well, alternate]) {
-      const result = sequence(verdict, card.why);
-      remember(i === myths.length - 1 ? sequence(result, mythWords.finish) : result);
-    }
-  });
-  let mythRound = 0;
-  let mythGuess;
-  function renderMyth() {
-    const item = myths[mythRound];
-    $('#myth-progress').textContent = format(mythWords.count, mythRound + 1);
-    say('#myth-claim', item.claim);
-    pressed('[data-myth]', mythGuess, 'myth');
-    const answered = mythGuess !== undefined;
-    show('#myth-result', answered);
-    $('#myth-result').classList.toggle('q-complete', answered && mythRound === myths.length - 1);
-    show('#myth-next', answered);
-    show('#myth-reset', mythRound > 0 && !(answered && mythRound === myths.length - 1));
-    say('#myth-next', mythRound === myths.length - 1 ? mythWords.reset : mythWords.next);
-    if (answered) {
-      const prefix = Boolean(mythGuess) === item.fact ? mythWords.well : item.fact ? mythWords.fact : mythWords.myth;
-      const result = sequence(prefix, item.why);
-      say('#myth-result', mythRound === myths.length - 1 ? sequence(result, mythWords.finish) : result);
-    }
-  }
-  all('[data-myth]').forEach(button => button.onclick = () => {
-    mythGuess = Number(button.dataset.myth);
-    renderMyth();
-  });
-  function setMythRound(round) {
-    mythRound = round;
-    mythGuess = undefined;
-    renderMyth();
-    $('#myth-claim').focus({ preventScroll: true });
-  }
-  $('#myth-next').onclick = () => setMythRound((mythRound + 1) % myths.length);
-  $('#myth-reset').onclick = () => setMythRound(0);
 
   const filmWords = {
     play: pair('Play film', '播放影片'), pause: pair('Pause', '暂停'), replay: pair('Replay film', '重播影片'),
@@ -1031,10 +899,33 @@
   remember(filmWords.play, filmWords.pause, filmWords.replay);
   const film = $('#electron-video');
   const filmSeek = $('#film-seek');
+  const filmSource = film.querySelector('source');
+  let filmPreparation;
+  function prepareFilm() {
+    // Buffer this short clip for scrubbing, including on static servers that lack byte-range requests.
+    filmPreparation ??= fetch(filmSource.src).then(response => {
+      if (!response.ok) throw new Error('Film download failed');
+      return response.blob();
+    }).then(blob => {
+      const url = URL.createObjectURL(blob);
+      film.src = url;
+      window.addEventListener('pagehide', event => {
+        if (!event.persisted) URL.revokeObjectURL(url);
+      });
+    }).catch(() => film.load());
+    return filmPreparation;
+  }
+  const filmObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    filmObserver.disconnect();
+    prepareFilm();
+  }, { rootMargin: '250px' });
+  filmObserver.observe(film);
   const filmClock = position => Math.floor(position / 60) + ':' + String(position % 60).padStart(2, '0');
   function renderFilm() {
-    const duration = Number.isFinite(film.duration) ? Math.floor(film.duration) : 0;
-    const position = Math.min(duration, Math.floor(film.currentTime));
+    const duration = Number.isFinite(film.duration) ? Math.ceil(film.duration) : 0;
+    const position = film.ended || film.currentTime === film.duration
+      ? duration : Math.floor(film.currentTime);
     say('#film-play', film.ended ? filmWords.replay : film.paused ? filmWords.play : filmWords.pause);
     filmSeek.max = duration || 1;
     filmSeek.value = position;
@@ -1043,18 +934,27 @@
     $('#film-time').textContent = filmClock(position);
   }
   function filmFailed() {
+    if (film.src.startsWith('blob:')) {
+      URL.revokeObjectURL(film.src);
+      film.removeAttribute('src');
+      film.load();
+      return;
+    }
     show('#film-error', true);
     renderFilm();
   }
-  $('#film-play').onclick = () => {
+  $('#film-play').onclick = async () => {
     if (!film.paused) film.pause();
-    else film.play().catch(error => { if (error.name !== 'AbortError') filmFailed(); });
+    else {
+      await prepareFilm();
+      film.play().catch(error => { if (error.name !== 'AbortError') filmFailed(); });
+    }
   };
-  filmSeek.oninput = () => { film.currentTime = Number(filmSeek.value); };
+  filmSeek.oninput = () => { film.currentTime = Math.min(film.duration, Number(filmSeek.value)); };
   ['loadedmetadata', 'timeupdate', 'play', 'pause', 'ended'].forEach(event => film.addEventListener(event, renderFilm));
   film.addEventListener('playing', () => show('#film-error', false));
   film.addEventListener('error', filmFailed);
-  film.querySelector('source').addEventListener('error', filmFailed);
+  filmSource.addEventListener('error', filmFailed);
   film.controls = false;
   show('#film-controls', true);
 
@@ -1138,66 +1038,62 @@
     remember(pair(`Finished! You got ${score} of ${quiz.length} right.`, `完成！你答对了 ${score} / ${quiz.length} 题。`));
   }
 
+
+  function readable(node) {
+    const clone = node.cloneNode(true);
+    clone.querySelectorAll('rt,rp,.py,[aria-hidden="true"],[data-noread],[hidden],input,svg,canvas').forEach(item => item.remove());
+    return clone.textContent.replace(/\s+/g, ' ').trim();
+  }
+  function listenUnits(id) {
+    const element = document.getElementById(id);
+    if (!element || !element.getClientRects().length || element.closest('[data-noread]')) return [];
+    if (element.matches('#quiz-question, #quiz-feedback, #quiz-why')) return [element];
+    if (!element.matches('div, article, figure')) return [element];
+    return [...element.querySelectorAll('h3, p, figcaption, button, output, span[data-zh], #tech-labels > span')];
+  }
+
   all('[data-listen]').forEach(button => {
     button.onclick = () => {
-      const clips = button.dataset.listen.split(' ').flatMap(id => {
-        const element = document.getElementById(id);
-        if (!element.getClientRects().length || element.hasAttribute('data-noread')) return [];
-        const children = element.matches('div') ? element.querySelectorAll('button, span[data-zh]:not(button *)') : [];
-        const nodes = children.length ? [...children] : [element];
-        return nodes.filter(node => node.getClientRects().length).flatMap(node => {
-          const units = Lab.readUnits?.(node);
-          if (units && !node.matches('[data-lamp]')) return units.parts.map(clip => [clip, units.lang]);
-          if (node.matches('[data-lamp]')) return [[Array.from(node.querySelectorAll('[data-zh]'), span => {
-            return Lab.lang === 'zh' ? span.dataset.zh : span.dataset.en;
-          }).join(' '), Lab.lang]];
-          const copy = node.cloneNode(true);
-          copy.querySelectorAll('rt,rp,.py,[aria-hidden="true"]').forEach(item => item.remove());
-          return [[copy.textContent.replace(/\p{Extended_Pictographic}/gu, '').trim().replace(/\s+/g, ' '), Lab.lang]];
-        });
-      }).filter(([clip]) => clip);
+      const clips = button.dataset.listen.split(' ').flatMap(listenUnits)
+        .filter(node => node.getClientRects().length && !node.closest('[data-noread]'))
+        .flatMap(node => Lab.paragraphClips(readable(node), Lab.lang)).filter(Boolean);
+      const lang = Lab.lang;
       function playClip(i, ok) {
         if (ok === false || !clips[i]) return;
-        const [clip, lang] = clips[i];
-        Lab.speak(clip, { lang, inner: i < clips.length - 1, onend: next => playClip(i + 1, next) });
+        Lab.speak(clips[i], { lang, inner: i < clips.length - 1, onend: next => playClip(i + 1, next) });
       }
       playClip(0, true);
     };
   });
-  if (window.Lab && Lab.collectAll && Lab.registerPool) {
-    // The block reader covers ordinary prose. Register unopened states and controls in both languages.
-    for (const label of [slitWords.hits, slitWords.hitsPerScreen]) {
-      for (const n of ['0', '1', '3,200']) remember(sequence(label, pair('· ' + n, '· ' + n)));
-    }
+
+  if (Lab.collectAll) {
     for (let n = 0; n <= 92; n++) remember(fill(filmWords.position, n));
-    remember(pair('Quantum', '量子世界'), pair('CC BY 3.0', 'CC BY 3.0'),
-      ...['2', '3', '4', '5'].map(n => pair(n, n)));
-    const staticCopy = all('body > header [data-zh], main [data-zh], main [data-label]').map(element => pair(
-      (element.dataset.en ?? (element.dataset.label ? element.getAttribute('aria-label') : element.textContent)).trim(),
-      element.dataset.zh ?? element.dataset.label
-    ));
-    const sectionNames = all('[data-nav]').map(element => pair(element.dataset.nav, element.dataset.navZh));
-    const lampLabels = all('[data-lamp]').map(button => sequence(...[...button.querySelectorAll('[data-zh]')].map(element => pair(
-      element.dataset.en ?? element.textContent.trim(), element.dataset.zh
-    ))));
-    Lab.registerPool([...pool, ...staticCopy, ...sectionNames, ...lampLabels].flatMap(words => [
+    for (let n = 0; n <= 100; n += 10) remember(pair(n + '%', n + '%'));
+    const staticCopy = all('main [data-zh], main [data-label]').filter(node => !node.closest('[data-noread]'))
+      .map(node => pair(
+        (node.dataset.en ?? (node.dataset.label ? node.getAttribute('aria-label') : readable(node))).trim(),
+        node.dataset.zh ?? node.dataset.label
+      ));
+    const sectionNames = all('[data-nav]').map(node => pair(node.dataset.nav, node.dataset.navZh));
+    Lab.registerPool([...pool, ...staticCopy, ...sectionNames].flatMap(words => [
       [words.en, 'en'], [words.zh, 'zh']
-    ]).filter(([value]) => !value.includes('{n}')));
+    ]).filter(([value]) => value && !value.includes('{n}')));
   }
 
   Lab.onLang(() => {
     renderBreadcrumb();
     setGroupLabels();
     renderSlit();
-    paintSlit();
-    renderEvidence();
     renderAtom();
-    renderMatch();
+    renderLamp();
+    if (visitedLamps.size === lamplight.length) say('#lamp-complete', lampComplete);
     renderTunnel();
     paintTunnel();
     renderTech();
-    renderMyth();
     renderFilm();
   });
+  if (document.documentElement.classList.contains('q-initializing')) {
+    window.LabPinyin?.refresh();
+    document.documentElement.classList.remove('q-initializing');
+  }
 })();
-

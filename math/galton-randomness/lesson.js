@@ -22,14 +22,13 @@
     if (busy) $(id).setAttribute('aria-disabled', 'true');
     else $(id).removeAttribute('aria-disabled');
   };
-  const focus = id => $(id).focus({ preventScroll: true });
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const on = (id, handler) => { $(id).addEventListener('click', handler); };
   const formats = { en: new Intl.NumberFormat('en-US'), zh: new Intl.NumberFormat('zh-CN') };
   const number = value => formats[Lab.lang].format(value);
   const signed = value => value < 0 ? `−${number(-value)}` : value > 0 ? `+${number(value)}` : '0';
   // Announce activity milestones through the feedback regions. Counts remain available on demand.
-  for (const id of ['marble-total', 'coin-total', 'coin-share', 'coin-gap', 'walk-steps', 'grain-bumps', 'gas-crossed']) {
+  for (const id of ['marble-total', 'coin-total', 'coin-share', 'coin-gap', 'walk-steps', 'walk-time-value', 'walk-outside', 'grain-bumps', 'gas-crossed']) {
     $(id).setAttribute('aria-live', 'off');
   }
   const svg = (tag, attributes = {}) => {
@@ -38,19 +37,19 @@
     return node;
   };
 
-  function predict(prefix, callback, next) {
-    const status = $(`${prefix}-status`);
-    status.tabIndex = -1;
-    for (const button of all(`[data-${prefix}-guess]`)) {
-      button.addEventListener('click', () => {
-        callback(button.dataset[`${prefix}Guess`]);
-        focus($(next).getClientRects().length ? next : status.id);
-      });
-    }
-  }
-
-  function advance(from, to) {
-    if (document.activeElement === $(from)) focus(to);
+  // A showpiece starts once, only if the learner has left it untouched.
+  function preview(id, start) {
+    const exhibit = $(id);
+    const stop = () => observer.disconnect();
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      stop();
+      if (!reduce.matches && !document.hidden) start();
+    }, { threshold: .3 });
+    observer.observe(exhibit);
+    const card = exhibit.closest('article');
+    card.addEventListener('pointerdown', stop, { once: true });
+    card.addEventListener('keydown', stop, { once: true });
   }
 
   // A finite animation. Reset can cancel the frame, and reduced motion jumps to the final state.
@@ -85,13 +84,11 @@
   // Both the bouncing animation and the histogram use the same sampled route.
   const board = (() => {
     const copy = {
-      match: phrase('It landed where you guessed. Now try a marble shower!', '它落在了你猜的区域。接下来试试弹珠雨！'),
-      miss: phrase('It landed in the other zone. Now try a marble shower!', '它落在了另一个区域。接下来试试弹珠雨！'),
-      another: phrase('Each marble gets a fresh route.', '每颗弹珠都重新选择路线。'),
+      another: phrase('The underlined bin shows where the marble landed.', '带下划线的槽就是这颗珠子的落点。'),
       falling: phrase('Follow the falling marbles.', '跟着下落的弹珠看。'),
-      batch: phrase('Gold bars show your pile. The dashed line shows the average of many runs.', '金色柱子是这次的珠堆。虚线表示重复多轮后的平均数量。'),
+      batch: phrase('Compare your pile with the dashed model line.', '把珠堆和虚线表示的理论形状比一比。'),
       batchHidden: phrase('Compare the piles across the bins.', '比一比各条槽里的珠堆。'),
-      changed: phrase('New setting, fresh board. Drop a batch to compare.', '新设置，空板面。再落一批弹珠比比看。'),
+      changed: phrase('New setting. The expected shape updates as you slide.', '设置已改变。拖动滑块时，理论形状也会改变。'),
       clear: words('', '')
     };
     const motion = animator();
@@ -99,14 +96,12 @@
     const balls = $('moving-marbles');
     const trail = $('marble-trail');
     let rows = 8, right = .5, speed = 1, triangle, counts, bins;
-    let guess, status, total, hit, pathCount, batchSeen, collectedBatch, busy, model, paths, lastSingle;
+    let status, total, hit, busy, model, paths, intro = false, planned = 0;
 
-    const pegDepth = () => paths ? Math.max(143, rows * 24) : 143;
-    const point = (row, bin) => [180 + (bin - row / 2) * 360 / (rows + 1), 27 + row * pegDepth() / rows];
+    const point = (row, bin) => [180 + (bin - row / 2) * 360 / (rows + 1), 27 + row * 143 / rows];
 
     function build() {
       layout.replaceChildren();
-      $('peg-board').setAttribute('viewBox', `0 0 360 ${pegDepth() + 33}`);
       triangle = pascal(rows);
       for (let row = 0; row < rows; row++) {
         for (let bin = 0; bin <= row; bin++) {
@@ -136,22 +131,21 @@
         bin.className = 'gal-bin';
         bin.innerHTML = `<div class="gal-bin-well"><span class="gal-bin-fill"></span></div><span class="gal-bin-routes"></span><b>${index}</b>`;
         bin.querySelector('.gal-bin-routes').textContent = paths ? triangle[rows][index] : '';
-        bin.classList.toggle('is-center', rows === 8 && Math.abs(index - 4) <= 2 && !guess);
+
         return bin;
       });
       $('histogram').replaceChildren(...bins);
       chart();
     }
 
-    function expected(bin) {
-      return total * triangle[rows][bin] * right ** bin * (1 - right) ** (rows - bin);
+    function expected(bin, amount) {
+      return amount * triangle[rows][bin] * right ** bin * (1 - right) ** (rows - bin);
     }
 
     function chart(updateTable = true) {
-      const predictions = counts.map((_, bin) => expected(bin));
-      const compare = collectedBatch && model;
-      const top = Math.max(1, ...counts, ...(compare ? predictions : [])) * 1.08;
-      $('predicted-line').setAttribute('points', compare && total ? predictions.map((value, index) =>
+      const predictions = counts.map((_, bin) => expected(bin, planned || total || 200));
+      const top = Math.max(1, ...counts, ...(model ? predictions : [])) * 1.1;
+      $('predicted-line').setAttribute('points', model ? predictions.map((value, index) =>
         `${(index + .5) * 360 / counts.length},${100 * (1 - value / top)}`).join(' ') : '');
       bins.forEach((bin, index) => {
         bin.style.setProperty('--observed', `${100 * counts[index] / top}%`);
@@ -159,24 +153,13 @@
       });
       $('marble-total').textContent = number(total);
       if (updateTable) $('bin-data').innerHTML = counts.map((count, bin) =>
-        `<tr><th scope="row">${bin}</th><td>${number(count)}</td><td>${predictions[bin].toFixed(1)}</td>${paths ? `<td>${triangle[rows][bin]}</td>` : ''}</tr>`).join('');
+        `<tr><th scope="row">${bin}</th><td>${number(count)}</td><td>${expected(bin, total).toFixed(1)}</td>${paths ? `<td>${triangle[rows][bin]}</td>` : ''}</tr>`).join('');
     }
 
     function ui() {
-      visible('board-guess', !guess);
-      visible('board-controls', !!guess);
-      visible('board-notes', !!guess);
-      visible('drop-many', pathCount > 0 || batchSeen);
-      visible('drop-one', batchSeen);
-      visible('board-why', batchSeen);
-      visible('board-options', batchSeen);
-      visible('board-key', collectedBatch);
-      visible('prediction-key', model && collectedBatch);
-      visible('board-data', total > 0 && !busy);
-      busyButton('drop-one', busy);
-      busyButton('drop-many', busy);
-      busyButton('drop-settings', busy);
-      for (const id of ['peg-rows', 'right-chance', 'fall-speed', 'show-paths']) $(id).disabled = busy;
+      visible('prediction-key', model);
+      busyButton('drop-one', busy && !intro);
+      busyButton('drop-many', busy && !intro);
       $('rows-value').textContent = rows;
       $('chance-value').textContent = `${Math.round(right * 100)}%`;
       $('speed-value').textContent = `${speed}×`;
@@ -184,23 +167,18 @@
       $('fall-speed').setAttribute('aria-valuetext', $('speed-value').textContent);
       pressed('show-model', model);
       pressed('show-paths', paths);
-      visible('path-axis', paths);
       visible('path-table-head', paths);
       showText('board-status', status);
-      visible('last-single', lastSingle !== null);
-      $('last-bounce-count').textContent = lastSingle ?? '';
     }
 
     function clear(preserveControls = false) {
       motion.stop();
-      total = 0; hit = -1; pathCount = 0; lastSingle = null; collectedBatch = false; busy = false;
+      total = 0; hit = -1; busy = false; intro = false; planned = 0;
       if (!preserveControls) {
-        rows = 8; right = .5; speed = 1; guess = ''; batchSeen = false; model = true; paths = false;
+        rows = 8; right = .5; speed = 1; model = true; paths = false;
         $('peg-rows').value = rows;
         $('right-chance').value = 50;
         $('fall-speed').value = speed;
-        $('board-options').open = false;
-        $('board-data').open = false;
       }
       status = preserveControls ? copy.changed : copy.clear;
       counts = Array(rows + 1).fill(0);
@@ -229,11 +207,13 @@
       trail.removeAttribute('d');
       balls.replaceChildren();
       const drops = Array.from({ length: size }, sample);
-      const onScreen = Math.min(size, 38);
-      const marbles = drops.slice(0, onScreen).map((drop, index) => {
-        const element = svg('circle', { r: size === 1 ? 5.2 : 3.6, fill: 'url(#marble-glint)', visibility: 'hidden' });
+      planned = total + size;
+      const marbles = drops.map((drop, index) => {
+        const element = svg('circle', { r: size === 1 ? 5.2 : 2.8 + index % 5 * .19, fill: 'url(#marble-glint)', visibility: 'hidden' });
+        if (size > 1 && index % 5 === 1) element.classList.add('gal-marble-mint');
+        if (size > 1 && index % 5 === 3) element.classList.add('gal-marble-coral');
         balls.append(element);
-        return { ...drop, element, start: size === 1 ? 0 : index / (onScreen - 1) * .58 };
+        return { ...drop, element, start: size === 1 ? 0 : index / (size - 1) * .68 };
       });
       const countThrough = (target, final = false) => {
         total += target - counted;
@@ -241,11 +221,16 @@
         chart(final);
       };
       let counted = 0;
+      chart(false);
       ui();
-      motion.run((size === 1 ? 830 : 2720) / speed, progress => {
+      motion.run((size === 1 ? 1080 : 3250) / speed, progress => {
         for (const marble of marbles) {
-          const life = (progress - marble.start) / (size === 1 ? 1 : .42);
-          if (life < 0 || life >= 1) { marble.element.setAttribute('visibility', 'hidden'); continue; }
+          const life = (progress - marble.start) / (size === 1 ? 1 : .32);
+          if (life < 0) break;
+          if (life >= 1) {
+            if (marble.element.parentNode) marble.element.remove();
+            continue;
+          }
           const ticks = life * (marble.route.length - 1);
           const step = Math.floor(ticks), t = ticks - step;
           const [x, y] = marble.route[step], [nextX, nextY] = marble.route[step + 1];
@@ -256,133 +241,110 @@
           marble.element.setAttribute('visibility', 'visible');
           if (size === 1) trail.setAttribute('d', `M${marble.route.slice(0, step + 1).map(p => p.join(' ')).join(' L')} L${px} ${py}`);
         }
-        const target = Math.floor(size * Math.max(0, (progress - .42) / .58));
+        const target = 1 + Math.floor((size - 1) * (progress - .32) / .68);
         if (size > 1 && target > counted) countThrough(target);
       }, () => {
         busy = false;
+        intro = false;
+        planned = 0;
+        balls.replaceChildren();
         if (size === 1) {
           const { route, bin } = drops[0];
           hit = bin;
-          lastSingle = bin;
           balls.append(svg('circle', { cx: route.at(-1)[0], cy: route.at(-1)[1], r: 4.8, fill: 'url(#marble-glint)' }));
           trail.setAttribute('d', `M${route.map(p => p.join(' ')).join(' L')}`);
-          const inMiddle = Math.abs(bin - rows / 2) <= rows / 4;
-          status = pathCount ? copy.another : (guess === 'middle') === inMiddle ? copy.match : copy.miss;
-          pathCount++;
+          status = copy.another;
         } else {
           hit = -1;
-          batchSeen = true;
-          collectedBatch = true;
           status = model ? copy.batch : copy.batchHidden;
         }
         countThrough(size, true);
         ui();
-        advance('board-status', 'drop-many');
       });
     }
 
-    predict('board', key => { guess = key; drop(1); }, 'drop-many');
-    on('drop-one', () => drop(1));
-    on('drop-many', () => drop(200));
-    on('drop-settings', () => {
-      if (busy) return;
-      // Return to the board so the new pile is visible even on a short screen.
-      $('drop-many').focus();
-      drop(200);
-    });
-    on('board-reset', () => { clear(); all('[data-board-guess]')[0].focus(); });
+    function userDrop(size) {
+      if (intro) clear(true);
+      drop(size);
+    }
+    on('drop-one', () => userDrop(1));
+    on('drop-many', () => userDrop(200));
+    on('board-reset', () => clear());
     $('peg-rows').addEventListener('input', event => { rows = +event.target.value; clear(true); });
     $('right-chance').addEventListener('input', event => { right = +event.target.value / 100; clear(true); });
     $('fall-speed').addEventListener('input', event => { speed = +event.target.value; ui(); });
-    on('show-model', () => { model = !model; if (!busy && collectedBatch) status = model ? copy.batch : copy.batchHidden; ui(); chart(); });
+    on('show-model', () => { model = !model; if (!busy && total > 1) status = model ? copy.batch : copy.batchHidden; ui(); chart(); });
     on('show-paths', () => { paths = !paths; build(); ui(); });
     $('board-data').addEventListener('toggle', () => { if ($('board-data').open) chart(); });
     clear();
+    preview('peg-board', () => { if (!total && !busy) { intro = true; drop(200); } });
     return { render: () => { ui(); chart(); } };
   })();
 
-  const routes = (() => {
+  (() => {
     const host = $('path-board');
-    const copy = {
-      routes: [phrase('Right, left, left. That’s one route.', '右、左、左。找到第一条路线。'),
-        phrase('Left, right, left. That’s a second route to the same bin.', '左、右、左。第二条路线也到了同一槽。'),
-        phrase('Left, left, right. All three routes reach the star.', '左、左、右。三条路线都到了星星所在的槽。')],
-      match: phrase('★ You found all three, just as you guessed.', '★ 一共三条，和你猜的一样。'),
-      reveal: phrase('★ You found all three. Moving the right bounce makes a new route.', '★ 找齐了三条。把向右的一步换个位置，就有一条新路线。'),
-      next: phrase('Trace next route', '描下一条路线'),
-      again: phrase('Trace them again', '再描一遍路线')
-    };
-    const directions = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    const descriptions = [
+      phrase('Right, left, left reaches bin 1.', '右、左、左，走到 1 号槽。'),
+      phrase('Left, right, left reaches bin 1.', '左、右、左，还是走到 1 号槽。'),
+      phrase('Left, left, right reaches bin 1.', '左、左、右，也走到 1 号槽。')
+    ];
     const motion = animator();
-    const point = (row, bin) => [180 + (bin - row / 2) * 90, 24 + row * 46];
-    let count = 0, guess = '', status = words('', ''), complete = false;
+    const triangle = pascal(3);
+    const point = (row, bin) => [180 + (bin - row / 2) * 90, 22 + row * 45];
+    let choice = 1;
 
     function draw(animate = false) {
+      motion.stop();
       host.replaceChildren();
-      const trace = [];
       for (let row = 0; row < 3; row++) {
         for (let bin = 0; bin <= row; bin++) {
-          host.append(svg('path', { class: 'gal-track', d: `M${point(row + 1, bin).join(' ')} L${point(row, bin).join(' ')} L${point(row + 1, bin + 1).join(' ')}` }));
+          const [x, y] = point(row, bin);
+          const left = point(row + 1, bin).join(" "), right = point(row + 1, bin + 1).join(" ");
+          host.append(svg('path', { class: 'gal-track', d: 'M' + left + ' L' + x + ' ' + y + ' L' + right }));
         }
       }
-      for (const moves of directions.slice(0, count)) {
-        let bin = 0;
-        const route = [point(0, 0), ...moves.map((right, row) => point(row + 1, bin += right))];
-        const node = svg('path', { d: `M${route.map(p => p.join(' ')).join(' L')}`, class: 'gal-past-route' });
-        host.append(node);
-        trace.push(node);
+      let selected;
+      for (const turn of [1, 2, 3]) {
+        const route = triangle.map((_, row) => point(row, Number(row >= turn)));
+        const path = svg('path', { d: 'M' + route.map(p => p.join(' ')).join(' L'),
+          class: turn === choice ? 'gal-current-route' : 'gal-past-route' });
+        host.append(path);
+        if (turn === choice) selected = path;
       }
-      if (trace.length) trace.at(-1).setAttribute('class', 'gal-current-route');
-      const triangle = pascal(3);
+      host.append(selected);
       for (let row = 0; row <= 3; row++) {
         for (let bin = 0; bin <= row; bin++) {
           const [x, y] = point(row, bin);
-          host.append(svg('circle', { cx: x, cy: y, r: complete && row < 3 ? 12 : 5, fill: complete && row < 3 ? '#2d6458' : '#9fe0cf' }));
-          if (complete && row < 3) {
-            const label = svg('text', { x, y, class: 'gal-peg-count' });
-            label.textContent = triangle[row][bin];
-            host.append(label);
-          }
+          host.append(svg('circle', { cx: x, cy: y, r: row < 3 ? 12 : 4, fill: row < 3 ? '#2d6458' : '#9fe0cf' }));
+          if (row === 3) continue;
+          const count = svg('text', { x, y, class: 'gal-peg-count' });
+          count.textContent = triangle[row][bin];
+          host.append(count);
         }
       }
-      const star = svg('text', { x: 135, y: 183, fill: '#ffda82', 'text-anchor': 'middle', 'font-size': 21 });
+      const star = svg('text', { x: 135, y: 184, fill: '#ffda82', 'text-anchor': 'middle', 'font-size': 23 });
       star.textContent = '★';
       host.append(star);
-      all('#path-counts span').forEach((node, bin) => { node.textContent = complete ? triangle[3][bin] : bin === 1 && count ? count : '·'; });
-      if (animate) {
-        const line = trace.at(-1), length = line.getTotalLength();
-        line.style.strokeDasharray = length;
-        line.style.strokeDashoffset = length;
-        motion.run(350, progress => { line.style.strokeDashoffset = (1 - progress) * length; }, () => {});
+      if (animate && !reduce.matches) {
+        const length = selected.getTotalLength();
+        selected.style.strokeDasharray = length;
+        selected.style.strokeDashoffset = length;
+        motion.run(460, progress => { selected.style.strokeDashoffset = (1 - progress) ** 2 * length; }, () => {});
       }
     }
 
-    function ui() {
-      visible('path-guesses', !guess);
-      visible('path-controls', !!guess);
-      visible('path-why', complete);
-      showText('path-next', count === 3 ? copy.again : copy.next);
-      showText('path-status', status);
-      showText('path-result', complete ? (guess === '3' ? copy.match : copy.reveal) : words('', ''));
+    function select(turn, animate) {
+      choice = turn;
+      $('path-choice').value = turn;
+      $('path-choice-value').textContent = turn;
+      showText('path-status', descriptions[turn - 1]);
+      draw(animate);
     }
-
-    function next() {
-      count = count % 3 + 1;
-      complete = count === 3;
-      status = copy.routes[count - 1];
-      draw(true);
-      ui();
-    }
-    predict('path', key => { guess = key; next(); }, 'path-next');
-    on('path-next', next);
-    on('path-reset', () => {
-      motion.stop();
-      guess = ''; count = 0; complete = false; status = words('', '');
-      draw(); ui(); all('[data-path-guess]')[0].focus();
-    });
+    $('path-choice').addEventListener('input', event => select(+event.target.value, false));
+    on('path-next', () => select(choice % 3 + 1, true));
+    on('path-reset', () => select(1, false));
     draw();
-    ui();
-    return { render: ui };
+    showText('path-status', descriptions[0]);
   })();
 
   function canvasView(id, draw) {
@@ -406,22 +368,20 @@
 
   const coin = (() => {
     const copy = {
-      ready: phrase('Ready to flip', '等待抛币'),
+      ready: phrase('Fair coin', '公平硬币'),
       heads: phrase('Heads', '正面'), tails: phrase('Tails', '反面'),
-      flipping: phrase('Watch the coin’s trail jump with each flip.', '看曲线怎样随着每次抛币上下变化。'),
-      short: phrase('That’s 12 flips. Keep flipping to test your guess.', '抛了 12 次。接着抛，验证一下你的猜测。'),
+      flipping: phrase('Watch each flip move the trace.', '看曲线随每次抛币上下移动。'),
+      short: phrase('The first 12 flips are saved for comparison.', '前 12 次的结果已记下，可以和整轮比较。'),
       long: phrase('This time 3,000 flips came closer to half.', '这次抛 3,000 次的结果更接近一半。'),
-      matched: phrase('You picked it! The longer run came closer to half.', '猜中了！抛得更多的那一组更接近一半。'),
-      shortWins: phrase('This time 12 flips came closer. Try again and compare.', '这次抛 12 次的结果更接近一半。再玩一轮比比看。'),
-      shortMatched: phrase('You called this run. The 12 flips came closer this time.', '这次被你猜中了：抛 12 次的结果更接近一半。'),
-      tied: phrase('Both runs came equally close. Try another run.', '这次两组和一半的差距相同。再试一轮看看。'),
-      gap: phrase('The dashed guide marks zero. A positive gap means heads is ahead.', '虚线代表 0。次数差为正，表示正面次数更多。'),
-      share: phrase('Watch the gold line. The dashed guide marks 50% heads.', '看金色曲线的起伏。虚线表示正面比例为 50%。'),
+      shortWins: phrase('This time 12 flips came closer to half.', '这一轮的前 12 次反而更接近一半。'),
+      tied: phrase('Both shares were equally close to half.', '两组比例离一半一样近。'),
+      gap: phrase('The dashed line marks zero. Above it, heads is ahead.', '虚线表示零。在虚线上方，正面次数更多。'),
+      share: phrase('The trace shows the heads share. The dashed line marks 50%.', '曲线表示正面比例。虚线标出 50%。'),
       showGap: phrase('Plot the count gap', '画出次数差'),
       showShare: phrase('Plot the heads share', '画出正面比例')
     };
     const motion = animator();
-    let flips = [], heads = 0, count = 0, guess = '', last = null, gap = false, busy = false;
+    let flips = [], heads = 0, count = 0, last = null, gap = false, busy = false, span = 12, intro = false;
     let shortHeads = 0, limit = 5, status = words('', '');
     const percent = (part, whole) => `${(100 * part / whole).toFixed(1)}%`;
     const paint = canvasView('coin-chart', (ctx, width, height) => {
@@ -431,7 +391,6 @@
       ctx.beginPath(); ctx.moveTo(0, modelY(.5)); ctx.lineTo(width, modelY(.5)); ctx.stroke();
       ctx.setLineDash([]);
       if (!count) return;
-      const span = count > 12 ? 3000 : 12;
       const y = sample => modelY(gap ? (.5 + sample.gap / (2 * limit)) : sample.share);
       const stride = Math.max(1, Math.floor(count / width));
       ctx.beginPath();
@@ -454,26 +413,22 @@
     }
 
     function ui() {
-      visible('coin-guesses', !guess);
-      visible('coin-controls', !!guess);
-      visible('coin-long', count >= 12 && count < 3000);
-      visible('coin-toggle', count >= 3000 && !busy);
-      visible('coin-why', count >= 3000 && !busy);
-      visible('coin-gap-stat', count >= 3000);
-      busyButton('coin-long', busy);
+      busyButton('coin-one', (busy && !intro) || count >= 3000);
+      busyButton('coin-short', (busy && !intro) || count >= 12);
+      busyButton('coin-long', (busy && !intro) || count >= 3000);
+      pressed('coin-toggle', gap);
       showText('coin-toggle', gap ? copy.showShare : copy.showGap);
       showText('coin-status', status);
       showText('coin-caption', gap ? copy.gap : copy.share);
       metrics();
-      if (count >= 3000) {
-        $('coin-short-share').textContent = percent(shortHeads, 12);
-        $('coin-long-share').textContent = percent(heads, count);
-      }
+      $('coin-short-share').textContent = count >= 12 ? percent(shortHeads, 12) : '—';
+      $('coin-long-share').textContent = count >= 3000 ? percent(heads, count) : '—';
     }
 
     function run(target) {
       if (busy || count >= target) return;
       const start = count;
+      span = target > 12 ? 3000 : 12;
       busy = true;
       status = copy.flipping;
       ui();
@@ -482,37 +437,43 @@
         for (; count < end; count++) {
           last = Math.random() < .5;
           heads += Number(last);
+          if (count === 11) shortHeads = heads;
           const diff = 2 * heads - count - 1;
           limit = Math.max(limit, Math.ceil(Math.abs(diff) / 5) * 5);
           flips.push({ share: heads / (count + 1), gap: diff });
         }
         metrics(); paint();
       }
-      motion.run(target === 12 ? 800 : 1850, progress => simulate(start + Math.floor(progress * (target - start))), () => {
+      const duration = target - start === 1 ? 180 : target === 12 ? 850 : 1850;
+      motion.run(duration, progress => simulate(start + Math.floor(progress * (target - start))), () => {
         busy = false;
-        if (target === 12) { shortHeads = heads; status = copy.short; }
-        else {
+        intro = false;
+        status = target === 12 ? copy.short : words('', '');
+        if (target === 3000) {
           const shortGap = Math.abs(2 * shortHeads - 12) * (target / 12);
           const longGap = Math.abs(2 * heads - target);
-          if (longGap < shortGap) status = guess === 'long' ? copy.matched : copy.long;
-          else if (longGap > shortGap) status = guess === 'short' ? copy.shortMatched : copy.shortWins;
-          else status = copy.tied;
+          status = longGap < shortGap ? copy.long : longGap > shortGap ? copy.shortWins : copy.tied;
         }
-        const source = target === 12 ? 'coin-status' : 'coin-long';
-        const hadFocus = document.activeElement === $(source);
         ui();
-        if (hadFocus) focus(target === 12 ? 'coin-long' : 'coin-toggle');
       });
     }
-    predict('coin', key => { guess = key; run(12); }, 'coin-long');
-    on('coin-long', () => run(3000));
-    on('coin-toggle', () => { gap = !gap; ui(); paint(); });
-    on('coin-reset', () => {
+    function reset() {
       motion.stop();
-      flips = []; heads = 0; count = 0; guess = ''; last = null; gap = false; limit = 5; busy = false; status = words('', '');
-      ui(); paint(); all('[data-coin-guess]')[0].focus();
-    });
+      flips = []; heads = 0; count = 0; last = null; gap = false; limit = 5; span = 12;
+      busy = false; intro = false; status = words('', '');
+      ui(); paint();
+    }
+    function play(target) {
+      if (intro) reset();
+      run(target ?? Math.min(3000, count + 1));
+    }
+    on('coin-one', () => play());
+    on('coin-short', () => play(12));
+    on('coin-long', () => play(3000));
+    on('coin-toggle', () => { gap = !gap; ui(); paint(); });
+    on('coin-reset', reset);
     ui();
+    preview('coin-chart', () => { if (!count && !busy) { intro = true; run(12); } });
     return { render: ui };
   })();
 
@@ -526,87 +487,102 @@
 
   const walk = (() => {
     const copy = {
-      walking: phrase('Follow one dot as it picks a new direction each step.', '跟着一个小点看。它每一步都重新随机选方向。'),
+      walking: phrase('Follow one dot as it picks a new direction each step.', '跟着一个小点看。每一步，它都重新随机选方向。'),
       releasing: phrase('Here come 1,000 dots from the same spot.', '1,000 个小点从同一处出发了。'),
-      one: phrase('One dot zigzagged. Release the crowd from the same spot.', '一个点走出了折线。现在从同一处放出一群点。'),
-      spread: phrase('The dots spread in all directions. Each dot still takes random steps.', '小点向四周散开。每个小点仍在随机选方向。'),
-      matched: phrase('Just as you guessed, the crowd spread around the starting point.', '和你猜的一样，小点从起点向四周散开。')
+      one: phrase('Trace the dot’s steps with the slider.', '拖动滑块，沿着小点走过的路看。'),
+      spread: phrase('Drag back to see how the cloud spread.', '把滑块往回拖，看点云是怎样散开的。')
     };
     const motion = animator(), stepLimit = 64;
     const directions = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-    let guess = '', actors = [[0, 0]], history = [[0, 0]], count = 0, busy = false, tried = false, cloud = false;
-    let reachX = 19, reachY = 17;
+    let snapshots, history, count, reachX, reachY, busy = false, intro = false;
     let status = words('', '');
     const paint = canvasView('walk-canvas', (ctx, width, height) => {
       const unit = Math.min((width / 2 - 8) / reachX, (height * .47 - 8) / reachY);
       const centerX = width / 2, centerY = height * .53;
       const screen = ([x, y]) => [centerX + x * unit, centerY + y * unit];
-      ctx.strokeStyle = '#8ab7aa40';
+      ctx.strokeStyle = '#a0d5c7';
       ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.arc(centerX, centerY, 8 * unit, 0, tau); ctx.stroke();
       ctx.setLineDash([]);
       ctx.strokeStyle = '#daf7ed';
       line(ctx, [[centerX - 7, centerY], [centerX + 7, centerY]]);
       line(ctx, [[centerX, centerY - 7], [centerX, centerY + 7]]);
+      const actors = snapshots[count];
       if (actors.length > 1) {
-        ctx.fillStyle = '#a8e7d05c';
+        ctx.fillStyle = '#a8e7d067';
         for (const actor of actors) dot(ctx, ...screen(actor), 2.3);
       }
-      ctx.strokeStyle = '#ffda82'; ctx.lineWidth = 1.6;
-      line(ctx, history.map(screen)); ctx.lineWidth = 1;
+      ctx.strokeStyle = '#ffda82'; ctx.lineWidth = 1.8;
+      line(ctx, history.slice(0, count + 1).map(screen)); ctx.lineWidth = 1;
       ctx.fillStyle = '#ffda82'; dot(ctx, ...screen(actors[0]), 4.2);
     });
 
-    function ui() {
-      visible('walk-guesses', !guess);
-      visible('walk-controls', !!guess);
-      visible('walk-many', tried);
-      visible('walk-why', cloud);
-      busyButton('walk-many', busy);
+    function seek(step) {
+      count = step;
       $('walk-steps').textContent = count;
+      $('walk-time').value = count;
+      $('walk-time-value').textContent = count;
+      $('walk-outside').textContent = number(snapshots[count].filter(([x,y]) => x * x + y * y > 64).length);
+      paint();
+    }
+
+    function ui() {
+      busyButton('walk-one', busy && !intro);
+      busyButton('walk-many', busy && !intro);
       showText('walk-status', status);
     }
 
     function run(size) {
-      if (busy) return;
-      actors = Array.from({ length: size }, () => [0, 0]);
-      history = [[0, 0]]; count = 0; busy = true;
+      if (busy && !intro) return;
       reachX = 19; reachY = 17;
+      const start = Array.from({ length: size }, () => [0, 0]);
+      snapshots = [start];
+      for (let step = 0; step < stepLimit; step++) {
+        const next = snapshots.at(-1).map(([x, y]) => {
+          const [dx, dy] = directions[Math.floor(Math.random() * directions.length)];
+          reachX = Math.max(reachX, Math.abs(x + dx));
+          reachY = Math.max(reachY, Math.abs(y + dy));
+          return [x + dx, y + dy];
+        });
+        snapshots.push(next);
+      }
+      history = snapshots.map(actors => actors[0]);
       status = size === 1 ? copy.walking : copy.releasing;
-      ui(); paint();
-      motion.run(size === 1 ? 2000 : 2750, progress => {
-        const until = Math.floor(progress * stepLimit);
-        if (count === until) return;
-        for (; count < until; count++) {
-          for (const actor of actors) {
-            const [dx, dy] = directions[Math.floor(Math.random() * directions.length)];
-            actor[0] += dx; actor[1] += dy;
-            reachX = Math.max(reachX, Math.abs(actor[0]));
-            reachY = Math.max(reachY, Math.abs(actor[1]));
-          }
-          history.push([...actors[0]]);
-        }
-        $('walk-steps').textContent = count;
-        paint();
+      busy = true;
+      seek(0); ui();
+      motion.run(size === 1 ? 1700 : 2750, progress => {
+        const step = Math.floor(progress * stepLimit);
+        if (step !== count) seek(step);
       }, () => {
-        busy = false; tried = true;
-        cloud ||= size > 1;
-        if (cloud) $('walk-outside').textContent = number(actors.filter(([x, y]) => x * x + y * y > 64).length);
-        status = size === 1 ? copy.one : guess === 'spread' ? copy.matched : copy.spread;
+        busy = false; intro = false;
+        status = size === 1 ? copy.one : copy.spread;
         ui();
-        advance('walk-status', 'walk-many');
       });
     }
 
-    predict('walk', key => { guess = key; run(1); }, 'walk-many');
-    on('walk-many', () => run(1000));
-    on('walk-reset', () => {
+    function play(size) {
+      if (intro) { motion.stop(); busy = false; intro = false; }
+      run(size);
+    }
+    function reset() {
       motion.stop();
-      guess = ''; actors = [[0, 0]]; history = [[0, 0]]; count = 0; busy = false; tried = false; cloud = false;
+      busy = false; intro = false;
+      snapshots = [[[0, 0]]]; history = [[0, 0]];
       reachX = 19; reachY = 17;
-      status = words('', ''); ui(); paint(); all('[data-walk-guess]')[0].focus();
+      status = words('', ''); ui(); seek(0);
+      $('walk-time').disabled = true;
+    }
+    $('walk-time').addEventListener('input', event => {
+      motion.stop();
+      busy = false; intro = false;
+      status = snapshots[0].length === 1 ? copy.one : copy.spread;
+      seek(+event.target.value); ui();
     });
-    ui();
+    on('walk-one', () => { $('walk-time').disabled = false; play(1); });
+    on('walk-many', () => { $('walk-time').disabled = false; play(1000); });
+    on('walk-reset', reset);
+    reset();
+    preview('walk-canvas', () => { intro = true; $('walk-time').disabled = false; run(1000); });
     return { render: ui };
   })();
 
@@ -614,12 +590,11 @@
     const copy = {
       bumping: phrase('Watch for the bright dot that bumps the speck.', '看哪个亮点会撞上小颗粒。'),
       one: phrase('One bump moved the speck. Try twelve more.', '撞一下，小颗粒就挪动了。再试十二下。'),
-      jiggle: phrase('Bumps from different sides make the speck change direction.', '来自不同方向的撞击让小颗粒不断改变方向。'),
-      matched: phrase('You guessed it! The speck jiggled in different directions.', '猜中了！小颗粒朝不同方向抖动。')
+      jiggle: phrase('Bumps from different sides make the speck change direction.', '来自不同方向的撞击让小颗粒不断改变方向。')
     };
     const motes = Array.from({ length: 34 }, (_, index) => [(index * .618) % 1, (index * .429 + .11) % 1]);
     const motion = animator();
-    let guess = '', history = [[0, 0]], point = [0, 0], bumps = 0, impact = null, busy = false;
+    let history = [[0, 0]], point = [0, 0], bumps = 0, impact = null, busy = false, intro = false;
     let status = words('', '');
     const paint = canvasView('grain-canvas', (ctx, width, height) => {
       const scale = Math.min(width, height) * .34;
@@ -644,11 +619,8 @@
     });
 
     function ui() {
-      visible('grain-guesses', !guess);
-      visible('grain-controls', !!guess);
-      visible('grain-run', bumps > 0);
-      visible('grain-why', bumps >= 13);
-      busyButton('grain-run', busy);
+      busyButton('grain-one', busy && !intro);
+      busyButton('grain-run', busy && !intro);
       $('grain-bumps').textContent = number(bumps);
       showText('grain-status', status);
     }
@@ -683,19 +655,25 @@
         history.push([...point]);
         if (history.length > 25) history.shift();
         busy = false;
-        status = bumps === 1 ? copy.one : guess === 'jitter' ? copy.matched : copy.jiggle;
+        intro = false;
+        status = bumps === 1 ? copy.one : copy.jiggle;
         ui();
-        advance('grain-status', 'grain-run');
       });
     }
 
-    predict('grain', key => { guess = key; run(1); }, 'grain-run');
-    on('grain-run', () => run(12));
-    on('grain-reset', () => {
-      motion.stop(); guess = ''; history = [[0, 0]]; point = [0, 0]; bumps = 0; impact = null; busy = false;
-      status = words('', ''); ui(); paint(); all('[data-grain-guess]')[0].focus();
-    });
+    function reset() {
+      motion.stop(); history = [[0, 0]]; point = [0, 0]; bumps = 0; impact = null;
+      busy = false; intro = false; status = words('', ''); ui(); paint();
+    }
+    function play(size) {
+      if (intro) reset();
+      run(size);
+    }
+    on('grain-one', () => play(1));
+    on('grain-run', () => play(12));
+    on('grain-reset', reset);
     ui();
+    preview('grain-canvas', () => { intro = true; run(12); });
     return { render: ui };
   })();
 
@@ -703,11 +681,10 @@
     const copy = {
       opening: phrase('The divider is gone. Watch the two shapes cross.', '隔板已经抽走了。看看两种形状的粒子怎样穿过中线。'),
       mixed: phrase('Both shapes now cross the old boundary.', '现在，两种形状的粒子都越过了原来的分界线。'),
-      matched: phrase('Just as you guessed, both gases spread into both halves.', '和你猜的一样，两种气体都扩散到了两边。'),
       longer: phrase('The particles keep moving. Compare this snapshot with the last.', '粒子还在动。把现在的分布和刚才比一比。')
     };
     const motion = animator();
-    let particles = [], guess = '', barrier = true, busy = false, mixed = false, status = words('', '');
+    let particles = [], barrier = true, busy = false, status = words('', '');
     let trials = 0, successes = 0;
     const homeTiles = Array.from({ length: 12 }, () => document.createElement('span'));
     $('gas-home-grid').append(...homeTiles);
@@ -716,8 +693,8 @@
       trials = 0;
       successes = 0;
       for (const tile of homeTiles) tile.textContent = '·';
-      for (const id of ['gas-sample-many', 'gas-sample-reset', 'gas-sample-results', 'gas-odds']) visible(id, false);
-      $('gas-odds').open = false;
+      $('gas-sample-last').textContent = '—';
+      $('gas-sample-hits').textContent = '0 / 0';
     }
 
     function sampleGas(size) {
@@ -730,7 +707,6 @@
       homeTiles.forEach((tile, index) => { tile.textContent = result[index] ? '✓' : '–'; });
       $('gas-sample-last').textContent = `${result.filter(Boolean).length} / 12`;
       $('gas-sample-hits').textContent = `${number(successes)} / ${number(trials)}`;
-      for (const id of ['gas-sample-many', 'gas-sample-reset', 'gas-sample-results', 'gas-odds']) visible(id, true);
     }
 
     const paint = canvasView('gas-canvas', (ctx, width, height) => {
@@ -756,19 +732,18 @@
     }
 
     function ui() {
-      visible('gas-guesses', !guess);
-      visible('gas-controls', !!guess);
-      visible('gas-more', mixed);
-      visible('gas-why', mixed);
-      busyButton('gas-more', busy);
+      busyButton('gas-open', !barrier);
+      busyButton('gas-more', barrier || busy);
       showText('gas-status', status);
       metrics();
     }
 
-    function run() {
-      if (busy) return;
+    function run(open = false) {
+      if (busy && !barrier) return;
+      if (!open && barrier) return;
+      const first = barrier;
       barrier = false; busy = true;
-      status = copy.opening;
+      status = first ? copy.opening : copy.longer;
       ui(); paint();
       let tick = 0;
       motion.run(2450, progress => {
@@ -784,10 +759,9 @@
         }
         metrics(); paint();
       }, () => {
-        status = mixed ? copy.longer : guess === 'mix' ? copy.matched : copy.mixed;
-        mixed = true; busy = false;
+        status = first ? copy.mixed : copy.longer;
+        busy = false;
         ui();
-        advance('gas-status', 'gas-more');
       });
     }
 
@@ -797,40 +771,33 @@
         const side = Number(index >= 48);
         return { side, x: .03 + side * .5 + Math.random() * .44, y: .04 + Math.random() * .92 };
       });
-      guess = ''; barrier = true; busy = false; mixed = false; status = words('', '');
-      $('gas-challenge').open = false;
+      barrier = true; busy = false; status = words('', '');
       resetSamples();
       ui(); paint();
     }
-    predict('gas', key => { guess = key; run(); }, 'gas-more');
-    on('gas-more', run);
+    on('gas-open', () => { if (barrier) run(true); });
+    on('gas-more', () => run());
     on('gas-sample', () => sampleGas(1));
     on('gas-sample-many', () => sampleGas(100));
-    on('gas-sample-reset', () => { resetSamples(); focus('gas-sample'); });
-    on('gas-reset', () => { reset(); all('[data-gas-guess]')[0].focus(); });
+    on('gas-sample-reset', resetSamples);
+    on('gas-reset', reset);
     reset();
     return { render: ui };
   })();
 
   const tokens = (() => {
     const copy = {
-      ready: phrase('Pick a guess to flip', '点一下猜测，抛出硬币'),
+      ready: phrase('Ready to flip', '等待抛币'),
       heads: phrase('Heads', '正面'),
       tails: phrase('Tails', '反面'),
       batch: phrase('Last batch', '最近一批'),
       gain: phrase('Heads adds two tokens. Now try a hundred flips.', '正面加两枚代币。现在试试抛 100 次。'),
       lose: phrase('Tails costs three tokens. Now try a hundred flips.', '反面扣三枚代币。现在试试抛 100 次。'),
-      long: phrase('You’re down overall. How close is your average to losing half a token?', '代币总数减少了。平均每次少多少？接近半枚吗？'),
-      matched: phrase('You spotted the losing rule. How close is your average to losing half a token?', '你看出了规则里的劣势。平均每次少多少？接近半枚吗？'),
-      rare: phrase('You held even or gained this time. Try another hundred and watch the average.', '这次持平或增加了。再抛 100 次，看看平均值怎么变。')
+      star: phrase('★ 100 flips complete. Compare your average with −0.5.', '★ 已抛满 100 次。把你的平均值和 −0.5 比一比。'),
+      long: phrase('Compare your running average with −0.5 tokens per flip.', '把目前的平均值和每次 −0.5 枚比一比。')
     };
-    let guess = '', total = 0, count = 0, last = copy.ready, recent = [], batch = 0, status = words('', '');
+    let total = 0, count = 0, last = copy.ready, recent = [], batch = 0, status = words('', '');
     function ui() {
-      visible('token-guesses', !guess);
-      visible('token-controls', !!guess);
-      visible('token-many', count > 0);
-      visible('token-one', count >= 100);
-      visible('token-why', count >= 100);
       $('token-balance').textContent = signed(total);
       $('token-average').textContent = count ? signed(Math.round(total / count * 100) / 100) : '—';
       $('token-change').textContent = count ? signed(batch) : '';
@@ -844,6 +811,7 @@
     function flip(size) {
       const draws = Array.from({ length: size }, () => Math.random() < .5 ? 2 : -3);
       batch = draws.reduce((sum, value) => sum + value, 0);
+      const previous = count;
       total += batch; count += size;
       recent = [...recent, ...draws].slice(-8);
       $('token-coins').replaceChildren(...recent.map(value => {
@@ -852,16 +820,15 @@
         return token;
       }));
       last = size === 1 ? batch > 0 ? copy.heads : copy.tails : copy.batch;
-      status = count === 1 ? batch > 0 ? copy.gain : copy.lose : total >= 0 ? copy.rare : guess === 'lose' ? copy.matched : copy.long;
+      status = previous < 100 && count >= 100 ? copy.star : count >= 100 ? copy.long : batch > 0 ? copy.gain : copy.lose;
       ui();
     }
-    predict('token', key => { guess = key; flip(1); }, 'token-many');
     on('token-one', () => flip(1));
     on('token-many', () => flip(100));
     on('token-reset', () => {
-      guess = ''; total = 0; count = 0; recent = []; last = copy.ready; status = words('', '');
+      total = 0; count = 0; recent = []; last = copy.ready; status = words('', '');
       $('token-coins').replaceChildren();
-      ui(); all('[data-token-guess]')[0].focus();
+      ui();
     });
     ui();
     return { render: ui };
@@ -905,7 +872,7 @@
     fragment.innerHTML = markup.replace(/<em>/g, ' <em>');
     return fragment.content.textContent;
   };
-  const staticText = all('.gal-main [data-zh], .gal-hero [data-zh], .gal-hero [data-zh-html]').map(node => {
+  const staticText = all('.gal-main [data-zh], .gal-hero [data-zh], .gal-hero [data-zh-html]').filter(node => !node.closest('[data-noread]')).map(node => {
     if (node.hasAttribute('data-zh-html')) return words(flatten(node.dataset.enHtml ?? node.innerHTML), flatten(node.dataset.zhHtml));
     return words(node.dataset.en ?? node.textContent, node.dataset.zh);
   });
@@ -957,8 +924,8 @@
   });
 
   // Local read buttons include the currently revealed controls, feedback, and live readouts.
-  const saySelector = '[data-zh], [data-zh-html], .gal-feedback, figcaption, output, [data-path-guess], #path-result, #coin-last, #token-last, .qtext, .opt, .feedback, .explain, .qnext, #bin-data th, #bin-data td, .gal-payout strong, .gal-bin b, .gal-bin-routes, #path-counts span, .gal-chart-labels span';
-  const isReadable = node => node.getClientRects().length && !node.closest('[hidden], [aria-hidden="true"]') &&
+  const saySelector = '[data-zh], [data-zh-html], .gal-feedback, figcaption, output, #coin-last, #token-last, .qtext, .opt, .feedback, .explain, .qnext, #bin-data th, #bin-data td, .gal-payout strong, .gal-bin b, .gal-bin-routes, #path-counts span, .gal-chart-labels span';
+  const isReadable = node => node.getClientRects().length && !node.closest('[hidden], [aria-hidden="true"], .photo-credit, .gal-link [data-noread]') &&
     !node.closest('details:not([open]) :not(summary, summary *)');
   Lab.readAll(() => all('.gal-main :is(output, .gal-bin b, .gal-bin-routes, .gal-chart-labels span, #bin-data th, #bin-data td)')
     .filter(isReadable)
@@ -1025,10 +992,11 @@
   Lab.onLang(() => {
     stopRead();
     for (const [id, pair] of writers) showText(id, pair);
-    for (const activity of [board, routes, coin, walk, grain, gas, tokens]) activity.render();
+    for (const activity of [board, coin, walk, grain, gas, tokens]) activity.render();
     updateQuizFeedback();
     $('board-photo').alt = Lab.L(photoAlt);
     updateReaders();
+    window.LabPinyin?.refresh();
 
     const crumb = document.querySelector('.lab-nav .crumb');
     const topic = Lab.topic || Lab.subject?.all?.find(entry => entry.id === document.body.dataset.topic);

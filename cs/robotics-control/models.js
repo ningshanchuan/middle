@@ -118,8 +118,8 @@
     if (!robot.result && robot.seconds > 26) robot.result = 'limit';
   }
 
-  function makeBalance() {
-    return { x: 0, speed: 0, angle: 0.12, rate: 0, seconds: 0, done: false, fell: false, trail: [] };
+  function makeBalance(angle = 7 * Math.PI / 180) {
+    return { x: 0, speed: 0, angle, rate: 0, seconds: 0, done: false, fell: false, trail: [] };
   }
 
   function balanceStep(cart, feedback, dt) {
@@ -146,17 +146,26 @@
     return point(320 + 176 * cart.x + 136 * Math.sin(cart.angle), 270 - 136 * Math.cos(cart.angle));
   }
 
-  function makeHeat() {
-    return { minute: 0, timer: 20, feedback: 20, heating: false, timerOn: true, history: [{ minute: 0, timer: 20, feedback: 20 }] };
+  function makeHeat(target = 20) {
+    return {
+      minute: 0, timer: 20, feedback: 20, target, heating: false, timerOn: true,
+      windowOpen: false, drafts: [],
+      history: [{ minute: 0, timer: 20, feedback: 20 }]
+    };
+  }
+
+  function setDraft(rooms, open) {
+    rooms.windowOpen = open;
+    rooms.drafts.push(rooms.minute);
   }
 
   function heatStep(rooms, dt) {
-    rooms.minute += dt;
-    const loss = rooms.minute >= 4 ? 0.085 : 0.024;
+    rooms.minute = Math.min(16, rooms.minute + dt);
+    const loss = rooms.windowOpen ? 0.085 : 0.024;
     // The timer stays on half the time. The thermostat switches across a narrow band.
     rooms.timerOn = Math.floor(rooms.minute) % 2 === 0;
-    if (rooms.feedback < 19.8) rooms.heating = true;
-    if (rooms.feedback > 20.2) rooms.heating = false;
+    if (rooms.feedback < rooms.target - 0.2) rooms.heating = true;
+    if (rooms.feedback > rooms.target + 0.2) rooms.heating = false;
     const heaterPower = 0.86;
     rooms.timer += ((rooms.timerOn ? heaterPower : 0) - loss * (rooms.timer - 12)) * dt;
     rooms.feedback += ((rooms.heating ? heaterPower : 0) - loss * (rooms.feedback - 12)) * dt;
@@ -193,8 +202,9 @@
     mat.height = canvas.height;
     const background = mat.getContext('2d');
     const terrain = background.createRadialGradient(330, 195, 40, 330, 195, 414);
-    terrain.addColorStop(0, '#284b48');
-    terrain.addColorStop(1, '#102628');
+    terrain.addColorStop(0, '#275453');
+    terrain.addColorStop(0.6, '#18393c');
+    terrain.addColorStop(1, '#091c24');
     background.fillStyle = terrain;
     background.fillRect(0, 0, 640, 424);
     for (let x = 16; x < 640; x += 16) {
@@ -260,10 +270,21 @@
         return;
       }
       previousTrail?.forEach(p => dot(ctx, p.x, p.y, 1.4, '#fffbe181'));
-      robot.trail.forEach(p => dot(ctx, p.x, p.y, 2.5, '#78d9d4'));
+      robot.trail.forEach(p => {
+        dot(ctx, p.x, p.y, 5, '#4bdfd332');
+        dot(ctx, p.x, p.y, 2.5, '#a5ffec');
+      });
       ctx.save();
       ctx.translate(robot.x, robot.y);
       ctx.rotate(robot.heading);
+      const beams = ctx.createLinearGradient(12, 0, 57, 0);
+      beams.addColorStop(0, '#ffdda0bb');
+      beams.addColorStop(1, '#f9d77d00');
+      ctx.fillStyle = beams;
+      for (const side of [-11, 11]) {
+        line(ctx, [point(14, side), point(57, side - 10), point(57, side + 10)]);
+        ctx.fill();
+      }
       ctx.shadowColor = '#060e0d99';
       ctx.shadowBlur = 8;
       ctx.shadowOffsetY = 4;
@@ -339,11 +360,17 @@
       ctx.strokeStyle = dark ? '#516171' : '#c6d4d3';
       ctx.stroke();
     }
-    if (rooms.minute >= 4) {
-      line(ctx, [point(x(4), y(22)), point(x(4), y(16))]);
-      ctx.strokeStyle = dark ? '#92c2de' : '#5485a0';
+    for (const minute of rooms.drafts) {
+      line(ctx, [point(x(minute), y(22)), point(x(minute), y(16))]);
+      ctx.strokeStyle = dark ? '#6597ad' : '#a1b9ca';
       ctx.stroke();
     }
+    ctx.setLineDash([2, 6]);
+    line(ctx, [point(x(0), y(rooms.target)), point(x(16), y(rooms.target))]);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = dark ? '#a8bbdb' : '#536888';
+    ctx.stroke();
+    ctx.setLineDash([]);
     for (const [key, color, dash] of [
       ['timer', dark ? '#f1b483' : '#a04b26', [11, 7]],
       ['feedback', dark ? '#a8e5c4' : '#175c51', []]
@@ -359,7 +386,7 @@
   }
 
   window.RobotModels = {
-    initialTrack, course, makeRobot, drive, makeBalance, balanceStep, makeHeat, heatStep,
+    initialTrack, course, makeRobot, drive, makeBalance, balanceStep, makeHeat, setDraft, heatStep,
     trackPainter, drawBalance, drawHeat, clamp, distance, point
   };
 })();

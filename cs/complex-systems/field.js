@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   'use strict';
   const M = ComplexModels, Scene = ComplexScenes;
   const $ = id => document.getElementById(id);
@@ -27,20 +27,10 @@
   }
 
   const text = {
-    play: o('Keep going', '继续'),
+    play: o('Play', '播放'),
     pause: o('Pause', '暂停'),
-    step: o('Advance the model', '推进模型'),
+    step: o('Step forward', '走一步'),
     finished: o('Run again', '再跑一次'),
-    antWaiting: o('The first scouts are crossing.', '第一批探路的蚂蚁正在过桥。'),
-    antFirst: o('Food is coming back. Watch for scent near the fork.', '有蚂蚁搬着食物回来了。留意岔口的气味。'),
-    antReplayShort: o('The short bridge got more trips. Compare it with scent off.', '这次走短桥的蚂蚁更多。关掉气味，对比一下。'),
-    antWin: o('✦ You found the busy bridge. More ants set out across the short bridge.', '✦ 猜中了！出发时，选短桥的蚂蚁更多。'),
-    antSurprise: o('Look at the upper path. Its faster round trips built the stronger trail.', '看看上面的短桥。来回更快，气味痕迹就更浓。'),
-    antLong: o('The long bridge got more trips this time. Early scent can tip the race.', '这次走长桥的蚂蚁更多。早期的气味会影响结果。'),
-    antTie: o('The counts tied. Replay and watch where the scent builds.', '两桥的次数打平了。再试一次，看看气味在哪边积累。'),
-    antPlain: o('With scent off, every choice is a coin flip. The counts can still differ.', '关掉气味后，每次都像抛硬币一样选路。两条路的次数仍可能不同。'),
-    antGarden: o('Pick food or rock, then edit the map. Watch where a new trail grows.', '选食物或石头，再点地图。看看新路线在哪里出现。'),
-    antTuned: o('New scent settings are ready. Replay to see how the trail changes.', '气味设置已更新。重跑一次，看看痕迹有什么变化。'),
     plainCaption: o('Follow the two bridges. The ants choose without a scent trail.', '留意两座桥。蚂蚁选路时没有气味痕迹作指引。'),
     gardenCaption: o('Look for glowing scent dots between the nest and the cookie crumbs.', '找找蚁巢和饼干屑之间亮起的气味痕迹。'),
     gardenKeys: o('Use the arrow keys to choose a square. Press Enter or Space to edit.', '用方向键选格，按回车或空格编辑。'),
@@ -50,49 +40,18 @@
     emptySquare: o('This square has no food or rock to remove.', '这一格没有可以移走的食物或石头。'),
     nestSquare: o('The nest stays here. Choose a different square.', '蚁巢留在原位。请换一格。'),
     blocked: o('That square is occupied. Try a nearby one.', '这一格有东西。试试旁边一格。'),
-    flockStart: o('Watch for groups that begin to point the same way.', '找一找开始朝同一方向飞的小群。'),
-    flockYes: o('✦ You called it. More neighbors now point the same way.', '✦ 猜中了！更多近邻现在朝着同一方向。'),
-    flockNo: o('Notice the new clusters. Matching nearby headings brought them into step.', '看看新出现的小群。近邻朝同一边飞，动作就跟上了。'),
-    flockBirds: o('Birds turn with their neighbors. Follow one patch of arrows.', '小鸟会跟着近邻转弯。选一小群，盯住它们的尖头。'),
-    flockFish: o('Fish move closer and match headings. Look for a dense school.', '小鱼靠得更近，游向同一边。找找聚得紧的鱼群。'),
-    flockSwarm: o('Insects stay nearby and turn often. Watch their headings keep changing.', '飞虫留在同伴附近，却常常转向。看看它们的朝向怎样变化。'),
-    flockRule: o('Rule updated. Compare which way neighbors point and how close they stay.', '规则已经改了。比较近邻的朝向，以及它们离得多近。'),
-    predatorOn: o('Remove predator', '移走捕食者'),
-    predatorOff: o('Add predator', '放出捕食者'),
-    predatorHere: o('The large arrow is the predator. Watch the nearest neighbors veer away.', '大箭头是捕食者。看离它最近的个体怎样躲开。'),
-    predatorGone: o('Predator removed. Watch the groups form again.', '捕食者离开了。看看小群怎样重新聚起来。'),
-    trafficStart: o('The outlined car slows first. Find the first slow car behind it.', '带白框的车先减速。找找后面哪辆车先跟着慢下来。'),
-    trafficPassed: o('The dashed outline marks the first follower to slow.', '虚线框标出了第一辆跟着减速的车。'),
-    trafficBack: o('✦ The slowdown traveled backward through cars moving forward.', '✦ 猜中了！汽车往前开，减速波却往后传。'),
-    trafficForward: o('Follow the slow cars’ white marks. The slowdown passed backward.', '追踪慢车尾部的白线。减速波是往后传的。'),
-    trafficSmall: o('The brake wave faded. Try a longer reaction time for comparison.', '减速波消散了。试试更长的反应时间，比较一下。'),
-    trafficLarge: o('The disturbance grew. Compare the peak with a shorter reaction time.', '小小的减速影响了越来越多的车。换成较短的反应时间比比峰值。'),
+    predatorOn: o('Remove hawk', '移走鹰'),
+    predatorOff: o('Add hawk', '放出鹰'),
     share: o('Share', '分享'),
     keep: o('Keep', '独占'),
     dealShare: o('Always Share', '总是分享'),
     dealKeep: o('Always Keep', '总是独占'),
     dealCopy: o('Copycat', '模仿派'),
-    dealYes: o('✦ Copycat kept in round two, matching the move it just saw.', '✦ 猜中了！模仿派看到对手独占，第二轮也选了独占。'),
-    dealNo: o('Copycat switched to keep. It copied the other player’s first move.', '模仿派改选了独占。它照着对手第一轮的做法来。'),
-    dealNew: o('Round one is up. Copycat always starts by sharing.', '第一轮翻牌。模仿派总是先分享。'),
-    dealKeepNext: o('Copycat kept. The other player kept last round.', '模仿派选了独占。上一轮，对手就是这样选的。'),
-    dealShareNext: o('Copycat shared. The other player shared last round.', '模仿派选了分享。上一轮，对手就是这样选的。'),
-    dealDone: o('Match complete. Compare the totals, then try another opponent.', '这一局打完了。比比总分，再换个对手试试。'),
+    dealYou: o('You', '你'),
+    dealReady: o('Ready', '准备出牌'),
+    dealDone: o('Match complete', '牌局完成'),
     dealAgain: o('Replay this match', '重玩这一局'),
     dealNext: o('Flip the next round', '翻下一轮的牌'),
-    dealPredictKeep: o('The other player kept. What will Copycat pick next?', '对手选了独占。模仿派下一轮会怎么选？'),
-    dealPredictShare: o('The other player shared. What will Copycat pick next?', '对手选了分享。模仿派下一轮会怎么选？'),
-    dealShareYes: o('✦ You called it. Copycat saw a share and shared back.', '✦ 猜中了！对手分享了，模仿派也选了分享。'),
-    dealShareNo: o('Look at the last round. The other player shared, so Copycat shared too.', '看看上一轮。对手选了分享，所以模仿派也分享了。'),
-    popTied: o('Several strategies gained equally this round.', '本轮有几种策略的涨幅一样。'),
-    popSteady: o('The mix is steady at this scale. Try a different starting mix.', '各策略的占比看起来稳定了。换一种初始分布试试。'),
-    popCopycats: o('Most players now start as Copycats. Make a new guess.', '现在大部分玩家用模仿派策略。再猜一次。'),
-    spreadStart: o('The crosses are moving out from the center.', '十字标记正从中心向外扩展。'),
-    spreadWin: o('✦ The vaccinated grid had fewer infections. Look for places the wave stopped.', '✦ 猜中了！接种图里的感染更少。找找传播停在哪些地方。'),
-    spreadSurprise: o('Compare the ring counts. Some paths end at a vaccinated neighbor.', '比比两边的圆环数。有些传播路线在遇到已接种的近邻时就断了。'),
-    spreadEven: o('The grids tied. At zero vaccination, they follow the same paths.', '两边一样多。接种比例为零时，两边的传播路线相同。'),
-    spreadFewer: o('The right grid reached fewer people. Which paths were cut off?', '右图感染人数更少。哪些传播路线被截断了？'),
-    spreadPreview: o('The diamonds moved. Compare the two grids with this new layout.', '菱形格变了。用新的布局再比较一次。'),
     starling: o('A twisting flock of starlings over Gretna', '格雷特纳上空盘旋的椋鸟群'),
     antPhoto: o('Ants moving along a branch', '沿树枝行走的蚂蚁'),
     movie: o('RSPB film of starling murmurations', '英国皇家鸟类保护协会的椋鸟群视频'),
@@ -113,7 +72,8 @@
     'ant-modes': o('Ant experiments', '蚁群实验模式'),
     'garden-tools': o('Garden tools', '花园工具'),
     'flock-presets': o('Flock presets', '群体预设'),
-    opponents: o('Choose Copycat’s opponent', '给模仿派选一个对手')
+    opponents: o('Choose Copycat’s opponent', '给模仿派选一个对手'),
+    'player-move': o('Make your move', '选择出牌')
   };
 
   // One clock drives visible experiments. Park off-screen work and favor static steps in reduced motion.
@@ -164,6 +124,9 @@
     const sim = {
       target, delay, tick, draw, measure, status, elapsed: 0, nextReadout: 0, visible: false, running: false,
       refresh: update,
+      autoplay() {
+        if (!reduced.matches) this.play(0);
+      },
       stop() {
         this.running = false;
         status();
@@ -194,11 +157,6 @@
   function reveal(id) { $(id).hidden = false; }
   function hide(id) { $(id).hidden = true; }
   function focus(id) { $(id).focus({ preventScroll: true }); }
-  function seeMap(map) {
-    const rect = map.getBoundingClientRect();
-    if (rect.bottom < 90 || rect.top > innerHeight - 100) map.scrollIntoView({ block: 'center' });
-  }
-
   function value(id, units, spoken, format = value => value) {
     const input = $(id);
     const label = input.closest('label').querySelector('span');
@@ -222,45 +180,41 @@
     const nativeCaption = o(caption.dataset.en ?? caption.textContent, caption.dataset.zh);
     delete caption.dataset.zh;
     let model = new M.Bridges(true), mode = 'trail', tool = 'food';
-    let cursor = M.gardenW * 9 + 15, guess = null, done = false, opened = false, showCursor = false;
-    const limit = 270;
-    for (const id of ['fade', 'scent-spread']) value(id, ' / 10', text.scale);
+    let cursor = M.gardenW * 9 + 15, done = false, showCursor = false;
+    const fade = $('fade'), spread = $('scent-spread');
+    const readFade = value('fade', ' / 10', text.scale);
+    const readSpread = value('scent-spread', ' / 10', text.scale);
 
     const draw = mix => {
       if (mode === 'garden') view(Scene.gardenGround, ctx => Scene.gardenAnts(ctx, model, mix, showCursor ? cursor : null), 'garden');
       else view(Scene.banks, ctx => Scene.bridgeAnts(ctx, model, mix), 'bridges');
     };
+    const routeBars = all('.route-track i');
     const readout = () => {
       write($('ant-delivered'), model.delivered);
       if (mode === 'garden') return;
       const total = model.trips[0] + model.trips[1];
-      for (const route of [0, 1]) {
-        write($(route === 0 ? 'short-count' : 'long-count'), model.trips[route]);
-        const percent = total ? model.trips[route] * 100 / total : 0;
-        document.querySelector('[data-route="' + route + '"] i').style.setProperty('--share', percent + '%');
-      }
+      model.trips.forEach((trips, index) => {
+        write($(index ? 'long-count' : 'short-count'), trips);
+        routeBars[index].style.setProperty('--share', (total ? trips * 100 / total : 0) + '%');
+      });
     };
     const sim = clock(canvas, 23, () => {
       if (done) return;
-      model.step(.002 + Number($('fade').value) * .002, .08 + Number($('scent-spread').value) * .05);
-      if (mode === 'garden') return;
-      if (model.ticks === 82 && mode === 'trail') say('ant-feedback', text.antFirst);
-      if (model.ticks < limit) return;
-      done = opened = true;
+      model.step(.002 + Number(fade.value) * .002, .08 + Number(spread.value) * .05);
+      if (mode === 'garden' || model.ticks < 270) return;
+      done = true;
       sim.stop();
-      const result = mode === 'plain' ? text.antPlain
-        : model.trips[0] === model.trips[1] ? text.antTie
-        : model.trips[0] < model.trips[1] ? text.antLong
-        : guess === null ? text.antReplayShort : guess === 1 ? text.antSurprise : text.antWin;
-      say('ant-feedback', result);
       write($(mode === 'plain' ? 'scent-off' : 'scent-on'),
         Math.round(100 * model.trips[0] / (model.trips[0] + model.trips[1])) + '%');
-      reveal('ant-reveal');
-      reveal('bridge-comparison');
     }, draw, readout, () => statusButton('ant-play', sim, done));
 
-    function applyMode() {
+    function selectMode(to) {
+      sim.stop();
+      mode = to;
+      done = false;
       const garden = mode === 'garden';
+      model = garden ? new M.Garden() : new M.Bridges(mode === 'trail');
       canvas.toggleAttribute('data-editable', garden);
       canvas.tabIndex = garden ? 0 : -1;
       canvas.setAttribute('role', garden ? 'application' : 'img');
@@ -268,77 +222,46 @@
       else canvas.removeAttribute('aria-describedby');
       $('bridge-tags').hidden = garden;
       $('garden-tools').hidden = !garden;
-      $('garden-challenge').hidden = !garden;
       $('ant-sliders').hidden = mode === 'plain';
-      $('ant-data').hidden = garden || (guess === null && !opened);
+      $('ant-data').hidden = garden;
+      $('bridge-comparison').hidden = garden;
       toggleGroup('[data-ant-mode]', 'antMode', mode);
       say('ant-caption', garden ? text.gardenCaption : mode === 'plain' ? text.plainCaption : nativeCaption);
+      showCursor = false;
       if (garden) {
-        showCursor = false;
-        hide('garden-position');
         say('garden-status', text.gardenKeys);
+        cursorStatus();
       }
-    }
-
-    function reset(to, start = false, resetControls = false) {
-      sim.stop();
-      mode = to;
-      done = false;
-      model = mode === 'garden' ? new M.Garden() : new M.Bridges(mode === 'trail');
-      if (resetControls) {
-        guess = null;
-        opened = false;
-        cursor = M.gardenW * 9 + 15;
-        tool = 'food';
-        toggleGroup('[data-tool]', 'tool', tool);
-        $('garden-pad').open = false;
-        $('ant-sliders').open = false;
-        $('fade').value = 3;
-        $('scent-spread').value = 2;
-        for (const id of ['fade','scent-spread']) $(id).dispatchEvent(new Event('input'));
-        for (const id of ['scent-on','scent-off']) write($(id), '—');
-        $('ant-more').open = false;
-        hide('ant-reveal');
-      }
-      applyMode();
-      $('ant-predict').hidden = guess !== null || opened;
-      $('ant-run-actions').hidden = guess === null && !opened;
-      say('ant-feedback', mode === 'garden' ? text.antGarden : start ? text.antWaiting : null);
       sim.refresh();
-      if (start) sim.play(mode === 'garden' ? 55 : 82);
+      sim.autoplay();
     }
 
-    all('[data-ant-guess]').forEach(button => button.onclick = () => {
-      guess = Number(button.dataset.antGuess);
-      reset('trail', true);
-      seeMap(canvas);
-      focus('ant-play');
-    });
-    all('[data-ant-mode]').forEach(button => button.onclick = () => {
-      guess = null;
-      reset(button.dataset.antMode, true);
-      if (mode === 'garden') {
-        seeMap(canvas);
-        focus('ants-canvas');
-      } else {
-        seeMap(canvas);
-        focus('ant-play');
+    all('[data-ant-mode]').forEach(button => button.onclick = () => selectMode(button.dataset.antMode));
+    for (const input of [fade, spread]) input.addEventListener('input', () => {
+      if (done) selectMode(mode);
+      if (!sim.running) {
+        sim.tick();
+        sim.refresh();
       }
-    });
-    $('ant-tune').onclick = () => {
-      reset(mode, true);
-      seeMap(canvas);
-      focus('ant-play');
-    };
-    for (const id of ['fade', 'scent-spread']) $(id).addEventListener('change', () => {
-      if (mode !== 'garden' && !sim.running) say('ant-feedback', text.antTuned);
     });
     $('ant-play').onclick = () => {
-      if (sim.running) { sim.stop(); return; }
-      if (done) { reset(mode, true); return; }
-      sim.play(65);
+      if (sim.running) sim.stop();
+      else if (done) {
+        selectMode(mode);
+        if (reduced.matches) sim.play(30);
+      } else sim.play(30);
     };
-    $('ant-reset').onclick = () => { reset('trail', false, true); all('[data-ant-guess]')[0].focus(); };
+    $('ant-reset').onclick = () => {
+      cursor = M.gardenW * 9 + 15;
+      tool = 'food';
+      toggleGroup('[data-tool]', 'tool', tool);
+      fade.value = 3;
+      spread.value = 2;
+      readFade();
+      readSpread();
+      for (const id of ['scent-on', 'scent-off']) write($(id), '—');
+      selectMode(mode);
+    };
     all('[data-tool]').forEach(button => button.onclick = () => {
       tool = button.dataset.tool;
       toggleGroup('[data-tool]', 'tool', tool);
@@ -362,11 +285,10 @@
     });
     const keys = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1] };
     function cursorStatus() {
-      if (!showCursor || mode !== 'garden') return;
+      if (mode !== 'garden') return;
       const x = cursor % M.gardenW + 1, y = Math.floor(cursor / M.gardenW) + 1;
       write($('garden-column'), x);
       write($('garden-row'), y);
-      reveal('garden-position');
     }
     function moveCursor(key) {
       const [dx, dy] = keys[key];
@@ -395,31 +317,25 @@
         moveCursor(event.key);
       }
     });
-    applyMode();
-    sim.refresh();
+    selectMode('trail');
   }
 
   function flockLab() {
     const canvas = $('flock-canvas'), view = Scene.canvasView(canvas, 660, 385);
-    const firstFlight = 132;
-    let model = new M.Flock(), guess = null, first = true, end = firstFlight;
     const names = ['separation', 'alignment', 'cohesion'];
-    const presets = { birds: text.flockBirds, fish: text.flockFish, swarm: text.flockSwarm };
     const readings = names.map(id => value(id, ' / 10', text.scale));
-    const sim = clock(canvas, 25, () => {
-      model.step();
-      if (model.ticks < end) return;
-      sim.stop();
-      if (!first) return;
-      first = false;
-      say('flock-feedback', guess === 'yes' ? text.flockYes : text.flockNo);
-      reveal('flock-reveal');
-    }, mix => view(Scene.sky, ctx => Scene.flock(ctx, model, mix), model.mode), () => {
-      write($('flock-match'), model.match === null ? '—' : model.match + '%');
-    }, () => statusButton('flock-play', sim, false));
+    let model;
+    const sim = clock(canvas, 25, () => model.step(),
+      mix => view(Scene.sky, ctx => Scene.flock(ctx, model, mix), model.mode), () => {
+        write($('flock-match'), model.match === null ? '—' : model.match + '%');
+      }, () => statusButton('flock-play', sim, false));
 
+    function updatePredator() {
+      say('predator', model.predator ? text.predatorOn : text.predatorOff);
+    }
     function choosePreset(name) {
       model = new M.Flock(name);
+      for (let i = 0; i < 32; i++) model.step();
       names.forEach((id, i) => {
         $(id).value = model.rules[id];
         readings[i]();
@@ -427,275 +343,218 @@
       toggleGroup('[data-flock-mode]', 'flockMode', name);
       updatePredator();
       sim.refresh();
-    }
-    function updatePredator() {
-      say('predator', model.predator ? text.predatorOn : text.predatorOff);
-    }
-    function flyFor(steps) {
-      end = model.ticks + steps;
-      sim.play(steps);
+      sim.autoplay();
     }
     for (const id of names) $(id).addEventListener('input', () => {
       model.rules[id] = Number($(id).value);
       toggleGroup('[data-flock-mode]', 'flockMode', '');
-      say('flock-feedback', text.flockRule);
       if (!sim.running) {
-        model.step();
-        model.measure();
-        sim.refresh();
+        sim.play(8);
       }
     });
-    for (const id of names) $(id).addEventListener('change', () => flyFor(72));
-    all('[data-flock-guess]').forEach(button => button.onclick = () => {
-      guess = button.dataset.flockGuess;
-      hide('flock-predict');
-      reveal('flock-actions');
-      say('flock-feedback', text.flockStart);
-      flyFor(firstFlight);
-      seeMap(canvas);
-      focus('flock-play');
-    });
-    all('[data-flock-mode]').forEach(button => button.onclick = () => {
-      const mode = button.dataset.flockMode;
-      choosePreset(mode);
-      say('flock-feedback', presets[mode]);
-      flyFor(108);
-      seeMap(canvas);
-      focus('flock-play');
-    });
-    $('flock-play').onclick = () => sim.running ? sim.stop() : flyFor(first ? firstFlight - model.ticks : 108);
-    $('flock-reset').onclick = () => {
-      sim.stop();
-      first = true;
-      guess = null;
-      choosePreset('birds');
-      say('flock-feedback', null);
-      $('flock-more').open = false;
-      $('flock-tuning').open = false;
-      hide('flock-reveal');
-      hide('flock-actions');
-      reveal('flock-predict');
-      all('[data-flock-guess]')[0].focus();
-    };
+    all('[data-flock-mode]').forEach(button => button.onclick = () => choosePreset(button.dataset.flockMode));
+    $('flock-play').onclick = () => sim.running ? sim.stop() : sim.play(12);
+    $('flock-reset').onclick = () => choosePreset('birds');
     $('predator').onclick = () => {
       model.predator = model.predator ? null : { x: 70, y: 190, oldX: 70, oldY: 190 };
       updatePredator();
-      say('flock-feedback', model.predator ? text.predatorHere : text.predatorGone);
       sim.refresh();
-      flyFor(83);
-      seeMap(canvas);
-      focus('flock-play');
+      if (!sim.running) sim.play(6);
     };
+
+    function guide(x, y, held) {
+      x = M.clamp(x, 8, M.worldW - 8);
+      y = M.clamp(y, 8, M.worldH - 8);
+      model.predator = { x, y, oldX: x, oldY: y, held };
+      updatePredator();
+      if (!sim.running) sim.play(6);
+      sim.refresh();
+    }
+    function point(event) {
+      const rect = canvas.getBoundingClientRect();
+      guide((event.clientX - rect.left) / rect.width * M.worldW,
+        (event.clientY - rect.top) / rect.height * M.worldH, true);
+    }
+    canvas.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      canvas.focus({ preventScroll: true });
+      canvas.setPointerCapture(event.pointerId);
+      point(event);
+    });
+    canvas.addEventListener('pointermove', event => {
+      if (canvas.hasPointerCapture(event.pointerId) && model.predator) point(event);
+    });
+    canvas.addEventListener('lostpointercapture', () => {
+      if (model.predator && !reduced.matches) model.predator.held = false;
+    });
+    const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    canvas.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        $('predator').click();
+      } else if (keys[event.key]) {
+        event.preventDefault();
+        const [dx, dy] = keys[event.key];
+        const { x, y } = model.predator ?? { x: M.worldW / 2, y: M.worldH / 2 };
+        guide(x + dx * 28, y + dy * 28, true);
+      }
+    });
     choosePreset('birds');
   }
 
   function trafficLab() {
     const canvas = $('traffic-canvas'), view = Scene.canvasView(canvas, 660, 385);
-    let model = new M.Traffic(), guess = null, done = false;
-    const limit = 320;
-    value('reaction', text.secondSuffix, text.seconds, v => Number(v).toFixed(1));
+    const delay = $('reaction');
+    const readDelay = value('reaction', text.secondSuffix, text.seconds, v => Number(v).toFixed(1));
+    let model, done = false, lastPeak = '—';
     const sim = clock(canvas, 20, () => {
       if (done) return;
-      const wasFollowing = model.firstFollower !== null;
       model.step();
-      if (!wasFollowing && model.firstFollower !== null) say('traffic-feedback', text.trafficPassed);
-      if (model.ticks < limit) return;
+      if (model.ticks < 320) return;
       done = true;
+      lastPeak = model.peak;
       sim.stop();
-      reveal('traffic-reveal');
-      say('traffic-feedback', guess === 'back' ? text.trafficBack : guess === 'forward' ? text.trafficForward
-        : model.peak < 4 ? text.trafficSmall : text.trafficLarge);
     }, mix => view(Scene.trafficGround, ctx => Scene.traffic(ctx, model, mix), 'traffic'), () => {
       write($('traffic-slow'), model.slow);
       write($('traffic-peak'), model.peak);
     }, () => statusButton('traffic-play', sim, done));
 
-    function start(guessValue) {
+    function start(advance = false) {
       sim.stop();
-      if (done) write($('traffic-prior'), model.peak);
-      guess = guessValue;
+      write($('traffic-prior'), lastPeak);
       done = false;
-      model = new M.Traffic(Number($('reaction').value));
-      hide('traffic-predict');
-      reveal('traffic-actions');
-      say('traffic-feedback', text.trafficStart);
+      model = new M.Traffic(Number(delay.value));
       sim.refresh();
-      sim.play(70);
+      if (advance) sim.play(32);
+      else sim.autoplay();
     }
-    all('[data-traffic-guess]').forEach(button => button.onclick = () => {
-      start(button.dataset.trafficGuess);
-      seeMap(canvas);
-      focus('traffic-play');
-    });
-    $('traffic-again').onclick = () => { start(null); seeMap(canvas); focus('traffic-play'); };
+    delay.addEventListener('input', () => start());
+    $('traffic-again').onclick = () => start(true);
     $('traffic-play').onclick = () => {
-      if (sim.running) { sim.stop(); return; }
-      if (done) { start(null); return; }
-      sim.play(85);
+      if (sim.running) sim.stop();
+      else if (done) start(true);
+      else sim.play(32);
     };
     $('traffic-reset').onclick = () => {
-      sim.stop();
-      done = false;
-      $('reaction').value = 1.4;
-      $('reaction').dispatchEvent(new Event('input'));
-      model = new M.Traffic();
-      write($('traffic-prior'), '—');
-      say('traffic-feedback', null);
-      $('traffic-more').open = false;
-      hide('traffic-reveal');
-      hide('traffic-actions');
-      reveal('traffic-predict');
-      sim.refresh();
-      all('[data-traffic-guess]')[0].focus();
+      lastPeak = '—';
+      delay.value = 1.4;
+      readDelay();
+      start();
     };
-    sim.refresh();
+    start();
   }
 
   function cooperationLab() {
-    const name = { share: text.dealShare, keep: text.dealKeep, copy: text.dealCopy };
-    const gain = M.strategies.map(id => ({
-      found: o('✦ You called it. ' + name[id].en + ' gained most.', '✦ 猜中了！“' + name[id].zh + '”的占比涨得最多。'),
-      shown: o(name[id].en + ' gained the most this round.', '这轮，“' + name[id].zh + '”的占比涨得最多。')
-    }));
-    const dots = Array.from({ length: M.rounds }, () => document.createElement('i'));
-    $('deal-rounds').replaceChildren(...dots);
-    let opponent = 'keep', played = [M.round('copy', 'keep')];
-    let mix = [1/3, 1/3, 1/3], generation = 0;
-    function player(id, move) {
-      const node = $(id);
-      if (node.dataset.move === move && node.dataset.moveLang === Lab.lang) return;
-      node.dataset.move = move;
-      node.dataset.moveLang = Lab.lang;
-      const icon = document.createElement('span'), word = document.createElement('span');
-      icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = move === 'share' ? '◇' : '◆';
-      word.textContent = L(text[move]);
-      node.replaceChildren(icon, word);
-    }
+    let opponent = 'keep', played = [], generation = 0, mix;
+    const opponentNames = { share: text.dealShare, keep: text.dealKeep, copy: text.dealCopy, manual: text.dealYou };
+    const tokens = ['deal-move-a', 'deal-move-b'].map(id => $(id));
+    const startingShare = $('pop-start');
+    const readShare = value('pop-start', '%', text.percent, v => v === '33' ? '33⅓' : v);
+    const roundDots = Array.from({ length: M.rounds }, () => document.createElement('i'));
+    const segments = all('.population-track i');
+    $('deal-rounds').append(...roundDots);
+    delete $('deal-next').dataset.zh;
+
     function display() {
-      say('deal-name', name[opponent]);
-      const last = played.at(-1);
-      player('deal-move-a', last.a);
-      player('deal-move-b', last.b);
-      write($('deal-round'), played.length);
+      const round = played.at(-1);
+      const complete = played.length === M.rounds;
+      const manual = opponent === 'manual';
+      [round?.a, round?.b].forEach((move, i) => {
+        const token = tokens[i];
+        if (move) token.dataset.move = move;
+        else delete token.dataset.move;
+        const icon = document.createElement('span');
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = move === 'share' ? '↔' : move === 'keep' ? '◆' : '·';
+        const label = document.createElement('span');
+        label.textContent = L(move ? text[move] : text.dealReady);
+        token.replaceChildren(icon, label);
+      });
+      write($('deal-name'), L(opponentNames[opponent]));
       write($('deal-score-a'), played.reduce((sum, r) => sum + r.pointsA, 0));
       write($('deal-score-b'), played.reduce((sum, r) => sum + r.pointsB, 0));
-      dots.forEach((dot, i) => dot.classList.toggle('on', i < played.length));
-      say('deal-next', played.length >= M.rounds ? text.dealAgain : text.dealNext);
+      write($('deal-round'), played.length);
+      write($('deal-symbol'), complete ? '★' : '↔');
+      say('deal-status', complete ? text.dealDone : null);
+      roundDots.forEach((dot, i) => dot.classList.toggle('on', i < played.length));
       toggleGroup('[data-opponent]', 'opponent', opponent);
-    }
-    function popDisplay() {
-      write($('pop-generation'), generation);
-      all('.population-track i').forEach((part, i) => part.style.width = mix[i] * 100 + '%');
-      M.strategies.forEach((id, i) => write($('pop-' + id), (mix[i] * 100).toFixed(1) + '%'));
+      $('deal-next').hidden = manual && !complete;
+      $('deal-manual').hidden = !manual || complete;
+      say('deal-next', complete ? text.dealAgain : text.dealNext);
     }
     function newMatch() {
-      played = [M.round('copy', opponent)];
-      say('deal-question', played[0].b === 'keep' ? text.dealPredictKeep : text.dealPredictShare);
-      say('deal-feedback', text.dealNew);
-      hide('deal-actions');
-      reveal('deal-predict');
+      played = opponent === 'manual' ? [] : [M.round('copy', opponent)];
       display();
-      $('deal-predict').querySelector('button').focus();
     }
-    all('[data-deal-guess]').forEach(button => button.onclick = () => {
-      const round = M.round('copy', opponent, played.at(-1));
-      played.push(round);
-      const right = button.dataset.dealGuess === round.a;
-      say('deal-feedback', round.a === 'keep' ? (right ? text.dealYes : text.dealNo)
-        : (right ? text.dealShareYes : text.dealShareNo));
-      hide('deal-predict');
-      reveal('deal-actions');
-      reveal('deal-reveal');
+    function flip(move) {
+      played.push(M.round('copy', move, played.at(-1)));
       display();
-      focus('deal-next');
-    });
+      if (played.length === M.rounds && opponent === 'manual') focus('deal-next');
+    }
     $('deal-next').onclick = () => {
-      if (played.length >= M.rounds) { newMatch(); return; }
-      const round = M.round('copy', opponent, played.at(-1));
-      played.push(round);
-      say('deal-feedback', played.length >= M.rounds ? text.dealDone
-        : round.a === 'keep' ? text.dealKeepNext : text.dealShareNext);
-      display();
+      if (played.length === M.rounds) {
+        newMatch();
+        if (opponent === 'manual') all('[data-deal-move]')[0].focus();
+      } else flip(opponent);
     };
+    $('deal-reset').onclick = newMatch;
     all('[data-opponent]').forEach(button => button.onclick = () => {
       opponent = button.dataset.opponent;
       newMatch();
     });
-    const scenario = o('Imagine sharing chips or a bag of haw flakes. What will Copycat pick next?',
-      '想象桌上有薯片或一袋山楂片。模仿派下一轮会怎么选？');
-    // Dynamic questions keep the span intact for pinyin and read-aloud.
-    delete $('deal-question').dataset.zh;
-    $('deal-reset').onclick = () => {
-      opponent = 'keep';
-      newMatch();
-      say('deal-question', scenario);
-      say('deal-feedback', null);
-      $('deal-more').open = false;
-      $('pop-more').open = false;
-      hide('deal-actions');
-      hide('deal-reveal');
-      reveal('deal-predict');
-      resetPop([1/3, 1/3, 1/3]);
-    };
-    function resetPop(start, message = null) {
-      generation = 0;
-      mix = start;
-      reveal('pop-predict');
-      hide('pop-next');
-      hide('pop-why');
-      say('pop-feedback', message);
-      all('.population-legend > div').forEach(node => node.classList.remove('pop-gain'));
-      popDisplay();
-    }
-    function nextGeneration(guess) {
-      const next = M.evolve(mix);
-      const gains = next.map((share, i) => share - mix[i]);
-      const best = Math.max(...gains);
-      const leaders = gains.map(delta => best >= .0005 && Math.abs(delta - best) < 1e-10);
-      const leader = leaders.indexOf(true);
-      const matched = Boolean(guess && leaders[M.strategies.indexOf(guess)]);
-      say('pop-feedback', leader < 0 ? text.popSteady : leaders.lastIndexOf(true) !== leader
-        ? text.popTied : gain[leader][matched ? 'found' : 'shown']);
-      if (guess) {
-        hide('pop-predict');
-        reveal('pop-next');
-        reveal('pop-why');
-        focus('pop-next');
-      }
-      generation++;
-      mix = next;
-      popDisplay();
-      all('.population-legend > div').forEach((node, i) => {
-        node.classList.toggle('pop-gain', leaders[i]);
-      });
-    }
-    all('[data-pop-guess]').forEach(button => button.onclick = () => nextGeneration(button.dataset.popGuess));
-    $('pop-next').onclick = () => nextGeneration();
-    $('pop-compare').onclick = () => resetPop([.08, .07, .85], text.popCopycats);
-    $('pop-reset').onclick = () => resetPop([1/3, 1/3, 1/3]);
+    all('[data-deal-move]').forEach(button => button.onclick = () => flip(button.dataset.dealMove));
     langUpdates.push(display);
-    say('deal-question', scenario);
-    display();
-    popDisplay();
+    newMatch();
+
+    function popDisplay(previous = mix) {
+      mix.forEach((share, i) => {
+        const output = $('pop-' + M.strategies[i]);
+        write(output, (share * 100).toFixed(1) + '%');
+        output.parentElement.classList.toggle('pop-gain', share - previous[i] >= .0005);
+        segments[i].style.width = share * 100 + '%';
+      });
+      write($('pop-generation'), generation);
+    }
+    function setMix(start, slider) {
+      mix = start;
+      generation = 0;
+      startingShare.value = slider;
+      readShare();
+      popDisplay();
+    }
+    function equalMix() {
+      setMix([1 / 3, 1 / 3, 1 / 3], 33);
+    }
+    startingShare.addEventListener('input', () => {
+      const v = Number(startingShare.value);
+      const copy = v === 33 ? 1 / 3 : v / 100;
+      const each = (1 - copy) / 2;
+      setMix([each, each, copy], v);
+    });
+    $('pop-next').onclick = () => {
+      const previous = mix;
+      mix = M.evolve(mix);
+      generation++;
+      popDisplay(previous);
+    };
+    $('pop-compare').onclick = () => setMix([.08, .07, .85], 85);
+    $('pop-reset').onclick = equalMix;
+    equalMix();
   }
 
   function outbreakLab() {
     const board = $('spread-empty'), left = Scene.canvasView(board, 280, 280);
     const right = Scene.canvasView($('spread-protected'), 280, 280);
-    let baseline = new M.Spread(0), protectedGrid = new M.Spread(45);
-    let done = false, guess = null, preview = false;
+    const coverage = $('coverage');
     const readCoverage = value('coverage', '%', text.percent);
-    const sim = clock(board, 240, () => {
+    let baseline, protectedGrid, done = false;
+    const sim = clock(board, 285, () => {
       if (done) return;
       baseline.step();
       protectedGrid.step();
       if (baseline.active || protectedGrid.active) return;
       done = true;
       sim.stop();
-      reveal('spread-reveal');
-      say('spread-feedback', baseline.total === protectedGrid.total ? text.spreadEven
-        : guess === 'right' ? text.spreadWin : guess === 'same' ? text.spreadSurprise : text.spreadFewer);
     }, () => {
       left(null, ctx => Scene.spread(ctx, baseline));
       right(null, ctx => Scene.spread(ctx, protectedGrid));
@@ -703,58 +562,34 @@
       write($('spread-step'), Math.max(baseline.ticks, protectedGrid.ticks));
       write($('spread-empty-count'), baseline.total);
       write($('spread-protected-count'), protectedGrid.total);
+      write($('spread-setting'), coverage.value + '%');
+      write($('spread-covered-count'), protectedGrid.protectedCount);
     }, () => statusButton('spread-play', sim, done));
 
-    function prepare(picked) {
+    function start() {
       sim.stop();
       done = false;
-      guess = picked;
       baseline = new M.Spread(0);
-      protectedGrid = new M.Spread(Number($('coverage').value));
-      write($('spread-setting'), $('coverage').value + '%');
-      write($('spread-covered-count'), protectedGrid.protectedCount);
+      protectedGrid = new M.Spread(Number(coverage.value));
       sim.refresh();
+      sim.autoplay();
     }
-    function run(picked) {
-      prepare(picked);
-      preview = false;
-      hide('spread-predict');
-      reveal('spread-actions');
-      say('spread-feedback', text.spreadStart);
-      sim.play(3);
-    }
-    all('[data-spread-guess]').forEach(button => button.onclick = () => {
-      run(button.dataset.spreadGuess);
-      seeMap(board);
-      focus('spread-play');
-    });
-    $('coverage').addEventListener('input', () => {
-      prepare(null);
-      preview = true;
-      say('spread-play', text.finished);
-      say('spread-feedback', text.spreadPreview);
-    });
-    $('spread-again').onclick = () => { run(null); seeMap(board); focus('spread-play'); };
+    coverage.addEventListener('input', start);
     $('spread-play').onclick = () => {
-      if (sim.running) { sim.stop(); return; }
-      if (done || preview) { run(null); return; }
-      sim.play(4);
+      if (sim.running) sim.stop();
+      else {
+        if (done) start();
+        sim.play(1);
+      }
     };
     $('spread-reset').onclick = () => {
-      sim.stop();
-      $('coverage').value = 45;
+      coverage.value = 45;
       readCoverage();
-      prepare(null);
-      preview = false;
-      say('spread-feedback', null);
-      $('spread-more').open = false;
-      hide('spread-reveal');
-      hide('spread-actions');
-      reveal('spread-predict');
-      all('[data-spread-guess]')[0].focus();
+      start();
     };
-    sim.refresh();
+    start();
   }
+
 
   function video(buttonId, hostId, videoId, title) {
     const button = $(buttonId), host = $(hostId);
@@ -935,16 +770,11 @@
 
   Lab.ready(() => {
     all('#field output').forEach(node => node.setAttribute('aria-live', 'off'));
-    const statics = all('#field [data-zh], .lab-nav [data-zh]').map(node => ({
+    const statics = all('#field [data-zh], .lab-nav [data-zh]').filter(node => !node.closest('[data-noread]')).map(node => ({
       en: node.dataset.en ?? node.textContent, zh: node.dataset.zh
     }));
-    const composed = all('.field-reveal > p, .field figcaption, .field-hero h1')
-      .filter(block => block.querySelector('[data-zh]')).map(block => ({
-        en: [...block.childNodes].map(el => el.dataset?.en ?? el.textContent).join(' ').replace(/\s+/g, ' ').trim(),
-        zh: [...block.childNodes].map(el => el.dataset?.zh ?? el.textContent).join(' ').replace(/\s+/g, ' ').trim()
-    }));
     const quizPool = new Set(pool);
-    Lab.readAll(() => rows([...statics, ...composed, ...pairs.filter(pair => !quizPool.has(pair))]));
+    Lab.readAll(() => rows([...statics, ...pairs.filter(pair => !quizPool.has(pair))]));
     antLab();
     flockLab();
     trafficLab();
@@ -967,6 +797,7 @@
       for (const [id, pair] of localized) write($(id), L(pair));
       all('[data-label]').forEach(node => node.setAttribute('aria-label', L(aria[node.dataset.label])));
       all('[data-alt]').forEach(node => { node.alt = L(text[node.dataset.alt]); });
+      document.querySelector('.lab-nav .home').setAttribute('aria-label', L(Lab.UI.home));
       for (const key of ['theme','voice']) {
         const button = document.querySelector('.lab-' + key);
         button.title = L(siteText[key]);

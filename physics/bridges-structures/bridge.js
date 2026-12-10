@@ -33,13 +33,12 @@
   };
   const missions = [{weight: 18, budget: 18}, {weight: 27, budget: 22}];
   const starter = () => truss.edges.map((_, i) => i < 3 ? 'deck' : 'wood');
-  const builder = {materials: starter(), mission: 0, stage: 'predict', phase: 'idle', message: null, run: null, position: -.46, focus: null, attempts: [], raf: 0};
+  const startX = -.46;
+  const builder = {materials: starter(), mission: 0, phase: 'idle', message: null, run: null, position: startX, focus: null, attempts: [], raf: 0};
   const builderText = {
     testing: t('Watch the bars as the truck crosses.', '卡车开动了，盯住杆件！'),
-    predictedBreak: t('Good call! The marked bar bowed under a squeeze. That’s called buckling.', '猜对了！标出的杆被压弯了。这叫屈曲。'),
-    predictedPass: t('The truck made it partway. Then a squeezed bar bowed. That’s called buckling.', '卡车开到半路，一根杆被压弯了。这叫屈曲。'),
-    editing: t('Try steel where the wood gave way. Can you deliver the soccer balls?', '把撑不住的木杆换成钢杆试试。你能把足球送到对岸吗？'),
-    changed: t('Ready to test this design.', '可以试试这版设计了。'),
+    ready: t('The truck is ready to roll.', '小车准备出发了。'),
+    changed: t('Design updated. Try the same truck.', '桥改好了，再试试同一辆车。'),
     upgraded: t('Steel is in place. Send the same truck again.', '钢杆换好了。再开同一辆车试试。'),
     budget: t('You’ve spent too many coins. Try wood where the bars do less work.', '金币花超了。试试在受力较小的位置用木杆。'),
     deck: t('The truck needs a road. Lay the road deck and try again.', '卡车需要路面。铺上桥面，再试一次。'),
@@ -58,6 +57,7 @@
   const weightText = weight => t(`${weight} N`, `${weight} 牛`);
   const costText = (cost, budget) => t(`${cost} / ${budget} coins`, `${cost} / ${budget} 金币`);
   const percentText = percent => t(`${percent}% of limit`, `达到上限的 ${percent}%`);
+  const travelText = percent => t(percent + "%", percent + "%");
   const pushText = percent => t(`${percent}% of max`, `最大推力的 ${percent}%`);
   const getCost = () => builder.materials.reduce((sum, material) => sum + (truss.parts[material]?.cost || 0), 0);
   const currentMission = () => missions[builder.mission];
@@ -68,14 +68,14 @@
   const bridgePaths = [], bridgeJoints = [];
   const baseX = 92, stepX = 98.67, baseY = 167;
   const repairIndex = () => {
-    const index = builder.run?.peak.bar;
+    const index = builder.run?.peak?.bar;
     return builder.phase === 'broke' && builder.materials[index] === 'wood' ? index : null;
   };
 
   function drawBridge() {
     const run = builder.run;
     const settled = run?.sample?.(builder.position);
-    const snapped = builder.phase === 'broke' ? run.peak.bar : -1;
+    const snapped = run?.kind === 'break' && builder.position === run.end ? run.peak.bar : -1;
     const points = truss.nodes.map(([x, y], i) => [
       baseX + x * stepX + (settled?.movement[2 * i] || 0) * 245,
       baseY - y * stepX - (settled?.movement[2 * i + 1] || 0) * 245
@@ -88,7 +88,7 @@
       if (!empty) { active.add(a); active.add(b); }
       const core = material === 'wood' ? '#e5b67f' : material === 'steel' ? '#c6dce0' : '#ece7cc';
       const color = empty ? '#b3c4bc' : force < -.45 ? '#9edeff' : force > .45 ? '#ff9ea6' : core;
-      const dash = empty ? '3 8' : force < -.45 ? '8 5' : 'none';
+      const dash = empty ? '3 8' : force < -.45 ? '8 5' : force > .45 ? '1 5' : 'none';
       const width = empty ? 2 : (material === 'deck' ? 7 : 5) + Math.min(3, Math.abs(force) / 8);
       let d = `M${from.join(' ')}L${to.join(' ')}`;
       const [outline, bar] = bridgePaths[i];
@@ -117,28 +117,15 @@
   }
 
   function renderBuilder() {
-    const {stage, phase, run} = builder;
-    const busy = phase === 'running';
-    $('bridge-predict').hidden = stage !== 'predict';
-    $('bridge-next-controls').hidden = stage === 'predict' && !busy;
-    $('bridge-unlock').hidden = stage !== 'demonstrated';
-    $('bridge-editor').hidden = $('bridge-run-controls').hidden = stage !== 'build';
-    $('bridge-metrics').hidden = stage === 'predict' && !busy;
-    $('bridge-key').hidden = stage === 'predict' && !busy;
+    const {phase, run} = builder;
     const repair = repairIndex() !== null;
-    $('bridge-run').hidden = repair && !$('bridge-editor').open;
-    $('bridge-run').setAttribute('aria-disabled', busy);
-    $('bridge-editor-run').setAttribute('aria-disabled', busy);
+    $('bridge-travel').disabled = !run?.sample;
     $('bridge-repair').hidden = !repair;
     say('bridge-repair', builderText.repair);
     $('bridge-peak').hidden = phase !== 'passed';
     const inspecting = phase === 'passed' && builder.position === run.peak.x;
     $('bridge-peak').setAttribute('aria-pressed', inspecting);
     say('bridge-peak', inspecting ? builderText.end : builderText.inspect);
-    all('[data-predict]').forEach(button => {
-      button.setAttribute('aria-disabled', busy);
-      button.setAttribute('aria-pressed', busy && button.dataset.predict === builder.prediction);
-    });
     const {weight, budget} = currentMission();
     const cost = getCost();
     say('bridge-cost', costText(cost, budget));
@@ -150,19 +137,21 @@
     say('bridge-bar-name', named ? partNames[run.peak.bar] : null);
     const deckOn = builder.materials[0] === 'deck';
     say('bridge-deck', deckOn ? builderText.removeDeck : builderText.placeDeck);
-    $('bridge-deck').disabled = busy;
     editButtons.forEach((button, index) => {
       const i = index + 3, material = builder.materials[i];
       put(button.firstElementChild, l(partNames[i]));
       put(button.lastElementChild, l(materialNames[material]));
       button.dataset.material = material;
-      button.disabled = busy;
       button.classList.toggle('is-hot', phase === 'broke' && run.peak.bar === i);
     });
     all('[data-mission]').forEach(button => {
-      button.disabled = busy;
       button.setAttribute('aria-pressed', Number(button.dataset.mission) === builder.mission);
     });
+    updateTravel();
+    drawBridge();
+  }
+
+  function renderAttempts() {
     $('bridge-log').hidden = !builder.attempts.length;
     $('bridge-attempts').replaceChildren(...builder.attempts.map(attempt => {
       const li = document.createElement('li');
@@ -176,58 +165,64 @@
       });
       return li;
     }));
-    drawBridge();
   }
 
-  function clearRun(message = null) {
+  function updateTravel() {
+    const end = builder.run?.end ?? startX;
+    const percent = end === startX ? 0 : Math.round(100 * (builder.position - startX) / (end - startX));
+    $('bridge-travel').value = percent;
+    say('bridge-travel-value', travelText(percent));
+  }
+
+  function updateDesign(message = builderText.changed, position = builder.position) {
     cancelAnimationFrame(builder.raf);
-    Object.assign(builder, {phase: 'idle', run: null, position: -.46, message, focus: null});
+    const {weight, budget} = currentMission();
+    const run = truss.analyze(builder.materials, weight);
+    Object.assign(builder, {
+      phase: 'idle', run, position: Math.min(position, run.end ?? startX),
+      message: getCost() > budget ? builderText.budget : (run.sample ? message : builderText[run.kind]),
+      focus: null
+    });
+    renderBuilder();
   }
 
-  function testBridge(prediction) {
-    if (builder.phase === 'running') return;
-    const {weight, budget} = currentMission(), cost = getCost();
-    clearRun();
-    if (cost > budget) {
-      builder.message = builderText.budget;
-      renderBuilder();
-      return;
-    }
-    const run = truss.analyze(builder.materials, weight);
-    if (run.kind === 'deck' || run.kind === 'unstable') {
-      builder.message = builderText[run.kind];
-      renderBuilder();
-      return;
-    }
-    Object.assign(builder, {run, phase: 'running', message: builderText.testing, prediction});
-    renderBuilder();
+  function failureMessage(run) {
+    if (run.peak.force < 0) return builderText.squeeze;
+    return run.peak.bar < 3 ? builderText.deckPull : builderText.pull;
+  }
+
+  function finishBridge(record) {
+    const {run} = builder;
     const broken = run.kind === 'break';
-    function finish() {
-      builder.position = run.end;
-      builder.phase = broken ? 'broke' : 'passed';
-      if (builder.stage === 'predict') {
-        const moveFocus = $('bridge-predict').contains(document.activeElement);
-        builder.stage = 'demonstrated';
-        builder.message = prediction === 'break' ? builderText.predictedBreak : builderText.predictedPass;
-        renderBuilder();
-        if (moveFocus) focus($('bridge-unlock'));
-        return;
-      }
-      builder.message = !broken ? builderText.pass : run.peak.force < 0 ? builderText.squeeze :
-        run.peak.bar < 3 ? builderText.deckPull : builderText.pull;
+    const {weight, budget} = currentMission();
+    const cost = getCost();
+    const withinBudget = cost <= budget;
+    Object.assign(builder, {
+      position: run.end, phase: broken ? 'broke' : withinBudget ? 'passed' : 'idle',
+      message: broken ? failureMessage(run) : withinBudget ? builderText.pass : builderText.budget
+    });
+    if (record && withinBudget) {
       builder.attempts = [{cost, budget, weight, peak: run.peak, kind: run.kind}, ...builder.attempts].slice(0, 3);
-      const moveFocus = document.activeElement === $('bridge-run');
-      renderBuilder();
-      if (moveFocus && $('bridge-run').hidden) focus($('bridge-repair'));
+      renderAttempts();
     }
-    if (reduceMotion.matches) { finish(); return; }
+    renderBuilder();
+  }
+
+  function testBridge({demo = false} = {}) {
+    updateDesign(builderText.testing, startX);
+    const {run} = builder;
+    if (!run.sample || getCost() > currentMission().budget) return;
+    builder.phase = 'running';
+    builder.record = !demo;
+    if (reduceMotion.matches) { finishBridge(builder.record); return; }
     const start = performance.now();
-    const duration = (run.end + .46) * 520;
+    const duration = demo ? 2250 : 900 + (run.end - startX) * 420;
     function frame(now) {
       const progress = Math.min(1, (now - start) / duration);
       const travel = progress * (2 - progress);
-      builder.position = -.46 + travel * (run.end + .46);
-      if (progress === 1) { finish(); return; }
+      builder.position = startX + travel * (run.end - startX);
+      if (progress === 1) { finishBridge(builder.record); return; }
+      updateTravel();
       drawBridge();
       builder.raf = requestAnimationFrame(frame);
     }
@@ -243,24 +238,33 @@
       setAttrs(joint, {fill: '#faf1d4', stroke: '#264352', 'stroke-width': 1.5});
       bridgeJoints.push(joint);
     });
-    all('[data-predict]').forEach(button => button.onclick = () => testBridge(button.dataset.predict));
-    $('bridge-unlock').onclick = () => {
-      builder.stage = 'build';
-      builder.message = builderText.editing;
+    const opening = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      opening.disconnect();
+      testBridge({demo: true});
+    });
+    opening.observe(document.querySelector('.bridge-scene'));
+
+    $('bridge-travel').oninput = event => {
+      opening.disconnect();
+      cancelAnimationFrame(builder.raf);
+      const {run} = builder;
+      const fraction = Number(event.target.value) / 100;
+      if (fraction === 1 && run.kind === 'break') { finishBridge(false); return; }
+      Object.assign(builder, {
+        phase: 'idle', position: startX + fraction * (run.end - startX),
+        message: getCost() > currentMission().budget ? builderText.budget : builderText.ready
+      });
       renderBuilder();
-      focus($('bridge-repair'));
     };
     $('bridge-repair').onclick = () => {
       const i = repairIndex();
       if (i === null) return;
       builder.materials[i] = 'steel';
-      clearRun(builderText.upgraded);
+      updateDesign(builderText.upgraded, startX);
       builder.focus = i;
-      renderBuilder();
+      drawBridge();
       focus($('bridge-run'));
-    };
-    $('bridge-editor').ontoggle = () => {
-      $('bridge-run').hidden = repairIndex() !== null && !$('bridge-editor').open;
     };
     partNames.slice(3).forEach((_, index) => {
       const i = index + 3;
@@ -275,19 +279,16 @@
       button.onclick = () => {
         const next = {wood: 'steel', steel: 'none', none: 'wood'};
         builder.materials[i] = next[builder.materials[i]];
-        clearRun(builderText.changed);
+        opening.disconnect();
+        updateDesign();
         builder.focus = i;
-        renderBuilder();
+        drawBridge();
       };
       $('bridge-parts').append(button);
       editButtons.push(button);
     });
-    $('bridge-run').onclick = () => testBridge();
-    $('bridge-editor-run').onclick = () => {
-      if (builder.phase === 'running') return;
-      focus($('bridge-run'));
-      testBridge();
-    };
+    $('bridge-run').onclick = () => { opening.disconnect(); testBridge(); };
+    $('bridge-editor-run').onclick = $('bridge-run').onclick;
     $('bridge-peak').onclick = () => {
       const parked = builder.position === builder.run.end;
       builder.position = parked ? builder.run.peak.x : builder.run.end;
@@ -296,43 +297,40 @@
       renderBuilder();
     };
     $('bridge-deck').onclick = () => {
+      opening.disconnect();
       builder.materials.fill(builder.materials[0] === 'deck' ? 'none' : 'deck', 0, 3);
-      clearRun(builderText.changed);
-      renderBuilder();
+      updateDesign();
     };
     $('bridge-reset').onclick = () => {
-      Object.assign(builder, {materials: starter(), mission: 0, stage: 'predict', attempts: []});
-      $('bridge-editor').open = $('bridge-challenge').open = false;
-      clearRun();
-      renderBuilder();
-      focus($('bridge-predict').querySelector('button'));
+      opening.disconnect();
+      Object.assign(builder, {materials: starter(), mission: 0, attempts: []});
+      renderAttempts();
+      updateDesign(builderText.ready, startX);
     };
     all('[data-mission]').forEach(button => button.onclick = () => {
+      opening.disconnect();
       builder.mission = Number(button.dataset.mission);
-      clearRun(builderText.changed);
-      renderBuilder();
+      updateDesign();
     });
     reduceMotion.addEventListener('change', () => {
       if (reduceMotion.matches && builder.phase === 'running') {
-        const guess = builder.prediction;
-        clearRun();
-        testBridge(guess);
+        cancelAnimationFrame(builder.raf);
+        finishBridge(builder.record);
       }
     });
+    updateDesign(builderText.ready, startX);
   }
 
-  const frames = {guess: null, braced: false, braceTried: false, push: 0, visual: 0, raf: 0};
+  const frames = {braced: false, push: 65, lean: 65, raf: 0};
   const frameText = {
-    yes: t('You spotted it! The square leans as its corners turn.', '猜对了！四角一转，正方形就歪了。'),
-    close: t('Watch the square lean. The triangle holds its shape.', '看，正方形歪了，三角形还保持原样。'),
-    still: t('One diagonal bar makes two triangles. Fixed side lengths keep their angles fixed.', '一根斜杆分出两个三角形。边长不变，角度就不变。'),
+    leaning: t('The hinged square leans. The triangle holds its shape.', '正方形的接头一转，框架就歪了。三角形保持原样。'),
+    braced: t('The brace links opposite corners. Both frames hold their shape.', '斜撑连起对角。两个框架都保持原样。'),
     ready: t('Slide right to push both frames.', '把滑块向右拖，同时推两个框架。'),
-    again: t('Take away that diagonal bar and the square can lean again.', '拆下斜撑，正方形又能歪过去了。'),
     remove: t('Remove the brace', '拆下斜撑'), add: t('Add a diagonal brace', '加一根斜撑')
   };
 
   function drawFrames() {
-    const angle = frames.braced ? 0 : frames.visual / 100 * .59;
+    const angle = frames.lean / 100 * .59;
     const dx = Math.sin(angle) * 64, dy = (1 - Math.cos(angle)) * 64;
     for (const square of [true, false]) {
       const points = square ? [[48, 121], [112, 121], [112 + dx, 57 + dy], [48 + dx, 57 + dy]] : [[48, 121], [112, 121], [80, 65.57]];
@@ -341,9 +339,9 @@
       html += `<polygon points="${points.map(point => point.join(',')).join(' ')}" fill="var(--bridge-panel)" stroke="var(--bridge-teal)" stroke-width="7" stroke-linejoin="round"/>`;
       if (square && frames.braced) html += line(points[0], points[2], '#bb7536', 6);
       html += points.map(point => circle(point, 4.6, '#f8e7b7', '#28594f')).join('');
-      if (frames.visual > 0) {
+      if (frames.push > 0) {
         const tip = (square ? points[3][0] : 80) - 6, y = square ? points[3][1] - 7 : 58;
-        const tail = tip - (12 + frames.visual * .24);
+        const tail = tip - (12 + frames.push * .24);
         html += `<path d="M${Math.max(4, tail)} ${y}H${tip}m-7-5 7 5-7 5" fill="none" stroke="var(--bridge-gold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
       }
       $(square ? 'square-picture' : 'triangle-picture').innerHTML = html;
@@ -351,35 +349,30 @@
   }
 
   function renderFrames() {
-    const visible = frames.guess !== null;
-    $('frame-guesses').hidden = visible;
-    $('frame-controls').hidden = !visible;
-    $('frame-options').hidden = !frames.braceTried;
     $('frame-brace').setAttribute('aria-pressed', frames.braced);
     say('frame-brace', frames.braced ? frameText.remove : frameText.add);
     say('frame-value', pushText(frames.push));
-    $('frame-push').setAttribute('aria-valuetext', $('frame-value').textContent);
+    $('frame-push').setAttribute('aria-valuetext', l(pushText(frames.push)));
     $('frame-push').value = frames.push;
-    const response = frames.push === 0 ? frameText.ready : frames.braced ? frameText.still :
-      frames.braceTried ? frameText.again : frames.guess === 'square' ? frameText.yes : frameText.close;
-    say('frame-status', visible ? response : null);
+    say('frame-status', frames.push === 0 ? frameText.ready : frames.braced ? frameText.braced : frameText.leaning);
     drawFrames();
   }
 
   function setPush(amount, animate = false) {
     cancelAnimationFrame(frames.raf);
-    const from = frames.visual;
+    const from = frames.lean;
+    const to = frames.braced ? 0 : amount;
     frames.push = amount;
     if (!animate || reduceMotion.matches) {
-      frames.visual = amount;
+      frames.lean = to;
       renderFrames();
       return;
     }
     renderFrames();
     const start = performance.now();
     function step(now) {
-      const p = Math.min(1, (now - start) / 430);
-      frames.visual = from + (amount - from) * (1 - (1 - p) ** 3);
+      const p = Math.min(1, (now - start) / 260);
+      frames.lean = from + (to - from) * (1 - (1 - p) ** 3);
       drawFrames();
       if (p < 1) frames.raf = requestAnimationFrame(step);
     }
@@ -387,38 +380,34 @@
   }
 
   function setupFrames() {
-    all('[data-frame-guess]').forEach(btn => btn.onclick = () => {
-      frames.guess = btn.dataset.frameGuess;
-      setPush(75, true);
-      focus($('frame-brace'));
-    });
     $('frame-push').oninput = e => setPush(Number(e.target.value));
     $('frame-brace').onclick = () => {
       frames.braced = !frames.braced;
-      frames.braceTried = true;
-      setPush(frames.push || 75, !frames.braced);
+      setPush(frames.push, true);
     };
     $('frame-reset').onclick = () => {
-      Object.assign(frames, {guess: null, braced: false, braceTried: false});
-      $('frame-options').open = false;
+      frames.braced = false;
       setPush(0);
-      focus($('frame-guesses').querySelector('button'));
     };
     reduceMotion.addEventListener('change', () => {
       if (reduceMotion.matches) setPush(frames.push);
     });
   }
 
-  const arch = {step: 0, guess: null, open: false};
+  const arch = {step: 3, open: false};
+  const archStages = [
+    t('0 / 3 · Frame', '0 / 3 · 木支架'),
+    t('1 / 3 · Base stones', '1 / 3 · 拱脚'),
+    t('2 / 3 · Wedges', '2 / 3 · 拱石'),
+    t('3 / 3 · Keystone', '3 / 3 · 拱顶石')
+  ];
   const archText = {
-    first: t('Lay the first stones', '摆上第一组石块'),
-    lay: t('Add the next stones', '摆上下一组石块'), key: t('Set the keystone', '放上拱顶石'),
-    supported: t('A wooden frame holds up the loose stones.', '木支架暂时托着还没拼好的石块。'),
-    wedges: t('These wedge-shaped blocks are arch stones. The last one is the keystone.', '楔形的石块叫拱石。最后一块叫拱顶石。'),
-    lock: t('The arch is closed. Now the wooden frame can come away.', '石拱合拢了。木支架可以撤掉了。'),
-    banks: t('Exactly! The stones squeeze their neighbors. The end supports, or abutments, resist the outward push.', '猜对了！拱石互相挤压。两端的桥台挡住向外的推力。'),
-    sideways: t('Down is part of it! The arch also pushes outward. The end supports, or abutments, hold it in place.', '向下说对了一半！石拱还向外推，靠两端的桥台挡住。'),
-    open: t('Open paths for floodwater', '给洪水多开几条通道'), close: t('Close the four openings', '合上四个小拱孔')
+    frame: t('The dashed wooden frame will support the stones as you build.', '虚线画出木支架。搭建时，它会托住石块。'),
+    supported: t('The first stones rest against the end supports.', '第一组拱石靠在两端的桥台上。'),
+    wedges: t('The wedge-shaped stones leave one gap at the top.', '楔形拱石在拱顶留出一个缺口。'),
+    lock: t('The keystone closes the arch. The stones push against one another.', '拱顶石让石拱合拢。拱石互相挤压。'),
+    water: t('Floodwater can pass through the four small openings.', '洪水能从四个小拱孔通过。'),
+    open: t('Open flood channels', '打开小拱孔'), close: t('Close flood channels', '合上小拱孔')
   };
 
   const archPoint = (angle, r) => [210 + Math.sin(angle) * r, 221 - Math.cos(angle) * r];
@@ -431,7 +420,7 @@
     if (arch.step < 3) {
       html += '<path d="M83 148Q210-9 337 148M119 112v72m45-99v99m46-115v115m46-99v99m45-72v72m-192 0h202" fill="none" stroke="#805a42" stroke-width="3" stroke-dasharray="5 5" opacity=".63"/>';
     }
-    if (arch.guess) {
+    if (arch.step === 3) {
       const holes = 'M79 151V103a11 11 0 0 1 22 0v48ZM110 122V83a12 12 0 0 1 24 0v39ZM286 122V83a12 12 0 0 1 24 0v39ZM319 151V103a11 11 0 0 1 22 0v48Z';
       const clip = 'M65 50H355V152H340Q210-34 80 152H65Z';
       html += `<defs><clipPath id="arch-shoulder"><path d="${clip}"/></clipPath><clipPath id="arch-holes"><path d="${holes}"/></clipPath></defs>`;
@@ -447,7 +436,7 @@
       const stone = shown.includes(i), color = i === 4 ? '#e7a95d' : i % 2 ? '#c8a67d' : '#d9bc94';
       html += `<polygon points="${coords.map(pointString).join(' ')}" fill="${stone ? color : 'none'}" stroke="${stone ? '#6b5747' : '#698879'}" stroke-width="${stone ? 2 : 1.1}" ${stone ? '' : 'stroke-dasharray="4 4" opacity=".6"'} ${newStones.includes(i) ? 'class="arch-new"' : ''}/>`;
     }
-    if (arch.guess && !arch.open) {
+    if (arch.step === 3) {
       html += '<defs><marker id="arch-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.8" markerHeight="4.8" orient="auto-start-reverse"><path d="m0 0 10 5-10 5Z" fill="#154e79"/></marker></defs><path d="M210 19v34" stroke="#854623" stroke-width="4" stroke-linecap="round"/><path d="m204 48 6 8 6-8" fill="none" stroke="#854623" stroke-width="4" stroke-linejoin="round"/><path d="M207 70Q132 69 98 119L64 153M213 70q75-1 109 49l34 34" fill="none" stroke="#154e79" stroke-width="3.6" stroke-dasharray="6 4" stroke-linecap="round" marker-end="url(#arch-tip)"/>';
     }
     $('arch-picture').innerHTML = html;
@@ -455,37 +444,30 @@
 
   function renderArch(newStones) {
     const complete = arch.step === 3;
-    $('arch-next').hidden = complete;
-    $('arch-reset').hidden = !arch.step;
-    say('arch-next', [archText.first, archText.lay, archText.key][arch.step]);
-    $('arch-guesses').hidden = !complete || !!arch.guess;
-    $('arch-extra').hidden = !arch.guess;
-    $('arch-opening-note').hidden = !arch.open;
-    $('arch-open').setAttribute('aria-expanded', arch.open);
+    const stage = archStages[arch.step];
+    $('arch-stage').value = arch.step;
+    $('arch-stage').setAttribute('aria-valuetext', l(stage));
+    say('arch-stage-value', stage);
+    $('arch-open').disabled = !complete;
+    $('arch-open').setAttribute('aria-pressed', arch.open);
     say('arch-open', arch.open ? archText.close : archText.open);
-    const steps = [null, archText.supported, archText.wedges, archText.lock];
-    say('arch-status', arch.guess ? (arch.guess === 'out' ? archText.banks : archText.sideways) : steps[arch.step]);
+    const messages = [archText.frame, archText.supported, archText.wedges, arch.open ? archText.water : archText.lock];
+    say('arch-status', messages[arch.step]);
     drawArch(newStones);
   }
 
   function setupArch() {
-    $('arch-next').onclick = () => {
-      if (arch.step >= archSteps.length) return;
-      const newStones = archSteps[arch.step++];
+    $('arch-stage').oninput = event => {
+      const step = Number(event.target.value);
+      const newStones = step > arch.step ? archSteps.slice(arch.step, step).flat() : [];
+      Object.assign(arch, {step, open: step === 3 && arch.open});
       renderArch(newStones);
-      if (arch.step === 3) focus($('arch-guesses').querySelector('button'));
     };
     $('arch-reset').onclick = () => {
-      Object.assign(arch, {step: 0, guess: null, open: false});
+      Object.assign(arch, {step: 0, open: false});
       renderArch();
-      focus($('arch-next'));
     };
     $('arch-open').onclick = () => { arch.open = !arch.open; renderArch(); };
-    all('[data-arch-guess]').forEach(btn => btn.onclick = () => {
-      arch.guess = btn.dataset.archGuess;
-      renderArch();
-      focus($('arch-open'));
-    });
   }
 
   const examples = [
@@ -494,10 +476,9 @@
       alt: t('Two roads run toward the horizon. Short piers are visible beneath the road on the left.', '两条路一直伸向天边。左边那条路下能看到一排短桥墩。'),
       image: 'lake.jpg', size: [1280, 533], credit: 'Navin Rajagopalan', license: ['CC BY-SA 2.0', 'by-sa/2.0'],
       file: 'Lake_Pontchartrain_Causeway_2011.jpg',
-      guess: t('What holds up each short stretch of road?', '每一小段桥面靠什么撑起来？'),
-      choices: [t('Rows of piers', '一排排桥墩'), t('Cables from above', '上方的钢索')], answer: 0,
-      close: t('Look below the road on the left.', '看看左侧桥面的下方。'),
-      why: t('Piers carry the load down. Between piers, the beam bends under the load.', '桥墩把荷载往下传。两座桥墩之间，梁受力弯曲。'),
+      why: t("The beam bends between piers. Its top squeezes together and its bottom stretches. The piers carry the load down.", "两座桥墩之间，梁会弯曲。上部受压，下部受拉。桥墩把荷载传向地面。"),
+      fact: t("In Louisiana, thousands of short spans carry the Causeway across Lake Pontchartrain. A span is the stretch between supports.", "在路易斯安那州，几千段短跨接成堤道，越过庞恰特雷恩湖。两座支座之间的一段叫一跨。"),
+      route: "M97 53Q123 56 150 48V98", stops: [21, 59], stages: [t("Beam", "梁"), t("Pier", "桥墩")],
       draw: '<path d="M45 48Q97 59 150 48Q202 59 255 48M45 57v31M150 57v31M255 57v31" class="trace-base"/><path d="M51 44Q97 53 144 44M156 44Q202 53 249 44" class="trace-push"/><path d="M51 53Q97 63 144 53M156 53Q202 63 249 53" class="trace-pull"/><g class="trace-push"><path d="M45 57v29"/><path d="M150 57v29"/><path d="M255 57v29"/></g>'
     },
     {
@@ -505,10 +486,9 @@
       alt: t('A stone bridge with one broad arch and smaller openings beside it.', '石桥中央有一道大拱，两侧有小拱孔。'),
       image: 'arch.jpg', size: [1200, 797], focus: '53%', credit: 'crazlei', license: ['CC BY 2.0', 'by/2.0'],
       file: 'Anji_(Zhaozhou)_Bridge_2011.jpg',
-      guess: t('Where does the big arch send the load?', '最大的那道拱把荷载传向哪里？'),
-      choices: [t('Into the river', '传向河里'), t('Into both banks', '传向两岸')], answer: 1,
-      close: t('Follow the curve toward land.', '沿着拱往两岸看。'),
-      why: t('The stones squeeze along the curve. Supports on both banks resist the outward push.', '拱石沿着弧线互相挤压。两岸的桥台挡住向外的推力。'),
+      why: t("The stones squeeze along the curve. The abutments on both banks resist the outward push.", "拱石沿着弧线互相挤压。两岸的桥台挡住向外的推力。"),
+      fact: t("Zhaozhou Bridge’s main arch is about 37 meters across. Four smaller arches open more paths for floodwater.", "赵州桥的主拱跨度约 37 米。四个小拱孔给洪水多留了几条通道。"),
+      route: "M150 37Q212 45 258 83L267 97", stops: [50, 88], stages: [t("Arch stones", "拱石"), t("Abutment", "桥台")],
       draw: '<path d="M32 39h236M42 83Q150-4 258 83" class="trace-base"/><g class="trace-push"><path d="M148 40Q93 42 45 83"/><path d="M152 40q55 2 103 43"/></g>'
     },
     {
@@ -516,10 +496,9 @@
       alt: t('Red towers carry drooping main cables above the Golden Gate Bridge deck.', '金门大桥的红色桥塔托起桥面上方下垂的主缆。'),
       image: 'gate.jpg', size: [1200, 900], focus: '5%', credit: 'Rich Niewiroski Jr.', license: ['CC BY 2.5', 'by/2.5'],
       file: 'GoldenGateBridge-001.jpg',
-      guess: t('Look up from the road. What do the short vertical cables hang from?', '从桥面往上看，竖直的短吊索挂在哪里？'),
-      choices: [t('Curved main cables', '弯弯的主缆'), t('Straight tower tops', '笔直的塔顶')], answer: 0,
-      close: t('Look for the long curve.', '找找那条长长的弧线。'),
-      why: t('Short hangers pull on the main cables. Towers and anchors at the ends hold those cables.', '短吊索向下拉主缆。桥塔托住主缆，两端的锚碇拉住主缆。'),
+      why: t("Hangers carry the deck from a curved main cable. Towers hold the cable up. Anchors at the ends hold it back.", "吊索把桥面挂在弯曲的主缆上。桥塔托住主缆，两端的锚碇拉住主缆。"),
+      fact: t("Joseph Strauss led the design team. The towers stand nearly 1,280 meters apart across the Golden Gate Strait.", "约瑟夫·施特劳斯带领团队设计大桥。两座桥塔相隔近 1280 米，跨过金门海峡。"),
+      route: "M105 69V44Q91 37 77 20V97", stops: [18, 44], stages: [t("Hanger", "吊索"), t("Main cable to tower", "主缆到桥塔")],
       draw: '<path d="M28 69h244M77 18v65M223 18v65" class="trace-base"/><g class="trace-push"><path d="M77 22v61"/><path d="M223 22v61"/></g><path d="M27 67q29-14 50-47 73 75 146 0 21 33 50 47M105 44v24m31-11v11m28-11v11m31-24v24" class="trace-pull"/>'
     },
     {
@@ -527,26 +506,18 @@
       alt: t('Sail-shaped towers rise above the sea, with straight cables fanning down to the road.', '帆形桥塔立在海上，笔直的斜拉索从塔上散开，连到桥面。'),
       image: 'hz.jpg', size: [1200, 800], focus: '49%', zoom: 1.35, credit: '瑞丽江的河水', license: ['CC BY-SA 4.0', 'by-sa/4.0'],
       file: '港珠澳大桥_-_九洲航道桥_-_2026-05-10.jpg',
-      guess: t('Follow one straight cable up from the road. What does it meet?', '沿着一根斜拉索往上看。它连到哪里？'),
-      choices: [t('A curved main cable', '弯弯的主缆'), t('A sail-shaped tower', '帆形桥塔')], answer: 1,
-      close: t('Trace a straight line all the way up.', '沿着斜拉索直直往上找。'),
-      why: t('Straight cables called stays pull the deck toward the towers. The towers send the load down.', '笔直的斜拉索把桥面拉向桥塔。桥塔再把荷载往下传。'),
+      why: t("Straight cables called stays pull on the deck and connect directly to the towers. The towers carry the load down.", "笔直的斜拉索一头拉住桥面，一头直接连着桥塔。桥塔把荷载往下传。"),
+      fact: t("The main span between the two sail-shaped towers of Jiuzhou Channel Bridge measures 268 meters.", "九洲航道桥的两座帆形桥塔相隔 268 米，这一段就是主跨。"),
+      route: "M34 69L99 24V97", stops: [35, 53], stages: [t("Stay", "斜拉索"), t("Tower", "桥塔")],
       draw: '<path d="M28 69h244M99 23v60M201 23v60" class="trace-base"/><g class="trace-push"><path d="M99 24v59"/><path d="M201 24v59"/></g><path d="m34 68 65-44 46 44M61 68l38-36 28 36m28 0 46-44 65 44m-93 0 28-36 38 36" class="trace-pull"/>'
     }
   ];
-  const gallery = {index: 0, guess: null};
+  const gallery = {index: 0, step: 3};
   const galleryText = {
     photo: t('Photo', '图片'), resized: t('Resized', '已缩放'), source: t('Source', '来源'),
-    spotted: t('You spotted it!', '你找到了！')
+    deck: t('Deck', '桥面'), ground: t('Ground', '地面')
   };
-  const galleryCredit = item => t(
-    `Photo · ${item.credit} · ${item.license[0]} · Resized · Source`,
-    `图片 · ${item.credit} · ${item.license[0]} · 已缩放 · 来源`
-  );
-  const galleryResult = (item, index) => {
-    const lead = index === item.answer ? galleryText.spotted : item.close;
-    return t(`${lead.en} ${item.why.en}`, lead.zh + item.why.zh);
-  };
+  const galleryStages = item => [galleryText.deck, ...item.stages, galleryText.ground];
   const tabs = [];
 
   function renderGallery() {
@@ -569,39 +540,43 @@
       link(item.license[0], `https://creativecommons.org/licenses/${item.license[1]}/`),
       ` · ${l(galleryText.resized)} · `,
       link(l(galleryText.source), `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(item.file)}`));
-    const revealed = gallery.guess !== null;
-    $('gallery-diagram').hidden = $('gallery-reset').hidden = !revealed;
     const trace = $('gallery-trace');
     if (trace.dataset.example !== item.image) {
       trace.dataset.example = item.image;
-      trace.innerHTML = `<defs><marker id="trace-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="m0 0 10 5-10 5Z" fill="#a9ddff"/></marker></defs>${item.draw}`;
+      trace.innerHTML = '<defs><marker id="trace-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="m0 0 10 5-10 5Z" fill="#a9ddff"/></marker></defs>' + item.draw +
+        '<path class="trace-route" pathLength="100" d="' + item.route + '"/><circle class="trace-origin" r="4.5"/>';
+      const start = trace.querySelector('.trace-route').getPointAtLength(0);
+      setAttrs(trace.querySelector('.trace-origin'), {cx: start.x, cy: start.y});
     }
-    say('gallery-question', item.guess);
-    all('[data-gallery-guess]').forEach((button, index) => {
-      put(button, l(item.choices[index]));
-      button.setAttribute('aria-pressed', index === gallery.guess);
-    });
-    say('gallery-result', revealed ? galleryResult(item, gallery.guess) : null);
+    say('gallery-result', item.why);
+    say('gallery-fact', item.fact);
+    renderGalleryPath();
+  }
+
+  function renderGalleryPath() {
+    const item = examples[gallery.index];
+    const stage = galleryStages(item)[gallery.step];
+    say('gallery-path-value', stage);
+    $('gallery-path').setAttribute('aria-valuetext', l(stage));
+    $('gallery-path').value = gallery.step;
+    const route = $('gallery-trace').querySelector('.trace-route');
+    route.style.strokeDashoffset = 100 - [0, ...item.stops, 100][gallery.step];
+    route.style.opacity = gallery.step === 0 ? 0 : 1;
   }
 
   function setupGallery() {
     examples.forEach((_, index) => {
       const button = Object.assign(document.createElement('button'), {type: 'button', className: 'bridge-btn'});
       button.onclick = () => {
-        if (gallery.index !== index) Object.assign(gallery, {index, guess: null});
+        gallery.index = index;
         renderGallery();
       };
       $('gallery-types').append(button);
       tabs.push(button);
     });
-    all('[data-gallery-guess]').forEach(button => button.onclick = () => {
-      gallery.guess = Number(button.dataset.galleryGuess);
-      renderGallery();
-    });
-    $('gallery-reset').onclick = () => {
-      gallery.guess = null;
-      renderGallery();
-      focus($('gallery-guesses').querySelector('button'));
+    $('gallery-path').oninput = event => {
+      gallery.step = Number(event.target.value);
+      renderGalleryPath();
     };
   }
 
@@ -612,7 +587,7 @@
       explain: t('Tension pulls a part from both ends.', '两端向外拉，鞋带就受到了拉力。')
     },
     {
-      q: t('What happened to the marked bar in the first truck test?', '第一次试车时，被标出的杆件怎么了？'),
+      q: t('The wooden top bar bows as the truck rolls in. What happens to the bar?', '卡车刚开上桥，木横杆就弯了。这根杆发生了什么？'),
       options: [t('It stretched from a pull.', '它被拉长了。'), t('It buckled under a squeeze.', '它受压弯曲了。'), t('It spun around.', '它转了一圈。'), t('It grew longer.', '它自己变长了。')], answer: 1,
       explain: t('A thin bar can bow sideways when squeezed. That is called buckling.', '细长的杆受压时可能向旁边弯曲，这叫屈曲。')
     },
@@ -652,7 +627,7 @@
   const stop = t('Stop reading', '停止朗读');
   const jumpLabel = t('More to try', '接着玩');
   const curriculum = t('Enrichment · forces, pressure, and simple machines', '课外拓展 · 力、压强和简单机械');
-  const readSelectors = 'h1 > span,h1 > em,h2,h3,p,figcaption[data-zh],button:not(.bridge-part),a,summary,output,.eyebrow,.bridge-key span,.bridge-meter :is(span,strong),.bridge-part :is(span,small),.bridge-frame-grid b,.lp-credit,.bridge-log li span,.qtext small,.qtext,.explain,.feedback';
+  const readSelectors = 'h1 > span,h2,h3,p,figcaption[data-zh],button:not(.bridge-part),a,summary,output,.bridge-key span,.bridge-meter :is(span,strong),.bridge-part :is(span,small),.bridge-frame-grid b,.bridge-log li span,#bridge-bar-name,.qtext small,.qtext,.explain,.feedback';
   const listening = new Map([
     ['crossing', ['.bridge-hero', '#crossing']], ['frames', ['#frames']], ['arches', ['#arches']], ['gallery', ['#gallery']], ['check', ['#check']]
   ]);
@@ -718,11 +693,10 @@
         const clips = [];
         for (const selector of selectors) {
           for (const el of all(readSelectors, document.querySelector(selector))) {
-            if (el.closest('[hidden],.bridge-sr,.lab-hsay,.bridge-listen') || el.style.display === 'none') continue;
+            if (el.closest('[hidden],.lab-hsay,.bridge-listen,.lp-credit') || el.style.display === 'none') continue;
             const details = el.closest('details');
             if (details && !details.open && el.tagName !== 'SUMMARY') continue;
             if (el.parentElement.closest('details:not([open])') && el.tagName === 'SUMMARY') continue;
-            if (el.tagName === 'A' && el.closest('.lp-credit')) continue;
             const text = readText(el);
             if (text && !clips.includes(text)) clips.push(text);
           }
@@ -744,7 +718,7 @@
     });
     const rows = pairs => pairs.flatMap(({en, zh}) => [[en, 'en'], [zh, 'zh']]);
     Lab.readAll?.(() => {
-      const staticText = all('.bridge-hero [data-zh],.bridge-main [data-zh]').map(el => {
+      const staticText = all('.bridge-hero [data-zh],.bridge-main [data-zh]').filter(el => !el.closest('.lp-credit')).map(el => {
         return t(clean(el.dataset.en ?? el.dataset.enHtml ?? el.textContent), clean(el.dataset.zh ?? el.dataset.zhHtml));
       });
       const quizUI = [Lab.UI.nextQ, Lab.UI.again, quizText.correct];
@@ -754,11 +728,11 @@
       }
       return rows([...staticText, ...quizUI, listen, stop, jumpLabel, curriculum, ...Object.values(builderText), ...partNames, ...Object.values(materialNames),
         ...missions.flatMap(({weight, budget}) => [weightText(weight), ...Array.from({length: 31}, (_, cost) => costText(cost, budget))]),
-        ...[95, 97, 100].map(percentText), // The two passing designs and the failure limit.
+        ...[95, 97, 100].map(percentText), // Model test results.
+        ...Array.from({length: 101}, (_, i) => travelText(i)),
         ...Array.from({length: 21}, (_, i) => pushText(i * 5)),
-        ...Object.values(frameText), ...Object.values(archText), ...Object.values(galleryText),
-        ...examples.flatMap(item => [item.type, item.place, item.alt, item.guess, ...item.choices,
-          galleryResult(item, 0), galleryResult(item, 1), galleryCredit(item)])]);
+        ...Object.values(frameText), ...archStages, ...Object.values(archText),
+        ...examples.flatMap(item => [item.type, item.place, item.alt, item.why, item.fact, ...galleryStages(item)])]);
     });
     if (window.Lab && Lab.collectAll && Lab.registerPool) {
       Lab.registerPool(rows(quiz.flatMap(item => [item.q, ...item.options, item.explain, quizText.answer(item.options[item.answer])])));
@@ -770,7 +744,7 @@
     setupQuiz();
     const render = () => {
       setNarrator(null);
-      renderBuilder(); renderFrames(); renderArch(); renderGallery();
+      renderBuilder(); renderAttempts(); renderFrames(); renderArch(); renderGallery();
       document.querySelector('[data-bridge-nav]').setAttribute('aria-label', l(jumpLabel));
       const navLabels = [
         ['.lab-theme', Lab.UI.theme],

@@ -214,7 +214,7 @@ globalThis.ComplexModels = (() => {
       this.agents = Array.from({ length: 58 }, (_, i) => {
         const x = 105 + rng() * 440, y = 72 + rng() * 235;
         const angle = rng() * TAU;
-        return { x, y, oldX: x, oldY: y, vx: Math.cos(angle), vy: Math.sin(angle), index: i };
+        return { x, y, oldX: x, oldY: y, vx: Math.cos(angle), vy: Math.sin(angle), index: i, wake: [] };
       });
       this.measure();
     }
@@ -236,11 +236,11 @@ globalThis.ComplexModels = (() => {
     step() {
       this.ticks++;
       const predator = this.predator;
-      if (predator) {
+      if (predator && !predator.held) {
         predator.oldX = predator.x;
         predator.oldY = predator.y;
         predator.x = wrap(predator.x + 4.25, worldW);
-        predator.y = worldH / 2 + Math.sin(this.ticks / 29) * 97;
+        predator.y += (worldH / 2 + Math.sin(this.ticks / 29) * 97 - predator.y) * .07;
       }
       const rule = this.rules;
       this.agents = this.agents.map(a => {
@@ -277,9 +277,14 @@ globalThis.ComplexModels = (() => {
         }
         const angle = Math.atan2(y, x) + (this.rng() - 0.5) * rule.noise;
         const vx = Math.cos(angle), vy = Math.sin(angle);
+        const wake = a.wake;
+        if (this.ticks % 3 === 0 && a.index % 3 === 0) {
+          wake.unshift([a.x, a.y]);
+          if (wake.length > 8) wake.pop();
+        }
         return {
           x: wrap(a.x + vx * rule.speed, worldW), y: wrap(a.y + vy * rule.speed, worldH),
-          oldX: a.x, oldY: a.y, vx, vy, index: a.index
+          oldX: a.x, oldY: a.y, vx, vy, index: a.index, wake
         };
       });
       if (this.ticks % 6 === 0) this.measure();
