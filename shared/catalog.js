@@ -44,6 +44,7 @@ window.LAB_CATALOG = [
    {id:'gene-editing', std:'Enrichment · 课外拓展（生物 DNA与遗传、生物技术）', en:'CRISPR: Editing the Code of Life', zh:'基因编辑CRISPR：改写生命密码', d:{en:'Picture DNA as a long text and genes as sentences; see how crispr-cas9 works like a search-and-cut tool guided by an rna "address".',zh:'基因编辑CRISPR：改写生命密码'}},
    {id:'brain-computer-interface', std:'Enrichment · 课外拓展（生物 神经调节；信息科技 人工智能）', en:'Brain-Computer Interfaces: Moving Things with Thoughts', zh:'脑机接口：用意念控制机器', d:{en:'Describe neurons sending electrical signals and how electrodes can listen to them; compare non-invasive (eeg caps) and implanted interfaces and their trade-offs.',zh:'脑机接口：用意念控制机器'}},
    {id:'animal-game-theory', std:'Enrichment · 课外拓展（联系：八下 生物的进化、动物行为；生态系统）', en:'Game Theory in Nature: Hawks, Doves and Helpful Bats', zh:'动物世界里的博弈：鹰、鸽与互助的蝙蝠', d:{en:'Play hawk-and-dove contests and see why a population settles on a mix of fighters and sharers (an evolutionarily stable strategy); explain why many animal fights are mostly display (antlers clash, rattlesnakes wrestle) rather than deadly.',zh:'动物世界里的博弈：鹰、鸽与互助的蝙蝠'}},
+   {id:'kidney-filtration', std:'人教七下 第四单元 人体内废物的排出', en:'Follow a Drop Through the Kidney', zh:'追踪一滴液体：肾单位怎样形成尿液', d:{en:'Trace blood and filtrate through separate paths; locate the glomerulus, capsule and tubule.',zh:'追踪一滴液体：肾单位怎样形成尿液'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -55,7 +56,7 @@ window.LAB_CATALOG = [
    {id:'screen-eye-routines', std:'水平四 健康行为与生活方式：视力、科学用脑、劳逸结合。衔接水平三近视预防', en:'Screen Habits, Sleep & Healthy Vision', zh:'网络生活、作息与用眼健康', d:{en:'Recognize screen habits that disrupt sleep or concentration; distinguish eye fatigue from a need for evaluation.',zh:'网络生活、作息与用眼健康'}},
    {id:'school-health-response', std:'水平四 疾病预防与突发公共卫生事件应对、公共卫生意识', en:'School Health Decisions During an Outbreak', zh:'学校公共卫生：发现风险，协同应对', d:{en:'Find current school health instructions; distinguish protective behaviors by context.',zh:'学校公共卫生：发现风险，协同应对'}},
    {id:'substance-refusal', std:'水平四 健康行为与生活方式：控烟、限酒、禁毒、反兴奋剂法规与健康决策', en:'Refusal Skills: Vaping, Alcohol & Other Risky Substances', zh:'控烟限酒、远离毒品与反兴奋剂', d:{en:'Recognize persuasive marketing cues; explain one risk each for nicotine, alcohol and unsafe substance use.',zh:'控烟限酒、远离毒品与反兴奋剂'}},
-   {id:'checkups-active-safely', std:'水平四 生长发育、常规体检、科学评价体重、脊柱侧弯和运动伤病预防', en:'Checkups, Posture & Safer Activity', zh:'体检、姿势与运动自我监测', d:{en:'Explain the purpose of routine checkups; distinguish screening from diagnosis.',zh:'体检、姿势与运动自我监测'}},
+   {id:'checkups-active-safely', std:'水平四 生长发育、常规体检、科学评价体重、脊柱侧弯和运动伤病预防', en:'Checkups, Posture & Safer Activity', zh:'体检、姿势与运动自我监测', d:{en:'Explain the purpose of routine checkups; distinguish screening from diagnosis.',zh:'体检、姿势与运动自我监测'}}
  ]},
  { id:'earth', icon:'🌋', color:'#c2622d', en:'Earth Science', zh:'地球科学',
    blurb:{en:'Earth’s layers, plates, rocks, water, weather, climate and resources.',zh:'地球圈层、板块、岩石、水、天气、气候与资源。'},
@@ -72,7 +73,7 @@ window.LAB_CATALOG = [
    {id:'weather', std:'S6E4', en:'Weather & Air Masses', zh:'天气与气团', d:{en:'Fronts, pressure and severe weather.',zh:'锋面、气压与灾害性天气。'}},
    {id:'climate', std:'S6E4', en:'Climate', zh:'气候', d:{en:'Climate zones and what controls climate.',zh:'气候带及影响气候的因素。'}},
    {id:'natural-resources', std:'S6E6', en:'Natural Resources & Energy', zh:'自然资源与能源', d:{en:'Renewable vs. nonrenewable resources.',zh:'可再生资源与不可再生资源。'}},
-   {id:'climate-tech', std:'Enrichment · 课外拓展（地理/地球科学 气候；物理 能源；化学 碳循环）', en:'Climate Tech: Inventions That Cut Carbon', zh:'应对气候变化的新科技', d:{en:'Explain why carbon dioxide traps heat and where emissions come from; compare solutions by how much carbon they cut and what they cost: solar, wind, heat pumps, electric transport, efficient buildings, carbon capture, tree planting.',zh:'应对气候变化的新科技'}},
+   {id:'climate-tech', std:'Enrichment · 课外拓展（地理/地球科学 气候；物理 能源；化学 碳循环）', en:'Climate Tech: Inventions That Cut Carbon', zh:'应对气候变化的新科技', d:{en:'Explain why carbon dioxide traps heat and where emissions come from; compare solutions by how much carbon they cut and what they cost: solar, wind, heat pumps, electric transport, efficient buildings, carbon capture, tree planting.',zh:'应对气候变化的新科技'}}
  ]},
  { id:'astronomy', icon:'🪐', color:'#5b5bd6', en:'Astronomy', zh:'天文',
    blurb:{en:'The solar system, stars, galaxies, Moon phases, eclipses and seasons.',zh:'太阳系、恒星、星系、月相、日月食与四季。'},
@@ -101,7 +102,7 @@ window.LAB_CATALOG = [
    {id:'small-bodies', std:'S6E1 · Deep dive', deep:true, en:'Asteroids, Comets & Meteors', zh:'小行星、彗星与流星', d:{en:'Pluto and the Kuiper Belt, comet tails, meteor showers and an impact crater simulator.',zh:'冥王星与柯伊伯带、彗尾、流星雨和撞击坑模拟器。'}},
    {id:'big-bang', std:'S6E1 · Deep dive', deep:true, en:'The Big Bang & the Expanding Universe', zh:'大爆炸与膨胀的宇宙', d:{en:'Stretch space, measure Hubble’s law and travel 13.8 billion years.',zh:'拉伸空间、测量哈勃定律，穿越 138 亿年。'}},
    {id:'three-body', std:'Enrichment · 课外拓展', deep:true, en:'The Three-Body Problem: Order & Chaos', zh:'三体问题：秩序与混沌', d:{en:'Three suns in a dance: a figure-eight, a stable pair and pure chaos.',zh:'三颗星的舞蹈：8 字形轨道、稳定与混沌。'}},
-   {id:'reusable-rockets', std:'Enrichment · 课外拓展（物理 力与运动；航天 中国航天）', en:'Reusable Rockets: Landing a Rocket Upright', zh:'可回收火箭：让火箭竖着落回来', d:{en:'Explain why reusing rockets makes spaceflight cheaper; land a booster yourself using thrust, throttle and fins.',zh:'可回收火箭：让火箭竖着落回来'}},
+   {id:'reusable-rockets', std:'Enrichment · 课外拓展（物理 力与运动；航天 中国航天）', en:'Reusable Rockets: Landing a Rocket Upright', zh:'可回收火箭：让火箭竖着落回来', d:{en:'Explain why reusing rockets makes spaceflight cheaper; land a booster yourself using thrust, throttle and fins.',zh:'可回收火箭：让火箭竖着落回来'}}
  ]},
  { id:'physics', icon:'⚡', color:'#e0841b', en:'Physics', zh:'物理',
    blurb:{en:'Motion, forces, energy, waves, light, electricity and magnetism.',zh:'运动、力、能量、波、光、电与磁。'},
@@ -140,7 +141,7 @@ window.LAB_CATALOG = [
    {id:'bridges-structures', std:'Enrichment · 课外拓展（联系：力、压强、简单机械；赵州桥、港珠澳大桥）', en:'Bridges and Structures: Why Things Stand Up', zh:'桥梁与结构：东西为什么能立住', d:{en:'Distinguish tension and compression; explain why triangles make strong frames (trusses).',zh:'桥梁与结构：东西为什么能立住'}},
    {id:'quantum', std:'Enrichment · 课外拓展（联系：光、原子结构；墨子号量子卫星）', en:'The Quantum World: Particles That Act Like Waves', zh:'量子世界：会像波一样的粒子', d:{en:'See interference in the double-slit experiment with water and light waves; watch single electrons arrive one at a time and still build an interference pattern.',zh:'量子世界：会像波一样的粒子'}},
    {id:'resonance', std:'Enrichment · 课外拓展（联系：八上 声现象、振动与频率）', en:'Resonance: Patterns in Sand and Bridges That Dance', zh:'共振：沙子画出的图案与会"跳舞"的桥', d:{en:'Explain natural frequency and why a push at the right rhythm grows a swing; see standing waves on a string and in a tube, with nodes and antinodes.',zh:'共振：沙子画出的图案与会"跳舞"的桥'}},
-   {id:'new-energy-batteries', std:'Enrichment · 课外拓展（物理 电能、能源；化学 化学能与电能）', en:'Batteries and New Energy: Powering the Future', zh:'电池与新能源：为未来充电', d:{en:'See how a lithium-ion battery moves ions one way when charging and back when powering a phone; compare energy, power and charging speed with everyday examples.',zh:'电池与新能源：为未来充电'}},
+   {id:'new-energy-batteries', std:'Enrichment · 课外拓展（物理 电能、能源；化学 化学能与电能）', en:'Batteries and New Energy: Powering the Future', zh:'电池与新能源：为未来充电', d:{en:'See how a lithium-ion battery moves ions one way when charging and back when powering a phone; compare energy, power and charging speed with everyday examples.',zh:'电池与新能源：为未来充电'}}
  ]},
  { id:'chemistry', icon:'⚗️', color:'#c23b7a', en:'Chemistry', zh:'化学',
    blurb:{en:'Atoms, the periodic table, states of matter and chemical reactions.',zh:'原子、元素周期表、物质状态与化学反应。'},
@@ -167,6 +168,7 @@ window.LAB_CATALOG = [
    {id:'oscillating-reactions', std:'Enrichment · 课外拓展（联系：九上 化学反应速率初步、物质的变化；生物 动物斑纹）', en:'Clock and Oscillating Reactions: Chemistry That Keeps Time', zh:'会"报时"的化学：钟摆反应与化学振荡', d:{en:'Watch real videos of the iodine clock, the Briggs-Rauscher and the Belousov-Zhabotinsky (BZ) reactions; explain a clock reaction: a hidden step uses up one chemical, then the colour appears suddenly.',zh:'会"报时"的化学：钟摆反应与化学振荡'}},
    {id:'spectacular-chemistry', std:'Enrichment · 课外拓展（联系：九上 化学变化、催化剂、溶液与结晶）', en:'Spectacular Chemistry: Light, Colour and Growing Crystals', zh:'奇妙的化学：发光、变色与长晶体', d:{en:'Explain chemiluminescence: energy released as light instead of heat (glow sticks, luminol, fireflies); see a catalyst speed up a reaction without being used up (the "elephant toothpaste" decomposition of hydrogen peroxide).',zh:'奇妙的化学：发光、变色与长晶体'}},
    {id:'molecule-design-ai', std:'Enrichment · 课外拓展（化学 分子与原子、物质的性质；信息科技 人工智能）', en:'Designing New Molecules with AI: Medicines and Materials', zh:'AI设计新分子：新药与新材料', d:{en:'Build molecules from atoms and bonds and see how shape gives properties; understand why the space of possible molecules is astronomically large.',zh:'AI设计新分子：新药与新材料'}},
+   {id:'heat-of-dissolving', std:'人教九下 第九单元 溶液及其应用：溶解时的吸热或放热', en:'Why Dissolving Can Cool or Warm Water', zh:'溶解为什么会使水变冷或变热', d:{en:'Compare a warming and a cooling dissolution; explain why temperature change is evidence of energy transfer.',zh:'溶解为什么会使水变冷或变热'}}
  ]},
  { id:'math', icon:'📐', color:'#3b6fd6', en:'Math', zh:'数学',
    blurb:{en:'Animated, intuition-first explanations of every middle-school math topic (Georgia K-12 Mathematics Standards, 2021).',zh:'用动画讲清每个初中数学知识点背后的“为什么”。'},
@@ -232,6 +234,7 @@ window.LAB_CATALOG = [
    {id:'galton-randomness', std:'Enrichment · 课外拓展（联系：概率初步、统计；物理 分子热运动）', en:'Randomness and Order: The Galton Board', zh:'随机中的秩序：高尔顿板', d:{en:'See that single random events are unpredictable but many together form a reliable pattern; build the bell curve with a galton board.',zh:'随机中的秩序：高尔顿板'}},
    {id:'game-theory', std:'Enrichment · 课外拓展（联系：概率初步、统计；道德与法治 合作与规则；《史记》田忌赛马）', en:'Game Theory: Thinking Ahead of Your Opponent', zh:'博弈论：想在对手前面', d:{en:'Win the Tian Ji horse race (田忌赛马) by changing the order, not the horses; read a payoff table and find each player\'s best reply.',zh:'博弈论：想在对手前面'}},
    {id:'winning-strategies', std:'Enrichment · 课外拓展（联系：倍数与余数、找规律、二进制）', en:'Winning Strategies: Games You Can Always Win', zh:'必胜策略：总能赢的游戏', d:{en:'Play "race to 21" (抢21/抢30) and discover the winning numbers by working backwards; win nim with piles of coins using binary (the xor trick).',zh:'必胜策略：总能赢的游戏'}},
+   {id:'exponential-growth-decay', std:'人教七上 有理数乘方与百分数的应用（衔接拓展）', en:'When the Same Percent Repeats', zh:'同一个百分比反复变化：指数增长与衰减', d:{en:'Distinguish constant differences from constant ratios; identify the starting value in a graph or table.',zh:'同一个百分比反复变化：指数增长与衰减'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
@@ -306,7 +309,7 @@ window.LAB_CATALOG = [
    {id:'modernization-choices', std:'九上3 奋进新征程', en:'Modernization Choices & Trade-offs', zh:'奋进新征程：中国式现代化的目标与选择', d:{en:'Identify the textbook’s two-step modernization goals and high-quality development criteria; match indicators to goals.',zh:'奋进新征程：中国式现代化的目标与选择'}},
    {id:'unity-and-contribution', std:'九上4 共圆中国梦', en:'Communities, Unity & the Future', zh:'共圆中国梦：民族团结、国家统一与担当', d:{en:'Explain the textbook meanings of national unity and ethnic solidarity; distinguish the textbook’s policy terms, including 一国两制 and 中华民族共同体意识.',zh:'共圆中国梦：民族团结、国家统一与担当'}},
    {id:'global-cooperation', std:'在用旧版九下1 我们共同的世界、2 世界舞台上的中国。修订版正式目录公布后复核', en:'How Countries Cooperate on Shared Problems', zh:'我们共同的世界：合作、规则与共同难题', d:{en:'Identify actors in global cooperation; explain interdependence.',zh:'我们共同的世界：合作、规则与共同难题'}},
-   {id:'youth-futures', std:'在用旧版九下3 走向未来的少年。修订版正式目录公布后复核', en:'Moving from School into a Changing World', zh:'走向未来的少年：升学、职业与社会责任', d:{en:'Identify transferable skills; compare education pathways from credible sources.',zh:'走向未来的少年：升学、职业与社会责任'}},
+   {id:'youth-futures', std:'在用旧版九下3 走向未来的少年。修订版正式目录公布后复核', en:'Moving from School into a Changing World', zh:'走向未来的少年：升学、职业与社会责任', d:{en:'Identify transferable skills; compare education pathways from credible sources.',zh:'走向未来的少年：升学、职业与社会责任'}}
  ]},
  { id:'geography', icon:'🗺️', color:'#2f7fd1', en:'Geography', zh:'地理',
    blurb:{en:'Maps and globes, continents, landforms, climate regions and world regions.',zh:'地图与地球仪、大洲、地形、气候区与世界区域。'},
@@ -327,7 +330,7 @@ window.LAB_CATALOG = [
    {id:'settlements-development', std:'人教七上 第四、五章 · SS7G / SS6G', en:'Peoples, Settlements & Development', zh:'居民与聚落、发展与合作', d:{en:'Languages and peoples, rural and urban settlements, developed and developing countries, cooperation.',zh:'人种与语言、乡村和城市聚落、发达国家与发展中国家、国际合作。'}},
    {id:'polar-regions', std:'人教七下 第十章 · SS6G / SS7G', en:'The Polar Regions', zh:'极地地区', d:{en:'The Arctic and the Antarctic: location, climate, resources, research and protection.',zh:'北极和南极地区：位置、气候、资源、科考与环境保护。'}},
    {id:'straits-and-routes', std:'Enrichment · 课外拓展（联系：地理 世界的海洋与交通；历史 丝绸之路、郑和下西洋）', en:'Straits, Canals and Sea Routes: The Geography of Power and Trade', zh:'海峡、运河与航线：贸易与力量的地理', d:{en:'Find the world\'s key chokepoints on a 3D globe: the Strait of Malacca, Hormuz, Bab-el-Mandeb, the Suez and Panama canals, Gibraltar, the Bosporus; explain why a narrow strait matters for oil, food and goods for many countries.',zh:'海峡、运河与航线：贸易与力量的地理'}},
-   {id:'resources-world', std:'Enrichment · 课外拓展（联系：地理 自然资源；化学 金属；道德与法治 国家利益与合作）', en:'Oil, Lithium and Grain: How Resources Shape the World', zh:'石油、锂与粮食：资源怎样影响世界', d:{en:'Map where key resources are found and produced: oil and gas, lithium and cobalt, rare earths, grain, fresh water; explain why uneven resources lead to trade, cooperation and sometimes tension.',zh:'石油、锂与粮食：资源怎样影响世界'}},
+   {id:'resources-world', std:'Enrichment · 课外拓展（联系：地理 自然资源；化学 金属；道德与法治 国家利益与合作）', en:'Oil, Lithium and Grain: How Resources Shape the World', zh:'石油、锂与粮食：资源怎样影响世界', d:{en:'Map where key resources are found and produced: oil and gas, lithium and cobalt, rare earths, grain, fresh water; explain why uneven resources lead to trade, cooperation and sometimes tension.',zh:'石油、锂与粮食：资源怎样影响世界'}}
  ]},
  { id:'ela', icon:'📖', color:'#7a4cc2', en:'English Language Arts', zh:'英语语言艺术',
    blurb:{en:'Reading stories and nonfiction, writing arguments and narratives, grammar, vocabulary and media literacy (Georgia ELA, grades 6–8).',zh:'阅读文学与非虚构文本，写议论文和记叙文，语法、词汇与媒介素养（佐治亚州 ELA，6–8 年级）。'},
@@ -344,7 +347,8 @@ window.LAB_CATALOG = [
    {id:'narrative-writing', std:'ELA 6–8 · Writing', en:'Write a Story', zh:'写记叙文', d:{en:'Hook, dialogue, pacing and a strong ending.',zh:'开头吸引人、对话、节奏与有力的结尾。'}},
    {id:'grammar-sentences', std:'ELA 6–8 · Language', en:'Sentences, Clauses & Punctuation', zh:'句子、从句与标点', d:{en:'Phrases, clauses, sentence types and comma rules.',zh:'短语、从句、句子类型和逗号用法。'}},
    {id:'vocabulary-roots', std:'ELA 6–8 · Language', en:'Word Roots & Context Clues', zh:'词根与上下文线索', d:{en:'Crack big words with Greek and Latin roots and context.',zh:'用希腊、拉丁词根和上下文猜出难词。'}},
-   {id:'research-media', std:'ELA 6–8 · Research & Media', en:'Research & Media Literacy', zh:'研究与媒介素养', d:{en:'Find reliable sources and spot misinformation.',zh:'找到可靠信息来源，识别虚假信息。'}}
+   {id:'research-media', std:'ELA 6–8 · Research & Media', en:'Research & Media Literacy', zh:'研究与媒介素养', d:{en:'Find reliable sources and spot misinformation.',zh:'找到可靠信息来源，识别虚假信息。'}},
+   {id:'compare-nonfiction-perspectives', std:'2022 语文第四学段 思辨性阅读与表达；八上实用性阅读', en:'One Event, Two Nonfiction Lenses', zh:'同一事件，两种说明视角', d:{en:'Identify a fact both accounts share; explain how audience and purpose shape selection.',zh:'同一事件，两种说明视角'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},
@@ -393,7 +397,8 @@ window.LAB_CATALOG = [
    {id:'wh-religion-state', std:'SS7CG3 · 道德与法治 八下', en:'Religion, the State and Society Today', zh:'当代宗教、国家与社会', d:{en:'How countries relate religion and state, and how people view religion today.',zh:'各国的政教关系，以及当代社会对宗教的态度。'}},
    {id:'industrialization-reform', std:'统编九上–九下 · 工业革命与近代改革', en:'Industrial Revolutions, Labour & Reform', zh:'工业革命、工人运动与近代改革', d:{en:'Steam and electricity, workers\' lives and movements, and reforms in Russia and Japan.',zh:'蒸汽与电力、工人的生活与工人运动、俄国与日本的改革。'}},
    {id:'africa-americas-before-1500', std:'统编九上（新版）· 古代非洲与美洲', en:'Africa and the Americas Before 1500', zh:'古代非洲与美洲文明', d:{en:'Mali and Songhai, Great Zimbabwe, the Maya, Aztec and Inca.',zh:'马里与桑海、大津巴布韦、玛雅、阿兹特克与印加。'}},
-   {id:'russian-revolution-ussr', std:'统编九下 第三单元 · SSWH17', en:'The Russian Revolution & the Soviet Union', zh:'俄国十月革命与苏联的建设', d:{en:'1917, Lenin, the New Economic Policy, the Soviet model, and its lessons.',zh:'1917年十月革命、列宁、新经济政策、斯大林模式及其经验教训。'}}
+   {id:'russian-revolution-ussr', std:'统编九下 第三单元 · SSWH17', en:'The Russian Revolution & the Soviet Union', zh:'俄国十月革命与苏联的建设', d:{en:'1917, Lenin, the New Economic Policy, the Soviet model, and its lessons.',zh:'1917年十月革命、列宁、新经济政策、斯大林模式及其经验教训。'}},
+   {id:'japan-postwar-reconstruction', std:'统编九下 第二次世界大战后的世界变化：日本经济发展', en:'Japan Rebuilds After World War II', zh:'二战后日本的重建', d:{en:'Place surrender, occupation and recovery markers in order; explain the role of the u.s.-led occupation and japanese institutions.',zh:'二战后日本的重建'}}
  ]},
  { id:'economics', icon:'💰', color:'#15803d', en:'Economics & Personal Finance', zh:'经济与个人理财',
    blurb:{en:'Choices, markets, trade and money skills (Georgia SS6E / SS7E).',zh:'选择、市场、贸易与理财技能（佐治亚州 SS6E / SS7E）。'},
@@ -414,7 +419,7 @@ window.LAB_CATALOG = [
    {id:'world-development', std:'Enrichment · 课外拓展（联系：地理 发展差异；道德与法治 共同富裕；中国脱贫攻坚）', en:'How the World Got Richer: Health, Wealth and Development', zh:'世界怎样走出贫困：健康、财富与发展', d:{en:'Watch 200 years of world history in one animated bubble chart of income and life expectancy; see how extreme poverty fell worldwide and how china lifted about 800 million people out of extreme poverty (check the official number and its source).',zh:'世界怎样走出贫困：健康、财富与发展'}},
    {id:'run-a-shop', std:'Enrichment · 课外拓展（联系：数学 一次函数与百分数；劳动 职业体验；经济生活）', en:'Run a Bubble-Tea Shop: Business Basics', zh:'经营一家奶茶店：创业入门', d:{en:'Set prices, buy ingredients, pay rent and wages, and see profit and loss day by day; understand fixed vs variable costs and the break-even point.',zh:'经营一家奶茶店：创业入门'}},
    {id:'sports-economics', std:'Enrichment · 课外拓展（联系：体育与健康；数学 统计；经济生活）', en:'The Economics of Sport: Tickets, Salaries and the Olympics', zh:'体育里的经济学：门票、薪水与奥运会', d:{en:'See why star athletes earn so much (scarce talent, huge audiences, TV and streaming money); set ticket prices for a stadium and find the price that fills seats and earns most.',zh:'体育里的经济学：门票、薪水与奥运会'}},
-   {id:'trade-rules', std:'Enrichment · 课外拓展（联系：道德与法治 世界舞台上的中国；地理 国际贸易）', en:'The Rules of World Trade: Tariffs, Agreements and the WTO', zh:'世界贸易的规则：关税、协定与世界贸易组织', d:{en:'Explain what tariffs, quotas and subsidies do, and who pays a tariff in the end; see how trade agreements lower barriers (rcep, usmca, the eu single market) and why rules and dispute settlement matter (wto).',zh:'世界贸易的规则：关税、协定与世界贸易组织'}},
+   {id:'trade-rules', std:'Enrichment · 课外拓展（联系：道德与法治 世界舞台上的中国；地理 国际贸易）', en:'The Rules of World Trade: Tariffs, Agreements and the WTO', zh:'世界贸易的规则：关税、协定与世界贸易组织', d:{en:'Explain what tariffs, quotas and subsidies do, and who pays a tariff in the end; see how trade agreements lower barriers (rcep, usmca, the eu single market) and why rules and dispute settlement matter (wto).',zh:'世界贸易的规则：关税、协定与世界贸易组织'}}
  ]},
  { id:'yuwen', icon:'🖌️', color:'#9f1239', en:'Chinese Language Arts (语文)', zh:'初中语文',
    blurb:{en:'Mainland China’s middle-school Chinese (统编版 七—九年级): characters, classical poems and prose, reading and writing.',zh:'依据统编版初中语文（七—九年级）：汉字、古诗词、文言文、现代文阅读与写作。'},
@@ -479,7 +484,7 @@ window.LAB_CATALOG = [
    {id:'ai-agents', std:'Enrichment · 课外拓展（信息科技 人工智能初步的延伸）', en:'AI Agents: AI That Plans and Takes Action', zh:'AI智能体：会规划、会动手的AI', d:{en:'Tell the difference between a chatbot that answers and an agent that plans and acts with tools; follow the agent loop: goal, think, choose a tool, act, observe, repeat.',zh:'AI智能体：会规划、会动手的AI'}},
    {id:'quantum-computing', std:'Enrichment · 课外拓展（信息科技 计算机系统；物理 量子初步）', en:'Quantum Computers: Computing with Qubits', zh:'量子计算机：用量子比特来计算', d:{en:'Compare a bit (0 or 1) with a qubit (a superposition you can picture as an arrow on a sphere); apply simple gates (flip, hadamard) and see the probabilities change.',zh:'量子计算机：用量子比特来计算'}},
    {id:'semiconductor-chips', std:'Enrichment · 课外拓展（信息科技 计算机系统；物理 电路；化学 材料）', en:'How Chips Are Made: Billions of Switches on a Fingernail', zh:'芯片是怎样造出来的：指甲盖上的百亿开关', d:{en:'Explain what a transistor does (a switch controlled by voltage); follow the chip-making steps: sand to silicon, wafer, photolithography, etching, doping, layers, packaging, testing.',zh:'芯片是怎样造出来的：指甲盖上的百亿开关'}},
-   {id:'self-driving', std:'Enrichment · 课外拓展（信息科技 人工智能与物联网）', en:'Self-Driving Cars: How a Car Learns to See and Decide', zh:'自动驾驶：汽车怎样看路、怎样做决定', d:{en:'Follow the sense-plan-act pipeline of an autonomous vehicle; compare sensors: cameras, radar, lidar, and how they complement each other.',zh:'自动驾驶：汽车怎样看路、怎样做决定'}},
+   {id:'self-driving', std:'Enrichment · 课外拓展（信息科技 人工智能与物联网）', en:'Self-Driving Cars: How a Car Learns to See and Decide', zh:'自动驾驶：汽车怎样看路、怎样做决定', d:{en:'Follow the sense-plan-act pipeline of an autonomous vehicle; compare sensors: cameras, radar, lidar, and how they complement each other.',zh:'自动驾驶：汽车怎样看路、怎样做决定'}}
  ]},
  { id:'labor', icon:'🛠️', color:'#b7791f', en:'Labor Education', zh:'劳动',
    blurb:{en:'Hands-on life skills, making and service (China 劳动课程 grades 7–9; US Family & Consumer Sciences and CTE).',zh:'日常生活劳动、生产劳动与服务性劳动（劳动课程 7–9 年级；对应美国家庭与消费科学、职业技术教育）。'},
@@ -494,7 +499,7 @@ window.LAB_CATALOG = [
    {id:'prototype-with-3d-printing', std:'劳动第4学段 任务群7 新技术体验与应用（生产劳动）', en:'From Design to 3D-Printed Prototype', zh:'新技术体验：从模型到3D打印样件', d:{en:'Explain design, slicing and layer build stages; read a dimensioned sketch.',zh:'新技术体验：从模型到3D打印样件'}},
    {id:'accessible-library-service', std:'劳动第4学段 任务群8 现代服务业劳动（服务性劳动）', en:'Design a Better Library Service', zh:'现代服务业劳动：改进图书馆服务', d:{en:'Identify patron needs; map the return and checkout workflow.',zh:'现代服务业劳动：改进图书馆服务'}},
    {id:'volunteer-shift', std:'劳动第4学段 任务群9 公益劳动与志愿服务（服务性劳动）', en:'Run a Community Volunteer Shift', zh:'公益劳动与志愿服务：完成一次服务班次', d:{en:'Confirm the partner’s needs; assign roles and handoffs.',zh:'公益劳动与志愿服务：完成一次服务班次'}},
-   {id:'how-3d-printers-work', std:'Enrichment · 课外拓展（联系：劳动 新技术体验、信息科技、三视图）', en:'How a 3D Printer Turns Code into Objects', zh:'3D打印机是怎样把代码变成实物的', d:{en:'Follow the pipeline: 3D model -> slices -> toolpaths -> G-code -> motors; slice a model and see each layer.',zh:'3D打印机是怎样把代码变成实物的'}},
+   {id:'how-3d-printers-work', std:'Enrichment · 课外拓展（联系：劳动 新技术体验、信息科技、三视图）', en:'How a 3D Printer Turns Code into Objects', zh:'3D打印机是怎样把代码变成实物的', d:{en:'Follow the pipeline: 3D model -> slices -> toolpaths -> G-code -> motors; slice a model and see each layer.',zh:'3D打印机是怎样把代码变成实物的'}}
  ]},
  { id:'projects', icon:'🧭', color:'#2f855a', en:'Integrated Practice & Projects', zh:'综合实践活动',
    blurb:{en:'Learn how to investigate, design, serve and explore careers through real projects.',zh:'考察探究、设计制作、社会服务与职业体验：在真实项目中学方法。'},
@@ -503,7 +508,7 @@ window.LAB_CATALOG = [
    {id:'field-inquiry', std:'综合实践活动 考察探究｜例：校园哪里更凉快？', en:'Investigate a Question in the Field', zh:'考察探究：从问题到证据', d:{en:'Turn an observation into a testable question; select comparable samples and times.',zh:'考察探究：从问题到证据'}},
    {id:'service-cycle', std:'综合实践活动 社会服务｜例：让学校失物招领更易用', en:'Plan, Deliver & Evaluate a Service Project', zh:'社会服务：从真实需求到改进', d:{en:'Separate assumed from verified needs; identify participants and a partner.',zh:'社会服务：从真实需求到改进'}},
    {id:'iterate-prototype', std:'综合实践活动 设计制作｜例：做一个可读、稳固的展示牌架', en:'Design, Test & Improve a Prototype', zh:'设计制作：按证据迭代作品', d:{en:'Define a user and success criteria; list constraints.',zh:'设计制作：按证据迭代作品'}},
-   {id:'career-shadowing', std:'综合实践活动 职业体验｜例：跟岗图书馆员与图书馆技术员', en:'Learn from a Job Shadow', zh:'职业体验：观察、访谈与反思', d:{en:'Research two related roles; prepare open-ended questions.',zh:'职业体验：观察、访谈与反思'}},
+   {id:'career-shadowing', std:'综合实践活动 职业体验｜例：跟岗图书馆员与图书馆技术员', en:'Learn from a Job Shadow', zh:'职业体验：观察、访谈与反思', d:{en:'Research two related roles; prepare open-ended questions.',zh:'职业体验：观察、访谈与反思'}}
  ]},
  { id:'music', icon:'🎵', color:'#be185d', en:'Music', zh:'音乐',
    blurb:{en:'Rhythm, pitch, instruments and composing — hear it, play it, make it.',zh:'节奏、音高、乐器与作曲：听一听、弹一弹、编一编。'},
@@ -519,7 +524,7 @@ window.LAB_CATALOG = [
    {id:'band-studio', std:'Enrichment · 课外拓展（音乐 编创；信息科技 数字媒体）', en:'Band Studio: Arrange and Mix a Song', zh:'我的乐队工作室：编曲与混音', d:{en:'Build a song from layers: drums, bass, chords, melody; arrange sections: intro, verse, chorus, bridge, outro, and hear how energy rises and falls.',zh:'我的乐队工作室：编曲与混音'}},
    {id:'bianzhong', std:'Enrichment · 课外拓展（音乐 中国传统乐器；历史 战国文化；物理 声音）', en:'The Bronze Chime Bells: Music from 2,400 Years Ago', zh:'编钟：两千四百年前的乐音', d:{en:'Play a virtual set of the Marquis Yi of Zeng bells (曾侯乙编钟, 433 BCE or soon after); discover the "one bell, two tones" secret: striking the centre (正鼓) and the side (侧鼓) gives two different pitches because of the almond-shaped cross-section.',zh:'编钟：两千四百年前的乐音'}},
    {id:'chinese-ensemble', std:'Enrichment · 课外拓展（音乐 中国民族乐器；物理 弦与管）', en:'Play a Chinese Orchestra: Guzheng, Pipa, Erhu, Dizi and Drums', zh:'民乐坊：古筝、琵琶、二胡、笛子与锣鼓', d:{en:'Play five Chinese instruments on screen and hear how each makes sound (plucked, bowed, blown, struck); find the harmonics of the guqin (古琴泛音) at simple fractions of the string, like 1/2, 1/3 and 1/4.',zh:'民乐坊：古筝、琵琶、二胡、笛子与锣鼓'}},
-   {id:'silk-road-music', std:'Enrichment · 课外拓展（音乐 世界音乐；历史 丝绸之路）', en:'Music on the Silk Road: Instruments That Travelled', zh:'丝路乐音：跨越山海的乐器', d:{en:'Follow instruments that travelled along the Silk Road and changed on the way (the lute family: barbat, oud, pipa, biwa and the European lute); hear how cultures shared sounds, scales and dances.',zh:'丝路乐音：跨越山海的乐器'}},
+   {id:'silk-road-music', std:'Enrichment · 课外拓展（音乐 世界音乐；历史 丝绸之路）', en:'Music on the Silk Road: Instruments That Travelled', zh:'丝路乐音：跨越山海的乐器', d:{en:'Follow instruments that travelled along the Silk Road and changed on the way (the lute family: barbat, oud, pipa, biwa and the European lute); hear how cultures shared sounds, scales and dances.',zh:'丝路乐音：跨越山海的乐器'}}
  ]},
  { id:'art', icon:'🎨', color:'#ea580c', en:'Visual Art', zh:'美术',
    blurb:{en:'Color, perspective, design and great art from around the world.',zh:'色彩、透视、设计与世界各地的经典艺术。'},
@@ -541,7 +546,7 @@ window.LAB_CATALOG = [
    {id:'film-editing-studio', std:'艺术课标 影视（含数字媒体艺术）：7年级融入。8–9年级分项学习，任务3 编导故事。延伸任务2 重现历史的素材使用', en:'Edit a Scene for Two Meanings', zh:'影视制作：剪辑、声音与字幕', d:{en:'Sequence shots intelligibly; explain how a cut implies time or cause.',zh:'影视制作：剪辑、声音与字幕'}},
    {id:'choreo-studio', std:'Enrichment · 课外拓展（艺术 舞蹈：编创与表演）', en:'Choreography Studio: Make the Dancers Move', zh:'编舞工作室：让舞者动起来', d:{en:'Build a dance in eight-counts on a timeline synced to music; arrange 4-6 dancers in formations on a stage seen from above and animate transitions.',zh:'编舞工作室：让舞者动起来'}},
    {id:'motion-dance', std:'Enrichment · 课外拓展（艺术 舞蹈；信息科技 人工智能应用）', en:'Motion Capture Dance: Your Body Is the Controller', zh:'动作捕捉舞蹈：用身体来控制', d:{en:'Understand how motion capture turns body movement into data (joints and skeletons) for films, games and sports; dance with a skeleton avatar that copies your moves (camera optional).',zh:'动作捕捉舞蹈：用身体来控制'}},
-   {id:'ai-short-drama', std:'Enrichment · 课外拓展（艺术 影视：编剧、分镜与剪辑；信息科技 人工智能与媒体素养）', en:'Make an AI Short Drama: From Hook to Final Cut', zh:'AI短剧工作坊：从开头钩子到成片', d:{en:'Plan a one-minute vertical short drama with a 3-second hook, rising tension and a cliffhanger; turn a script into a storyboard with shot types (close-up, wide, over-the-shoulder).',zh:'AI短剧工作坊：从开头钩子到成片'}},
+   {id:'ai-short-drama', std:'Enrichment · 课外拓展（艺术 影视：编剧、分镜与剪辑；信息科技 人工智能与媒体素养）', en:'Make an AI Short Drama: From Hook to Final Cut', zh:'AI短剧工作坊：从开头钩子到成片', d:{en:'Plan a one-minute vertical short drama with a 3-second hook, rising tension and a cliffhanger; turn a script into a storyboard with shot types (close-up, wide, over-the-shoulder).',zh:'AI短剧工作坊：从开头钩子到成片'}}
  ]}
 ];
 /* Topics flagged soon:1 are not built yet: the hub shows them as greyed "coming soon" cards,
