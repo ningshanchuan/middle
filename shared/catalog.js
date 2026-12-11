@@ -56,7 +56,8 @@ window.LAB_CATALOG = [
    {id:'animal-locomotion', std:'人教八上 人体生命活动的调节：神经、肌肉与骨骼协同的应用拓展', en:'Make an Elbow Move', zh:'肘是怎样动起来的：肌肉、骨与关节', d:{en:'Identify bones, joint, muscles and tendons; model flexion and extension.',zh:'肘是怎样动起来的：肌肉、骨与关节'}},
    {id:'disturbance-recovery-plots', std:'人教八上 第五单元 生态系统和生态安全：群落恢复的证据', en:'Watch Two Habitats Recover', zh:'同一次扰动，两处生境怎样恢复', d:{en:'Distinguish disturbance from recovery; compare plots at a common time since disturbance.',zh:'同一次扰动，两处生境怎样恢复'}},
    {id:'human-prenatal-development', std:'人教七下 第四单元 第一章 人的生殖和发育', en:'From One Cell to a Developing Baby', zh:'从一个细胞到胎儿：出生前的发育', d:{en:'Put fertilization, implantation and major stages in sequence; distinguish a zygote, embryo and fetus.',zh:'从一个细胞到胎儿：出生前的发育'}},
-   {id:'plant-propagation-cuttings', std:'人教八下 第六单元 第一章 生物的生殖：植物的无性生殖', en:'Watch a Cutting Grow Its Own Roots', zh:'扦插的茎怎样长出新根', d:{en:'Identify a node and an adventitious root; distinguish rooting from seed germination.',zh:'扦插的茎怎样长出新根'}}
+   {id:'plant-propagation-cuttings', std:'人教八下 第六单元 第一章 生物的生殖：植物的无性生殖', en:'Watch a Cutting Grow Its Own Roots', zh:'扦插的茎怎样长出新根', d:{en:'Identify a node and an adventitious root; distinguish rooting from seed germination.',zh:'扦插的茎怎样长出新根'}},
+   {id:'early-life-rock-evidence', std:'人教八下 第六单元 第3章 生物的进化：地球上生命的起源', en:'Read the First Traces of Life in Stone', zh:'从岩石中寻找早期生命的痕迹', d:{en:'Recognize repeated layers in a stromatolite; explain how microbial mats can help build layered structures.',zh:'从岩石中寻找早期生命的痕迹'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -373,7 +374,8 @@ window.LAB_CATALOG = [
    {id:'parliamentary-presidential', std:'八下 道德与法治 走近国家机构（比较阅读）', en:'Two Ways to Choose a Government Leader', zh:'怎样产生政府首脑：议会制与总统制', d:{en:'Distinguish a legislature from an executive; trace how voters influence leadership indirectly.',zh:'怎样产生政府首脑：议会制与总统制'}},
    {id:'thematic-map-overlays', std:'人教七上 第二章 地图：地图的选择与使用 · 校园空间跨学科活动的迁移', en:'Layer Maps to Choose a Site', zh:'叠加专题地图，怎样选地点', d:{en:'Read the legend and scale of each layer; place layers on a common map.',zh:'叠加专题地图，怎样选地点'}},
    {id:'weather-contour-maps', std:'人教七上 第四章 天气与气候：气温、降水的分布', en:'Read Weather Between the Lines', zh:'读懂等温线和等降水量线', d:{en:'Read units and contour intervals; identify equal-value lines across a station map.',zh:'读懂等温线和等降水量线'}},
-   {id:'us-agricultural-belts', std:'人教七下 第十章 美国：农业地区专业化', en:'Why Crops Cluster Across the United States', zh:'美国农业带为什么集中分布', d:{en:'Locate major corn, wheat and cotton concentrations; read harvested area and a shared legend.',zh:'美国农业带为什么集中分布'}}
+   {id:'us-agricultural-belts', std:'人教七下 第十章 美国：农业地区专业化', en:'Why Crops Cluster Across the United States', zh:'美国农业带为什么集中分布', d:{en:'Locate major corn, wheat and cotton concentrations; read harvested area and a shared legend.',zh:'美国农业带为什么集中分布'}},
+   {id:'african-cultural-evidence', std:'人教地理 七上 居民与文化；七下 撒哈拉以南非洲及区域文化应用', en:'Two African Places, Many Cultural Clues', zh:'从两个地方读懂非洲文化的多样性', d:{en:'Distinguish an ethnic identity from a religious affiliation; locate asante and swahili examples in west and east africa.',zh:'从两个地方读懂非洲文化的多样性'}}
  ]},
  { id:'ela', icon:'📖', color:'#7a4cc2', en:'English Language Arts', zh:'英语语言艺术',
    blurb:{en:'Reading stories and nonfiction, writing arguments and narratives, grammar, vocabulary and media literacy (Georgia ELA, grades 6–8).',zh:'阅读文学与非虚构文本，写议论文和记叙文，语法、词汇与媒介素养（佐治亚州 ELA，6–8 年级）。'},
@@ -396,7 +398,9 @@ window.LAB_CATALOG = [
    {id:'active-passive-voice', std:'2022 语文第四学段 语言运用（主语和表达重点的比较）', en:'Put the Actor in Focus', zh:'谁是焦点：主动语态与被动语态', d:{en:'Identify the agent and the receiver of an action; recognize the auxiliary and participle in a passive sentence.',zh:'谁是焦点：主动语态与被动语态'}},
    {id:'source-to-citation', std:'2022 语文第四学段 跨媒介阅读与交流（借鉴引用规范）', en:'Follow a Claim Back to Its Source', zh:'从一条说法追溯到出处：引述与注释', d:{en:'Capture creator, title, date and stable link; distinguish the original artifact from its hosting page.',zh:'从一条说法追溯到出处：引述与注释'}},
    {id:'clear-pronoun-reference', std:'统编语文 八上 语言连贯 · 九下 修改润色的英语迁移', en:'Make Every Pronoun Point Somewhere', zh:'让代词的指向一目了然', d:{en:'Find the noun phrase a pronoun refers to; distinguish unclear reference from agreement.',zh:'让代词的指向一目了然'}},
-   {id:'source-based-briefing', std:'统编语文 七下 活动·探究：资料支撑的展示与交流', en:'Brief an Audience With One Graph', zh:'用一张图做有依据的口头简报', d:{en:'Choose one result for the audience; read chart labels and units aloud accurately.',zh:'用一张图做有依据的口头简报'}}
+   {id:'source-based-briefing', std:'统编语文 七下 活动·探究：资料支撑的展示与交流', en:'Brief an Audience With One Graph', zh:'用一张图做有依据的口头简报', d:{en:'Choose one result for the audience; read chart labels and units aloud accurately.',zh:'用一张图做有依据的口头简报'}},
+   {id:'verb-tense-timeline', std:'义务教育英语 第四学段：在语境中理解和运用时态；连贯表达', en:'Give the Story a Time Anchor', zh:'给故事找准时间基点', d:{en:'Locate the main time of a whole passage; place a prior action relative to that anchor.',zh:'给故事找准时间基点'}},
+   {id:'modifier-attachment', std:'义务教育英语 第四学段：语境中的句法和准确表达', en:'Move a Phrase, Change the Picture', zh:'短语挪一挪，画面就变了', d:{en:'Identify the phrase that adds a detail; identify the word or participant it describes.',zh:'短语挪一挪，画面就变了'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},
@@ -450,7 +454,8 @@ window.LAB_CATALOG = [
    {id:'japan-postwar-reconstruction', std:'统编九下 第二次世界大战后的世界变化：日本经济发展', en:'Japan Rebuilds After World War II', zh:'二战后日本的重建', d:{en:'Place surrender, occupation and recovery markers in order; explain the role of the u.s.-led occupation and japanese institutions.',zh:'二战后日本的重建'}},
    {id:'medieval-japan', std:'统编九上 第10课 古代日本：大化改新与幕府统治', en:'From Nara’s Grid to Kamakura’s Government', zh:'从平城京到镰仓：古代日本制度的变化', d:{en:'Place Asuka, Nara, Heian and Kamakura on a timeline; identify an example of borrowed state practice.',zh:'从平城京到镰仓：古代日本制度的变化'}},
    {id:'kenya-nigeria-independence', std:'统编世界历史 九下 战后亚非拉的新发展 · 民族独立个案', en:'Two Paths to Independence', zh:'肯尼亚与尼日利亚：两条独立之路', d:{en:'Place Kenya and Nigeria on an Africa map; arrange dated events in each timeline.',zh:'肯尼亚与尼日利亚：两条独立之路'}},
-   {id:'medieval-university-towns', std:'统编世界历史 九上 中古时期的欧洲：城市和大学的兴起', en:'How a Medieval Town Became a University Town', zh:'中世纪的城市怎样长出一所大学', d:{en:'Locate medieval Bologna on a trade and travel map; explain why students and teachers gathered.',zh:'中世纪的城市怎样长出一所大学'}}
+   {id:'medieval-university-towns', std:'统编世界历史 九上 中古时期的欧洲：城市和大学的兴起', en:'How a Medieval Town Became a University Town', zh:'中世纪的城市怎样长出一所大学', d:{en:'Locate medieval Bologna on a trade and travel map; explain why students and teachers gathered.',zh:'中世纪的城市怎样长出一所大学'}},
+   {id:'salt-march-sources', std:'统编世界历史 九下 亚非拉民族民主运动：印度的非暴力不合作运动；册次以在用目录为据', en:'Follow the Salt March Through Two Records', zh:'沿着地图和档案读懂食盐进军', d:{en:'Locate the route from Sabarmati to Dandi; explain the everyday significance of salt.',zh:'沿着地图和档案读懂食盐进军'}}
  ]},
  { id:'economics', icon:'💰', color:'#15803d', en:'Economics & Personal Finance', zh:'经济与个人理财',
    blurb:{en:'Choices, markets, trade and money skills (Georgia SS6E / SS7E).',zh:'选择、市场、贸易与理财技能（佐治亚州 SS6E / SS7E）。'},
