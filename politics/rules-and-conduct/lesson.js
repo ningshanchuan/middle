@@ -11,52 +11,92 @@
   const scenes = [
     {
       tab: pair('Queue', '借阅队伍'),
-      title: pair('A line across the aisle', '队伍堵住了过道'),
-      story: pair('It is Saturday afternoon. Visitors line up to check out books, but the end of the queue blocks the aisle. Two people walk up to the desk from different sides.', '周六下午，借书的人排起了长队，队尾堵住了过道。两位读者从不同方向走向服务台。'),
+      title: pair('One line, a clear aisle', '队伍有序，过道畅通'),
+      story: pair('Five visitors are waiting to check out books. Another reader needs to get past them.', '五位读者正在排队借书。还有一位读者要从这里经过。'),
+      control: pair('Guide the checkout line', '调整借阅队伍'),
+      settings: [pair('No markings', '不设标识'), pair('Desk sign', '服务台提示牌'), pair('Marked lane', '地面排队线')],
+      hint: pair('Try the desk sign and watch where readers stand.', '试试只设提示牌，留意读者会站在哪里。'),
+      labels: [pair('Checkout', '借阅台'), pair('Bookshelves', '书架'), pair('Walkway', '过道')],
+      caption: pair('Follow the wheelchair user along the dashed walkway.', '沿虚线过道，留意使用轮椅的读者怎样通行。'),
+      model: pair('Mark one place to join the line, beside the aisle. Five readers can wait in order. The sixth can pass without waiting to borrow a book.', '把排队起点标在过道旁。五位借书的读者能按顺序等候。第六位读者可以直接通过。'),
+      transfer: pair('This is social order: people know what to expect and can share a space. School lunch lines work the same way.', '这就是社会秩序：大家知道该怎么做，就能共同使用一个空间。学校食堂排队也是一样。'),
+      order: [0, 2, 1],
       options: [
-        choice(pair('Serve whoever reaches the desk first.', '谁先挤到服务台，就先给谁办理。'), pair('People crowd the desk. Visitors who already waited cannot tell whose turn it is, and the aisle stays blocked.', '服务台前更拥挤了。已经排了队的读者不知道该轮到谁，过道也还是堵着。'), [0, 0, 0]),
-        choice(pair('Mark a single line beside the aisle and keep the walkway clear.', '在过道旁标出一条队伍，留出通行空间。'), pair('New arrivals know where to wait. Staff can serve people in order, and visitors can get past the queue.', '新来的读者知道从哪里排队。工作人员能按顺序办理，其他读者也能从队伍旁通过。'), [2, 2, 2]),
-        choice(pair('Put out a “Please wait your turn” sign at the desk.', '在服务台摆出“请按顺序等候”的提示牌。'), pair('The sign sets an expectation, but an arriving visitor still cannot see where the line begins or where to walk.', '提示牌说明了要排队，但新来的读者还是看不出该在哪里排队、从哪里通行。'), [1, 1, 1])
+        choice(pair('Serve whoever reaches the desk first.', '谁先挤到服务台，就先给谁办理。'), pair('Readers crowd the desk. Turns are unclear and the aisle stays blocked.', '读者挤到服务台前。排队的先后不清楚，过道也还是堵着。'), [0, 0, 0]),
+        choice(pair('Mark a line beside the aisle.', '在过道旁标出排队区。'), pair('Readers know where to wait. Staff can serve them in order while others pass.', '读者知道在哪里排队。工作人员能按顺序办理，其他人也能从一旁通过。'), [2, 2, 2]),
+        choice(pair('Put a “Wait your turn” sign at the desk.', '在服务台摆出“请按顺序等候”的提示牌。'), pair('The sign tells visitors to wait. They still have to work out where the line begins.', '提示牌告诉读者要排队。读者还得自己弄清队伍从哪里开始。'), [1, 1, 1])
       ]
     },
     {
       tab: pair('Study spaces', '阅读区'),
       title: pair('One room, two kinds of work', '同一个大厅，两种学习需要'),
-      story: pair('At one table, a visitor is reading. At the next, a group is discussing a project. The library has a small room that could be used separately.', '一张桌旁有人在读书，隔壁桌的一组读者正在讨论项目。馆里还有一间可以单独使用的小房间。'),
+      story: pair('A reader opens a book. At the next table, three visitors discuss a project.', '一位读者翻开书。隔壁桌的三位读者正在讨论项目。'),
+      control: pair('Set up the study rooms', '调整学习空间'),
+      settings: [pair('Shared room', '共用大厅'), pair('Silent floor', '全层安静'), pair('Separate spaces', '分开使用')],
+      hint: pair('Slide between setups to move the discussion group.', '滑动滑块，看看讨论小组会移到哪里。'),
+      labels: [pair('Help desk', '服务台'), pair('Reading table', '阅读桌'), pair('Side room', '小房间')],
+      caption: pair('Watch the group and see how far its conversation carries.', '留意讨论小组的位置，再看声音传到了哪里。'),
+      model: pair('Keep the reading table quiet. Give the three project partners the small room. Each activity now has a place.', '让阅读桌旁保持安静，再把小房间留给三位讨论者。两种学习活动就都有了合适的空间。'),
+      transfer: pair('A rule works better when the space supports it. CSUN’s library also separates quiet and collaborative study areas.', '空间安排能帮助大家遵守规则。加州州立大学北岭分校图书馆也把安静自习区与合作学习区分开。'),
+      order: [1, 0, 2],
       options: [
-        choice(pair('Require silence everywhere.', '全馆一律禁止交谈。'), pair('Readers get quiet, but visitors who need to work together or talk with someone helping them have nowhere to go.', '阅读环境安静了，但需要合作或与协助者交流的读者找不到合适的地方。'), [2, 0, 1]),
-        choice(pair('Allow conversations anywhere as long as visitors speak softly.', '只要声音轻，就可以在任何地方交谈。'), pair('Groups can talk, but soft conversations from several tables still carry across the hall. Readers have no reliable quiet spot.', '小组可以交流，但几桌人同时低声交谈，声音还是会传遍大厅。想安静读书的人找不到合适的位置。'), [0, 1, 1]),
-        choice(pair('Mark a quiet area and set aside the small room for conversation.', '划出安静阅读区，把小房间留作讨论区。'), pair('Readers and groups both have a space. Staff can politely point visitors to the area that suits what they are doing.', '独自阅读和小组讨论各有去处。工作人员可以礼貌地把读者引导到适合他们的区域。'), [2, 2, 2])
+        choice(pair('Require silence everywhere.', '全馆一律禁止交谈。'), pair('Readers get quiet. Group work and conversations with helpers need a place, too.', '阅读环境安静了。小组合作和与协助者交流的读者也需要合适的空间。'), [2, 0, 1]),
+        choice(pair('Allow quiet talk throughout the hall.', '允许在大厅各处轻声交谈。'), pair('Groups can talk. Even soft voices carry when several tables share one room.', '小组可以交流。几桌人同处一室，即使轻声交谈，声音也会传开。'), [0, 1, 1]),
+        choice(pair('Set aside the small room for groups.', '把小房间留作小组讨论区。'), pair('Readers and groups each have a space. Staff can direct visitors to either area.', '独自阅读和小组讨论各有去处。工作人员可以指引读者前往合适的区域。'), [2, 2, 2])
       ]
     },
     {
-      tab: pair('Access', '无障碍通行'),
+      tab: pair('Access', '通行'),
       title: pair('The step-free route', '留出无台阶通道'),
-      story: pair('A wheelchair user reaches the only step-free route to the desk. A display cart is parked in the middle of it. Staff have space for the cart against a nearby wall.', '一位使用轮椅的读者来到通往服务台的唯一一条无台阶通道。展示车停在通道中间，附近的墙边有地方可以停放。'),
+      story: pair('A display cart blocks the only step-free route. There is space for it by the wall.', '展示车挡住了唯一一条无台阶通道。墙边还有地方可以停放。'),
+      control: pair('Move the display cart', '移动展示车'),
+      settings: [pair('Leave it in place', '停在原地'), pair('Move on request', '有人提出再挪'), pair('Park by the wall', '停到墙边')],
+      hint: pair('Slide the cart and watch how far the visitor can go.', '移动展示车，留意读者能走多远。'),
+      labels: [pair('Help desk', '服务台'), pair('Display space', '展示区'), pair('Step-free path', '无台阶通道')],
+      caption: pair('The dashed path shows the step-free route to the desk.', '虚线标出通往服务台的无台阶通道。'),
+      model: pair('Park the cart at the wall and mark the path. The next visitor can reach the desk without waiting for help.', '把展示车停到墙边，并标出通道。下一位读者不用等待帮助，就能到达服务台。'),
+      transfer: pair('Accessibility means people with different needs can use a space. San Francisco’s libraries keep aisles and ramps clear.', '无障碍环境让有不同需要的人都能使用公共空间。旧金山公共图书馆要求保持过道和坡道畅通。'),
+      order: [2, 1, 0],
       options: [
-        choice(pair('Move the cart, mark the route and keep it clear.', '移开展示车，标出无台阶通道并保持畅通。'), pair('Visitors can reach the desk on their own. The display is still easy to find, and people know where to leave space.', '读者可以自主到达服务台，展示车也仍然容易找到。通道标识提醒大家留出空间。'), [2, 2, 2]),
-        choice(pair('Move the cart whenever a visitor asks.', '有读者提出需要时，再移开展示车。'), pair('The first visitor gets through. The next person still has to find staff and wait for the route to be cleared.', '眼前这位读者能过去，但下一位读者还得先找工作人员，再等通道腾出来。'), [1, 1, 1]),
-        choice(pair('Ask anyone who cannot pass to wait by the entrance for service.', '请不能通行的读者在门口等候办理。'), pair('The barrier stays. Visitors waiting by the door cannot reach the desk or browse nearby shelves on their own.', '通道依然被挡着。在门口等候的读者没法自己到服务台，也无法浏览附近书架上的书。'), [0, 0, 0])
+        choice(pair('Move the cart and mark the route.', '移开展示车，标出通道。'), pair('Visitors can reach the desk on their own. The display is still easy to find.', '读者可以自主到达服务台，展示车也仍然容易找到。'), [2, 2, 2]),
+        choice(pair('Move the cart when a visitor asks.', '有读者提出需要时，再移开展示车。'), pair('This visitor gets through. The next person still has to ask staff and wait.', '眼前这位读者能过去。下一位读者还得找工作人员，并等通道腾出来。'), [1, 1, 1]),
+        choice(pair('Have visitors who cannot pass wait by the door.', '请不能通行的读者在门口等候办理。'), pair('The barrier stays. Some visitors still cannot reach the desk or browse nearby shelves.', '通道依然被挡着。有些读者还是到不了服务台，也无法浏览附近的书架。'), [0, 0, 0])
       ]
     },
     {
       tab: pair('Lost wallet', '失物'),
       title: pair('A wallet on a chair', '椅子上落了一个钱包'),
-      story: pair('A visitor finds a wallet on a chair after a crowd has left. The library has a lost-and-found procedure.', '一群读者离开后，有人在椅子上发现了一个钱包。图书馆有处理失物的流程。'),
+      story: pair('At 3 p.m., a reader finds a wallet on a chair beside the shelves.', '下午 3 点，一位读者在书架旁的椅子上发现了一个钱包。'),
+      control: pair('Set the wallet’s route', '调整钱包的去向'),
+      settings: [pair('Chair', '留在椅子上'), pair('Public post', '发到网上'), pair('Help desk', '交到服务台')],
+      hint: pair('Slide the wallet between the chair and the desk.', '移动滑块，看看钱包在椅子和服务台之间的不同去向。'),
+      labels: [pair('Lost and found', '失物招领'), pair('Chair by shelves', '书架旁的椅子'), pair('Public post', '公开发帖')],
+      caption: pair('Watch where the wallet goes and whether staff can log it.', '留意钱包去了哪里，以及工作人员能不能登记。'),
+      model: pair('Tell staff you found it by the shelves at 3 p.m. They can log it and check a claim privately.', '告诉工作人员，下午 3 点在书架旁捡到钱包。工作人员可以登记，再私下核实认领信息。'),
+      transfer: pair('Telling the truth shows integrity. Keeping card details private helps staff tell a real claim from a false one.', '如实说明体现诚信。保护证件信息，也有助于工作人员识别冒领。'),
+      order: [1, 0, 2],
       options: [
-        choice(pair('Post a photo of the wallet’s contents online.', '拍下钱包里的物品并发到网上。'), pair('The post could expose personal details and give someone else enough information to claim the wallet. Staff still have no record of where it was found.', '照片可能泄露个人信息，让别人冒领。工作人员也没有失物发现地点的记录。'), [0, 0, 0]),
-        choice(pair('Leave it on the chair in case the owner comes back.', '把钱包留在椅子上，等失主回来找。'), pair('The owner might return, but meanwhile anyone can take the wallet. Staff cannot tell the owner whether it was found.', '失主也许会回来，但在这之前谁都能拿走钱包。失主来询问时，工作人员也无法确认是否有人捡到。'), [1, 0, 1]),
-        choice(pair('Tell staff where and when it was found, then follow the lost-and-found procedure.', '告诉工作人员发现的时间和地点，再按失物招领流程处理。'), pair('Staff can log the facts, protect personal information and check a claim before returning the wallet.', '工作人员可以记录事实、保护个人信息，并在归还钱包前核实认领情况。'), [2, 2, 2])
+        choice(pair('Post a photo of the wallet’s contents.', '拍下钱包里的物品并发到网上。'), pair('A photo can expose personal details and help someone make a false claim.', '照片可能泄露个人信息，给别人冒领的机会。'), [0, 0, 0]),
+        choice(pair('Leave the wallet on the chair.', '把钱包留在椅子上。'), pair('Anyone can pick it up. If the owner asks staff, there is no report to check.', '任何人都能拿走钱包。失主来问时，工作人员也没有记录可查。'), [1, 0, 1]),
+        choice(pair('Follow the library’s lost-and-found procedure.', '按图书馆的失物招领流程处理。'), pair('Staff can log the facts privately and check a claim before returning the wallet.', '工作人员可以在保护隐私的同时登记失物，归还前再核实认领情况。'), [2, 2, 2])
       ]
     },
     {
       tab: pair('Dispute', '争执'),
-      title: pair('Two people claim the next turn', '两位读者都说该轮到自己'),
-      story: pair('Two visitors disagree about who was waiting first. You saw where they were standing, but missed the moment they arrived. A staff member is nearby.', '两位读者对谁先排队有分歧。你看见了他们站的位置，却没看见他们是什么时候来的。附近有工作人员。'),
+      title: pair('Two readers, one turn', '两位读者争同一个位置'),
+      story: pair('Two readers claim the next turn. You missed who arrived first.', '两位读者都说该轮到自己。你看见他们站在队伍旁，但没看见谁先到。'),
+      control: pair('Handle the dispute', '调整争执的处理方式'),
+      settings: [pair('Louder voice', '声音大者先办'), pair('Guess as fact', '把猜测当事实'), pair('Hear both sides', '听取双方说法')],
+      hint: pair('Slide to change who gets to speak to staff.', '滑动滑块，看看谁能向工作人员说明情况。'),
+      labels: [pair('Staff desk', '服务台'), pair('Waiting area', '等候区'), pair('Checkout line', '借阅队伍')],
+      caption: pair('Watch who staff hear from before deciding whose turn it is.', '留意工作人员在判断先后顺序之前听取了谁的说法。'),
+      model: pair('Report who you saw and where. Say what you missed. Staff hear both visitors, then use the same rule for each.', '说清看见了谁、在哪里看见的，再说明自己没看到什么。工作人员听取双方的说法，再按同一规则处理。'),
+      transfer: pair('A fair process checks evidence before deciding. When you feel unsafe, go to a staffed area for help.', '公平的程序先核实情况，再作判断。感到不安全时，到有工作人员的地方求助。'),
+      order: [1, 2, 0],
       options: [
-        choice(pair('Tell staff what you saw and what you missed. Let staff hear both visitors.', '向工作人员说明你看见了什么、没看见什么，请工作人员听取双方的说法。'), pair('Staff can check the facts and apply the same procedure to both visitors. If the situation feels unsafe, step away and get help.', '工作人员可以核实情况，按同一流程对待双方。如果现场让你感到不安全，先离开争执，再寻求帮助。'), [2, 2, 2]),
-        choice(pair('Let the louder visitor go first so the argument ends.', '让声音更大的读者先办理，好尽快结束争执。'), pair('The queue may move again briefly, but letting volume decide who goes first makes the rule harder to trust.', '队伍也许暂时能继续往前走，但靠嗓门决定先后，会让大家更难信任排队规则。'), [1, 0, 0]),
-        choice(pair('Tell staff you know who arrived first.', '告诉工作人员，你知道谁先到。'), pair('You are presenting a guess as a fact. That can lead staff to make an unfair decision and make it harder for others to trust your account.', '你把猜测当成了事实。这可能让工作人员作出不公平的决定，也会让别人更难相信你的说法。'), [0, 0, 0])
+        choice(pair('Report what you saw. Staff hear both sides.', '如实说明亲眼所见。工作人员听取双方说法。'), pair('Staff check the facts and apply the same procedure to both visitors.', '工作人员核实情况，按同一流程对待双方。'), [2, 2, 2]),
+        choice(pair('Let the louder visitor go first.', '让声音更大的读者先办理。'), pair('The line may move briefly. Letting volume decide whose turn it is undermines trust.', '队伍也许暂时能往前走。靠嗓门决定先后，会让大家更难信任排队规则。'), [1, 0, 0]),
+        choice(pair('Claim you know who arrived first.', '告诉工作人员，你知道谁先到。'), pair('A guess passed off as fact can lead to an unfair decision.', '把猜测当成事实，可能导致不公平的决定。'), [0, 0, 0])
       ]
     }
   ];
@@ -120,22 +160,15 @@
   ];
 
   const words = {
-    chosen: pair('Choice saved', '已选择'),
-    open: pair('Pending', '待选择'),
-    prompt: pair('Choose a response to see what happens.', '选一种做法，看看接下来会发生什么。'),
-    points: pair('This choice adds {0} to order, {1} to fairness and {2} to trust.', '这项选择为秩序加 {0} 分、公平加 {1} 分、信任加 {2} 分。'),
-    next: pair('Next scene', '下一场景'),
-    unfinished: pair('Go to an unfinished scene', '前往未完成的场景'),
-    compare: pair('See the comparison', '查看方案对比'),
-    progress: pair('{n} of 5 scenes complete.', '已完成 {n} 个场景，共 5 个。'),
-    saved: pair('Your first plan is ready to compare. Revisit a scene and try a different choice.', '初次方案已经完成。返回任一场景，换一种做法，再比较两套方案。'),
-    revised: pair('Your current plan differs from your first plan. Compare the scores below.', '当前方案与初次方案不同。请比较下面的分数。'),
+    sceneGroup: pair('Library scenes', '图书馆场景'),
+    saved: pair('Plan saved. Change a setting to compare it with the saved plan.', '方案已保存。调整场景设置，就能和保存的方案对比。'),
+    reset: pair('The worked setups are back in place.', '已恢复示范方案。'),
     current: pair('Current plan · {n} / 10', '当前方案 · {n} / 10 分'),
-    first: pair('First plan · {n} / 10', '初次方案 · {n} / 10 分'),
+    first: pair('Saved plan · {n} / 10', '保存的方案 · {n} / 10 分'),
     voice: pair('Read-aloud voice', '朗读声音'),
     title: pair('Rules, Integrity & Lawful Action', '维护社会秩序：规则、道德与法治素养'),
     photoAlt: pair('Students gather around a guide in the Library of Congress.', '学生们围在美国国会图书馆的导览员身边。'),
-    description: pair('Run a busy library. Test rules for the queue, quiet spaces and access, then decide how to respond to a lost wallet and a dispute.', '经营一座繁忙的图书馆。试行排队、安静阅读和无障碍通行规则，再处理失物和争执。')
+    description: pair('Watch a busy library come to order. Move the queue, clear a route, and explore how rules help people share a space.', '看看繁忙的图书馆如何变得井然有序。调整队伍，疏通过道，了解规则怎样帮助大家共用空间。')
   };
   const format = (message, values) => {
     const fill = text => text.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
@@ -158,36 +191,49 @@
       node.textContent = value;
       renderedWords.set(node, value);
     }
-    const args = scores => Object.fromEntries(scores.entries());
     const sceneButtonHost = $('#scene-buttons');
-    const optionsHost = $('#scene-options');
+    const floor = $('#library-floor');
+    const setting = $('#scene-setting');
     const sceneTitle = $('#scene-title');
-    const next = $('#next-scene');
+    const replay = $('#replay-scene');
     const quizHost = $('#conduct-quiz');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const initialPlan = scenes.map(scene => scene.order.length - 1);
+    const sceneText = {
+      story: $('#scene-story'), control: $('#scene-label'), hint: $('#scene-hint'),
+      caption: $('#floor-caption'), model: $('#scene-model'), transfer: $('#scene-transfer')
+    };
+    const labels = ['#floor-top', '#floor-side', '#floor-bottom'].map(selector => $(selector));
+    const low = $('#scene-low');
+    const high = $('#scene-high');
+    const settingValue = $('#scene-value');
+    const action = $('#scene-action');
+    const outcome = $('#scene-outcome');
+    const progress = $('#plan-progress');
     let active = 0;
-    let picks = Array(scenes.length).fill(null);
+    let picks = initialPlan.slice();
     let firstPlan = null;
+    let demoTimer = 0;
 
-    function open(index, moveFocus) {
-      if (active !== index) Lab.stopSpeech();
-      active = index;
-      render();
-      if (moveFocus) sceneTitle.focus();
+    function stopDemo() {
+      clearTimeout(demoTimer);
+      floor.removeAttribute('data-demo');
     }
-    const sceneButtons = scenes.map((scene, index) => {
+    function playDemo() {
+      stopDemo();
+      if (reducedMotion.matches) return;
+      floor.dataset.demo = '';
+      demoTimer = setTimeout(stopDemo, 1050);
+    }
+    reducedMotion.addEventListener('change', stopDemo);
+    const sceneButtons = scenes.map((_, index) => {
       const button = make('button', sceneButtonHost);
       button.type = 'button';
-      button.addEventListener('click', () => open(index, false));
-      return { button, label: make('span', button), status: make('small', button) };
-    });
-    const optionButtons = scenes[0].options.map((_, index) => {
-      const button = make('button', optionsHost);
-      button.type = 'button';
       button.addEventListener('click', () => {
-        if (picks[active] === index) return;
+        if (active === index) return;
+        stopDemo();
         Lab.stopSpeech();
-        picks[active] = index;
-        if (!firstPlan && picks.every(value => value !== null)) firstPlan = picks.slice();
+        active = index;
         render();
       });
       return button;
@@ -204,57 +250,79 @@
     });
     function totals(plan) {
       return plan.reduce((scores, selection, index) => {
-        if (selection === null) return scores;
-        return scores.map((value, i) => value + scenes[index].options[selection].scores[i]);
+        const scene = scenes[index];
+        return scores.map((value, i) => value + scene.options[scene.order[selection]].scores[i]);
       }, [0, 0, 0]);
     }
     function render() {
       const scene = scenes[active];
-      const selected = scene.options[picks[active]];
-      const missing = picks.indexOf(null);
+      const value = picks[active];
+      const selected = scene.options[scene.order[value]];
+      floor.dataset.scene = String(active);
+      floor.dataset.setting = String(value);
       write(sceneTitle, scene.title);
-      write($('#scene-story'), scene.story);
-      sceneButtons.forEach(({ button, label, status }, i) => {
-        const complete = picks[i] !== null;
+      for (const [key, node] of Object.entries(sceneText)) write(node, scene[key]);
+      labels.forEach((node, i) => write(node, scene.labels[i]));
+      write(low, scene.settings[0]);
+      write(high, scene.settings.at(-1));
+      sceneButtonHost.setAttribute('aria-label', Lab.L(words.sceneGroup));
+      sceneButtons.forEach((button, i) => {
         button.setAttribute('aria-pressed', String(active === i));
-        button.dataset.complete = String(complete);
-        write(label, scenes[i].tab);
-        write(status, complete ? words.chosen : words.open);
+        write(button, scenes[i].tab);
       });
-      optionButtons.forEach((button, i) => {
-        button.setAttribute('aria-pressed', String(picks[active] === i));
-        write(button, scene.options[i].label);
-      });
-      write($('#scene-outcome'), selected ? selected.outcome : words.prompt);
-      const points = $('#scene-points');
-      points.hidden = !selected;
-      if (selected) write(points, format(words.points, args(selected.scores)));
-      next.hidden = !selected;
-      write(next, active < scenes.length - 1 ? words.next : missing >= 0 ? words.unfinished : words.compare);
-      const progress = !firstPlan ? format(words.progress, { n: picks.filter(value => value !== null).length })
-        : picks.some((choice, i) => firstPlan[i] !== choice) ? words.revised : words.saved;
-      write($('#plan-progress'), progress);
+      setting.value = value;
+      setting.setAttribute('aria-valuetext', Lab.L(scene.settings[value]));
+      write(settingValue, scene.settings[value]);
+      write(action, selected.label);
+      write(outcome, selected.outcome);
+      replay.style.visibility = active === 0 ? '' : 'hidden';
+      renderTotals();
+      write(progress, reportMessage);
+    }
+    function renderTotals() {
       const current = totals(picks);
       const previous = firstPlan && totals(firstPlan);
       metricCards.forEach((card, i) => {
         write(card.heading, card.measure);
         write(card.current, format(words.current, { n: current[i] }));
         card.fill.style.width = current[i] * 10 + '%';
-        card.previous.hidden = !previous;
-        if (previous) write(card.previous, format(words.first, { n: previous[i] }));
+        write(card.previous, previous ? format(words.first, { n: previous[i] }) : pair('', ''));
       });
     }
-    next.addEventListener('click', () => {
-      if (active < scenes.length - 1) open(active + 1, true);
-      else if (picks.includes(null)) open(picks.indexOf(null), true);
-      else $('#report-title').focus();
+    let reportMessage = pair('', '');
+    setting.addEventListener('pointerdown', stopDemo);
+    setting.addEventListener('input', () => {
+      stopDemo();
+      Lab.stopSpeech();
+      picks[active] = setting.valueAsNumber;
+      render();
+    });
+    replay.addEventListener('click', () => {
+      Lab.stopSpeech();
+      picks[0] = initialPlan[0];
+      render();
+      playDemo();
+    });
+    $('#save-plan').addEventListener('click', () => {
+      firstPlan = picks.slice();
+      reportMessage = words.saved;
+      render();
     });
     $('#reset-plan').addEventListener('click', () => {
       Lab.stopSpeech();
-      picks = Array(scenes.length).fill(null);
+      stopDemo();
+      picks = initialPlan.slice();
       firstPlan = null;
-      open(0, true);
+      reportMessage = words.reset;
+      render();
     });
+    if (!reducedMotion.matches) floor.dataset.demo = '';
+    const watchStage = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      watchStage.disconnect();
+      if (active === 0 && picks[0] === initialPlan[0]) playDemo();
+    }, { threshold: 0.25 });
+    watchStage.observe(floor);
 
     const readParts = node => Lab.readUnits(node)?.parts || [node.textContent.trim()];
     function read(elements) {
@@ -268,8 +336,7 @@
       advance(true);
     }
     $('#read-scene').addEventListener('click', () => {
-      read([sceneTitle, $('#scene-story'), ...optionButtons, $('#scene-outcome'), $('#scene-points'), $('#plan-progress'),
-        ...metricCards.flatMap(card => [card.heading, card.current, card.previous])]);
+      read([sceneTitle, sceneText.story, sceneText.caption, action, outcome, sceneText.model, sceneText.transfer]);
     });
 
     Lab.quiz(quizHost, quiz, { count: quiz.length });
@@ -331,6 +398,7 @@
         button.setAttribute('aria-pressed', String(button.dataset.lang === Lab.lang));
       });
       $('.lab-vpanel')?.remove();
+      window.LabPinyin?.refresh();
     });
 
     // Include the live results that the crawler cannot reach by stepping through one run.
@@ -339,9 +407,9 @@
     const quizFeedback = quiz.map(item => pair(
       Lab.UI.wrong.en + item.options[item.answer].en, Lab.UI.wrong.zh + item.options[item.answer].zh
     ));
-    const spokenFeedback = () => {
+    const spokenRows = texts => {
       const node = document.createElement('div');
-      return toRows([Lab.UI.right, ...quizFeedback]).flatMap(([text, lang]) => {
+      return toRows(texts).flatMap(([text, lang]) => {
         node.textContent = text;
         return readParts(node).map(part => [part, lang]);
       });
@@ -352,23 +420,32 @@
       ...Array.from({ length: quiz.length + 1 }, (_, s) => format(Lab.UI.done, { s, t: quiz.length }))
     ];
     const simulationContent = [
-      ...scenes.flatMap(scene => [scene.tab, scene.title, scene.story,
-        ...scene.options.flatMap(option => [option.label, option.outcome, format(words.points, args(option.scores))])]),
-      ...measures, words.chosen, words.open, words.prompt, words.next, words.unfinished, words.compare, words.saved, words.revised,
-      ...amounts.slice(0, scenes.length + 1).map(n => format(words.progress, { n })),
+      ...scenes.flatMap(scene => [scene.tab, scene.title, scene.story, scene.control, scene.hint,
+        scene.caption, scene.model, scene.transfer, ...scene.labels, ...scene.settings,
+        ...scene.options.flatMap(option => [option.label, option.outcome])]),
+      ...measures, words.sceneGroup, words.saved, words.reset,
       ...amounts.flatMap(n => [format(words.current, { n }), format(words.first, { n })])
     ];
     Lab.readAll(() => {
-      const staticRows = Lab.$$('[data-zh]').map(node => pair(node.dataset.en ?? node.textContent, node.dataset.zh));
-      const caption = Lab.readUnits($('.conduct-photo figcaption'));
-      return [
-        ...toRows([...staticRows, ...simulationContent, ...quizStatus, words.title, words.photoAlt, words.voice, Lab.UI.theme]),
-        ...spokenFeedback(),
-        ...(caption ? caption.parts.map(text => [text, caption.lang]) : [])
+      const staticRows = Lab.$$('[data-zh]').filter(node => !node.closest('[data-noread]'))
+        .map(node => pair(node.dataset.en ?? node.textContent, node.dataset.zh));
+      const template = document.createElement('template');
+      const plainText = html => {
+        template.innerHTML = html;
+        template.content.querySelectorAll('rt, rp').forEach(node => node.remove());
+        return template.content.textContent;
+      };
+      const htmlRows = Lab.$$('[data-zh-html]').filter(node => !node.closest('[data-noread]'))
+        .map(node => pair(plainText(node.dataset.enHtml), plainText(node.dataset.zhHtml)));
+      const rows = [
+        ...toRows([...staticRows, ...htmlRows, ...simulationContent, ...quizContent, ...quizStatus,
+          words.title, words.photoAlt, words.voice, Lab.UI.theme]),
+        ...spokenRows([...staticRows, ...htmlRows, ...simulationContent, ...quizContent, Lab.UI.right, ...quizFeedback])
       ];
+      return [...new Map(rows.map(row => [row.join('\n'), row])).values()];
     });
     if (window.Lab && Lab.collectAll && Lab.registerPool) {
-      Lab.registerPool(() => [...toRows([...quizContent, ...quizStatus]), ...spokenFeedback()]);
+      Lab.registerPool(() => [...toRows([...quizContent, ...quizStatus]), ...spokenRows([Lab.UI.right, ...quizFeedback])]);
     }
   });
 })();

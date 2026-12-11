@@ -2,194 +2,223 @@
   const { $, $$, L, UI } = Lab;
   const { pair, plan, cases, questions } = refusalContent;
   const copy = {
-    description: pair('Practice how to refuse a vape, alcohol, or an unknown supplement, get to safety, and ask for help.', '练习怎样拒绝电子烟、酒和来历不明的运动补剂，安全离开并求助。'),
+    description: pair('Watch a sports-day refusal, explore health risks, and rehearse how to leave and ask for help.', '看小林怎样在运动会上拒绝劝诱，了解健康风险，练习安全离开和求助。'),
     voice: pair('Read-aloud voice', '朗读声音'),
     unit: pair('Healthy choices and refusal skills', '健康行为与生活方式'),
-    missing: pair('Choose an answer in each group to test your plan.', '每组选一项，再检验计划。'),
-    reset: pair('Choices cleared for this chat.', '已清除本情境的选项。'),
-    solid: pair('Your plan covers a clear refusal, a safe place, and adult support. Check what the new message is asking you to do.', '你的计划包括明确拒绝、去安全的地方和找大人帮忙。再看看新消息想让你做什么。'),
-    revise: pair('You can adjust your starting choices above. Use the notes to check what your plan covers, then choose how to respond to the new message.', '上面的选择随时可以改。先看提示，检查计划有没有遗漏，再决定怎样应对新消息。'),
-    flagReady: pair('Covered', '已考虑'),
-    flagRevise: pair('Revise', '可改进'),
-    next: pair('Choose a response to the new message.', '请选一种应对新消息的做法。'),
-    complete: pair('This plan holds up. Try another chat to practice with a different kind of pressure.', '这份计划经得住考验。可以换个情境，练习应对另一种劝诱。'),
-    finish: pair('All three chats complete. See how you do in the quiz below.', '三个情境都练完了。试试下面的测验吧。'),
-    stillRevise: pair('That response helps. Revisit any steps above marked “Revise” to finish this chat.', '这一项做得合适。再看看上面标有“可改进”的步骤，完善这次的计划。'),
-    retry: pair('Try a different response to the new message.', '再选一种做法，看看怎样应对新消息更安全。'),
+    play: pair('Play', '播放'),
+    pause: pair('Pause', '暂停'),
+    replay: pair('Replay', '重播'),
     results: pair('See results', '查看成绩')
   };
-  const progressCopy = n => pair(`${n} of ${cases.length} chats complete`, `已完成 ${n} 个情境，共 ${cases.length} 个`);
-  const newState = () => ({ picks: plan.map(() => null), tested: false, follow: null, message: null });
-  const states = cases.map(newState);
-  let active = 0;
 
-  function write(el, words) {
-    const value = L(words);
-    if (el.dataset.copy !== value) {
-      el.textContent = value;
-      el.dataset.copy = value;
-    }
-  }
-
-  function choices(group, count, onPick) {
-    return Array.from({ length: count }, (_, index) => {
-      const label = document.createElement('label');
-      label.className = 'sr-option';
-      const input = document.createElement('input');
-      input.type = 'radio';
-      input.name = group;
-      input.value = index;
-      input.addEventListener('change', () => onPick(index));
-      const words = document.createElement('span');
-      label.append(input, words);
-      return { label, input, words };
+  function showVariant(nodes, index) {
+    nodes.forEach((node, i) => {
+      const current = i === index;
+      node.classList.toggle('is-current', current);
+      node.inert = !current;
+      node.setAttribute('aria-hidden', String(!current));
     });
   }
 
-  function selectCase(index) {
-    Lab.stopSpeech();
-    active = index;
-    render();
-    $('#case-title').focus();
+  function bilingual(element, words) {
+    element.dataset.en = words.en;
+    element.dataset.zh = words.zh;
+    element.textContent = L(words);
+    return element;
   }
 
+  // Reserve the tallest alternative in each slot, including wrapped text and pinyin.
+  function textSlot(host, alternatives) {
+    const nodes = alternatives.map(words => bilingual(document.createElement('p'), words));
+    host.append(...nodes);
+    return index => showVariant(nodes, index);
+  }
+
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const range = $('#route-range');
+  const play = $('#route-play');
+  const scenes = $$('[data-scene]');
+  const stops = $$('#route-map > span');
+  const route = $('#route-map');
+  const timelineLabels = stops.map(node => pair(node.textContent, node.dataset.zh));
+  let step = 0;
+  let timer;
+  let routeObserver;
+
+  function drawRoute() {
+    range.value = step + 1;
+    range.setAttribute('aria-valuetext', L(timelineLabels[step]));
+    $('#route-value').textContent = (step + 1) + ' / ' + scenes.length;
+    route.style.setProperty('--step', step);
+    stops.forEach((stop, index) => stop.classList.toggle('is-current', index === step));
+    showVariant(scenes, step);
+    const label = timer ? copy.pause : step === scenes.length - 1 ? copy.replay : copy.play;
+    play.textContent = L(label);
+  }
+
+  function stopRoute() {
+    clearInterval(timer);
+    timer = undefined;
+  }
+
+  function playRoute() {
+    if (step === scenes.length - 1) step = 0;
+    timer = setInterval(() => {
+      step += 1;
+      if (step === scenes.length - 1) stopRoute();
+      drawRoute();
+    }, 2600);
+    drawRoute();
+  }
+
+  range.addEventListener('focus', () => {
+    routeObserver?.disconnect();
+    if (!timer) return;
+    stopRoute();
+    drawRoute();
+  });
+  range.addEventListener('input', () => {
+    stopRoute();
+    step = Number(range.value) - 1;
+    drawRoute();
+  });
+  play.addEventListener('click', () => {
+    routeObserver?.disconnect();
+    if (timer) {
+      stopRoute();
+      drawRoute();
+    } else {
+      playRoute();
+    }
+  });
+  $('#read-route').addEventListener('click', () => {
+    routeObserver?.disconnect();
+    stopRoute();
+    drawRoute();
+    speak([...$$('.sr-offer p'), ...$$('p', scenes[step])]);
+  });
+  motion.addEventListener('change', () => {
+    if (motion.matches) {
+      stopRoute();
+      drawRoute();
+    }
+  });
+
+  const exhibitButtons = $$('[data-exhibit-pick]');
+  const exhibitScenes = $$('#exhibit-scenes [data-exhibit]');
+  const exhibitNotes = $$('#exhibit-explanations [data-exhibit]');
+  const lens = $('#claim-lens');
+  const clues = $$('.sr-clue');
+  function showExhibit(index) {
+    exhibitButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    showVariant(exhibitScenes, index);
+    showVariant(exhibitNotes, index);
+  }
+  function showEvidence(enabled) {
+    lens.setAttribute('aria-pressed', String(enabled));
+    clues.forEach(clue => {
+      clue.inert = !enabled;
+      clue.classList.toggle('is-current', enabled);
+      clue.setAttribute('aria-hidden', String(!enabled));
+    });
+  }
+  exhibitButtons.forEach((button, index) => button.addEventListener('click', () => showExhibit(index)));
+  lens.addEventListener('click', () => showEvidence(lens.getAttribute('aria-pressed') === 'false'));
+  showEvidence(false);
+
+  const help = $('#help-person');
+  const helpLines = $$('[data-help]');
+  help.addEventListener('change', () => showVariant(helpLines, Number(help.value)));
+
+  const states = cases.map(item => [...item.model]);
+  let active = 0;
   const caseButtons = cases.map((item, index) => {
-    const button = document.createElement('button');
-    button.className = 'sr-case';
+    const button = bilingual(document.createElement('button'), item.tab);
     button.type = 'button';
-    button.setAttribute('aria-controls', 'chat-messages plan-panel plan-review');
-    button.addEventListener('click', () => selectCase(index));
+    button.setAttribute('aria-controls', 'case-context case-offer case-follow chat-next plan-fields plan-notes');
+    button.addEventListener('click', () => {
+      Lab.stopSpeech();
+      active = index;
+      loadChoices();
+      renderChat();
+    });
     $('#case-choices').append(button);
     return button;
   });
+  const caseSlots = ['context', 'offer', 'follow'].map(key => textSlot($('#case-' + key), cases.map(item => item[key])));
+  const reply = textSlot($('#chat-reply'), plan[0].choices.map(item => item.label));
+  const destination = textSlot($('#chat-destination'), plan[1].choices.map(item => item.label));
+  const contact = textSlot($('#chat-contact'), plan[2].choices.map(item => item.label));
+  const nextMove = textSlot($('#chat-next'), cases.flatMap(item => item.options.map(option => option.label)));
 
-  const planFields = plan.map((group, index) => {
-    const field = document.createElement('fieldset');
-    const title = document.createElement('legend');
-    const options = choices(group.id, group.choices.length, pick => {
-      const state = states[active];
-      state.picks[index] = pick;
-      state.message = null;
-      render();
+  const followTitle = pair('After the new message', '收到新消息后');
+  const fields = [...plan.map(item => item.label), followTitle].map((title, index) => {
+    const field = document.createElement('div');
+    const input = document.createElement('select');
+    input.id = 'plan-step-' + index;
+    const label = bilingual(document.createElement('label'), title);
+    label.htmlFor = input.id;
+    input.addEventListener('change', () => {
+      states[active][index] = Number(input.value);
+      renderChat();
     });
-    field.append(title, ...options.map(option => option.label));
+    field.append(label, input);
     $('#plan-fields').append(field);
 
-    const check = document.createElement('li');
-    check.className = 'sr-check';
-    const name = document.createElement('h4');
-    const flag = document.createElement('span');
-    flag.className = 'sr-check-flag';
-    const note = document.createElement('p');
-    check.append(flag, name, note);
-    $('#plan-checks').append(check);
-    return { title, options, check, name, flag, note };
+    const note = document.createElement('li');
+    const heading = bilingual(document.createElement('h4'), title);
+    const stack = document.createElement('div');
+    stack.className = 'sr-stack';
+    note.append(heading, stack);
+    $('#plan-notes').append(note);
+
+    const alternatives = plan[index]?.choices ?? cases.flatMap(item => item.options);
+    return { input, writeNote: textSlot(stack, alternatives.map(item => item.note)) };
   });
 
-  const followOptions = choices('follow', cases[0].options.length, pick => {
-    states[active].follow = pick;
-    render();
-  });
-  $('#follow-options').append(...followOptions.map(option => option.label));
-
-  function planReady(state) {
-    return plan.every((group, index) => group.choices[state.picks[index]]?.safe);
-  }
-
-  function caseReady(state, index) {
-    return state.tested && planReady(state) && cases[index].options[state.follow]?.safe;
-  }
-
-  function renderOptions(elements, options, current) {
-    elements.forEach(({ input, words }, i) => {
-      input.checked = i === current;
-      write(words, options[i].label);
+  function renderChat() {
+    const picks = states[active];
+    const offset = active * cases[0].options.length;
+    caseButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === active)));
+    caseSlots.forEach(update => update(active));
+    reply(picks[0]);
+    destination(picks[1]);
+    contact(picks[2]);
+    nextMove(offset + picks[3]);
+    fields.forEach(({ input, writeNote }, index) => {
+      input.value = picks[index];
+      writeNote(picks[index] + (index === plan.length ? offset : 0));
     });
   }
 
-  function render() {
-    const current = cases[active];
-    const state = states[active];
-    const readyCount = states.filter(caseReady).length;
-    caseButtons.forEach((button, index) => {
-      write(button, cases[index].tab);
-      button.setAttribute('aria-pressed', String(index === active));
-      button.dataset.done = String(Boolean(caseReady(states[index], index)));
+  function loadChoices() {
+    fields.forEach(({ input }, index) => {
+      const choices = plan[index]?.choices ?? cases[active].options;
+      input.replaceChildren(...choices.map((item, value) => new Option(L(item.short), value)));
     });
-    write($('#case-progress'), progressCopy(readyCount));
-    write($('#case-title'), current.title);
-    write($('#case-context'), current.context);
-    write($('#case-offer'), current.offer);
-    write($('#chat-reply'), plan[0].choices[state.picks[0]]?.label);
-    $('#reply-bubble').hidden = state.picks[0] === null;
-    write($('#case-follow'), current.follow);
-    write($('#plan-message'), state.message);
-
-    planFields.forEach(({ title, options, check, name, flag, note }, index) => {
-      const group = plan[index];
-      const picked = group.choices[state.picks[index]];
-      write(title, group.label);
-      renderOptions(options, group.choices, state.picks[index]);
-      check.dataset.tone = picked?.safe ? 'good' : 'revisit';
-      write(name, group.label);
-      write(flag, picked?.safe ? copy.flagReady : copy.flagRevise);
-      write(note, picked?.note);
-    });
-
-    $('#plan-review').hidden = !state.tested;
-    write($('#review-summary'), planReady(state) ? copy.solid : copy.revise);
-    write($('#follow-question'), current.question);
-    renderOptions(followOptions, current.options, state.follow);
-    const response = current.options[state.follow];
-    const outcome = !response ? copy.next : !response.safe ? copy.retry :
-      !planReady(state) ? copy.stillRevise : readyCount === cases.length ? copy.finish : copy.complete;
-    const feedback = $('#follow-feedback');
-    write(feedback, response ? pair(`${response.note.en} ${outcome.en}`, `${response.note.zh}${outcome.zh}`) : outcome);
-    feedback.dataset.tone = state.follow === null ? '' : caseReady(state, active) ? 'good' : 'revisit';
-    $('#to-quiz').hidden = readyCount !== cases.length;
   }
-
-  $('#test-plan').addEventListener('click', () => {
-    Lab.stopSpeech();
-    const state = states[active];
-    const missing = state.picks.indexOf(null);
-    if (missing !== -1) {
-      state.message = copy.missing;
-      render();
-      planFields[missing].options[0].input.focus();
-      return;
-    }
-    state.tested = true;
-    state.message = null;
-    render();
-    $('#review-title').focus();
-  });
 
   $('#reset-case').addEventListener('click', () => {
     Lab.stopSpeech();
-    states[active] = newState();
-    states[active].message = copy.reset;
-    render();
-    planFields[0].options[0].input.focus();
+    states[active] = [...cases[active].model];
+    renderChat();
   });
 
-  $('#next-case').addEventListener('click', () => {
-    const nextIncomplete = states.findIndex((state, index) => index !== active && !caseReady(state, index));
-    selectCase(nextIncomplete === -1 ? (active + 1) % cases.length : nextIncomplete);
-  });
-
-  const clean = text => text.replace(/[\p{Extended_Pictographic}️▶↺]/gu, '').trim();
-  function plain(el) {
-    const clone = el.cloneNode(true);
-    $$('rt, rp, .py', clone).forEach(node => node.remove());
+  const clean = value => value.replace(/[\p{Extended_Pictographic}️▶↺]/gu, '').trim();
+  function plain(element) {
+    const clone = element.cloneNode(true);
+    $$('rt, rp, .py, [data-noread]', clone).forEach(node => node.remove());
     return clone.textContent.trim();
   }
-  function readRows(nodes) {
-    return nodes.filter(el => el.getClientRects().length).flatMap(el => {
-      const unit = Lab.readUnits(el);
-      return (unit?.parts ?? [clean(plain(el))]).filter(Boolean).map(part => [part, Lab.lang]);
+
+  function readRows(nodes, visibleOnly = true) {
+    return nodes.filter(element => !element.closest('[data-noread]') &&
+      (!visibleOnly || (element.getClientRects().length && !element.closest('[inert]')))).flatMap(element => {
+      const unit = Lab.readUnits(element);
+      return (unit?.parts ?? [clean(plain(element))]).filter(Boolean).map(part => [part, Lab.lang]);
     });
   }
+
   function speak(nodes) {
     const lines = readRows(nodes);
     Lab.stopSpeech();
@@ -201,42 +230,24 @@
     };
     advance(true);
   }
-  const chatNodes = () => $$('#case-title, #chat-messages p, #follow-message p');
-  const planNodes = () => $$('#case-progress, #plan-title, #plan-fields legend, #plan-fields label, #plan-message');
-  const reviewNodes = () => $$('#review-title, #review-summary, #follow-message p, #plan-checks h4, .sr-check-flag, #plan-checks p, #follow-question, #follow-options label, #follow-feedback');
+
+  const chatNodes = () => $$('#chat-heading, .sr-chat p');
+  const noteNodes = () => $$('#practice-notes-title, #plan-notes h4, #plan-notes p');
   $('#read-chat').addEventListener('click', () => speak(chatNodes()));
-  $('#read-plan').addEventListener('click', () => speak(planNodes()));
-  $('#read-review').addEventListener('click', () => speak(reviewNodes()));
+  $('#read-plan').addEventListener('click', () => speak(noteNodes()));
 
   const quiz = $('#refusal-quiz');
-  const quizNodes = () => $$('.qtext small, .qtext, .opt, .feedback, .explain, .qnext', quiz);
-  const rows = texts => texts.filter(Boolean).flatMap(words => [[words.en, 'en'], [words.zh, 'zh']]);
-  const format = (text, values) => pair(...['en', 'zh'].map(lang => text[lang].replace(/\{(\w+)\}/g, (_, field) => values[field])));
+  const quizNodes = () => $$('.qtext, .opt, .feedback, .explain, .qnext', quiz);
+  const rows = texts => texts.flatMap(words => [[words.en, 'en'], [words.zh, 'zh']]);
+  const format = (words, values) => pair(...['en', 'zh'].map(lang =>
+    words[lang].replace(/\{(\w+)\}/g, (_, field) => values[field])));
 
   Lab.ready(() => {
-    const topic = Lab.subject?.all.find(item => item.id === document.body.dataset.topic);
-    const footerNote = $('.lab-footer > p');
-    if (!Lab.topic && topic) {
-      // A direct preview still uses the lesson's identity while the catalog entry is pending.
-      Lab.topic = topic;
-      const crumb = document.createElement('span');
-      crumb.className = 't';
-      const title = document.createElement('span');
-      title.dataset.zh = topic.zh;
-      title.textContent = topic.en;
-      crumb.append('/ ', title);
-      $('.lab-nav .crumb').append(crumb);
-      const back = document.createElement('a');
-      back.href = '../index.html#health';
-      back.className = 'sr-text-link';
-      back.setAttribute('data-lab-link', '');
-      back.dataset.zh = '浏览健康主题';
-      back.textContent = 'Browse health topics';
-      footerNote.before(back);
+    const footer = $('.lab-footer > p');
+    if (!Lab.topic) {
+      footer.textContent = copy.unit.en;
+      footer.dataset.zh = copy.unit.zh;
     }
-    footerNote.textContent = copy.unit.en;
-    footerNote.dataset.zh = copy.unit.zh;
-
     const photoAlts = $$('img[data-zh-alt]').map(img => [img, pair(img.alt, img.dataset.zhAlt)]);
     Lab.quiz(quiz, questions, { count: questions.length });
     const question = $('.qtext', quiz);
@@ -249,11 +260,11 @@
     feedback.setAttribute('aria-describedby', explain.id);
 
     function syncQuiz() {
-      feedback.dataset.tone = $('.opt.wrong', quiz) ? 'revisit' : 'good';
       if (feedback.textContent && $('small', question)?.textContent === Lab.fmt(UI.q, { n: questions.length, t: questions.length })) {
         next.textContent = L(copy.results);
       }
     }
+
     quiz.addEventListener('click', event => {
       if (event.target.closest('.opt')) {
         Lab.stopSpeech();
@@ -268,7 +279,9 @@
     $('#read-quiz').addEventListener('click', () => speak(quizNodes()));
 
     Lab.onLang(() => {
-      render();
+      drawRoute();
+      loadChoices();
+      renderChat();
       syncQuiz();
       $('meta[name="description"]').content = L(copy.description);
       photoAlts.forEach(([img, alt]) => { img.alt = L(alt); });
@@ -279,45 +292,58 @@
       theme.title = L(UI.theme);
       theme.setAttribute('aria-label', theme.title);
       $('.lab-nav .home').setAttribute('aria-label', L(UI.home));
-      $('.lab-nav .crumb a')?.setAttribute('aria-label', L(Lab.subject));
+      if (Lab.subject) $('.lab-nav .crumb a')?.setAttribute('aria-label', L(Lab.subject));
       const crumb = $('.lab-nav .crumb .t');
       if (crumb) crumb.title = L(Lab.topic);
       $$('.lab-lang button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === Lab.lang)));
+      window.LabPinyin?.refresh();
+      document.documentElement.classList.remove('sr-initializing');
     });
 
     Lab.readAll(() => {
-      const collapsed = $$('main details:not([open])');
-      collapsed.forEach(detail => { detail.open = true; });
+      const closed = $$('main details:not([open])');
+      closed.forEach(detail => { detail.open = true; });
       try {
-        return [...Lab.blockTexts(document), ...readRows([...chatNodes(), ...planNodes(), ...reviewNodes(), ...quizNodes()])];
+        return [...Lab.blockTexts(document), ...readRows([...chatNodes(), ...noteNodes(), ...quizNodes()])];
       } finally {
-        collapsed.forEach(detail => { detail.open = false; });
+        closed.forEach(detail => { detail.open = false; });
       }
     });
+
     Lab.readAll(() => rows([
-      ...$$('[data-zh]').map(el => pair((el.dataset.en ?? plain(el)).trim(), el.dataset.zh)),
-      ...photoAlts.map(([, alt]) => alt), copy.voice, UI.theme, pair('EN', '中文'), pair('', '拼'),
+      ...$$('[data-zh]').filter(el => !el.closest('[data-noread]')).map(el =>
+        pair((el.dataset.en ?? plain(el)).trim(), el.dataset.zh)),
+      ...$$('[data-zh-plain]').map(el => pair(el.dataset.enHtml.trim(), el.dataset.zhPlain)),
+      ...photoAlts.map(([, alt]) => alt),
       ...Object.values(copy),
-      ...Array.from({ length: cases.length + 1 }, (_, n) => progressCopy(n)),
-      ...plan.flatMap(group => [group.label, ...group.choices.flatMap(option => [option.label, option.note])]),
-      ...cases.flatMap(({ tab, title, context, offer, follow, question: prompt, options }) =>
-        [tab, title, context, offer, follow, prompt, ...options.flatMap(option => {
-          const outcomes = option.safe ? [copy.stillRevise, copy.complete, copy.finish] : [copy.retry];
-          return [option.label, option.note, ...outcomes.map(outcome => pair(`${option.note.en} ${outcome.en}`, `${option.note.zh}${outcome.zh}`))];
-        })])
+      ...plan.flatMap(item => item.choices.map(option => option.short)),
+      ...cases.flatMap(item => item.options.map(option => option.short))
     ]));
 
-    if (Lab.collectAll && Lab.registerPool) {
+    Lab.registerPool(() => {
       const total = questions.length;
+      const alternatives = $$('.sr-scenes p, .sr-clue p, #exhibit-explanations p, #help-line p');
       const clips = rows([
         UI.right, UI.nextQ, UI.again, copy.results,
-        ...questions.flatMap(({ q, options, answer, explain: rationale }) => [
-          q, ...options, rationale, pair(UI.wrong.en + options[answer].en, UI.wrong.zh + options[answer].zh)
+        ...questions.flatMap(({ q, options, answer, explain: reason }) => [
+          q, ...options, reason, pair(UI.wrong.en + options[answer].en, UI.wrong.zh + options[answer].zh)
         ]),
         ...Array.from({ length: total }, (_, i) => format(UI.q, { n: i + 1, t: total })),
         ...Array.from({ length: total + 1 }, (_, s) => format(UI.done, { s, t: total }))
       ]);
-      Lab.registerPool(clips.flatMap(([text, lang]) => [[text, lang], [clean(text), lang]]));
+      return [
+        ...readRows([...alternatives, ...chatNodes(), ...noteNodes()], false),
+        ...clips.flatMap(([value, lang]) => [[value, lang], [clean(value), lang]])
+      ];
+    });
+
+    if (!motion.matches) {
+      routeObserver = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        routeObserver.disconnect();
+        if (!motion.matches) playRoute();
+      }, { threshold: 0.3 });
+      routeObserver.observe($('.sr-track'));
     }
   });
 })();

@@ -1,42 +1,42 @@
 const refusalContent = (() => {
   const pair = (en, zh) => ({ en, zh });
-  const choice = (label, note, safe = false) => ({ label, note, safe });
+  const choice = (short, label, note) => ({ short, label, note });
 
   const plan = [
     {
       id: 'reply',
-      label: pair('What will you say?', '你会怎么回答？'),
+      label: pair('Reply', '回复'),
       choices: [
-        choice(pair('“No, thanks. I’m going back to the track.”', '“不了，谢谢。我先回跑道那边了。”'),
-          pair('You make your decision clear and say where you’re going.', '你已经说清了自己的决定，也说明了要去哪里。'), true),
-        choice(pair('“Maybe later. Ask me after the race.”', '“等会儿再说吧，比完赛再问我。”'),
-          pair('“Maybe later” invites another offer. Try a brief, firm no, or leave right away if you feel unsafe.', '“等会儿再说”容易让对方继续劝。可以简短、明确地拒绝。要是觉得不安全，就直接离开。')),
-        choice(pair('“No. Please stop asking.”', '“我不试，请别再劝我了。”'),
-          pair('You set a clear boundary. One short sentence can be enough.', '你明确说出了自己的底线。一句简短的拒绝就可以了。'), true)
+        choice(pair('A clear no and an exit', '说明拒绝并离开'), pair('“No, thanks. I’m going back to the track.”', '“不了，谢谢。我先回跑道那边了。”'),
+          pair('You make your decision clear and say where you’re going.', '你已经说清了自己的决定，也说明了要去哪里。')),
+        choice(pair('Maybe after the race', '比完赛再说'), pair('“Maybe later. Ask me after the race.”', '“等会儿再说吧，比完赛再问我。”'),
+          pair('“Maybe later” leaves the offer open. A firm no closes it. Leave right away if you feel unsafe.', '“等会儿再说”容易让对方继续劝。可以简短、明确地拒绝。要是觉得不安全，就直接离开。')),
+        choice(pair('No, and stop asking', '请对方别再劝'), pair('“No. Please stop asking.”', '“我不试，请别再劝我了。”'),
+          pair('You set a clear boundary. One short sentence can be enough.', '你明确说出了自己的底线。一句简短的拒绝就可以了。'))
       ]
     },
     {
       id: 'exit',
-      label: pair('Where will you go?', '你会去哪里？'),
+      label: pair('Where to go', '去哪里'),
       choices: [
-        choice(pair('Wait in the same spot and hope the offers stop.', '留在原地，等对方不再劝。'),
+        choice(pair('Wait where you are', '留在原地'), pair('Wait in the same spot and hope the offers stop.', '留在原地，等对方不再劝。'),
           pair('If the pressure continues, move toward a supervised place where you can get help.', '如果对方继续劝，就去有大人在场、能得到帮助的地方。')),
-        choice(pair('Go to the staffed sign-in table by the track.', '去跑道旁有工作人员的签到处。'),
-          pair('You have a specific destination where adults can help.', '你想好了要去哪里，到了那里就能向大人求助。'), true),
-        choice(pair('Ask a supportive friend to walk with you to the staffed sign-in table.', '请愿意支持你的朋友陪你去有工作人员的签到处。'),
-          pair('A friend can walk with you, and there are adults at your destination.', '朋友可以陪你一起去，到了签到处还能找大人帮忙。'), true)
+        choice(pair('Go to the sign-in table', '去签到处'), pair('Go to the staffed sign-in table by the track.', '去跑道旁有工作人员的签到处。'),
+          pair('The staffed table puts trusted adults within reach.', '签到处有工作人员，可以向可信任的大人求助。')),
+        choice(pair('Bring a friend to the table', '请朋友陪着去签到处'), pair('Ask a supportive friend to walk with you to the staffed sign-in table.', '请愿意支持你的朋友陪你去有工作人员的签到处。'),
+          pair('A friend can walk with you, and there are adults at your destination.', '朋友可以陪你一起去，到了签到处还能找大人帮忙。'))
       ]
     },
     {
       id: 'support',
-      label: pair('Who can help?', '谁能帮你？'),
+      label: pair('Who to contact', '联系谁'),
       choices: [
-        choice(pair('Message a parent or caregiver and say where you are.', '给家长或监护人发消息，告诉对方你在哪里。'),
-          pair('A trusted adult who knows your location can help you work out what to do next.', '可信任的大人知道你在哪里，就能帮你想下一步怎么办。'), true),
-        choice(pair('Privately tell a trusted adult at the sign-in table what happened.', '把事情经过单独告诉签到处一位可信任的大人。'),
-          pair('You have someone nearby who can help you handle the pressure and stay safe.', '你找到了就在附近、能帮你应对劝诱并保障安全的人。'), true),
-        choice(pair('Rely on the same chat group to settle it.', '只靠群里的人解决这件事。'),
-          pair('The group may keep pushing. Pick a trusted adult outside the chat whom you can contact privately.', '群里的人可能还会继续劝。想一想群外有哪位可信任的大人，可以私下联系。'))
+        choice(pair('Message a caregiver', '给监护人发消息'), pair('Message a parent or caregiver and say where you are.', '给家长或监护人发消息，告诉对方你在哪里。'),
+          pair('A trusted adult who knows your location can help you work out what to do next.', '可信任的大人知道你在哪里，就能帮你想下一步怎么办。')),
+        choice(pair('Tell an adult at the table', '告诉签到处的大人'), pair('Privately tell a trusted adult at the sign-in table what happened.', '把事情经过单独告诉签到处一位可信任的大人。'),
+          pair('You have someone nearby who can help you handle the pressure and stay safe.', '你找到了就在附近、能帮你应对劝诱并保障安全的人。')),
+        choice(pair('Ask the chat group', '找群里的人解决'), pair('Rely on the same chat group to settle it.', '只靠群里的人解决这件事。'),
+          pair('The group may keep pushing. A private message to a trusted adult can get you help.', '群里的人可能还会继续劝。可以私下联系群外一位可信任的大人。'))
       ]
     }
   ];
@@ -44,49 +44,46 @@ const refusalContent = (() => {
   const cases = [
     {
       tab: pair('Vape', '电子烟'),
-      title: pair('By the equipment shed', '器材室旁'),
+      model: [0, 1, 1, 1],
       context: pair('The first race starts soon. You’re next to the equipment shed. Event staff are at the sign-in table.', '第一场比赛快开始了。你在器材室旁，活动工作人员在签到处。'),
       offer: pair('“Want a puff? It’s fruit-flavored. Everyone on the relay team is trying it.”', '“要不要吸一口？水果味的。接力队的人都在试。”'),
       follow: pair('“It’s just flavored mist. Come around the back where it’s quieter.”', '“就是带点味道的雾。到后面来吧，那边安静。”'),
-      question: pair('The message adds a safety claim and asks you to move. What would you do next?', '对方说它没什么危险，还让你换个地方。接下来你会怎么做？'),
       options: [
-        choice(pair('Follow them around the back and ask to see the vape.', '跟到器材室后面，看看那支电子烟。'),
-          pair('You can refuse without seeing the device. Keep to a supervised area and get support if the pressure continues.', '不用看到烟具也能拒绝。去有大人在场的地方，对方继续劝时就找人帮忙。')),
-        choice(pair('Keep your distance, go to the staffed table, and tell a trusted adult about the offer.', '和对方保持距离，去有工作人员的签到处，把这件事告诉可信任的大人。'),
-          pair('“Flavored mist” plays down the risk. Vape aerosol can carry harmful substances. Heading to the staffed table puts help within reach.', '“带点味道的雾”是在淡化风险。电子烟的气溶胶可能含有有害物质。去签到处就能找人帮忙。'), true),
-        choice(pair('Trust the claim because several teammates are trying it.', '既然几个队友都在试，就相信对方的说法。'),
+        choice(pair('Go behind the shed', '去器材室后面'), pair('Follow them around the back and ask to see the vape.', '跟到器材室后面，看看那支电子烟。'),
+          pair('Behind the shed, help may be farther away. The staffed table gives you a place to go.', '器材室后面可能不容易找到人帮忙。可以去有工作人员的签到处。')),
+        choice(pair('Head for the staffed table', '走向有工作人员的签到处'), pair('Keep your distance, go to the staffed table, and tell a trusted adult about the offer.', '和对方保持距离，去有工作人员的签到处，把这件事告诉可信任的大人。'),
+          pair('“Flavored mist” plays down the risk. Vape aerosol can carry harmful substances. Heading to the staffed table puts help within reach.', '“带点味道的雾”是在淡化风险。电子烟的气溶胶可能含有有害物质。去签到处就能找人帮忙。')),
+        choice(pair('Go along with the team', '跟着队友做'), pair('Trust the claim because several teammates are trying it.', '既然几个队友都在试，就相信对方的说法。'),
           pair('A teammate’s choice gives you no evidence about the contents. The safer move is to decline and leave.', '队友试过，也说明不了里面有什么。拒绝并离开更安全。'))
       ]
     },
     {
       tab: pair('Alcohol', '酒精饮料'),
-      title: pair('After the relay', '接力赛结束后'),
+      model: [2, 2, 0, 2],
       context: pair('A group is celebrating near the stands. You can still reach the staffed sign-in table by the track.', '一群人在看台附近庆祝。你还可以去跑道旁有工作人员的签到处。'),
       offer: pair('“We mixed some alcohol into the punch. Have a cup to celebrate with us!”', '“果汁里兑了点酒。喝一杯，跟我们一起庆祝吧！”'),
       follow: pair('“It hardly tastes like alcohol. If you’re really with us, stay for one cup.”', '“几乎喝不出酒味。真把我们当朋友，就留下喝一杯。”'),
-      question: pair('They’re making drinking a condition for joining in. What could you do?', '对方把喝酒当成一起庆祝的条件。你可以怎么办？'),
       options: [
-        choice(pair('Stay and take a sip to show you’re part of the group.', '留下来喝一小口，表示自己和大家是一伙的。'),
-          pair('You can be part of a group without drinking. Leave the pressure and check in with a trusted adult if you need help.', '和大家在一起，用不着靠喝酒来证明。离开被劝酒的地方，需要时就找可信任的大人帮忙。')),
-        choice(pair('Taste the punch to check how much alcohol is in it.', '尝一口，看看加了多少酒。'),
-          pair('Sweetness can hide the taste of alcohol. An offer involving pressure or an unknown drink is a good time to step away.', '甜味可能盖过酒味。遇到劝酒或来历不明的饮料，可以直接走开。')),
-        choice(pair('Repeat your no if it feels safe, then leave and check in with a trusted adult.', '如果觉得安全，可以再拒绝一次，然后离开并联系可信任的大人。'),
-          pair('You keep your boundary even when someone questions your loyalty. Leaving and checking in helps you get support.', '别人拿友情来劝酒，你还是可以坚持自己的决定。离开并联系可信任的大人，就能得到支持。'), true)
+        choice(pair('Stay and take a sip', '留下尝一口'), pair('Stay and take a sip to show you’re part of the group.', '留下来喝一小口，表示自己和大家是一伙的。'),
+          pair('A sip still contains alcohol. You can step away and find a trusted adult.', '喝一小口也会摄入酒精。你可以走开，去找可信任的大人。')),
+        choice(pair('Taste it to check', '尝一口来判断'), pair('Taste the punch to check how much alcohol is in it.', '尝一口，看看加了多少酒。'),
+          pair('Sweetness can hide the taste of alcohol. You can step away when someone pressures you to drink.', '甜味可能盖过酒味。遇到劝酒或来历不明的饮料，可以直接走开。')),
+        choice(pair('Repeat the no and leave', '再次拒绝，然后离开'), pair('Repeat your no if it feels safe, then leave and check in with a trusted adult.', '如果觉得安全，可以再拒绝一次，然后离开并联系可信任的大人。'),
+          pair('You keep your boundary even when someone questions your loyalty. Leaving and checking in helps you get support.', '别人拿友情来劝酒，你还是可以坚持自己的决定。离开并联系可信任的大人，就能得到支持。'))
       ]
     },
     {
       tab: pair('Sports supplement', '运动补剂'),
-      title: pair('Before the final', '决赛开始前'),
+      model: [0, 1, 1, 0],
       context: pair('Someone has brought an unlabeled packet to the track. They say it’s a sports supplement. The sign-in table is open.', '有人把一包没有标签的东西带到跑道旁，说那是运动补剂。签到处还有工作人员。'),
       offer: pair('“My friend says this powder makes you faster. Take some before the final.”', '“我朋友说这粉末喝了能跑得更快。决赛前来一点吧。”'),
       follow: pair('A new version of the product ad says “All natural. Approved for every sport.” It still gives no ingredient list or source for the claim.', '对方发来改过的广告，上面写着“全天然，所有项目都能用”，还是没有成分表，也没说这个结论是谁认定的。'),
-      question: pair('What would help you check the claim and stay safe?', '怎样才能在保证安全的前提下核实这项宣传？'),
       options: [
-        choice(pair('Leave the powder alone. Ask a trusted adult to help you check the claim and find the official rules.', '别碰来路不明的粉末，找可信任的大人一起查证广告说法和正式比赛规则。'),
-          pair('The ad gives no reliable way to identify the powder or confirm its claim. A health professional can explain supplement risks, and the event organizer can explain its rules.', '光凭广告无法确认粉末的成分，也无法证实宣传。医务人员可以解释补剂的风险，赛事主办方可以说明比赛规则。'), true),
-        choice(pair('Trust “all natural” and take a smaller amount.', '相信“全天然”的宣传，少用一点。'),
-          pair('“Natural” says little about safety. An unlabeled product can have unknown or unlisted ingredients.', '“天然”不能说明安全。没有标签的产品可能含有你不知道的成分。')),
-        choice(pair('Share the updated ad as proof that it’s allowed.', '把新版广告转给大家，证明比赛允许使用。'),
+        choice(pair('Leave it and check the claim', '先别用，再核实'), pair('Leave the powder alone. Ask a trusted adult to help you check the claim and find the official rules.', '别碰来路不明的粉末，找可信任的大人一起查证广告说法和正式比赛规则。'),
+          pair('The ad gives no reliable way to identify the powder or confirm its claim. Ask a health professional about risks. The event organizer can explain its rules.', '光凭广告无法确认粉末的成分，也无法证实宣传。医务人员可以解释补剂的风险，赛事主办方可以说明比赛规则。')),
+        choice(pair('Try a smaller amount', '少用一点'), pair('Trust “all natural” and take a smaller amount.', '相信“全天然”的宣传，少用一点。'),
+          pair('“Natural” says little about safety. Without a label, you have no ingredient list to check.', '“天然”不能说明安全。没有标签，就没有成分表可核对。')),
+        choice(pair('Share the ad as proof', '把广告当证据转发'), pair('Share the updated ad as proof that it’s allowed.', '把新版广告转给大家，证明比赛允许使用。'),
           pair('The ad supplies an unverified claim. Check the product and the rules with independent sources before relying on it.', '广告里的说法还没有核实。请通过独立、可靠的渠道查清产品信息和比赛规则。'))
       ]
     }

@@ -6,7 +6,6 @@
   const rows = texts => texts.flatMap(({ en, zh }) => [[en, 'en'], [zh, 'zh']]);
   const format = (template, values) => template.replace(/\{(\w+)\}/g, (_, name) => values[name]);
 
-  const chooseFirst = pair('Choose an option, then check it.', '请先选择一项，再核对。');
   const roles = {
     library: pair('Library staff responsible for the entrance', '负责入口管理的图书馆工作人员'),
     agency: pair('The administrative agency authorized to enforce the rule', '依法有权执行该规定的行政机关'),
@@ -14,58 +13,6 @@
     lawmakers: pair('The body with the power to amend the rule', '有权修改该规定的立法机关'),
     commenters: pair('Readers voting in the library’s online comments', '在图书馆留言区投票的读者')
   };
-  const situations = [
-    {
-      title: pair('Keep the entrance clear', '保持入口畅通'),
-      story: pair('A visitor reaches the library and finds a cart blocking the signed accessible entrance. Who can check the entrance and arrange to clear the cart now?', '一位读者来到图书馆，发现有无障碍标识的入口被推车堵住了。谁可以马上查看情况并安排移开推车？'),
-      choices: ['library', 'lawmakers', 'review'],
-      answer: 'library',
-      right: pair('Correct. Library staff can arrange to move the cart and keep the entrance clear. That puts the existing rule into practice.', '答对了！图书馆工作人员可以安排移开推车、保持入口畅通。这是在落实已经生效的规定。'),
-      retry: pair('Try again. Look for the people who can take care of the entrance right now.', '再试一次。想想谁能马上到现场处理。')
-    },
-    {
-      title: pair('Investigate a possible violation', '调查可能的违法行为'),
-      story: pair('Reports of blocked access keep coming in. Who can investigate under the rule and, if there is a legal basis, start the penalty process?', '陆续有人反映入口被堵。谁可以依法调查，并在有法定依据时启动处罚程序？'),
-      choices: ['review', 'agency', 'library'],
-      answer: 'agency',
-      right: pair('Correct. The authorized agency checks the evidence and follows the legal procedure before deciding whether it can impose a penalty.', '答对了！有管辖权的行政机关要核查证据、遵守法定程序，再决定是否可以作出处罚。'),
-      retry: pair('Try again. Who has enforcement authority under the rule?', '再试一次。谁依法拥有执法权限？')
-    },
-    {
-      title: pair('Ask for formal review', '依法申请审查'),
-      story: pair('Suppose the agency has issued a penalty. The written decision lists administrative reconsideration as a remedy. Who can formally review the penalty through that route?', '假设行政机关已作出处罚，书面决定列明了行政复议这一救济途径。走这条途径，应当向谁申请审查处罚决定？'),
-      choices: ['commenters', 'lawmakers', 'review'],
-      answer: 'review',
-      right: pair('Correct. The library can apply to the named administrative reconsideration authority within the applicable time limit. A people’s court can hear an administrative lawsuit where the law allows it.', '答对了！图书馆可以在法定期限内向决定书载明的复议机关申请行政复议。符合法定条件时，也可依法向人民法院提起行政诉讼。'),
-      retry: pair('Try again. Look for the body that can formally review this decision through administrative reconsideration.', '再试一次。找出能通过行政复议正式审查这项决定的机关。')
-    }
-  ];
-  const gap = {
-    choices: ['agency', 'lawmakers', 'commenters'],
-    answer: 'lawmakers',
-    right: pair('Correct. The lawmaking body can study repair cases, hear from people who use accessible entrances and library staff, and consider a clear temporary-service requirement.', '答对了！有立法权的机关可以调查维修案例，听取使用无障碍入口的人和图书馆工作人员的意见，并研究怎样明确临时服务要求。'),
-    retry: pair('Try again. A recurring gap calls for a change to the rule that applies to all libraries. Who has the power to consider that change?', '再试一次。这是多家图书馆反复遇到的情况，需要考虑修改共同适用的规定。谁有这项权限？')
-  };
-  const progressLabel = pair('Situation {n} of {t}', '第 {n} 项，共 {t} 项');
-  const compare = [
-    {
-      label: pair('Both safeguards are missing.', '两项程序保障都缺失。'),
-      reason: pair('The library cannot see the grounds for the proposed penalty or present its record. At this point the agency must hold off and complete the required steps.', '图书馆既不了解拟处罚的理由，也无法提交记录。行政机关应当暂缓决定，补做法定程序。')
-    },
-    {
-      label: pair('The chance to respond is missing.', '缺少陈述和申辩的机会。'),
-      reason: pair('The library knows the grounds, but its record goes unexamined. The agency must hear the response and recheck the evidence before deciding.', '图书馆已经知道拟处罚的理由，但记录还没有得到复核。行政机关应当先听取陈述和申辩，复核证据，再作出决定。')
-    },
-    {
-      label: pair('Advance notice is missing.', '缺少事先告知。'),
-      reason: pair('The library can speak, but it does not know what evidence or legal grounds it needs to address. The agency must give notice before deciding and give the library a chance to respond to it.', '图书馆可以说明情况，却不知道需要针对哪些证据和法律依据作出回应。行政机关应当先告知，再给图书馆回应的机会。')
-    },
-    {
-      label: pair('Both safeguards are in place.', '两项程序保障都已落实。'),
-      reason: pair('The library can respond to the grounds for the proposed penalty, and the agency can test the photo against the record. The evidence and law still determine the outcome.', '图书馆可以针对拟处罚的理由作出回应，行政机关也可以对照照片和记录核实情况。处理结果仍取决于证据和法律依据。')
-    }
-  ];
-
   const questions = [
     {
       q: pair('Who can change the wording of the public-access rule through the required procedures?', '谁可以依照法定程序修改这项无障碍规定？'),
@@ -121,75 +68,143 @@
 
   const quizCount = 8;
   const quiz = $('#law-quiz');
-  const route = $('#route-form');
-  const gapForm = $('#gap-form');
-  const routeTitle = $('#route-title');
-  const next = $('#route-next');
-  const finish = $('#route-finish');
-  let step = 0;
-  let routeResult = '';
-  let gapResult = '';
+  const entrance = $('#entrance');
+  const cart = $('#cart-position');
+  const cartValue = $('#cart-value');
+  const replay = $('#replay-entrance');
+  const entranceStatus = $('#entrance-status');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let entranceFrame = 0;
+  let entranceState;
 
-  function setText(element, text) {
-    const value = typeof text === 'string' ? text : L(text);
-    if (element.dataset.lawValue === value) return;
-    element.dataset.lawValue = value;
-    element.textContent = value;
+  function localized(element) {
+    return L(pair(element.dataset.en ?? element.textContent, element.dataset.zh));
   }
 
-  function makeChoices(host, item) {
-    host.replaceChildren(...item.choices.map(key => {
-      const label = document.createElement('label');
-      const input = document.createElement('input');
-      const text = document.createElement('span');
-      input.type = 'radio';
-      input.name = 'role';
-      input.value = key;
-      text.dataset.lawChoice = key;
-      label.append(input, text);
-      return label;
-    }));
+  function showLayer(container, index) {
+    [...container.children].forEach((element, i) => {
+      if (i === index) element.removeAttribute('aria-hidden');
+      else if (!element.hasAttribute('aria-hidden')) element.setAttribute('aria-hidden', 'true');
+    });
   }
 
-  function showFeedback(element, item, result) {
-    element.dataset.result = result;
-    setText(element, result === 'choose' ? chooseFirst : item[result] || '');
+  function describeCart() {
+    const percentage = `${cart.value}%`;
+    const description = localized(entranceStatus.children[entranceState]);
+    cart.setAttribute('aria-valuetext', Lab.lang === 'zh' ? `${percentage}，${description}` : `${percentage}, ${description}`);
+    if (cartValue.value !== percentage) cartValue.value = percentage;
   }
 
-  function renderRoute() {
-    const item = situations[step];
-    setText($('#route-progress'), format(L(progressLabel), { n: step + 1, t: situations.length }));
-    setText(routeTitle, item.title);
-    setText($('#route-story'), item.story);
-    showFeedback($('#route-feedback'), item, routeResult);
-    next.hidden = routeResult !== 'right' || step === situations.length - 1;
-    finish.hidden = routeResult !== 'right' || step !== situations.length - 1;
+  function placeCart(value) {
+    const position = value / 100;
+    const nextValue = String(Math.round(value));
+    const nextState = Number(nextValue >= 65);
+    const visitor = Math.max(0, (position - .65) / .35);
+    entrance.style.setProperty('--cart-shift', `${position * 34}%`);
+    entrance.style.setProperty('--visitor-shift', `${visitor * -118}%`);
+    if (entranceState !== nextState) {
+      entranceState = nextState;
+      entrance.dataset.clear = String(Boolean(entranceState));
+      showLayer(entranceStatus, entranceState);
+    }
+    if (cart.value !== nextValue) cart.value = nextValue;
+    describeCart();
   }
 
-  function showSituation(index) {
-    step = index;
-    routeResult = '';
-    makeChoices($('#route-options'), situations[step]);
-    translateChoices();
-    renderRoute();
-    routeTitle.focus();
+  function stopEntrance() {
+    cancelAnimationFrame(entranceFrame);
+    entranceFrame = 0;
   }
 
-  function checkedResult(form, item) {
-    const selected = $('input:checked', form);
-    return selected ? (selected.value === item.answer ? 'right' : 'retry') : 'choose';
+  function playEntrance() {
+    stopEntrance();
+    if (reduceMotion.matches) {
+      placeCart(100);
+      return;
+    }
+    placeCart(0);
+    const start = performance.now();
+    function advance(now) {
+      const elapsed = Math.max(0, now - start - 650);
+      const progress = Math.min(elapsed / 1750, 1);
+      const eased = progress ** 2 * (3 - 2 * progress);
+      placeCart(eased * 100);
+      entranceFrame = progress < 1 ? requestAnimationFrame(advance) : 0;
+    }
+    entranceFrame = requestAnimationFrame(advance);
   }
 
-  function translateChoices() {
-    $$('[data-law-choice]').forEach(el => setText(el, roles[el.dataset.lawChoice]));
+  function setupEntrance() {
+    let observer;
+    const stopAutoplay = () => {
+      observer?.disconnect();
+      stopEntrance();
+    };
+    placeCart(reduceMotion.matches ? 100 : 0);
+    if (!reduceMotion.matches && 'IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          observer.disconnect();
+          playEntrance();
+        }
+      });
+      observer.observe($('.law-scene', entrance));
+    } else {
+      playEntrance();
+    }
+    cart.addEventListener('pointerdown', stopAutoplay);
+    cart.addEventListener('keydown', stopAutoplay);
+    cart.addEventListener('input', () => {
+      stopAutoplay();
+      placeCart(Number(cart.value));
+    });
+    replay.addEventListener('click', () => {
+      stopAutoplay();
+      playEntrance();
+    });
+    reduceMotion.addEventListener('change', () => {
+      stopAutoplay();
+      if (reduceMotion.matches) placeCart(100);
+    });
+  }
+
+  function renderScrubber(input, scenes, labels, current = 'step') {
+    const index = Number(input.value) - 1;
+    showLayer(scenes, index);
+    [...labels.children].forEach((element, i) => {
+      if (i === index) element.setAttribute('aria-current', current);
+      else element.removeAttribute('aria-current');
+    });
+    const name = localized(labels.children[index]);
+    input.setAttribute('aria-valuetext', `${input.value}/${input.max} · ${name}`);
   }
 
   function renderComparison() {
-    const index = Number($('#case-notice').checked) + 2 * Number($('#case-response').checked);
-    const { label, reason } = compare[index];
-    setText($('#procedure-result'), label);
-    setText($('#procedure-reason'), reason);
-    $('#procedure-result').dataset.result = index === 3 ? 'right' : 'retry';
+    const notice = $('#case-notice').checked;
+    const response = $('#case-response').checked;
+    $('#evidence-log').dataset.submitted = String(response);
+    showLayer($('#procedure-feedback'), Number(notice) + 2 * Number(response));
+  }
+
+  function renderRepair() {
+    const input = $('#repair-position');
+    renderScrubber(input, $('#repair-scenes'), $('#repair-labels'), 'true');
+    $$('.law-repair-branches > div').forEach((element, i) => {
+      if (i === Number(input.value) - 1) element.setAttribute('aria-current', 'true');
+      else element.removeAttribute('aria-current');
+    });
+  }
+
+  function setupZoom(input) {
+    const source = input.closest('.law-source');
+    const output = $('output', input.parentElement);
+    const render = () => {
+      source.style.setProperty('--document-zoom', Number(input.value) / 100);
+      output.value = `${input.value}%`;
+      input.setAttribute('aria-valuetext', output.value);
+    };
+    input.addEventListener('input', render);
+    render();
   }
 
   function audible(text) {
@@ -197,13 +212,13 @@
   }
 
   function readVisible(root) {
-    const selector = 'h1,h2,h3,p,dt,dd,figcaption,a,legend,label span,summary,.qtext,.qtext small,.feedback,.explain,button:not([data-law-read])';
-    const lines = $$(selector, root).filter(el => el.getClientRects().length && !el.closest('[aria-hidden=true]'));
+    const selector = 'h1,h2,h3,h4,p,li,dt,dd,figcaption,a,legend,label,summary,.law-real > span,.law-range-ends span,.law-scene-sign,.law-repair-map span,.law-stamp span,.qtext,.qtext small,.feedback,.explain,button:not([data-law-read])';
+    const lines = $$(selector, root).filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[aria-hidden=true],[data-noread]'));
     return [...new Set(lines.flatMap(el => {
       const units = Lab.readUnits(el);
       if (units) return units.parts;
       const plain = el.cloneNode(true);
-      $$('rt,rp,.py', plain).forEach(node => node.remove());
+      $$('rt,rp,.py,[data-noread],[aria-hidden=true]', plain).forEach(node => node.remove());
       return [audible(plain.textContent)].filter(Boolean);
     }))];
   }
@@ -241,34 +256,26 @@
   }
 
   Lab.ready(() => {
-    makeChoices($('#route-options'), situations[step]);
-    makeChoices($('#gap-options'), gap);
-    route.addEventListener('submit', event => {
-      event.preventDefault();
-      routeResult = checkedResult(route, situations[step]);
-      renderRoute();
-    });
-    route.addEventListener('change', () => { routeResult = ''; renderRoute(); });
-    gapForm.addEventListener('submit', event => {
-      event.preventDefault();
-      gapResult = checkedResult(gapForm, gap);
-      showFeedback($('#gap-feedback'), gap, gapResult);
-    });
-    gapForm.addEventListener('change', () => { gapResult = ''; showFeedback($('#gap-feedback'), gap, gapResult); });
-    next.addEventListener('click', () => showSituation(step + 1));
-    $('#route-reset').addEventListener('click', () => showSituation(0));
+    setupEntrance();
+    const route = $('#case-position');
+    const routeMap = $('#case-route');
+    const renderRoute = () => renderScrubber(route, $('#case-scenes'), routeMap);
+    route.addEventListener('input', renderRoute);
+    $('#repair-position').addEventListener('input', renderRepair);
     $$('.law-switches input').forEach(input => input.addEventListener('change', renderComparison));
+    $$('.law-zoom input').forEach(setupZoom);
     $$('[data-law-read]').forEach(button => button.addEventListener('click', () => speakSection(button.dataset.lawRead)));
     Lab.quiz(quiz, questions, { count: quizCount, pool: questions });
     prepareQuiz();
 
     const title = pair('How Law Becomes Public Practice', '建设法治中国：从立法到守法');
-    const descriptionMeta = $('meta[name=description]');
+    const descriptionMeta = $('#law-description');
     const description = pair(descriptionMeta.content, descriptionMeta.dataset.contentZh);
     const altText = $$('img[data-alt-zh]').map(img => [img, pair(img.alt, img.dataset.altZh)]);
     const home = pair('Genius Classroom', '天才课堂');
     const voice = pair('Read-aloud voice', '朗读声音');
     const subject = pair('Civics', '道德与法治');
+    const map = pair('Case map', '案例流程图');
     const controls = [['.lab-nav .home', home], ['.lab-nav .crumb a', subject], ['.lab-voice', voice], ['.lab-theme', Lab.UI.theme]];
 
     Lab.onLang(() => {
@@ -282,10 +289,11 @@
         if (control.matches('button')) control.title = L(label);
       });
       $$('.lab-lang button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === Lab.lang)));
-      translateChoices();
+      routeMap.setAttribute('aria-label', L(map));
+      describeCart();
       renderRoute();
+      renderRepair();
       renderComparison();
-      showFeedback($('#gap-feedback'), gap, gapResult);
     });
 
     const counters = (length, template, valuesFor) => Array.from({ length }, (_, i) => pair(
@@ -295,17 +303,15 @@
       pair(Lab.UI.wrong.en + options[answer].en, Lab.UI.wrong.zh + options[answer].zh)]);
     Lab.readAll(() => [
       ...Lab.blockTexts($('main')),
-      ...rows($$('[data-zh]').map(el => pair(el.dataset.en ?? el.textContent, el.dataset.zh))),
+      ...rows($$('main :is([data-zh], [data-zh-html])').filter(el => !el.closest('[data-noread]'))
+        .map(el => pair(el.dataset.en ?? el.dataset.enHtml ?? el.textContent, el.dataset.zh ?? el.dataset.zhHtml))),
       ...rows([
-        chooseFirst, title, home, subject, voice, Lab.UI.theme, ...altText.map(([, alt]) => alt),
-        ...Object.values(roles), ...situations.flatMap(item => [item.title, item.story, item.right, item.retry]),
-        gap.right, gap.retry, ...compare.flatMap(({ label, reason }) => [label, reason]),
-        ...counters(situations.length, progressLabel, i => ({ n: i + 1, t: situations.length })),
+        title, home, subject, voice, map, Lab.UI.theme, ...altText.map(([, alt]) => alt),
         ...counters(quizCount, Lab.UI.q, i => ({ n: i + 1, t: quizCount })),
         ...counters(quizCount + 1, Lab.UI.done, i => ({ s: i, t: quizCount })),
         Lab.UI.right, Lab.UI.nextQ, Lab.UI.again
-      ]).map(([text, lang]) => [audible(text), lang])
-    ]);
-    if (Lab.collectAll && Lab.registerPool) Lab.registerPool(rows(poolTexts).map(([text, lang]) => [audible(text), lang]));
+      ])
+    ].map(([value, lang]) => [audible(value), lang]));
+    if (Lab.collectAll && Lab.registerPool) Lab.registerPool(rows(poolTexts).map(([value, lang]) => [audible(value), lang]));
   });
 })();
