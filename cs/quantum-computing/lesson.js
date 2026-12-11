@@ -26,6 +26,7 @@
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const number = value => value.toLocaleString(Lab.lang === 'zh' ? 'zh-CN' : 'en-US');
   const joinCopy = (first, second) => t(`${first.en} ${second.en}`, `${first.zh}${second.zh}`);
+  const percentage = value => `${Math.round(value * 1000) / 10}%`;
   const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
   const sample = probabilities => {
     let roll = Math.random();
@@ -49,6 +50,7 @@
   };
 
   const common = {
+    chances: t('Reading chances', '各读数的几率'),
     measurements: t('Measurements', '测量结果'),
     circuitCounts: t('Circuit measurement counts', '电路测量次数'),
     exits: t('Photon counts by exit', '各出口的光子数'),
@@ -57,11 +59,10 @@
     step: t('Monster moves', '怪兽走过的步数'),
     empty: t('Empty', '空位'), remove: t('Remove gate', '移除门'),
     control: t('Control', '控制位'), target: t('Target', '目标位'),
-    classic: t('Ordinary bit', '普通比特'),
-    noShots: t('The bars will show which digits finish.', '柱形图会显示哪些数字到达终点。')
+    classic: t('Ordinary bit', '普通比特')
   };
 
-  function drawBins(selector, labels, counts, group, trials) {
+  function drawBins(selector, labels, counts, group, trials, format = number) {
     const list = $(selector);
     announce(list, group);
     list.setAttribute('role', 'group');
@@ -77,7 +78,7 @@
     }
     labels.forEach((label, i) => {
       const row = list.children[i];
-      const count = counts ? number(counts[i]) : '—';
+      const count = counts ? format(counts[i]) : '—';
       row.setAttribute('aria-label', `${label} · ${count}`);
       $('.q-bin-label', row).textContent = label;
       $('.q-bin-count', row).textContent = count;
@@ -143,24 +144,201 @@
     ctx.stroke();
   }
 
-  const globeCopy = {
-    top: t('Arrow up · next reading is 0', '箭头向上 · 下次读出 0'),
-    bottom: t('Arrow down · next reading is 1', '箭头向下 · 下次读出 1'),
-    side: t('Arrow sideways · 0 and 1 have equal chances', '箭头向侧面 · 0 和 1 的几率相同'),
-    mystery: t('Arrow sideways · ready to measure', '箭头向侧面 · 可以测量了'),
-    ready: t('The arrow tipped sideways. Now measure once.', '箭头转到了侧面。现在测一次。'),
-    zero: t('You read 0. The arrow snapped up. Can you get a different digit from a fresh start?', '你读到了 0，箭头一下指向顶部。从头开始，能测出另一个数字吗？'),
-    one: t('You read 1. The arrow snapped down. Can you get a different digit from a fresh start?', '你读到了 1，箭头一下指向底部。从头开始，能测出另一个数字吗？'),
-    again: t('Same result. Reading again leaves the arrow there. The bars count fresh starts.', '结果相同。再测一次，箭头仍停在原处。柱形图只数从头开始的测量。'),
-    batch: t('Each run used the same starting arrow. The globe shows the last reading.', '每次都从同样的箭头方向出发。球上显示最后一次读数。'),
-    batchWin: t('★ Your guess fits. Each fresh sideways start gave both digits an equal chance.', '★ 猜对了！每次从侧面出发，两个数字出现的几率都相同。'),
-    batchTry: t('Here’s the twist. Each fresh sideways start gave both digits an equal chance.', '发现区别了吗？每次从侧面出发，两个数字出现的几率都相同。'),
-    flip: t('X swaps 0 and 1. On this globe, a sideways arrow stays put.', 'X 交换 0 和 1。在这个球上，侧向的箭头保持原来的方向。'),
-    h: t('H swaps the top with one side, and the bottom with the other. Try H again.', 'H 把顶端与一侧互换，把底端与另一侧互换。再按一次 H 试试。'),
-    readOnce: t('Measure once', '测一次'),
-    readAgain: t('Read the same qubit again', '再测同一个量子比特')
+  const mazeCopy = {
+    experiment: t('Send a batch to compare counts with chances.', '发射一组光子，比较次数和几率。'),
+    traveling: t('The waves rejoin before detection.', '两路光波先会合，再到探测器。'),
+    left: t('★ All 64 photons reached the left detector.', '★ 64 个光子都到了左探测器。'),
+    right: t('All 64 photons reached the right detector.', '64 个光子都到了右探测器。'),
+    middle: t('Each photon triggered one detector. Try another batch at the same angle.', '每个光子只让一个探测器响一次。保持同一角度，再试一组。'),
+    classic: t('Each exit has a 50% chance in this model, whatever the phase.', '在这个模型里，相位不影响出口几率。两边各有 50%。'),
+    path: t('Follow the dot. It takes one path, then a random exit.', '跟着光点看。它只走一条路，再随机选一个出口。'),
+    waves: t('Watch the waves rejoin. Compare the chances at the two detectors.', '看两路光波会合，再比较两侧的到达几率。'),
+    pause: t('Pause motion', '暂停动画'),
+    play: t('Play motion', '播放动画')
   };
-  const globe = { state: [1, 0], prepared: [1, 0], counts: [0, 0], guess: '', measured: false, collapsed: false, feedback: '', angle: 0, edited: false, batched: false };
+  const maze = {
+    phase: 180, mode: 'quantum', counts: null, feedback: 'experiment',
+    motion: !reduceMotion.matches, visible: false, time: 0, launchAt: null, frame: 0,
+    sampleSide: -1, sampleExit: 1
+  };
+  const mazeOdds = () => {
+    const left = maze.mode === 'classical' ? .5 : maze.phase === 180 ? 0 : Math.cos(maze.phase * Math.PI / 360) ** 2;
+    return [left, 1 - left];
+  };
+
+  const paintMaze = canvasView('#maze-canvas', (ctx, width, height) => {
+    const x = width / 2;
+    const split = height * .18;
+    const merge = height * .76;
+    const classical = maze.mode === 'classical';
+    const odds = mazeOdds();
+    const colors = ['#c9abff', '#91f6d9'];
+    const arms = [-1, 1];
+    const phase = maze.phase * Math.PI / 180;
+    const swing = Math.min(10, width * .027);
+    const preview = maze.launchAt == null;
+    const cycle = preview ? (maze.time / 1450) % 1 : Math.min(1, (maze.time - maze.launchAt) / 650);
+    const packet = Math.min(1, cycle / .76);
+    const path = (side, f) => [x + side * x * .79 * Math.sin(Math.PI * f), split + f * (merge - split)];
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#c7b5f0a8';
+    trace(ctx, [[x, height * .035], [x, split]]);
+
+    arms.forEach((side, index) => {
+      const color = colors[index];
+      const wave = f => {
+        const [a, b] = path(side, f);
+        const shift = side === 1 ? phase : 0;
+        return [a + Math.sin(f * 10 * Math.PI + shift - maze.time / 105) * Math.sin(Math.PI * f) * swing, b];
+      };
+      ctx.strokeStyle = '#a99adb32';
+      ctx.lineWidth = 5;
+      trace(ctx, repeat(43, i => path(side, i / 42)));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      if (classical) ctx.setLineDash([3, 7]);
+      const points = repeat(81, i => classical ? path(side, i / 80) : wave(i / 80));
+      ctx.shadowColor = color;
+      ctx.shadowBlur = classical ? 0 : 11;
+      trace(ctx, points);
+      ctx.setLineDash([]);
+      ctx.shadowBlur = 0;
+      const randomSide = preview ? arms[Math.floor(maze.time / 1450) % 2] : maze.sampleSide;
+      if (cycle < .76 && (!classical || randomSide === side)) {
+        const [a, b] = classical ? path(side, packet) : wave(packet);
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 15;
+        ctx.beginPath();
+        ctx.arc(a, b, classical ? 4 : 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      const exitX = width * (index ? .75 : .25);
+      const exitY = height * .94;
+      const share = odds[index];
+      ctx.globalAlpha = .22 + .78 * share;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5 + 3 * share;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 18 * share;
+      trace(ctx, [[x, merge], [exitX, exitY]]);
+      for (const radius of [8, 13]) {
+        ctx.beginPath();
+        ctx.arc(exitX, exitY, radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      if (!preview && cycle >= .76 && index === maze.sampleExit) {
+        const progress = (cycle - .76) / .24;
+        ctx.fillStyle = '#fff8ff';
+        ctx.beginPath();
+        ctx.arc(x + (exitX - x) * progress, merge + (exitY - merge) * progress, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+    });
+
+    for (const y of [split, merge]) {
+      ctx.fillStyle = '#f5ecff';
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-4, -4, 8, 8);
+      ctx.restore();
+    }
+  });
+
+  function renderMaze() {
+    pressed('maze-mode', maze.mode);
+    const classical = maze.mode === 'classical';
+    const [left, right] = mazeOdds().map(percentage);
+    const moving = maze.launchAt != null;
+    $('#maze-left').textContent = left;
+    $('#maze-right').textContent = right;
+    $('#maze-phase').value = maze.phase;
+    $('#phase-value').textContent = `${maze.phase}°`;
+    $('#maze-launch').setAttribute('aria-disabled', String(moving));
+    text('#maze-motion', mazeCopy[maze.motion ? 'pause' : 'play']);
+    text('#maze-caption', mazeCopy[classical ? 'path' : 'waves']);
+    text('#maze-feedback', mazeCopy[moving && !classical ? 'traveling' : maze.feedback]);
+    drawBins('#maze-bins', [l(common.left), l(common.right)], moving ? null : maze.counts, common.exits, 64);
+    paintMaze();
+  }
+
+  function syncMazeAnimation() {
+    if (maze.frame) cancelAnimationFrame(maze.frame);
+    maze.frame = 0;
+    if (!maze.visible || !maze.motion || document.hidden) {
+      if (maze.launchAt != null) {
+        maze.launchAt = null;
+        renderMaze();
+      }
+      return;
+    }
+    let previous = performance.now();
+    const animate = now => {
+      maze.time += Math.min(50, now - previous);
+      previous = now;
+      if (maze.launchAt != null && maze.time - maze.launchAt >= 650) {
+        maze.launchAt = null;
+        renderMaze();
+      } else {
+        paintMaze();
+      }
+      maze.frame = requestAnimationFrame(animate);
+    };
+    maze.frame = requestAnimationFrame(animate);
+  }
+
+  function setMaze(options) {
+    Object.assign(maze, { counts: null, feedback: 'experiment', launchAt: null }, options);
+    renderMaze();
+  }
+
+  buttons('maze-mode', mode => setMaze({ mode, sampleSide: -1 }));
+  $('#maze-phase').addEventListener('input', event => setMaze({ phase: Number(event.target.value) }));
+  bind('#maze-launch', () => {
+    if (maze.launchAt != null) return;
+    const chances = mazeOdds();
+    maze.sampleExit = sample(chances);
+    maze.counts = histogram(chances, 63);
+    maze.counts[maze.sampleExit]++;
+    maze.sampleSide = Math.random() < .5 ? -1 : 1;
+    maze.feedback = maze.mode === 'classical' ? 'classic' : maze.phase === 0 ? 'left' : maze.phase === 180 ? 'right' : 'middle';
+    if (maze.visible && maze.motion && !document.hidden) maze.launchAt = maze.time;
+    renderMaze();
+  });
+  bind('#maze-reset', () => setMaze({ phase: 180, mode: 'quantum' }));
+  bind('#maze-motion', () => {
+    maze.motion = !maze.motion;
+    syncMazeAnimation();
+    renderMaze();
+  });
+  new IntersectionObserver(([entry]) => {
+    maze.visible = entry.isIntersecting;
+    syncMazeAnimation();
+  }).observe($('#maze-canvas'));
+  document.addEventListener('visibilitychange', syncMazeAnimation);
+  reduceMotion.addEventListener('change', event => {
+    maze.motion = !event.matches;
+    syncMazeAnimation();
+    renderMaze();
+  });
+
+  const globeCopy = {
+    ready: t('The bars count fresh starts. One reading moves the arrow to a pole.', '柱形图统计从头开始的测量。测一次，箭头就会停在一极。'),
+    zero: t('You read 0. The arrow moved to the top.', '你读到 0。箭头转到了顶端。'),
+    one: t('You read 1. The arrow moved to the bottom.', '你读到 1。箭头转到了底端。'),
+    again: t('Same digit again. The first reading already left the arrow at a pole.', '又读到了同一个数字。第一次测量已把箭头留在一极。'),
+    batch: t('Each measurement used the starting angle. The arrow shows the last result.', '每次都从起始角度出发。箭头指向最后一次测量的结果。'),
+    flip: t('X swaps the chances of 0 and 1.', 'X 交换了 0 和 1 的几率。'),
+    h: t('H changes the arrow. Apply H again to reverse the change.', 'H 改变了箭头方向。再按一次 H，就能转回来。')
+  };
+  const globe = { state: [rootHalf, rootHalf], prepared: [rootHalf, rootHalf], counts: [0, 0], collapsed: false, feedback: 'ready', angle: Math.PI / 2 };
   let globeFrame = 0;
   const paintGlobe = canvasView('#qubit-canvas', (ctx, w, h) => {
     const cx = w / 2;
@@ -229,7 +407,7 @@
     }
     const start = performance.now();
     const turn = now => {
-      const progress = Math.min(1, (now - start) / 480);
+      const progress = reduceMotion.matches ? 1 : Math.min(1, (now - start) / 480);
       globe.angle = original + change * (1 - (1 - progress) ** 3);
       paintGlobe();
       if (progress < 1) globeFrame = requestAnimationFrame(turn);
@@ -238,32 +416,34 @@
   }
 
   function renderGlobe() {
-    const p = globe.state[1] ** 2;
-    text('#globe-state', p < .01 ? globeCopy.top : p > .99 ? globeCopy.bottom : globeCopy[globe.measured ? 'side' : 'mystery']);
+    const p0 = Math.min(1, globe.state[0] ** 2);
+    $('#globe-zero').textContent = percentage(p0);
+    $('#globe-one').textContent = percentage(1 - p0);
     text('#globe-feedback', globeCopy[globe.feedback]);
-    show('#globe-predict', !globe.guess);
-    show('#globe-tools', !!globe.guess);
-    show('#new-shots', globe.measured);
-    show('#globe-more', globe.batched);
-    show('#qubit-note', globe.measured);
-    const measure = $('#measure');
-    measure.textContent = l(globe.collapsed ? globeCopy.readAgain : globeCopy.readOnce);
-    measure.classList.toggle('q-primary', !globe.collapsed);
-    $('#new-shots').classList.toggle('q-primary', globe.collapsed);
     const total = globe.counts[0] + globe.counts[1];
     drawBins('#globe-bins', ['0', '1'], total ? globe.counts : null, common.measurements);
-    show('#globe-bins', !!total);
-    show('#globe-count', !!total);
     $('#globe-count').textContent = `${l(common.shots)} · ${number(total)}`;
   }
 
-  function gateGlobe(gate) {
-    globe.state = transform(gate, ...globe.state);
-    globe.prepared = globe.state.slice();
-    globe.counts = [0, 0];
-    globe.collapsed = false;
+  function prepareGlobe(state, degrees, feedback) {
+    Object.assign(globe, { state, prepared: state, counts: [0, 0], collapsed: false, feedback });
+    $('#globe-angle').textContent = `${degrees}°`;
+    $('#globe-tilt').value = degrees;
     moveGlobe();
+    renderGlobe();
   }
+
+  function tiltGlobe(degrees) {
+    const halfAngle = degrees * Math.PI / 360;
+    prepareGlobe([Math.cos(halfAngle), Math.sin(halfAngle)], degrees, 'ready');
+  }
+
+  buttons('globe-gate', gate => {
+    const [a, b] = transform(gate, ...globe.state);
+    const degrees = Math.round(Math.atan2(2 * a * b, a * a - b * b) * 180 / Math.PI);
+    prepareGlobe([a, b], degrees, gate === 'X' ? 'flip' : 'h');
+  });
+  $('#globe-tilt').addEventListener('input', event => tiltGlobe(Number(event.target.value)));
 
   function readGlobe(shots) {
     const p = Math.min(1, (shots === 1 ? globe.state : globe.prepared)[0] ** 2);
@@ -274,37 +454,15 @@
       if (shots > 1 || firstRead) globe.counts[outcome]++;
     }
     globe.state = outcome === 0 ? [1, 0] : [0, 1];
-    globe.measured = true;
-    globe.batched ||= shots > 1;
     globe.collapsed = true;
-    globe.feedback = shots > 1 ? globe.edited ? 'batch' : globe.guess === 'both' ? 'batchWin' : 'batchTry'
-      : !firstRead ? 'again' : outcome ? 'one' : 'zero';
+    globe.feedback = shots > 1 ? 'batch' : !firstRead ? 'again' : outcome ? 'one' : 'zero';
     moveGlobe();
     renderGlobe();
   }
 
-  buttons('globe-guess', guess => {
-    globe.guess = guess;
-    gateGlobe('H');
-    globe.feedback = 'ready';
-    renderGlobe();
-    $('#measure').focus({ preventScroll: true });
-  });
-  buttons('globe-gate', gate => {
-    gateGlobe(gate);
-    globe.edited = true;
-    globe.feedback = gate === 'X' ? 'flip' : 'h';
-    renderGlobe();
-  });
   bind('#measure', () => readGlobe(1));
   bind('#new-shots', () => readGlobe(32));
-  bind('#globe-reset', () => {
-    Object.assign(globe, { state: [1, 0], prepared: [1, 0], counts: [0, 0], guess: '', measured: false, collapsed: false, feedback: '', edited: false, batched: false });
-    $('#globe-more').open = false;
-    moveGlobe();
-    renderGlobe();
-    $('[data-globe-guess="0"]').focus({ preventScroll: true });
-  });
+  bind('#globe-reset', () => tiltGlobe(90));
   function labelBit() {
     const button = $('#classical-bit');
     button.setAttribute('aria-label', `${l(common.classic)} · ${button.textContent}`);
@@ -318,15 +476,16 @@
     pulse(button);
   });
 
+
   const gateNames = {
     H: t('Hadamard', '哈达玛门'), X: t('Flip', '翻转门'),
     Z: t('Phase flip', '相位翻转门'), CNOT: t('Controlled flip', '受控翻转门')
   };
   const missions = {
-    fair: { wires: 1, gates: ['H', 'X'], goal: t('Choose a tile to give 0 and 1 equal chances.', '选一块门，让 0 和 1 的几率相等。') },
-    bell: { wires: 2, gates: ['H', 'X', 'CNOT'], goal: t('Give 00 and 11 equal chances. Can you keep every other reading out?', '让 00 和 11 等几率出现。你能让其他结果都不出现吗？') },
-    phase: { wires: 1, gates: ['H', 'Z'], goal: t('Run the two H tiles. Then slip a Z between them. What changes?', '先运行已有的两个 H。再把 Z 插在中间。结果会变吗？') },
-    free: { wires: 3, gates: ['H', 'X', 'Z', 'CNOT'], goal: t('Can you get three matching digits, with equal chances of 000 and 111?', '能让三个数字总是相同，而且 000 和 111 等几率出现吗？') }
+    fair: { wires: 1, gates: ['H', 'X'], goal: t('Try a single H to give 0 and 1 equal chances.', '试试只放一个 H，让 0 和 1 的几率相等。') },
+    bell: { wires: 2, gates: ['H', 'X', 'CNOT'], goal: t('Make 00 and 11 equally likely. Start with H, then connect the wires with CNOT.', '让 00 和 11 等几率出现。先放 H，再用 CNOT 连起两根线。') },
+    phase: { wires: 1, gates: ['H', 'Z'], goal: t('Run the two H gates, then slip a Z between them.', '先运行已有的两个 H，再把 Z 插在中间。') },
+    free: { wires: 3, gates: ['H', 'X', 'Z', 'CNOT'], goal: t('Try for three matching digits. Start with H and two CNOT gates.', '试着让三个数字总是相同。先放一个 H，再放两个 CNOT。') }
   };
   const circuitCopy = {
     place: t('Pick a tile and tap a slot. You can also drag it.', '先选一块门，再点空格。也可以直接拖进去。'),
@@ -341,27 +500,18 @@
     reset: t('The board is clear. Put a gate on any empty slot.', '电路已清空。找个空格放一道门吧。'),
     edited: t('Run this circuit to see its new results.', '运行电路，看看新的结果。'),
     fairWin: t('★ Fair coin! Equal chances can still give slightly different counts.', '★ 公平硬币造好了！几率相同，次数仍可能略有不同。'),
-    fairTry: t('One digit always wins here. Try a single H to make both possible.', '这次只会出现一个数字。试试只放一个 H，让两个数字都有机会。'),
+    fairTry: t('This circuit gives one digit every time. Try a single H.', '这个电路每次都给出同一个数字。试试只放一个 H。'),
     bellWin: t('★ Bell pair! Each digit is random, and the two digits always match here.', '★ 你制备了贝尔对！每边的数字都是随机的，在这里测出的一对数字总相同。'),
     bellTry: t('Try H on the top wire. Next, use that wire to control a CNOT.', '先在第一根线上放 H，再用这根线控制后面的 CNOT。'),
     phaseWin: t('★ The final H turned Z’s hidden phase change into a visible 1.', '★ Z 悄悄改变了相位。最后一个 H 把这个变化变成了看得见的 1。'),
     phaseStart: t('Two H gates bring you back to 0. Try putting Z between them.', '两个 H 让结果回到 0。试试在它们中间放一个 Z。'),
     phaseTry: t('Try H, then Z, then H. Run once with Z and once without it.', '按 H、Z、H 的顺序放门。有 Z 和去掉 Z 各运行一次。'),
     freeWin: t('★ All three match. The only readings are 000 and 111, with equal chances.', '★ 三个数字每次都相同！只会等几率读出 000 或 111。'),
-    freeRun: t('Each row counts one possible reading. Can you change the pattern with a gate?', '每一行统计一种读数。加一道门，能改变这个图案吗？'),
-    same: t('Every run gives the same reading.', '每次运行都会读出相同结果。'),
-    varied: t('More than one reading is possible.', '运行时可能读出不同结果。'),
-    zero: t('Every run gives 0.', '每次运行都读出 0。'),
-    one: t('Every run gives 1.', '每次运行都读出 1。'),
-    predictDigit: t('Which digit will reach the finish?', '哪个数字会到达终点？'),
-    predictPattern: t('Will the readings all match, or will you see different results?', '猜猜看：读数会全都一样，还是会有不同结果？'),
-    predictMatch: t('Your prediction fits.', '猜对了。'),
-    predictTry: t('Look at the difference.', '看看和猜想有什么不同。')
+    freeRun: t('Each bar shows one reading. Change a gate to see the chances update.', '每一行对应一种读数。换一道门，看看几率怎样改变。'),
   };
   const circuit = {
-    mission: 'fair', wires: 1, columns: repeat(5, () => []), selected: '', pending: null,
-    counts: null, feedback: common.noShots, placing: circuitCopy.place, unlocked: false,
-    hasRun: false, expanded: false, guess: '', reading: '', match: false
+    mission: 'fair', wires: 1, columns: [[{ gate: 'H', wire: 0 }], ...repeat(4, () => [])], selected: '', pending: null,
+    counts: null, feedback: circuitCopy.edited, placing: circuitCopy.place
   };
 
   function circuitLabel(wire, column) {
@@ -406,8 +556,6 @@
   function drawWires() {
     const grid = $('#wire-grid');
     const focused = grid.contains(document.activeElement) ? document.activeElement.dataset.slot : '';
-    const starter = circuit.mission === 'fair' && !circuit.expanded && !circuit.unlocked;
-    grid.dataset.starter = starter;
     grid.replaceChildren(...repeat(circuit.wires, wire => {
       const row = document.createElement('div');
       row.className = 'q-wire';
@@ -416,7 +564,7 @@
       label.textContent = '0';
       label.setAttribute('aria-hidden', 'true');
       row.append(label);
-      circuit.columns.slice(0, starter ? 1 : 5).forEach((ops, column) => {
+      circuit.columns.forEach((ops, column) => {
         const slot = document.createElement('button');
         slot.type = 'button';
         slot.className = 'q-slot';
@@ -467,30 +615,16 @@
   function renderCircuit() {
     pressed('mission', circuit.mission);
     show('#wire-controls', circuit.mission === 'free');
-    show('#circuit-more', circuit.expanded);
-    const hasTiles = circuit.columns.some(column => column.length);
-    const canRun = hasTiles || circuit.mission === 'free';
-    show('#circuit-predict', canRun && !circuit.hasRun);
-    show('#run-circuit', canRun && (!!circuit.guess || circuit.hasRun));
-    show('#clear-circuit', hasTiles || !!circuit.selected || !!circuit.counts);
-    show('#circuit-pattern-choices', circuit.mission !== 'phase');
-    show('#circuit-phase-choices', circuit.mission === 'phase');
-    text('#circuit-question', circuit.mission === 'phase' ? circuitCopy.predictDigit : circuitCopy.predictPattern);
-    pressed('circuit-guess', circuit.guess);
     $('#wire-count').value = circuit.wires;
     text('#circuit-goal', missions[circuit.mission].goal);
     text('#placing', circuit.placing);
     drawTray();
     drawWires();
     const labels = repeat(2 ** circuit.wires, value => binary(value, circuit.wires));
-    drawBins('#circuit-bins', labels, circuit.counts, common.circuitCounts);
+    drawBins('#circuit-odds', labels, evolve(circuit.wires, circuit.columns), common.chances, 1, percentage);
+    drawBins('#circuit-bins', labels, circuit.counts, common.circuitCounts, 2048);
     text('#circuit-feedback', circuit.feedback);
-    const prediction = circuit.reading
-      ? joinCopy(circuitCopy[circuit.match ? 'predictMatch' : 'predictTry'], circuitCopy[circuit.reading]) : null;
-    text('#circuit-reading', prediction);
-    show('#circuit-why', !!circuit.counts);
   }
-
 
   function chooseGate(gate, fromDrag = false) {
     const previous = circuit.selected;
@@ -543,17 +677,17 @@
     circuit.counts = null;
     circuit.selected = '';
     circuit.pending = null;
-    circuit.guess = '';
-    circuit.reading = '';
-    circuit.hasRun = false;
     circuit.feedback = circuitCopy.edited;
     circuit.placing = circuitCopy[result];
   }
 
-  function clearCircuit(placing) {
+  function loadCircuit(mission) {
+    circuit.mission = mission;
+    circuit.wires = missions[mission].wires;
     circuit.columns = repeat(5, () => []);
-    commitCircuit(placing);
-    circuit.feedback = common.noShots;
+    if (mission === 'fair') circuit.columns[0].push({ gate: 'H', wire: 0 });
+    if (mission === 'phase') [0, 2].forEach(column => circuit.columns[column].push({ gate: 'H', wire: 0 }));
+    commitCircuit('place');
     renderCircuit();
   }
 
@@ -571,22 +705,13 @@
   }
 
   buttons('mission', mission => {
-    if (circuit.mission === mission) return;
-    circuit.mission = mission;
-    circuit.wires = missions[mission].wires;
-    circuit.columns = repeat(5, () => []);
-    if (mission === 'phase') [0, 2].forEach(column => circuit.columns[column].push({ gate: 'H', wire: 0 }));
-    commitCircuit('place');
-    renderCircuit();
-    $('#circuit-goal').focus();
-  });
-  $('#circuit-more').addEventListener('toggle', () => {
-    if ($('#circuit-more').open) { circuit.unlocked = true; renderCircuit(); }
+    if (circuit.mission !== mission) loadCircuit(mission);
   });
   $('#wire-count').addEventListener('change', event => {
     circuit.wires = Number(event.target.value);
-    circuit.hasRun = false;
-    clearCircuit('reset');
+    circuit.columns = repeat(5, () => []);
+    commitCircuit('reset');
+    renderCircuit();
   });
   $('#circuit').addEventListener('keydown', event => {
     if (event.defaultPrevented || event.key !== 'Escape' || !circuit.selected) return;
@@ -594,14 +719,10 @@
     chooseGate(gate);
     $(`[data-gate="${gate}"]`)?.focus();
   });
-  buttons('circuit-guess', guess => {
-    circuit.guess = guess;
-    renderCircuit();
-  });
   bind('#clear-circuit', () => {
-    circuit.hasRun = false;
-    clearCircuit('reset');
-    $('#gate-tray button').focus({ preventScroll: true });
+    circuit.columns = repeat(5, () => []);
+    commitCircuit('reset');
+    renderCircuit();
   });
   bind('#run-circuit', () => {
     if (circuit.pending) {
@@ -612,358 +733,156 @@
     }
     const probabilities = evolve(circuit.wires, circuit.columns);
     circuit.counts = histogram(probabilities, 2048);
-    const first = !circuit.hasRun;
-    if (first) {
-      const same = probabilities.some(p => p >= 1 - 1e-9);
-      circuit.reading = same ? 'same' : 'varied';
-      circuit.match = (circuit.guess === 'same') === same;
-      if (circuit.mission === 'phase') {
-        const digit = probabilities[0] >= 1 - 1e-9 ? 'zero' : probabilities[1] >= 1 - 1e-9 ? 'one' : '';
-        circuit.reading = digit || 'varied';
-        circuit.match = circuit.guess === circuit.reading;
-      }
-    }
-    circuit.hasRun = true;
-    circuit.expanded = true;
     circuit.feedback = circuitResult(probabilities);
     renderCircuit();
-    if (first) $('#circuit-feedback').focus();
   });
 
   const pairCopy = {
-    hidden: t('Two hidden coins, A and B', '两枚数字未知的硬币，A 和 B'),
-    matched: t('★ You got it! This Bell pair always matches when both sides read straight.', '★ 猜对了！这对叫作贝尔对。两边都直接读数时，结果总相同。'),
-    surprising: t('Both readings always match in this view. Try again for a chance at the other digit.', '从这个方向测，两边每次都相同。再试一次，看看会不会换个数字。'),
-    bell: t('They match again. In an entangled pair, the two qubits share one quantum state.', '又相同了。处于纠缠状态的一对量子比特共享一个量子状态。'),
-    side: t('This Bell pair still matches when both readers turn sideways.', '两边都改成侧向读数，这对贝尔对仍然每次都相同。'),
-    entangled: t('Entangled pair', '纠缠的一对'),
-    shared: t('Same starting digit', '同数字的一对'),
+    match: t('The readings match.', '两边的读数相同。'),
+    differ: t('The readings differ.', '两边的读数不同。'),
+    entangled: t('Entangled', '纠缠态'),
+    shared: t('Same start', '同数字起点'),
     matchCounts: t('Matches out of 32 pairs', '32 对中读数相同的次数'),
-    compareWin: t('★ You got it! Only the Bell pair always matches sideways.', '★ 猜对了！侧向测量时，只有贝尔对的读数总是相同。'),
-    compareTry: t('Here’s the twist. Only the Bell pair always matches sideways.', '有意思的是，改成侧向测量后，只有贝尔对的读数总是相同。'),
-    compareWhy: t('With the copied digit, each sideways reading acts like a separate coin toss.', '用同数字的一对时，两个侧向读数就像各自抛一次硬币。')
+    tryCompare: t('Compare how often the two preparations match in this direction.', '比较两种准备方法在这个读数方向上有多少对相同。'),
+    compareSide: t('Only the Bell pairs always match sideways. The other readings act like two separate coin tosses.', '侧向读数时，贝尔对总是相同。另一组的两个读数就像各自抛一次硬币。'),
+    compareStraight: t('Both preparations match every time when read straight. Try reading sideways.', '直接读数时，两组每次都相同。试试侧向读数。')
   };
-  const pair = { guess: '', outcome: null, feedback: '', comparison: '', matches: null };
+  const pair = { type: 'bell', basis: 'straight', outcome: 0, matches: null };
   const bellGates = [[{ gate: 'H', wire: 0 }], [{ gate: 'CNOT', wire: 0, target: 1 }]];
   const sideGates = [{ gate: 'H', wire: 0 }, { gate: 'H', wire: 1 }];
-  const pairReading = digits => t(`A reads ${digits[0]} and B reads ${digits[1]}.`, `A 读出 ${digits[0]}，B 读出 ${digits[1]}。`);
-
+  const pairReading = digits => t(`A reads ${digits[0]}. B reads ${digits[1]}.`, `A 读出 ${digits[0]}。B 读出 ${digits[1]}。`);
+  function pairOdds(type) {
+    if (type === 'copy') return pair.basis === 'side' ? [.25, .25, .25, .25] : [.5, 0, 0, .5];
+    return evolve(2, pair.basis === 'side' ? [...bellGates, sideGates] : bellGates);
+  }
   function renderPair() {
-    const digits = pair.outcome == null ? '??' : binary(pair.outcome, 2);
+    const digits = binary(pair.outcome, 2);
+    const reading = pairReading(digits);
+    const matches = digits[0] === digits[1];
     $('#coin-a').textContent = digits[0];
     $('#coin-b').textContent = digits[1];
-    const reading = pair.outcome == null ? null : pairReading(digits);
-    const response = pairCopy[pair.feedback];
-    const feedback = reading ? joinCopy(reading, response) : response;
-    announce($('#pair-visual'), reading || pairCopy.hidden);
-    text('#pair-feedback', feedback);
-    const comparison = pairCopy[pair.comparison === 'bell' ? 'compareWin' : 'compareTry'];
-    text('#pair-setting-feedback', pair.matches ? joinCopy(comparison, pairCopy.compareWhy) : null);
-    show('#pair-challenge-results', !!pair.matches);
-    show('#pair-challenge-choices', !pair.matches);
-    show('#pair-challenge', !pair.matches);
+    announce($('#pair-visual'), reading);
+    pressed('pair-type', pair.type);
+    pressed('pair-basis', pair.basis);
+    $('#coins').dataset.side = pair.basis === 'side';
+    $('#coins').dataset.match = matches;
+    text('#pair-feedback', joinCopy(reading, matches ? pairCopy.match : pairCopy.differ));
+    text('#pair-setting-feedback', pairCopy[pair.matches ? pair.basis === 'side' ? 'compareSide' : 'compareStraight' : 'tryCompare']);
     drawBins('#pair-bins', [l(pairCopy.entangled), l(pairCopy.shared)], pair.matches, pairCopy.matchCounts, 32);
-    show('#pair-predict', !pair.guess);
-    show('#pair-question', !pair.guess);
-    show('#pair-tools', !!pair.guess);
-    show('#pair-feedback', !!pair.guess);
-    $('#coins').dataset.side = !!pair.comparison;
-    $('#coins').dataset.match = pair.outcome === 0 || pair.outcome === 3;
-    if (pair.outcome != null) show('#pair-more', true);
   }
-
-  function revealPair(first = false) {
-    const sideways = !!pair.comparison;
-    const probabilities = evolve(2, sideways ? [...bellGates, sideGates] : bellGates);
-    pair.outcome = sample(probabilities);
-    if (first) pair.feedback = pair.guess === 'yes' ? 'matched' : 'surprising';
-    else pair.feedback = sideways ? 'side' : 'bell';
+  function revealPair() {
+    pair.outcome = sample(pairOdds(pair.type));
     renderPair();
     $$('.q-coin').forEach(pulse);
   }
-
-  buttons('pair-guess', guess => {
-    pair.guess = guess;
-    revealPair(true);
-    $('#reveal-coins').focus({ preventScroll: true });
-  });
-  bind('#reveal-coins', () => revealPair());
-  function comparePairs() {
-    const bell = histogram(evolve(2, [...bellGates, sideGates]), 32);
-    const copied = histogram([.25, .25, .25, .25], 32);
-    pair.matches = [bell[0] + bell[3], copied[0] + copied[3]];
+  buttons('pair-type', type => {
+    pair.type = type;
     revealPair();
-  }
-  buttons('pair-challenge', guess => {
-    pair.comparison = guess;
-    comparePairs();
-    $('#pair-setting-feedback').focus();
   });
-  bind('#test-pair-settings', comparePairs);
-  bind('#pair-reset', () => {
-    Object.assign(pair, { guess: '', outcome: null, feedback: '', comparison: '', matches: null });
-    $('#pair-more').open = false;
-    show('#pair-more', false);
+  buttons('pair-basis', basis => {
+    if (pair.basis === basis) return;
+    pair.basis = basis;
+    pair.matches = null;
+    revealPair();
+  });
+  bind('#reveal-coins', revealPair);
+  bind('#test-pair-settings', () => {
+    pair.matches = ['bell', 'copy'].map(type => {
+      const counts = histogram(pairOdds(type), 32);
+      return counts[0] + counts[3];
+    });
     renderPair();
-    $('[data-pair-guess="yes"]').focus({ preventScroll: true });
   });
-
-  const mazeCopy = {
-    predict: t('The right wave is half a beat behind. Which exit will light up?', '右路的波慢半拍。猜猜哪个出口会亮？'),
-    explore: t('Can you steer light left again?', '你能把光再引回左边吗？'),
-    compare: t('Can the same trick steer a random maze?', '同样的方法能控制随机迷宫的出口吗？'),
-    waves: t('Follow the waves from the top. They meet above the exits.', '从顶部往下看。两条波浪线在出口上方会合。'),
-    path: t('Follow the dot. It takes one path through the random junctions.', '跟着光点看。它会在随机路口选一条路走。'),
-    ready: t('Send 64 photons, one at a time. A photon is a tiny packet of light.', '接连发射 64 个光子，每次发一个。光子是一小份光。'),
-    traveling: t('Watch the paths meet.', '看两条路会合。'),
-    right: t('★ All 64 photons reached the right exit. The waves canceled at the left exit.', '★ 64 个光子都到了右出口。两路波在左出口抵消了。'),
-    twist: t('All 64 photons reached the right exit! The half-beat shift canceled waves at the left exit.', '64 个光子竟然都到了右出口！半拍之差让两路波在左出口抵消了。'),
-    left: t('★ All 64 photons reached the left exit. With no shift, the waves cancel at the right exit.', '★ 64 个光子都到了左出口。没有相位差时，两路波在右出口抵消。'),
-    middle: t('This angle changes the odds at each exit. Try both ends of the slider.', '这个转角改变了两个出口的几率。再试试滑块的两端。'),
-    classic: t('Random junctions give both exits equal chances. Try changing the shift and running again.', '随机路口让两个出口几率相同。换个相位差再试一次。'),
-    rerun: t('Settings updated. Send another batch to see what changed.', '设置已更新。再发射一组，看看有什么变化。')
-  };
-  const maze = { guess: '', mode: 'quantum', phase: 180, counts: null, feedback: '', opened: false, progress: 0, sampleSide: -1, running: false };
-  let mazeFrame = 0;
-
-  const paintMaze = canvasView('#maze-canvas', (ctx, width, height) => {
-    const w = width / 2;
-    const h = height;
-    const split = h * .22;
-    const merge = h * .73;
-    const classical = maze.mode === 'classical';
-    const left = '#c6aaff';
-    const right = '#a2f4d7';
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#b7abdf79';
-    trace(ctx, [[w, h * .06], [w, split]]);
-    const point = (side, f) => [w + side * w * .66 * Math.sin(f * Math.PI), split + f * (merge - split)];
-    for (const side of [-1, 1]) {
-      const tone = side < 0 ? left : right;
-      ctx.strokeStyle = '#b7abdf4b';
-      trace(ctx, repeat(73, i => point(side, i / 72)));
-      ctx.strokeStyle = tone;
-      ctx.setLineDash(classical ? [3, 7] : []);
-      ctx.lineWidth = classical ? 2 : 1.8;
-      const phase = side === 1 ? maze.phase * Math.PI / 180 : 0;
-      trace(ctx, repeat(97, i => {
-        const f = i / 96;
-        const [x, y] = point(side, f);
-        const offset = classical ? 0 : Math.sin(f * Math.PI * 8 + phase) * Math.sin(f * Math.PI) * 8;
-        return [x + offset, y];
-      }));
-      ctx.setLineDash([]);
-      if (maze.running && (!classical || maze.sampleSide === side)) {
-        const f = maze.progress;
-        const [x, y] = point(side, f);
-        ctx.fillStyle = tone;
-        ctx.shadowColor = tone;
-        ctx.shadowBlur = 13;
-        ctx.beginPath();
-        if (classical) {
-          ctx.arc(x, y, 4, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.strokeStyle = tone;
-          ctx.ellipse(x, y, 9, 3, 0, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.shadowBlur = 0;
-      }
-      const exit = w + side * w * .54;
-      const index = side < 0 ? 0 : 1;
-      const measured = maze.counts && maze.progress === 1;
-      const share = measured ? maze.counts[index] / 64 : 0;
-      ctx.lineWidth = 2 + share * 2;
-      ctx.strokeStyle = share ? tone : '#b7abdf72';
-      trace(ctx, [[w, merge], [exit, h * .86], [exit, h * .94]]);
-      ctx.beginPath(); ctx.arc(exit, h * .94, 5 + share * 2, 0, Math.PI * 2);
-      if (share) { ctx.fillStyle = tone; ctx.fill(); } else { ctx.stroke(); }
-    }
-    for (const y of [split, merge]) {
-      ctx.fillStyle = '#f2eaff';
-      ctx.save(); ctx.translate(w, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-4, -4, 8, 8); ctx.restore();
-    }
-    ctx.fillStyle = '#dbc8ff';
-    ctx.beginPath(); ctx.arc(w, h * .06, 4, 0, Math.PI * 2); ctx.fill();
-  });
-
-  function renderMaze() {
-    pressed('maze-guess', maze.guess);
-    pressed('maze-mode', maze.mode);
-    const classical = maze.mode === 'classical';
-    show('#maze-question', !maze.guess || maze.opened);
-    text('#maze-question', maze.opened ? classical ? mazeCopy.compare : mazeCopy.explore : mazeCopy.predict);
-    text('#maze-caption', classical ? mazeCopy.path : mazeCopy.waves);
-    show('#maze-predict', !maze.guess);
-    show('#maze-tools', !!maze.guess);
-    show('#maze-bins', !!maze.counts && !maze.running);
-    show('#maze-more', maze.opened);
-    show('#maze-why', maze.opened);
-    text('#maze-feedback', mazeCopy[maze.running ? 'traveling' : maze.feedback]);
-    $('#maze-launch').setAttribute('aria-disabled', maze.running);
-    $('#phase-value').textContent = `${maze.phase}°`;
-    $('#maze-phase').value = maze.phase;
-    show('#maze-phase-controls', !classical);
-    drawBins('#maze-bins', [l(common.left), l(common.right)], maze.counts, common.exits);
-    paintMaze();
-  }
-
-  function updateMaze(feedback) {
-    cancelAnimationFrame(mazeFrame);
-    maze.counts = null;
-    maze.progress = 0;
-    maze.running = false;
-    maze.feedback = feedback;
-    renderMaze();
-  }
-
-  buttons('maze-guess', value => {
-    if (maze.opened) return;
-    maze.guess = value;
-    maze.phase = 180;
-    updateMaze('ready');
-    $('#maze-launch').focus({ preventScroll: true });
-  });
-  buttons('maze-mode', value => {
-    maze.mode = value;
-    updateMaze('rerun');
-  });
-  $('#maze-phase').addEventListener('input', event => {
-    maze.phase = Number(event.target.value);
-    updateMaze('rerun');
-  });
-  bind('#maze-launch', () => {
-    if (maze.running) return;
-    const classic = maze.mode === 'classical';
-    const left = classic ? .5 : maze.phase === 180 ? 0 : Math.cos(maze.phase * Math.PI / 360) ** 2;
-    const first = !maze.opened;
-    if (classic) maze.sampleSide = Math.random() < .5 ? -1 : 1;
-    maze.counts = histogram([left, 1 - left], 64);
-    maze.feedback = classic ? 'classic' : maze.phase === 0 ? 'left'
-      : maze.phase < 180 ? 'middle' : first && maze.guess !== 'right' ? 'twist' : 'right';
-    const finish = () => {
-      maze.progress = 1;
-      maze.running = false;
-      maze.opened = true;
-      renderMaze();
-    };
-    if (reduceMotion.matches) return finish();
-    maze.running = true;
-    maze.progress = 0;
-    renderMaze();
-    const start = performance.now();
-    const travel = now => {
-      maze.progress = Math.min(1, (now - start) / 650);
-      if (maze.progress === 1 || reduceMotion.matches) return finish();
-      paintMaze();
-      mazeFrame = requestAnimationFrame(travel);
-    };
-    mazeFrame = requestAnimationFrame(travel);
-  });
-  bind('#maze-reset', () => {
-    Object.assign(maze, { guess: '', mode: 'quantum', phase: 180, opened: false });
-    $('#maze-more').open = false;
-    updateMaze('');
-    $('[data-maze-guess="left"]').focus({ preventScroll: true });
+  bind('#pair-reset', () => {
+    Object.assign(pair, { type: 'bell', basis: 'straight', outcome: 0, matches: null });
+    renderPair();
   });
 
   const noiseCopy = {
-    firstWin: t('★ The vote protects 0. Two of the three tiles still show the original digit.', '★ 投票保住了 0。三张牌中还有两张显示原来的数字。'),
-    firstTry: t('The single tile flipped to 1. The vote still reads 0, thanks to its two matching tiles.', '单张牌翻成了 1。投票组还有两张是 0，所以读出的仍是 0。'),
-    both: t('Both groups read 0 this time. Advance again to see how errors build up.', '这次两组都读出 0。再走一步，看看错误会怎样积累。'),
-    vote: t('The single tile reads 1. The three-tile vote still protects 0.', '单张牌读出 1。三张牌投票仍保住了 0。'),
-    single: t('The single tile reads 0, but the vote reads 1. This time, two or more tiles hold errors.', '单张牌读出 0，投票却读出 1。这次，至少两张牌出了错。'),
-    lost: t('Both groups read 1. A majority can fail once enough errors build up.', '两组都读出 1。错误积累得多了，多数投票也会失灵。'),
-    saved: t('0 · safe', '0 · 守住了'),
+    demo: t('One tile flipped in each group. Two of the three still vote for 0.', '每组都翻了一张牌。三张中仍有两张投 0。'),
+    reset: t('All four tiles hold 0. Try a random move.', '四张牌都显示 0。试试随机走一步。'),
+    both: t('Both groups read 0.', '两组都读出 0。'),
+    vote: t('The single tile reads 1. The three-tile vote still reads 0.', '单张牌读出 1，三张牌仍投出 0。'),
+    single: t('The single tile reads 0. Two or more tiles make the vote read 1.', '单张牌读出 0。三张牌中至少两张是 1，所以投出 1。'),
+    lost: t('Both groups read 1. Errors can build up between moves.', '两组都读出 1。错误会在多步之间积累。'),
+    saved: t('0 · original', '0 · 原数字'),
     changed: t('1 · changed', '1 · 变了'),
-    held: t('No flips this move', '这一步没有翻牌')
+    held: t('No tiles flipped.', '这一步没有翻牌。')
   };
-  const noise = { time: 0, tiles: [0, 0, 0, 0], flipped: [], feedback: '' };
-  const tileGroups = ['#solo-tile', '#triple-tiles'];
+  const noise = { time: 1, tiles: [1, 1, 0, 0], flipped: [0, 1], feedback: 'demo' };
   const tiles = repeat(4, i => {
     const chip = document.createElement('b');
     chip.className = 'q-tile';
-    $(tileGroups[i ? 1 : 0]).append(chip);
+    $(i ? '#triple-tiles' : '#solo-tile').append(chip);
     return chip;
   });
-  const noiseReading = values => t(`Single tile: ${values[0]} · Three tiles: ${values.slice(1).join(', ')}.`, `单张牌：${values[0]} · 三张牌：${values.slice(1).join('、')}。`);
+  const noiseReading = values => t(
+    `Single tile: ${values[0]}. Three tiles: ${values.slice(1).join(', ')}.`,
+    `单张牌：${values[0]}。三张牌：${values.slice(1).join('、')}。`
+  );
   const voteOf = values => values.slice(1).filter(Boolean).length >= 2;
+  const noiseResult = values => values[0] ? voteOf(values) ? 'lost' : 'vote' : voteOf(values) ? 'single' : 'both';
 
   function renderNoise() {
     tiles.forEach((tile, i) => {
       tile.textContent = noise.tiles[i];
       tile.dataset.flipped = noise.flipped.includes(i);
     });
-    const unlocked = noise.time > 0;
-    show('#noise-predict', !unlocked);
-    show('#noise-tools', unlocked);
-    show('#noise-more', unlocked);
-    show('#noise-why', unlocked);
-    const reading = noiseReading(noise.tiles);
-    announce($('#noise-visual'), reading);
-    text('#noise-feedback', noise.feedback ? joinCopy(reading, noiseCopy[noise.feedback]) : null);
+    announce($('#noise-visual'), noiseReading(noise.tiles));
+    const feedback = noiseCopy[noise.feedback];
+    text('#noise-feedback', noise.time && !noise.flipped.length ? joinCopy(noiseCopy.held, feedback) : feedback);
     const saved = [noise.tiles[0] === 0, !voteOf(noise.tiles)];
     $$('.q-tile-result').forEach((result, i) => {
-      result.hidden = !unlocked;
       result.dataset.safe = saved[i];
       result.textContent = l(saved[i] ? noiseCopy.saved : noiseCopy.changed);
     });
-    show('#noise-question', !unlocked);
-    show('#noise-move', unlocked && !noise.flipped.length);
-    text('#noise-move', noiseCopy.held);
-    $('#noise-value').textContent = `${$('#noise-rate').value}%`;
-    $('#monster').style.setProperty('--q-noise-level', Number($('#noise-rate').value) / 50);
-    show('#noise-clock', unlocked);
+    const rate = $('#noise-rate').value;
+    const p = Number(rate) / 100;
+    $('#noise-value').textContent = `${rate}%`;
+    $('#noise-vote-chance').textContent = `${+(100 * p * p * (3 - 2 * p)).toFixed(1)}%`;
+    $('#monster').style.setProperty('--q-noise-level', Number(rate) / 50);
     $('#noise-clock').textContent = `${l(common.step)} · ${number(noise.time)}`;
   }
 
-  function noiseStep(guess) {
-    const first = noise.time === 0;
-    const rate = Number($('#noise-rate').value) / 100;
-    noise.time++;
-    noise.flipped = [];
-    noise.tiles = noise.tiles.map((bit, i) => {
-      const flip = first ? i < 2 : Math.random() < rate;
-      if (flip) noise.flipped.push(i);
-      return flip ? 1 - bit : bit;
-    });
-    const solo = noise.tiles[0];
-    const vote = voteOf(noise.tiles);
-    noise.feedback = first ? guess === 'vote' ? 'firstWin' : 'firstTry'
-      : solo ? vote ? 'lost' : 'vote' : vote ? 'single' : 'both';
+  function showNoiseMove() {
     renderNoise();
     pulse($('#monster'));
     noise.flipped.forEach(i => pulse(tiles[i]));
   }
-
-  buttons('noise-guess', guess => {
-    noiseStep(guess);
-    $('#noise-step').focus({ preventScroll: true });
+  bind('#noise-step', () => {
+    const rate = Number($('#noise-rate').value) / 100;
+    noise.time++;
+    noise.flipped = [];
+    noise.tiles = noise.tiles.map((bit, i) => {
+      if (Math.random() >= rate) return bit;
+      noise.flipped.push(i);
+      return 1 - bit;
+    });
+    noise.feedback = noiseResult(noise.tiles);
+    showNoiseMove();
   });
-  bind('#noise-step', () => noiseStep());
+  bind('#noise-demo', () => {
+    Object.assign(noise, { time: 1, tiles: [1, 1, 0, 0], flipped: [0, 1], feedback: 'demo' });
+    showNoiseMove();
+  });
   bind('#noise-reset', () => {
-    Object.assign(noise, { time: 0, tiles: [0, 0, 0, 0], flipped: [], feedback: '' });
-    $('#noise-more').open = false;
-    $('#noise-rate').value = 15;
+    Object.assign(noise, { time: 0, tiles: [0, 0, 0, 0], flipped: [], feedback: 'reset' });
     renderNoise();
-    $('[data-noise-guess="solo"]').focus({ preventScroll: true });
   });
   $('#noise-rate').addEventListener('input', renderNoise);
+
 
   const machines = {
     sycamore: {
       title: t('Sycamore', '悬铃木'),
       kind: t('United States · Superconducting chip', '美国 · 超导芯片'),
-      story: t('Google ran a circuit on 53 qubits. Their team collected readings from repeated runs.', '谷歌团队用 53 个量子比特运行一套电路。他们反复运行并记录结果。'),
+      story: t('Frank Arute and colleagues at Google ran circuits on 53 qubits. They collected readings from repeated runs.', '弗兰克·阿鲁特与谷歌同事用 53 个量子比特反复运行电路，收集读数。'),
       url: 'https://research.google/pubs/quantum-supremacy-using-a-programmable-superconducting-processor/'
     },
     jiuzhang: {
       title: t('Jiuzhang', '九章'), light: true,
       kind: t('China · Photonic experiment', '中国 · 光量子实验'),
-      story: t('A team from USTC sent photons through a network of paths. Detectors recorded which exits clicked.', '中国科学技术大学的团队让光子穿过交错的光路。探测器记录了哪些出口有光子到达。'),
+      story: t('At USTC, Pan Jianwei’s team sent photons through a network of paths. Detectors recorded the exits.', '中国科学技术大学的潘建伟团队让光子穿过交错的光路。探测器记录光子从哪些出口出来。'),
       url: 'https://arxiv.org/abs/2012.01625'
     },
     zuchongzhi: {
@@ -975,7 +894,7 @@
     willow: {
       title: t('Willow', 'Willow（柳树）'),
       kind: t('United States · Superconducting chip', '美国 · 超导芯片'),
-      story: t('Google tested a way to protect quantum memory. In this test, using a larger code reduced the error rate.', '谷歌测试了保护量子存储的方法。在这项实验中，规模更大的纠错编码降低了错误率。'),
+      story: t('Google used its 105-qubit chip to test quantum memory. A larger error-correcting code lowered the memory error rate.', '谷歌用 105 量子比特芯片测试量子存储。规模更大的纠错编码降低了存储错误率。'),
       url: 'https://research.google/blog/making-quantum-error-correction-work/'
     },
     psi: {
@@ -991,21 +910,11 @@
       url: 'https://en.ustc.edu.cn/info/1007/5168.htm'
     }
   };
-  const machineCopy = {
-    win: t('★ You found Jiuzhang! It uses light paths like the maze above.', '★ 找到了！九章用到光路，就像上面的迷宫。'),
-    reveal: t('Jiuzhang uses light paths. Sycamore uses a super-cold chip.', '九章用光路计算。悬铃木用的是超低温芯片。')
-  };
   const hardwareAlt = t('IBM quantum computer in a glass case, with stacked gold-colored cooling stages', '玻璃柜内的 IBM 量子计算机，可以看到一层层金色冷却部件');
-  let machine = 'jiuzhang';
-  let machineGuess = '';
-  let machineFeedback = '';
+
+  let machine = 'sycamore';
   function renderMachine() {
     const card = machines[machine];
-    show('#machine-predict', !machineGuess);
-    show('#machine-card', !!machineGuess);
-    show('#machine-more', !!machineGuess);
-    show('#machine-reset', !!machineGuess);
-    text('#machine-feedback', machineCopy[machineFeedback]);
     pressed('machine', machine);
     $('#machine-card').dataset.light = !!card.light;
     text('#machine-kind', card.kind);
@@ -1014,26 +923,10 @@
     $('#machine-source').href = card.url;
     $('#hardware-image').alt = l(hardwareAlt);
   }
-  buttons('machine-guess', value => {
-    machineGuess = value;
-    machine = 'jiuzhang';
-    machineFeedback = value === 'jiuzhang' ? 'win' : 'reveal';
-    renderMachine();
-    pulse($('.q-machine-art'));
-    $('#machine-title').focus({ preventScroll: true });
-  });
   buttons('machine', value => {
     machine = value;
-    machineFeedback = '';
     renderMachine();
     pulse($('.q-machine-art'));
-  });
-  bind('#machine-reset', () => {
-    machineGuess = '';
-    machineFeedback = '';
-    $('#machine-more').open = false;
-    renderMachine();
-    $('[data-machine-guess]').focus({ preventScroll: true });
   });
 
   const question = (q, right, second, third, explain) => ({ q, options: [right, second, third], answer: 0, explain });
@@ -1068,8 +961,10 @@
   ];
 
   const aria = {
+    '#pair-types': t('Pair preparation', '制备方法'),
+    '#pair-bases': t('Measurement direction', '读数方向'),
     '#qubit-canvas': t('Qubit globe', '量子球'),
-    '#maze-canvas': t('Two paths meeting at two exits', '在两个出口前会合的两条路'),
+    '#maze-canvas': t('Two light paths meeting at two detectors', '两路光会合后到达两个探测器'),
     '#missions': t('Circuit challenges', '电路挑战'),
     '#gate-tray': t('Gate tiles', '量子门积木'),
     '#wire-grid': t('Circuit wires', '电路线'),
@@ -1089,40 +984,28 @@
   const fullscreenCopy = [t('Full screen', '全屏'), t('Exit full screen', '退出全屏')];
   const footerCopy = t('Enrichment · Computing systems and introductory quantum physics', '课外拓展 · 计算机系统与量子物理初步');
 
-  // The shared reader handles live lesson blocks. Supply unopened branches and labels too.
-  const staticCopy = $$(':is(.q-hero, main) :is([data-zh], [data-zh-html])').map(element => {
-    if (element.dataset.zh != null) return t(element.textContent, element.dataset.zh);
-    const translated = document.createElement('template');
-    translated.innerHTML = element.dataset.zhHtml;
-    return t([...element.childNodes].map(node => node.textContent).join(' '), translated.content.textContent);
-  });
-  const pairPool = ['00', '11'].flatMap(digits => {
-    const reading = pairReading(digits);
-    return [reading, ...['matched', 'surprising', 'bell', 'side'].map(key => joinCopy(reading, pairCopy[key]))];
-  });
-  const pairComparisonPool = ['compareWin', 'compareTry'].map(key => joinCopy(pairCopy[key], pairCopy.compareWhy));
-  const noisePool = repeat(16, i => {
-    const digits = binary(i, 4).split('').map(Number);
-    const reading = noiseReading(digits);
-    const vote = voteOf(digits);
-    const responses = [digits[0] ? vote ? 'lost' : 'vote' : vote ? 'single' : 'both'];
-    if (i === 12) responses.push('firstWin', 'firstTry');
-    return [reading, ...responses.map(key => joinCopy(reading, noiseCopy[key]))];
-  }).flat();
-  const circuitPool = ['predictMatch', 'predictTry'].flatMap(key => ['same', 'varied', 'zero', 'one']
-    .map(outcome => joinCopy(circuitCopy[key], circuitCopy[outcome])));
+  // Include both languages and unopened branches in the read-aloud collection.
+  const staticCopy = $$(':is(.q-hero, main) [data-zh]').filter(element => !element.closest('[data-noread]'))
+    .map(element => t(element.dataset.en ?? element.textContent, element.dataset.zh));
+  const pairPool = repeat(4, i => joinCopy(pairReading(binary(i, 2)), i === 0 || i === 3 ? pairCopy.match : pairCopy.differ));
+  const noisePool = repeat(16, i => noiseReading(binary(i, 4).split('').map(Number)));
   const quizPool = quiz.flatMap(item => [item.q, ...item.options, item.explain,
     joinCopy(quizCopy.incorrect, item.options[item.answer])]);
   const asRows = copies => copies.flatMap(copy => ['en', 'zh'].map(lang => [
     Lab.speechNorm(copy[lang].replace(/★/g, ' ')), lang
   ]));
-  const numberLabels = [...repeat(65, i => i), ...repeat(8, i => binary(i, 3)), ...repeat(4, i => binary(i, 2)),
-    ...repeat(13, i => `${i * 15}°`), ...repeat(11, i => `${i * 5}%`)].map(value => t(String(value), String(value)));
+  const numberLabels = [
+    ...repeat(65, i => i), ...repeat(8, i => binary(i, 3)), ...repeat(4, i => binary(i, 2)),
+    ...repeat(73, i => `${(i - 36) * 5}°`),
+    ...repeat(37, i => percentage(Math.cos(i * Math.PI / 72) ** 2)),
+    ...repeat(33, i => percentage(i / 32)),
+    ...repeat(11, i => `${+(100 * (i / 20) ** 2 * (3 - 2 * i / 20)).toFixed(1)}%`),
+    '1,024', '2,048'
+  ].map(value => t(String(value), String(value)));
   const navigationCopy = $$('[data-nav]').map(section => t(section.dataset.nav, section.dataset.navZh));
   Lab.readAll(() => asRows([
     ...staticCopy, ...Object.values(common), ...Object.values(aria), ...Object.values(navLabels), ...Object.values(globeCopy),
-    ...numberLabels, ...fullscreenCopy, ...navigationCopy, footerCopy, hardwareAlt,
-    ...Object.values(machineCopy), ...Object.values(quizCopy),
+    ...numberLabels, ...fullscreenCopy, ...navigationCopy, footerCopy, hardwareAlt, ...Object.values(quizCopy),
     ...Object.entries(gateNames).map(([gate, name]) => t(`${gate} ${name.en}`, `${gate} ${name.zh}`)),
     ...Object.values(missions).map(mission => mission.goal), ...Object.values(circuitCopy),
     ...Object.values(pairCopy), ...Object.values(mazeCopy), ...Object.values(noiseCopy),
@@ -1130,7 +1013,7 @@
   ]));
   Lab.readAll(() => [
     ...['.q-hero', 'main'].flatMap(selector => Lab.blockTexts?.($(selector)) || []),
-    ...$$('.q-bins:not([hidden]) .q-bin-count, #noise-clock:not([hidden]), #globe-count:not([hidden]), #quantum-quiz .qtext [data-noread]')
+    ...$$('.q-bin-count, #noise-clock, #globe-count, #quantum-quiz .qtext [data-noread]')
       .map(node => [Lab.speechNorm(node.textContent), Lab.lang])
   ]);
   if (Lab.collectAll) {
@@ -1138,7 +1021,9 @@
       `Question ${i + 1} of ${quiz.length}`, `第 ${i + 1} 题 / 共 ${quiz.length} 题`));
     const quizScores = repeat(quiz.length + 1, score => t(
       `🎉 Finished! You got ${score} of ${quiz.length} right.`, `🎉 完成！你答对了 ${score} / ${quiz.length} 题。`));
-    Lab.registerPool(asRows([...pairPool, ...pairComparisonPool, ...noisePool, ...circuitPool, ...quizPool, ...quizProgress, ...quizScores]));
+    const quietMoves = ['both', 'vote', 'single', 'lost'].map(key => joinCopy(noiseCopy.held, noiseCopy[key]));
+    const counts = repeat(65, i => t(`${common.shots.en} · ${i}`, `${common.shots.zh} · ${i}`));
+    Lab.registerPool(asRows([...pairPool, ...noisePool, ...quietMoves, ...counts, ...quizPool, ...quizProgress, ...quizScores]));
   }
 
   Lab.ready(() => {
@@ -1186,6 +1071,7 @@
     Object.entries(aria).forEach(([selector, label]) => announce($(selector), label));
     Object.entries(navLabels).forEach(([selector, label]) => {
       const button = $(selector);
+      if (!button) return;
       button.title = l(label);
       announce(button, label);
     });
@@ -1196,5 +1082,9 @@
     renderMaze();
     renderNoise();
     renderMachine();
+    if (document.documentElement.classList.contains('q-loading')) {
+      window.LabPinyin?.refresh();
+      document.documentElement.classList.remove('q-loading');
+    }
   });
 })();

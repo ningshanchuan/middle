@@ -78,6 +78,22 @@
   const figures = {guzheng, pipa, erhu, dizi, percussion};
   const view = {guzheng: '46 52 708 245', pipa: '232 5 325 322', erhu: '155 8 490 312',
     dizi: '49 59 699 200', percussion: '100 38 604 252'};
+  // Numbered locations match the instrument’s labels in the explanation panel.
+  const parts = {
+    guzheng: [[235, 61, 268, 104], [566, 55, 555, 123]],
+    pipa: [[508, 188, 399, 207], [327, 109, 414, 131]],
+    erhu: [[541, 145, 514, 197], [485, 236, 421, 255]],
+    dizi: [[213, 92, 212, 158], [511, 100, 486, 158]],
+    percussion: [[180, 68, 204, 101], [628, 94, 606, 132]]
+  };
+  function pins(id) {
+    return parts[id].map(([x, y, toX, toY], i) =>
+      '<g class="ce-part-pin"><path d="M' + x + ' ' + y + 'L' + toX + ' ' + toY +
+      '" fill="none" stroke="#fff0d5" stroke-width="2.5"/><circle cx="' + x + '" cy="' + y +
+      '" r="21" fill="#5b392b" stroke="#fff0d5" stroke-width="2.5"/><text x="' + x + '" y="' + y +
+      '" fill="#fff0d5" text-anchor="middle" dominant-baseline="central" font-size="32">' + (i + 1) + '</text></g>'
+    ).join('');
+  }
   ChineseEnsemble.figure = id =>
-    '<svg class="ce-drawing" viewBox="' + view[id] + '" aria-hidden="true">' + defs + figures[id] + '</svg>';
+    '<svg class="ce-drawing" viewBox="' + view[id] + '" aria-hidden="true">' + defs + figures[id] + pins(id) + '</svg>';
 })();

@@ -13,36 +13,26 @@
     pageTitle: b('Music on the Silk Road: Instruments That Travelled', '丝路乐音：跨越山海的乐器'),
     next: b('Next stop', '下一站'), everyStop: b('✦ Journey complete', '✦ 走遍丝路'),
     stopSample: b('▶ Pluck', '▶ 拨弦'), stopSamplePlaying: b('■ Stop sound', '■ 停止拨弦'),
-    familyLocked: b('◇ Undiscovered', '◇ 尚未发现'), familyCenter: b('Neck + plucked strings', '琴颈＋弹拨的琴弦'),
-    commons: b('Wikimedia Commons', '维基共享资源'),
+    familyCenter: b('A lute has a neck and plucked strings', '拨弦乐器：有琴颈，靠拨弦发声'),
+    neck: b('Neck', '琴颈'), strings: b('Strings', '琴弦'), body: b('Body', '琴身'),
+    commons: { en: 'Wikimedia Commons', zh: '维基共享资源' },
+    heroReplay: b('Play the phrase', '弹奏曲调'), heroStop: b('Stop the phrase', '停止弹奏'),
     playScale: b('▶ Play the scale', '▶ 播放音阶'), stopScale: b('■ Stop the scale', '■ 停止播放音阶'),
-    playCompare: b('▶ Test my guess', '▶ 听听我的猜想对不对'), repeatCompare: b('▶ Hear it again', '▶ 再听一次'),
-    stopCompare: b('■ Stop comparison', '■ 停止对照试听'),
-    onKey: b('On a piano key', '落在一个琴键上'), between: b('Between two keys', '落在两个琴键之间'),
-    betweenLabel: b('Between', '中间音'), lower: b('Lower key', '较低的键'), higher: b('Higher key', '较高的键'),
-    pitchYes: b('✦ You found it. The diamond marks the in-between note. Players may tune it a bit differently.', '✦ 找到了！菱形标出了两个琴键之间的音。乐师们弹的音高会略有不同。'),
-    pitchNo: b('Look for the diamond. That note fits between the keys. Players may tune it a bit differently.', '找找菱形。这个音落在两个琴键之间。乐师们弹的音高会略有不同。'),
+    playCompare: b('▶ Hear both keys and Bayati', '▶ 对照琴键和巴亚提'), stopCompare: b('■ Stop comparison', '■ 停止对照试听'),
+    betweenLabel: b('Bayati', '巴亚提'), lower: b('Lower key', '较低的琴键'), higher: b('Higher key', '较高的琴键'),
     visualOnly: b('Sound is unavailable. You can still follow the highlights.', '声音暂时不可用，还可以跟着亮起的图形体验。'),
     playJam: b('▶ Play loop', '▶ 播放循环'), stopJam: b('■ Stop loop', '■ 停止循环'),
-    mixStart: b('Play three sounds together, like making a loop on your phone.', '就像在手机上做循环音乐，把三种声音叠起来。'),
-    mixSwap: b('Try a new sound for the tune. The melody is the part you could hum.', '给曲调换个声音。能哼出来的那个声部，就是旋律。'),
-    mixReset: b('The starting mix is back.', '已恢复最初的混音。'),
-    patternA: b('Pattern A', '节奏 A'), patternB: b('Pattern B', '节奏 B'),
-    patternADescription: b('Pattern A has drum hits on steps one, two, three and four.', '节奏 A 的鼓点落在第一、第二、第三和第四步。'),
-    patternBDescription: b('Pattern B hits on steps one and four, and twice between steps.', '节奏 B 在第一步和第四步各敲一下，另外两下落在两步之间。'),
+    patternA: b('On the beat', '踩着整拍'), patternB: b('Between beats', '穿插在拍子之间'),
+    patternADescription: b('Drum hits on all four beats.', '四个整拍上都有鼓点。'),
+    patternBDescription: b('Hits on beats one and four, and between two and three and between three and four.', '鼓点落在第 1、4 拍，以及第 2、3 拍后的半拍。'),
     checkJam: b('▶ Hear both patterns', '▶ 对照听两种节奏'), stopCheck: b('■ Stop the rhythms', '■ 停止对照试听'),
-    jamFirst: b('Playing pattern A. Tap along with the flags.', '正在播放节奏 A。跟着小旗打拍子。'),
-    jamSecond: b('Playing pattern B. Keep tapping at the same speed.', '正在播放节奏 B。保持刚才的速度打拍子。'),
-    jamYes: b('✦ You found the walking beat. In A, every drum hit matches a footstep.', '✦ 找到了走路的节奏。A 的每声鼓点都踩着脚步。'),
-    jamNo: b('Try tapping the flags. A hits every step. B slips two hits between steps.', '试着跟着小旗打拍子。A 的鼓声每步都有，B 有两声落在两步之间。'),
+    jamFirst: b('Now playing: on the beat.', '正在播放：踩着整拍。'),
+    jamSecond: b('Now playing: between beats.', '正在播放：穿插在拍子之间。'),
+    zoomIn: b('Zoom to the inlay', '放大镶贝图案'), zoomOut: b('See the whole lute', '查看整把琴'),
     yt: b('Watch on YouTube', '在 YouTube 观看'),
     museumVideo: b('Museum page', '博物馆页面'),
     ensembleAudio: b('Hear “Teahouse” on Bandcamp', '在 Bandcamp 试听《茶馆》'),
-    biwaDetail: b('Detail of the five-string biwa replica', '五弦琵琶复原品局部'),
     biwaDetailAlt: b('A shell-inlay picture on the lower part of the instrument', '琴身下方用贝壳薄片拼成的图案'),
-    historyShape: b('How the lute was held', '乐师怎样抱琴'), historyTune: b('The tune they played', '乐师弹的曲调'),
-    historyYes: b('✦ Spot the pipa held sideways. Now look for the camel rider on the replica.', '✦ 看，壁画里的琵琶是横抱的。再去复原品上找找骑骆驼的人。'),
-    historyNo: b('Look at the player’s arms. They show how the pipa was held. A tune needs other clues.', '看乐师的手臂，就知道琴是怎么抱的。要知道曲调，还得找别的线索。'),
     quizYes: b('✦ You got it!', '✦ 答对了！'),
     quizTry: b('Good try. Here’s the answer.', '继续加油。来看正确答案。'),
     language: b('Language', '语言'), voice: b('Read-aloud voice', '朗读声音'),
@@ -54,9 +44,24 @@
   const scaleKeys = Object.keys(scales);
   const comparisonPitches = [1, scales.bayati.notes[1], 2];
   const comparisonOrder = [0, 2, 1, 1];
+  const phrase = [0, 7, 4, 2, 0];
+  const voices = Object.keys(instruments);
+  const pitchValues = Array.from({ length: 11 }, (_, index) => {
+    const value = 1 + index / 10;
+    return b(value === 1 ? '1 semitone' : value + ' semitones', value + ' 个半音');
+  });
+  const noteLabels = Object.fromEntries(scaleKeys.map(key => [key, scales[key].notes.map((note, index) =>
+    b('Note ' + (index + 1) + ', ' + note + ' semitones above the start', '第 ' + (index + 1) + ' 个音，比起音高 ' + note + ' 个半音')
+  )]));
+  const padLabels = Array.from({ length: 8 }, (_, index) => {
+    const beat = Math.floor(index / 2) + 1;
+    return b(index % 2 ? 'Beat ' + beat + ' and' : 'Beat ' + beat, index % 2 ? '第 ' + beat + ' 拍后半拍' : '第 ' + beat + ' 拍');
+  });
   const jamDefaults = { melody: 'pipa', backing: 'bowed', rhythm: 'footsteps' };
-  const current = { stop: 0, visited: new Set([0]), heardStops: new Set(), scale: 'pentatonic', revealed: new Set(), pitchGuess: null, pitchFeedback: null, pitchUnlocked: false,
-    mix: { ...jamDefaults }, tempo: 84, mixStatus: ui.mixStart, jamStarted: false, jamGuess: null, jamFeedback: null, historyGuess: null };
+  const current = {
+    stop: 0, visited: new Set([0]), hero: 'pipa', scale: 'pentatonic', pitch: 1.5,
+    mix: { ...jamDefaults }, drum: [...rhythms.footsteps.steps], tempo: 84
+  };
   const staticText = [
     ...$$('.sr-hero [data-zh], .sr-main [data-zh]').map(el => ({ en: el.textContent.trim(), zh: el.dataset.zh })),
     ...$$('.sr-main [data-nav]').map(el => ({ en: el.dataset.nav, zh: el.dataset.navZh }))
@@ -86,14 +91,14 @@
     lute: { body: 'M128 59Q121 80 109 92C88 113 110 134 139 136S189 112 169 92Q155 79 150 59Z', frets: 7, count: 6, holes: true }
   };
 
-  function portrait(voice) {
+  function portrait(voice, id) {
     const a = art[voice];
     const peg = a.peg || 'M128 61V26L109 11 116 7 149 23V61Z';
     return `<svg viewBox="0 0 278 141" aria-hidden="true">
-      <defs><linearGradient id="sr-wood" x2=".85" y2="1"><stop stop-color="#9b5942"/><stop offset="1" stop-color="#efb979"/></linearGradient></defs>
+      <defs><linearGradient id="sr-wood-${id}" x2=".85" y2="1"><stop stop-color="#9b5942"/><stop offset="1" stop-color="#efb979"/></linearGradient></defs>
       <g fill="none" stroke="currentColor" opacity=".33"><circle cx="139" cy="74" r="56"/><circle cx="139" cy="74" r="63" stroke-dasharray="1 5"/><path d="M9 52h64m132 0h64M24 95h54m122 0h54"/></g>
       <g fill="#e7b983" opacity=".8"><path d="m55 73 3-6 3 6-3 6zm165-10 4-7 4 7-4 7zM78 27l2-4 2 4-2 4zm116 92 3-5 3 5-3 5z"/></g>
-      <path d="${a.body}" fill="url(#sr-wood)" stroke="#fbd79e" stroke-width="1.2"/>
+      <path d="${a.body}" fill="url(#sr-wood-${id})" stroke="#fbd79e" stroke-width="1.2"/>
       <path d="${peg}" fill="#ab7156" stroke="#ffdca9" stroke-width="1.2"/>
       <path d="M114 119Q137 128 163 119M115 116Q139 124 162 116" fill="none" stroke="#673f3b" stroke-opacity=".68"/>
       ${a.holes ? '<circle cx="139" cy="92" r="10" fill="#654036" stroke="#f4c586"/><circle cx="139" cy="92" r="6" fill="none" stroke="#f1bf7b" stroke-dasharray="1 2"/>' : ''}
@@ -114,6 +119,7 @@
   let transport = null;
   let delay = null;
   let travelFrame = 0;
+  let previewFrame = 0;
   let currentDot = -1;
   let currentBeat = -1;
   let currentRhythmBeat = -1;
@@ -129,9 +135,14 @@
   }
 
   function begin(kind) {
+    stopPreview();
     stop();
     Lab.stopSpeech();
-    const note = $(kind === 'instrument' ? '#route-audio' : kind === 'compare' ? '#scale-audio' : kind === 'scale' ? '#library-audio' : '#jam-audio');
+    const notes = {
+      hero: '#hero-audio', instrument: '#route-audio', compare: '#scale-audio', pitch: '#scale-audio',
+      scale: '#library-audio', note: '#library-audio', jam: '#jam-audio', 'jam-check': '#jam-audio', drum: '#jam-audio'
+    };
+    const note = $(notes[kind]);
     const ctx = getAudio();
     let bus = null;
     if (ctx) {
@@ -150,7 +161,6 @@
   }
 
   function stop() {
-    const kind = transport?.kind;
     if (transport) {
       cancelAnimationFrame(transport.frame);
       if (transport.bus) {
@@ -173,25 +183,83 @@
       button.classList.remove('is-playing');
       button.setAttribute('aria-pressed', 'false');
     });
-    if (kind === 'compare') {
-      if (!current.pitchFeedback) renderScales();
-    }
-    if (kind === 'jam-check') {
-      if (current.jamFeedback === ui.jamFirst || current.jamFeedback === ui.jamSecond) current.jamFeedback = null;
-      drawJam();
-      renderJamChoices();
-      highlightRhythms(-1);
-    }
+    $('#hero-art').classList.remove('is-playing');
+    $('#hero-art .is-current')?.classList.remove('is-current');
+    highlightRhythms(-1);
+    $('#jam-compare-status').textContent = '';
+    updatePitchMarker(current.pitch);
     renderTransport();
   }
 
   function renderTransport() {
     const kind = transport?.kind;
+    $('#hero-replay').textContent = L(kind === 'hero' ? ui.heroStop : ui.heroReplay);
     $('#play-stop').textContent = L(kind === 'instrument' ? ui.stopSamplePlaying : ui.stopSample);
     $('#play-scale').textContent = L(kind === 'scale' ? ui.stopScale : ui.playScale);
-    $('#pitch-reveal').textContent = L(kind === 'compare' ? ui.stopCompare : current.pitchFeedback ? ui.repeatCompare : ui.playCompare);
+    $('#pitch-reveal').textContent = L(kind === 'compare' ? ui.stopCompare : ui.playCompare);
     $('#play-jam').textContent = L(kind === 'jam' ? ui.stopJam : ui.playJam);
     $('#check-jam').textContent = L(kind === 'jam-check' ? ui.stopCheck : ui.checkJam);
+  }
+
+  function stopPreview() {
+    cancelAnimationFrame(previewFrame);
+    previewFrame = 0;
+    clearPitch('#scale-chart');
+    highlightJam(-1);
+    $('#hero-art').classList.remove('is-previewing');
+  }
+
+  function preview(length, paint, done) {
+    stopPreview();
+    const start = performance.now();
+    function frame(now) {
+      if (reduceMotion.matches || document.hidden || now - start >= length) {
+        previewFrame = 0;
+        done();
+      } else {
+        paint(now - start);
+        previewFrame = requestAnimationFrame(frame);
+      }
+    }
+    previewFrame = requestAnimationFrame(frame);
+  }
+
+  function renderHero() {
+    const voice = current.hero;
+    $('#hero-instrument').textContent = L(instruments[voice]);
+    $('#hero-art').innerHTML = portrait(voice, 'hero') +
+      '<svg class="sr-orbits" viewBox="0 0 600 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<g class="sr-orbit-lines"><ellipse cx="302" cy="157" rx="244" ry="100" transform="rotate(-18 302 157)"/>' +
+      '<ellipse cx="302" cy="157" rx="222" ry="118" transform="rotate(-16 302 157)"/>' +
+      '<path d="M53 184C137 210 171 120 225 113S334 239 460 192Q517 173 547 107"/>' +
+      '<path d="M55 213Q161 247 230 126T542 152"/></g>' +
+      '<path class="sr-phrase-line" d="M118 215Q160 202 202 91T284 144T391 179T490 215"/>' +
+      [[118, 215], [202, 91], [284, 144], [391, 179], [490, 215]].map(([x, y], index) =>
+        '<g class="sr-phrase-note" style="--note:' + index + '"><circle class="sr-phrase-halo" cx="' + x + '" cy="' + y +
+        '" r="16"/><circle cx="' + x + '" cy="' + y + '" r="4"/></g>').join('') + '</svg>';
+    renderChoices('#hero-voices', voices.map(id => instruments[id]), voices.indexOf(voice), index => {
+      stopPreview();
+      current.hero = voices[index];
+      renderHero();
+      playHero();
+    });
+  }
+
+  function playHero() {
+    const session = begin('hero');
+    const art = $('#hero-art');
+    const dots = $$('.sr-phrase-note', art);
+    art.classList.add('is-playing');
+    const interval = .24;
+    phrase.forEach((note, index) => tone(session, current.hero, index * interval, note, .17));
+    function frame(now) {
+      const elapsed = (now - session.start) / 1000;
+      const index = Math.floor(elapsed / interval);
+      dots.forEach((dot, step) => dot.classList.toggle('is-current', step === index));
+      if (elapsed < 1.55) session.frame = requestAnimationFrame(frame);
+      else stop();
+    }
+    session.frame = requestAnimationFrame(frame);
   }
 
   function useSource(session, source, at, end) {
@@ -235,6 +303,7 @@
       twin.connect(blend).connect(filter);
       useSource(session, twin, at + .004, end + .01);
     }
+    return { oscillator, volume };
   }
 
   let noiseBuffer;
@@ -278,16 +347,13 @@
     session.voice = voice;
     const isCurrent = stops[current.stop].voice === voice;
     if (isCurrent) {
-      current.heardStops.add(current.stop);
-      $('#route-tools').hidden = false;
-      $('#stop-story').hidden = $('#read-stop').hidden = false;
       $('#instrument-art').classList.add('is-playing');
       $('#route-map').classList.add('is-playing');
     }
     const familyButton = button || $(`#family-tree [data-voice="${voice}"]`);
     familyButton?.classList.add('is-playing');
     familyButton?.setAttribute('aria-pressed', 'true');
-    [0, 7, 4, 2, 0].forEach((note, index) => tone(session, voice, index * .16, note, .15));
+    phrase.forEach((note, index) => tone(session, voice, index * .16, note, .15));
     delay = setTimeout(stop, 1280);
   }
 
@@ -303,10 +369,9 @@
     $$('#route-pins button').forEach(button => button.onclick = () => visit(+button.dataset.stop));
   }
 
-  function photoLink(image, detail = false) {
-    const caption = detail ? ui.biwaDetail : image.caption;
-    const alt = detail ? ui.biwaDetailAlt : image.alt;
-    return `<a class="sr-evidence-link${detail ? ' sr-photo-detail' : ''}" href="${image.page}" target="_blank" rel="noopener"><img src="${asset + image.file}" alt="${say(alt)}" width="64" height="70" loading="lazy"><span><b>${say(caption)} <span aria-hidden="true">↗</span></b><small>${say(image.credit)} / ${say(ui.commons)}</small></span></a>`;
+  function photoLink(image) {
+    const { caption, alt } = image;
+    return `<a class="sr-evidence-link" href="${image.page}" target="_blank" rel="noopener"><img src="${asset + image.file}" alt="${say(alt)}" width="64" height="70" loading="lazy"><span><b>${say(caption)} <span aria-hidden="true">↗</span></b><small data-noread>${say(image.credit)} / ${say(ui.commons)}</small></span></a>`;
   }
 
   function renderStop() {
@@ -322,19 +387,14 @@
     $('#next-stop').textContent = `${L(ui.next)} › ${L(stops[(current.stop + 1) % stops.length].place)}`;
     $('#stop-place').textContent = L(s.place);
     $('#stop-title').textContent = L(instruments[s.voice]);
-    $('#instrument-art').innerHTML = portrait(s.voice);
+    $('#instrument-art').innerHTML = portrait(s.voice, 'map') + [
+      ['neck', ui.neck], ['strings', ui.strings], ['body', ui.body]
+    ].map(([part, label]) => `<span class="sr-portrait-tag sr-tag-${part}">${say(label)}</span>`).join('');
     $('#stop-story').textContent = L(s.story);
-    $('#stop-story').hidden = $('#read-stop').hidden = !current.heardStops.has(current.stop);
     $('#stop-evidence').innerHTML = image ? photoLink(image) : '';
-    const seenVoices = new Set([...current.visited].map(i => stops[i].voice));
     $$('#family-tree button').forEach(button => {
-      const voice = button.dataset.voice;
-      const found = seenVoices.has(voice);
-      button.disabled = !found;
-      button.dataset.found = String(found);
-      button.textContent = L(found ? instruments[voice] : ui.familyLocked);
+      button.textContent = L(instruments[button.dataset.voice]);
     });
-    $('#family-fact').hidden = seenVoices.size < 2;
   }
 
   function roadBetween(from, to) {
@@ -418,7 +478,6 @@
     $('#route-map').classList.remove('is-sailing');
     current.stop = 0;
     current.visited = new Set([0]);
-    current.heardStops.clear();
     renderStop();
     placeTraveller(stops[0].id);
   }
@@ -451,94 +510,92 @@
   }
 
   function pitchGraph(target, notes) {
-    currentDot = -1;
     const chart = $(target);
     const compare = target === '#pitch-chart';
-    const positions = notes.map((note, i) => ({
-      x: compare ? 18 + i * 32 : 9 + i * 82 / (notes.length - 1),
-      y: compare ? 72 - (note - 1) * 47 : 84 - note * 5.7
+    const positions = notes.map((note, index) => ({
+      x: compare ? 17 + index * 33 : 9 + index * 82 / (notes.length - 1),
+      y: compare ? 76 - (note - 1) * 52 : 82 - note * 5.4
     }));
-    const line = positions.map(p => `${p.x},${p.y}`).join(' ');
-    const guides = (compare ? [25, 72] : [15.6,32.7,49.8,66.9,84]).map(y => `<path vector-effect="non-scaling-stroke" d="M0 ${y}H100"/>`).join('');
-    const showingComparison = transport?.revealPitch || Boolean(current.pitchFeedback);
-    const showLine = !compare || showingComparison;
-    chart.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#e6bb93" opacity=".23" stroke-width="1">${guides}</g>${showLine ? `<polyline points="${line}" fill="none" stroke="#edbd86" stroke-width="1.5" vector-effect="non-scaling-stroke"/>` : ''}</svg>` + positions.map((p, i) => {
-      const between = notes[i] % 1 !== 0;
-      const label = compare ? [ui.lower, ui.betweenLabel, ui.higher][i] : null;
-      const style = `--x:${p.x}%;--y:${p.y}%`;
-      if (compare && between && !showingComparison && current.pitchGuess !== 1) return '';
-      if (compare && between && !showingComparison) {
-        return `<span class="sr-pitch-mystery is-guess" style="${style}" aria-hidden="true">?</span>`;
-      }
-      const keyGuess = compare && !showingComparison && current.pitchGuess === 0;
-      return `<span class="sr-pitch-dot${between ? ' in-between' : ''}${keyGuess ? ' is-guess' : ''}" data-note="${i}" style="${style}" aria-hidden="true"></span>` +
-        (label ? `<span class="sr-pitch-label" style="${style}">${say(label)}</span>` : '');
-    }).join('');
+    const guides = (compare ? [24, 76] : [17.2, 33.4, 49.6, 65.8, 82]).map(y =>
+      '<path vector-effect="non-scaling-stroke" d="M0 ' + y + 'H100"/>'
+    ).join('');
+    const line = positions.map(point => point.x + ',' + point.y).join(' ');
+    chart.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+      '<g fill="none" stroke="#e6bb93" opacity=".32">' + guides + '</g><polyline points="' + line +
+      '" fill="none" stroke="#edbd86" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>' +
+      positions.map(({x, y}, index) => {
+        const label = [ui.lower, ui.betweenLabel, ui.higher][index];
+        const name = compare ? label : noteLabels[current.scale][index];
+        return '<button class="sr-pitch-hit" type="button" aria-label="' + say(name) + '" data-note="' + index +
+          '" style="--x:' + x + '%;--y:' + y + '%"><span class="sr-pitch-dot' + (notes[index] % 1 ? ' in-between' : '') +
+          '" aria-hidden="true"></span>' + (compare ? '<span class="sr-pitch-label" aria-hidden="true">' + say(label) + '</span>' : '') +
+          '</button>';
+      }).join('') + (compare ? '<span id="pitch-marker" aria-hidden="true"></span>' : '');
+    $$('button', chart).forEach((button, index) => {
+      button.onclick = () => {
+        if (compare) {
+          current.pitch = notes[index];
+          $('#pitch-slide').value = current.pitch;
+          renderPitchValue();
+        }
+        const session = begin(compare ? 'pitch' : 'note');
+        tone(session, 'neutral', 0, notes[index], .17);
+        showPitch(target, index);
+        delay = setTimeout(stop, 640);
+      };
+    });
+    currentDot = -1;
   }
 
   function clearPitch(target) {
-    $(`${target} .is-current`)?.classList.remove('is-current');
+    $(target + ' .is-current')?.classList.remove('is-current');
     currentDot = -1;
   }
 
   function showPitch(target, index) {
     if (index === currentDot) return;
     clearPitch(target);
-    $(`${target} [data-note="${index}"]`)?.classList.add('is-current');
+    $(target + ' [data-note="' + index + '"]')?.classList.add('is-current');
     currentDot = index;
   }
 
   function renderScales() {
     const choice = scales[current.scale];
     renderChoices('#scale-tabs', scaleKeys.map(id => scales[id].name), scaleKeys.indexOf(current.scale), index => {
-      if (transport?.kind === 'scale') stop();
+      stopPreview();
+      stop();
       current.scale = scaleKeys[index];
       renderScales();
+      playScale();
     });
-    renderChoices('#pitch-guesses', [ui.onKey, ui.between], current.pitchGuess, index => {
-      if (transport?.kind === 'compare') stop();
-      current.pitchGuess = index;
-      current.pitchFeedback = null;
-      renderScales();
-    });
-    $('#pitch-reveal').hidden = current.pitchGuess === null;
-    $('#reset-pitch').hidden = current.pitchGuess === null;
-    $('#scale-more').hidden = !current.pitchUnlocked;
-    $('#scale-fact').textContent = current.revealed.has(current.scale) ? L(choice.fact) : '';
-    $('#scale-fact').hidden = !current.revealed.has(current.scale);
-    feedback('#pitch-feedback', current.pitchFeedback);
-    pitchGraph('#pitch-chart', comparisonPitches);
+    $('#scale-fact').textContent = L(choice.fact);
     pitchGraph('#scale-chart', choice.notes);
-    renderTransport();
+  }
+
+  function updatePitchMarker(note) {
+    $('#pitch-marker')?.style.setProperty('--y', 76 - (note - 1) * 52 + '%');
+  }
+
+  function renderPitchValue() {
+    const value = L(pitchValues[Math.round((current.pitch - 1) * 10)]);
+    $('#pitch-value').textContent = value;
+    $('#pitch-slide').setAttribute('aria-valuetext', value);
+    updatePitchMarker(current.pitch);
   }
 
   function playScale(compare = false) {
-    const key = current.scale;
-    if (compare) current.pitchFeedback = null;
     const session = begin(compare ? 'compare' : 'scale');
     const target = compare ? '#pitch-chart' : '#scale-chart';
-    const notes = compare ? comparisonOrder.map(index => comparisonPitches[index]) : scales[key].notes;
+    const notes = compare ? comparisonOrder.map(index => comparisonPitches[index]) : scales[current.scale].notes;
     const interval = compare ? .43 : .29;
-    renderScales();
     notes.forEach((note, index) => tone(session, 'neutral', index * interval, note, .19));
     function frame(now) {
       const time = (now - session.start) / 1000;
       const index = Math.floor(time / interval);
-      if (compare && index >= 2 && !session.revealPitch) {
-        session.revealPitch = true;
-        pitchGraph(target, comparisonPitches);
-      }
       showPitch(target, compare ? (comparisonOrder[index] ?? -1) : index);
-      if (time < notes.length * interval + .17) {
-        session.frame = requestAnimationFrame(frame);
-        return;
-      }
-      if (compare) {
-        current.pitchFeedback = current.pitchGuess === 1 ? ui.pitchYes : ui.pitchNo;
-        current.pitchUnlocked = true;
-      } else current.revealed.add(key);
-      stop();
-      renderScales();
+      if (compare && notes[index] !== undefined) updatePitchMarker(notes[index]);
+      if (time < notes.length * interval + .17) session.frame = requestAnimationFrame(frame);
+      else stop();
     }
     session.frame = requestAnimationFrame(frame);
   }
@@ -558,9 +615,12 @@
       host.innerHTML = `<label class="sr-field"><span></span><select id="mix-${key}"></select></label>`;
       $('select', host).onchange = event => {
         current.mix[key] = event.target.value;
-        current.mixStatus = trackNames[key][event.target.value];
+        if (key === 'rhythm') {
+          current.drum = [...rhythms[current.mix.rhythm].steps];
+          renderPads();
+        }
+        if (key === 'backing' && transport?.kind === 'jam') updateDrone(transport);
         drawJam();
-        if (transport?.kind === 'jam') playJam();
       };
     }
     $('span', host).textContent = L(track.title);
@@ -578,10 +638,11 @@
 
   function drawJam() {
     const labels = Object.keys(tracks).map(key => trackNames[key][current.mix[key]]);
-    const layers = [melodySteps.map(note => note !== null), Array(8).fill(current.mix.backing !== 'off'), rhythms[current.mix.rhythm].steps];
+    const layers = [melodySteps.map(note => note !== null), Array(8).fill(current.mix.backing !== 'off'), current.drum];
+    const beat = currentBeat;
     $('#jam-grid').innerHTML = layers.map((layer, index) => `<div class="sr-track"><b>${say(labels[index])}</b>${cells(layer)}</div>`).join('');
     currentBeat = -1;
-    $('#mix-status').textContent = L(current.mixStatus);
+    highlightJam(beat);
   }
 
   function highlightJam(index) {
@@ -614,50 +675,70 @@
     currentRhythmBeat = position;
   }
 
-  function renderJamChoices() {
-    renderChoices('#jam-guesses', [ui.patternA, ui.patternB], current.jamGuess, index => {
-      if (transport?.kind === 'jam-check') stop();
-      current.jamGuess = index;
-      current.jamFeedback = null;
-      renderJamChoices();
+  function renderPads() {
+    $$('#drum-pads button').forEach((pad, index) => {
+      const on = Boolean(current.drum[index]);
+      pad.setAttribute('aria-label', L(padLabels[index]));
+      pad.setAttribute('aria-pressed', String(on));
+      pad.lastElementChild.textContent = on ? '◆' : '·';
     });
-    $('#check-jam').hidden = current.jamGuess === null;
-    $('#reset-rhythm').hidden = current.jamGuess === null;
-    feedback('#jam-feedback', current.jamFeedback);
+  }
+
+  function buildPads() {
+    $('#drum-pads').innerHTML = padLabels.map((_, index) =>
+      '<button class="sr-btn sr-pad" type="button"><span aria-hidden="true">' +
+      (Math.floor(index / 2) + 1) + (index % 2 ? ' &amp;' : '') + '</span><span aria-hidden="true"></span></button>'
+    ).join('');
+    $$('#drum-pads button').forEach((pad, index) => {
+      pad.onclick = () => {
+        current.drum[index] = current.drum[index] ? 0 : 2;
+        renderPads();
+        drawJam();
+        if (transport?.kind === 'jam') return;
+        stopPreview();
+        if (current.drum[index]) {
+          const session = begin('drum');
+          hit(session, current.mix.rhythm, 0, current.drum[index]);
+          delay = setTimeout(stop, 240);
+        }
+      };
+    });
+  }
+
+  function updateDrone(session, offset = (performance.now() - session.start) / 1000) {
+    if (!session.ctx) return;
+    const { ctx } = session;
+    if (session.drone && session.sources.has(session.drone.oscillator)) {
+      const { oscillator, volume } = session.drone;
+      const release = Math.max(ctx.currentTime, session.lead + offset);
+      volume.gain.cancelAndHoldAtTime(release);
+      volume.gain.setTargetAtTime(.0001, release, .019);
+      oscillator.stop(release + .09);
+    }
+    session.drone = current.mix.backing === 'off' ? null :
+      tone(session, current.mix.backing, offset, -12, .061, session.interval * 8 + .27);
   }
 
   function playJam(compare = false) {
     const session = begin(compare ? 'jam-check' : 'jam');
-    if (!current.jamStarted) {
-      current.jamStarted = true;
-      current.mixStatus = ui.mixSwap;
-      ['#jam-melody', '#jam-more', '#jam-challenge'].forEach(id => { $(id).hidden = false; });
-    }
-    const mix = { ...current.mix };
-    const interval = 30 / current.tempo;
+    session.interval = 30 / current.tempo;
     let scheduled = 0;
     const limit = compare ? 16 : Infinity;
-    if (compare) {
-      current.jamFeedback = ui.jamFirst;
-      renderJamChoices();
-    }
-    drawJam();
+    if (compare) $('#jam-compare-status').textContent = L(ui.jamFirst);
     function frame(now) {
+      const interval = session.interval;
       const time = (now - session.start) / 1000;
       const position = Math.floor(time / interval);
       if (position >= limit) {
-        current.jamFeedback = current.jamGuess === 0 ? ui.jamYes : ui.jamNo;
         stop();
         return;
       }
-      if (compare && position >= 8 && current.jamFeedback === ui.jamFirst) {
-        current.jamFeedback = ui.jamSecond;
-        renderJamChoices();
-      }
-      if (compare) highlightRhythms(position);
-      else highlightJam(position >= 0 ? position % 8 : -1);
+      if (compare) {
+        if (position >= 8 && currentRhythmBeat < 8) $('#jam-compare-status').textContent = L(ui.jamSecond);
+        highlightRhythms(position);
+      } else highlightJam(position >= 0 ? position % 8 : -1);
       scheduled = Math.max(scheduled, position);
-      while (scheduled < limit && scheduled * interval <= time + .115) {
+      while (scheduled < limit && scheduled * interval <= time + .08) {
         const beat = scheduled % 8;
         const offset = scheduled * interval;
         if (compare) {
@@ -665,9 +746,9 @@
           hit(session, 'footsteps', offset, rhythms[pattern].steps[beat]);
         } else {
           const note = melodySteps[beat];
-          if (note !== null) tone(session, mix.melody, offset, note, .105);
-          if (beat === 0 && mix.backing !== 'off') tone(session, mix.backing, offset, -12, .061, interval * 8);
-          hit(session, mix.rhythm, offset, rhythms[mix.rhythm].steps[beat]);
+          if (note !== null) tone(session, current.mix.melody, offset, note, .105);
+          if (beat === 0) updateDrone(session, offset);
+          hit(session, current.mix.rhythm, offset, current.drum[beat]);
         }
         scheduled++;
       }
@@ -676,35 +757,36 @@
     session.frame = requestAnimationFrame(frame);
   }
 
-  function feedback(target, message) {
-    $(target).textContent = L(message);
-    $(target).hidden = !message;
-  }
-
   function renderMedia() {
     $('#video-cards').innerHTML = videos.map(video => {
       const href = `https://www.youtube.com/watch?v=${video.id}`;
       const extra = video.museum || video.audio;
       const extraLink = extra ? `<a href="${extra}" target="_blank" rel="noopener">${say(video.museum ? ui.museumVideo : ui.ensembleAudio)} <span aria-hidden="true">↗</span></a>` : '';
-      return `<article class="sr-card sr-video"><a href="${href}" target="_blank" rel="noopener" aria-label="${say(ui.yt)} · ${say(video.name)}"><img alt="" width="480" height="360" data-src="https://i.ytimg.com/vi/${video.id}/hqdefault.jpg" loading="lazy" referrerpolicy="no-referrer"><span class="sr-play-icon" aria-hidden="true">▶</span></a><div class="sr-video-copy"><h3>${say(video.name)}</h3><p>${say(video.clue)}</p><p class="sr-credit">${say(video.credit)}</p><div class="sr-video-links"><a href="${href}" target="_blank" rel="noopener">${say(ui.yt)} <span aria-hidden="true">↗</span></a>${extraLink}</div></div></article>`;
+      return `<article class="sr-card sr-video"><a href="${href}" target="_blank" rel="noopener" aria-label="${say(ui.yt)} · ${say(video.name)}"><img alt="" width="480" height="360" data-src="https://i.ytimg.com/vi/${video.id}/hqdefault.jpg" loading="lazy" referrerpolicy="no-referrer"><span class="sr-play-icon" aria-hidden="true">▶</span></a><div class="sr-video-copy"><h3>${say(video.name)}</h3><p>${say(video.clue)}</p><p class="sr-credit" data-noread>${say(video.credit)}</p><div class="sr-video-links"><a href="${href}" target="_blank" rel="noopener">${say(ui.yt)} <span aria-hidden="true">↗</span></a>${extraLink}</div></div></article>`;
     }).join('');
     $$('#video-cards a').forEach(link => link.addEventListener('click', stop));
     $$('#video-cards img').forEach(img => {
       img.addEventListener('error', () => { img.hidden = true; }, { once: true });
       img.src = img.dataset.src;
     });
-    $('#history-images').innerHTML = photoLink(photos.mural) + photoLink(photos.biwa, true);
-    $('#source-links').innerHTML = sources.map(([text, url]) => `<li><a href="${url}" target="_blank" rel="noopener">${say(text)}</a></li>`).join('');
-    renderHistory();
-  }
-
-  function renderHistory() {
-    renderChoices('#history-guesses', [ui.historyShape, ui.historyTune], current.historyGuess, index => {
-      current.historyGuess = index;
-      renderHistory();
-    });
-    $('#reset-history').hidden = current.historyGuess === null;
-    feedback('#history-feedback', current.historyGuess === null ? null : current.historyGuess === 0 ? ui.historyYes : ui.historyNo);
+    $('#history-images').innerHTML = [photos.mural, photos.biwa].map((photo, index) =>
+      '<figure class="sr-history-photo"><div class="sr-history-frame"><img src="' + asset + photo.file + '" alt="' + say(photo.alt) +
+      '" width="250" height="' + (index ? '494' : '337') + '" loading="lazy"></div><figcaption>' +
+      '<a class="sr-reference" href="' + photo.page + '" target="_blank" rel="noopener">' + say(photo.caption) +
+      ' <span aria-hidden="true">↗</span></a><small data-noread>' + say(photo.credit) + ' / ' + say(ui.commons) + '</small></figcaption>' +
+      (index ? '<button class="sr-btn sr-quiet" type="button" id="biwa-zoom" aria-pressed="false"></button>' : '') + '</figure>'
+    ).join('');
+    const zoom = $('#biwa-zoom');
+    function setZoom(active) {
+      zoom.setAttribute('aria-pressed', String(active));
+      zoom.textContent = L(active ? ui.zoomOut : ui.zoomIn);
+      zoom.closest('figure').classList.toggle('is-zoomed', active);
+      $('img', zoom.closest('figure')).alt = L(active ? ui.biwaDetailAlt : photos.biwa.alt);
+    }
+    zoom.onclick = () => setZoom(zoom.getAttribute('aria-pressed') !== 'true');
+    setZoom(false);
+    $('#source-links').innerHTML = sources.map(([text, url]) => '<li><a href="' + url +
+      '" target="_blank" rel="noopener">' + say(text) + '</a></li>').join('');
   }
 
   function renderQuizFeedback() {
@@ -767,6 +849,11 @@
     drawRoutePins();
     buildFamily();
     placeTraveller(stops[0].id);
+    buildPads();
+    $('#hero-pluck').onclick = () => {
+      if (transport?.kind === 'hero') stop();
+      else playHero();
+    };
     $('#next-stop').onclick = () => visit((current.stop + 1) % stops.length);
     $('#reset-route').onclick = resetRoute;
     $('#play-stop').onclick = () => {
@@ -786,11 +873,12 @@
       if (transport?.kind === 'compare') stop();
       else playScale(true);
     };
-    $('#reset-pitch').onclick = () => {
-      if (transport?.kind === 'compare') stop();
-      current.pitchGuess = current.pitchFeedback = null;
-      renderScales();
-      $('#pitch-guesses button').focus();
+    $('#pitch-slide').oninput = event => {
+      current.pitch = +event.target.value;
+      renderPitchValue();
+      const session = begin('pitch');
+      tone(session, 'neutral', 0, current.pitch, .16);
+      delay = setTimeout(stop, 590);
     };
     $('#play-jam').onclick = () => {
       if (transport?.kind === 'jam') stop();
@@ -800,64 +888,84 @@
       if (transport?.kind === 'jam-check') stop();
       else playJam(true);
     };
-    $('#reset-rhythm').onclick = () => {
-      if (transport?.kind === 'jam-check') stop();
-      current.jamGuess = current.jamFeedback = null;
-      renderJamChoices();
-      $('#jam-guesses button').focus();
-    };
-    $('#reset-history').onclick = () => {
-      current.historyGuess = null;
-      renderHistory();
-      $('#history-guesses button').focus();
-    };
-    $('#scale-more').addEventListener('toggle', event => {
-      if (!event.target.open && transport?.kind === 'scale') stop();
-    });
     $('#jam-challenge').addEventListener('toggle', event => {
       if (!event.target.open && transport?.kind === 'jam-check') stop();
     });
     $('#reset-jam').onclick = () => {
+      stopPreview();
       if (['jam','jam-check'].includes(transport?.kind)) stop();
       current.mix = { ...jamDefaults };
+      current.drum = [...rhythms.footsteps.steps];
       current.tempo = 84;
-      current.mixStatus = ui.mixReset;
-      current.jamGuess = current.jamFeedback = null;
       Object.keys(tracks).forEach(mixField);
       $('#jam-tempo').value = current.tempo;
       showTempo();
       drawJam();
-      renderJamChoices();
+      renderPads();
     };
     $('#jam-tempo').oninput = event => {
       current.tempo = +event.target.value;
       showTempo();
-      if (transport?.kind === 'jam') playJam();
+      const active = transport;
+      if (active?.kind === 'jam') {
+        const elapsed = (performance.now() - active.start) / 1000;
+        const interval = 30 / current.tempo;
+        const delta = elapsed * (1 - interval / active.interval);
+        active.start += delta * 1000;
+        active.lead += delta;
+        active.interval = interval;
+      }
     };
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden || !transport) return;
+      if (!document.hidden) return;
+      stopPreview();
       stop();
-      renderScales();
-      drawJam();
-      renderJamChoices();
     });
+    reduceMotion.addEventListener('change', stopPreview);
     initQuiz();
     Lab.onLang(() => {
+      stopPreview();
       stop();
+      renderHero();
       renderStop();
       $('#family-center').textContent = L(ui.familyCenter);
       renderScales();
+      pitchGraph('#pitch-chart', comparisonPitches);
+      renderPitchValue();
       Object.keys(tracks).forEach(mixField);
       drawJam();
       showTempo();
       drawRhythms();
-      renderJamChoices();
+      renderPads();
       renderMedia();
       renderQuizFeedback();
       renderSharedLabels();
       renderPublishedLinks();
-      $$('#route-audio, #scale-audio, #library-audio, #jam-audio').forEach(note => { note.textContent = L(ui.visualOnly); });
+      $$('#hero-audio, #route-audio, #scale-audio, #library-audio, #jam-audio').forEach(note => { note.textContent = L(ui.visualOnly); });
     });
+    requestAnimationFrame(() => {
+      if (!reduceMotion.matches && transport?.kind !== 'hero') $('#hero-art').classList.add('is-previewing');
+    });
+    $('#hero-art').addEventListener('animationend', event => {
+      if (event.animationName === 'sr-intro-ripple' && event.target.closest('.sr-phrase-note:last-child')) {
+        $('#hero-art').classList.remove('is-previewing');
+      }
+    });
+    if ('IntersectionObserver' in window) {
+      const exhibits = new IntersectionObserver(entries => {
+        entries.forEach(({target, isIntersecting}) => {
+          if (!isIntersecting) return;
+          exhibits.unobserve(target);
+          if (reduceMotion.matches || transport) return;
+          if (target.id === 'scale-chart') preview(2600, time => {
+            const span = 2450 / scales[current.scale].notes.length;
+            showPitch('#scale-chart', Math.floor(time / span));
+          }, () => clearPitch('#scale-chart'));
+          else preview(2400, time => highlightJam(Math.floor(time / 300)), () => highlightJam(-1));
+        });
+      }, { threshold: .52 });
+      ['#scale-chart', '#jam-grid'].forEach(selector => exhibits.observe($(selector)));
+    }
     const readPairs = pairs => pairs.flatMap(text => [[text.en, 'en'], [text.zh, 'zh']]);
     const quizProgress = quiz.flatMap((_, i) => ['en', 'zh'].map(lang => [
       Lab.UI.q[lang].replace('{n}', i + 1).replace('{t}', quiz.length), lang
@@ -867,7 +975,6 @@
     ])).flat();
     const combined = [
       ...stops.map(s => ({ en: `${ui.next.en} › ${s.place.en}`, zh: `${ui.next.zh} › ${s.place.zh}` })),
-      ...Object.values(photos).map(p => ({ en: `${p.credit.en} / ${ui.commons.en}`, zh: `${p.credit.zh} / ${ui.commons.zh}` })),
       ...Object.values(rhythms).map(({ name, label }) => ({ en: `${name.en} · ${label.en}`, zh: `${name.zh} · ${label.zh}` })),
       ...stops.map(s => ({ en: [s.place.en, instruments[s.voice].en, s.story.en].join('. '), zh: [s.place.zh, instruments[s.voice].zh, s.story.zh].join('。') }))
     ];

@@ -54,49 +54,14 @@
       options: { shot: 'shoulder', angle: 'eye', mood: 'worried' }
     }
   };
-  const initialOrder = ['setup', 'hook', 'end', 'twist'];
+  const initialOrder = ['hook', 'setup', 'twist', 'end'];
   const timing = [0, 3, 18, 42, 60];
   const ranges = timing.slice(0, -1).map((start, i) => pair(
     start + '–' + timing[i+1] + ' seconds', '第 ' + start + '–' + timing[i+1] + ' 秒'
   ));
-  const rules = [
-    {
-      test: order => order[0] === 'hook',
-      name: pair('Early hook', '快速入戏'),
-      why: pair('A strange event in the first 3 seconds raises a question.', '前 3 秒出现怪事，观众就会想问为什么。'),
-      hint: pair('Try the strange light first. It gives viewers a question right away.', '试试让怪光先出现，观众一下子就有了疑问。')
-    },
-    {
-      test: order => order[1] === 'setup',
-      name: pair('Pacing', '叙事节奏'),
-      why: pair('The second slot gives Pip time to show what they want.', '第二段留点时间，让观众弄清皮皮想做什么。'),
-      hint: pair('Try the setup second. Give Pip a moment to show what they want.', '试把铺垫放在第二段，让观众看懂皮皮的愿望。')
-    },
-    {
-      test: order => order.indexOf('setup') < order.indexOf('twist'),
-      name: pair('Rising tension', '悬念升级'),
-      why: pair('Once Pip needs a ride, the mystery train poses a choice. Should Pip get on?', '先知道皮皮想回家，怪车出现时，上不上车才成了难题。'),
-      hint: pair('Show why Pip needs a train before the mystery train arrives.', '先交代皮皮为什么需要坐车，再让怪车进站。')
-    },
-    {
-      test: order => order[3] === 'end',
-      name: pair('Open ending', '留下悬念'),
-      why: pair('Cut as the door opens. Let viewers wonder what is inside.', '车门刚开就切断，让观众猜猜里面有什么。'),
-      hint: pair('End as the door opens. Leave viewers with one last question.', '把开门留到最后，给观众留一个问题。')
-    }
-  ];
-  const scoreLabels = Array.from({ length:5 }, (_, score) => pair(
-    score === 4 ? '★ Cut ready · 4 of 4' : score + ' of 4 story cues',
-    score === 4 ? '★ 剪辑完成 · 4 项全中' : '命中 ' + score + ' 项 / 共 4 项'
-  ));
-  const beatDone = pair('You set a hook, built tension, and left a mystery. Try that cut below.', '有开头、有转折，还留了悬念。到下面试播这版吧。');
-  const selectedNote = pair('One card selected. Choose its swap partner.', '已选一张卡。再选一张和它交换。');
-  const swapNote = pair('Cards swapped. The storyboard now follows this order.', '已交换卡片。下方分镜会按这个顺序播放。');
-  const dragNote = pair('You can also drag a card onto another.', '也可以把一张卡拖到另一张上。');
-  const resetBeatNote = pair('Cards reset. Try a different opening.', '卡片已复原。试试换个开头。');
-  delete $('#beat-hint').dataset.zh;
-  const selectedState = pair('In place', '已做到');
-  const unselectedState = pair('Try it', '待尝试');
+  const selectedNote = pair('Select another card to swap their places.', '再选一张，交换两张卡片的位置。');
+  const swapNote = pair('Cards swapped. Your storyboard follows this order.', '已交换卡片。下方分镜会按这个顺序播放。');
+  const resetBeatNote = pair('The reel’s original order is restored.', '已恢复片段原来的顺序。');
 
   function group(host, choices, picked, choose) {
     const controls = Object.entries(choices).map(([key, label]) => {
@@ -111,51 +76,86 @@
     });
   }
 
-  const openingText = {
-    mystery: pair('What made that light move? An opening clue that makes you curious is a hook.', '是什么让光跑了起来？这种勾起好奇心的开头线索叫“钩子”。'),
-    quiet: pair('Pip waits by the tracks. Try the glow. What new question does it raise?', '皮皮在站台等车。再试试怪光版。你又有了什么疑问？')
-  };
-  let openingChoice = null;
-  let openingPlaying = false;
-  let openingFrame = 0;
   const openingCanvas = $('#opening-frame');
   const openingNote = $('#opening-note');
-  const openingInitial = pair(openingNote.textContent, openingNote.dataset.zh);
-  const openingRunning = pair('Watch the platform.', '留意站台上的变化。');
+  const openingScrub = $('#opening-scrub');
+  const openingPlay = $('#play-opening');
+  const openingClock = $('#opening-clock');
+  const reelLength = Number(openingScrub.max);
+  const reelCuts = [
+    { at: 0, beat: 'hook', shot: 'wide', mood: 'surprised',
+      caption: pair(openingNote.dataset.en, openingNote.dataset.zh) },
+    { at: 3, beat: 'setup', shot: 'close', mood: 'worried',
+      caption: pair('Pip has missed the last train.', '皮皮错过了末班车。') },
+    { at: 5.4, beat: 'twist', shot: 'wide', mood: 'surprised',
+      caption: pair('A train arrives anyway. Watch its lit windows slide into view.', '一辆怪车进站了。看一扇扇亮窗滑进画面。') },
+    { at: 8.6, beat: 'end', shot: 'shoulder', mood: 'worried',
+      caption: pair('The doors open. Watch for a signal in the doorway.', '车门开了。留意门里闪过的信号。') }
+  ];
+  const reelPause = pair('Pause', '暂停');
+  const reelPlay = pair('Play', '播放');
+  const reelSeconds = Array.from({ length: reelLength + 1 }, (_, s) => pair(
+    s + ' of ' + reelLength + ' seconds', '第 ' + s + ' 秒，共 ' + reelLength + ' 秒'
+  ));
   delete openingNote.dataset.zh;
-  for (const choice of Object.keys(openingText)) {
-    $('#guess-' + choice).addEventListener('click', () => {
-      openingChoice = choice;
-      openingPlaying = !motion.matches;
-      updateOpening();
-      cancelAnimationFrame(openingFrame);
-      const start = performance.now();
-      const draw = now => {
-        const t = Math.min(3, (now-start)/1000);
-        scene(openingCanvas, {
-          beat: choice === 'mystery' ? 'hook' : 'setup',
-          mood: choice === 'quiet' ? 'calm' : 'surprised', time: motion.matches ? 1.6 : t
-        });
-        if (t < 3 && !motion.matches) {
-          openingFrame = requestAnimationFrame(draw);
-        } else {
-          openingPlaying = false;
-          updateOpening();
-        }
-      };
-      draw(start);
+  delete openingPlay.dataset.zh;
+  let reelAt = motion.matches ? 10.8 : 0;
+  let reelOn = !motion.matches;
+  let reelVisible = true;
+  let reelFrame = 0;
+  let reelTick = null;
+  function drawOpening() {
+    const cut = reelCuts.findLast(item => reelAt >= item.at);
+    scene(openingCanvas, { ...cut, time: reelAt - cut.at, cinematic: true });
+    local(openingNote, cut.caption);
+    local(openingPlay, reelOn ? reelPause : reelPlay);
+    const second = Math.floor(reelAt);
+    const digits = '0:' + String(second).padStart(2, '0') + ' / 0:12';
+    if (openingClock.value !== digits) openingClock.value = digits;
+    const valueText = L(reelSeconds[second]);
+    if (openingScrub.getAttribute('aria-valuetext') !== valueText) openingScrub.setAttribute('aria-valuetext', valueText);
+  }
+  function tickOpening(now) {
+    if (reelTick !== null) reelAt = (reelAt + Math.min(now - reelTick, 80) / 1000) % reelLength;
+    reelTick = now;
+    openingScrub.value = reelAt;
+    drawOpening();
+    reelFrame = requestAnimationFrame(tickOpening);
+  }
+  function syncOpening() {
+    cancelAnimationFrame(reelFrame);
+    reelTick = null;
+    drawOpening();
+    if (reelOn && reelVisible && !document.hidden) reelFrame = requestAnimationFrame(tickOpening);
+  }
+  openingScrub.value = reelAt;
+  openingScrub.addEventListener('input', () => {
+    reelOn = false;
+    reelAt = Number(openingScrub.value);
+    syncOpening();
+  });
+  openingPlay.addEventListener('click', () => {
+    if (!reelOn && reelAt === reelLength) reelAt = 0;
+    reelOn = !reelOn;
+    syncOpening();
+  });
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      reelVisible = entry.isIntersecting;
+      syncOpening();
     });
+    observer.observe(openingCanvas);
   }
-  function updateOpening() {
-    local(openingNote, openingPlaying ? openingRunning : openingText[openingChoice] || openingInitial);
-    Object.keys(openingText).forEach(choice => setPressed($('#guess-' + choice), choice === openingChoice));
-  }
-  scene(openingCanvas, { beat: 'setup', mood: 'worried' });
+  document.addEventListener('visibilitychange', syncOpening);
+  motion.addEventListener('change', () => {
+    if (!motion.matches) return;
+    reelOn = false;
+    syncOpening();
+  });
 
   let order = [...initialOrder];
   let selectedBeat = null;
   let beatAnnouncement = null;
-  let hasEdited = false;
   const beatScale = $('#beat-scale');
   const beatGrid = $('#beat-grid');
   const slots = ranges.map((range, i) => {
@@ -213,23 +213,15 @@
     });
     return { mark, time, range, card, thumb, title, action };
   });
-  const ruleItems = rules.map(() => {
-    const item = el('li');
-    $('#story-rules').append(item);
-    return item;
-  });
-
   function clearDropTargets() {
     slots.forEach(({ card }) => card.classList.remove('drop-target'));
   }
   function updateBeatSelection() {
     slots.forEach(({ card }, i) => setPressed(card, i === selectedBeat));
-    local($('#beat-hint'), beatAnnouncement || dragNote);
+    local($('#beat-hint'), beatAnnouncement || '');
   }
   function updateBeats() {
     updateBeatSelection();
-    $('#beat-ready').hidden = hasEdited;
-    $('#beat-meter').hidden = $('#beat-rules').hidden = !hasEdited;
     slots.forEach(({ mark, range, time, card, title, action, thumb }, i) => {
       const id = order[i];
       mark.dataset.beat = card.dataset.beat = id;
@@ -239,27 +231,10 @@
       card.setAttribute('aria-label', L(range) + '. ' + L(beats[id].action) + ' ' + L(beats[id].label) + '.');
       scene(thumb, { beat: id, time: 2.8, mood: beats[id].options.mood });
     });
-    const results = rules.map(rule => rule.test(order));
-    const score = results.filter(Boolean).length;
-    const firstMiss = results.indexOf(false);
-    $$('#story-pips i').forEach((pip, i) => pip.classList.toggle('filled', i < score));
-    const label = el('strong');
-    const note = el('span');
-    local(label, scoreLabels[score]);
-    local(note, firstMiss === -1 ? beatDone : rules[firstMiss].hint);
-    $('#beat-score').replaceChildren(label, note);
-    rules.forEach(({ name, why }, i) => {
-      const status = el('strong');
-      local(status, results[i] ? selectedState : unselectedState);
-      const description = el('span');
-      description.textContent = L(name) + ' · ' + L(why);
-      ruleItems[i].replaceChildren(status, ' — ', description);
-    });
   }
   function swapBeats(from, to) {
     [order[from], order[to]] = [order[to], order[from]];
     selectedBeat = null;
-    hasEdited = true;
     beatAnnouncement = swapNote;
     updateBeats();
     seekPanel(panel);
@@ -267,7 +242,6 @@
   $('#reset-beats').addEventListener('click', () => {
     order = [...initialOrder];
     selectedBeat = null;
-    hasEdited = false;
     beatAnnouncement = resetBeatNote;
     updateBeats();
     seekPanel(0);
@@ -283,11 +257,6 @@
     close: pair('A close-up shows small changes in Pip’s face. Watch those eyes.', '特写能看清皮皮表情的小变化。留意它的眼睛。'),
     shoulder: pair('Look past Pip’s shoulder to see what Pip sees.', '越过皮皮的肩膀，看看它看向哪里。')
   };
-  const firstShotLabels = {
-    wide: pair('Show the station', '拍进整个站台'),
-    close: pair('Move closer', '靠近皮皮')
-  };
-  const shotTry = pair('Choose a view to see what changes.', '选一种拍法，看看画面怎么变。');
   const hiddenFace = pair('Pip faces away here. Try a close-up to see the new expression.', '皮皮背对镜头。试试特写，就能看到新表情。');
   const angles = {
     eye: pair('Eye level', '平视'),
@@ -306,8 +275,8 @@
   };
   const faceNotes = {
     calm: pair('Look at the small smile. Pip seems ready to wait.', '留意皮皮的微笑。它好像并不着急。'),
-    surprised: pair('Pip’s eyes open wide. Something caught their attention.', '皮皮眼睛睁大了。它注意到了什么？'),
-    worried: pair('Look at Pip’s mouth and brows. What makes them look worried?', '看看皮皮的嘴角和眉毛。哪里看起来有点担心？')
+    surprised: pair('Pip’s eyes open wide. The wide eyes show surprise.', '皮皮眼睛睁大了，显得很惊讶。'),
+    worried: pair('Pip’s tilted brows and frown suggest worry.', '皮皮眉毛一斜，嘴角下垂，显得很担心。')
   };
   const playback = {
     play: pair('Play storyboard', '播放分镜'),
@@ -329,7 +298,6 @@
   const clock = $('#board-clock');
   const boardTool = $('#board-tool');
   const realTime = $('#real-time');
-  const shoulderShot = $('#shoulder-shot');
   const clockLabels = Array.from({ length: 61 }, (_, s) => pair(`${s} / 60 seconds`, `第 ${s} 秒 / 共 60 秒`));
   const copyShots = () => Object.fromEntries(Object.entries(beats).map(([id, beat]) => [id, { ...beat.options }]));
   let boardOptions = copyShots();
@@ -338,7 +306,6 @@
   let lastTick = null;
   let isPlaying = false;
   let request = 0;
-  let showShotNote = false;
   let lastBoardEdit = null;
   let transportStatus = null;
   const panelButtons = ranges.map((_, i) => {
@@ -354,17 +321,15 @@
   function setBoardOption(field, value) {
     stopBoard();
     current()[field] = value;
-    showShotNote = true;
     lastBoardEdit = field;
     transportStatus = null;
     updateBoard();
   }
   const boardFields = [
-    ['shot', '#shot-controls', firstShotLabels],
+    ['shot', '#shot-controls', shotLabels],
     ['angle', '#angle-controls', angles],
     ['mood', '#face-controls', faces]
   ].map(([field, selector, choices]) => group($(selector), choices, () => current()[field], value => setBoardOption(field, value)));
-  shoulderShot.addEventListener('click', () => setBoardOption('shot', 'shoulder'));
   boardTool.addEventListener('change', () => {
     $$('[data-board-tool]').forEach(tool => { tool.hidden = tool.dataset.boardTool !== boardTool.value; });
   });
@@ -376,7 +341,6 @@
   function updateClock() {
     const second = Math.floor(elapsed);
     local(clock, clockLabels[second]);
-    $('#board-progress').style.transform = 'scaleX(' + second / 60 + ')';
     if (Number(scrub.value) !== second) scrub.value = second;
     if (scrub.getAttribute('aria-valuetext') !== L(clockLabels[second])) scrub.setAttribute('aria-valuetext', L(clockLabels[second]));
   }
@@ -397,11 +361,10 @@
     local($('#board-caption'), beats[order[panel]].caption);
     const shot = current().shot;
     const faceHidden = shot === 'shoulder' || (order[panel] === 'end' && shot === 'wide');
-    let note = showShotNote ? shotNotes[shot] : shotTry;
+    let note = shotNotes[shot];
     if (lastBoardEdit === 'mood') note = faceHidden ? hiddenFace : faceNotes[current().mood];
     if (lastBoardEdit === 'angle') note = angleNotes[current().angle];
     local($('#shot-note'), note);
-    setPressed(shoulderShot, current().shot === 'shoulder');
     boardFields.forEach(render => render(translate));
     drawBoard();
     updateClock();
@@ -465,11 +428,14 @@
     }
     updateTransport();
   });
+  $('#preview-cut').addEventListener('click', () => {
+    seekPanel(0);
+    playButton.click();
+  });
   $('#reset-board').addEventListener('click', () => {
     boardOptions = copyShots();
-    showShotNote = false;
     realTime.checked = false;
-    boardTool.value = 'framing';
+    boardTool.value = 'angle';
     boardTool.dispatchEvent(new Event('change'));
     seekPanel(0);
     transportStatus = playback.reset;
@@ -486,7 +452,8 @@
   const promptFields = {
     light: {
       dawn: { label: pair('Warm dawn', '暖暖的晨光'), line: pair('Light the scene with warm dawn light.', '让暖暖的晨光照进来。') },
-      moon: { label: pair('Cool moonlight', '冷冷的月光'), line: pair('Light the scene with cool moonlight.', '让冷冷的月光照下来。') }
+      moon: { label: pair('Cool moonlight', '冷冷的月光'), line: pair('Light the scene with cool moonlight.', '让冷冷的月光照下来。') },
+      twilight: { label: pair('Twilight', '暮色'), line: pair('Light the scene at twilight.', '用暮色照亮画面。') }
     },
     subject: {
       pip: { label: pair('Pip', '皮皮'), line: pair('Show Pip, a robot with a coral scarf.', '画一个戴珊瑚色围巾的机器人皮皮。') },
@@ -531,23 +498,20 @@
   };
   const lightNotes = {
     dawn: pair('Peach shadows make the scene feel warmer.', '桃色的光影让画面显得更温暖。'),
-    moon: pair('Cool blue light makes the golden clue stand out.', '冷蓝色月光衬得金色线索格外显眼。')
+    moon: pair('Cool blue light makes the golden clue stand out.', '冷蓝色月光衬得金色线索格外显眼。'),
+    twilight: pair('Twilight gives the station a violet sky.', '暮色把站台上方的天空染成紫色。')
   };
-  const neutralLight = pair('Light the scene at twilight.', '用暮色照亮画面。');
-  const lightTry = pair('Pick a kind of light. Watch the sky and the station.', '选一种光线，留意天空和站台。');
+  const lightTry = pair('Try warm dawn. Keep an eye on the sky and the station.', '试试暖暖的晨光。留意天空和站台。');
   const initialPrompt = { light: 'twilight', subject: 'pip', setting: 'platform', weather: 'clear',
     mood: 'surprised', shot: 'wide', angle: 'eye', lens: 'natural', style: 'glow' };
   const vaguePrompt = { light: 'dawn', subject: 'blue', setting: 'roof', weather: 'clear', mood: 'calm', shot: 'wide', style: 'glow' };
   const vagueWords = pair('Make a scene with a robot.', '画一个有机器人的场景。');
-  const compareNotes = {
-    same: pair('It could. This example uses a different place because the prompt leaves it open.', '有可能。提示词没指定地点，所以这个例子换了个地方。'),
-    different: pair('That can happen. The prompt leaves the place open. Compare the two backgrounds.', '有可能。提示词没指定地点。比较一下两幅画的背景。')
-  };
-  const vagueCaption = pair('One possible result. Look for what the tool chose.', '这是一种可能的结果。找找哪些细节是工具选的。');
+  const vagueCaption = pair('One possible draft. The setting is left up to the tool.', '这是一种可能的草稿。地点由工具决定。');
+  const vagueNote = pair('The short prompt leaves out the place and the scarf. Toggle back to compare.', '简略版没交代地点和围巾。切回去对照一下。');
   const promptCaptions = {
     light: pair('Compare the color of the light and shadows.', '比较光线和影子的颜色。'),
     subject: pair('Compare the robot’s face and scarf.', '比较机器人的脸和围巾。'),
-    setting: pair('Look behind the robot. Which shapes tell you where it is?', '看看机器人身后。哪些形状告诉你这是哪儿？'),
+    setting: pair('Look behind the robot for the shapes that identify the place.', '留意机器人身后的形状，它们能帮助你认出地点。'),
     weather: pair('Look for rain crossing the picture.', '找找斜掠过画面的雨丝。'),
     mood: pair('Watch the robot’s eyes and mouth.', '留意机器人的眼睛和嘴。'),
     shot: pair('Compare how much of the robot fits in the frame.', '比较不同画面里能看到机器人身体的多少。'),
@@ -558,7 +522,6 @@
   const promptHiddenFace = pair('The robot faces away. Try a close-up to see its expression.', '机器人背对镜头。试试特写，就能看到表情。');
   const promptReset = pair('Prompt reset. Try changing just one detail.', '提示词已复原。试试只改一个细节。');
   let prompt = { ...initialPrompt };
-  let promptGuess = null;
   let changedField = null;
   let justResetPrompt = false;
   const fieldSelect = $('#prompt-field');
@@ -566,7 +529,6 @@
   delete promptCaption.dataset.zh;
   const compareButton = $('#compare-prompt');
   const promptRecipe = $('#prompt-recipe');
-  const promptGuesses = ['same', 'different'];
   const promptGroups = Object.entries(promptFields).map(([field, values]) => {
     let host = $('#light-controls');
     let fieldset = null;
@@ -583,9 +545,9 @@
       fieldSelect.append(option);
     }
     const labels = Object.fromEntries(Object.entries(values).map(([id, value]) => [id, value.label]));
-    const render = group(host, labels, () => promptGuess ? null : prompt[field], value => {
+    const render = group(host, labels, () => compareButton.checked ? null : prompt[field], value => {
       prompt[field] = value;
-      promptGuess = null;
+      compareButton.checked = false;
       changedField = field;
       justResetPrompt = false;
       updatePrompt();
@@ -603,12 +565,12 @@
   });
   fieldSelect.addEventListener('change', () => updatePrompt());
   function updatePrompt(translate = false) {
-    const vague = Boolean(promptGuess);
+    const vague = compareButton.checked;
     const picture = vague ? { ...vaguePrompt, setting: prompt.setting === 'roof' ? 'platform' : 'roof' } : prompt;
     scene($('#prompt-frame'), { ...picture, time: 1.2 });
     promptGroups.forEach(render => render(translate));
     const field = changedField || 'light';
-    const instructions = key => promptFields[key][prompt[key]]?.line || neutralLight;
+    const instructions = key => promptFields[key][prompt[key]].line;
     const hiddenExpression = field === 'mood' && prompt.shot === 'shoulder';
     const caption = hiddenExpression ? promptHiddenFace : promptCaptions[field];
     local(promptCaption, vague ? vagueCaption : caption);
@@ -622,23 +584,12 @@
       return paragraph;
     }));
     promptRecipe.hidden = vague;
-    compareButton.hidden = !vague;
-    promptGuesses.forEach(guess => setPressed($('#guess-' + guess), promptGuess === guess));
-    local($('#prompt-compare-note'), compareNotes[promptGuess] || '');
+    local($('#prompt-compare-note'), vague ? vagueNote : '');
   }
-  promptGuesses.forEach(guess => $('#guess-' + guess).addEventListener('click', () => {
-    promptGuess = guess;
-    updatePrompt();
-  }));
-  compareButton.addEventListener('click', () => {
-    const guess = promptGuess;
-    promptGuess = null;
-    updatePrompt();
-    $('#guess-' + guess).focus();
-  });
+  compareButton.addEventListener('change', () => updatePrompt());
   $('#reset-prompt').addEventListener('click', () => {
     prompt = { ...initialPrompt };
-    promptGuess = null;
+    compareButton.checked = false;
     changedField = null;
     justResetPrompt = true;
     fieldSelect.value = 'subject';
@@ -660,117 +611,100 @@
       pair('One shadow points toward the only lamp.', '有道影子指向唯一的灯。')
     ]
   };
-  const reviewWins = {
-    hand: pair('Good eye. This glove had six fingers. Now compare the repaired glove.', '眼力不错！刚才手套有六根手指。看看修正后的样子。'),
-    sign: pair('You caught it. The two zeros had melted together. Now they read clearly.', '找到了！两个零扭成了一团。现在看得清了。'),
-    shadow: pair('You found it. Shadows stretch away from the lamp. See how the right one moved?', '找到了！影子会朝背光的一侧延伸。看到右边的影子移到哪儿了吗？')
+  const repairs = {
+    hand: pair('The glove now has five fingers. Compare the outline at its right edge.', '手套现在有五根手指。对照一下右边的轮廓。'),
+    sign: pair('The sign now reads 00. The numbers have clear edges.', '站牌现在显示 00。两个数字的轮廓清楚了。'),
+    shadow: pair('Both shadows now point away from the lamp.', '两道影子现在都朝灯的反方向延伸。')
   };
-  const reviewRetries = {
-    hand: pair('That glove has five fingers. Compare the other two areas.', '这只手套有五根手指。再看看另外两处。'),
-    sign: pair('Both zeros are clear here. Look at another area.', '这里两个零都看得清。再找找别处。'),
-    shadow: pair('Both shadows point away from the lamp. Check another detail.', '影子都背向灯。再留意别的细节。')
-  };
-  const reviewStart = pair('One detail breaks the pattern. Where is it?', '有个细节不合常理。你能找到吗？');
-  const reviewComplete = pair('★ All three frames repaired.', '★ 三张画面都修好了。');
+  const reviewStart = pair('The draft has three details to compare and repair.', '草稿里有三处细节可以对照和修正。');
+  const reviewComplete = pair('★ All three details repaired.', '★ 三处细节都修好了。');
+  const reviewCompare = pair('Tap any marker to compare its repair with the draft.', '点任意标记，对照草稿和修正后的画面。');
   const reviewCounts = flaws.map((_, i) => pair(
-    i + ' of 3 repaired', '已修好 ' + i + ' 张 / 共 3 张'
+    i + ' of 3 repaired', '已修正 ' + i + ' 处，共 3 处'
   ));
-  let reviewIndex = 0;
-  let solved = false;
-  let lastGuess = null;
+  const repaired = new Set();
+  let lastRepair = null;
   const reviewCanvas = $('#review-frame');
   const reviewFeedback = $('#review-feedback');
   const reviewButtons = $$('#review [data-spot]');
-  const reviewNext = $('#next-review');
   const reviewProgress = $('#review-progress');
 
   function updateReview() {
-    const flaw = flaws[reviewIndex];
-    review(reviewCanvas, flaw, solved);
+    review(reviewCanvas, repaired);
     reviewButtons.forEach(control => {
-      const spot = control.dataset.spot;
-      control.classList.toggle('found', solved && spot === flaw);
-      control.classList.toggle('checked', !solved && spot === lastGuess);
-      control.setAttribute('aria-disabled', String(solved));
+      const fixed = repaired.has(control.dataset.spot);
+      control.classList.toggle('found', fixed);
+      setPressed(control, fixed);
     });
-    flaws.forEach(spot => local($('#clue-' + spot), evidence[spot][Number(spot === flaw && !solved)]));
-    const repaired = reviewIndex + Number(solved);
-    local(reviewProgress, reviewCounts[repaired] || reviewComplete);
-    $$('.repair-pips i').forEach((pip, i) => pip.classList.toggle('filled', i < repaired));
-    local(reviewFeedback, solved ? reviewWins[flaw] : lastGuess ? reviewRetries[lastGuess] : reviewStart);
-    reviewNext.hidden = !solved || reviewIndex === 2;
-    $('#review-lesson').hidden = repaired !== flaws.length;
+    flaws.forEach(spot => local($('#clue-' + spot), evidence[spot][Number(!repaired.has(spot))]));
+    local(reviewProgress, reviewCounts[repaired.size] || reviewComplete);
+    $$('.repair-pips i').forEach((pip, i) => pip.classList.toggle('filled', i < repaired.size));
+    local(reviewFeedback, lastRepair
+      ? repaired.has(lastRepair) ? repairs[lastRepair] : evidence[lastRepair][1]
+      : repaired.size === flaws.length ? reviewCompare : reviewStart);
   }
-  reviewButtons.forEach(control => control.addEventListener('click', event => {
-    if (solved) return;
-    lastGuess = control.dataset.spot;
-    solved = lastGuess === flaws[reviewIndex];
+  reviewButtons.forEach(control => control.addEventListener('click', () => {
+    lastRepair = control.dataset.spot;
+    if (!repaired.delete(lastRepair)) repaired.add(lastRepair);
     updateReview();
-    if (solved && !reviewNext.hidden && event.detail === 0 && document.activeElement === control) reviewNext.focus();
   }));
-  function showReview(index) {
-    reviewIndex = index;
-    solved = false;
-    lastGuess = null;
+  $('#next-review').addEventListener('click', () => {
+    flaws.forEach(spot => repaired.add(spot));
+    lastRepair = null;
     updateReview();
-    $('#spot-hand').focus();
-  }
-  reviewNext.addEventListener('click', () => {
-    if (solved && reviewIndex < 2) showReview(reviewIndex + 1);
   });
-  $('#reset-review').addEventListener('click', () => showReview(0));
+  $('#reset-review').addEventListener('click', () => {
+    repaired.clear();
+    lastRepair = null;
+    updateReview();
+  });
 
-  const publishChoices = {
-    trick: pair('Preview without a label', '预览无标识版'),
-    label: pair('Preview with a label', '预览有标识版')
-  };
   const publishAnswers = {
-    trick: pair('A viewer could mistake this for news. Try adding a label to the preview.', '观众可能把虚构故事当成新闻。试试给预览加个标识。'),
-    label: pair('Now viewers can tell the train is fictional. Use the platform’s disclosure setting too.', '现在观众知道列车是虚构的了。发布时也要使用平台的标识功能。')
+    draft: pair('A viewer could mistake this for news. Try adding a label to the preview.', '观众可能把虚构故事当成新闻。试试给预览加上标识。'),
+    label: pair('The label tells viewers the train is fictional. Use the platform’s disclosure setting too.', '标识告诉观众列车是虚构的。发布时也要用平台的标识功能。')
   };
   const postLabel = pair('FICTION · Train generated with AI', '虚构故事 · 列车由 AI 生成');
-  const unlabeledPost = pair('No disclosure shown', '未显示生成合成标识');
-  let publishing = null;
-  const renderPublish = group($('#publish-choices'), publishChoices, () => publishing, choice => {
-    publishing = choice;
-    updatePublish();
-  });
-  function updatePublish(translate = false) {
-    renderPublish(translate);
-    local($('#publish-answer'), publishAnswers[publishing] || '');
-    $('#publish-label').hidden = !publishing;
-    $('#publish-label').dataset.state = publishing || '';
-    local($('#publish-label'), publishing === 'label' ? postLabel : unlabeledPost);
-    $('#reset-publish').hidden = !publishing;
-    $('#publish-why').hidden = $('#publish-director').hidden = publishing !== 'label';
+  const unlabeledPost = pair('No disclosure shown', '未显示 AI 内容标识');
+  const publishToggle = $('#publish-toggle');
+  function updatePublish() {
+    const labeled = publishToggle.checked;
+    local($('#publish-answer'), publishAnswers[labeled ? 'label' : 'draft']);
+    $('#publish-label').dataset.state = labeled ? 'label' : 'draft';
+    local($('#publish-label'), labeled ? postLabel : unlabeledPost);
   }
-  $('#reset-publish').addEventListener('click', () => {
-    publishing = null;
-    updatePublish();
-    $('#publish-choices button').focus();
-  });
-  scene($('#publish-frame'), { beat: 'end', time: 1.5, shot: 'shoulder' });
+  publishToggle.addEventListener('change', updatePublish);
+  scene($('#publish-frame'), { beat: 'end', time: 1.95, shot: 'shoulder' });
 
   const cropLabels = { full: pair('Full drawing', '完整原画'), close: pair('Phone crop', '手机竖屏') };
   const cropNotes = {
-    full: pair('The tiny person shows just how big Gertie is.', '旁边小小的人，让葛蒂显得格外巨大。'),
-    close: pair('Now watch Gertie drink. Without the person, her size is harder to judge.', '现在能看清葛蒂喝水了。少了人作对比，就更难看出它有多大。')
+    full: pair('The tiny person beside Gertie gives her a sense of scale.', '小小的麦凯站在葛蒂旁边，衬出它有多大。'),
+    close: pair('Notice Gertie drinking. Her size is harder to judge with McCay outside the frame.', '现在更容易看清葛蒂在喝水。麦凯出了画面，葛蒂的大小就难判断了。'),
+    between: pair('As the sides close in, watch the space around Gertie and McCay.', '画框收窄时，留意葛蒂和麦凯周围的空间。')
   };
   const cropAlts = {
     full: pair('An animation drawing of Gertie beside a tiny Winsor McCay', '动画原画：大恐龙葛蒂旁边站着小小的温瑟·麦凯'),
-    close: pair('A vertical crop showing Gertie by the water, with McCay outside the frame', '竖屏画面里是水边的葛蒂，麦凯被裁出了画面')
+    close: pair('A cropped drawing centered on Gertie at the water', '裁切后的原画突出水边的葛蒂')
   };
-  let crop = null;
-  const renderCrop = group($('#archive-choices'), cropLabels, () => crop, choice => {
-    crop = choice;
+  const cropWidth = $('#crop-width');
+  const cropWords = Array.from({ length: 59 }, (_, i) => pair((42 + i) + ' percent', '百分之' + (42 + i)));
+  const cropPreset = () => cropWidth.value === '100' ? 'full' : cropWidth.value === '42' ? 'close' : 'between';
+  const renderCrop = group($('#archive-choices'), cropLabels, cropPreset, choice => {
+    cropWidth.value = choice === 'full' ? 100 : 42;
     updateCrop();
   });
   function updateCrop(translate = false) {
+    const width = Number(cropWidth.value);
+    const preset = cropPreset();
+    const mat = $('#archive-mat');
+    mat.style.setProperty('--crop-width', width + '%');
+    mat.style.setProperty('--crop-zoom', 1 + (100 - width) / 145);
     renderCrop(translate);
-    $('#archive-mat').classList.toggle('cropped', crop === 'close');
-    $('#archive-image').alt = L(cropAlts[crop || 'full']);
-    local($('#crop-note'), cropNotes[crop] || '');
+    $('#archive-image').alt = L(preset === 'full' ? cropAlts.full : cropAlts.close);
+    $('#crop-value').value = width + '%';
+    cropWidth.setAttribute('aria-valuetext', L(cropWords[width - 42]));
+    local($('#crop-note'), cropNotes[preset]);
   }
+  cropWidth.addEventListener('input', () => updateCrop());
 
   const question = (q, options, explain) => ({ q, options, answer: 0, explain });
   const quiz = [
@@ -815,11 +749,11 @@
   ];
 
   const readSelector = [
-    '[data-zh]', '[data-zh-html]', '#beat-hint', '#beat-score strong', '#beat-score span', '#story-rules li',
+    '[data-zh]', '[data-zh-html]', '#beat-hint',
     '.beat-name', '.beat-action', '.beat-slot > span', '.panel-strip button', '#board-range', '#board-clock',
     '#board-caption', '#shot-note', '#playback-note', '#play-board', '.drama-field legend', '.drama-field button',
-    '#opening-note', '#light-note', '#prompt-caption', '#prompt-field option:checked', '#prompt-line', '#prompt-compare-note', '#prompt-words .phrase',
-    '#review-progress', '#review-feedback', '#publish-choices button', '#publish-answer', '#publish-label',
+    '#opening-note', '#play-opening', '#light-note', '#prompt-caption', '#prompt-field option:checked', '#prompt-line', '#prompt-compare-note', '#prompt-words .phrase',
+    '#review-progress', '#review-feedback', '#publish-answer', '#publish-label',
     '#archive-choices button', '#crop-note', '#drama-quiz :is(.opt,.feedback,.explain,.qnext)', '#drama-quiz .qtext > small, #drama-quiz .qtext'
   ].join(',');
   const quizCounters = quiz.map((_, i) => pair(
@@ -838,8 +772,7 @@
     const lines = $$(readSelector, host)
       .filter(node => (!node.matches('option') && node.getClientRects().length ||
         node.matches('option:checked') && node.closest('select').getClientRects().length) &&
-        getComputedStyle(node).visibility === 'visible' && !node.closest('[data-say],.sr-only') &&
-        !(id === 'review' && node.closest('#publish')))
+        getComputedStyle(node).visibility === 'visible' && !node.closest('[data-say], [data-credit], .sr-only'))
       .map(getPlain).filter(Boolean);
     return [...new Set(lines)];
   }
@@ -866,10 +799,8 @@
   }
   Lab.readAll(() => [
     ...poolRows(spoken),
-    ...rules.flatMap(({ name, why }) => [selectedState, unselectedState].flatMap(status =>
-      ['en', 'zh'].map(lang => [status[lang] + ' — ' + name[lang] + ' · ' + why[lang], lang])
-    )),
     ...$$('.drama-skip, .drama [data-zh], .drama [data-zh-html]').flatMap(node => {
+      if (node.closest('[data-credit]')) return [];
       const en = node.dataset.en ?? node.dataset.enHtml;
       const zh = node.dataset.zh ?? node.dataset.zhHtml;
       const plain = (html, lang) => {
@@ -927,13 +858,14 @@
           control.setAttribute('aria-label', L(label));
         }
       }
-      updateOpening();
+      drawOpening();
       updateBeats();
       updateBoard(true);
       updatePrompt(true);
       updateReview();
-      updatePublish(true);
+      updatePublish();
       updateCrop(true);
     });
+    syncOpening();
   });
 })();

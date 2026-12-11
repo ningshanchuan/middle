@@ -12,13 +12,12 @@
   let muted = false;
   let instrument = instruments[0];
   let pressure = 0, finger = 0, membrane = true, cover = [true, true, true, true, true, true];
-  let drawing, stageVoices = [], bowDrag, stageTimer, demoTimer, activeTrial, bowAnimations = [];
+  let drawing, stageVoices = [], bowDrag, stageTimer, demoTimer, bowAnimations = [];
   let qinVoice, qinCompareTimer;
   const playedStage = new Set();
   const stopStage = () => {
     stageVoices.forEach(voice => voice.stop());
     stageVoices = [];
-    cancelTrial();
     bowAnimations.forEach(animation => animation.cancel());
     bowAnimations = [];
     endGesture();
@@ -77,7 +76,6 @@
     ? pair('★ All five instruments played!', '★ 五站通关！')
     : pair((i + 1) + ' of 5 stations played', '已体验 ' + (i + 1) + ' / 5 站'));
   function startStage(feedback = stagePlayed[instrument.id]) {
-    if (activeTrial) stopStage();
     stopMixer();
     stopClip();
     stopQin();
@@ -85,10 +83,7 @@
     if (!playedStage.has(instrument.id)) {
       playedStage.add(instrument.id);
       write('ce-stage-progress', stageProgress[playedStage.size - 1]);
-      $('ce-stage-progress').hidden = false;
     }
-    $('ce-technique').hidden = false;
-    $('ce-mechanism').hidden = false;
     write('ce-stage-status', !ready && !muted ? M.unavailable : feedback);
   }
   function pulse(index = null, hit = '', duration = 520) {
@@ -212,7 +207,7 @@
   ));
   const membraneStatus = [
     pair('Membrane buzz off. Compare the sound.', '笛膜嗡鸣已关。听听音色的变化。'),
-    pair('Membrane buzz on. Listen for the bright edge.', '笛膜嗡鸣已开。听听音色变亮了吗？')
+    pair('Membrane buzz on. Listen for the bright edge.', '笛膜嗡鸣已开。听听明亮的嗡鸣。')
   ];
   function strike(which, hits = 1) {
     startStage(hits > 1 ? tapped.roll : tapped[which]);
@@ -241,103 +236,17 @@
     wrapper.append(node('span', '', label), output, input);
     return wrapper;
   }
-  const testLabel = pair('Test it', '试试看');
-  const chosen = pair('Guess set. Test it to see and hear the change.', '猜想选好了。试试看，听听和看看有什么变化。');
-  const testing = pair('Watch and listen for the change.', '留意画面和声音的变化。');
-  const match = pair('Your guess matched.', '猜对了！');
-  const look = pair('Here’s what happened.', '来看看刚才发生了什么。');
-  const trialResults = Object.fromEntries(Object.entries(C.trials).map(([id, [, , , fact]]) => [
-    id, [look, match].map(prefix => pair(prefix.en + ' ' + fact.en, prefix.zh + fact.zh))
-  ]));
-  const interrupted = pair('Ready when you are. Test your guess again.', '准备好了就再试一次，验证你的猜想。');
-  function cancelTrial() {
-    if (!activeTrial) return;
-    activeTrial.timers.forEach(clearTimeout);
-    set(activeTrial.result, interrupted);
-    activeTrial = null;
-  }
-  const comparisons = {
-    guzheng: [() => {
-      pressure = 0;
-      bendStrings(0);
-      $('ce-pressure').value = 0;
-      $('ce-pressure-out').value = '0%';
-      pluckZheng(2);
-    }, 320, () => {
-      pressure = 100;
-      stageVoices.forEach(voice => voice.bend(200));
-      bendStrings(pressure);
-      $('ce-pressure').value = pressure;
-      $('ce-pressure-out').value = pressure + '%';
-      pulse(2);
-    }, 900],
-    pipa: [() => soundPipa(1), 620, () => soundPipa(9), 1500],
-    erhu: [() => {
-      finger = 0;
-      soundBow(finger);
-    }, 1120, () => soundBow(59), 1830],
-    dizi: [() => playBuzz(true), 800, () => playBuzz(false), 1500],
-    percussion: [() => soundStrike('drum'), 620, () => soundStrike('gong'), 1640]
-  };
-  function playBuzz(on) {
-    membrane = on;
-    updateHoles();
-    fluteNote(on);
-    pulse();
-  }
-  function playTrial(result, options, matched) {
-    stopStage();
-    startStage();
-    const id = instrument.id;
-    const [first, gap, second, end] = comparisons[id];
-    set(result, testing);
-    first();
-    activeTrial = {result, timers: [
-      setTimeout(second, gap),
-      setTimeout(() => {
-        activeTrial = null;
-        options.hidden = false;
-        set(result, trialResults[id][+matched]);
-      }, end)
-    ]};
-  }
   function instrumentControls() {
     const main = $('ce-play-controls');
-    const advanced = $('ce-technique-controls');
+    const options = $('ce-technique-controls');
     main.replaceChildren();
-    advanced.replaceChildren();
-    const [prompt, ...choices] = C.trials[instrument.id];
-    const guessLine = node('div', 'ce-actions');
-    const options = node('div', 'ce-stage-options');
-    options.id = 'ce-stage-options';
-    options.hidden = true;
-    let guess = -1;
-    const test = button(testLabel, () => {
-      playTrial(result, options, guess === 0);
-    }, 'ce-primary');
-    test.hidden = true;
-    const keys = choices.slice(0, 2).map((choice, i) => {
-      const key = button(choice, () => {
-        if (activeTrial) stopStage();
-        guess = i;
-        keys.forEach((option, index) => pressed(option, i === index));
-        test.hidden = false;
-        set(result, chosen);
-      });
-      pressed(key, false);
-      return key;
-    });
-    const result = node('p', 'ce-status ce-stage-status');
-    result.setAttribute('role', 'status');
-    guessLine.append(...keys, test);
-    advanced.append(node('p', '', prompt), guessLine, result, options);
+    options.replaceChildren();
     switch (instrument.id) {
       case 'guzheng':
         main.append(button(M.pluck, () => { startStage(); pluckZheng(2); }, 'ce-primary'), button(M.strum, strum));
         const notes = node('div', 'ce-actions');
         notes.append(...C.notes.map((label, index) => button(label, () => { startStage(); pluckZheng(index); }, 'ce-note-key')));
         options.append(field('ce-pressure', M.bend, pressure, value => {
-          cancelTrial();
           pressure = value;
           stageVoices.forEach(voice => voice.bend(pressure * 2));
           bendStrings(value);
@@ -356,6 +265,7 @@
           updateFinger();
           pulse();
         }), button(M.slidePlay, () => bowOnce(true)));
+        $('ce-finger').addEventListener('change', () => bowOnce());
         break;
       case 'dizi': {
         main.append(button(M.blow, () => blow(), 'ce-primary'));
@@ -402,13 +312,17 @@
     voiceButtons.forEach((tab, i) => pressed(tab, instruments[i] === item));
     write('ce-stage-hint', item.hint);
     write('ce-caption', item.caption);
-    write('ce-technique-title', item.technique);
-    write('ce-mechanism-text', item.why);
+    const explanation = C.mechanics[item.id];
+    write('ce-mechanism-title', explanation.title);
+    write('ce-mechanism-text', explanation.why);
+    write('ce-stage-example', explanation.example);
+    write('ce-stage-link', explanation.world);
+    $('ce-stage-labels').replaceChildren(...explanation.labels.map(([label, value]) => {
+      const entry = node('div');
+      entry.append(node('dt', '', label), node('dd', '', value));
+      return entry;
+    }));
     write('ce-stage-status', null);
-    $('ce-technique').open = false;
-    $('ce-mechanism').open = false;
-    $('ce-technique').hidden = true;
-    $('ce-mechanism').hidden = true;
     $('ce-scene').innerHTML = C.figure(item.id);
     drawing = $('ce-scene').firstElementChild;
     instrumentControls();
@@ -419,10 +333,7 @@
   });
   $('ce-show-vibration').addEventListener('click', () => {
     demonstrate();
-    write('ce-stage-status', instrument.why);
-  });
-  $('ce-mechanism').addEventListener('toggle', () => {
-    if ($('ce-mechanism').open) demonstrate();
+    $('ce-scene').scrollIntoView({block: 'nearest', behavior: reduce.matches ? 'instant' : 'smooth'});
   });
 
   const stageReset = pair('Instrument reset.', '乐器已还原。');
@@ -449,11 +360,10 @@
     if (instrument.id === 'percussion') { strike(x < 400 ? 'drum' : 'gong'); return; }
     if (instrument.id === 'dizi') {
       const hole = Math.round((x - 316) / 54);
-      if ($('ce-technique').open && !$('ce-stage-options').hidden && hole >= 0 && hole < 6 && Math.abs(y - 175) < 29) toggleHole(hole);
+      if (hole >= 0 && hole < 6 && Math.abs(y - 175) < 29) toggleHole(hole);
       else blow();
       return;
     }
-    if (activeTrial) stopStage();
     scene.setPointerCapture(e.pointerId);
     startStage();
     endGesture();
@@ -479,10 +389,8 @@
     }
     const distance = Math.abs(x - bowDrag.x);
     bowDrag.x = x;
-    if ($('ce-technique').open && !$('ce-stage-options').hidden) {
-      finger = Math.round(Math.max(0, Math.min(100, (y - 80) * .85)));
-      updateFinger();
-    }
+    finger = Math.round(Math.max(0, Math.min(100, (y - 80) * .85)));
+    updateFinger();
     $('ce-bow-drawing').setAttribute('transform', 'translate(' + (x - 400) * .30 + ' 0)');
     bowDrag.voice?.move(finger * 7, Math.min(.8, distance / 13));
     pulse();
@@ -492,59 +400,86 @@
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(event => scene.addEventListener(event, endGesture));
 
 
-  const harmonicWait = pair('Guess set. Now touch the middle.', '猜想选好了。现在试试轻触弦的正中。');
-  const qinCaption = pair('Watch the string move between its two ends.', '看琴弦在两端之间怎样振动。');
-  const harmonicCaption = pair('Rings mark nearly still spots called nodes. Watch the curves between them.', '白圈标出几乎不动的点，叫作波节。看看波节之间曲线怎样变化。');
+  const qinPreviewText = pair('The display slows the vibration so you can see it.', '画面放慢了弦的振动，方便观察。');
   const qinReset = pair('Back to the open string.', '回到空弦。');
-  const markerMatch = pair('★ Same pitch. Both touches leave three sections free to vibrate.', '★ 一样高。轻触这两处，弦都能分成三段振动。');
-  const markerShift = pair('Same pitch! The touch moves, but the same three sections vibrate.', '音高一样！轻触的位置换了，弦还是分成同样的三段振动。');
-  let qGuess, qinFrame = 0;
-  const middle = $('ce-half');
-  const middleRing = $('ce-middle-ring');
-  const qinGuess = $('ce-qin-guess');
+  const markerMatch = pair('Same pitch. Both touches bring out the three-section pattern.', '两处音高相同，都让弦分成三段振动。');
+  const midpoint = pair('Two halves vibrate twice as fast as the open string.', '弦的两半振动的频率是空弦的两倍。');
+  const qinDiagram = $('ce-wave');
+  const qinPreviewButton = $('ce-qin-preview');
   const qinFeedback = $('ce-qin-feedback');
-  const huiPanel = $('ce-all-hui');
-  const huiPlay = $('ce-compare-hui');
-  const qButtons = [...document.querySelectorAll('[data-qguess]')];
-  const hButtons = [...document.querySelectorAll('[data-huiguess]')];
   const huiX = fraction => 678 - 636 * fraction;
+  let qinFrame = 0, qinVisible = false, qinPreview = true, qinIndex = 6;
   function circle(x, y, r, color, stroke) {
     const el = document.createElementNS(svgNS, 'circle');
     Object.entries({cx: x, cy: y, r, fill: color, stroke, 'stroke-width': 2}).forEach(([key, value]) => el.setAttribute(key, value));
     return el;
   }
-  const goldDots = hui.map(([n,d]) => circle(huiX(n / d), 50, 4.1, '#dab773', '#513924'));
+  const goldDots = hui.map(([n,d]) => circle(huiX(n / d), 92, 4.6, '#dab773', '#513924'));
   $('ce-hui-dots').append(...goldDots);
-  function qinMode(mode, index = -1, animate = false) {
-    cancelAnimationFrame(qinFrame);
-    write('ce-qin-caption', mode === 1 ? qinCaption : harmonicCaption);
+  const waveSamples = Array.from({length: 97}, (_, i) => [(42 + 636 * i / 96).toFixed(1), i / 96]);
+  const shapes = Array.from({length: 8}, (_, i) => waveSamples.map(([, t]) => Math.sin((i + 1) * Math.PI * t)));
+  const wave = $('ce-wave-line');
+  const trailWave = $('ce-wave-trail');
+  function qinPlot(mode, amplitude, echo = 0) {
+    const shape = shapes[mode - 1];
+    const path = height => waveSamples.map(([x], i) =>
+      (i ? 'L' : 'M') + x + ' ' + (117 + height * shape[i]).toFixed(1)).join('');
+    wave.setAttribute('d', path(amplitude));
+    trailWave.setAttribute('d', path(echo));
+  }
+  function qinMode(index) {
+    qinIndex = index;
+    const mode = hui[index]?.[1] ?? 1;
     goldDots.forEach((dot, i) => {
       dot.setAttribute('fill', i === index ? '#fff6d4' : '#dab773');
-      dot.setAttribute('r', i === index ? '7' : '4.1');
+      dot.setAttribute('r', i === index ? '8' : '4.6');
     });
-    const nodes = Array.from({length: mode - 1}, (_, i) => {
-      const x = huiX((i + 1) / mode);
-      return circle(x, 74, 4, '#30212b', '#fff6de');
-    });
-    $('ce-wave-nodes').replaceChildren(...nodes);
-    const string = $('ce-wave-line');
-    const shape = Array.from({length: 129}, (_, i) => Math.sin(mode * Math.PI * i / 128));
-    const plot = amplitude => {
-      const path = shape.map((y, i) => (i ? 'L' : 'M') + (42 + 636 * i / 128).toFixed(1) + ' ' + (74 + amplitude * y).toFixed(1)).join('');
-      string.setAttribute('d', path);
-    };
-    if (!animate || reduce.matches) { plot(12); return; }
-    const start = performance.now();
-    function draw(t) {
-      const ms = t - start;
-      if (ms < 680) {
-        plot(23 * Math.cos(ms * .025) * (1 - ms / 680));
-        qinFrame = requestAnimationFrame(draw);
-      } else plot(12);
+    $('ce-wave-nodes').replaceChildren(...Array.from({length: mode - 1}, (_, i) =>
+      circle(huiX((i + 1) / mode), 117, 5.2, '#30212b', '#fff6de')));
+    return mode;
+  }
+  function qinPreviewLoop() {
+    cancelAnimationFrame(qinFrame);
+    if (!qinPreview || !qinVisible || document.hidden || reduce.matches) {
+      qinPlot(qinMode(qinIndex), 25, -12);
+      return;
     }
-    plot(20);
+    let start;
+    const sequence = [6, 4, 3, 8, -1];
+    let previous;
+    let mode;
+    function draw(t) {
+      const elapsed = t - (start ??= t);
+      const index = sequence[Math.floor(elapsed / 2150) % sequence.length];
+      if (index !== previous) {
+        mode = qinMode(index);
+        previous = index;
+      }
+      const phase = elapsed % 2150;
+      const swell = Math.sin(Math.PI * phase / 2150) ** 2;
+      qinPlot(mode, (9 + 28 * swell) * Math.cos(phase * .012), -17 * swell);
+      qinFrame = requestAnimationFrame(draw);
+    }
     qinFrame = requestAnimationFrame(draw);
   }
+  function previewQin(on) {
+    qinPreview = on;
+    pressed(qinPreviewButton, on && !reduce.matches);
+    qinPreviewLoop();
+  }
+  qinPreviewButton.addEventListener('click', () => {
+    stopQin();
+    previewQin(!qinPreview);
+    if (!qinPreview) return;
+    huiKeys.forEach(key => pressed(key, false));
+    pressed($('ce-half'), false);
+    write('ce-qin-feedback', qinPreviewText);
+  });
+  function syncQinMotion() {
+    qinPreviewButton.hidden = reduce.matches;
+    previewQin(qinPreview);
+  }
+  reduce.addEventListener('change', syncQinMotion);
   const huiKeys = hui.map((_, index) => {
     const key = button({en: String(index + 1), zh: String(index + 1)}, () => pickHui(index));
     key.title = Lab.L(C.huiLabels[index]);
@@ -553,103 +488,78 @@
     return key;
   });
   $('ce-hui-keys').append(...huiKeys);
-  function qinNote(index, feedback = null) {
+  function qinNote(index, feedback) {
     stopMixer();
     stopStage();
     stopClip();
     stopQin();
-    const part = hui[index]?.[1] ?? 1;
+    qinPreview = false;
+    pressed(qinPreviewButton, false);
+    cancelAnimationFrame(qinFrame);
+    const mode = qinMode(index);
     const ready = audioFor(qinFeedback);
-    if (ready) qinVoice = S.note(index < 0 ? 'guqin' : 'harmonic', S.hz(48) * part, 1.45, {volume: .84});
-    qinMode(part, index, true);
+    if (ready) qinVoice = S.note(index < 0 ? 'guqin' : 'harmonic', S.hz(48) * mode, 1.45, {volume: .84});
     huiKeys.forEach((key, i) => pressed(key, i === index));
+    pressed($('ce-half'), index === 6);
     write('ce-qin-feedback', ready || muted ? feedback : M.unavailable);
+    qinPlot(mode, 28, -14);
+    if (reduce.matches) return;
+    const start = performance.now();
+    function draw(t) {
+      const elapsed = t - start;
+      if (elapsed < 780) {
+        const ring = (1 - elapsed / 780) ** 2;
+        qinPlot(mode, 25 + 18 * Math.cos(elapsed * .032) * ring, -12 - 9 * ring);
+        qinFrame = requestAnimationFrame(draw);
+      } else qinPlot(mode, 25, -12);
+    }
+    qinFrame = requestAnimationFrame(draw);
   }
   function pickHui(index) {
-    qinNote(index);
-    write('ce-hui-result', C.huiFacts[index]);
+    qinNote(index, index === 6 ? midpoint : C.huiFacts[index]);
   }
-  $('ce-open-string').addEventListener('click', () => {
-    qinNote(-1, M.open);
-    qinGuess.hidden = false;
-    middleRing.toggleAttribute('hidden', !qGuess);
-    write('ce-hui-result', null);
-  });
-  qButtons.forEach(key => key.addEventListener('click', () => {
-    qGuess = key.dataset.qguess;
-    qButtons.forEach(el => pressed(el, el === key));
-    middle.hidden = false;
-    middleRing.removeAttribute('hidden');
-    write('ce-qin-feedback', harmonicWait);
-  }));
-  middle.addEventListener('click', () => {
-    middleRing.setAttribute('hidden', '');
-    qinNote(6, qGuess === 'higher' ? M.higher : M.retry);
-    huiPanel.hidden = false;
-  });
-  hButtons.forEach(key => key.addEventListener('click', () => {
-    hButtons.forEach(el => pressed(el, el === key));
-    huiPlay.hidden = false;
-    write('ce-hui-compare-result', chosen);
-  }));
-  huiPlay.addEventListener('click', () => {
-    const matched = hButtons.find(key => key.getAttribute('aria-pressed') === 'true')?.dataset.huiguess === 'same';
+  $('ce-open-string').addEventListener('click', () => qinNote(-1, M.open));
+  $('ce-half').addEventListener('click', () => pickHui(6));
+  $('ce-compare-hui').addEventListener('click', () => {
     pickHui(4);
-    write('ce-hui-compare-result', null);
-    qinCompareTimer = setTimeout(() => {
-      pickHui(8);
-      write('ce-hui-compare-result', matched ? markerMatch : markerShift);
-    }, 820);
+    qinCompareTimer = setTimeout(() => qinNote(8, markerMatch), 820);
   });
   $('ce-qin-reset').addEventListener('click', () => {
     stopQin();
-    qGuess = null;
-    qButtons.forEach(el => pressed(el, false));
-    huiKeys.forEach(el => pressed(el, false));
-    qinGuess.hidden = true;
-    middle.hidden = true;
-    middleRing.setAttribute('hidden', '');
-    hButtons.forEach(el => pressed(el, false));
-    huiPlay.hidden = true;
-    qinMode(1);
+    qinIndex = -1;
+    previewQin(false);
+    huiKeys.forEach(key => pressed(key, false));
+    pressed($('ce-half'), false);
     write('ce-qin-feedback', qinReset);
-    write('ce-hui-result', null);
-    write('ce-hui-compare-result', null);
-    huiPanel.open = false;
-    huiPanel.hidden = true;
-    huiPanel.querySelector('details').open = false;
   });
-  qinMode(1);
-  const qinDiagram = $('ce-wave');
-  huiPanel.addEventListener('toggle', () => qinDiagram.classList.toggle('exploring', huiPanel.open));
   qinDiagram.addEventListener('click', event => {
     const p = qinDiagram.createSVGPoint();
     p.x = event.clientX;
     p.y = event.clientY;
-    const point = p.matrixTransform(qinDiagram.getScreenCTM().inverse());
-    if (point.y < 20 || point.y > 82) return;
-    if (!huiPanel.open || !huiPanel.querySelector('details').open) {
-      if (qGuess && Math.abs(point.x - huiX(.5)) < 56) middle.click();
-      return;
-    }
+    const {x, y} = p.matrixTransform(qinDiagram.getScreenCTM().inverse());
+    if (x < 42 || x > 678 || y < 58 || y > 171) return;
     let nearest = 0;
     hui.forEach(([n, d], i) => {
       const [nn, dd] = hui[nearest];
-      if (Math.abs(huiX(n / d) - point.x) < Math.abs(huiX(nn / dd) - point.x)) nearest = i;
+      if (Math.abs(huiX(n / d) - x) < Math.abs(huiX(nn / dd) - x)) nearest = i;
     });
     pickHui(nearest);
   });
+  syncQinMotion();
+  new IntersectionObserver(([entry]) => {
+    qinVisible = entry.isIntersecting;
+    if (qinPreview) qinPreviewLoop();
+  }).observe(qinDiagram);
 
-  const mixFaster = pair('Follow the outline. The erhu joins and the beat keeps its pace.', '跟着方框看。二胡加入了，拍子还是一样快。');
   const activeLayer = pair('On', '已打开');
   const mutedLayer = pair('Off', '已关闭');
   const qinInstrument = {id: 'guqin', name: C.guqin, color: '#987c9e'};
   const lanes = [instruments[3], instruments[2], instruments[0], instruments[1], instruments[4], qinInstrument];
   // Each slot is a degree number in the five-note scale, except on the percussion row.
-  const tune = [0, 2, 3, null, 4, 3, 2, null];
+  const tune = [0, 2, 3, null, 4, 3, 2, 1];
   const together = [
     tune,
-    [0, 2, 3, 3, 4, 3, 2, null],
+    [0, 2, 3, 3, 4, 3, 2, 1],
     [0, null, 3, null, 4, null, 2, null],
     [null, 2, null, 3, null, 3, null, 2],
     [0, null, null, 0, null, 0, null, 1],
@@ -664,21 +574,19 @@
     [0, null, 3, null, 4, null, 2, null]
   ];
   const presets = {
-    solo: {description: M.solo, period: .37, enabled: ['dizi'], pattern: together},
-    silk: {description: M.silkNote, period: .29, enabled: ['dizi', 'erhu', 'pipa'], pattern: together},
-    quiet: {description: M.quietNote, period: .55, enabled: ['guqin'], pattern: quiet}
+    solo: {description: M.solo, tempo: 162, enabled: ['dizi'], pattern: together},
+    silk: {description: M.silkNote, tempo: 207, enabled: ['dizi', 'erhu', 'pipa'], pattern: together},
+    quiet: {description: M.quietNote, tempo: 109, enabled: ['guqin'], pattern: quiet}
   };
-  let mixType = 'solo', enabled = new Set(presets.solo.enabled), expanded = false, mixGuess;
+  let mixType = 'solo', enabled = new Set(presets.solo.enabled);
+  const tempo = $('ce-tempo');
+  let previewMixFrame = 0, mixVisible = false, mixTouched = false;
   let mixRun = null;
   const trail = new Map();
   const trackList = $('ce-tracks');
-  const guessBar = $('ce-mix-guess');
-  const mixTest = $('ce-mix-test');
   const mixStatus = $('ce-mix-feedback');
-  const mixKeys = [...guessBar.querySelectorAll('[data-mguess]')];
   const playMix = $('ce-mix-play');
   const scenePlay = $('ce-scene-play');
-  const mixMore = $('ce-mix-more');
   const saveMix = $('ce-save-mix');
   const mixScene = $('ce-mood-scene');
   const mixClear = pair('Back to dizi alone. Play it to compare.', '回到笛子独奏。再放一次，比一比。');
@@ -706,14 +614,13 @@
     const row = node('div', 'ce-track');
     row.style.setProperty('--track-color', lane.color);
     const key = button(lane.name, () => toggleLane(lane.id), 'ce-toggle');
-    const label = node('span', 'ce-lane-label', lane.name);
     const steps = node('div', 'ce-steps');
     steps.setAttribute('aria-hidden', 'true');
     const tiles = Array.from({length: 8}, () => node('i', 'ce-step'));
     steps.append(...tiles);
-    row.append(label, key, steps);
-    (['dizi', 'erhu'].includes(lane.id) ? trackList : $('ce-extra-tracks')).append(row);
-    return {lane, row, key, label, tiles};
+    row.append(key, steps);
+    trackList.append(row);
+    return {lane, row, key, tiles};
   });
   const presetBtns = [['silk',M.silk], ['quiet',M.quiet]].map(([id,label]) => {
     const el = button(label, () => setMix(id));
@@ -723,12 +630,9 @@
   $('ce-presets').append(...presetBtns);
   function renderMix() {
     const config = presets[mixType];
-    rows.forEach(({row, key, label, tiles, lane}, i) => {
-      row.hidden = lane.id === 'erhu' ? !expanded : lane.id !== 'dizi' && mixType === 'solo';
+    rows.forEach(({row, key, tiles, lane}, i) => {
       const on = enabled.has(lane.id);
       row.classList.toggle('enabled', on);
-      key.hidden = !expanded;
-      label.hidden = expanded;
       pressed(key, on);
       key.setAttribute('aria-label', Lab.L(lane.name) + ' · ' + Lab.L(on ? activeLayer : mutedLayer));
       tiles.forEach((tile, beat) => tile.classList.toggle('has-note', config.pattern[i][beat] !== null));
@@ -774,15 +678,17 @@
       trail.set(key, voices);
     });
   }
-  function runMixer() {
+  function runMixer(from = 0) {
+    mixTouched = true;
+    cancelAnimationFrame(previewMixFrame);
     stopStage();
     stopQin();
     stopClip();
     const ready = audioFor(mixStatus);
     const now = () => performance.now() / 1000;
-    const period = presets[mixType].period;
-    const first = now() + .055;
-    const playback = {first, period, next: 0, now, timer: 0, frame: 0};
+    const period = 60 / Number(tempo.value);
+    const first = now() + .035 - from * period;
+    const playback = {first, period, next: from, timer: 0, frame: 0};
     mixRun = playback;
     function schedule() {
       const current = now();
@@ -807,18 +713,14 @@
     write('ce-mix-play', M.stopMix);
     set(scenePlay, M.stopMix);
     if (!ready && !muted) write('ce-mix-feedback', M.unavailable);
-    if (mixType === 'solo' && !expanded) guessBar.hidden = false;
   }
   function setMix(id) {
     stopMixer();
     mixType = id;
     enabled = new Set(presets[id].enabled);
-    expanded = id !== 'solo';
     remixed = false;
-    mixGuess = null;
-    mixTest.hidden = true;
-    mixKeys.forEach(el => pressed(el, false));
-    guessBar.hidden = true;
+    tempo.value = presets[id].tempo;
+    $('ce-tempo-out').value = tempo.value;
     renderMix();
     write('ce-mix-feedback', id === 'solo' ? mixClear : presets[id].description);
     write('ce-scene-feedback', null);
@@ -829,25 +731,38 @@
     else runMixer();
   }));
   $('ce-mix-reset').addEventListener('click', () => {
+    mixTouched = true;
+    cancelAnimationFrame(previewMixFrame);
+    drawMix(-1);
     setMix('solo');
-    mixMore.open = false;
-    mixMore.hidden = true;
   });
-  mixKeys.forEach(key => key.addEventListener('click', () => {
-    mixGuess = key.dataset.mguess;
-    mixKeys.forEach(el => pressed(el, el === key));
-    mixTest.hidden = false;
-    write('ce-mix-feedback', chosen);
-  }));
-  mixTest.addEventListener('click', () => {
-    expanded = true;
-    enabled.add('erhu');
-    guessBar.hidden = true;
-    renderMix();
-    mixMore.hidden = false;
-    write('ce-mix-feedback', mixGuess === 'fuller' ? M.addErhu : mixFaster);
-    if (!mixRun) runMixer();
-    playMix.focus({preventScroll: true});
+  tempo.addEventListener('input', () => {
+    $('ce-tempo-out').value = tempo.value;
+    if (!mixRun) return;
+    const beat = Math.max(0, Math.floor((performance.now() / 1000 - mixRun.first) / mixRun.period));
+    stopMixer();
+    runMixer(beat % 8);
+  });
+  function previewMix() {
+    cancelAnimationFrame(previewMixFrame);
+    if (!mixVisible || mixTouched || reduce.matches || document.hidden) return;
+    const start = performance.now();
+    let previous = -1;
+    function show(t) {
+      const beat = Math.max(0, Math.floor((t - start) / (60000 / Number(tempo.value))));
+      if (beat !== previous) drawMix(beat < 8 ? beat : -1);
+      previous = beat;
+      if (beat < 8) previewMixFrame = requestAnimationFrame(show);
+    }
+    previewMixFrame = requestAnimationFrame(show);
+  }
+  new IntersectionObserver(([entry]) => {
+    mixVisible = entry.isIntersecting;
+    previewMix();
+  }, {threshold: .2}).observe(trackList);
+  reduce.addEventListener('change', () => {
+    if (!mixRun) drawMix(-1);
+    previewMix();
   });
   saveMix.addEventListener('click', () => write('ce-scene-feedback', sceneStar));
   write('ce-mix-play', M.playMix);
@@ -856,17 +771,18 @@
 
 
   const recordings = {erhu: 'erquan', pipa: 'pipa', dizi: 'dizi', guqin: 'jiu-kuang'};
-  const answers = [instruments[1], instruments[2], instruments[3], qinInstrument];
   const listening = $('ce-listening-top').parentElement;
   const playClip = $('ce-clip');
-  const next = $('ce-next');
-  const credits = $('ce-listen-credit');
-  let roundIndex = 0, solved = false, heard = false, clip = null, listenStatus = null;
-  const missed = new Set();
-  const soundQuestion = pair('Which instrument made that sound?', '这是哪件乐器的声音？');
-  const identify = pair('Make your guess or replay the clip.', '猜猜是哪件乐器，也可以重听。');
-  const silentListen = pair('Sound is muted. Try the clue, or turn sound back on.', '现在是静音。可以看线索，也可以取消静音。');
   const listenWin = $('ce-listen-feedback');
+  const listenNames = [instruments[2].name, instruments[1].name, instruments[3].name, C.guqin];
+  const listenTitles = [
+    pair('Moon Reflected in Erquan Spring', '《二泉映月》'),
+    pair('Pipa recital in Beijing', '北京琵琶演奏会'),
+    pair('A bamboo flute solo', '竹笛独奏'),
+    pair('Jiu Kuang', '《酒狂》')
+  ];
+  const silentListen = pair('Sound is muted. The description tells you what to listen for.', '现在是静音。可以看看声音说明。');
+  let roundIndex = 0, clip = null;
   function stopClip() {
     if (!clip) return;
     const previous = clip;
@@ -875,71 +791,26 @@
     listening.classList.remove('playing');
     write('ce-clip', M.clip);
   }
-  function guessSound(id) {
-    const round = C.rounds[roundIndex];
-    if (!round || !heard || solved) return;
-    if (id !== round.instrument) {
-      missed.add(id);
-      listenStatus = round.fix;
-    } else {
-      solved = true;
-      missed.clear();
-      listenStatus = round.fact;
-    }
-    renderListening();
-    if (solved) next.focus();
-    else answerKeys.find(key => !key.disabled)?.focus();
-  }
-  const answerKeys = answers.map(item => button(item.name, () => guessSound(item.id)));
-  $('ce-answers').append(...answerKeys);
   function renderListening() {
-    const round = C.rounds[roundIndex];
-    $('ce-round').hidden = !round;
-    playClip.hidden = !round;
-    $('ce-listen-clue').hidden = !round;
-    $('ce-answers').hidden = !round || !heard;
-    next.hidden = !round || !solved;
-    credits.hidden = !round || !solved;
-    write('ce-listen-feedback', round ? listenStatus : M.win);
-    write('ce-clip', clip ? M.stopClip : M.clip);
-    if (!round) return;
-    write('ce-round', C.roundLabels[roundIndex]);
-    write('ce-clue', round.clue);
-    write('ce-next', roundIndex === C.rounds.length - 1 ? M.finish : M.next);
-    answerKeys.forEach((key, i) => {
-      pressed(key, solved && answers[i].id === round.instrument);
-      key.disabled = solved || missed.has(answers[i].id);
-    });
-    write('ce-record-source', round.credit);
-    $('ce-record-source').href = round.source;
-    set($('ce-record-license'), copyright[roundIndex]);
-    $('ce-record-license').href = round.terms;
+    write('ce-record-title', listenTitles[roundIndex]);
+    write('ce-record-cue', C.rounds[roundIndex].fact);
+    recordKeys.forEach((key, i) => pressed(key, i === roundIndex));
   }
-  function advance(index) {
+  const recordKeys = listenNames.map((name, i) => button(name, () => {
     stopClip();
-    roundIndex = index;
-    solved = false;
-    heard = false;
-    missed.clear();
-    listenStatus = null;
-    $('ce-listen-clue').open = false;
+    roundIndex = i;
     renderListening();
-    (C.rounds[roundIndex] ? playClip : $('ce-listen-reset')).focus();
-  }
+    startClip();
+  }));
+  $('ce-recordings').append(...recordKeys);
   async function startClip() {
     if (clip) { stopClip(); return; }
-    const round = C.rounds[roundIndex];
-    if (!round) return;
     stopStage();
     stopMixer();
     stopQin();
-    heard = true;
-    if (!solved) listenStatus = muted ? silentListen : identify;
-    renderListening();
-    if (muted) {
-      $('ce-listen-clue').open = true;
-      return;
-    }
+    const round = C.rounds[roundIndex];
+    write('ce-listen-feedback', muted ? silentListen : round.clue);
+    if (muted) return;
     const player = new Audio();
     const stem = 'chinese-ensemble/' + recordings[round.instrument];
     let fallback = player.canPlayType('audio/mpeg') && player.canPlayType('audio/ogg; codecs="vorbis"');
@@ -966,9 +837,7 @@
         return;
       }
       stopClip();
-      if (!solved) listenStatus = M.listenError;
       set(listenWin, M.listenError);
-      $('ce-listen-clue').open = true;
     };
     player.addEventListener('timeupdate', () => { if (player.currentTime >= round.seconds) ended(); });
     player.addEventListener('ended', ended);
@@ -976,14 +845,6 @@
     await play();
   }
   playClip.addEventListener('click', startClip);
-  $('ce-listen-clue').addEventListener('toggle', event => {
-    if (!event.target.open || heard) return;
-    heard = true;
-    renderListening();
-  });
-  $('ce-listen-reset').addEventListener('click', () => advance(0));
-  next.addEventListener('click', () => advance(roundIndex + 1));
-  const copyright = C.rounds.map(round => pair(round.license, round.license));
   renderListening();
 
   function external(href, value, cls) {
@@ -996,7 +857,7 @@
     pair('Look for fingertips taking turns. A burst of plucks can sound like one long note.', '看看轮流拨弦的手指。一串快拨，听起来像是一个长音。'),
     pair('Follow the flute, then the strings. They can put different details around the same tune.', '先听笛子，再听弦乐器。同一条旋律，各声部可以加上不同的小变化。')
   ];
-  const checkSpot = pair('What to look for', '看看观察要点');
+  const tryGesture = pair('Try it on the stage', '去舞台试试');
   const movieImages = C.movies.map((movie, i) => {
     const article = node('article', 'ce-media-card card');
     const figure = node('figure');
@@ -1005,14 +866,23 @@
     image.loading = 'lazy';
     image.alt = Lab.L(movie.alt);
     const credit = node('figcaption', 'ce-credit');
+    credit.dataset.noread = '';
     credit.append(external(commons + movie.page, movie.credit));
     figure.append(image, credit);
     const copy = node('div', 'ce-media-copy');
     copy.append(node('h3', '', movie.title), node('p', '', movie.prompt));
     const watch = external('https://www.youtube.com/watch?v=' + movie.id, M.watch, 'ce-external');
-    const answer = node('details');
-    answer.append(node('summary', '', checkSpot), node('p', '', spotting[i]));
-    copy.append(watch, node('p', 'ce-foot', M.movieCredit), answer);
+    const detail = node('p', 'ce-observation', spotting[i]);
+    const instrument = [instruments[2], instruments[1], instruments[3]][i];
+    const tryIt = node('a', 'ce-try-link', tryGesture);
+    tryIt.href = '#stage';
+    tryIt.addEventListener('click', () => {
+      selectInstrument(instrument);
+      voiceButtons[instruments.indexOf(instrument)].focus({preventScroll: true});
+    });
+    const videoCredit = node('p', 'ce-foot ce-credit', M.movieCredit);
+    videoCredit.dataset.noread = '';
+    copy.append(watch, tryIt, detail, videoCredit);
     article.append(figure, copy);
     $('ce-media').append(article);
     return {image, watch};
@@ -1020,12 +890,11 @@
   const clipCredits = $('ce-all-credits');
   C.rounds.forEach((round, i) => {
     const entry = node('li');
-    entry.append(external(round.source, round.credit), ' · ', external(round.terms, copyright[i]));
+    entry.append(external(round.source, round.credit), ' · ', external(round.terms, {en: round.license, zh: round.license}));
     clipCredits.append(entry);
   });
 
-  const qinAlt = pair('A lacquered seven-string guqin held by the Metropolitan Museum of Art.', '纽约大都会艺术博物馆收藏的一张七弦漆面古琴。');
-  const voiceHint = pair('Play the same note on two instruments. That difference in sound is called timbre.', '不同乐器奏同样高的音，听起来仍然不同。这种声音的特点叫音色。');
+  const qinAlt = {en: 'A lacquered seven-string guqin held by the Metropolitan Museum of Art.', zh: '纽约大都会艺术博物馆收藏的一张七弦漆面古琴。'};
   const readerLabel = pair('Read-aloud voice', '朗读声音');
   const curriculumLabel = pair('Music and sound enrichment', '音乐与声学拓展');
   const shortTopic = pair('Play a Chinese Orchestra', '民乐坊');
@@ -1033,25 +902,19 @@
     pair('Sound is on. Play a note to hear it.', '声音已开启。奏个音听一听。'),
     pair('Sound is muted. You can still play and watch.', '已静音。你还可以动手玩、看动画。')
   ];
-  write('ce-timbre', voiceHint);
-  const listenMute = $('ce-listen-mute');
-  function toggleMute(status) {
+  const muteControls = [[mute, stageStatus], [$('ce-listen-mute'), listenWin], [$('ce-qin-mute'), qinFeedback]];
+  muteControls.forEach(([control, status]) => control.addEventListener('click', () => {
     muted = !muted;
-    pressed(mute, muted);
-    pressed(listenMute, muted);
+    muteControls.forEach(([button]) => pressed(button, muted));
     stopStage();
     stopMixer();
     stopClip();
     stopQin();
-    if (status === listenWin) {
-      if (solved || !C.rounds[roundIndex]) return;
-      listenStatus = muteState[+muted];
-    }
     set(status, muteState[+muted]);
-  }
-  mute.addEventListener('click', () => toggleMute(stageStatus));
-  listenMute.addEventListener('click', () => toggleMute(listenWin));
+  }));
   document.addEventListener('visibilitychange', () => {
+    if (qinPreview) qinPreviewLoop();
+    previewMix();
     if (!document.hidden) return;
     stopStage();
     stopMixer();
@@ -1085,7 +948,10 @@
       watch.setAttribute('aria-label', Lab.L(M.watch) + ' ' + Lab.L(C.movies[i].title));
     });
     $('ce-qin-photo').alt = Lab.L(qinAlt);
-    $('ce-answers').setAttribute('aria-label', Lab.L(soundQuestion));
+    document.querySelectorAll('[data-zh-label]').forEach(el => {
+      el.dataset.enLabel ??= el.getAttribute('aria-label');
+      el.setAttribute('aria-label', Lab.L({en: el.dataset.enLabel, zh: el.dataset.zhLabel}));
+    });
     renderMix();
   });
   const quiz = $('ce-quiz');
@@ -1126,17 +992,17 @@
     template.innerHTML = markup;
     return template.content.textContent.trim();
   }
-  const staticText = [...document.querySelectorAll('.ce-hero [data-zh], .ce-hero [data-zh-html], main [data-zh]')]
+  const staticText = [...document.querySelectorAll('main [data-zh], main [data-zh-html]')]
+    .filter(el => !el.closest('[data-noread]'))
     .map(el => ({
       en: el.dataset.en ?? (el.dataset.enHtml ? readMarkup(el.dataset.enHtml) : el.textContent.trim()),
       zh: el.dataset.zh ?? readMarkup(el.dataset.zhHtml)
     }));
-  const values = Array.from({length: 101}, (_, n) => pair(n + '%', n + '%'));
+  const percentValues = Array.from({length: 101}, (_, n) => pair(n + '%', n + '%'));
+  const tempoValues = Array.from({length: 145}, (_, n) => pair(String(n + 72), String(n + 72)));
   const numerals = hui.map((_, i) => pair(String(i + 1), String(i + 1)));
   const navText = [...document.querySelectorAll('[data-nav]')].map(el => pair(el.dataset.nav, el.dataset.navZh));
-  const recordingRows = C.rounds.map(round => pair(
-    round.credit.en + ' · ' + round.license, round.credit.zh + ' · ' + round.license
-  ));
+  const diagramFrequencies = [131, 262, 392].map(hz => pair('≈ ' + hz + ' Hz', '≈ ' + hz + ' Hz'));
   const cleanRows = texts => textRows(texts).flatMap(([value, lang]) => {
     const clean = Lab.speechNorm(value.replace(/[★↗]/gu, ' '));
     return clean !== value ? [[value, lang], [clean, lang]] : [[value, lang]];
@@ -1149,7 +1015,7 @@
     en: '🎉 Finished! You got ' + i + ' of ' + quizCount + ' right.',
     zh: '🎉 完成！你答对了 ' + i + ' / ' + quizCount + ' 题。'
   }));
-  Lab.readAll(() => cleanRows([...staticText, ...C.texts, ...values, ...numerals, ...navText, ...recordingRows]));
+  Lab.readAll(() => cleanRows([...staticText, ...C.texts, ...percentValues, ...tempoValues, ...numerals, ...navText, ...diagramFrequencies]));
   if (Lab.collectAll) {
     Lab.registerPool(textRows([
       ...C.quiz.flatMap(({q, options, explain}) => [q, ...options, explain]),

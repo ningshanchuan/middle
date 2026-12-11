@@ -6,194 +6,118 @@
   const $$ = Lab.$$;
   const pair = (en, zh) => ({ en, zh });
   const copy = {
-    swingPicked: pair('Prediction set. Try it and watch the seat.', '猜好了。试一试，留意座板怎么摆。'),
-    swingRunning: pair('Watch the seat. The mint arc shows how far it can swing.', '留意座板。浅绿色弧线标出了秋千能荡多远。'),
-    swingSlow: pair('The slow rhythm gets it moving. Try quick pushes and compare the two arcs.', '慢推能让秋千荡起来。再试试快推，比一比弧线。'),
-    swingNear: pair('★ The swing soars! The pushes arrive in step with the swing.', '★ 秋千荡高了！推力和秋千合拍。'),
-    swingFast: pair('Even faster pushes miss the swing’s rhythm. Compare with the quick pushes.', '推得再快一些，反而和秋千错拍。和快推比一比。'),
-    swingFine: pair('Follow the gold dot uphill. Can you get to the peak?', '沿着曲线把金色圆点往上移。能找到峰顶吗？'),
-    swingPeak: pair('★ You reached the peak! Try sliding farther and watch the swing shrink again.', '★ 找到峰顶了！再往前拨，看看摆幅怎么变小。'),
-    curve: pair('Steady swing at {f} Hz: about {a}° from center.', '频率为 {f} Hz 时，稳定摆幅约为 {a}°。'),
-    waveReady: pair('Watch the middle dot. Test what happens when the rate doubles.', '盯住中点。试试频率加倍后会发生什么。'),
-    waveCheck: pair('Surprise! At 220 Hz, the center stays still. It’s a node.', '看，在 220 Hz 时，中点反而不动。它是个波节。'),
-    waveRight: pair('★ You spotted it! At 220 Hz, the center is a node and stays still.', '★ 猜对了！在 220 Hz 时，中点是波节，保持不动。'),
-    waveStart: pair('At 110 Hz, the center moves most. Compare with twice that rate.', '在 110 Hz 时，中点振幅最大。和频率加倍时比一比。'),
-    waveLoops: pair('Count the loops. The hollow markers stay fixed as the string moves.', '数一数有几段在摆动。弦动起来时，空心圆的位置不变。'),
-    tubeLoops: pair('The left end is closed. Track the dots moving along the tube.', '左端封闭。留意小点沿着管子来回移动。'),
-    waveCaption: pair('Watch the middle of the string. The motion is slowed so you can see it.', '留意琴弦的中点。动画放慢了，方便看清摆动。'),
-    tubeCaption: pair('Dots show air sliding along the tube. The dashed curves show how far it moves.', '小点表示空气沿管子来回移动。虚线表示各处空气能移动多远。'),
-    stringHint: pair('Both ends are fixed. These six harmonics are the first six whole-number multiples of 110 Hz.', '弦的两端都固定。这六档谐波是 110 Hz 的前六个整数倍。'),
-    tubeHint: pair('Air stays still at the closed end. It moves most at the open end. The ideal tube uses odd multiples of 110 Hz.', '封闭端的空气不动，开口端的空气振幅最大。理想气柱的这些频率是 110 Hz 的奇数倍。'),
-    audioError: pair('Audio is unavailable. You can still compare the pictures.', '声音暂时无法播放。还可以比较图案。'),
+    curve: pair('Steady swing: about {a}° from center.', '稳定后，摆幅约为 {a} 度。'),
+    stringCaption: pair('Watch the marked spots as the string moves. The motion is slowed.', '留意琴弦上标记的点。动画放慢了，方便观察。'),
+    tubeCaption: pair('Dots show air moving along the tube. The dashed shape marks how far it travels.', '小点代表沿管子振动的空气。虚线标出了各处的振幅。'),
+    stringExample: pair('Two fixed ends. The modes are whole-number multiples of 110 Hz.', '两端固定。各振型的频率是 110 赫兹的整数倍。'),
+    tubeExample: pair('Closed end on the left. The modes are odd multiples of 110 Hz.', '左端封闭。各振型的频率是 110 赫兹的奇数倍。'),
+    audioError: pair('Audio is unavailable. You can still compare the patterns.', '声音暂时无法播放。仍可以比较图案。'),
     tonePlaying: pair('Playing a short tone.', '正在播放短音。'),
-    guitar: pair('A guitar string drives the body and the air inside it. They respond strongly to some frequencies.', '吉他弦带动琴身和里面的空气振动。它们在某些频率下振动更强。'),
-    glass: pair('Hear that ring? A glass rings at its own pitch. A matching sound can strengthen its vibration.', '听到铃声般的声音了吗？玻璃杯有自己的音高。合拍的声音能让它振得更强。'),
-    voice: pair('Vocal folds buzz. Your mouth and throat boost some frequencies, shaping a vowel.', '声带振动发出声音。口腔和咽部增强某些频率，就形成了不同的元音。'),
-    sandReady: pair('Prediction set. Vibrate the plate to see where the grains go.', '猜好了。让板振动，看看沙粒往哪里跑。'),
-    sandYes: pair('You found the quiet places. Sand gathers along the lines that hardly move.', '找到安静的地方了！沙粒沿着几乎不动的波节线聚起来。'),
-    sandWhy: pair('The shaking parts scatter the grains. They gather on quiet lines called nodal lines.', '振动强的地方会把沙粒抖开。沙粒聚在几乎不动的波节线上。'),
-    sandRunning: pair('Follow the grains as they slide across the plate.', '看看沙粒怎样在板上移动。'),
-    sandChange: pair('The grains found a new set of quiet lines.', '沙粒聚成了一组新的波节线。'),
-    sandCount: pair('{n} / 3 patterns', '已找到 {n} / 3 种图案'),
-    sandDone: pair('★ Pattern collector', '★ 沙画收集员'),
-    towerOff: pair('No ball', '未装大球'),
-    towerOn: pair('Ball installed', '已装大球'),
-    towerReady: pair('Prediction set. Watch the two roofs when you add the ball.', '猜好了。装上大球时，留意两座楼的楼顶。'),
-    towerYes: pair('★ You calmed the right tower! The ball moves while the roof barely sways.', '★ 右楼稳多了！大球在摆动，楼顶却晃得很小。'),
-    towerWhy: pair('Look at the roofs. The right tower sways less while the ball swings inside.', '看看楼顶。右楼里的大球在摆动，楼顶却晃得更小。'),
-    towerGood: pair('★ Tuned! You brought the right tower below 3 cm of sway.', '★ 调好了！右楼的摆幅降到了 3 厘米以下。'),
-    towerTry: pair('That setting lets the roof sway more. Try closer to 0.40 Hz.', '这个频率下楼顶晃得更大。往 0.40 Hz 调一调。'),
-    energy: pair('At {a} cm, the wave carries {n} times as much energy as at 1 cm.', '振幅为 {a} 厘米时，波的能量是振幅为 1 厘米时的 {n} 倍。'),
-    energyYes: pair('★ You got it! Double the height and the energy is four times as large.', '★ 猜对了！振幅加倍，波的能量变成 4 倍。'),
-    energyWhy: pair('The picture shows four times the energy for twice the height.', '看图：振幅加倍，能量变成 4 倍。')
+    guitar: pair('The model guitar starts at 196 Hz. In a real guitar, the string drives the body and the air inside.', '吉他合成音从 196 赫兹开始。琴弦带动琴身和里面的空气振动。'),
+    glass: pair('The model glass rings strongest at 520 Hz. A matching sound can reinforce a real glass’s vibration.', '玻璃杯合成音中，520 赫兹最强。频率合拍的声音能增强真实玻璃杯的振动。'),
+    voice: pair('Vocal folds buzz. The mouth and throat boost some frequencies, shaping a vowel.', '声带振动发声。口腔和咽部增强某些频率，从而形成不同的元音。'),
+    sandCount: pair('{n} / 3 patterns collected', '已收集 {n} / 3 种图案'),
+    sandDone: pair('★ Three patterns collected', '★ 已收集三种图案'),
+    towerOff: pair('Right: no ball', '右楼：无钢球'),
+    towerOn: pair('Right: ball installed', '右楼：已装钢球'),
+    addBall: pair('Install the ball', '装上钢球'),
+    removeBall: pair('Remove the ball', '取下钢球'),
+    towerCompare: pair('With the ball out, both roofs sway by the same amount.', '取下钢球后，两楼的摆幅相同。'),
+    towerAdjust: pair('Slide toward 0.40 Hz and watch the right roof’s sway.', '往 0.40 赫兹调，留意右楼摆幅的变化。'),
+    towerTuned: pair('The right roof is below 3 cm of sway.', '右楼摆幅不到 3 厘米。'),
+    energy: pair('At {a} cm, the energy is {n}× the 1 cm value.', '振幅为 {a} 厘米时，能量是 1 厘米时的 {n} 倍。')
   };
   const tr = (key, values) => values ? Lab.fmt(copy[key], values) : Lab.L(copy[key]);
-  const show = (id, value) => { $(id).hidden = !value; };
   const put = (id, value) => {
     const node = $(id);
-    if (node.textContent !== value) node.textContent = value;
+    if (node.dataset.resText === value) return;
+    node.dataset.resText = value;
+    node.textContent = value;
+  };
+  const value = (id, output, text) => {
+    put(output, text);
+    $(id).setAttribute('aria-valuetext', text);
   };
   const context = id => $(id).getContext('2d');
-  const focus = id => $(id).focus({ preventScroll:true });
-  const presses = (selector, test) => $$(selector).forEach(button =>
-    button.setAttribute('aria-pressed', String(test(button.dataset))));
+  const focus = id => $(id)?.focus({ preventScroll:true });
+  const presses = (attribute, selected) => $$('[data-' + attribute + ']').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.getAttribute('data-' + attribute) === selected));
+  });
   const actions = (selector, callback) => $$(selector).forEach(button =>
     button.addEventListener('click', () => callback(button.dataset)));
-  const hz = (value, digits = 0) => value.toFixed(digits) + ' Hz';
+  const hz = (number, digits = 0) => number.toFixed(digits) + ' Hz';
+  const cm = (number, lang = Lab.lang) => number + (lang === 'zh' ? ' 厘米' : ' cm');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Animate only while a running model is visible. Still view shows its displacement extrema.
+  // Run only the scenes in view. Static mode uses a representative frame.
   const scenes = new Map();
   let motion = !reduce.matches, frame = 0, last = 0;
   const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => { scenes.get(entry.target).visible = entry.isIntersecting; });
+    for (const entry of entries) scenes.get(entry.target).visible = entry.isIntersecting;
     schedule();
   });
-  function scene(id, paint, active, finish = () => false) {
+  function scene(id, paint, active = () => true) {
     const canvas = $(id);
-    scenes.set(canvas, { paint, active, finish, visible:false });
+    scenes.set(canvas, { paint, active, visible:false });
     observer.observe(canvas);
     paint(0);
   }
-  const needsFrame = s => (s.visible || s.finish()) && s.active();
-  const moving = () => motion && !document.hidden && [...scenes.values()].some(needsFrame);
+  const needsFrame = scene => scene.visible && scene.active();
   function schedule() {
-    if (frame || !moving()) return;
+    if (frame || !motion || document.hidden || ![...scenes.values()].some(needsFrame)) return;
     last = performance.now();
     frame = requestAnimationFrame(tick);
   }
   function tick(now) {
     frame = 0;
     const dt = Math.min((now - last) / 1000, .05);
-    for (const s of scenes.values()) {
-      if (needsFrame(s)) s.paint(dt);
+    for (const scene of scenes.values()) {
+      if (needsFrame(scene)) scene.paint(dt);
     }
-    if (moving()) {
-      last = now;
-      frame = requestAnimationFrame(tick);
-    }
+    schedule();
   }
   function setMotion(value) {
     motion = value;
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
-    if (!motion) {
-      if (swing.rate) swing.elapsed = Math.max(swing.elapsed, 2.4);
-      if (sand.target) sand.timer = SAND_TIME;
-    }
-    renderMotion();
-    for (const s of scenes.values()) s.paint(0);
-    renderSwing();
+    $('#resMotion').setAttribute('aria-pressed', String(!motion));
+    document.body.classList.toggle('res-still', !motion);
+    if (!motion) sand.timer = SAND_TIME;
+    for (const scene of scenes.values()) scene.paint(0);
     renderSand();
     schedule();
   }
-  function renderMotion() {
-    $('#resMotion').setAttribute('aria-pressed', String(!motion));
-    document.body.classList.toggle('res-still', !motion);
-  }
-  reduce.addEventListener('change', () => setMotion(!reduce.matches));
-  document.addEventListener('visibilitychange', () => {
-    if (frame) cancelAnimationFrame(frame);
-    frame = 0;
-    schedule();
-  });
 
-  const swing = { selected:null, rate:null, result:null, elapsed:0, curveTime:0, revealed:false, tried:new Set() };
+  const swing = { rate:.54, ...M.swingMotion(.54, 1.1) };
   const swingCtx = context('#swingArt'), curveCtx = context('#curveArt');
   function paintSwing(dt) {
-    const { rate } = swing;
-    const previous = swing.elapsed;
-    const curveBefore = swing.curveTime;
-    swing.elapsed += dt * 2.4;
-    swing.curveTime += dt;
-    const angle = rate ? (motion ? M.swingAngle(rate, swing.elapsed) : M.swingResponse(rate)) : 0;
-    const push = rate ? (motion ? Math.sin(2 * Math.PI * rate * swing.elapsed) : 1) : swing.selected ? .7 : 0;
-    const bound = rate ? M.swingResponse(rate) : 0;
-    M.drawSwing(swingCtx, angle, bound, push);
-    if (rate && (!dt || curveBefore < .9)) M.drawResponse(curveCtx, swing.tried, rate, motion ? Math.min(1, swing.curveTime / .9) : 1);
-    if (previous < 2.4 && swing.elapsed >= 2.4) renderSwing();
+    const { rate, phase, angle, velocity } = swing;
+    if (dt) Object.assign(swing, M.swingMotion(rate, phase, dt * 1.55, angle, velocity));
+    const bound = M.swingResponse(rate);
+    M.drawSwing(swingCtx, motion ? swing.angle : bound, bound, motion ? Math.sin(swing.phase) : 1);
   }
   function renderSwing() {
-    presses('[data-rate]', ({rate}) => Number(rate) === swing.selected);
-    const tested = Boolean(swing.rate) && (!motion || swing.elapsed >= 2.4 || swing.result === 'swingFine' || swing.result === 'swingPeak');
-    swing.revealed ||= tested;
-    show('#push', Boolean(swing.selected));
-    show('#swingReset', Boolean(swing.selected));
-    show('#swingKey', Boolean(swing.selected));
-    show('[data-rate="0.80"]', swing.revealed);
-    show('#swingReveal', swing.revealed);
-    const result = swing.rate && !tested && swing.result !== 'swingPicked' ? 'swingRunning' : swing.result;
-    put('#swingStatus', result ? tr(result) : '');
-    if (swing.rate) {
-      put('#curveValue', tr('curve', { f:swing.rate.toFixed(2), a:Math.round(M.swingResponse(swing.rate)) }));
-      put('#fineRateValue', hz(swing.rate, 2));
-      $('#fineRate').setAttribute('aria-valuetext', hz(swing.rate, 2));
-    }
-  }
-  function runSwing(rate, result, record) {
-    if (record) swing.tried.add(rate);
-    if (!swing.rate) swing.curveTime = 0;
-    swing.rate = rate;
-    swing.elapsed = 0;
-    swing.result = result;
-    $('#fineRate').value = rate;
-    renderSwing();
+    const rate = swing.rate;
+    value('#fineRate', '#fineRateValue', hz(rate, 2));
+    put('#curveValue', tr('curve', { a:Math.round(M.swingResponse(rate)) }));
+    M.drawResponse(curveCtx, rate);
     paintSwing(0);
-    schedule();
   }
 
-  const wave = { n:1, tube:false, phase:1, active:false, explored:false, guess:null };
+  const wave = { n:1, tube:false, phase:1 };
   const waveCtx = context('#waveArt');
   const waveMode = () => wave.tube ? 2 * wave.n - 1 : wave.n;
   const waveFrequency = () => 110 * waveMode();
   function paintWave(dt) {
-    wave.phase += dt * 4;
-    M.drawWave(waveCtx, waveMode(), wave.tube, motion ? Math.sin(wave.phase) : .92, wave.explored);
+    wave.phase += dt * 3.5;
+    M.drawWave(waveCtx, waveMode(), wave.tube, motion ? Math.sin(wave.phase) : .92);
   }
   function renderWave() {
-    put('#harmonicValue', hz(waveFrequency()));
-    $('#harmonic').setAttribute('aria-valuetext', hz(waveFrequency()));
-    $('#waveTube').setAttribute('aria-pressed', String(wave.tube));
-    presses('[data-wave-guess]', ({waveGuess}) => waveGuess === wave.guess);
-    show('#waveGuess', !wave.explored);
-    show('#wavePrompt', !wave.explored);
-    show('#waveTest', Boolean(wave.guess) && !wave.explored);
-    show('#waveReset', Boolean(wave.guess));
-    show('#waveKey', wave.explored);
-    show('#waveReveal', wave.explored);
-    put('#waveMedium', tr(wave.tube ? 'tubeHint' : 'stringHint'));
-    put('#waveCap', tr(wave.tube ? 'tubeCaption' : 'waveCaption'));
-    const result = wave.tube ? 'tubeLoops' : wave.explored ?
-      (wave.n === 1 ? 'waveStart' : wave.n === 2 ? (wave.guess === 'still' ? 'waveRight' : 'waveCheck') : 'waveLoops') :
-      (wave.guess ? 'waveReady' : null);
-    put('#waveStatus', result ? tr(result) : '');
-  }
-  function changeWave() {
-    wave.active = true;
-    wave.phase = 1.2;
-    renderWave();
+    value('#harmonic', '#harmonicValue', hz(waveFrequency()));
+    presses('medium', wave.tube ? 'tube' : 'string');
+    put('#waveMedium', tr(wave.tube ? 'tubeExample' : 'stringExample'));
+    put('#waveCap', tr(wave.tube ? 'tubeCaption' : 'stringCaption'));
     paintWave(0);
-    schedule();
   }
 
   let audio, clip = null, audioRequest = 0, toneStatus = null, soundError = false;
@@ -266,86 +190,81 @@
     glass: { partials:[[520,1],[1255,.14],[1690,.09]], length:1.0 },
     voice: { partials:[[140,.18],[280,.30],[420,.70],[560,1],[700,.67],[840,.12],[980,.15],[1120,.24]], length:.75 }
   };
-  let sound = null;
+  let sound = 'guitar';
+  function renderSound() {
+    const { partials } = timbres[sound];
+    presses('sound', sound);
+    put('#soundStatus', tr(sound));
+    $('#soundBars').replaceChildren(...partials.map(([frequency, strength]) => {
+      const bar = document.createElement('i');
+      bar.style.setProperty('--strength', strength);
+      bar.style.left = frequency / 1800 * 100 + '%';
+      return bar;
+    }));
+  }
 
   const SAND_HZ = [180, 320, 480, 680];
-  const SAND_TIME = 1.55;
-  const sand = { circle:false, mode:0, start:M.scatter(false, 1280), target:null,
-    timer:0, guess:null, status:null, found:new Set() };
+  const SAND_TIME = 1.65;
+  const sand = { circle:true, mode:3, guides:false, start:[], target:[], timer:0, found:new Set() };
   const sandCtx = context('#sandArt');
   function paintSand(dt) {
-    const previous = sand.timer;
-    sand.timer += dt;
-    const progress = sand.target ? (motion ? Math.min(1, sand.timer / SAND_TIME) : 1) : 0;
-    M.drawPlate(sandCtx, sand.circle, sand.start, sand.target, progress, sand.timer);
-    if (sand.target && previous < SAND_TIME && sand.timer >= SAND_TIME) renderSand();
+    sand.timer = Math.min(SAND_TIME, sand.timer + dt);
+    M.drawPlate(sandCtx, sand.circle, sand.mode, sand.start, sand.target,
+      sand.timer / SAND_TIME, sand.timer, sand.guides);
+    if (sand.timer === SAND_TIME) {
+      sand.found.add(String(sand.circle) + sand.mode);
+      renderSand();
+    }
   }
   function renderSand() {
-    const settled = Boolean(sand.target) && (!motion || sand.timer >= SAND_TIME);
-    if (settled) sand.found.add(String(sand.circle) + sand.mode);
-    show('#sandOptions', settled || sand.found.size > 0);
-    show('#sandStart', Boolean(sand.guess));
-    show('#sandReset', Boolean(sand.guess));
-    show('#sandGuess', !sand.target);
-    show('#sandPrompt', !sand.target);
-    presses('[data-sand-guess]', ({sandGuess}) => sandGuess === sand.guess);
-    presses('[data-shape]', ({shape}) => shape === (sand.circle ? 'circle' : 'square'));
-    put('#sandStatus', sand.status ? tr(sand.target && !settled ? 'sandRunning' : sand.status) : '');
-    put('#sandValue', hz(SAND_HZ[sand.mode]));
-    $('#sandFrequency').setAttribute('aria-valuetext', hz(SAND_HZ[sand.mode]));
+    presses('shape', sand.circle ? 'circle' : 'square');
+    $('#sandGuides').setAttribute('aria-pressed', String(sand.guides));
+    $('#sandLegend').hidden = !sand.guides;
+    value('#sandFrequency', '#sandValue', hz(SAND_HZ[sand.mode]));
     const n = sand.found.size;
-    put('#sandCount', n >= 3 ? tr('sandDone') : n ? tr('sandCount', {n}) : '');
+    put('#sandCount', n >= 3 ? tr('sandDone') : tr('sandCount', { n }));
   }
-  function stirSand(status) {
-    sand.start = M.scatter(sand.circle, 1280);
+  function stirSand(intro = false) {
+    sand.start = M.scatter(sand.circle, 1700);
     sand.target = M.settle(sand.circle, sand.mode, sand.start);
-    sand.timer = motion ? .055 : SAND_TIME;
-    sand.status = status;
+    sand.timer = motion ? (intro ? .17 : 0) : SAND_TIME;
     renderSand();
     paintSand(0);
     schedule();
   }
 
-  const tower = { attached:false, phase:1.0, tune:.40, started:false, guess:null,
-    status:null, response:M.towerResponse(.40,false) };
+  const tower = { attached:true, phase:.9, tune:.40, response:M.towerResponse(.40,true) };
+  let displayedTower = tower.response;
   const towerCtx = context('#towerArt');
-  const centimeters = (z, lang = Lab.lang) => Math.hypot(...z).toFixed(1) + (lang === 'zh' ? ' 厘米' : ' cm');
+  const magnitude = coordinates => Math.hypot(...coordinates);
   function paintTower(dt) {
     tower.phase += dt * 2 * Math.PI * .40;
-    M.drawTowers(towerCtx, tower.response, tower.attached, tower.phase, !motion);
+    if (!motion) displayedTower = tower.response;
+    else if (dt) {
+      const mix = 1 - Math.exp(-12 * dt);
+      displayedTower = Object.fromEntries(Object.entries(tower.response).map(([part, target]) => [
+        part, target.map((coordinate, i) => displayedTower[part][i] + mix * (coordinate - displayedTower[part][i]))
+      ]));
+    }
+    M.drawTowers(towerCtx, displayedTower, tower.attached, tower.phase, !motion);
   }
   function renderTower() {
-    presses('[data-tower-guess]', ({towerGuess}) => towerGuess === tower.guess);
-    show('#towerOptions', tower.attached);
-    show('#damperWhy', tower.attached);
-    show('#towerGuess', !tower.attached);
-    show('#towerPrompt', !tower.attached);
-    show('#damper', Boolean(tower.guess) && !tower.attached);
-    show('#towerReset', Boolean(tower.guess));
-    show('#towerReadout', tower.attached);
-    put('#towerLegend', tr(tower.attached ? 'towerOn' : 'towerOff'));
-    put('#towerStatus', tower.status ? tr(tower.status) : '');
-    put('#towerValue', hz(tower.tune, 2));
-    $('#towerTune').setAttribute('aria-valuetext', hz(tower.tune, 2));
-    put('#swayLeft', centimeters(tower.response.left));
-    put('#swayRight', centimeters(tower.response.right));
-  }
-  function changeTower() {
     tower.response = M.towerResponse(tower.tune, tower.attached);
-    renderTower();
+    put('#damper', tr(tower.attached ? 'removeBall' : 'addBall'));
+    put('#towerLegend', tr(tower.attached ? 'towerOn' : 'towerOff'));
+    value('#towerTune', '#towerValue', hz(tower.tune, 2));
+    put('#swayLeft', cm(magnitude(tower.response.left).toFixed(1)));
+    put('#swayRight', cm(magnitude(tower.response.right).toFixed(1)));
+    const status = !tower.attached ? 'towerCompare' : magnitude(tower.response.right) < 3 ? 'towerTuned' : 'towerAdjust';
+    put('#towerStatus', tr(status));
     paintTower(0);
-    schedule();
   }
 
-  let energyGuess = null, energyChanged = false;
   function renderEnergy() {
     const a = Number($('#energy').value);
-    presses('[data-energy-guess]', ({energyGuess: choice}) => choice === energyGuess);
-    show('#energyPlay', Boolean(energyGuess));
-    put('#energyValue', a + (Lab.lang === 'zh' ? ' 厘米' : ' cm'));
-    $('#energy').setAttribute('aria-valuetext', $('#energyValue').textContent);
+    value('#energy', '#energyValue', cm(a));
     $('#energyBar').style.setProperty('--units', a ** 2);
-    put('#energyResult', energyChanged ? tr('energy', { a, n:a ** 2 }) : energyGuess ? tr(energyGuess === '4' ? 'energyYes' : 'energyWhy') : '');
+    put('#energyResult', tr('energy', { a, n:a ** 2 }));
   }
 
   const videoTitle = ({videoEn, videoZh}) => Lab.lang === 'zh' ? videoZh : videoEn;
@@ -371,182 +290,90 @@
   }
 
   function renderLanguage() {
-    renderMotion();
     renderSwing();
     renderWave();
     renderSand();
     renderTower();
     renderEnergy();
     renderAudioStatus();
-    put('#soundStatus', sound ? tr(sound) : '');
+    put('#soundStatus', tr(sound));
     $$('[data-alt-zh]').forEach(img => {
       img.dataset.altEn ||= img.alt;
       img.alt = Lab.lang === 'zh' ? img.dataset.altZh : img.dataset.altEn;
     });
     $$('.res-screen').forEach(details => {
-      const frame = $('iframe', details);
-      if (frame) localizeVideo(frame, details);
+      const iframe = $('iframe', details);
+      if (iframe) localizeVideo(iframe, details);
     });
   }
 
   function wire() {
     $('#resMotion').addEventListener('click', () => setMotion(!motion));
+    reduce.addEventListener('change', () => setMotion(!reduce.matches));
+    document.addEventListener('visibilitychange', () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      schedule();
+    });
     $$('.res-screen').forEach(details => {
-      // Local files cannot send a site referrer. Their direct watch links stay available.
       if (location.protocol === 'file:') details.hidden = true;
       details.addEventListener('toggle', () => updateVideo(details));
     });
-    actions('[data-rate]', ({ rate }) => {
-      swing.selected = Number(rate);
-      swing.result = 'swingPicked';
+    $('#fineRate').addEventListener('input', event => {
+      swing.rate = Number(event.target.value);
       renderSwing();
-      if (!swing.rate) M.drawSwing(swingCtx, 0, 0, 1);
-    });
-    $('#push').addEventListener('click', () => {
-      const rate = swing.selected;
-      runSwing(rate, rate === .55 ? 'swingNear' : rate < .55 ? 'swingSlow' : 'swingFast', true);
-    });
-    $('#fineRate').addEventListener('input', e => {
-      const rate = Number(e.target.value);
-      runSwing(rate, rate === .54 ? 'swingPeak' : 'swingFine', false);
     });
     $('#swingReset').addEventListener('click', () => {
-      Object.assign(swing, { selected:null, rate:null, result:null, elapsed:0, curveTime:0, revealed:false });
-      swing.tried.clear();
-      $('#swingExplore').open = false;
-      $('#fineRate').value = '.55';
-      renderSwing();
+      Object.assign(swing, { phase:0, angle:0, velocity:0 });
       paintSwing(0);
-      focus('[data-rate]');
     });
-    actions('[data-wave-guess]', ({ waveGuess }) => {
-      wave.guess = waveGuess;
-      changeWave();
-    });
-    $('#waveTest').addEventListener('click', () => {
-      wave.n = 2;
-      wave.explored = true;
-      $('#harmonic').value = '2';
-      changeWave();
-      focus('#tone');
-    });
-    $('#harmonic').addEventListener('input', e => {
+    $('#harmonic').addEventListener('input', event => {
       stopTone();
-      wave.n = Number(e.target.value);
-      changeWave();
-    });
-    $('#waveTube').addEventListener('click', () => {
-      stopTone();
-      wave.tube = !wave.tube;
-      wave.n = wave.tube ? 1 : 2;
-      $('#harmonic').value = wave.n;
-      changeWave();
-    });
-    $('#tone').addEventListener('click', () => {
-      changeWave();
-      playTone([[waveFrequency(),1]], .55, 'tone');
-    });
-    $('#waveReset').addEventListener('click', () => {
-      stopTone();
-      Object.assign(wave, { n:1, tube:false, phase:1, active:false, explored:false, guess:null });
-      $('#harmonic').value = '2';
-      $('#waveOptions').open = false;
+      wave.n = Number(event.target.value);
+      wave.phase = 1;
       renderWave();
-      paintWave(0);
-      focus('[data-wave-guess]');
     });
-    actions('[data-energy-guess]', ({energyGuess: choice}) => {
-      energyGuess = choice;
-      energyChanged = false;
-      $('#energy').value = '2';
-      renderEnergy();
+    actions('[data-medium]', ({ medium }) => {
+      stopTone();
+      wave.tube = medium === 'tube';
+      renderWave();
     });
-    $('#energy').addEventListener('input', () => {
-      energyChanged = true;
-      renderEnergy();
-    });
+    $('#tone').addEventListener('click', () => playTone([[waveFrequency(),1]], .55, 'tone'));
+    $('#energy').addEventListener('input', renderEnergy);
     $('#energyReset').addEventListener('click', () => {
-      energyGuess = null;
-      energyChanged = false;
       $('#energy').value = '2';
-      $('#energyOptions').open = false;
       renderEnergy();
-      focus('[data-energy-guess]');
     });
     actions('[data-sound]', ({ sound:key }) => {
       sound = key;
-      soundError = false;
-      presses('[data-sound]', ({sound: selected}) => selected === key);
-      put('#soundStatus', tr(key));
-      show('#soundPicture', true);
-      show('#soundMore', true);
-      show('[data-sound="voice"]', true);
+      renderSound();
       const { partials, length } = timbres[key];
-      const maxFrequency = partials.at(-1)[0];
-      $('#soundBars').replaceChildren(...partials.map(([frequency, strength]) => {
-        const bar = document.createElement('i');
-        bar.style.setProperty('--strength', strength);
-        bar.style.left = frequency / maxFrequency * 92 + '%';
-        return bar;
-      }));
       playTone(partials, length, 'sound');
     });
-    actions('[data-sand-guess]', ({ sandGuess }) => {
-      sand.guess = sandGuess;
-      sand.status = 'sandReady';
+    $('#sandStart').addEventListener('click', () => stirSand());
+    $('#sandGuides').addEventListener('click', () => {
+      sand.guides = !sand.guides;
       renderSand();
       paintSand(0);
-    });
-    $('#sandStart').addEventListener('click', () => {
-      stirSand(sand.target ? sand.status : sand.guess === 'still' ? 'sandYes' : 'sandWhy');
     });
     actions('[data-shape]', ({ shape }) => {
       const circle = shape === 'circle';
-      if (sand.circle !== circle) {
-        sand.circle = circle;
-        stirSand('sandChange');
-      }
+      if (circle === sand.circle) return;
+      sand.circle = circle;
+      stirSand();
     });
-    $('#sandFrequency').addEventListener('input', e => {
-      sand.mode = Number(e.target.value);
-      stirSand('sandChange');
-    });
-    $('#sandReset').addEventListener('click', () => {
-      Object.assign(sand, { circle:false, mode:0, start:M.scatter(false,1280), target:null,
-        timer:0, guess:null, status:null });
-      sand.found.clear();
-      $('#sandOptions').open = false;
-      $('#sandFrequency').value = '0';
-      renderSand();
-      paintSand(0);
-      focus('[data-sand-guess]');
-    });
-    actions('[data-tower-guess]', ({ towerGuess }) => {
-      tower.guess = towerGuess;
-      tower.started = true;
-      tower.status = 'towerReady';
-      renderTower();
-      schedule();
+    $('#sandFrequency').addEventListener('input', event => {
+      sand.mode = Number(event.target.value);
+      stirSand();
     });
     $('#damper').addEventListener('click', () => {
+      tower.attached = !tower.attached;
+      renderTower();
+    });
+    $('#towerTune').addEventListener('input', event => {
+      tower.tune = Number(event.target.value);
       tower.attached = true;
-      tower.started = true;
-      tower.status = tower.guess === 'less' ? 'towerYes' : 'towerWhy';
-      changeTower();
-      focus('#towerOptions summary');
-    });
-    $('#towerTune').addEventListener('input', e => {
-      tower.tune = Number(e.target.value);
-      const { right } = M.towerResponse(tower.tune, true);
-      tower.status = Math.hypot(...right) < 3 ? 'towerGood' : 'towerTry';
-      changeTower();
-    });
-    $('#towerReset').addEventListener('click', () => {
-      Object.assign(tower, { attached:false, started:false, phase:1.0, tune:.40, guess:null, status:null });
-      $('#towerOptions').open = false;
-      $('#towerTune').value = '.40';
-      changeTower();
-      focus('[data-tower-guess]');
+      renderTower();
     });
   }
 
@@ -563,59 +390,70 @@
     pair(quizUI.incorrect.en + q.options[q.answer].en, quizUI.incorrect.zh + q.options[q.answer].zh)
   ])));
 
-  // Gather collapsed text and every possible readout in both languages.
+  // Include collapsed content, labels and every numerical state in both languages.
   const localized = [
-    ...$$('main [data-zh], .res-hero [data-zh]').map(el => pair(el.textContent.trim(), el.dataset.zh)),
+    ...$$('main [data-zh], .res-hero [data-zh]')
+      .filter(el => !el.closest('[data-noread]'))
+      .map(el => pair(el.textContent.trim(), el.dataset.zh)),
+    ...$$('main [data-zh-html]').map(el => {
+      const template = document.createElement('template');
+      template.innerHTML = el.dataset.zhHtml;
+      return pair(el.textContent.trim(), template.content.textContent.trim());
+    }),
     ...$$('[data-alt-zh]').map(el => pair(el.alt, el.dataset.altZh)),
     ...$$('[data-video]').map(el => pair(el.dataset.videoEn, el.dataset.videoZh)),
     ...$$('[data-nav]').map(el => pair(el.dataset.nav, el.dataset.navZh)),
-    pair('Resonance Patterns in sand and bridges that dance', '共振 沙子画出的图案与会“跳舞”的桥'),
+    ...$$('.res-y-axis span, .res-x-axis span, .res-spectrum-axis span, output')
+      .map(el => pair(el.textContent, el.textContent)),
     pair('Full screen', '全屏'),
     pair('Exit full screen', '退出全屏'),
     ...Object.values(quizUI)
   ];
-  const spoken = phrase => phrase.replace(/[♫★]+/g, '').trim();
   function dynamicSpeech(lang) {
     const values = [];
     for (let i = 25; i <= 95; i++) {
       const f = i / 100;
-      values.push(Lab.fmt(copy.curve[lang], { f:f.toFixed(2), a:Math.round(M.swingResponse(f)) }), hz(f,2));
+      values.push(Lab.fmt(copy.curve[lang], { a:Math.round(M.swingResponse(f)) }), hz(f,2));
     }
     for (let i = 20; i <= 70; i++) {
       const f = i / 100;
-      values.push(hz(f,2), centimeters(M.towerResponse(f,true).right, lang));
+      values.push(hz(f,2), cm(magnitude(M.towerResponse(f,true).right).toFixed(1), lang));
     }
-    values.push(centimeters(M.towerResponse(.40,false).left, lang));
+    values.push(cm(magnitude(M.towerResponse(.40,false).left).toFixed(1), lang));
     for (let i = 1; i <= 6; i++) values.push(hz(i * 110), hz((2*i-1)*110));
-    for (let i = 1; i <= 4; i++) values.push(Lab.fmt(copy.energy[lang], {a:i, n:i**2}), i + (lang === 'zh' ? ' 厘米' : ' cm'));
+    for (let i = 1; i <= 4; i++) values.push(Lab.fmt(copy.energy[lang], { a:i, n:i ** 2 }), cm(i, lang));
     for (let i = 0; i <= 10; i++) {
       if (i) values.push(lang === 'zh' ? `第 ${i} 题 / 共 10 题` : `Question ${i} of 10`);
       values.push(lang === 'zh' ? `完成！你答对了 ${i} / 10 题。` : `Finished! You got ${i} of 10 right.`);
     }
-    values.push(Lab.fmt(copy.sandCount[lang], {n:1}), Lab.fmt(copy.sandCount[lang], {n:2}), ...SAND_HZ.map(f => hz(f)));
-    return values.map(t => [t,lang]);
+    for (let n = 0; n < 3; n++) values.push(Lab.fmt(copy.sandCount[lang], { n }));
+    values.push(...SAND_HZ.map(f => hz(f)));
+    return values.map(text => [text,lang]);
   }
   Lab.readAll(() => {
-    const fixedNumbers = $$('.res-y-axis span,.res-x-axis span').map(el => pair(el.textContent, el.textContent));
     const states = Object.values(copy).filter(item => !item.en.includes('{'));
-    const rows = [...speechRows([...localized, ...fixedNumbers, ...states]), ...['en','zh'].flatMap(dynamicSpeech)];
-    return rows.map(([phrase,lang]) => [spoken(phrase),lang]);
+    const rows = [...speechRows([...localized, ...states]), ...['en','zh'].flatMap(dynamicSpeech)];
+    return rows.map(([phrase,lang]) => [phrase.replace(/★/g, '').trim(), lang]);
   });
 
   Lab.ready(() => {
-    scene('#swingArt', paintSwing, () => Boolean(swing.rate), () => swing.elapsed < 2.4 || swing.curveTime < .9);
-    scene('#waveArt', paintWave, () => wave.active);
-    scene('#sandArt', paintSand, () => Boolean(sand.target) && sand.timer < SAND_TIME, () => true);
-    scene('#towerArt', paintTower, () => tower.started);
+    stirSand(true);
+    scene('#sandArt', paintSand, () => sand.timer < SAND_TIME);
+    scene('#swingArt', paintSwing);
+    scene('#waveArt', paintWave);
+    scene('#towerArt', paintTower);
+    setMotion(motion);
+    renderSound();
+    renderLanguage();
     wire();
     Lab.onLang(renderLanguage);
     const quizHost = $('#quiz');
     Lab.quiz(quizHost, quiz, { count:10 });
     $('.feedback', quizHost).setAttribute('role', 'status');
     $('.qtext', quizHost).tabIndex = -1;
-    quizHost.addEventListener('click', e => {
-      if (e.target.matches('.opt')) focus('#quiz .qnext');
-      if (e.target.matches('.qnext')) focus('#quiz .qtext');
+    quizHost.addEventListener('click', event => {
+      if (event.target.matches('.opt')) focus('#quiz .qnext');
+      if (event.target.matches('.qnext')) focus('#quiz .qtext');
     });
   });
 })();

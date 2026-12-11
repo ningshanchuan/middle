@@ -1,13 +1,14 @@
 window.SilkContent = (() => {
   const texts = [];
+  const credit = (en, zh) => ({ en, zh });
   const b = (en, zh) => { const pair = { en, zh }; texts.push(pair); return pair; };
 
   const wiki = file => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file);
-  const museum = b('The Metropolitan Museum of Art · CC0', '纽约大都会艺术博物馆 · CC0');
+  const museum = credit('The Metropolitan Museum of Art · CC0', '纽约大都会艺术博物馆 · CC0');
   const photos = {
     pipa: { file: 'pipa.jpg', page: wiki('Pipa_MET_DP216710.jpg'), caption: b('Ming pipa, around 1600', '明代琵琶，约公元1600年'), alt: b('A pear-shaped body and a long fretted neck', '梨形琴身，长琴颈上排列着品'), credit: museum },
-    mural: { file: 'mural.jpg', page: wiki('Dunhuang_Cave_220_Pipa.jpg'), caption: b('Pipa player, Mogao Cave 220', '莫高窟第220窟的琵琶乐伎'), alt: b('A painted figure holds a lute across their body.', '壁画上的人物把琵琶横抱在身前。'), credit: b('Unknown artist · public domain', '佚名画师 · 公共领域') },
-    biwa: { file: 'biwa.jpg', page: wiki('模造螺鈿紫檀五弦琵琶の正面.jpg'), caption: b('Replica of the five-string biwa', '五弦琵琶复原品'), alt: b('Five strings cross a decorated wooden body.', '五根琴弦从带图案的木质琴身上方经过。'), credit: b('Tokyo National Museum / ColBase · CC BY 4.0', '东京国立博物馆 / ColBase · CC BY 4.0') },
+    mural: { file: 'mural.jpg', page: wiki('Dunhuang_Cave_220_Pipa.jpg'), caption: b('Pipa player, Mogao Cave 220', '莫高窟第220窟的琵琶乐伎'), alt: b('A painted musician holds a lute sideways.', '壁画中的乐师横抱琵琶。'), credit: credit('Unknown artist · public domain', '佚名画师 · 公共领域') },
+    biwa: { file: 'biwa.jpg', page: wiki('模造螺鈿紫檀五弦琵琶の正面.jpg'), caption: b('Replica of the five-string biwa', '五弦琵琶复原品'), alt: b('Five strings cross a decorated wooden body.', '五根琴弦从带图案的木质琴身上方经过。'), credit: credit('Tokyo National Museum / ColBase · CC BY 4.0', '东京国立博物馆 / ColBase · CC BY 4.0') },
     oud: { file: 'oud.jpg', page: wiki('Ūd_MET_DP346448.jpg'), caption: b('Oud made by Manol, 1916', '1916年马诺尔制作的乌德琴'), alt: b('A round-bodied oud with a smooth neck and bent pegbox', '琴身圆润，琴颈光滑，弦轴箱向后弯'), credit: museum },
     lute: { file: 'lute.jpg', page: wiki('Lute_MET_DP168844.jpg'), caption: b('Italian lute, late 1500s', '意大利鲁特琴，16世纪晚期'), alt: b('A lute with a carved sound hole and frets across its neck', '鲁特琴的琴身上有雕花音孔，琴颈上横着一排品'), credit: museum }
   };
@@ -35,7 +36,7 @@ window.SilkContent = (() => {
     { id: 'persia', pin: 'sr-below', place: b('Persia', '波斯'), voice: 'barbat',
       story: b('Persian musicians played this short-necked lute. Historians link the barbat to the oud.', '波斯乐师弹奏这种短颈拨弦乐器。历史学家认为，巴尔巴特琴与乌德琴有渊源。') },
     { id: 'baghdad', place: b('Baghdad', '巴格达'), voice: 'oud', photo: 'oud',
-      story: b('The oud has a smooth neck. Press and slide along a ringing string. The pitch glides with your finger.', '乌德琴的琴颈光滑。按住正在振动的弦，再滑动手指。音高就跟着滑动。') },
+      story: b('An oud player can slide a finger along its smooth neck. The pitch glides with the finger.', '乌德琴的琴颈光滑。演奏者沿弦滑动手指，音高也跟着变化。') },
     { id: 'italy', pin: 'sr-below', place: b('Italy', '意大利'), voice: 'lute', photo: 'lute',
       story: b('The oud reached Europe through places like medieval Iberia. The raised strips on this Italian lute are called frets.', '乌德琴经由中世纪的伊比利亚半岛等地传入欧洲。这件意大利鲁特琴上凸起的细条叫作“品”。') },
     { id: 'nara', place: b('Nara', '奈良'), voice: 'biwa', photo: 'biwa',
@@ -44,9 +45,9 @@ window.SilkContent = (() => {
 
   const scales = {
     pentatonic: { name: b('Chinese pentatonic', '中国五声音阶'), notes: [0,2,4,7,9,12],
-      fact: b('Count five note names. The sixth dot repeats the first name, one octave higher.', '数一数，一共有五个音名。第六个音和第一个音同名，但高了八度。') },
+      fact: b('Listen for the wide jumps from E to G and from A to the higher C.', '留意 E 到 G、A 到高音 C 之间较宽的音程。') },
     bayati: { name: b('Arabic Bayati', '阿拉伯巴亚提'), notes: [0,1.5,3,5,7,8,10,12],
-      fact: b('A maqam guides note choices and the way a tune moves. This scale shows one version of Bayati.', '玛卡姆告诉乐师常用哪些音、曲调怎样走。这条音阶是巴亚提的一种示范。') },
+      fact: b('The diamond marks the second pitch. Use the slider below to compare it with the nearest piano keys.', '菱形标出第二个音。用下面的滑块，对照听相邻两个琴键的音。') },
     major: { name: b('Major scale', '大调音阶'), notes: [0,2,4,5,7,9,11,12],
       fact: b('This scale is common in European music. Listen for smaller gaps before notes four and eight.', '欧洲音乐常用这种音阶。听听第四个音和第八个音前面较小的音程。') }
   };
@@ -60,7 +61,7 @@ window.SilkContent = (() => {
     melody: { title: b('Melody', '旋律'), options: {
       pipa: b('Pipa · China', '琵琶 · 中国'), oud: b('Oud · West Asia', '乌德琴 · 西亚'),
       biwa: b('Biwa · Japan', '日本琵琶 · 日本'), lute: b('Lute · Europe', '鲁特琴 · 欧洲'), barbat: b('Barbat · Persia', '巴尔巴特琴 · 波斯') } },
-    backing: { title: b('Drone · held note', '持续音 · 一直托住旋律的音'), options: {
+    backing: { title: b('Drone · held note', '持续音'), options: {
       sheng: b('Sheng · China', '笙 · 中国'), duduk: b('Duduk · Armenia', '杜杜克管 · 亚美尼亚'),
       bowed: b('Bowed viol · Europe', '维奥尔琴 · 欧洲'), off: b('No drone', '关闭持续音') } },
     rhythm: { title: b('Rhythm', '节奏'), options: Object.fromEntries(Object.entries(rhythms).map(([key, value]) => [key, value.label])) }
@@ -68,11 +69,11 @@ window.SilkContent = (() => {
 
   const videos = [
     { id: 'ksiM1wRcutQ', museum: 'https://www.metmuseum.org/art/collection/search/503651', name: b('Wu Man · White Snow in Spring', '吴蛮 ·《阳春白雪》'),
-      clue: b('Watch her fingers turn quick plucks into a long shimmer.', '看她怎样用手指快速拨弦，让声音连成一片。'), credit: b('The Metropolitan Museum of Art', '纽约大都会艺术博物馆') },
+      clue: b('Watch her fingers turn quick plucks into a long shimmer.', '看她怎样用手指快速拨弦，让声音连成一片。'), credit: credit('The Metropolitan Museum of Art', '纽约大都会艺术博物馆') },
     { id: '-7wrPXkiV9g', museum: 'https://www.mfa.org/membership/museum-council/news/2017/fall/art-in-tune', name: b('Mal Barsamian · Oud improvisation', '马尔·巴尔萨米安 · 乌德琴即兴演奏'),
-      clue: b('Listen for the little flourishes between the longer notes.', '听听较长的音之间，有哪些短小灵动的装饰音。'), credit: b('Museum of Fine Arts, Boston', '波士顿美术博物馆') },
+      clue: b('Listen for short decorations between the longer notes.', '听听长音之间短小灵动的装饰音。'), credit: credit('Museum of Fine Arts, Boston', '波士顿美术博物馆') },
     { id: 'UTgSm5fuIAA', audio: 'https://agakhanmastermusicians.bandcamp.com/track/teahouse', name: b('Aga Khan Master Musicians', '阿迦汗音乐大师组合'),
-      clue: b('Listen for moments when players from different traditions answer each other.', '听听来自不同音乐传统的乐师怎样用乐器彼此回应。'), credit: b('Smithsonian National Museum of Asian Art', '史密森尼国立亚洲艺术博物馆') }
+      clue: b('Listen for players from different traditions answering each other.', '听听来自不同音乐传统的乐师怎样用乐器彼此回应。'), credit: credit('Smithsonian National Museum of Asian Art', '史密森尼国立亚洲艺术博物馆') }
   ];
   const sources = [
     [b('UNESCO · Land and sea routes', '联合国教科文组织 · 丝绸之路的陆路与海路'), 'https://www.unesco.org/en/silk-roads/about-silk-roads'],
@@ -86,6 +87,7 @@ window.SilkContent = (() => {
     [b('Suntory Museum of Art · Recreating the five-string biwa', '三得利美术馆 · 复原五弦琵琶'), 'https://www.suntory.com/sma/exhibition/2022_1/display.html?ke=hd'],
     [b('Japan’s Imperial Household Agency · Five-string biwa', '日本宫内厅 · 五弦琵琶'), 'https://www.kunaicho.go.jp/en/kids/shisetsu/shosoin.html'],
     [b('MaqamWorld · Maqam Bayati', 'MaqamWorld · 巴亚提玛卡姆'), 'https://www.maqamworld.com/en/maqam/bayati.php'],
+    [b('MusicTheory.net · The major scale', 'MusicTheory.net · 大调音阶'), 'https://www.musictheory.net/lessons/21'],
     [b('World Health Organization · Safe listening', '世界卫生组织 · 安全聆听'), 'https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening'],
     [b('National Core Arts Standards · MU:Cn11', '美国国家核心艺术标准 · MU:Cn11'), 'https://www.nationalartsstandards.org/content/connect-11-relate-musical-ideas-and-works-varied-context-deepen-understanding'],
     [b('Smithsonian Learning Lab · C3 history standards', '史密森尼学习实验室 · C3 历史标准'), 'https://learninglab.si.edu/standards/D2.His.2.6-8/2954']

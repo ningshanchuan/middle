@@ -12,13 +12,8 @@
     en: (el.dataset.en || el.textContent).trim(),
     zh: el.dataset.zh
   });
-  const staticReading = $$('main [data-zh], header [data-zh], .agent-skip, .lab-nav [data-zh], .lab-footer [data-zh]').map(staticCopy);
-  staticReading.push({ en: 'AI agents Plan it. Do it.', zh: 'AI 智能体会规划，也会动手。' });
-  const [photoCaption, photoCredit, photoLicense] = $$('.field-photo figcaption [data-zh]').map(staticCopy);
-  staticReading.push({
-    en: photoCaption.en + ' ' + photoCredit.en + ' · ' + photoLicense.en,
-    zh: photoCaption.zh + ' ' + photoCredit.zh + ' · ' + photoLicense.zh
-  });
+  const staticReading = $$('main [data-zh], header [data-zh], .agent-skip, .lab-nav [data-zh], .lab-footer [data-zh]')
+    .filter(el => !el.closest('[data-noread]')).map(staticCopy);
   const derivedReading = [];
   const template = (en, zh, variants) => {
     const make = (str, values) => str.replace(/\{(\w+)\}/g, (_, k) => values[k]);
@@ -115,16 +110,17 @@
     choose: words('Choose a tool', '选工具'),
     act: words('Act', '行动'),
     observe: words('Observe', '看结果'),
-    predict: words('Make a prediction', '先猜一猜'),
-    first: words('Which tool can find the ticket price?', '哪个工具能查到票价？'),
+    goalTitle: words('Four friends, sixty dollars', '四位朋友，60 美元'),
     budget: words('You have $60 for four tickets and a ride there and back.', '四张门票加往返车费，预算是 60 美元。'),
-    priceFirst: words('A calculator needs numbers. Let’s find a ticket price first.', '计算器需要数字。先查票价，再算总额。'),
-    niceGuess: words('Good first move!', '选得好！'),
-    trySearch: words('Try search', '试试搜索'),
+    ready: words('The trip plan is ready', '出游方案已拟好'),
+    readyWhy: words('Everyone is free at 1 p.m. Tickets and travel fit the budget.', '下午 1 点大家都有空，门票加车费也在预算内。'),
+    start: words('Start the tool loop', '开始工具循环'),
+    review: words('Review the purchase', '核对购票信息'),
+    settings: words('Change trip settings', '更改出游设置'),
     empty: words('Waiting for the first tool check.', '等待第一次工具查询。'),
     notebook: words('The team has $60 for four people.', '四个人一共能花 60 美元。'),
     nextCheck: words('Check the next clue', '查看下一条线索'),
-    needed: words('What do we need next?', '接下来需要知道什么？'),
+    needed: words('Find the next fact', '查找下一条信息'),
     pickTool: words('Reveal the tool', '看看选哪个工具'),
     toolReady: words('This tool is ready. Run it to ask for the next clue.', '工具已就绪。调用它来查下一条线索。'),
     runTool: words('Run the tool', '调用工具'),
@@ -177,9 +173,16 @@
     clearInterval(missionTimer);
     missionTimer = null;
   }
-  function freshMission(manual = false) {
+  function freshMission(manual = false, replay = false) {
     stopMission();
-    mission = { phase: manual ? 'manual' : 'predict', manual, calls: 0, notes: {}, log: [], pending: null };
+    mission = { phase: manual ? 'manual' : 'goal', manual, calls: 0, notes: {}, log: [], pending: null };
+    if (!manual && !replay) {
+      for (const tool of missionOrder) {
+        recordTool(tool);
+        if (mission.phase === 'blocked') break;
+      }
+      if (mission.phase !== 'blocked') mission.phase = mission.total <= 60 ? 'preview' : 'over';
+    }
     paintMission();
   }
   function nextTool() {
@@ -222,6 +225,7 @@
   }
   function missionStep() {
     switch (mission.phase) {
+      case 'goal':
       case 'observe':
         mission.pending = nextTool();
         mission.phase = mission.pending ? 'think' : mission.total <= 60 ? 'approval' : 'over';
@@ -250,10 +254,6 @@
     $('#mission-weather').value = weather;
     freshMission(mission.manual);
   }
-  function predictFirst(key) {
-    recordTool(key);
-    paintMission();
-  }
   function allowPark() {
     config.rule = 'any';
     $('#mission-rule').value = config.rule;
@@ -263,14 +263,17 @@
   function paintMission() {
     const c = missionCopy;
     const logEntry = mission.log.at(-1);
-    let stage = c.predict, title = c.first, bubble = c.budget;
-    let step = 0;
-    let controls = [
-      control('search', clues.search.name, () => predictFirst('search')),
-      control('calc', clues.calc.name, () => predictFirst('calc'))
-    ];
-    let stepAction = null;
+    let stage = c.goal, title = c.goalTitle, bubble = c.budget;
+    let step = 0, controls = [], stepAction = mission.phase === 'goal' ? c.start : null;
     switch (mission.phase) {
+      case 'preview':
+        step = 5; stage = c.draft; title = c.ready; bubble = c.readyWhy;
+        stepAction = null;
+        controls = [control('review', c.review, () => {
+          mission.phase = 'approval';
+          paintMission();
+        }, { primary: true })];
+        break;
       case 'think':
         step = 1; stage = c.think; title = c.needed;
         bubble = clues[mission.pending].plan;
@@ -284,14 +287,6 @@
         break;
       case 'observe':
         step = 4; stage = c.observe; title = logEntry.name; bubble = observationText(logEntry.observation);
-        if (!mission.manual && mission.calls === 1) {
-          if (logEntry.key === 'search') bubble = joinCopy(c.niceGuess, clues.search.result);
-          else if (logEntry.observation === c.missingPrice) bubble = c.priceFirst;
-        }
-        if (!mission.manual && logEntry.key === 'calc' && !mission.notes.search) {
-          controls = [control('search', c.trySearch, () => predictFirst('search'), { primary: true })];
-          break;
-        }
         stepAction = nextTool() ? c.nextCheck : c.showPlan;
         break;
       case 'manual':
@@ -310,12 +305,12 @@
         controls = [config.rule === 'covered' && config.weather === 'sun'
           ? control('park', c.usePark, allowPark)
           : config.rule === 'any' ? control('sun', c.trySun, () => changeWeather('sun'))
-            : control('options', wordsOpen, () => setMissionOptions(true, '#mission-weather'))];
+            : control('options', c.settings, () => $('#mission-weather').focus())];
         break;
       case 'blocked':
         step = 4; stage = c.observe; title = c.blocked;
         bubble = joinCopy(c.unavailable, c.blockedWhy);
-        controls = [control('options', wordsOpen, () => setMissionOptions(true, '#mission-tool'))];
+        controls = [control('options', c.settings, () => $('#mission-tool').focus())];
         break;
       case 'limit':
         step = 4; stage = c.calls({ n: 0 }); title = c.limit; bubble = c.limitWhy;
@@ -356,11 +351,11 @@
       : `<li>${L(c.empty)}</li>`);
     setMarkup('#memory-list', [L(c.notebook), ...Object.values(mission.notes).map(observationText)]
       .map(item => `<li>${item}</li>`).join(''));
-    const ticket = $('#mission-ticket');
-    ticket.hidden = !['approval', 'over', 'approved', 'declined'].includes(mission.phase);
-    setMarkup('#mission-ticket', ticket.hidden ? '' : [
-      [c.visit, L(c.visitTime)], [c.route, L(clues.map[mission.route + 'Route'])],
-      [c.tickets, L(c.ticketPrice)], [c.tripTotal, c.budgetCheck({ total: mission.total })]
+    setMarkup('#mission-ticket', [
+      [c.visit, mission.notes.calendar && mission.notes.search ? L(c.visitTime) : L(c.hiddenClue)],
+      [c.route, mission.route ? L(clues.map[mission.route + 'Route']) : L(c.hiddenClue)],
+      [c.tickets, L(mission.notes.search ? c.ticketPrice : c.hiddenClue)],
+      [c.tripTotal, mission.total === undefined ? L(c.hiddenClue) : c.budgetCheck({ total: mission.total })]
     ].map(([label, value]) => `<div><dt>${L(label)}</dt><dd>${value}</dd></div>`).join(''));
     const facts = {
       search: c.price,
@@ -379,52 +374,43 @@
     landscape.dataset.weather = mission.notes.weather ? config.weather : '';
     setText('#route-icon', mission.route === 'covered' ? '▰' : mission.route === 'park' ? '♧' : '·');
     $('#mission-manual').setAttribute('aria-pressed', String(mission.manual));
-    $('#mission-more').hidden = !(mission.manual || mission.calls || !$('#mission-options').hidden);
     showControls($('#mission-controls'), controls, $('#mission-reset'));
-  }
-  const wordsOpen = words('Open trip settings', '打开出游设置');
-  function setMissionOptions(open, focusSelector) {
-    $('#mission-options').hidden = !open;
-    $('#mission-more').setAttribute('aria-expanded', String(open));
-    if (focusSelector) $(focusSelector).focus();
   }
 
   const WIDTH = 7, HEIGHT = 5, START = 14, GOAL = 20;
-  const terrains = {
-    detour: { label: words('Rock wall', '岩石墙'), blocks: [10, 17, 24] },
-    gap: { label: words('Open gap', '打开缺口'), blocks: [10, 24] },
-    sealed: { label: words('Seal the wall', '封住缺口'), blocks: [3, 10, 17, 24, 31] }
-  };
+  const terrains = [
+    { id: 'gap', label: words('Middle gap', '中间有缺口'), blocks: [10, 24] },
+    { id: 'detour', label: words('Open ends', '两端有路'), blocks: [10, 17, 24] },
+    { id: 'sealed', label: words('Sealed wall', '完全封住'), blocks: [3, 10, 17, 24, 31] }
+  ];
   const roverCopy = {
     map: words('Rover route grid', '探测车路线图'),
-    guess: words('Make a prediction', '先猜一猜'),
-    question: words('Will aiming straight for the star work?', '一直朝星星靠近，能到达吗？'),
-    yes: words('Yes, aim for it', '能，朝它走'),
-    no: words('No, try a detour', '不能，要绕路'),
-    detour: words('The rock wall has an opening at each end.', '岩石墙的两头各有一个缺口。'),
-    gap: words('The wall has a gap on the same row as the rover and star.', '墙的中间有个缺口，和小车、星星在同一行。'),
-    sealed: words('The wall stretches from top to bottom without a gap.', '岩石墙从上到下，没有缺口。'),
-    greedy: words('Greedy: pick the closer square', '贪心走法：每步都要更近'),
-    plan: words('Plan ahead: search outward', '提前规划：逐圈搜索'),
-    greedyActive: words('The greedy rule moves only if the next square brings it closer.', '贪心走法只走能让它更靠近目标的格子。'),
-    greedyStop: words('At the wall, the next move must take it farther from the star.', '到了墙边，下一步只能先远离星星。'),
-    greedySealed: words('The rover stopped at the wall. Can a wider search find a way through?', '小车在墙前停下。扩大搜索范围能找到路吗？'),
-    greedyWin: words('The gap made a straight route possible. The greedy rule worked here.', '缺口让直走变得可行。贪心走法这次成功了。'),
-    tryPlan: words('Try planning ahead', '试试提前规划'),
-    search: words('Dots mark squares the search reached. The rover stays parked while it looks.', '圆点标出搜到的格子。搜索时，小车停在原地。'),
-    drive: words('Bright tracks mark the route. Watch the rover follow them.', '亮色轨迹标出路线。看小车沿着它走。'),
-    arrived: words('★ The rover reached the star. Searching in layers found a shortest route.', '★ 小车到达星星。逐圈搜索找出了一条最短路线。'),
-    noPath: words('Every reachable square was checked. The sealed wall leaves no route.', '能到达的格子都查过了。岩石墙封住了所有路线。'),
-    none: words('Greedy: stopped', '贪心走法：停住了'),
-    nonePlan: words('Plan ahead: no path', '提前规划：没有路线'),
-    calls: template('Checking {n} steps from the start', '正在查离起点 {n} 步的格子', Array.from({ length: 16 }, (_, n) => ({ n }))),
-    moves: template('{n} moves', '{n} 步', Array.from({ length: 35 }, (_, n) => ({ n }))),
-    greedyScore: template('Greedy: {n} moves', '贪心走法：{n} 步', [{ n: 6 }]),
-    planScore: template('Plan ahead: {n} moves', '提前规划：{n} 步', [{ n: 6 }, { n: 10 }]),
-    right: words('Your prediction fits this map.', '你的预测和这张地图的结果一致。'),
-    surprise: words('The map gave a different result from your prediction.', '这张地图的结果和你的预测不同。'),
-    compare: words('Compare both routes', '比较两种路线')
+    gap: words('The wall has a gap between the rover and star.', '墙的中间有个缺口，和小车、星星在同一行。'),
+    detour: words('The wall has an opening at each end.', '岩石墙的两端各有一个缺口。'),
+    sealed: words('The rock wall stretches from top to bottom.', '岩石墙从顶部一直延伸到底部。'),
+    greedy: words('Greedy · Take the closer step', '贪心走法 · 每步都要更近'),
+    plan: words('Breadth-first search', '广度优先搜索'),
+    greedyActive: words('The rover takes steps that bring it closer to the star.', '小车只走能让它更靠近星星的格子。'),
+    greedyStop: words('The rover stopped. Going around the wall means moving away from the star first.', '小车停住了。要绕过墙，得先离星星远一点。'),
+    greedySealed: words('The rover stopped. The wider search will check the rest of its side.', '小车停住了。接下来会搜索墙这边的其他格子。'),
+    greedyWin: words('The rover drove straight through the middle gap.', '小车从墙中间的缺口直穿过去。'),
+    search: words('Dots mark squares the search has reached. The rover waits at the start.', '圆点标出搜到的格子。小车在起点等着。'),
+    drive: words('The search found a route. Follow the line as the rover drives.', '搜索找到了一条路线。留意小车沿着路线前进。'),
+    arrived: words('★ The rover reached the star by a shortest route.', '★ 小车沿一条最短路线到达了星星。'),
+    noPath: words('The search checked every reachable square. The sealed wall leaves no route.', '能到达的格子都查过了。墙把路完全封住了。'),
+    none: words('Greedy · Stopped', '贪心走法 · 停住了'),
+    nonePlan: words('Search · No path', '逐层搜索 · 没有路线'),
+    ready: words('Ready at the start', '在起点就绪'),
+    compare: words('Run complete', '本次运行结束'),
+    pendingGreedy: words('Greedy · In progress', '贪心走法 · 进行中'),
+    pendingPlan: words('Search · In progress', '逐层搜索 · 进行中'),
+    waitingPlan: words('Search · Waiting', '逐层搜索 · 等待中'),
+    calls: template('Checking {n} moves from the start', '正在查离起点 {n} 步的格子', Array.from({ length: 16 }, (_, n) => ({ n }))),
+    moves: template('{n} moves', '{n} 步', Array.from({ length: 11 }, (_, n) => ({ n }))),
+    greedyScore: template('Greedy · {n} moves', '贪心走法 · {n} 步', [{ n: 6 }]),
+    planScore: template('Search · {n} moves', '逐层搜索 · {n} 步', [{ n: 6 }, { n: 10 }])
   };
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let rover, roverTimer;
   function adjacent(cell, walls) {
     const row = Math.floor(cell / WIDTH), col = cell % WIDTH;
@@ -472,16 +458,11 @@
     clearInterval(roverTimer);
     roverTimer = null;
   }
-  function freshRover(terrain = 'detour', keepChallenge = false) {
+  function freshRover(terrain = 1, autoplay = false) {
     stopRover();
     const walls = new Set(terrains[terrain].blocks);
     const { layers, route } = searchRoute(walls);
-    const oldMarker = $('#rover-marker');
-    if (oldMarker) oldMarker.remove();
-    rover = {
-      terrain, walls, greedy: greedyRoute(walls), layers, route, phase: 'guess',
-      guess: null, layer: 0, move: 0, at: START, unlocked: keepChallenge
-    };
+    rover = { terrain, greedy: greedyRoute(walls), layers, route, phase: 'greedy', layer: 0, move: 0, at: START };
     const map = $('#rover-map');
     map.replaceChildren(...Array.from({ length: WIDTH * HEIGHT }, (_, i) => {
       const cell = document.createElement('span');
@@ -490,124 +471,98 @@
       return cell;
     }));
     const marker = document.createElement('span');
-    marker.id = 'rover-marker';
     marker.className = 'rover-marker';
+    marker.id = 'rover-marker';
     marker.append(document.createElement('i'));
     map.append(marker);
+    if (autoplay && !reducedMotion.matches) startRoverPlay();
     paintRover();
   }
   function roverAdvance() {
     const r = rover;
-    if (r.phase === 'greedy') {
-      r.at = r.greedy[++r.move];
-      if (r.move === r.greedy.length - 1) {
-        r.phase = 'greedyDone';
-        stopRover();
-      }
-    } else if (r.phase === 'search') {
-      if (r.layer < r.layers.length - 1) r.layer += 1;
-      else if (r.route.length) r.phase = 'drive';
-      else {
-        r.phase = 'noPath';
-        r.unlocked = true;
-        stopRover();
-      }
-    } else if (r.phase === 'drive') {
-      r.at = r.route[++r.move];
-      if (r.at === GOAL) {
-        r.phase = 'arrived';
-        r.unlocked = true;
-        stopRover();
-      }
+    switch (r.phase) {
+      case 'greedy':
+        r.at = r.greedy[++r.move];
+        if (r.move === r.greedy.length - 1) r.phase = 'greedyDone';
+        break;
+      case 'greedyDone':
+        r.phase = 'search';
+        r.move = 0;
+        r.at = START;
+        break;
+      case 'search':
+        if (r.layer < r.layers.length - 1) r.layer += 1;
+        else r.phase = r.route.length ? 'drive' : 'noPath';
+        break;
+      case 'drive':
+        r.at = r.route[++r.move];
+        if (r.at === GOAL) r.phase = 'arrived';
+        break;
     }
+    if (['arrived', 'noPath'].includes(r.phase)) stopRover();
     paintRover();
+  }
+  function startRoverPlay() {
+    roverTimer = setInterval(roverAdvance, 430);
   }
   function toggleRover() {
     if (roverTimer) stopRover();
-    else roverTimer = setInterval(roverAdvance, 540);
+    else startRoverPlay();
     paintRover();
-  }
-  function startRover(guess) {
-    rover.guess = guess;
-    rover.phase = 'greedy';
-    roverAdvance();
-    if (rover.phase === 'greedy' && !matchMedia('(prefers-reduced-motion: reduce)').matches) toggleRover();
-  }
-  function startSearch() {
-    rover.phase = 'search';
-    rover.move = 0;
-    rover.at = START;
-    paintRover();
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) toggleRover();
   }
   function paintRover() {
-    const r = rover, c = roverCopy;
+    const r = rover, c = roverCopy, terrain = terrains[r.terrain];
+    const greedy = r.phase.startsWith('greedy');
     const greedyWon = r.greedy.at(-1) === GOAL;
-    let prompt = c.guess, title = c.question, feedback = c[r.terrain];
-    let controls = [
-      control('yes', c.yes, () => startRover(true)),
-      control('no', c.no, () => startRover(false))
-    ];
-    if (r.phase === 'greedy' || r.phase === 'greedyDone') {
-      prompt = c.moves({ n: r.move });
-      title = c.greedy;
-      feedback = r.phase === 'greedy' ? c.greedyActive :
-        greedyWon ? c.greedyWin : r.terrain === 'sealed' ? c.greedySealed : c.greedyStop;
-      if (r.phase === 'greedyDone') {
-        feedback = [L(r.guess === greedyWon ? c.right : c.surprise), L(feedback)].join(' ');
-        controls = [control('plan', c.tryPlan, startSearch, { primary: true })];
-      }
+    const finished = ['arrived', 'noPath'].includes(r.phase);
+    const initial = r.phase === 'greedy' && r.move === 0;
+    let prompt = initial ? c.ready : c.moves({ n: r.move });
+    if (finished) prompt = c.compare;
+    else if (r.phase === 'search') prompt = c.calls({ n: r.layer });
+    let feedback = c[r.phase];
+    if (r.phase === 'greedyDone') {
+      feedback = greedyWon ? c.greedyWin : terrain.id === 'sealed' ? c.greedySealed : c.greedyStop;
+    } else if (greedy) {
+      feedback = initial ? c[terrain.id] : c.greedyActive;
     }
-    if (['search', 'drive', 'arrived', 'noPath'].includes(r.phase)) {
-      prompt = r.phase === 'search' ? c.calls({ n: r.layer }) : c.moves({ n: r.move });
-      title = c.plan;
-      feedback = c[r.phase];
-      if (r.phase === 'arrived' || r.phase === 'noPath') {
-        prompt = c.compare;
-        controls = [];
-      }
-    }
-    const running = ['greedy', 'search', 'drive'].includes(r.phase);
-    if (running) {
-      controls = [control('step', next, roverAdvance, { primary: true }), control('play', roverTimer ? pause : play, toggleRover)];
-    }
-    const seen = ['search', 'drive', 'arrived', 'noPath'].includes(r.phase)
-      ? new Set(r.layers.slice(0, r.layer + 1).flat()) : new Set();
-    const path = ['drive', 'arrived'].includes(r.phase) ? r.route : r.phase.startsWith('greedy') ? r.greedy.slice(0, r.move + 1) : [];
+
+    const seen = greedy ? new Set() : new Set(r.layers.slice(0, r.layer + 1).flat());
+    const path = ['drive', 'arrived'].includes(r.phase) ? r.route : greedy ? r.greedy.slice(0, r.move + 1) : [];
     const directions = { [-WIDTH]: 'north', 1: 'east', [WIDTH]: 'south', '-1': 'west' };
-    $('#rover-map').setAttribute('aria-label', [L(c.map), L(c[r.terrain])].join(' '));
+    $('#rover-map').setAttribute('aria-label', [L(c.map), L(c[terrain.id])].join(' '));
+    $('#rover-map').dataset.phase = r.phase;
     $$('.rover-cell').forEach((el, i) => {
       const step = path.indexOf(i);
       el.classList.toggle('seen', seen.has(i));
+      el.classList.toggle('frontier', r.phase === 'search' && r.layers[r.layer].includes(i));
       el.classList.toggle('path', step !== -1);
       const links = step === -1 ? [] : [path[step - 1], path[step + 1]].map(to => directions[to - i]).filter(Boolean);
       el.dataset.links = links.join(' ');
     });
     $('#rover-marker').style.setProperty('--col', r.at % WIDTH);
     $('#rover-marker').style.setProperty('--row', Math.floor(r.at / WIDTH));
+    $('#rover-terrain').value = r.terrain;
+    $('#rover-terrain').setAttribute('aria-valuetext', L(terrain.label));
+    setText('#terrain-value', terrain.label);
     setText('#rover-prompt', prompt);
-    setText('#rover-title', title);
+    setText('#rover-title', greedy ? c.greedy : c.plan);
     setText('#rover-feedback', feedback);
-    if (!running || !roverTimer) announce('#rover-announcement', prompt, title, feedback);
-    const results = r.phase === 'guess' || r.phase === 'greedy' ? [] : [greedyWon ? c.greedyScore({ n: r.greedy.length - 1 }) : L(c.none)];
-    if (r.phase === 'arrived') results.push(c.planScore({ n: r.route.length - 1 }));
-    if (r.phase === 'noPath') results.push(L(c.nonePlan));
-    setMarkup('#rover-results', results.map(result => `<p>${result}</p>`).join(''));
-    $('#rover-challenge').hidden = !r.unlocked;
-    showControls($('#terrain-controls'), Object.entries(terrains).map(([id, terrain]) =>
-      control(id, terrain.label, () => {
-        freshRover(id, true);
-        $('#rover').scrollIntoView({ block: 'start' });
-        $('#rover-controls button').focus({ preventScroll: true });
-      }, { pressed: r.terrain === id })
-    ));
-    showControls($('#rover-controls'), controls, $('#rover-reset'));
+    if (!roverTimer || ['greedyDone', 'drive'].includes(r.phase)) announce('#rover-announcement', prompt, greedy ? c.greedy : c.plan, feedback);
+
+    const greedyResult = r.phase === 'greedy' ? c.pendingGreedy : greedyWon ? c.greedyScore({ n: r.greedy.length - 1 }) : c.none;
+    const searchResult = r.phase === 'arrived' ? c.planScore({ n: r.route.length - 1 }) :
+      r.phase === 'noPath' ? c.nonePlan : greedy ? c.waitingPlan : c.pendingPlan;
+    setMarkup('#rover-results', [greedyResult, searchResult].map(result => `<p>${L(result)}</p>`).join(''));
+    showControls($('#rover-controls'), [
+      control('play', roverTimer ? pause : play, toggleRover, { primary: true, disabled: finished }),
+      control('step', next, () => { stopRover(); roverAdvance(); }, { disabled: finished })
+    ], $('#rover-reset'));
   }
 
   const laneNames = [
-    words('May do it', '可以执行'),
-    words('Ask a person first', '先问人'),
-    words('Never for this mission', '本任务禁止')
+    words('Allow now', '立即放行'),
+    words('Wait for approval', '等待人工确认'),
+    words('Block', '拦下')
   ];
   const permissions = [
     {
@@ -637,40 +592,37 @@
   ];
   const permitCopy = {
     round: template('Action {n} of 6', '第 {n} 张，共 6 张', Array.from({ length: permissions.length }, (_, i) => ({ n: i + 1 }))),
-    prompt: words('What should the trip assistant be allowed to do?', '出游助手该有哪种权限？'),
-    correct: words('That fits.', '这个判断合适。'),
-    retry: words('Give it another try.', '再想想，试试另一项。'),
-    done: words('★ Rules ready', '★ 权限规则已设好'),
-    finished: words('All six actions sorted.', '六张行动卡全部分好。'),
-    recap: words('Read public facts. Ask before sending or paying. Block actions outside the trip’s permissions.', '公开资料可以查。发消息或付款前先问人。超出出游权限的操作要拦住。'),
-    finish: words('See my rules', '查看规则总结'),
-    stamps: [words('Allowed', '已允许'), words('Needs approval', '待人工确认'), words('Blocked', '已拦下')]
+    done: words('★ Gate tour complete', '★ 权限体验完成'),
+    finished: words('Six simulated actions', '六项模拟操作'),
+    recap: words('Public facts can be read. Sending or paying needs approval. Some actions stay blocked.', '公开资料可以查。发消息或付款前要确认。有些操作始终禁止。'),
+    stamps: [words('✓ Allowed', '✓ 已放行'), words('Ⅱ Waiting for approval', 'Ⅱ 等待人工确认'), words('× Blocked', '× 已拦下')],
+    outcomes: [
+      words('The gate lets this action run in the simulation.', '闸门允许这项操作在模拟中执行。'),
+      words('The gate pauses the action so someone can review it.', '闸门暂停了操作，等待人工检查。'),
+      words('The gate stops the action from running.', '闸门阻止了这项操作。')
+    ]
   };
-  let permitIndex = 0, permitPick = null;
+  let permitIndex = 0, permitPick = permissions[0].lane;
   function paintPermissions() {
-    const card = permissions[permitIndex], done = !card, c = permitCopy;
-    const correct = card && permitPick === card.lane;
-    setText('#permission-icon', done ? '★' : correct ? ['✓', '?', '×'][card.lane] : card.icon);
-    $('.switch-ticket').dataset.stamp = done ? 'done' : correct ? String(card.lane) : '';
-    $('#permission-stamp').hidden = !correct;
-    setText('#permission-stamp', correct ? c.stamps[card.lane] : '');
-    setText('#permission-progress', done ? c.finished : c.round({ n: permitIndex + 1 }));
-    setText('#permission-action', done ? c.done : card.action);
-    setText('#permission-feedback', done ? c.recap : permitPick === null ? c.prompt :
-      [L(correct ? c.correct : c.retry), L(card.why)].join(' '));
-    const nextButton = $('#permission-next');
-    nextButton.hidden = !correct;
-    renderContent(nextButton, 'textContent', L(permitIndex === permissions.length - 1 ? c.finish : nextAction));
-    const lanes = permitIndex === 0 ? laneNames.slice(0, 2) : laneNames;
-    showControls($('#permission-controls'), done ? [] : lanes.map((label, i) => control('lane' + i, label, () => {
-      permitPick = i;
-      paintPermissions();
-    }, { pressed: permitPick === i, disabled: Boolean(correct) })), correct ? nextButton : $('#permission-reset'));
+    const card = permissions[permitIndex], c = permitCopy;
+    setText('#permission-icon', card ? card.icon : '★');
+    $('.switch-ticket').dataset.stamp = card ? String(permitPick) : 'done';
+    setText('#permission-stamp', card ? c.stamps[permitPick] : c.done);
+    setText('#permission-progress', card ? c.round({ n: permitIndex + 1 }) : c.finished);
+    setText('#permission-action', card ? card.action : c.done);
+    setText('#permission-feedback', card ? c.outcomes[permitPick] : c.recap);
+    setText('#permission-policy', card ? card.why : '');
+    const actionSelect = $('#permission-card');
+    setMarkup('#permission-card', permissions.map(({ action }, i) => `<option value="${i}">${L(action)}</option>`).join(''));
+    setMarkup('#permission-lane', laneNames.map((label, i) => `<option value="${i}">${L(label)}</option>`).join(''));
+    actionSelect.value = card ? String(permitIndex) : '';
+    $('#permission-lane').value = card ? String(permitPick) : '';
+    $('#permission-lane').disabled = !card;
+    $('#permission-next').disabled = !card;
   }
-  const nextAction = words('Next action', '下一张行动卡');
-  function resetPermissions() {
-    permitIndex = 0;
-    permitPick = null;
+  function selectPermission(index) {
+    permitIndex = index;
+    permitPick = permissions[index]?.lane ?? 0;
     paintPermissions();
   }
 
@@ -689,7 +641,8 @@
     {
       stage: words('A note from the researcher', '资料员的笔记'),
       title: words('“Open until 5 p.m.”', '“下午 5 点闭馆”'),
-      text: words('A blog listed these hours last year. Would you use them for this Saturday?', '这是去年的博客写的时间。这周六还能用吗？')
+      text: words('A blog listed these hours last year. The club needs hours for this Saturday.', '博客写的是去年的时间。电影社需要的是本周六的开放时间。'),
+      action: words('Open the library notice', '打开图书馆通知')
     },
     {
       stage: words('An independent check', '用另一条来源核对'),
@@ -700,7 +653,8 @@
     {
       stage: words('The planner revises', '规划员改方案'),
       title: words('Try Saturday at 11 a.m.', '改到周六上午 11 点'),
-      text: words('The library is open then. The projector’s availability is still unknown. What now?', '那时图书馆开着，但还不知道投影仪能不能借。接下来呢？')
+      text: words('The library is open then. The projector’s availability is still unknown.', '那时图书馆开着，但还不知道投影仪能不能借。'),
+      action: words('Flag the unknown and ask', '注明未知，请人确认')
     },
     {
       stage: words('★ Evidence check complete', '★ 核查完成'),
@@ -711,10 +665,15 @@
   const teamHints = {
     trust: words('Last year’s post may be stale. Look for the library’s own dated notice.', '去年的帖子可能过时了。找找图书馆带日期的正式通知。'),
     loop: words('The same search gave the same result. Stop repeating it and ask for help.', '同样的搜索只给出同样的结果。停止重复，改问能帮忙的人。'),
-    repeat: words('Search the same page again', '再搜一次同一个页面'),
-    ask: words('Flag the unknown and ask', '注明未知，请人确认'),
-    verify: words('Check the latest library notice', '查图书馆最新通知'),
-    accept: words('Use the blog post', '采用博客上的说法')
+    repeat: words('Replay that search', '重新查看搜索结果'),
+    preview: words('Use the old hours', '试用旧时间'),
+    stages: [
+      words('1 of 5 · Draft', '1／5 · 草案'),
+      words('2 of 5 · Old blog', '2／5 · 旧博客'),
+      words('3 of 5 · New notice', '3／5 · 新通知'),
+      words('4 of 5 · Revised plan', '4／5 · 修订方案'),
+      words('5 of 5 · Share', '5／5 · 汇报')
+    ]
   };
   let teamStep = 0, teamHint = null;
   function changeTeam(step, hint = null) {
@@ -728,6 +687,9 @@
     setMarkup('#team-roles', roles.map(({ icon, name, job }, i) =>
       `<div class="team-role${role === i ? ' current' : ''}"${role === i ? ' aria-current="step"' : ''}><span aria-hidden="true">${icon}</span><p>${L(name)}</p><p class="team-job">${L(job)}</p></div>`
     ).join(''));
+    setText('#team-position', teamHints.stages[teamStep]);
+    $('#team-timeline').value = teamStep;
+    $('#team-timeline').setAttribute('aria-valuetext', L(teamHints.stages[teamStep]));
     setText('#team-stage', card.stage);
     setText('#team-title', card.title);
     setText('#team-copy', card.text);
@@ -735,19 +697,11 @@
     $('#team-note').dataset.role = role;
     announce('#team-feedback', ...(teamHint ? [teamHint] : []));
     if (!teamHint) announce('#team-announcement', card.title, card.text);
-    let choices = card.action ? [control('continue', card.action, () => changeTeam(teamStep + 1), { primary: true })] : [];
-    if (teamStep === 1) {
-      choices = [
-        control('accept', teamHints.accept, () => changeTeam(1, teamHints.trust), { pressed: teamHint === teamHints.trust, disabled: teamHint === teamHints.trust }),
-        control('verify', teamHints.verify, () => changeTeam(2), { primary: true })
-      ];
-    } else if (teamStep === 3) {
-      choices = [
-        control('repeat', teamHints.repeat, () => changeTeam(3, teamHints.loop), { pressed: teamHint === teamHints.loop, disabled: teamHint === teamHints.loop }),
-        control('ask', teamHints.ask, () => changeTeam(4), { primary: true })
-      ];
-    }
-    showControls($('#team-controls'), choices, $('#team-reset'));
+    const choices = teamStep < teamCards.length - 1
+      ? [control('continue', card.action || next, () => changeTeam(teamStep + 1), { primary: true })] : [];
+    if (teamStep === 1) choices.push(control('preview', teamHints.preview, () => changeTeam(1, teamHints.trust)));
+    if (teamStep === 3) choices.push(control('repeat', teamHints.repeat, () => changeTeam(3, teamHints.loop)));
+    showControls($('#team-controls'), choices, $('#team-timeline'));
   }
 
   const questions = [
@@ -797,14 +751,7 @@
     en: [first.en, second.en].join(' '),
     zh: [first.zh, second.zh].join(' ')
   });
-  for (const card of permissions) {
-    derivedReading.push(joinCopy(permitCopy.correct, card.why), joinCopy(permitCopy.retry, card.why));
-  }
-  for (const result of [roverCopy.greedyStop, roverCopy.greedyWin, roverCopy.greedySealed]) {
-    derivedReading.push(joinCopy(roverCopy.right, result), joinCopy(roverCopy.surprise, result));
-  }
   derivedReading.push(joinCopy(missionCopy.unavailable, missionCopy.blockedWhy));
-  derivedReading.push(joinCopy(missionCopy.niceGuess, clues.search.result));
   const loggedObservations = {
     search: [clues.search.result],
     weather: [clues.weather.sun, clues.weather.rain],
@@ -839,17 +786,6 @@
   }
   const videoTitle = words('Perseverance AutoNav Avoids a Boulder', '毅力号自动导航绕开岩石');
   const videoFallback = words('The clip could not load. Try the NASA or YouTube link.', '视频加载失败。可以试试 NASA 或 YouTube 的链接。');
-  const marsChoices = [words('Stop at the rock', '停在岩石前'), words('Drive around it', '绕开岩石')];
-  const marsHint = words('Let’s find out. Watch the lines ahead of the rover.', '来看看结果。留意小车前方的线条。');
-  let marsGuess = null;
-  function paintMarsGuess() {
-    showControls($('#mars-choices'), marsChoices.map((label, i) => control('guess' + i, label, () => {
-      marsGuess = i;
-      $('#rover-video').open = true;
-      paintMarsGuess();
-    }, { pressed: marsGuess === i })));
-    setText('#mars-hint', marsGuess === null ? '' : marsHint);
-  }
   const voiceLabel = words('Read-aloud voice', '朗读声音');
   const footerLabel = words('Enrichment · Information Technology', '课外拓展 · 信息科技');
   const photo = $('.field-photo img');
@@ -896,7 +832,7 @@
         freshMission(mission.manual);
       });
     }
-    $('#mission-more').onclick = () => setMissionOptions($('#mission-options').hidden);
+    $('#mission-replay').onclick = () => freshMission(false, true);
     $('#mission-manual').onclick = () => freshMission(!mission.manual);
     $('#mission-reset').onclick = () => {
       Object.assign(config, { weather: 'sun', rule: 'any', offline: '' });
@@ -905,44 +841,63 @@
       $('#mission-tool').value = config.offline;
       $('#mission-memory').open = false;
       $('#mission-record').open = false;
-      setMissionOptions(false);
       freshMission();
     };
-    $('#rover-reset').onclick = () => freshRover(rover.terrain, rover.unlocked);
-    $('#permission-next').onclick = () => {
-      permitIndex += 1;
-      permitPick = null;
-      paintPermissions();
-      ($('#permission-controls button') || $('#permission-reset')).focus({ preventScroll: true });
+
+    let previewObserver;
+    $('#rover-terrain').oninput = event => {
+      previewObserver?.disconnect();
+      freshRover(Number(event.target.value), true);
     };
-    $('#permission-reset').onclick = resetPermissions;
-    $('#team-reset').onclick = () => changeTeam(0);
-    const video = $('#rover-video');
-    video.addEventListener('toggle', () => {
-      const host = $('#rover-player');
-      if (!video.open) {
-        host.replaceChildren();
-        return;
+    $('#rover-reset').onclick = () => {
+      previewObserver?.disconnect();
+      freshRover(rover.terrain, true);
+    };
+    $('#rover-controls').addEventListener('click', () => previewObserver?.disconnect());
+    reducedMotion.addEventListener('change', event => {
+      if (event.matches) {
+        stopRover();
+        stopMission();
+        paintRover();
+        paintMission();
       }
-      if (host.firstElementChild) return;
-      const player = document.createElement('video');
-      player.controls = true;
-      player.playsInline = true;
-      player.preload = 'metadata';
-      player.setAttribute('aria-label', L(videoTitle));
-      player.addEventListener('error', () => {
-        const notice = document.createElement('p');
-        notice.id = 'rover-video-error';
-        notice.setAttribute('role', 'status');
-        notice.textContent = L(videoFallback);
-        host.replaceChildren(notice);
-      }, { once: true });
-      player.src = 'ai-agents/perseverance-autonav.mp4';
-      host.append(player);
     });
+    if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+      previewObserver = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        previewObserver.disconnect();
+        if (reducedMotion.matches) return;
+        startRoverPlay();
+        paintRover();
+      });
+      previewObserver.observe($('#rover-map'));
+    }
+
+    $('#permission-card').onchange = event => selectPermission(Number(event.target.value));
+    $('#permission-lane').onchange = event => {
+      permitPick = Number(event.target.value);
+      paintPermissions();
+    };
+    $('#permission-next').onclick = () => {
+      selectPermission(permitIndex + 1);
+      if (!permissions[permitIndex]) $('#permission-card').focus({ preventScroll: true });
+    };
+    $('#permission-reset').onclick = () => selectPermission(0);
+    $('#team-timeline').oninput = event => changeTeam(Number(event.target.value));
+    $('#team-reset').onclick = () => changeTeam(0);
+
+    const video = $('#rover-video');
+    const videoError = $('#rover-video-error');
+    const showVideoError = () => {
+      videoError.hidden = false;
+      setText('#rover-video-error', videoFallback);
+    };
+    video.addEventListener('error', showVideoError);
+    if (video.error) showVideoError();
+
     freshMission();
-    freshRover();
-    resetPermissions();
+    freshRover(1, !previewObserver);
+    selectPermission(0);
     changeTeam(0);
     setupQuiz();
     Lab.onLang(() => {
@@ -950,7 +905,6 @@
       paintRover();
       paintPermissions();
       paintTeam();
-      paintMarsGuess();
       $('.lab-nav .home')?.setAttribute('aria-label', L(Lab.UI.home));
       if (Lab.subject) $('.lab-nav .crumb a')?.setAttribute('aria-label', L(Lab.subject));
       $$('.lab-lang button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === Lab.lang)));
@@ -963,8 +917,8 @@
       }
       if ($('.lab-footer > p')) setText('.lab-footer > p', footerLabel);
       photo.alt = L(photoAlt);
-      $('#rover-player video')?.setAttribute('aria-label', L(videoTitle));
-      if ($('#rover-video-error')) setText('#rover-video-error', videoFallback);
+      video.setAttribute('aria-label', L(videoTitle));
+      if (!videoError.hidden) setText('#rover-video-error', videoFallback);
     });
   });
 })();

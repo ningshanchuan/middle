@@ -71,6 +71,20 @@
     [[.19,'#df855854'],[.51,'#ec9a9657'],[.83,'#a987df66']].forEach(([x, color]) => {
       spotlight(ctx, x * w, .35 * h, Math.max(w * .29, h * .65), color);
     });
+    // The taper makes the lights read as beams, with their brightest edge over the floor.
+    for (const [source, pool, tint] of [[.23, .32, '#ffb887'], [.52, .53, '#ffd9a5'], [.78, .68, '#cdb1ff']]) {
+      const fader = ctx.createLinearGradient(0, 0, 0, .75 * h);
+      fader.addColorStop(0, tint + '25');
+      fader.addColorStop(.6, tint + '16');
+      fader.addColorStop(1, tint + '00');
+      ctx.fillStyle = fader;
+      ctx.beginPath();
+      ctx.moveTo(w * (source - .018), 0);
+      ctx.lineTo(w * (source + .018), 0);
+      ctx.lineTo(w * (pool + .18), .75 * h);
+      ctx.lineTo(w * (pool - .18), .75 * h);
+      ctx.fill();
+    }
     for (const side of [-1, 1]) {
       const edge = side === -1 ? 0 : w;
       const drape = ctx.createLinearGradient(edge, 0, edge - side * .16 * w, 0);
@@ -304,21 +318,25 @@
       const [x,y] = frontPoint(dancer, w, h);
       const size = scene.solo ? Math.min(h / 132, w / 135) :
         Math.min(h / 140, w / (scene.dancers.length * 59)) * (.83 + dancer.y * .28);
-      if (scene.intro && dancer.move === 'wave') {
+      if (scene.highlight && dancer.move === 'wave') {
         const color = colors[dancer.index][0];
-        spotlight(ctx, x, y - 32 * size, 42 * size, color + '44');
+        const intensity = Math.sin(Math.PI * dancer.phase);
+        ctx.save();
+        ctx.globalAlpha = intensity;
+        spotlight(ctx, x, y - 33 * size, 54 * size, color + '62');
         ctx.beginPath();
         ctx.ellipse(x, y + 1, 24 * size, 6 * size, 0, 0, Math.PI * 2);
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.5;
         ctx.stroke();
+        ctx.restore();
       }
       mannequin(ctx, dancer, x, y, size);
     });
     if (!scene.solo) {
       figures.forEach(dancer => {
         const [x,y] = frontPoint(dancer, w, h);
-        number(ctx, dancer.index, x, y + 13, colors[dancer.index][0], 9);
+        number(ctx, dancer.index, x, y + 14, colors[dancer.index][0], 10);
       });
     }
   }

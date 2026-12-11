@@ -65,7 +65,11 @@ window.MotionStage = (() => {
   }
 
   function backdrop(ctx, tone, character) {
-    ctx.fillStyle = '#151b30';
+    const floor = ctx.createLinearGradient(0, 0, width, height);
+    floor.addColorStop(0, '#20223e');
+    floor.addColorStop(.7, '#141a32');
+    floor.addColorStop(1, '#110e21');
+    ctx.fillStyle = floor;
     ctx.fillRect(0, 0, width, height);
     ctx.fillStyle = glow(ctx, 150, 137, 204, tone);
     ctx.fillRect(0, 0, width, height);
@@ -73,6 +77,10 @@ window.MotionStage = (() => {
       for (let y = 15; y < 277; y += 15) oval(ctx, x, y, 1, 1, '#d1dbff26');
     }
     if (character) {
+      const beam = ctx.createLinearGradient(0, 0, 0, 280);
+      beam.addColorStop(0, '#f9cfbb3d');
+      beam.addColorStop(1, '#f3adff04');
+      shape(ctx, [[124,0],[176,0],[267,277],[33,277]], beam);
       oval(ctx, 150, 148, 107, 124, null, '#bcb8ff40', -.19);
       oval(ctx, 150, 148, 119, 133, null, '#bcb8ff23', -.19);
       for (const [x, y] of [[36, 80], [254, 117], [70, 38], [228, 48], [62, 233]]) {
@@ -174,7 +182,17 @@ window.MotionStage = (() => {
     }
   }
 
-  function draw(canvas, pose, type, weak, targetJoints = [], guide = []) {
+  function ribbons(ctx, traces) {
+    traces.forEach((points, side) => {
+      for (let i = 1; i < points.length; i++) {
+        const opacity = i / points.length;
+        line(ctx, points[i - 1], points[i],
+          side ? `rgba(252,206,171,${opacity * .57})` : `rgba(173,245,225,${opacity * .59})`, 2 + opacity * 7);
+      }
+    });
+  }
+
+  function draw(canvas, pose, type, weak, targetJoints = [], guide = [], traces = []) {
     const ctx = start(canvas);
     const avatar = ['panda','dancer','robot'].includes(type);
     const target = type === 'target';
@@ -192,7 +210,10 @@ window.MotionStage = (() => {
       backgrounds.set(canvas, background);
     }
     ctx.drawImage(background.image, 0, 0, width, height);
-    if (avatar) character(ctx, pose, type);
+    if (avatar) {
+      ribbons(ctx, traces);
+      character(ctx, pose, type);
+    }
     else {
       ctx.setLineDash([4, 3]);
       guide.forEach(([x,y]) => oval(ctx, x, y, 14, 14, null, '#ffcdb4'));
@@ -201,44 +222,82 @@ window.MotionStage = (() => {
     }
   }
 
-  function vision(canvas, side, revealed) {
+  // Move a near panel farther across the image than the distant wrist as the viewpoint changes.
+  const wallLeft = position => 218 - 124 * position;
+  const wristX = position => 248 + 24 * position;
+  const wristVisible = position => wristX(position) > wallLeft(position) + 86;
+
+  function exhibit(canvas) {
     const ctx = start(canvas, 420, 240);
-    ctx.fillStyle = '#232b45';
+    ctx.fillStyle = '#1d263f';
     ctx.fillRect(0, 0, 420, 240);
-    ctx.fillStyle = glow(ctx, 173, 107, 200, '#668ecd70');
+    ctx.fillStyle = glow(ctx, 206, 111, 208, '#668ecd70');
     ctx.fillRect(0, 0, 420, 240);
+    return ctx;
+  }
+
+  function vision(canvas, position) {
+    const ctx = exhibit(canvas);
     for (let x = 0; x < 470; x += 35) line(ctx, [198, 168], [x, 240], '#c5d3fb38', 1);
     [182,194,213,238].forEach(y => line(ctx, [0,y], [420,y], '#c5d3fb38', 1));
     oval(ctx, 207, 202, 110, 14, '#10172f72');
-    const wrist = side ? [272,107] : [248,103];
-    const shoulder = side ? [179,88] : [188,88];
-    const elbow = side ? [221,120] : [226,120];
-    const wall = side ? [[94,53],[135,69],[135,197],[94,208]] : [[218,52],[304,68],[304,197],[218,209]];
+    const wrist = [wristX(position),103 + 4 * position];
+    const shoulder = [188 - 9 * position,88];
+    const elbow = [226 - 5 * position,120];
+    const x = wallLeft(position);
+    const wall = [[x,52],[x + 86,68],[x + 86,197],[x,209]];
     box(ctx, 150, 82, 50, 65, 13, '#aa92e7', '#181b35');
     oval(ctx, 177, 64, 20, 22, '#d0b5ff', '#181b35');
     [[[155,135],[146,190]],[[186,134],[195,192]],[[154,87],[131,123]],[[131,123],[113,108]],[shoulder,elbow],[elbow,wrist]].forEach(([a,b]) => {
       line(ctx,a,b,'#22203b',15);
       line(ctx,a,b,'#d0b5ff',11);
     });
-    oval(ctx,...wrist,6,6,'#9af4d9','#161f37');
     shape(ctx,wall,'#526a9b','#a6b8e4');
-    for (let y = 83; y < 192; y += 14) line(ctx, [wall[0][0]+7,y], [wall[1][0]-7,y+10], '#748ab8', 1);
-    if (revealed || side) oval(ctx, ...wrist, 14, 14, null, side ? '#9af4d9' : '#ffcda8');
-    if (revealed && !side) {
-      line(ctx, wrist, elbow, '#ffd0b3b0', 2);
-      ctx.fillStyle = '#fff1e4';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const fontSize = Math.max(18, 16 * 420 / (canvas.clientWidth || 420));
-      ctx.font = `bold ${fontSize}px system-ui`;
-      ctx.fillText('?',wrist[0],wrist[1]);
+    for (let y = 83; y < 192; y += 14) line(ctx, [x+7,y], [x+79,y+10], '#748ab8', 1);
+    const visible = wristVisible(position);
+    if (!visible) {
+      ctx.setLineDash([4, 4]);
+      line(ctx, elbow, wrist, '#ffe5ce', 2);
     }
-    box(ctx, 346, 154, 25, 19, 4, '#1b233a', '#d1dcfc');
-    shape(ctx, [[346,160],[334,155],[334,172],[346,167]], '#8c9fce', '#d1dcfc');
-    line(ctx,[358,174],[358,190],'#d1dcfc',2);
-    line(ctx,[349,197],[358,188],'#d1dcfc',2);
-    line(ctx,[368,197],[358,188],'#d1dcfc',2);
+    oval(ctx, ...wrist, 12, 12, null, visible ? '#a3f5db' : '#ffe5ce');
+    ctx.setLineDash([]);
+    if (visible) oval(ctx, ...wrist, 5, 5, '#a3f5db');
   }
 
-  return {width, height, mix, draw, vision};
+  function cameraIcon(ctx, point, name, displayWidth) {
+    const [x, y] = point;
+    box(ctx, x - 18, y - 14, 36, 32, 6, '#202641', '#c1caff');
+    ctx.fillStyle = '#f6f4ff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `bold ${Math.max(18, 14 * 420 / (displayWidth || 420))}px system-ui`;
+    ctx.fillText(name, x, y + 2);
+  }
+
+  function depth(canvas, meters) {
+    const ctx = exhibit(canvas);
+    const a = [78,194], b = [342,194];
+    const dot = [224, 194 - meters * 39];
+    for (let x = 32; x <= 400; x += 26) line(ctx, [x,25], [x,213], '#c5d3fb26', 1);
+    for (let y = 38; y <= 213; y += 39) line(ctx, [32,y], [388,y], '#c5d3fb38', 1);
+    line(ctx, a, b, '#8991b6', 1);
+    const extend = ([x,y]) => [x + (dot[0] - x) * (y-14) / (y-dot[1]), 14];
+    [[a, '#b1f6e1'], [b, '#ffd0b3']].forEach(([from, color]) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(20, 14, 380, 196);
+      ctx.clip();
+      ctx.setLineDash([5, 6]);
+      line(ctx, dot, extend(from), color, 2);
+      ctx.setLineDash([]);
+      line(ctx, from, dot, color, 3);
+      ctx.restore();
+    });
+    oval(ctx, ...dot, 17, 17, '#b8a1f953');
+    shape(ctx, [[dot[0],dot[1]-8],[dot[0]+8,dot[1]],[dot[0],dot[1]+8],[dot[0]-8,dot[1]]], '#fff4e6', '#282842');
+    cameraIcon(ctx, a, 'A', canvas.clientWidth);
+    cameraIcon(ctx, b, 'B', canvas.clientWidth);
+  }
+
+  return {width, height, mix, draw, vision, wristVisible, depth};
 })();

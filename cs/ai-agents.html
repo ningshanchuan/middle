@@ -19,194 +19,300 @@
   <link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/cs/ai-agents.html">
   <link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/cs/ai-agents.html?lang=zh">
   <link rel="alternate" hreflang="x-default" href="https://shanchuan.org/middle/cs/ai-agents.html">
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../shared/lab.css">
   <link rel="stylesheet" href="ai-agents/agents.css">
+  <script>
+    document.documentElement.classList.add('agent-booting');
+    document.addEventListener('DOMContentLoaded', () => {
+      window.LabPinyin?.refresh();
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        document.documentElement.classList.remove('agent-booting');
+      }));
+    }, { once: true });
+  </script>
   <script src="../shared/catalog.js"></script>
+  <script src="../shared/pinyin.js"></script>
   <script src="../shared/lab.js"></script>
   <script defer src="ai-agents/agents.js"></script>
 </head>
 <body data-subject="cs" data-topic="ai-agents">
-  <a class="agent-skip" href="#mission" data-zh="跳到任务">Skip to the mission</a>
+  <a class="agent-skip" href="#rover" data-zh="跳到探测车模拟">Skip to the rover simulator</a>
   <div id="lab-nav"></div>
   <header class="wrap agent-hero" id="agent-hero">
     <div class="hero-copy">
-      <p class="agent-kicker" data-zh="信息科技 · 课外拓展">Computer science · Enrichment</p>
-      <h1 data-zh-html="AI 智能体<em>会规划，也会动手</em>">AI agents<em>Plan it. Do it.</em></h1>
-      <p class="hero-lead" data-zh="四位朋友想去美国的一家科学博物馆。你能用 60 美元安排好门票和车费吗？">Four friends want to visit a science museum in the U.S. Can $60 get them there?</p>
-      <a class="agent-button primary" href="#mission" data-zh="开始博物馆任务">Start the museum mission</a>
+      <h1 data-zh="AI 智能体">AI agents</h1>
+      <p class="hero-lead" data-zh="岩石挡路时，火星车会自己绕过去。试试改变地图上的岩石墙。看小车怎样重新找路。">A Mars rover can find its own way around a rock. Change the wall and watch this model rover reroute.</p>
     </div>
-    <figure class="hero-scene" aria-hidden="true">
-      <div class="scene-grid"></div>
-      <div class="scene-orbit"><i></i><i></i><i></i></div>
-      <div class="scene-museum"><i></i><i></i><i></i></div>
-      <div class="hero-bot"><span class="bot-art"><i></i><i></i><i></i></span></div>
-      <div class="scene-pin"><i></i></div>
-      <div class="scene-spark one">✦</div><div class="scene-spark two">✧</div><div class="scene-spark three">✦</div>
-    </figure>
   </header>
-
   <main id="agent-main">
+    <section class="wrap agent-section hero-exhibit" id="rover" tabindex="-1" aria-labelledby="rover-heading" data-nav="Rover" data-nav-zh="探测车">
+      <div class="agent-board rover-board">
+        <figure class="rover-figure" data-lab-scroll-stage>
+          <div class="rover-map" id="rover-map" role="img" aria-describedby="rover-caption"></div>
+          <div class="map-key"><span data-zh="◆ 岩石">◆ Rock</span><span data-zh="● 搜过的格子">● Searched</span><span data-zh="★ 目标">★ Goal</span></div>
+          <figcaption id="rover-caption" data-zh="小车从圆圈出发，开向星星。留意搜索过的圆点和连成线的路线。">The rover starts at the ring and drives toward the star. Watch the search dots and the connected route.</figcaption>
+        </figure>
+        <div class="rover-panel" data-lab-scroll-panel>
+          <h2 id="rover-heading" data-zh="绕过岩石墙">Around the rock wall</h2>
+          <div class="slider-control">
+            <label for="rover-terrain" data-zh="岩石墙形状">Rock wall shape</label>
+            <output for="rover-terrain" id="terrain-value"></output>
+            <input id="rover-terrain" type="range" min="0" max="2" value="1" aria-describedby="terrain-hint">
+          </div>
+          <p class="agent-hint" id="terrain-hint" data-zh="向左拉，在墙中间开个缺口。向右拉，封住整面墙。">Slide left to open a gap. Slide right to seal the wall.</p>
+          <div id="rover-controls" class="agent-actions" role="group" aria-labelledby="rover-heading"></div>
+          <div class="rover-readout">
+            <p id="rover-prompt" class="agent-kicker"></p>
+            <h3 id="rover-title"></h3>
+            <p id="rover-feedback"></p>
+          </div>
+          <div id="rover-announcement" class="agent-sr" role="status" aria-atomic="true" data-noread></div>
+          <div id="rover-results" class="rover-results"></div>
+          <button type="button" class="agent-button quiet" id="rover-reset" data-zh="从起点重跑">Replay from start</button>
+        </div>
+      </div>
+      <div class="explain">
+        <div class="explain-copy">
+          <h3 data-zh="有时要先走远一点">Sometimes the next step leads away</h3>
+          <p data-zh="贪心走法只选更靠近星星的格子。遇到这堵墙，小车就停住了。要绕过去，得先离星星远一点。">The greedy rule only takes steps closer to the star. At the wall, the rover must move farther away to get around it.</p>
+          <p data-zh="广度优先搜索从起点逐层向外找。先找走一步能到的新格子。再找两步能到的，以此类推。每步代价相同，先找到的路线步数最少。">Breadth-first search checks new squares one move away, then two moves away, and so on. When every move costs the same, the first route found uses the fewest moves.</p>
+          <p data-zh="真实火星车还会估计地面坡度和车底离地高度。这些信息能帮助它避开危险。">Real rovers also estimate slopes and clearance under the rover. Those details help them avoid hazards.</p>
+          <a class="lesson-source" href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/196a95604877d326c6586e60477b59d4_MIT6_006S20_lec9.pdf" data-zh="麻省理工学院：广度优先搜索">MIT · Breadth-first search</a>
+          <a class="lesson-source" href="#field" data-zh="观看真实火星车绕路">See the real Mars drive</a>
+        </div>
+        <figure class="explain-diagram">
+          <figcaption data-zh="同一张地图，两种走法">Two rules on the same map</figcaption>
+          <dl class="diagram-list">
+            <div><dt data-zh="墙两端有路">Open ends</dt><dd data-zh="贪心走法停住。逐层搜索找到 10 步绕行路线。">Greedy stops. Searching outward finds a 10-move detour.</dd></div>
+            <div><dt data-zh="墙中间有缺口">Middle gap</dt><dd data-zh="两种走法都能直走 6 步到达。">Both rules reach the goal in 6 moves.</dd></div>
+            <div><dt data-zh="墙完全封住">Sealed wall</dt><dd data-zh="搜索完能到的格子，仍找不到路线。">The search runs out of reachable squares without finding a route.</dd></div>
+          </dl>
+        </figure>
+      </div>
+      <details class="agent-note">
+        <summary data-zh="深入一点：找回整条路线">Go deeper · Trace a route backward</summary>
+        <p data-zh="第一次找到一个格子时，记下从哪个格子走来。到达星星后，顺着记录倒着走，就能回到起点。">When first reaching a square, remember the square you came from. From the star, follow those links backward to the start.</p>
+      </details>
+    </section>
+
     <section class="wrap agent-section" id="mission" tabindex="-1" aria-labelledby="mission-heading" data-nav="Mission" data-nav-zh="任务">
-      <h2 id="mission-heading" data-zh="博物馆任务">The museum mission</h2>
+      <h2 id="mission-heading" data-zh="60 美元的出游预算">A museum trip on a $60 budget</h2>
       <div class="agent-board mission-board">
-        <div class="mission-display" id="mission-display">
+        <div class="mission-display" id="mission-display" data-lab-scroll-stage>
           <div class="mission-avatar" aria-hidden="true"><span class="bot-art"><i></i><i></i><i></i></span></div>
           <span class="mission-signal" id="mission-signal" aria-hidden="true">✧</span>
           <p id="mission-stage" class="agent-kicker"></p>
           <h3 id="mission-title"></h3>
           <p id="mission-bubble"></p>
           <div id="mission-announcement" class="agent-sr" role="status" aria-atomic="true" data-noread></div>
-          <dl id="mission-ticket" class="mission-ticket" hidden></dl>
+          <dl id="mission-ticket" class="mission-ticket"></dl>
           <div id="mission-controls" class="agent-actions" role="group" aria-labelledby="mission-title"></div>
           <ol class="mission-track" id="mission-track"></ol>
         </div>
-        <div class="mission-console">
+        <div class="mission-console" data-lab-scroll-panel>
           <div class="mission-landscape" aria-hidden="true">
             <span class="mission-home">⌂</span><span id="route-icon">·</span><span class="mission-museum">▥</span>
           </div>
           <ul class="mission-clues" id="mission-clues" aria-label="Trip clues"></ul>
+          <div class="option-grid">
+            <label><span data-zh="天气预报">Forecast</span><select id="mission-weather"><option value="sun" data-zh="晴天">Sunny</option><option value="rain" data-zh="下雨">Rainy</option></select></label>
+            <label><span data-zh="出行规则">Trip rule</span><select id="mission-rule"><option value="any" data-zh="可以步行穿过公园">Park walk allowed</option><option value="covered" data-zh="只走避雨路线">Covered route only</option></select></label>
+            <label><span data-zh="工具状态">Tool status</span><select id="mission-tool"><option value="" data-zh="全部可用">All tools available</option><option value="search" data-zh="停用搜索">Search offline</option><option value="weather" data-zh="停用天气预报">Weather offline</option><option value="map" data-zh="停用地图">Map offline</option><option value="calendar" data-zh="停用日历">Calendar offline</option><option value="calc" data-zh="停用计算器">Calculator offline</option><option value="code" data-zh="停用代码工具">Code offline</option></select></label>
+          </div>
+          <p class="agent-hint" data-zh="把预报改成下雨，看看路线和总价。也可以停用地图，看看哪些信息会缺失。">Set the forecast to rain and watch the route and total. Take the map offline to see which facts go missing.</p>
+        </div>
+        <div class="mission-drawer">
+          <div class="agent-actions">
+            <button type="button" class="agent-button quiet" id="mission-replay" data-zh="分步重看">Replay the steps</button>
+            <button type="button" class="agent-button quiet" id="mission-manual" aria-pressed="false" data-zh="自己选工具">Choose tools yourself</button>
+            <button type="button" class="agent-button quiet" id="mission-reset" data-zh="恢复初始方案">Reset trip</button>
+          </div>
           <details id="mission-record">
-            <summary data-zh="查看任务记录">Open the mission log</summary>
+            <summary data-zh="查看工具记录">Open the tool log</summary>
             <ol id="mission-log" class="agent-log"></ol>
             <details id="mission-memory">
               <summary data-zh="查看记忆笔记">Open the memory notebook</summary>
-              <p data-zh="记忆是智能体留给后续步骤的信息。旧笔记也可能过时。">Memory holds information for later steps. Old notes can go out of date.</p>
+              <p data-zh="记忆会为后续步骤保留信息。旧笔记也可能过时。">Memory holds information for later steps. Old notes can go out of date.</p>
               <ul id="memory-list"></ul>
             </details>
           </details>
         </div>
-        <div class="mission-drawer">
-          <button type="button" class="agent-button quiet" id="mission-more" aria-expanded="false" aria-controls="mission-options" hidden data-zh="试试更多设置">Try more options</button>
-          <button type="button" class="agent-button quiet" id="mission-reset" data-zh="重置任务">Reset mission</button>
-          <div id="mission-options" hidden>
-            <div class="option-grid">
-              <label><span data-zh="天气预报">Forecast</span><select id="mission-weather"><option value="sun" data-zh="晴天">Sunny</option><option value="rain" data-zh="下雨">Rainy</option></select></label>
-              <label><span data-zh="出行规则">Trip rule</span><select id="mission-rule"><option value="any" data-zh="可以步行过公园">Park walk allowed</option><option value="covered" data-zh="只走有遮挡的路线">Covered route only</option></select></label>
-              <label><span data-zh="停用一个工具">Take a tool offline</span><select id="mission-tool"><option value="" data-zh="工具全部可用">All tools available</option><option value="search" data-zh="搜索">Search</option><option value="weather" data-zh="天气预报">Weather</option><option value="map" data-zh="地图">Map</option><option value="calendar" data-zh="日历">Calendar</option><option value="calc" data-zh="计算器">Calculator</option><option value="code" data-zh="代码">Code</option></select></label>
-            </div>
-            <p class="agent-hint" data-zh="更改设置会从头开始。试试下雨，看看总价会怎样变。">Changing a setting starts a fresh run. Try rain and watch the price change.</p>
-            <button type="button" class="agent-button" id="mission-manual" aria-pressed="false" data-zh="换你选工具">You choose the tools</button>
-          </div>
+      </div>
+      <div class="explain">
+        <div class="explain-copy">
+          <h3 data-zh="从聊天建议到动手查证">From giving advice to taking action</h3>
+          <p data-zh="聊天助手可以建议你查票价。智能体会分几步完成目标：查到票价，记下来，再调用计算器。">A chat-only assistant can suggest checking prices. An agent works toward a goal across steps. It can look up a price, save it, and use a calculator.</p>
+          <p data-zh="工具是智能体能调用的功能，比如搜索、地图或计算器。工具返回的信息叫观察结果，会影响下一步行动。">A tool is a capability the agent can use, such as search, maps, or a calculator. An observation is a result that can change the next action.</p>
+          <p data-zh="本模拟按预设规则运行，出游资料是虚构的。真实助手也会用日历和新闻资料准备会议。">This model follows set rules with fictional trip data. Real assistants can use calendar entries and news to prepare for meetings.</p>
+          <a class="lesson-source" href="https://www.anthropic.com/research/building-effective-agents" data-zh="Anthropic：工具、反馈与停止条件">Anthropic · Tools, feedback, and stopping rules</a>
         </div>
+        <figure class="explain-diagram">
+          <figcaption data-zh="智能体循环：从预报到车费">The agent loop · From forecast to fare</figcaption>
+          <ol class="diagram-flow">
+            <li data-zh="目标：四人出游，预算 60 美元">Goal · Take four friends for $60</li>
+            <li data-zh="想下一步：先查天气">Think · Check the weather first</li>
+            <li data-zh="选择并调用天气工具">Choose and call the weather tool</li>
+            <li data-zh="观察：预报有雨">Observe · Rain is forecast</li>
+            <li data-zh="回到下一步：用地图找避雨路线">Repeat · Use the map for a covered route</li>
+          </ol>
+          <p data-zh="晴天时，门票 40 美元，车费 16 美元。总价 56 美元。下雨时，车费涨到 24 美元。总价变成 64 美元。">On a sunny day, tickets cost $40 and fares cost $16. The total is $56. In rain, fares rise to $24. The total becomes $64.</p>
+        </figure>
       </div>
       <details class="agent-note">
-        <summary data-zh="什么是智能体循环？">What is an agent loop?</summary>
-        <p data-zh="智能体先明确目标，再想下一步。它选工具、采取行动、观察结果。需要时，它会根据结果再来一轮。">An agent starts with a goal and thinks about the next step. It picks a tool, acts, and observes the result. It can use that result to start another round.</p>
-        <p data-zh="纯聊天模式会建议你查票价。智能体可以查到票价，再调用计算器算出总价。">A chat-only assistant can suggest checking ticket prices. An agent can look them up, then use a calculator to find the total.</p>
-        <p data-zh="这里的选择和结果由程序预设。出游信息都是虚构的。">The robot follows set rules. All trip details are fictional.</p>
+        <summary data-zh="深入一点：何时该停下来">Go deeper · When to stop</summary>
+        <p data-zh="地图停用时，车费仍是未知。先暂停并说明缺什么。手动模式最多调用六次工具，用次数限制打断重复。">When maps go offline, the fare stays unknown. Pause and say what is missing. Manual mode uses a six-call limit to break a repeating loop.</p>
       </details>
     </section>
 
-    <section class="wrap agent-section" id="rover" data-nav="Rover" data-nav-zh="探测车">
-      <h2 data-zh="探测车该往哪走？">Which way should the rover go?</h2>
-      <div class="agent-board rover-board">
-        <figure class="rover-figure">
-          <div class="rover-map" id="rover-map" role="img" aria-describedby="rover-caption"></div>
-          <figcaption id="rover-caption" data-zh="小车要到达星星。上下左右每走一格算一步。带菱形的条纹格是岩石。">Get the rover to the star. A move is one square across, up, or down. Striped diamonds mark rocks.</figcaption>
-        </figure>
-        <div class="rover-panel">
-          <p id="rover-prompt" class="agent-kicker"></p>
-          <h3 id="rover-title"></h3>
-          <p id="rover-feedback"></p>
-          <div id="rover-announcement" class="agent-sr" role="status" aria-atomic="true" data-noread></div>
-          <div id="rover-controls" class="agent-actions" role="group" aria-labelledby="rover-title"></div>
-          <div id="rover-results" class="rover-results"></div>
-          <button type="button" class="agent-button quiet" id="rover-reset" data-zh="重置路线">Reset route</button>
-        </div>
-      </div>
-      <div class="agent-note" id="rover-challenge" hidden>
-        <h3 data-zh="进阶挑战：改变地形">Challenge: change the map</h3>
-        <p data-zh="打开一处缺口，或者封住所有路。猜猜两种走法会怎样。">Open a shortcut or seal every route. Predict what each strategy will do.</p>
-        <div id="terrain-controls" class="agent-actions"></div>
-        <details>
-          <summary data-zh="为什么找到的是最短路线？">Why is the route shortest?</summary>
-          <p data-zh="广度优先搜索先查一步能到的格子，再查两步能到的格子。这样找到的第一条路线，步数最少。">Breadth-first search checks squares one move away, then two moves away. So the first route it finds uses the fewest moves.</p>
-        </details>
-      </div>
-    </section>
-
     <section class="wrap agent-section" id="permissions" data-nav="Permissions" data-nav-zh="权限">
-      <h2 data-zh="这一步，谁说了算？">Who gets to say yes?</h2>
+      <h2 data-zh="行动前的权限闸门">The permission gate</h2>
       <div class="agent-board switch-board">
-        <div class="switch-ticket">
-          <div id="permission-icon" class="ticket-icon" aria-hidden="true"></div>
+        <div class="switch-ticket" data-lab-scroll-stage>
           <p id="permission-progress" class="agent-kicker"></p>
           <h3 id="permission-action"></h3>
-          <p id="permission-stamp" class="permission-stamp" hidden></p>
-        </div>
-        <div class="switch-panel">
-          <div id="permission-controls" class="agent-actions" role="group" aria-labelledby="permission-action"></div>
+          <div class="gate-visual" aria-hidden="true">
+            <span class="ticket-icon" id="permission-icon"></span><span class="gate-arrow">→</span><span class="gate-door"><i></i><i></i></span>
+          </div>
+          <p id="permission-stamp" class="permission-stamp"></p>
           <p id="permission-feedback" role="status" aria-atomic="true"></p>
+          <div class="policy-note">
+            <h3 data-zh="出游任务的默认规则">Default trip rule</h3>
+            <p id="permission-policy"></p>
+          </div>
+        </div>
+        <div class="switch-panel" data-lab-scroll-panel>
+          <div class="option-grid">
+            <label><span data-zh="模拟操作">Simulated action</span><select id="permission-card"></select></label>
+            <label><span data-zh="闸门设置">Gate setting</span><select id="permission-lane"></select></label>
+          </div>
+          <p class="agent-hint" data-zh="选 40 美元购票卡。切换闸门，看付款是放行、等人确认，还是被拦下。">Select the $40 ticket card. Switch the gate to allow, wait for approval, or block the payment.</p>
           <div class="agent-actions">
-            <button type="button" class="agent-button primary" id="permission-next" hidden data-zh="下一张行动卡">Next action</button>
+            <button type="button" class="agent-button quiet" id="permission-next" data-zh="下一张行动卡">Next action</button>
             <button type="button" class="agent-button quiet" id="permission-reset" data-zh="重置权限卡">Reset cards</button>
           </div>
         </div>
       </div>
-      <details class="agent-note">
-        <summary data-zh="为什么要限制权限？">Why limit permissions?</summary>
-        <p data-zh="权限决定工具可以做什么。只给当前任务需要的权限。">A permission lets a tool do something. Give it only the access the task needs.</p>
-        <p data-zh="确认前，先核对收件人、消息内容或金额。密码和家庭住址要保密。">Check the recipient, message, or price before saying yes. Keep passwords and home addresses private.</p>
-      </details>
+      <div class="explain">
+        <div class="explain-copy">
+          <h3 data-zh="会做，还要有权限">A tool needs permission to act</h3>
+          <p data-zh="权限决定工具能做哪些事。最小权限原则要求只给任务必需的访问权。">A permission lets a tool do something. The principle of least privilege gives it only the access the task needs.</p>
+          <p data-zh="四张门票要花 40 美元。先给人看票种、张数和金额，再请人批准。发消息前，也要核对收件人和内容。">Four tickets cost $40. Show the ticket details and price before asking a person to approve. Check the recipient and text before sending a message.</p>
+          <p data-zh="现实中，有些数字助手会在关键操作前停下来，让人检查并确认。">Some real digital assistants pause at important steps so people can review and approve an action.</p>
+          <a class="lesson-source" href="https://csrc.nist.gov/glossary/term/least_privilege" data-zh="美国国家标准与技术研究院：最小权限">NIST · Least privilege</a>
+        </div>
+        <figure class="explain-diagram">
+          <figcaption data-zh="出游助手的操作与权限">Gate rules for the trip assistant</figcaption>
+          <dl class="diagram-list">
+            <div><dt data-zh="✓ 放行">✓ Allow</dt><dd data-zh="查看公开的公交时刻表。">Read a public bus timetable.</dd></div>
+            <div><dt data-zh="Ⅱ 暂停">Ⅱ Ask first</dt><dd data-zh="发送出游方案或付款前，先等人确认。">Wait for approval before sending the plan or paying.</dd></div>
+            <div><dt data-zh="× 拦下">× Block</dt><dd data-zh="禁止公开朋友的住址。">Keep a friend’s home address private.</dd></div>
+          </dl>
+        </figure>
+      </div>
     </section>
 
     <section class="wrap agent-section" id="team" data-nav="Team" data-nav-zh="小队">
-      <h2 data-zh="三个助手，能查出错吗？">Can three helpers catch one mistake?</h2>
+      <h2 data-zh="一条新通知改了计划">One new notice changes the plan</h2>
       <div class="agent-board team-board">
-        <div id="team-roles" class="team-roles"></div>
-        <div class="team-desk">
-          <div class="team-note" id="team-note">
-            <span class="team-stamp" id="team-stamp" aria-hidden="true"></span>
-            <p id="team-stage" class="agent-kicker"></p>
-            <h3 id="team-title"></h3>
-            <p id="team-copy"></p>
+        <div class="team-stage" data-lab-scroll-stage>
+          <div id="team-roles" class="team-roles"></div>
+          <div class="team-desk">
+            <div class="team-note" id="team-note">
+              <span class="team-stamp" id="team-stamp" aria-hidden="true"></span>
+              <p id="team-stage" class="agent-kicker"></p>
+              <h3 id="team-title"></h3>
+              <p id="team-copy"></p>
+            </div>
+            <p id="team-feedback" role="status" aria-atomic="true"></p>
+            <div id="team-announcement" class="agent-sr" role="status" aria-atomic="true" data-noread></div>
           </div>
-          <p id="team-feedback" role="status" aria-atomic="true"></p>
-          <div id="team-announcement" class="agent-sr" role="status" aria-atomic="true" data-noread></div>
+        </div>
+        <div class="team-panel" data-lab-scroll-panel>
+          <div class="slider-control">
+            <label for="team-timeline" data-zh="小队交接进度">Team handoff</label>
+            <output for="team-timeline" id="team-position"></output>
+            <input id="team-timeline" type="range" min="0" max="4" value="0" aria-describedby="team-hint">
+          </div>
+          <p class="agent-hint" id="team-hint" data-zh="拖到审核员的通知，再往回看旧博客。比较上面的日期。">Slide to the checker’s notice, then back to the old blog. Compare their dates.</p>
           <div id="team-controls" class="agent-actions" role="group" aria-labelledby="team-title"></div>
-          <button type="button" class="agent-button quiet" id="team-reset" data-zh="重置小队">Reset team</button>
+          <button type="button" class="agent-button quiet" id="team-reset" data-zh="回到最初方案">Reset team</button>
         </div>
       </div>
-      <details class="agent-note">
-        <summary data-zh="遇到卡住的智能体，怎么办？">What if an agent gets stuck?</summary>
-        <p data-zh="它可能用错日期、编造消息，或反复做同一步。试着核对来源，并设置停止条件。">An agent can assume the wrong date, invent a fact, or repeat a step. Check sources and set a stopping rule.</p>
-        <p data-zh="让审核员用独立的来源核对。几位助手互相同意，也可能一起出错。">Give the checker an independent source. Several helpers can agree and still be wrong.</p>
-      </details>
+      <div class="explain">
+        <div class="explain-copy">
+          <h3 data-zh="用另一条来源核对">Give the checker a different source</h3>
+          <p data-zh="交接就是把结果传给下一位助手。分工能让每位助手专心做好一件事。几位助手也可能照搬同一条旧消息。">A handoff passes a result to the next helper. Separate roles let each helper focus. Several helpers can still pass along the same stale fact.</p>
+          <p data-zh="去年的博客写下午 5 点闭馆。本周正式通知写中午闭馆。所以下午 2 点改成上午 11 点。">Last year’s blog says the library closes at 5 p.m. This Saturday’s notice says noon. Move the pickup from 2 p.m. to 11 a.m.</p>
+          <p data-zh="确认开放时间后，还得问图书馆能不能借到投影仪。资料核查工具也可以用相同办法，让另一位助手对照原始资料。">Opening hours are confirmed. Projector availability still needs a person to check. Research tools can also have a checker compare a draft against original sources.</p>
+          <a class="lesson-source" href="https://www.anthropic.com/research/building-effective-agents#workflow-evaluator-optimizer" data-zh="Anthropic：用审核反馈改进结果">Anthropic · Revising with feedback</a>
+        </div>
+        <figure class="explain-diagram">
+          <figcaption data-zh="一次交接怎样改变方案">How a handoff changes the plan</figcaption>
+          <ol class="diagram-flow">
+            <li data-zh="规划员：下午 2 点取投影仪">Planner · Pickup at 2 p.m.</li>
+            <li data-zh="资料员：找到去年的博客">Researcher · Finds last year’s blog</li>
+            <li data-zh="审核员：用本周正式通知核对">Checker · Checks this week’s official notice</li>
+            <li data-zh="规划员：改到上午 11 点，请人确认能否借到">Planner · Moves pickup to 11 a.m. and asks about availability</li>
+          </ol>
+        </figure>
+      </div>
     </section>
 
     <section class="wrap agent-section" id="field" data-nav="In the wild" data-nav-zh="真实案例">
-      <h2 data-zh="从迷宫到火星">From a maze to Mars</h2>
+      <h2 data-zh="火星上的一次真实绕行">A real detour on Mars</h2>
       <div class="field-grid">
-        <figure class="agent-board field-photo">
-          <img src="ai-agents/perseverance.jpg" width="3840" height="2160" loading="lazy" alt="NASA’s Perseverance rover beside the rock nicknamed Rochette." data-zh-alt="NASA 毅力号火星车停在昵称为罗谢特的岩石旁。">
-          <figcaption>
-            <p data-zh="毅力号在火星上拍的自拍照。先找找它的轮子，再看看周围的岩石。">Perseverance took this selfie on Mars. Spot its wheels, then look at the rocks around them.</p>
-            <small><a href="https://commons.wikimedia.org/wiki/File:PIA24836_Perseverance%27s_Selfie_at_Rochette.jpg" data-zh="NASA／JPL-Caltech · 维基共享资源">NASA/JPL-Caltech · Wikimedia Commons</a> · <a href="https://commons.wikimedia.org/wiki/Template:PD-USGov-NASA" data-zh="美国公有领域">U.S. public domain</a></small>
-          </figcaption>
-        </figure>
-        <div class="agent-board field-copy">
-          <h3 id="mars-guess-title" data-zh="岩石挡路。毅力号会怎么做？">A rock blocks the way. What will Perseverance do?</h3>
-          <div id="mars-choices" class="agent-actions" role="group" aria-labelledby="mars-guess-title"></div>
-          <p id="mars-hint" role="status"></p>
-          <details id="rover-video">
-            <summary class="agent-button primary" data-zh="打开 NASA／JPL 视频">Open the NASA/JPL clip</summary>
-            <div id="rover-player"></div>
-            <details class="field-answer">
-              <summary data-zh="看看火星车怎么选">Reveal the rover’s choice</summary>
-              <p data-zh="车前的线条是待选路线。小车根据相机拍到的地形，绕开了画面左侧的岩石。">Lines fan out ahead of the rover as it checks possible routes. It uses camera images to steer around the rock at center-left.</p>
-              <p data-zh="工程师设定目的地。那块岩石约 35 厘米宽，跟书包差不多。">Engineers set the destination. The rock is about 35 centimeters across, roughly the width of a backpack.</p>
-            </details>
-            <p class="media-credit" data-zh="NASA／JPL-Caltech · 根据火星车数据制作的无声动画">NASA/JPL-Caltech · Silent animation made from rover data</p>
-            <a href="https://www.youtube.com/watch?v=DTNRc2N1vbg" data-zh="在 YouTube 观看">Watch on YouTube</a>
-          </details>
-          <a href="https://science.nasa.gov/resource/perseverance-autonav-avoids-a-boulder/" data-zh="在 NASA 官网观看或阅读说明">Watch or read on NASA’s site</a>
-          <h3 data-zh="屏幕里的助手">An agent on a screen</h3>
-          <p data-zh="OpenAI 在 2025 年举过一个例子：助手查日历和新闻，为会议准备资料。">In a 2025 example, an OpenAI agent uses a calendar and news to prepare for meetings.</p>
-          <p data-zh="权限决定这类助手可以使用哪些工具、查阅哪些资料。">Permissions determine which tools and information an agent can access.</p>
-          <a href="https://openai.com/index/introducing-chatgpt-agent/" data-zh="查看 OpenAI 2025 年发布的示例">See OpenAI’s 2025 launch example</a>
+        <div class="agent-board field-video" data-lab-scroll-stage>
+          <figure>
+            <video id="rover-video" src="ai-agents/perseverance-autonav.mp4" controls playsinline preload="metadata" width="640" height="360" aria-describedby="video-caption" aria-label="Perseverance AutoNav Avoids a Boulder"></video>
+            <figcaption id="video-caption" data-zh="播放或拖动进度条。留意画面左侧的石块和车前扇形展开的候选路线。">Play or scrub the clip. Look for the rock on the left and the routes fanning out ahead.</figcaption>
+          </figure>
+          <div class="field-media-info">
+            <p id="rover-video-error" role="status" hidden></p>
+            <small class="media-credit" data-noread data-zh="NASA／JPL-Caltech · 根据火星车数据制作的无声动画">NASA/JPL-Caltech · Silent animation made from rover data</small>
+            <div class="media-links">
+              <a href="https://science.nasa.gov/resource/perseverance-autonav-avoids-a-boulder/" data-zh="在 NASA 官网观看或阅读说明">Watch or read on NASA’s site</a>
+              <a href="https://www.youtube.com/watch?v=DTNRc2N1vbg" data-zh="在 YouTube 观看">Watch on YouTube</a>
+            </div>
+          </div>
+        </div>
+        <div class="agent-board field-photo" data-lab-scroll-panel>
+          <figure>
+            <img src="ai-agents/perseverance.jpg" width="3840" height="2160" loading="lazy" alt="NASA’s Perseverance rover beside the rock nicknamed Rochette." data-zh-alt="NASA 毅力号火星车停在昵称为罗谢特的岩石旁。">
+            <figcaption data-zh="毅力号在火星上拍的自拍照。找找它的轮子，再看看周围的岩石。">Perseverance took this selfie on Mars. Spot its wheels, then look at the rocks around them.</figcaption>
+          </figure>
+          <div class="field-media-info">
+            <small class="media-credit" data-noread><a href="https://commons.wikimedia.org/wiki/File:PIA24836_Perseverance%27s_Selfie_at_Rochette.jpg" data-zh="NASA／JPL-Caltech · 维基共享资源">NASA/JPL-Caltech · Wikimedia Commons</a> · <a href="https://commons.wikimedia.org/wiki/Template:PD-USGov-NASA" data-zh="美国公有领域">U.S. public domain</a></small>
+          </div>
         </div>
       </div>
+      <div class="explain">
+        <div class="explain-copy">
+          <h3 data-zh="从相机画面到安全路线">From camera images to a safe drive</h3>
+          <p data-zh="2023 年 7 月，毅力号绕过一块约 35 厘米宽的石头，差不多有书包那么宽。视频用那次行驶的数据制作，并加快了播放速度。">In July 2023, Perseverance steered around a rock about 35 centimeters wide, roughly backpack width. The clip speeds up data from that drive.</p>
+          <p data-zh="工程师设定目的地。车载自动导航系统用相机图像绘制地形。它再检查候选路线是否安全。">Engineers set the destination. AutoNav is the rover’s onboard navigation system. It maps terrain from camera images, then checks possible paths for hazards.</p>
+          <p data-zh="奥利维耶·图佩参与开发了毅力号自动导航。张荣桥是中国首次火星探测任务天问一号的总设计师。">Olivier Toupet helped develop Perseverance’s navigation system. Zhang Rongqiao was chief designer of China’s Tianwen-1 mission.</p>
+          <p data-zh="2021 年，祝融号在火星乌托邦平原南部着陆。它也用相机绘制地形，帮助规划路线。">In 2021, Zhurong landed in southern Utopia Planitia on Mars. It also used camera images to map terrain for route planning.</p>
+          <a class="lesson-source" href="https://www-robotics.jpl.nasa.gov/who-we-are/people/olivier_toupet/" data-zh="NASA 喷气推进实验室：奥利维耶·图佩">NASA JPL · Olivier Toupet</a>
+          <a class="lesson-source" href="https://www.cnsa.gov.cn/n6758968/n6758974/c6841258/content.html" data-zh="国家航天局：张荣桥">China National Space Administration · Zhang Rongqiao</a>
+          <a class="lesson-source" href="https://english.aircas.ac.cn/newsroom/re/202504/t20250403_909441.html" data-zh="中国科学院空天信息创新研究院：祝融号导航">Chinese Academy of Sciences · Zhurong navigation</a>
+        </div>
+        <figure class="explain-diagram">
+          <figcaption data-zh="毅力号自动导航：看、算、开">AutoNav · See, plan, drive</figcaption>
+          <ol class="diagram-flow">
+            <li data-zh="看：导航相机拍下岩石">See · Navigation cameras image the rock</li>
+            <li data-zh="算：车载电脑比较眼前约 6 米长的候选路线">Plan · The onboard computer checks candidate paths about 6 meters long</li>
+            <li data-zh="开：车轮沿安全路线绕行，再看前面的地形">Drive · The rover skirts the rock and checks the terrain ahead</li>
+          </ol>
+        </figure>
+      </div>
+      <details class="agent-note">
+        <summary data-zh="深入一点：屏幕里的智能体">Go deeper · An agent on a screen</summary>
+        <p data-zh="OpenAI 在 2025 年举过一个例子：助手查日历和新闻，为会议准备资料。它能用哪些工具，取决于授权。">In a 2025 OpenAI example, an agent uses a calendar and news to prepare for meetings. Its permissions govern which tools it can use.</p>
+        <a class="lesson-source" href="https://openai.com/index/introducing-chatgpt-agent/" data-zh="查看 OpenAI 2025 年发布的示例">See OpenAI’s 2025 launch example</a>
+      </details>
     </section>
+
 
     <section class="wrap agent-section" id="review" data-nav="Quiz" data-nav-zh="测验">
       <h2 data-zh="任务复盘">Mission debrief</h2>

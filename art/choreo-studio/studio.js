@@ -43,40 +43,29 @@
     audience:t('Audience view','观众席视角'), overhead:t('Overhead view','俯视图'),
     timeline:t('Eight-count timeline','八拍时间轴'), stageMarks:t('Dancer marks on the floor','舞者的地面站位'),
     views:t('Stage view','舞台视角'),
-    audienceTip:t('Watch how the same move looks on different dancers.','看看不同舞者做同一个动作时的样子。'),
+    audienceTip:t('Watch how an arm wave travels from pair to pair.','留意手臂波浪怎样在各组之间传递。'),
     overheadTip:t('Each number is a dancer. The dashes lead to their next spot.','每个编号代表一位舞者。虚线通往下一拍的站位。'),
-    introTip:t('Watch which pair lifts first.','留意哪一组先抬手。'),
-    leftPair:t('Dancers 1 and 2 lift on count 2.','第 2 拍，1 号和 2 号舞者抬手。'),
-    rightPair:t('Dancers 3 and 4 echo on count 4.','第 4 拍，3 号和 4 号舞者接上。'),
-    bothPairs:t('All four lift on count 2.','第 2 拍，四位舞者同时抬手。'),
+    challengeView:t('Watch for changes in the arms, feet or height.','留意手臂、脚步或身体高度的变化。'),
     count:t('Count {n}','第 {n} 拍'),
     countMove:t('Count {n}, {move}','第 {n} 拍，{move}'),
     dancer:t('Dancer {n}','{n} 号舞者'),
     editCount:t('Pick a move for count {n}.','给第 {n} 拍选个动作。'),
-    spaceCount:t('Move the floor marks on count {n}. Their shape is the formation.','给第 {n} 拍换个站位。站位组成的形状叫队形。'),
-    replayTogether:t('▶ Watch them move together','▶ 看大家一起跳'),
-    replayRipple:t('▶ Watch the ripple again','▶ 再看一遍波浪'),
-    watch:t('Here comes your test. Watch the arms.','来看看猜得怎么样。留意手臂。'),
-    know:t('You spotted it! The second pair echoes two counts later. That’s a canon.','猜对了！第二组晚两拍接上。这样的接力叫卡农。'),
-    surprise:t('There’s the ripple! The second pair echoes two counts later. That’s a canon.','波浪传过去了！第二组晚两拍接上。这叫卡农。'),
-    together:t('Everyone lifts together this time. That’s called unison.','这次大家同时抬手。这叫齐舞。'),
-    timingCanon:t('That’s a canon. Each pair repeats the moves two counts after the last pair.','这叫卡农。后一组晚两拍重复前一组的动作。'),
-    timingUnison:t('That’s unison. Everyone does the same move at the same time.','这叫齐舞。大家同时做同一个动作。'),
+    spaceCount:t('Drag a number to move a dancer on count {n}.','拖动编号，给第 {n} 拍的舞者换个站位。'),
+    timingCanon:t('In a canon, each pair echoes the moves after a delay.','卡农是各组错开时间，接力重复动作。'),
+    timingUnison:t('In unison, every dancer does the same move at once.','齐舞时，大家同时做同一个动作。'),
+    delayBeats:t('{n} beats','{n} 拍'), delayBeat:t('1 beat','1 拍'),
     rate:t('{bpm} beats per minute · {time} seconds for eight counts','每分钟 {bpm} 拍 · 八拍用时 {time} 秒'),
     routeStill:t('The spots match on every count. Try a new shape on one count.','每拍的站位都一样。选一拍，换个队形试试。'),
     routeClear:t('The floor marks have room along the whole loop.','整个循环里，地面站位之间都有空隙。'),
     routeWarning:t('Dancers {first} and {second} get close from count {a} to {b}.','从第 {a} 拍到第 {b} 拍，{first} 号和 {second} 号靠得太近。'),
-    pathStart:t('Can the two middle dancers pass each other? Tap a guess to test it.','中间两位舞者能错开吗？点一个猜想，试试看。'),
-    pathTesting:t('Watch the two middle dancers.','留意中间两位舞者。'),
-    pathMeet:t('You spotted it! They pass the same spot together. Try a V on count 2.','猜对了！两人同时经过同一个点。在第 2 拍试试 V 形。'),
-    pathMiss:t('They meet halfway! Their paths reach the same spot together. Try a V on count 2.','他们半路相遇了！两条路线同时经过同一个点。在第 2 拍试试 V 形。'),
-    canonOpen:t('Tap “Send a ripple.” See when the next pair lifts.','点“接力跳”，留意下一组何时抬手。'),
+    pathExample:t('Scrub halfway to see where the marks meet. Then change a spot on count 2.','把滑块拉到一半，看站位在哪里相遇。再换一下第 2 拍的站位。'),
+    canonOpen:t('Increase the delay and watch the second pair follow.','拉大间隔，看看第二组怎样接上。'),
     canonWaves:t('Use Arm wave on just one count. Then each echo is easy to see.','只在一拍放手臂波浪，这样更容易看清接力。'),
-    canonPass:t('★ Ripple made. Each pair starts two counts later.','★ 波浪传起来了！每组晚两拍接上。'),
+    canonPass:t('★ Ripple made. The second pair echoes the lift.','★ 波浪传起来了！第二组接着抬手。'),
     pathOpen:t('Give the dancers a new formation on a different count.','在另一拍给舞者换个新队形。'),
     pathRetry:t('Two marks get close. Find the crowded route or move one dancer.','两个站位靠得太近。找出拥挤的路线，或挪动一位舞者。'),
     pathPass:t('★ Smooth crossing. The floor marks have room throughout the loop.','★ 顺利换位！整个循环里，地面站位之间都有空隙。'),
-    levelOpen:t('Choose a height. Then pick another count and try the other height.','先选一个高度。再选另一拍，试试另一个高度。'),
+    levelOpen:t('Set a count to low. Pick another count and set it to high.','选一拍设成低位。再选另一拍设成高位。'),
     levelPass:t('★ Three levels! Play the dance and watch it rise and fall.','★ 三个高度都用上了！播放舞段，看看身体高度的起伏。'),
     lowPreview:t('Low level makes the body drop. Think of a coaster dipping.','低位让身体下沉，就像过山车向下俯冲。'),
     highPreview:t('High level makes the body rise. Think of a coaster climbing.','高位让身体抬高，就像过山车往上爬。'),
@@ -129,22 +118,21 @@
       const marks = formation(shape, n);
       if (preset === 'paths' && i === 1) [marks[1], marks[2]] = [marks[2], marks[1]];
       const level = preset ? 'middle' : i === 4 ? 'low' : i === 5 ? 'high' : 'middle';
-      return {move:preset === 'demo' && i !== 1 ? 'hold' : moves[i],
-        level, facing:'front', shape:preset === 'paths' && i === 1 ? null : shape, marks};
+      return {move:moves[i], level, facing:'front', shape:preset === 'paths' && i === 1 ? null : shape, marks};
     });
   }
 
-  const demo = phrase(4, 'demo');
-  const editor = {open:false, panel:'moves', view:'audience', count:0, dancer:0, n:4,
-    phrase:phrase(4), timing:'canon', mirror:false, track:1, slow:false, sound:false, soundFailed:false,
-    guess:null, introStatus:null, compared:false, challenge:null, pathGuess:null, pathTested:false,
-    frozen:null, notice:null, poseNote:null};
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const editor = {panel:'timing', view:'audience', count:reduce.matches ? 3 : 0, dancer:0, n:4,
+    phrase:phrase(4), delay:2, mirror:false, track:1, slow:false, sound:false, soundFailed:false,
+    challenge:null, frozen:null, travel:0, notice:null, poseNote:null};
   const rehearsal = {count:0, finished:false, noVoice:false};
   const stars = new Set();
   let savedDance = null;
 
   const stage = $('#stageCanvas'), solo = $('#soloCanvas'), stageBox = $('#stageBox');
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const previewAllowed = {studio:true, solo:true};
+  const inView = {studio:false, solo:false};
   let running = null, drag = null;
   let crossings = [];
 
@@ -165,8 +153,10 @@
 
   function goToCount(count) {
     pause();
+    previewAllowed.studio = false;
     editor.count = count;
     editor.frozen = null;
+    editor.travel = 0;
     editor.poseNote = null;
     editor.notice = null;
     render();
@@ -313,37 +303,43 @@
   function refreshEdit(notice = null) {
     crossings = allCounts.map(crossingAt);
     editor.frozen = null;
+    editor.travel = 0;
     editor.notice = notice;
     render();
   }
 
-  function dancers(i, fraction, moving) {
-    const beats = editor.open ? editor.phrase : demo;
+  function dancers(i, fraction, moving, travel) {
+    const beats = editor.phrase;
     const from = beats[i].marks, to = beats[mod(i + 1)].marks;
-    const ease = moving && !reduce.matches ? fraction * fraction * (3 - 2 * fraction) : 0;
     return from.map((mark, index) => {
-      const offset = editor.timing === 'canon' ? Math.floor(index / 2) * 2 : 0;
-      const beat = beats[mod(i - offset)];
-      const x = mark.x + (to[index].x - mark.x) * ease;
-      const y = mark.y + (to[index].y - mark.y) * ease;
+      const step = i + fraction - Math.floor(index / 2) * editor.delay;
+      const count = Math.floor(step);
+      const beat = beats[mod(count)];
+      const x = mark.x + (to[index].x - mark.x) * travel;
+      const y = mark.y + (to[index].y - mark.y) * travel;
       const mirror = editor.mirror && mark.x > .5;
       const facing = mirror ? ({left:'right', right:'left'}[beat.facing] || beat.facing) : beat.facing;
       return {index, x, y, from:mark, to:to[index], move:beat.move, level:beat.level, facing, mirror,
-        phase:!moving || reduce.matches ? .53 : fraction,
-        previous:moving && !reduce.matches ? beats[mod(i - offset - 1)] : null};
+        phase:step - count,
+        previous:moving && !reduce.matches ? beats[mod(count - 1)] : null};
     });
   }
 
-  function drawStudio(fraction = 0, moving = false) {
+  function drawStudio(fraction, moving, count, travel) {
     const overhead = editor.view === 'overhead';
     ChoreoStage.draw(stage, {overhead, beat:moving && fraction < .15 && !reduce.matches,
-      dancers:dancers(editor.count, fraction, moving), selected:editor.dancer, intro:!editor.open,
-      warning:overhead && (editor.challenge !== 'paths' || editor.pathTested) ? crossings[editor.count] : null});
+      dancers:dancers(count, fraction, moving, travel), selected:editor.dancer,
+      highlight:!reduce.matches, warning:overhead ? crossings[count] : null});
+  }
+
+  function drawPlayback(fraction, count) {
+    const motion = !reduce.matches;
+    drawStudio(motion ? fraction : .53, motion, count, motion ? fraction * fraction * (3 - 2 * fraction) : 0);
   }
 
   function drawPaused() {
-    if (editor.frozen == null) drawStudio();
-    else drawStudio(editor.frozen, true);
+    if (editor.frozen == null) drawStudio(.53, false, editor.count, editor.travel);
+    else drawPlayback(editor.frozen, editor.count);
   }
 
   function drawSolo(fraction = 0, moving = false) {
@@ -353,16 +349,16 @@
   }
 
   function updateCounts() {
+    const playhead = running?.kind === 'studio' ? running.count : editor.count;
     counts.forEach((b, i) => {
       const move = M[editor.phrase[i].move];
       words(b.lastElementChild, move.short);
-      b.disabled = editor.challenge === 'paths' && !editor.pathTested;
       b.setAttribute('aria-label', Lab.fmt(copy.countMove, {n:i + 1, move:L(move.name)}));
-      if (i === editor.count) b.setAttribute('aria-current', 'step');
+      if (i === playhead) b.setAttribute('aria-current', 'step');
       else b.removeAttribute('aria-current');
-      b.classList.toggle('is-beat', i === editor.count && running?.kind === 'studio');
+      b.classList.toggle('is-beat', i === playhead && running?.kind === 'studio');
     });
-    words($('#stageCount'), copy.count, {n:editor.count + 1});
+    words($('#stageCount'), copy.count, {n:playhead + 1});
   }
 
   function hasTravel() {
@@ -376,11 +372,10 @@
     if (editor.challenge === 'canon') {
       const waves = editor.phrase.filter(beat => beat.move === 'wave').length;
       if (waves !== 1) return copy.canonWaves;
-      return editor.timing === 'canon' ? copy.canonPass : copy.canonOpen;
+      return editor.delay > 0 ? copy.canonPass : copy.canonOpen;
     }
     if (editor.challenge === 'paths') {
-      if (!editor.pathTested) return editor.pathGuess ? copy.pathTesting : copy.pathStart;
-      if (crossings[0] && !editor.phrase[1].shape) return editor.pathGuess === 'meet' ? copy.pathMeet : copy.pathMiss;
+      if (crossings[0] && editor.phrase[1].shape === null) return copy.pathExample;
       if (crossings.some(Boolean)) return copy.pathRetry;
       return hasTravel() ? copy.pathPass : copy.pathOpen;
     }
@@ -393,50 +388,31 @@
   function render() {
     const isStudio = running?.kind === 'studio';
     const isPractice = running?.kind === 'solo';
+    const spokenPractice = isPractice && !running.preview;
     const overhead = editor.view === 'overhead';
     const beat = editor.phrase[editor.count];
     const activeFeedback = challengeFeedback();
-    const pathPending = editor.challenge === 'paths' && !editor.pathTested;
-    const showLevelTrial = editor.challenge === 'levels';
-    $('#introPanel').hidden = editor.open;
-    $('#editorPanel').hidden = !editor.open;
-    $('#transport').hidden = !editor.open;
-    $('#timeline').hidden = !editor.open;
     $('#audienceEdge').hidden = !overhead;
-    $('#stageMarks').hidden = !overhead || isStudio || pathPending;
-    $('#play').disabled = pathPending && !isStudio;
-    $('#pathGuess').hidden = !pathPending;
-    $('#spaceTools').hidden = pathPending;
-    $('#spacingTools').hidden = pathPending;
-    $('#levelQuick').hidden = !showLevelTrial;
-    ['#moves','#moreMoves','#poseTools'].forEach(id => { $(id).hidden = showLevelTrial; });
-    $$('[data-quick-level]').forEach(b => pressed(b, b.dataset.quickLevel === beat.level));
-    $$('[data-path-guess]').forEach(b => pressed(b, b.dataset.pathGuess === editor.pathGuess));
+    $('#stageMarks').hidden = !overhead || isStudio || editor.travel !== 0;
+    $('#openingTiming').hidden = editor.panel !== 'timing';
     $$('[data-panel]').forEach(b => {
       const active = b.dataset.panel === editor.panel;
       pressed(b, active);
       $('#' + b.dataset.panel + 'Panel').hidden = !active;
     });
     $$('[data-view]').forEach(b => pressed(b, b.dataset.view === editor.view));
-    $$('[data-guess]').forEach(b => pressed(b, b.dataset.guess === editor.guess));
-    $$('[data-timing]').forEach(b => pressed(b, b.dataset.timing === editor.timing));
+    $$('[data-delay]').forEach(b => pressed(b, Number(b.dataset.delay) === editor.delay));
     pressed($('#mirror'), editor.mirror);
-    $('#mirrorNote').hidden = !editor.mirror;
     pressed($('#slow'), editor.slow);
     pressed($('#sound'), editor.sound);
     words($('#play'), isStudio ? copy.pause : copy.play);
     words($('#sound'), editor.soundFailed ? copy.soundUnavailable : editor.sound ? copy.soundOn : copy.soundOff);
     words($('#viewLabel'), overhead ? copy.overhead : copy.audience);
-    const introCaption = editor.count === 1 ? editor.timing === 'canon' ? copy.leftPair : copy.bothPairs :
-      editor.count === 3 && editor.timing === 'canon' ? copy.rightPair : copy.introTip;
-    words($('#stageCaption'), overhead ? copy.overheadTip : editor.open ? copy.audienceTip : introCaption);
+    const audienceCaption = editor.challenge || editor.panel === 'moves' ? copy.challengeView : copy.audienceTip;
+    words($('#stageCaption'), overhead ? copy.overheadTip : audienceCaption);
     $('#views').setAttribute('aria-label', L(copy.views));
     $('#stageMarks').setAttribute('aria-label', L(copy.stageMarks));
     $('#timeline').setAttribute('aria-label', L(copy.timeline));
-    $('#introNote').hidden = !editor.introStatus;
-    if (editor.introStatus) words($('#introNote'), copy[editor.introStatus]);
-    $('#compare').hidden = !editor.compared;
-    words($('#compare'), isStudio ? copy.pause : editor.timing === 'canon' ? copy.replayTogether : copy.replayRipple);
     updateCounts();
     words($('#editCount'), copy.editCount, {n:editor.count + 1});
     words($('#spaceCount'), copy.spaceCount, {n:editor.count + 1});
@@ -448,13 +424,15 @@
     $('#facing').value = beat.facing;
     $('#track').value = editor.track;
     $('#cast').value = editor.n;
-    $('#moveNote').hidden = showLevelTrial && !editor.poseNote;
     words($('#moveNote'), editor.poseNote === 'low' ? copy.lowPreview : editor.poseNote === 'high' ? copy.highPreview : M[beat.move].tip);
-    words($('#timingNote'), editor.timing === 'canon' ? copy.timingCanon : copy.timingUnison);
+    updateRange('delay', 'delayValue', editor.delay, editor.delay === 1 ? L(copy.delayBeat) :
+      Lab.fmt(copy.delayBeats, {n:editor.delay}));
+    updateRange('travel', 'travelValue', editor.travel * 100, Math.round(editor.travel * 100) + '%');
+    words($('#timingNote'), editor.delay ? copy.timingCanon : copy.timingUnison);
     const bpm = currentBpm();
     words($('#rate'), copy.rate, {bpm, time:(480 / bpm).toFixed(1)});
     const crossing = crossings[editor.count] ? editor.count : crossings.findIndex(Boolean);
-    $('#repairPath').hidden = !(editor.challenge === 'paths' && editor.pathTested && crossings[0] && !editor.phrase[1].shape);
+    $('#repairPath').hidden = !(editor.challenge === 'paths' && crossings[0] && !editor.phrase[1].shape);
     $('#findCrossing').hidden = crossing < 0;
     if (crossing >= 0) {
       const [first, second] = crossings[crossing].pair.map(index => index + 1);
@@ -493,7 +471,7 @@
       img.alt = Lab.lang === 'zh' ? img.dataset.altZh : img.dataset.altEn;
     });
     updatePractice();
-    words($('#practice'), isPractice ? copy.stop : rehearsal.finished ? copy.again : copy.practice);
+    words($('#practice'), spokenPractice ? copy.stop : rehearsal.finished ? copy.again : copy.practice);
     $('#voiceNote').hidden = !rehearsal.noVoice;
     words($('#voiceNote'), copy.voiceUnavailable);
     if (!isStudio) drawPaused();
@@ -503,6 +481,16 @@
   function updatePractice() {
     words($('#soloCount'), copy.count, {n:rehearsal.count + 1});
     words($('#practiceCue'), copy.countCue, {n:rehearsal.count + 1, cue:L(M[editor.phrase[rehearsal.count].move].cue)});
+    updateRange('practiceSeek', 'practiceValue', rehearsal.count + 1, Lab.fmt(copy.count, {n:rehearsal.count + 1}));
+  }
+
+  function updateRange(id, output, value, label) {
+    const input = $('#' + id);
+    input.value = value;
+    input.setAttribute('aria-valuetext', label);
+    const readout = $('#' + output);
+    const display = id === 'practiceSeek' ? String(value) : label;
+    if (readout.textContent !== display) readout.textContent = display;
   }
 
   function currentBpm() { return tracks[editor.track].bpm * (editor.slow ? .5 : 1); }
@@ -582,25 +570,26 @@
     }, 850);
   }
 
-  function start(kind, startAt = 0, {length, finish, intent} = {}) {
+  function start(kind, startAt = 0, {length, finish, preview = false} = {}) {
     pause();
-    if (kind === 'studio') prepareSound();
-    else {
+    if (!preview) previewAllowed[kind] = false;
+    if (kind === 'studio') {
+      if (!preview) prepareSound();
+      editor.frozen = null;
+      editor.travel = 0;
+      editor.count = startAt;
+    } else {
       rehearsal.count = startAt;
       rehearsal.noVoice = false;
       rehearsal.finished = false;
     }
-    if (kind === 'studio') {
-      editor.frozen = null;
-      editor.count = startAt;
-    }
-    const session = {kind, startAt, last:kind === 'solo' ? 0 : -1, fraction:0,
-      scheduled:0, length:length ?? (kind === 'solo' ? 8 - startAt : Infinity), finish, intent,
-      start:performance.now() + (kind === 'studio' && editor.sound ? 75 : 0),
+    const session = {kind, startAt, count:startAt, last:kind === 'solo' && !preview ? 0 : -1, fraction:0,
+      scheduled:0, length:length ?? (kind === 'solo' && !preview ? 8 - startAt : Infinity), finish, preview,
+      start:performance.now() + (kind === 'studio' && editor.sound && !preview ? 75 : 0),
       span:kind === 'studio' ? 60000 / currentBpm() : 1180, frame:0};
     running = session;
     render();
-    if (kind === 'solo') {
+    if (kind === 'solo' && !preview) {
       Lab.unhalt?.();
       speakCount(startAt);
       drawSolo();
@@ -608,16 +597,19 @@
     session.frame = requestAnimationFrame(tick);
   }
 
-  function pause(completed = false) {
+  function pause({keepPreview = false, keepFrame = false} = {}) {
     if (!running) return;
     const session = running;
     running = null;
     cancelAnimationFrame(session.frame);
+    if (!keepPreview) previewAllowed[session.kind] = false;
     if (session.kind === 'studio') {
-      editor.frozen = editor.view === 'audience' ? session.fraction : null;
-      if (!completed && session.intent === 'path') editor.pathGuess = null;
-      silence();
-    } else {
+      if (keepFrame) {
+        editor.count = session.count;
+        editor.frozen = editor.view === 'audience' ? session.fraction : null;
+      }
+      if (!session.preview) silence();
+    } else if (!session.preview) {
       Lab.stopSpeech();
     }
   }
@@ -628,13 +620,13 @@
     const elapsed = (now - s.start) / s.span;
     const whole = Math.floor(elapsed);
     if (whole >= s.length) {
-      pause(true);
-      if (s.kind === 'solo') rehearsal.finished = true;
+      pause({keepFrame:true});
+      if (s.kind === 'solo' && !s.preview) rehearsal.finished = true;
       s.finish?.();
       render();
       return;
     }
-    if (s.kind === 'studio') {
+    if (s.kind === 'studio' && !s.preview) {
       if (s.scheduled < whole) s.scheduled = whole;
       while (s.scheduled < s.length && s.start + s.scheduled * s.span <= now + 88) {
         soundBeat((s.startAt + s.scheduled) % 8, s.start + s.scheduled * s.span, now, s.span);
@@ -648,58 +640,59 @@
       if (newBeat) {
         s.last = whole;
         if (s.kind === 'studio') {
-          editor.count = count;
-          render();
+          s.count = count;
+          updateCounts();
         } else {
           rehearsal.count = count;
           updatePractice();
-          speakCount(count);
+          if (!s.preview) speakCount(count);
         }
       }
       if (newBeat || !reduce.matches) {
-        if (s.kind === 'studio') drawStudio(s.fraction, true);
+        if (s.kind === 'studio') drawPlayback(s.fraction, count);
         else drawSolo(s.fraction, true);
       }
     }
     if (running === s) s.frame = requestAnimationFrame(tick);
   }
 
-  function playDemo(timing) {
-    editor.timing = timing;
-    editor.introStatus = 'watch';
-    start('studio', 0, {length:4, finish() {
-      editor.compared = true;
-      editor.introStatus = timing === 'unison' ? 'together' : editor.guess === 'ripple' ? 'know' : 'surprise';
-      editor.count = timing === 'unison' ? 1 : 3;
+  function setDelay(delay) {
+    editor.delay = delay;
+    if (running?.kind !== 'studio') {
       editor.frozen = null;
-    }});
+      const wave = editor.phrase.findIndex(beat => beat.move === 'wave');
+      if (wave >= 0) editor.count = wave;
+    }
+    render();
   }
 
   function pickPanel(panel) {
     pause();
-    editor.open = true;
+    previewAllowed.studio = false;
     editor.panel = panel;
     editor.frozen = null;
+    editor.travel = 0;
     editor.view = panel === 'space' ? 'overhead' : 'audience';
-    if (panel === 'space' && editor.challenge === 'paths' && !editor.pathTested) editor.count = 0;
     render();
   }
 
   function setChallenge(key) {
     pause();
     if (!savedDance) {
-      savedDance = {phrase:editor.phrase, n:editor.n, count:editor.open ? editor.count : 1,
-        dancer:editor.dancer, timing:editor.timing, mirror:editor.mirror, track:editor.track, slow:editor.slow,
+      savedDance = {phrase:editor.phrase, n:editor.n, count:editor.count,
+        dancer:editor.dancer, delay:editor.delay, mirror:editor.mirror, track:editor.track, slow:editor.slow,
         panel:editor.panel, view:editor.view};
     }
-    Object.assign(editor, {open:true, challenge:key, n:4, count:key === 'paths' ? 0 : 1,
-      dancer:0, phrase:phrase(4, key), timing:'unison', mirror:false, track:1, slow:false,
+    previewAllowed.studio = false;
+    Object.assign(editor, {challenge:key, n:4, count:key === 'paths' ? 0 : 1,
+      dancer:0, phrase:phrase(4, key), delay:0, mirror:false, track:1, slow:false,
       panel:key === 'paths' ? 'space' : key === 'canon' ? 'timing' : 'moves',
-      view:key === 'paths' ? 'overhead' : 'audience', pathGuess:null, pathTested:false, poseNote:null});
+      view:key === 'paths' ? 'overhead' : 'audience', poseNote:null});
     $$('#editorPanel details').forEach(detail => { detail.open = false; });
+    if (key === 'levels') $('#poseTools').open = true;
     resetPractice();
     refreshEdit();
-    focusStudio(key === 'paths' ? '[data-path-guess]' : key === 'canon' ? '[data-timing="canon"]' : '[data-quick-level]');
+    focusStudio({paths:'#travel', canon:'#delay', levels:'#level'}[key]);
   }
 
   function focusStudio(selector) {
@@ -710,39 +703,27 @@
   }
 
   $('#play').addEventListener('click', () => {
-    if (running?.kind === 'studio') { pause(); render(); return; }
+    if (running?.kind === 'studio') { pause({keepFrame:true}); render(); return; }
     start('studio', editor.count);
   });
   $('#sound').addEventListener('click', () => {
     editor.sound = !editor.sound;
     editor.soundFailed = false;
-    if (editor.sound) prepareSound();
+    if (editor.sound && running?.preview && running.kind === 'studio') start('studio', running.count);
+    else if (editor.sound) prepareSound();
     else silence();
     render();
-  });
-  $('#compare').addEventListener('click', () => {
-    if (running?.kind === 'studio') { pause(); render(); return; }
-    playDemo(editor.timing === 'canon' ? 'unison' : 'canon');
-  });
-  $$('[data-guess]').forEach(b => b.addEventListener('click', () => {
-    editor.guess = b.dataset.guess;
-    playDemo('canon');
-  }));
-  $('#openEditor').addEventListener('click', () => {
-    editor.count = 1;
-    pickPanel('moves');
-    $('[data-panel="moves"]').focus();
   });
   $$('[data-panel]').forEach(b => b.addEventListener('click', () => pickPanel(b.dataset.panel)));
   $$('[data-view]').forEach(b => b.addEventListener('click', () => {
     editor.view = b.dataset.view;
-    if (editor.view === 'overhead') editor.frozen = null;
+    editor.frozen = null;
+    editor.travel = 0;
     render();
   }));
-  $$('[data-timing]').forEach(b => b.addEventListener('click', () => {
-    editor.timing = b.dataset.timing;
-    const wave = editor.phrase.findIndex(beat => beat.move === 'wave');
-    start('studio', wave < 0 ? editor.count : wave, {length:5});
+  $('#delay').addEventListener('input', e => setDelay(Number(e.target.value)));
+  $$('[data-delay]').forEach(b => b.addEventListener('click', () => {
+    setDelay(Number(b.dataset.delay));
   }));
   $('#mirror').addEventListener('click', () => {
     editor.mirror = !editor.mirror;
@@ -751,22 +732,13 @@
   });
   $('#level').addEventListener('change', e => changeBeat('level', e.target.value));
   $('#facing').addEventListener('change', e => changeBeat('facing', e.target.value));
-  $$('[data-quick-level]').forEach(b => b.addEventListener('click', () => changeBeat('level', b.dataset.quickLevel)));
-  $$('[data-path-guess]').forEach(b => b.addEventListener('click', () => {
+  $('#travel').addEventListener('input', e => {
     pause();
-    editor.pathGuess = b.dataset.pathGuess;
+    editor.travel = Number(e.target.value) / 100;
+    editor.frozen = null;
     editor.view = 'overhead';
-    start('studio', 0, {length:1, intent:'path', finish() {
-      editor.pathTested = true;
-      const moveFocus = document.activeElement === b;
-      if (editor.panel !== 'space') return;
-      requestAnimationFrame(() => {
-        const pinned = window.matchMedia('(max-width: 550px) and (min-height: 660px)').matches;
-        $('#challengeGuide').scrollIntoView({block:pinned ? 'start' : 'nearest', behavior:'instant'});
-        if (moveFocus) $('#repairPath').focus({preventScroll:true});
-      });
-    }});
-  }));
+    render();
+  });
   $('#repairPath').addEventListener('click', () => {
     editor.view = 'overhead';
     goToCount(1);
@@ -805,15 +777,15 @@
     ['#slow', () => { editor.slow = !editor.slow; }]]) {
     $(id).addEventListener(id === '#track' ? 'change' : 'click', e => {
       change(e);
-      if (running?.kind === 'studio' && running.intent !== 'path') start('studio', editor.count);
-      else if (running?.kind !== 'studio') start('studio', editor.count, {length:4});
+      if (running?.kind === 'studio') start('studio', running.count);
+      else if (!reduce.matches) start('studio', editor.count, {length:4});
       else render();
     });
   }
   $$('[data-challenge]').forEach(b => b.addEventListener('click', () => setChallenge(b.dataset.challenge)));
   $('#leaveChallenge').addEventListener('click', () => {
     pause();
-    Object.assign(editor, savedDance, {challenge:null, pathGuess:null, pathTested:false, poseNote:null});
+    Object.assign(editor, savedDance, {challenge:null, poseNote:null});
     savedDance = null;
     resetPractice();
     refreshEdit(copy.danceBack);
@@ -822,7 +794,7 @@
   $('#reset').addEventListener('click', () => {
     if (editor.challenge) { setChallenge(editor.challenge); return; }
     pause();
-    Object.assign(editor, {n:4, count:1, dancer:0, phrase:phrase(4), timing:'canon',
+    Object.assign(editor, {n:4, count:1, dancer:0, phrase:phrase(4), delay:2,
       mirror:false, track:1, slow:false, poseNote:null});
     resetPractice();
     refreshEdit(copy.resetDone);
@@ -833,22 +805,60 @@
     rehearsal.noVoice = false;
   }
   $('#practice').addEventListener('click', () => {
-    if (running?.kind === 'solo') { pause(); render(); }
-    else start('solo', rehearsal.finished ? 0 : rehearsal.count);
+    if (running?.kind === 'solo' && !running.preview) { pause(); render(); }
+    else start('solo', rehearsal.finished || running?.preview ? 0 : rehearsal.count);
   });
   $('#practiceNext').addEventListener('click', () => {
     pause();
+    previewAllowed.solo = false;
     rehearsal.count = mod(rehearsal.count + 1);
     rehearsal.finished = false;
     render();
   });
   $('#practiceReset').addEventListener('click', () => {
     pause();
+    previewAllowed.solo = false;
     resetPractice();
     render();
   });
+  $('#practiceSeek').addEventListener('input', e => {
+    pause();
+    previewAllowed.solo = false;
+    rehearsal.count = Number(e.target.value) - 1;
+    rehearsal.finished = false;
+    render();
+  });
+  $$('.cs-sketch').forEach(button => button.addEventListener('click', () => {
+    const key = document.getElementById(button.getAttribute('aria-controls'));
+    const photo = key.previousElementSibling;
+    key.hidden = !key.hidden;
+    photo.classList.toggle('cs-photo-muted', !key.hidden);
+    photo.setAttribute('aria-hidden', String(!key.hidden));
+    pressed(button, !key.hidden);
+  }));
+
+  function refreshPreview() {
+    if (running?.preview && (reduce.matches || document.hidden || !inView[running.kind])) {
+      pause({keepPreview:true});
+      render();
+    }
+    if (running || reduce.matches || document.hidden) return;
+    const kind = ['studio', 'solo'].find(name => inView[name] && previewAllowed[name]);
+    if (kind === 'studio') start('studio', editor.count, {preview:true});
+    if (kind === 'solo') start('solo', rehearsal.count, {preview:true, length:4});
+  }
+
+  const previewObserver = new IntersectionObserver(entries => {
+    entries.forEach(({target, isIntersecting}) => {
+      inView[target === stage ? 'studio' : 'solo'] = isIntersecting;
+    });
+    refreshPreview();
+  }, {threshold:.25});
+  previewObserver.observe(stage);
+  previewObserver.observe(solo);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && running) { pause(); render(); }
+    if (document.hidden && running && !running.preview) { pause({keepFrame:true}); render(); }
+    refreshPreview();
   });
   const resize = new ResizeObserver(() => {
     if (running?.kind !== 'studio') drawPaused();
@@ -856,7 +866,7 @@
   });
   resize.observe(stageBox);
   resize.observe(solo.parentElement);
-  reduce.addEventListener('change', render);
+  reduce.addEventListener('change', () => { refreshPreview(); render(); });
 
   const quizItems = [
     {
@@ -907,10 +917,9 @@
     }
   ];
 
-  const staticText = $$('main [data-zh], .cs-hero [data-zh]').map(el =>
+  const staticText = $$('main [data-zh], .cs-hero [data-zh]').filter(el => !el.closest('[data-noread]')).map(el =>
     t(el.dataset.en ?? el.textContent.trim(), el.dataset.zh));
   const altText = $$('img[data-alt-zh]').map(el => t(el.alt, el.dataset.altZh));
-  const credits = $$('.cs-media figcaption small a').map(el => t(el.textContent, el.textContent));
   const expand = (pair, values) => t(...['en','zh'].map(lang =>
     pair[lang].replace(/\{(\w+)\}/g, (_, k) => values[k]?.[lang] ?? values[k])));
   const pairs = allDancers(6).flatMap(first => allDancers(6).slice(first + 1).map(second => [first + 1, second + 1]));
@@ -926,12 +935,14 @@
   ]);
   const rates = tracks.flatMap(({bpm}) => [bpm, bpm / 2]).map(bpm =>
     expand(copy.rate, {bpm, time:(480 / bpm).toFixed(1)}));
+  const delays = [0, .5, 1.5, 2].map(n => expand(copy.delayBeats, {n}));
+  const travelValues = Array.from({length:11}, (_, step) => t(step * 10 + '%', step * 10 + '%'));
   const controlText = [
     ...Object.values(copy).filter(pair => !pair.en.includes('{')), ...Object.values(levels),
     ...Object.values(facings), ...Object.values(forms), ...numbers, ...tracks.map(track => track.name),
     ...Object.values(M).flatMap(({name, short, tip, cue}) => [name, short, tip, cue]),
     ...Object.values(arrows).map(arrow => arrow.text), ...allDancers(6).map(i => expand(copy.dancer, {n:i + 1})),
-    ...variableText, ...rates, ...allCounts.map(i => t(String(i + 1), String(i + 1))),
+    ...variableText, ...rates, ...delays, ...travelValues, ...allCounts.map(i => t(String(i + 1), String(i + 1))),
     enrichment, t('Enable JavaScript to play.','请启用 JavaScript 后再玩。'),
     t('Full screen','全屏'), t('Exit full screen','退出全屏'), t('Read-aloud voice','朗读声音'), Lab.UI.theme,
     ...$$('[data-nav]').map(el => t(el.dataset.nav, el.dataset.navZh)),
@@ -940,7 +951,7 @@
     ...Array.from({length:quizItems.length + 1}, (_, s) => expand(Lab.UI.done, {s, t:quizItems.length}))
   ];
   const rows = texts => texts.flatMap(pair => [[pair.en,'en'],[pair.zh,'zh']]);
-  Lab.readAll(() => rows([...staticText, ...altText, ...credits, ...controlText]));
+  Lab.readAll(() => rows([...staticText, ...altText, ...controlText]));
   const quizPool = rows(quizItems.flatMap(item => [item.q, ...item.options, item.explain,
     expand(retryAnswer, {answer:item.options[item.answer]})]));
   if (window.Lab && Lab.collectAll && Lab.registerPool) Lab.registerPool(quizPool);
@@ -968,7 +979,7 @@
     refreshEdit();
   });
   Lab.onLang(() => {
-    if (running?.kind === 'solo') pause();
+    if (running?.kind === 'solo' && !running.preview) pause();
     render();
     const standard = $('.lab-footer > p');
     if (standard) words(standard, enrichment);

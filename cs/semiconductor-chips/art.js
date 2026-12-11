@@ -7,6 +7,8 @@ window.ChipArt = (() => {
   const violet = '#9e83d1';
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const frames = new WeakMap();
+  const signalTimes = new WeakMap();
+  const channelTimes = new WeakMap();
 
   function panel(ctx, points, fill, stroke) {
     ctx.beginPath();
@@ -63,19 +65,77 @@ window.ChipArt = (() => {
     const w = canvas.width / 2;
     const h = canvas.height / 2;
     const start = performance.now();
-    const animate = Boolean(duration) && !motion.matches;
+    const loop = duration === Infinity;
+    const animate = loop || (Boolean(duration) && !motion.matches);
     function frame(now) {
-      const p = animate ? Math.min(1, (now - start) / duration) : 1;
+      const elapsed = now - start;
+      const p = loop ? elapsed / 1000 : animate ? Math.min(1, elapsed / duration) : 1;
       ctx.setTransform(2, 0, 0, 2, 0, 0);
       ctx.clearRect(0, 0, w, h);
       draw(ctx, p);
-      if (p < 1) frames.set(canvas, requestAnimationFrame(frame));
+      if (loop || p < 1) frames.set(canvas, requestAnimationFrame(frame));
     }
     frame(start);
   }
 
-  function transistor(canvas, voltage, on, animate) {
-    render(canvas, (ctx, p) => {
+
+  const diePaths = [
+    [[10,70],[104,70],[104,37],[223,37],[223,110],[310,110],[310,18]],
+    [[24,188],[92,188],[92,165],[232,165],[232,95],[457,95],[457,45]],
+    [[28,255],[149,255],[149,291],[247,291],[247,224],[477,224]],
+    [[496,258],[407,258],[407,185],[320,185],[320,274],[282,274],[282,319]],
+    [[488,132],[346,132],[346,58],[263,58],[263,18]],
+    [[17,316],[76,316],[76,278],[209,278],[209,196],[279,196],[279,125],[477,125]],
+    [[498,302],[365,302],[365,217],[431,217],[431,154],[486,154]]
+  ].map(points => {
+    let length = 0;
+    const segments = points.slice(1).map(([x, y], i) => {
+      const [startX, startY] = points[i];
+      const distance = Math.hypot(x - startX, y - startY);
+      const segment = { startX, startY, x, y, start: length, distance };
+      length += distance;
+      return segment;
+    });
+    return { points, segments, length };
+  });
+
+  function dieSignals(canvas, play) {
+    const previous = signalTimes.get(canvas) ?? .55;
+    render(canvas, (ctx, elapsed) => {
+      const time = previous + (play ? elapsed : 0);
+      signalTimes.set(canvas, time);
+      diePaths.forEach(({ points, segments, length }, i) => {
+        const color = i % 3 === 0 ? mint : gold;
+        ctx.globalAlpha = .54;
+        line(ctx, points, color, 1);
+        ctx.globalAlpha = 1;
+        const head = (time * 84 + length * (.29 + i * .117)) % length;
+        for (let age = 7; age >= 0; age--) {
+          const distance = head - age * 5;
+          if (distance < 0) continue;
+          const { startX, startY, x, y, start, distance: width } =
+            segments.find(item => distance <= item.start + item.distance);
+          const t = (distance - start) / width;
+          const atX = startX + (x - startX) * t;
+          const atY = startY + (y - startY) * t;
+          const glow = ctx.createRadialGradient(atX, atY, 0, atX, atY, 10);
+          glow.addColorStop(0, color);
+          glow.addColorStop(1, color + '00');
+          ctx.globalAlpha = (8 - age) / 10;
+          ellipse(ctx, atX, atY, 10, 10, glow);
+          if (!age) ellipse(ctx, atX, atY, 1.9, 1.9, '#fff9ec');
+        }
+        ctx.globalAlpha = 1;
+      });
+    }, play ? Infinity : 0);
+  }
+
+  function transistor(canvas, voltage, on, play) {
+    const previous = channelTimes.get(canvas) ?? 0;
+    const moving = play && on;
+    render(canvas, (ctx, elapsed) => {
+      const time = previous + (moving ? elapsed : 0);
+      channelTimes.set(canvas, time);
       ellipse(ctx, 247, 236, 186, 37, '#100c22aa');
       block(ctx, 59, 218, 338, 60, 35, ['#7f71aa', '#3e355e', '#272040']);
       block(ctx, 59, 205, 338, 60, 13, [gradient(ctx, 60, 208, 360, 150, ['#6e61a0','#b7a1e1','#69568c']), '#6f5a9b', '#54406f']);
@@ -99,7 +159,7 @@ window.ChipArt = (() => {
         ctx.shadowColor = mint;
         line(ctx, [[146,194],[341,194]], mint, 3);
         for (let i = 0; i < 7; i++) {
-          const x = 150 + ((i * 28 + (1 - (1-p)**2)*120) % 186);
+          const x = 150 + ((i * 28 + time * 68) % 186);
           ellipse(ctx, x, 194, 3.4, 3.4, '#edfff7');
         }
         ctx.shadowBlur = 0;
@@ -107,7 +167,7 @@ window.ChipArt = (() => {
         line(ctx, [[238,190],[254,198]], '#f7c0a5', 2);
         line(ctx, [[238,198],[254,190]], '#f7c0a5', 2);
       }
-    }, animate && on ? 750 : 0);
+    }, moving ? Infinity : 0);
   }
 
   function circuit(canvas, mode, [a, b]) {
@@ -202,7 +262,7 @@ window.ChipArt = (() => {
     ellipse(ctx, x+3, y-2, 2, 2, '#ffe4bc');
   }
 
-  function inspection(ctx, step, mask, dusty, pulse, quick = false) {
+  function inspection(ctx, step, mask, dusty, pulse) {
     round(ctx, 312, 61, 178, 164, 15, '#211939', '#b4a0d6');
     round(ctx, 322, 72, 158, 141, 10, '#362954', '#6c548f');
     const y = 140;
@@ -238,7 +298,7 @@ window.ChipArt = (() => {
       line(ctx, [[345,178],[345,y+12]], '#ebe3fb', 2);
       line(ctx, [[458,178],[458,y+12]], '#ebe3fb', 2);
       const received = horizontal && !dusty;
-      if (quick && pulse < 1) {
+      if (pulse < 1) {
         if (horizontal) {
           const end = dusty ? 383 : 455;
           ellipse(ctx, 346 + (end - 346) * (1 - (1 - pulse) ** 2), y, 5, 5, '#fff2cb');
@@ -271,18 +331,12 @@ window.ChipArt = (() => {
     }
   }
 
-  function fabrication(canvas, step, mask, dusty, animate, quick) {
+  function fabrication(canvas, step, mask, dusty, animate) {
     render(canvas, (ctx, p) => {
       if (step === 0) rock(ctx);
       else if (step === 1) ingot(ctx);
       else if (step === 12) packageChip(ctx, false, false);
-      else if (step === 13 && quick) {
-        ctx.save();
-        ctx.translate(-390, -80);
-        ctx.scale(1.62, 1.62);
-        inspection(ctx, step, mask, dusty, p, true);
-        ctx.restore();
-      } else if (step >= 13) {
+      else if (step >= 13) {
         ctx.save();
         ctx.translate(-24, 19);
         ctx.scale(.8,.8);
@@ -293,7 +347,7 @@ window.ChipArt = (() => {
         wafer(ctx, step >= 4 ? 161 : 258, step >= 4 ? 171 : 172, step >= 4 ? 136 : 164, step >= 4 ? 67 : 79, step);
         if (step >= 4) inspection(ctx, step, mask, dusty, p);
       }
-    }, animate && (step === 5 || step === 10 || (quick && step === 13)) ? 520 : 0);
+    }, animate && (step === 5 || step === 10 || step === 13) ? 520 : 0);
   }
 
   // Coastlines from Natural Earth 1:110m land, projected and simplified for this canvas.
@@ -402,5 +456,5 @@ window.ChipArt = (() => {
     });
   }
 
-  return { transistor, circuit, fabrication, project, world };
+  return { dieSignals, transistor, circuit, fabrication, project, world };
 })();

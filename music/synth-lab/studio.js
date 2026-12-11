@@ -31,10 +31,6 @@
   };
   const waveIcon = wave => '<svg aria-hidden="true" class="wave-icon" viewBox="0 0 32 20"><path d="' + waves[wave].line + '"/></svg>';
   const steps = [o('Wave', '波形'), o('Shape', '包络'), o('Filter', '滤波'), o('Effects', '效果')];
-  const nextLabels = [
-    o('Shape it →', '塑造声音 →'), o('Add a filter →', '试试滤波 →'),
-    o('Add effects →', '加上效果 →'), o('Try your ear →', '挑战听力 →')
-  ];
   const params = {
     a:o('Attack', '起音'), d:o('Decay', '衰减'), s:o('Sustain level', '延音电平'), r:o('Release', '释音')
   };
@@ -56,58 +52,47 @@
   const presets = Object.entries(defaults);
   const recipe = id => ({...defaultPatch, ...defaults[id].patch, source:id});
   const basicName = o('Custom sound', '自制音色');
-  const presetIntro = o('Pick a recipe to hear it. It will load on the piano.', '点一个音色试听，它也会载入琴键。');
+  const presetIntro = o('Try the same key with several sounds.', '用不同音色弹同一个键。');
   const audioUnavailable = o('Audio is unavailable here. You can still play and compare the shapes.', '当前无法播放声音，你仍然可以弹奏并比较图形。');
   const muteText = [o('Mute', '静音'), o('Unmute', '取消静音')];
-  const screenMode = [o('Model preview', '模型预览'), o('Live signal', '实时信号')];
-  const testBoth = o('▶ Test both sounds', '▶ 测试两种声音');
-  const testing = o('Playing comparison', '正在对比播放');
-  const matchPrediction = o('★ You called it!', '★ 猜对了！');
-  const rethinkPrediction = o('Hear the difference?', '听出区别了吗？');
-  const trialData = [
+  const motionText = [o('Pause display', '暂停动画'), o('Resume display', '继续动画')];
+  const reducedText = o('Motion reduced', '已减少动画');
+  const screenMode = [o('Signal model', '信号模型'), o('Live signal', '实时信号')];
+  const controlLabel = o('Sound controls', '声音控制');
+  const caseControlLabel = o('Sound comparisons', '音色对照');
+  const signalPaths = o('Sound paths', '声音的传播路径');
+  const playComparison = o('▶ Play both', '▶ 依次播放');
+  const stopComparison = o('■ Stop comparison', '■ 停止对比');
+  const comparisons = [
     {
-      kind:'wave', answer:1, duration:.4, gap:.66,
-      prompt:o('Which shape will make a buzz?', '猜猜哪种波形会发出嗡嗡声？'),
-      labels:[o('Smooth curve', '圆滑的曲线'), o('Square corners', '方方的转角')], icons:['sine','square'],
-      sampleLabels:[waves.sine.name, waves.square.name],
-      samples:[{wave:'sine'}, {wave:'square'}],
-      caption:o('Both waves repeat at the same rate. Look at their different shapes.', '两种波形重复得一样快。看看它们的形状有什么不同。'),
-      why:o('Square buzzes more. Its extra higher frequencies change the sound’s character, called timbre.', '方波更有嗡嗡声。额外的高频成分改变了声音的特点，也就是音色。')
+      kind:'wave', duration:.4, gap:.66,
+      labels:[waves.sine.name, waves.square.name], samples:[{wave:'sine'}, {wave:'square'}],
+      caption:o('Both waves repeat at the same rate. Their shapes differ because the square wave adds higher frequencies.', '两种波形重复得一样快。方波有额外的高频成分，所以形状不同。')
     },
     {
-      kind:'a', answer:1, duration:.78, gap:1.02,
-      prompt:o('Which rise will sound like someone blowing gently into a flute?', '哪条上升线更像轻轻吹长笛时的声音？'),
+      kind:'a', duration:.78, gap:1.02,
       labels:[o('Quick rise', '快速变响'), o('Slow rise', '慢慢变响')],
       samples:[{a:.025, r:.12}, {a:.58, r:.12}],
-      caption:o('Follow each line from the left. Higher means a stronger signal.', '从左往右看。线条越高，信号越强。'),
-      why:o('The slow rise swells like a breath. That first rise is called the attack.', '慢的那段像吹气，声音渐渐变响。最初变响的阶段叫起音。')
+      caption:o('Follow each line from the left. A slower rise can sound like the start of a breath.', '沿着线从左往右看。缓缓变响的开头，就像轻轻吹出一个音。')
     },
     {
-      kind:'cutoff', answer:1, duration:.48, gap:.72,
-      prompt:o('Which side of the sound graph will shrink under a blanket?', '给声音盖上毯子，图上哪一边的柱子会变矮？'),
-      labels:[o('Left side', '左边'), o('Right side', '右边')],
-      sampleLabels:[o('Clear speaker', '原来的声音'), o('Muffled speaker', '盖上毯子的声音')],
+      kind:'cutoff', duration:.48, gap:.72,
+      labels:[o('Open filter', '较高的截止频率'), o('Closed filter', '较低的截止频率')],
       samples:[{wave:'sawtooth', cutoff:9000}, {wave:'sawtooth', cutoff:510}],
-      caption:o('Look for shorter bars on the right. Those bars show higher frequencies.', '看看右边变矮的柱子。它们代表较高的频率。'),
-      why:o('The right side shrinks. A low-pass filter weakens high frequencies and softens the sound.', '右边的柱子变矮。低通滤波器削弱高频，声音就变柔和了。')
+      caption:o('The less bright sound has shorter bars on the right. The filter reduces those higher frequencies.', '柔和的声音在右侧的柱子较矮。滤波器削弱了那些高频成分。')
     },
     {
-      kind:'effects', answer:0, duration:.13, gap:1.32,
-      prompt:o('You clap once. Where will you hear separate claps come back?', '只拍一次手。在哪里能听见一声声清楚的回响？'),
-      labels:[o('Across a canyon', '山谷里'), o('Inside a hall', '大厅里')],
-      sampleLabels:[o('Echo', '回声'), o('Reverb', '混响')],
+      kind:'effects', duration:.13, gap:1.32,
+      labels:[o('Echo', '回声'), o('Reverb', '混响')],
       samples:[{echo:true, r:.065}, {reverb:true, r:.065}],
-      caption:o('Look for separated peaks or one fading tail.', '看看是分开的几个峰，还是连成一片的余音。'),
-      why:o('An echo repeats clearly. In this demo, repeats come every quarter second. Reverb blends reflections.', '回声能听出一次次重复。这里每隔四分之一秒重复一次。混响把反射声混在一起。')
+      caption:o('Look for separate echo peaks and the smoother tail of reverb.', '回声是一个个分开的峰，混响是一段连续淡出的余音。')
     }
   ];
-  const instrumentTrial = {
-    kind:'tail', answer:0, duration:1.32, gap:1.86,
-    labels:[o('Guzheng-style pluck', '古筝风格拨弦'), o('Held synth note', '按住的合成器音')],
+  const instrumentComparison = {
+    kind:'tail', duration:1.32, gap:1.86,
+    labels:[o('Guzheng-like pluck', '古筝风格拨弦'), o('Held synth note', '按住的合成器音')],
     samples:[recipe('pluck'), recipe('organ')],
-    prompt:o('Guess which sound grows quiet first. Then watch the two performances below.', '猜猜哪种声音先变轻，再看看下面的两段演奏。'),
-    caption:o('Watch how the pluck fades while the held note keeps going.', '看看拨弦声怎样减弱，再看看长音怎样持续。'),
-    why:o('The pluck fades first. A vibrating string loses energy after you pluck it.', '拨弦声先变轻。拨弦后，振动的琴弦会渐渐失去能量。')
+    caption:o('Try both models. Watch the pluck fade while the held note stays strong.', '试听这两种模拟音色。拨弦声渐渐变弱，按住的合成器音仍然响亮。')
   };
   const notes = [
     ['C','A'], ['C♯','W'], ['D','S'], ['D♯','E'], ['E','D'], ['F','F'], ['F♯','T'],
@@ -120,15 +105,12 @@
   const shortcut = new Map(notes.map(note => [note.key.toLowerCase(), note]));
   const keyButtons = new Map(notes.map(note => [note.midi, []]));
   const down = new Map();
-  let patch = {...defaultPatch}, lastNote = 60, presetId = null, selected = 0, unlocked = 0;
-  let monitorUntil = 0, monitorFrame = 0, screenLive = false, studioVisible = true;
-  let activeTrial = null;
+  let patch = recipe('bell'), lastNote = 60, presetId = 'bell', selected = 0;
+  let monitorUntil = 0, monitorFrame = 0, screenLive = false, studioVisible = true, motionPaused = false;
+  let activeComparison = null;
   const engine = new SynthAudio(() => {
-    $('audioStatus').hidden = false;
     put($('audioStatus'), audioUnavailable);
-    $('loopAudioStatus').hidden = false;
     put($('loopAudioStatus'), audioUnavailable);
-    $('detectiveAudioStatus').hidden = false;
     put($('detectiveAudioStatus'), audioUnavailable);
   });
 
@@ -144,107 +126,80 @@
   function renderSteps() {
     all('#synthSteps button').forEach((el, i) => {
       put(el, steps[i]);
-      el.disabled = i > unlocked;
       el.setAttribute('aria-pressed', String(i === selected));
     });
-    all('[data-panel]').forEach((el, i) => { el.hidden = selected !== i; });
-    all('[data-options]').forEach((el, i) => { el.hidden = selected !== i; });
-    put($('nextPanel'), nextLabels[selected]);
+    all('[data-panel],[data-guide]').forEach(el => {
+      el.hidden = +(el.dataset.panel ?? el.dataset.guide) !== selected;
+    });
   }
 
-  function goPanel(i, focus = true) {
-    cancelTrial();
-    unlocked = Math.max(i, unlocked);
+  function goPanel(i) {
+    cancelComparison();
     selected = i;
-    $('studioOptions').open = false;
     renderSteps();
-    renderTrial($('studioTrial'), trialData[i]);
+    renderComparison($('studioTrial'), comparisons[i]);
     drawControls();
-    if (focus) document.querySelector('[data-panel="' + i + '"] h3').focus();
   }
 
-  function drawTrial(host) {
-    const trial = host.trial;
-    const figures = host.querySelectorAll('figure');
-    const feedback = host.querySelector('.synth-discovery');
-    put(host.querySelector('.trial-prompt'), trial.prompt);
-    const test = host.querySelector('.trial-test');
-    test.hidden = trial.choice == null;
-    put(test, trial.playing ? testing : testBoth);
-    host.querySelectorAll('[data-prediction]').forEach((button, i) => {
-      put(button.querySelector('span'), trial.labels[i]);
-      button.setAttribute('aria-pressed', String(trial.choice === i));
+  function drawComparison(host) {
+    const {kind, labels, samples, caption} = host.comparison;
+    const playButton = host.querySelector('button');
+    const playing = activeComparison?.host === host;
+    put(playButton, playing ? stopComparison : playComparison);
+    put(host.querySelector('.comparison-caption'), caption);
+    put(host.querySelector('.comparison-status'), playing ? labels[activeComparison.part] : '');
+    host.querySelectorAll('figure').forEach((figure, i) => {
+      put(figure.querySelector('figcaption'), labels[i]);
+      figure.classList.toggle('is-playing', playing && activeComparison.part === i);
+      SynthPlots.clue(figure.querySelector('canvas'), kind, {...defaultPatch, ...samples[i]}, pitch(60));
     });
-    host.querySelector('.trial-visuals').hidden = !trial.playing && !trial.tested;
-    put(host.querySelector('.trial-caption'), trial.caption);
-    figures.forEach((figure, i) => {
-      put(figure.querySelector('figcaption'), (trial.sampleLabels || trial.labels)[i]);
-      figure.classList.toggle('is-playing', trial.playing && trial.part === i);
-      SynthPlots.clue(figure.querySelector('canvas'), trial.kind,
-        {...defaultPatch, ...trial.samples[i]}, pitch(60));
-    });
-    feedback.hidden = !trial.tested;
-    put(feedback.querySelector('strong'), trial.choice == null ? '' :
-      trial.choice === trial.answer ? matchPrediction : rethinkPrediction);
-    put(feedback.querySelector('span'), trial.why);
   }
 
-  function cancelTrial() {
-    if (!activeTrial) return;
-    const {host, later, finish} = activeTrial;
-    activeTrial = null;
+  function cancelComparison() {
+    if (!activeComparison) return;
+    const {host, later, finish} = activeComparison;
+    activeComparison = null;
     clearTimeout(later);
     clearTimeout(finish);
-    engine.stop('trial');
-    host.trial.playing = false;
-    drawTrial(host);
+    engine.stop('comparison');
+    drawComparison(host);
   }
 
-  function testTrial(host) {
-    cancelTrial();
-    const trial = host.trial;
+  function playComparisonPair(host) {
+    if (activeComparison?.host === host) {
+      cancelComparison();
+      return;
+    }
+    cancelComparison();
+    const {gap, duration, samples} = host.comparison;
     const hasAudio = engine.enable();
     const play = part => {
-      if (hasAudio) engine.voice(60, {...defaultPatch, ...trial.samples[part]}, {group:'trial', duration:trial.duration});
-      trial.part = part;
-      drawTrial(host);
+      if (hasAudio) engine.voice(60, {...defaultPatch, ...samples[part]}, {group:'comparison', duration});
+      activeComparison.part = part;
+      drawComparison(host);
     };
-    trial.playing = true;
-    trial.tested = false;
-    play(0);
-    const later = setTimeout(() => play(1), trial.gap * 1000);
+    const later = setTimeout(() => play(1), gap * 1000);
     const finish = setTimeout(() => {
-      activeTrial = null;
-      trial.playing = false;
-      trial.tested = true;
-      drawTrial(host);
-    }, (trial.gap + trial.duration + .15) * 1000);
-    activeTrial = {host, later, finish};
+      activeComparison = null;
+      drawComparison(host);
+    }, (gap + duration + .15) * 1000);
+    activeComparison = {host, later, finish, part:0};
+    play(0);
   }
 
-  function renderTrial(host, trial) {
-    host.trial = trial;
-    const captionId = host.id + 'Caption';
-    const figure = i => `<figure><canvas role="img" aria-labelledby="${host.id}Sample${i} ${captionId}"></canvas><figcaption id="${host.id}Sample${i}"></figcaption></figure>`;
-    host.innerHTML = `<p class="trial-prompt" id="${host.id}Prompt"></p>
-      <div class="trial-choices" role="group" aria-labelledby="${host.id}Prompt"></div>
-      <button type="button" class="instrument-btn trial-test"></button>
-      <div class="trial-visuals" hidden><div>${figure(0)}${figure(1)}</div><p class="trial-caption" id="${captionId}"></p></div>
-      <p class="synth-discovery" role="status" hidden><strong></strong> <span></span></p>`;
-    const row = host.querySelector('.trial-choices');
-    trial.labels.forEach((label, i) => {
-      const el = button(label, 'prediction', i);
-      el.innerHTML = (trial.icons ? waveIcon(trial.icons[i]) : '') + '<span></span>';
-      el.onclick = () => {
-        cancelTrial();
-        trial.choice = i;
-        trial.tested = false;
-        drawTrial(host);
-      };
-      row.append(el);
-    });
-    host.querySelector('.trial-test').onclick = () => testTrial(host);
-    drawTrial(host);
+  function renderComparison(host, comparison) {
+    host.comparison = comparison;
+    if (!host.firstChild) {
+      const captionId = host.id + 'Caption';
+      const figures = [0, 1].map(i =>
+        '<figure><canvas role="img" aria-labelledby="' + host.id + 'Sample' + i + ' ' + captionId +
+        '"></canvas><figcaption id="' + host.id + 'Sample' + i + '"></figcaption></figure>').join('');
+      host.innerHTML = '<div class="comparison-plots">' + figures + '</div><p class="comparison-caption" id="' +
+        captionId + '"></p><div class="synth-actions"><button type="button" class="instrument-btn"></button>' +
+        '<p class="comparison-status" role="status"></p></div>';
+      host.querySelector('button').onclick = () => playComparisonPair(host);
+    }
+    drawComparison(host);
   }
 
   const cutoffOf = raw => 220 * (9000 / 220) ** (raw / 100);
@@ -274,7 +229,8 @@
       formatRange(input, $('envValue-' + key), showValue(key, patch[key]));
     }
     if (selected === 1) SynthPlots.envelope($('envelopeCanvas'), patch, handles);
-    all('#waveChoices button').forEach(el => el.setAttribute('aria-pressed', String(patch.source !== 'pluck' && el.dataset.wave === patch.wave)));
+    if (selected === 3) SynthPlots.clue($('effectCanvas'), 'effects', patch, pitch(lastNote));
+    all('#waveChoices button').forEach(el => el.setAttribute('aria-pressed', String(patch.source === 'basic' && el.dataset.wave === patch.wave)));
     all('[data-effect]').forEach(el => el.setAttribute('aria-pressed', String(patch[el.dataset.effect])));
     all('#presetChoices button').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.preset === presetId)));
     put($('presetTip'), presetId ? defaults[presetId].note : presetIntro);
@@ -296,17 +252,25 @@
     put($('noteHz'), hzText(pitch(lastNote)));
   }
 
-  function updateMonitors() {
-    if (monitorFrame) cancelAnimationFrame(monitorFrame);
+  function updateMonitors(now = performance.now()) {
+    cancelAnimationFrame(monitorFrame);
+    if (!studioVisible || document.hidden) return;
     const held = engine.ctx && [...down.values()].some(key => key.voice && engine.time() < key.voice.at + 7);
-    screenLive = !!(!reduced.matches && studioVisible && engine.ctx &&
-      (performance.now() < monitorUntil || held));
-    const live = screenLive && engine.ctx.state === 'running' && engine.time() > 0;
-    put($('signalMode'), screenMode[Number(live)]);
-    if (studioVisible) {
-      SynthPlots.monitors($('scope'), $('spectrum'), patch, pitch(lastNote), engine, live, .24 + .76 * patch.s);
-    }
-    monitorFrame = screenLive ? requestAnimationFrame(updateMonitors) : 0;
+    const motion = !reduced.matches && !motionPaused;
+    screenLive = !!(motion && !engine.muted && engine.ctx?.state === 'running' &&
+      (now < monitorUntil || held));
+    put($('signalMode'), screenMode[Number(screenLive)]);
+    const phase = motion && !screenLive ? now / 1850 : 0;
+    SynthPlots.monitors($('scope'), $('spectrum'), patch, pitch(lastNote), engine, screenLive, patch.s, phase);
+    monitorFrame = motion ? requestAnimationFrame(updateMonitors) : 0;
+  }
+
+  function drawMotionControl() {
+    const paused = motionPaused || reduced.matches;
+    const control = $('scopeMotion');
+    put(control, reduced.matches ? reducedText : motionText[Number(paused)]);
+    control.setAttribute('aria-pressed', String(paused));
+    control.disabled = reduced.matches;
   }
 
   function showNote(midi, secondsSounding) {
@@ -323,7 +287,7 @@
 
   function playKey(token, note, duration) {
     if (down.has(token)) return;
-    cancelTrial();
+    cancelComparison();
     const voice = engine.enable() ? engine.voice(note.midi, patch, {group:'keys', duration}) : null;
     const event = recordNote(note.midi, duration);
     down.set(token, {midi:note.midi, voice:duration == null ? voice : null, event});
@@ -344,7 +308,7 @@
   }
 
   function preview(sound, group = 'preview', midi = 60, duration = .86) {
-    cancelTrial();
+    cancelComparison();
     if (engine.enable()) {
       engine.stop(group === 'detective' ? 'detective' : 'preview');
       engine.voice(midi, sound, {group, duration});
@@ -356,15 +320,16 @@
     for (const key of [...down.keys()]) releaseKey(key);
     engine.stop('keys');
     engine.stop('preview');
-    patch = {...defaultPatch};
-    presetId = null;
-    trialData.forEach(trial => {
-      trial.choice = null;
-      trial.tested = false;
-    });
-    unlocked = 0;
-    goPanel(0, false);
+    patch = recipe('bell');
+    presetId = 'bell';
+    goPanel(0);
     showNote(60, 0);
+  }
+
+  function choosePreset(id) {
+    presetId = id;
+    changePatch(recipe(id), false);
+    preview(patch, 'preview', lastNote, id === 'laser' || id === 'coin' ? .32 : .76);
   }
 
   function piano(host) {
@@ -419,11 +384,7 @@
     for (const [id, item] of presets) {
       const el = button(item.name, 'preset', id);
       el.innerHTML = '<span aria-hidden="true">' + item.icon + '</span><span></span>';
-      el.onclick = () => {
-        presetId = id;
-        changePatch(recipe(id), false);
-        preview(patch, 'preview', 60, id === 'laser' || id === 'coin' ? .32 : .76);
-      };
+      el.onclick = () => choosePreset(id);
       $('presetChoices').append(el);
     }
     for (const [key, config] of Object.entries(ranges)) {
@@ -492,30 +453,26 @@
     window.addEventListener('blur', () => { envelopeDrag = dialStart = null; });
     all('[data-effect]').forEach(el => el.onclick = () => changePatch({[el.dataset.effect]:!patch[el.dataset.effect]}));
 
+    $('ringBell').onclick = () => choosePreset('bell');
+    $('scopeMotion').onclick = () => {
+      motionPaused = !motionPaused;
+      drawMotionControl();
+      updateMonitors();
+    };
     $('synthReset').onclick = resetPatch;
     $('synthMute').onclick = () => {
       engine.mute(!engine.muted);
       put($('synthMute'), muteText[Number(engine.muted)]);
       $('synthMute').setAttribute('aria-pressed', String(engine.muted));
+      updateMonitors();
     };
-    $('studioOptions').ontoggle = drawControls;
-    $('auditionNote').onclick = () => preview(patch, 'preview', lastNote, selected === 3 ? .13 : .92);
-    $('nextPanel').onclick = () => {
-      if (selected < 3) goPanel(selected + 1);
-      else {
-        cancelTrial();
-        const console = $('synthConsole');
-        const focusDetective = () => {
-          $('detective').scrollIntoView({behavior:reduced.matches ? 'instant' : 'smooth'});
-          $('hearTarget').focus({preventScroll:true});
-        };
-        if (document.fullscreenElement === console) document.exitFullscreen().then(focusDetective, focusDetective);
-        else {
-          if (console.classList.contains('lab-fs-active')) window.LabFS?.toggle(console);
-          focusDetective();
-        }
-      }
+    $('auditionNote').onclick = () => {
+      const sound = selected === 3 ? {...patch, a:.015, r:.065} : patch;
+      preview(sound, 'preview', lastNote, selected === 3 ? .13 : .92);
     };
+    document.querySelector('.comparison-drawer').addEventListener('toggle', () => {
+      if (document.querySelector('.comparison-drawer').open) drawComparison($('studioTrial'));
+    });
     piano($('mainKeyboard'));
     piano($('loopKeyboard'));
     document.addEventListener('keydown', e => {
@@ -531,41 +488,35 @@
 
   const cases = [
     {
-      title:o('Wave', '波形'), heading:o('Match the wave', '找出相同波形'), kind:'wave',
-      prompt:o('Listen for a smooth, buzzy, or reedy sound.', '仔细听：声音圆润，带嗡嗡声，还是像簧片？'),
-      clue:o('Look at the corners and the flat stretches of this wave.', '看看波形的转角和平坦的部分。'),
+      title:o('Wave', '波形'), heading:o('Change the waveform', '改变波形'), kind:'wave',
+      prompt:o('Switch shapes on the same note. Listen for the buzzy edge of the square wave.', '同一个音，换种波形。留意方波带来的嗡嗡声。'),
+      clue:o('Look at the corners and the flat stretches of the reference wave.', '看看参考波形的转角和平坦的部分。'),
       target:{wave:'square'}, start:'sine',
-      success:o('The square wave matches. Its extra frequencies add buzz.', '方波匹配了。它有更多频率成分，所以带嗡嗡声。'),
-      hint:o('Listen for the buzzy edge. A rounded wave sounds smoother.', '留意那一点嗡嗡声。曲线圆滑的波形听起来更柔和。')
+      tip:o('Both sounds repeat at the same rate. Try changing their shapes.', '两种声音重复得一样快。试着改变形状。')
     },
     {
-      title:o('Swell', '起音'), heading:o('Match the swell', '找出相同的起音'), field:o('Attack time', '起音时间'),
-      prompt:o('Pay attention to how long the note takes to get loud.', '留意声音要花多久才达到最响。'),
-      clue:o('This is the mystery sound’s envelope. Notice how slowly the line climbs.', '这是目标音色的包络。看左侧的上升有多缓。'),
+      title:o('Swell', '起音'), heading:o('Stretch the swell', '拉长起音'), field:o('Attack time', '起音时间'),
+      prompt:o('Slide right for a longer rise. Play your sound to hear that swell.', '向右滑动，声音会更慢变响。再试听自己的音色。'),
+      clue:o('Follow the reference line from left to right. It starts with a gradual rise.', '从左往右看参考线。一开始，声音缓缓增强。'),
       kind:'a', target:{wave:'triangle', a:.46}, start:.10, min:.02, max:.65, step:.01,
-      success:o('You matched the slow rise. The attack controls that first swell.', '你找到了相近的起音。起音决定声音一开始怎样增强。'),
-      up:o('Try a longer attack. The mystery sound grows more slowly.', '试试更长的起音。目标声音增强得更慢。'),
-      down:o('Try a shorter attack. The mystery sound grows faster.', '试试更短的起音。目标声音增强得更快。')
+      tip:o('A longer attack makes the start gentler.', '起音越长，开头越柔和。')
     },
     {
-      title:o('Brightness', '明亮度'), heading:o('Match the brightness', '找出相同的明亮度'), field:o('Cutoff frequency', '截止频率'),
-      prompt:o('Listen for the sharp edge, as if you were taking a blanket off a speaker.', '留意明亮的声音，就像把音箱上的毯子揭开。'),
-      clue:o('This is the mystery sound’s spectrum. Compare the tall bars with the small ones.', '这是目标音色的频谱。比一比高柱和低柱。'),
+      title:o('Brightness', '明亮度'), heading:o('Sweep the filter', '扫动滤波频率'), field:o('Cutoff frequency', '截止频率'),
+      prompt:o('Slide left to shorten the high bars. Play your sound for a mellower tone.', '向左滑动，右侧的高频柱会变矮。试听一下，声音更柔和了。'),
+      clue:o('The reference spectrum shows which frequencies are strongest after filtering.', '参考频谱显示滤波后哪些频率成分最强。'),
       kind:'cutoff', target:{wave:'sawtooth', cutoff:cutoffOf(38)}, start:82, min:0, max:100, step:1,
-      success:o('You matched the darker tone. Lower cutoff weakens more high frequencies.', '你找到了相近的柔和音色。截止频率越低，高频被削弱得越多。'),
-      up:o('Turn the cutoff up a little. The mystery sound is brighter.', '把截止频率调高一点。目标声音更明亮。'),
-      down:o('Turn the cutoff down. The mystery sound is softer around the edges.', '把截止频率调低。目标声音听起来更柔和。')
+      tip:o('Both sounds start with a saw wave. The filter changes its brightness.', '两种声音都从锯齿波开始。滤波改变它的明亮度。')
     }
   ];
-  const best = [0, 0, 0];
+  const earned = cases.map(() => false);
   const guesses = cases.map(item => item.start);
-  let caseIndex = 0, score = null, matchMessage = null;
-  const scoreLabels = Array.from({length:21}, (_,i) => o(i * 5 + '% match', '相似度 ' + i * 5 + '%'));
-  const noScore = o('Listen to both sounds, then check a guess.', '两个声音都听一遍，再检查你的猜测。');
-  const caseListen = [o('Mystery sound selected', '已选目标音色'), o('Your sound selected', '已选你的音色')];
-  const caseLabels = cases.map((item, i) => o('Case ' + (i + 1) + ': ' + item.title.en, '第 ' + (i + 1) + ' 案：' + item.title.zh));
-  const earnedCases = caseLabels.map(item => o(item.en + ', star earned', item.zh + '，已获得星星'));
-  let lastCaseSample = null;
+  let caseIndex = 0, lastCaseSample = null;
+  const star = o('★ Close match', '★ 找到了相近的音色');
+  const timeAxis = o('Time runs left to right.', '时间从左往右。');
+  const frequencyAxis = o('Low frequencies on the left, high frequencies on the right.', '左边是低频，右边是高频。');
+  const caseListen = [o('Reference sound selected', '已选参考音色'), o('Your sound selected', '已选你的音色')];
+  const earnedCases = cases.map(({title}) => o(title.en + ', star earned', title.zh + '，已获得星星'));
 
   function drawCase() {
     const item = cases[caseIndex];
@@ -575,24 +526,30 @@
 
   function paintGuess() {
     const item = cases[caseIndex];
-    all('#guessField [data-guess]').forEach(el => el.setAttribute('aria-pressed', String(guesses[caseIndex] === el.dataset.guess)));
+    const value = guesses[caseIndex];
+    all('#guessField [data-guess]').forEach(el => el.setAttribute('aria-pressed', String(value === el.dataset.guess)));
     const range = $('caseRange');
     if (range) {
-      range.value = guesses[caseIndex];
-      const value = item.kind === 'a' ? showValue('a', guesses[caseIndex]) : hzText(cutoffOf(guesses[caseIndex]));
-      formatRange(range, $('guessValue'), value);
+      range.value = value;
+      formatRange(range, $('guessValue'), item.kind === 'a' ? showValue('a', value) : hzText(cutoffOf(value)));
     }
-    $('matchFill').style.width = (score || 0) + '%';
-    const message = score == null ? t(noScore) :
-      (score >= 90 ? '★ ' : '') + t(scoreLabels[score / 5]) + ' · ' + t(matchMessage);
-    put($('matchFeedback'), message);
+    const target = item.kind === 'cutoff' ? rawCutoff(item.target.cutoff) : item.target[item.kind];
+    const gap = item.kind === 'wave' ? Number(value !== target) : Math.abs(value - target) / (item.max - item.min);
+    const match = gap <= .1;
+    if (match && !earned[caseIndex]) {
+      earned[caseIndex] = true;
+      renderCaseTabs();
+    }
+    $('matchFill').style.width = (1 - gap) * 100 + '%';
+    put($('matchFeedback'), item.tip);
+    put($('caseStar'), match ? star : '');
   }
 
   function renderCaseTabs() {
     cases.forEach((item, i) => {
       const el = $('case-' + i);
-      put(el, t(item.title) + (best[i] >= 90 ? ' ★' : ''));
-      el.setAttribute('aria-label', t(best[i] >= 90 ? earnedCases[i] : caseLabels[i]));
+      put(el, t(item.title) + (earned[i] ? ' ★' : ''));
+      el.setAttribute('aria-label', t(earned[i] ? earnedCases[i] : item.title));
       el.setAttribute('aria-pressed', String(i === caseIndex));
     });
   }
@@ -602,6 +559,7 @@
     const item = cases[caseIndex];
     put($('casePrompt'), item.prompt);
     put($('clueCaption'), item.clue);
+    put($('caseAxis'), item.kind === 'cutoff' ? frequencyAxis : timeAxis);
     put($('guessHeading'), item.heading);
     $('guessField').replaceChildren();
     if (item.kind === 'wave') {
@@ -626,14 +584,15 @@
   }
 
   function drawCaseSample() {
-    $('hearTarget').classList.toggle('is-comparing', lastCaseSample === 0);
-    $('hearGuess').classList.toggle('is-comparing', lastCaseSample === 1);
+    [$('hearTarget'), $('hearGuess')].forEach((el, i) => {
+      if (lastCaseSample !== i) el.removeAttribute('aria-current');
+      else el.setAttribute('aria-current', 'true');
+    });
     put($('caseSample'), lastCaseSample == null ? '' : caseListen[lastCaseSample]);
   }
 
   function setGuess(value) {
     guesses[caseIndex] = value;
-    score = null;
     paintGuess();
     drawCase();
   }
@@ -651,23 +610,16 @@
       el.onclick = () => {
         engine.stop('detective');
         caseIndex = i;
-        score = null;
         lastCaseSample = null;
-        $('caseClue').open = false;
         renderCase();
       };
       $('caseButtons').append(el);
     });
-    $('caseClue').ontoggle = drawCase;
     const listen = index => {
-      $('guessCard').hidden = false;
       lastCaseSample = index;
       drawCaseSample();
       preview(index ? guessPatch() : {...defaultPatch, ...cases[caseIndex].target}, 'detective', 62, .88);
     };
-    $('caseClue').addEventListener('toggle', () => {
-      if ($('caseClue').open) $('guessCard').hidden = false;
-    });
     $('hearTarget').onclick = () => listen(0);
     $('hearGuess').onclick = () => listen(1);
     $('resetGuess').onclick = () => {
@@ -675,25 +627,19 @@
       drawCaseSample();
       setGuess(cases[caseIndex].start);
     };
-    $('checkGuess').onclick = () => {
-      const item = cases[caseIndex];
-      const value = guesses[caseIndex];
-      const target = item.kind === 'cutoff' ? rawCutoff(item.target.cutoff) : item.target[item.kind];
-      const gap = item.kind === 'wave' ? (value === target ? 0 : value === 'sine' ? 1 : .65) :
-        Math.abs(value - target) / (item.max - item.min);
-      score = Math.max(0, Math.round((1 - gap) * 20) * 5);
-      matchMessage = score >= 90 ? item.success : item.hint || (value < target ? item.up : item.down);
-      best[caseIndex] = Math.max(best[caseIndex], score);
-      renderCaseTabs();
-      paintGuess();
-    };
   }
 
   const beat = .6, loopLength = 16 * beat;
+  const example = [[0,60,.78],[2,64,.63],[3.5,67,.61],[5,64,.59],[6,62,.86],
+    [8,67,.46],[9,67,.37],[10,69,.52],[11.5,67,.34],[12,64,.51],[13,62,.47],[14,60,1.67]]
+    .map(([position, midi, duration]) => ({
+      at:position * beat, midi, duration:duration * beat,
+      patch:recipe(position < 8 ? 'flute' : 'pluck')
+    }));
   let events = [], loopMode = 'idle', loopStart = 0, loopTimer = 0, nextLoopEvent = 0;
   let loopHasAudio = false, loopFrame = 0;
   const loopTexts = {
-    empty:o('Play the example or record a few notes.', '可以先听示例，也可以自己录几个音。'),
+    empty:o('Example melody preview.', '上方是示例旋律。'),
     armed:o('Start whenever you’re ready. Your first note starts the recording.', '准备好就弹。第一个音会启动录音。'),
     recording:o('Recording. Play the keys below.', '正在录音。试试下面的琴键。'),
     recorded:o('Riff ready. Play it on repeat.', '录好了。来循环播放吧。'),
@@ -702,7 +648,7 @@
     full:o('The track is full. Stop to hear what you made.', '音轨录满了。点停止，再听听你的作品。')
   };
   let loopText = loopTexts.empty;
-  const recordedCount = o('Notes recorded', '已录音符');
+  const recordedCount = o('Notes in loop', '循环中的音符数');
   const footerTopic = o('Music and physics enrichment', '音乐与物理课外拓展');
   const clock = () => performance.now() / 1000;
 
@@ -742,7 +688,8 @@
     const elapsed = Math.max(0, clock() - loopStart);
     let pos = loopMode === 'idle' ? -1 : elapsed % loopLength;
     if (reduced.matches && pos >= 0) pos = Math.floor(pos / (4 * beat)) * 4 * beat;
-    SynthPlots.timeline($('loopCanvas'), events, loopLength, pos);
+    const shown = events.length || loopMode !== 'idle' ? events : example;
+    SynthPlots.timeline($('loopCanvas'), shown, loopLength, pos);
   }
 
   function tickLoop() {
@@ -786,7 +733,7 @@
   }
 
   function startLoop(mode, message = loopTexts[mode]) {
-    cancelTrial();
+    cancelComparison();
     loopHasAudio = mode === 'playing' && engine.enable();
     loopMode = mode;
     loopStart = clock() + (mode === 'playing' ? .07 : 0);
@@ -800,7 +747,7 @@
 
   function setupLoop() {
     $('recordLoop').onclick = () => {
-      cancelTrial();
+      cancelComparison();
       loopMode = 'armed';
       loopText = loopTexts.armed;
       updateLoopButtons();
@@ -819,12 +766,7 @@
       $('recordLoop').focus({preventScroll:true});
     };
     $('exampleLoop').onclick = () => {
-      const melody = [[0,60,.78],[2,64,.63],[3.5,67,.61],[5,64,.59],[6,62,.86],
-        [8,67,.46],[9,67,.37],[10,69,.52],[11.5,67,.34],[12,64,.51],[13,62,.47],[14,60,1.67]];
-      events = melody.map(([position,midi,duration]) => ({
-        at:position * beat, midi, duration:duration * beat,
-        patch:recipe(position < 8 ? 'flute' : 'pluck')
-      }));
+      events = example.slice();
       startLoop('playing', loopTexts.demo);
       $('stopLoop').focus({preventScroll:true});
     };
@@ -833,8 +775,9 @@
     }
     window.addEventListener('blur', releaseAll);
     document.addEventListener('visibilitychange', () => {
+      updateMonitors();
       if (!document.hidden) return;
-      cancelTrial();
+      cancelComparison();
       releaseAll();
       if (loopMode !== 'idle') endLoop();
       engine.stop();
@@ -853,7 +796,14 @@
       el.title = t(label);
       el.setAttribute('aria-label', t(label));
     }
-    put($('signalMode'), screenMode[Number(!!screenLive && engine.ctx?.state === 'running' && engine.time() > 0)]);
+    put($('signalMode'), screenMode[Number(screenLive)]);
+    drawMotionControl();
+    $('synthSteps').setAttribute('aria-label', t(controlLabel));
+    $('caseButtons').setAttribute('aria-label', t(caseControlLabel));
+    document.querySelector('.signal-flow').setAttribute('aria-label', t(signalPaths));
+    if ($('audioStatus').textContent) {
+      for (const id of ['audioStatus','loopAudioStatus','detectiveAudioStatus']) put($(id), audioUnavailable);
+    }
     for (const [wave, data] of Object.entries(waves)) put(document.querySelector('[data-wave="' + wave + '"] span'), data.name);
     for (const [id, data] of presets) put(document.querySelector('[data-preset="' + id + '"] span:last-child'), data.name);
     for (const key of Object.keys(params)) put($('envLabel-' + key), params[key]);
@@ -870,11 +820,12 @@
     });
     renderNote();
     renderSteps();
-    drawTrial($('studioTrial'));
-    drawTrial($('listenTrial'));
+    drawComparison($('studioTrial'));
+    drawComparison($('listenTrial'));
     drawControls();
     renderCase();
     updateLoopButtons();
+    window.LabPinyin?.refresh();
   }
 
   function plain(html) {
@@ -884,24 +835,12 @@
   }
   // Include closed panels, buttons, and other labels outside the shared reader’s visible blocks.
   const statics = all('header [data-zh],header [data-zh-html],main [data-zh],main [data-zh-alt]').flatMap(el => {
+    if (el.closest('[data-noread]')) return [];
     if (el.dataset.zhAlt) return [[el.alt, 'en'], [el.dataset.zhAlt, 'zh']];
-    if (el.dataset.zhHtml) return [[plain(el.innerHTML), 'en'], [plain(el.dataset.zhHtml), 'zh']];
-    return [[el.textContent.trim(), 'en'], [el.dataset.zh, 'zh']];
+    if (el.dataset.zhHtml) return [[plain(el.dataset.enHtml ?? el.innerHTML), 'en'], [plain(el.dataset.zhHtml), 'zh']];
+    return [[(el.dataset.en ?? el.textContent).trim(), 'en'], [el.dataset.zh, 'zh']];
   });
-  const caseSpeech = cases.flatMap(item => scoreLabels.flatMap((label, i) => {
-    const hints = i >= 18 ? [item.success] : [item.hint, item.up, item.down].filter(Boolean);
-    return hints.flatMap(hint => [[label.en + ' · ' + hint.en, 'en'], [label.zh + ' · ' + hint.zh, 'zh']]);
-  }));
-  const trialSpeech = [...trialData, instrumentTrial].flatMap(trial =>
-    [matchPrediction, rethinkPrediction].flatMap(result => [
-      [result.en.replace(/^★ /, '') + ' ' + trial.why.en, 'en'],
-      [result.zh.replace(/^★ /, '') + ' ' + trial.why.zh, 'zh']
-    ]));
   const navSpeech = all('main section[data-nav]').flatMap(el => [[el.dataset.nav, 'en'], [el.dataset.navZh, 'zh']]);
-  const credits = all('.synth-gallery figcaption small:last-child').flatMap(el => {
-    const english = el.textContent.trim();
-    return [[english, 'en'], [english.replace('Photo: ', '照片：').replace('Source','来源'), 'zh']];
-  });
   const themeTip = o('Toggle dark mode', '切换深色模式');
   const voiceTip = o('Read-aloud voice', '朗读声音');
   o('Full screen', '全屏');
@@ -919,13 +858,14 @@
       ...numbers(0, 100, n => `${n}%`),
       ...numbers(0, 128, n => `${recordedCount[lang]} · ${n}`)].map(value => [value, lang]);
   });
-  Lab.readAll(() => [...statics, ...navSpeech, ...flat(pairs), ...trialSpeech, ...caseSpeech, ...credits, ...numberSpeech]);
+  const spoken = ([text, lang]) => [text.replace(/^[▶♪★●■] */u, '').trim(), lang];
+  Lab.readAll(() => [...statics, ...navSpeech, ...flat(pairs), ...numberSpeech].map(spoken));
 
   setupStudio();
   setupDetective();
   setupLoop();
-  renderTrial($('studioTrial'), trialData[0]);
-  renderTrial($('listenTrial'), instrumentTrial);
+  renderComparison($('studioTrial'), comparisons[0]);
+  renderComparison($('listenTrial'), instrumentComparison);
   Lab.onLang(language);
   Lab.ready(() => {
     const plots = new ResizeObserver(() => {
@@ -933,15 +873,16 @@
       drawControls();
       drawCase();
       drawLoop();
-      drawTrial($('studioTrial'));
-      drawTrial($('listenTrial'));
+      drawComparison($('studioTrial'));
+      drawComparison($('listenTrial'));
     });
-    for (const id of ['scope','envelopeCanvas','clueCanvas','loopCanvas','studioTrial','listenTrial']) plots.observe($(id));
+    for (const id of ['scope','envelopeCanvas','effectCanvas','clueCanvas','loopCanvas','studioTrial','listenTrial']) plots.observe($(id));
     new IntersectionObserver(entries => {
       studioVisible = entries[0].isIntersecting;
       updateMonitors();
     }).observe($('scope'));
     reduced.addEventListener('change', () => {
+      drawMotionControl();
       updateMonitors();
       drawLoop();
     });

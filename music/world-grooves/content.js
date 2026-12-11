@@ -4,8 +4,8 @@ const wgStops = [
     id: 'samba', color: '#ffbe8f', x: 38.0, y: 73.9, steps: 16, sub: 4, bpm: 100,
     place: wgText('Brazil', '巴西'), location: wgText('Rio de Janeiro, Brazil', '巴西 · 里约热内卢'),
     name: wgText('Samba', '桑巴'),
-    listen: wgText('Follow the deep drum. Can you tap along as the bright sounds weave around it?', '跟住低沉的鼓声。其他声音穿插进来时，你还能打稳拍子吗？'),
-    answer: wgText('The surdo sets the pulse. Notice how every second bass hit is stronger.', '苏尔多鼓稳住拍子。留意两拍里总有一拍更响。'),
+    listen: wgText('Tap with the deep drum. Solo the small drum to hear the pattern winding around it.', '跟着低沉的大鼓打拍子。再独听小鼓穿插的节奏。'),
+    answer: wgText('The surdo anchors the pulse. In this loop, bass hits on 2 and 4 are stronger.', '苏尔多鼓稳住拍子。示范中，第二拍和第四拍的低音更响。'),
     layers: [
       [wgText('Surdo bass drum', '苏尔多低音鼓'), 'bass', [0, 4, 8, 12], [1, 3]],
       [wgText('Tamborim drum', '坦博林小鼓'), 'rim', [0, 3, 6, 7, 10, 13, 15]],
@@ -15,15 +15,15 @@ const wgStops = [
     caption: wgText('A surdo, the large drum heard in Rio samba.', '苏尔多鼓是里约桑巴常用的大鼓。'),
     video: ['lIN-EIs4VzE', wgText('UNESCO · Samba de roda', '联合国教科文组织 · 圆圈桑巴'), wgText('UNESCO', '联合国教科文组织')],
     story: wgText('Samba de roda grew in Afro-Brazilian communities in Bahia. It helped shape Rio’s samba.', '圆圈桑巴源自巴伊亚的非裔巴西社群。它后来影响了里约桑巴。'),
-    cue: wgText('Watch the circle in Bahia. Who keeps the groove going when someone steps inside?', '看巴伊亚的舞圈。有人走到圈中央时，是谁在继续打节奏？'),
-    source: 'https://ich.unesco.org/en/RL/samba-de-roda-of-reconcavo-of-bahia-00101'
+    cue: wgText('Watch the circle in Bahia. Follow the clapping as a dancer steps inside.', '看看巴伊亚的舞圈。舞者走到圈中时，跟着大家拍手。'),
+    source: 'https://ich.unesco.org/en/RL/samba-de-roda-from-the-reconcavo-of-bahia-00101'
   },
   {
     id: 'ghana', color: '#92e6cf', x: 49.9, y: 54.4, steps: 12, sub: 3, bpm: 96,
     place: wgText('Ghana', '加纳'), location: wgText('Ewe communities, Ghana', '加纳 · 埃维族社群'),
     name: wgText('Ewe drumming', '埃维族鼓乐'),
-    listen: wgText('Listen for a bright bell. Can you tell when its pattern starts again?', '听清亮的铃声。你能听出哪一下回到了起点吗？'),
-    answer: wgText('The low drum marks the pulse here. The bell’s repeating pattern helps players stay together.', '在这段循环里，低音鼓打稳拍子。反复出现的铃声帮大家合拍。'),
+    listen: wgText('Solo the bright bell. Then bring the two drum parts back.', '先独听清亮的铃声。再把两路鼓声加回来。'),
+    answer: wgText('Count seven bell hits across twelve slots. That repeating pattern gives the parts a shared reference.', '十二格里有七下铃声。铃声反复出现，让各个声部有共同的参照。'),
     layers: [
       [wgText('Low drum', '低音鼓'), 'bass', [0, 3, 6, 9]],
       [wgText('Double bell', '双头铁铃'), 'bell', [0, 2, 4, 5, 7, 9, 11]],
@@ -33,14 +33,14 @@ const wgStops = [
     caption: wgText('An Ewe dancer in Ghana.', '加纳的一位埃维族舞者。'),
     video: ['RlfR6qanaXM', wgText('Africana Fefeworwor Dance Ensemble · Agbadza', 'Africana Fefeworwor 舞团 · 阿格巴扎'), wgText('Africana Fefeworwor Dance Ensemble', 'Africana Fefeworwor 舞团')],
     story: wgText('Agbadza is an Ewe music and dance tradition. A repeating bell part helps players stay together.', '阿格巴扎是埃维族的乐舞传统。反复响起的铃声帮大家合在一起。'),
-    cue: wgText('Find a sound that repeats while the other drum parts change.', '找找看，其他鼓声在变化时，哪种声音一直反复出现？'),
+    cue: wgText('Follow the repeating bell while the other drum parts change.', '其他鼓声变化时，跟住循环的铃声。'),
     source: 'https://journal.iftawm.org/wp-content/uploads/2022/02/Locke_AAWM_Vol_3_1.pdf'
   },
   {
     id: 'clave', color: '#ffb79a', x: 27.33, y: 45, steps: 16, sub: 2, bpm: 106,
     place: wgText('Cuba', '古巴'), location: wgText('Havana, Cuba', '古巴 · 哈瓦那'),
     name: wgText('Son clave', '古巴颂乐的克拉维节奏'),
-    listen: wgText('Tap with the low drum. Can you catch the wood click that lands between taps?', '跟着低音打拍子。你能听出哪一下木棒声落在两拍之间吗？'),
+    listen: wgText('Tap with the bass. Hear the wood click just after the second tap.', '跟着低音打拍子。留意第二拍之后插进来的一下木棒声。'),
     answer: wgText('The low drum keeps the pulse. The wood accents a space between beats. That’s syncopation.', '低音鼓打稳拍子。木棒在两拍之间打出重音，这就叫切分。'),
     layers: [
       [wgText('Bass pulse', '低音拍子'), 'bass', [0, 2, 4, 6, 8, 10, 12, 14]],
@@ -51,15 +51,15 @@ const wgStops = [
     caption: wgText('Claves are two wooden sticks struck together.', '克拉维木棒是两根相互敲击发声的木棒。'),
     video: ['tGbRZ73NvlY', wgText('Buena Vista Social Club · Chan Chan', '美景俱乐部 ·《Chan Chan》'), wgText('World Circuit Records', 'World Circuit 唱片公司')],
     story: wgText('Clave helps organize son, a Cuban music and dance style. Hear three clicks, then two.', '颂乐是古巴的一种乐舞风格。克拉维节奏把各声部串起来，先敲三下，再敲两下。'),
-    cue: wgText('Follow a steady beat in “Chan Chan.” Which sounds land between your taps?', '跟着《Chan Chan》打稳拍子。哪些声音落在你两次拍击之间？'),
+    cue: wgText('Tap steadily with “Chan Chan.” Listen for sounds between your taps.', '跟着《Chan Chan》打稳拍子。留意两拍之间的声音。'),
     source: 'https://www.worldcircuit.co.uk/artists/buena-vista-social-club/'
   },
   {
     id: 'tabla', color: '#f5d586', x: 70, y: 47.2, steps: 16, sub: 1, bpm: 104,
     place: wgText('India', '印度'), location: wgText('North India', '印度北部'),
     name: wgText('Teentaal', '丁塔尔节奏'),
-    listen: wgText('Count four groups of four. Can you hear the change when group three starts?', '每组数四拍，一共四组。第三组一开始，声音有什么变化？'),
-    answer: wgText('The high drum continues on beat nine. Wave there, and clap on beats one, five, and thirteen.', '第九拍还有高音。数到这里挥手，在第一、五、十三拍拍手。'),
+    listen: wgText('Count four groups of four. Wave as the third group starts.', '每组数四拍，一共四组。第三组开始时挥手。'),
+    answer: wgText('Beat 9 is khali, marked by a wave. Clap on beats 1, 5 and 13.', '第九拍是空拍组的开头，用挥手表示。第一、五、十三拍拍手。'),
     layers: [
       [wgText('Low tabla sound', '塔布拉低音'), 'bass', [0, 1, 2, 3, 4, 5, 6, 7, 13, 14, 15]],
       [wgText('High tabla sound', '塔布拉高音'), 'high', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]],
@@ -68,8 +68,8 @@ const wgStops = [
     photo: ['Tabla.jpg', 'Lestat', 'CC BY-SA 3.0', 'by-sa/3.0'],
     caption: wgText('The tabla pair uses two drums with different pitches.', '一套塔布拉鼓有两面音高不同的鼓。'),
     video: ['As-ClXicqdY', wgText('Supreet Deshpande · Tabla solo', '苏普里特·德什潘德 · 塔布拉鼓独奏'), wgText('Darbar Festival', '达尔巴音乐节')],
-    story: wgText('A tala is a repeating beat cycle in Indian classical music. Teentaal has sixteen beats.', '塔拉是印度古典音乐中反复循环的拍子。丁塔尔一轮有十六拍。'),
-    cue: wgText('Listen to the tabla solo. Can you hear the return to beat one?', '听塔布拉鼓独奏。你能听出回到第一拍的那一下吗？'),
+    story: wgText('A tala is a repeating beat cycle in Indian classical music. Teentaal has four groups of four beats.', '塔拉是印度古典音乐的节拍循环。丁塔尔分四组，每组四拍。'),
+    cue: wgText('Listen to the tabla solo. Follow the drummer back to beat one.', '听塔布拉鼓独奏。试着跟着鼓手回到第一拍。'),
     source: 'https://player.darbar.org/videos/darbarfestival2017-supreet-deshpande-full-concert'
   },
   {
@@ -77,7 +77,7 @@ const wgStops = [
     place: wgText('China', '中国'), location: wgText('Beijing, China', '中国 · 北京'),
     name: wgText('Peking opera percussion', '京剧锣鼓'),
     listen: wgText('Hear the drum call, then the gong answer. Strike a pose with the gong.', '听鼓声发令、锣声应答。锣一响，你也来亮个相。'),
-    answer: wgText('In this invented cue, the gong answers twice. The drum gives the first signal.', '在这段自编的示范里，鼓先发令，锣接着应答两次。'),
+    answer: wgText('In this practice cue, the drum starts on tile 1. The gong answers on tiles 3 and 7.', '在这段练习里，板鼓从第一格发令，大锣在第三格和第七格应答。'),
     layers: [
       [wgText('Bangu drum', '板鼓'), 'high', [0, 1, 3, 4]],
       [wgText('Large gong', '大锣'), 'gong', [2, 6]],
@@ -87,14 +87,14 @@ const wgStops = [
     caption: wgText('A bangu drummer in Peking opera.', '京剧中的板鼓演奏者。'),
     video: ['8-stTzpNxns', wgText('The Rats Having Fun', '《子鼠闹天》'), wgText('China Oriental Performing Arts Group', '中国东方演艺集团')],
     story: wgText('Peking opera percussion can cue an entrance or punctuate a pose. The drummer leads the ensemble.', '京剧锣鼓能提示上场，也能突出亮相。鼓师领着大家一起演奏。'),
-    cue: wgText('Watch this percussion piece. How do the players make the rats sound lively?', '看这段打击乐表演。演奏者怎样用锣鼓表现活泼的小老鼠？'),
+    cue: wgText('Watch the players trade short bursts of sound in this percussion piece.', '看这段打击乐表演。留意短促的锣鼓声怎样轮流响起。'),
     source: 'https://www.cnpoc.cn/cnpoc/gjkt/200807/b63fed6376d540a896bae558765d2d82.shtml'
   },
   {
     id: 'hiphop', color: '#c6baff', x: 24, y: 20, steps: 16, sub: 4, bpm: 88,
     place: wgText('New York', '纽约'), location: wgText('The Bronx, New York', '美国纽约 · 布朗克斯'),
     name: wgText('Hip-hop breakbeat', '嘻哈鼓段'),
-    listen: wgText('Count to four like you’re warming up for a dance. Which counts get the snare?', '像跳舞热身那样数到四。军鼓在哪几拍响？'),
+    listen: wgText('Count to four like you’re warming up for a dance. Clap on two and four.', '像跳舞热身那样数到四。在第二拍和第四拍拍手。'),
     answer: wgText('The snare stresses beats two and four. That’s a backbeat.', '军鼓加重第二拍和第四拍，这叫反拍重音。'),
     layers: [
       [wgText('Kick drum', '底鼓'), 'bass', [0, 6, 8, 11]],
@@ -105,7 +105,7 @@ const wgStops = [
     caption: wgText('Grandmaster Flash at the Ingenuity Festival.', 'Grandmaster Flash 在创意节上的演出。'),
     video: ['eaDF0BSKguI', wgText('Grandmaster Flash demonstrates Quick Mix', 'Grandmaster Flash 示范快速混音'), wgText('Sway’s Universe', 'Sway’s Universe')],
     story: wgText('Hip-hop grew in Bronx communities. DJs used two turntables to repeat drum breaks.', '嘻哈在布朗克斯的社区中兴起。DJ 用两台唱机反复播放鼓段。'),
-    cue: wgText('Watch the DJ’s hands. How does he bring the same drum break back?', '看 DJ 的双手。他怎样让同一段鼓声再次响起？'),
+    cue: wgText('Watch the DJ’s hands as he brings the same drum break back.', '留意 DJ 的双手怎样让同一段鼓声再次响起。'),
     source: 'https://www.thehenryford.org/collections/explore/articles/the-early-history-of-hip-hop-in-three-flyers'
   }
 ];

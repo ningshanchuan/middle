@@ -4,21 +4,24 @@
   const all = selector => [...document.querySelectorAll(selector)];
   const pair = (en, zh) => ({en, zh});
   const words = {
-    puppet: pair('Puppet', '木偶'),
+    puppet: pair('Puppet skeleton', '木偶骨架'),
+    danceSkeleton: pair('Dance skeleton', '舞蹈骨架'),
+    danceCaption: pair('Drag a ring to take over. Switch dancers to keep the same moves.', '拖动圆环，接过舞台。再换个角色，动作还是一样。'),
+    sampleStart: pair('Try the timeline to hold a single pose.', '试着拖动时间轴，停在一个姿势上。'),
+    pause: pair('Pause dance', '暂停舞蹈'),
+    resume: pair('Resume dance', '继续跳舞'),
+    playAgain: pair('Replay dance', '重播舞蹈'),
+    puppetLive: pair('You’re moving the puppet. Play the clip to go back to the dance.', '现在由你操控木偶。播放片段，就能回到原来的舞蹈。'),
     live: pair('Camera skeleton', '摄像头骨架'),
     target: pair('Target pose', '目标舞姿'),
     robot: pair('Robot', '机器人'),
     panda: pair('Panda', '熊猫'),
     dancer: pair('Dancer', '舞者'),
-    mirrorCaption: pair('Drag a ring. Which part of the robot moves with it?', '拖一个圆环。机器人哪个部位跟着动？'),
+    mirrorCaption: pair('Drag a ring. Watch the same body part move on the robot.', '拖动一个圆环，看看机器人的同一部位跟着动。'),
     cameraCaption: pair('Try a small wave. Watch the dots follow.', '轻轻挥挥手，看看哪些点跟着动。'),
-    matchCaption: pair('Look at the rings on the right. Where should yours go?', '看看右图的圆环。你的圆环该放在哪里？'),
-    guideCaption: pair('Try moving your rings into the dashed circles.', '试着把圆环移到虚线圈里。'),
-    takeCaption: pair('Watch for the same gesture on both sides.', '找找两边有没有做同一个动作。'),
-    freshMatch: pair('Try it, then check your pose.', '摆好后，点一下「检查舞姿」。'),
-    matching: pair('Hold that pose for the next beat.', '保持这个姿势，等下一拍。'),
+    matchCaption: pair('Bring your rings toward the highlighted points.', '把你的圆环移向标出的目标点。'),
     matched: pair('You got it! The circled points line up.', '对上了！圈出来的点重合了。'),
-    allMatched: pair('Three poses matched. You earned the studio star!', '三个舞姿都对上了。你赢得了舞台之星！'),
+    allMatched: pair('★ Three poses matched. The studio star is yours!', '三个舞姿都对上了。你赢得了舞台之星！'),
     noTrack: pair('Wait until the camera finds your shoulders and hips.', '等摄像头识别到肩部和髋部。'),
     lowTrack: pair('A target joint is hard to see. Try facing the camera.', '有个目标关节看不清。试试正对镜头。'),
     beatOn: pair('Start beat', '开始打拍子'),
@@ -27,24 +30,15 @@
     recordStop: pair('Finish recording', '结束录制'),
     play: pair('Replay recording', '回放录制'),
     sample: pair('Play sample', '播放示范'),
-    playStop: pair('Stop replay', '停止回放'),
-    preview: pair('Preview the dance in steps', '分步预览舞蹈'),
-    previewTake: pair('Preview your recording in steps', '分步预览录制'),
     nextFrame: pair('Show next pose', '显示下一个姿势'),
-    endPreview: pair('Back to the stage', '回到舞台'),
     previewNote: pair('Step through the stored poses at your own pace.', '按自己的节奏，一步步看录下的舞姿。'),
-    takeStart: pair('What does the robot do after the wave?', '机器人挥手之后，会做什么？'),
+    takeStart: pair('Lift a hand or press play to follow the dance.', '抬一只手，或按播放键观看舞蹈。'),
     taking: pair('Recording joint positions. Try a short wave!', '正在记录关节位置。试着挥挥手！'),
     takeReady: pair('Recording ready. Replay it, then try another character.', '录制完成。先回放，再试试换个角色。'),
     takeEmpty: pair('No usable pose was captured. Try recording again.', '没有录到可用的舞姿。再试一次吧。'),
     takePlaying: pair('The character is dancing from stored joint positions.', '角色正按照录下的关节位置跳舞。'),
     takeFinished: pair('The clip ended. Try a different dancer next.', '片段播完了。接下来换个角色试试。'),
-    pickPanda: pair('Your guess is in. Pick the panda to test it.', '猜好了。选熊猫验证一下。'),
-    replayPanda: pair('The panda is ready. Replay the clip to test your guess.', '熊猫准备好了。回放片段，验证你的猜想。'),
-    sameTiming: pair('You called it! The panda uses the same moves and timing.', '猜对了！熊猫的动作和节奏都一样。'),
-    surpriseTiming: pair('Surprise! The panda uses the same moves and timing.', '想不到吧！熊猫的动作和节奏都一样。'),
     takeCleared: pair('Take cleared from memory.', '录制片段已从内存中清除。'),
-    shortTime: pair('Under 1 second', '不到 1 秒'),
     cameraOff: pair('Camera off · Puppet ready', '摄像头已关闭 · 可以玩木偶'),
     request: pair('Waiting for camera permission…', '正在等待摄像头授权……'),
     loading: pair('Loading the pose model…', '正在加载姿态模型……'),
@@ -111,10 +105,9 @@
     .map((pose, i) => ({time: i * 1000, pose}));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const maxTake = 10000;
-  let mode = 'mirror';
-  let character = 'robot';
+  let mode = 'record';
+  let character = 'panda';
   let puppet = copyPose(neutral);
-  let mirrorPlayed = false;
   let pickedJoint = null;
   let cameraPose = null;
   let activeCamera = null;
@@ -123,35 +116,39 @@
   let runtime;
   let gameIndex = 0;
   let matched = 0;
-  let matchText = words.freshMatch;
-  let showGuide = false;
-  let beatUnlocked = false;
+  let matchText = targets[0].prompt;
   let beatTimer = null;
   let beat = -1;
-  let waiting = false;
   let audio;
   let take = null;
   let recording = null;
   let playback = null;
   let demo = null;
-  let takeText = words.takeStart;
-  let seenClip = false;
-  let timingGuess = null;
-  let verifiedTiming = false;
+  let takeText = words.sampleStart;
+  let stageVisible = true;
   let frameId = 0;
 
+  const lastText = new WeakMap();
+
   function setText(id, text) {
+    const node = $(id);
     const value = Lab.L(text);
-    if ($(id).textContent !== value) $(id).textContent = value;
+    if (lastText.get(node) === value) return;
+    lastText.set(node, value);
+    node.textContent = value;
   }
 
   const progressLabel = n => pair(n === 1 ? '1 second' : `${n} seconds`, `${n} 秒`);
   const poseCount = i => pair(`Pose ${i + 1} of ${targets.length}`, `第 ${i + 1} 个舞姿，共 ${targets.length} 个`);
+  const durationOf = clip => Math.max(1, clip.at(-1).time);
 
   function timeUI(ms, length) {
-    $('timebar').max = Math.max(1, length) / 1000;
-    $('timebar').value = ms / 1000;
-    setText('time', ms > 0 && ms < 1000 ? words.shortTime : progressLabel(Math.floor(ms / 1000)));
+    const timebar = $('timebar');
+    timebar.max = Math.ceil(length / 100) / 10;
+    timebar.value = Math.round(ms / 100) / 10;
+    const value = progressLabel(Math.round(ms / 100) / 10);
+    setText('time', value);
+    if (timebar.getAttribute('aria-valuetext') !== Lab.L(value)) timebar.setAttribute('aria-valuetext', Lab.L(value));
   }
 
   function stateUI() {
@@ -164,19 +161,16 @@
     all('#md-cast button').forEach(button => button.setAttribute('aria-pressed', button.dataset.character === character));
     $('modes').setAttribute('aria-label', Lab.L(words.activities));
     $('cast').setAttribute('aria-label', Lab.L(words.cast));
-    $('left-label').textContent = Lab.L(cam ? words.live : words.puppet);
-    $('right-label').textContent = Lab.L(isMatching ? words.target : words[mode === 'mirror' ? 'robot' : character]);
-    setText('stage-caption', isMatching ? (showGuide && !cam ? words.guideCaption : words.matchCaption)
-      : mode === 'record' ? words.takeCaption : cam ? words.cameraCaption : words.mirrorCaption);
+    setText('left-label', playback ? words.danceSkeleton : cam ? words.live : words.puppet);
+    setText('right-label', isMatching ? words.target : words[mode === 'mirror' ? 'robot' : character]);
+    setText('stage-caption', isMatching ? words.matchCaption
+      : cam && !playback ? words.cameraCaption : mode === 'record' ? words.danceCaption : words.mirrorCaption);
     setText('pose-name', pose.name);
     setText('pose-prompt', pose.prompt);
     setText('pose-count', poseCount(gameIndex));
     setText('match-note', matchText);
-    $('mirror-why').hidden = !mirrorPlayed;
-    $('beat-options').hidden = !beatUnlocked;
     setText('beat', beatTimer ? words.beatOff : words.beatOn);
     $('beat').setAttribute('aria-pressed', !!beatTimer);
-    $('check').setAttribute('aria-disabled', waiting || matched > gameIndex);
     $('next').hidden = matched <= gameIndex || matched === targets.length;
     $('retry').hidden = matched !== targets.length;
     all('#md-pose-progress span').forEach((chip, i) => {
@@ -185,30 +179,25 @@
       chip.classList.toggle('current', i === gameIndex && i >= matched);
     });
     setText('record', recording ? words.recordStop : words.record);
-    const playLabel = playback?.manual
-      ? (playback.elapsed < playback.length ? words.nextFrame : words.endPreview)
-      : playback ? words.playStop
-        : reduced.matches ? (take ? words.previewTake : words.preview)
-          : take ? words.play : words.sample;
+    const atEnd = playback && playback.elapsed >= playback.length;
+    const playLabel = reduced.matches ? words.nextFrame
+      : playback && !playback.paused ? words.pause
+        : atEnd ? words.playAgain : playback ? words.resume : take ? words.play : words.sample;
     setText('play', playLabel);
-    $('stop-preview').hidden = !playback?.manual || playback.elapsed >= playback.length;
-    $('take').hidden = !(take || recording || playback);
-    $('timing-guess').hidden = !seenClip || !!recording || verifiedTiming;
-    $('cast').hidden = !timingGuess || !!recording;
-    $('take-why').hidden = !verifiedTiming;
-    all('[data-timing]').forEach(button => button.setAttribute('aria-pressed', button.dataset.timing === timingGuess));
+    $('stop-preview').hidden = !(reduced.matches && playback);
     setText('take-note', takeText);
     $('play').disabled = !!recording;
+    $('timebar').disabled = !!recording;
     $('clear').hidden = !take || !!recording;
     $('demo').hidden = cam;
-    $('key-help').hidden = cam || !!playback;
+    $('key-help').hidden = cam;
     $('camera-options').hidden = cam || settingUp;
     $('camera-stop').hidden = !(cam || settingUp);
     setText('camera-stop', settingUp ? words.cancel : words.stop);
     setText('camera-state', words[cameraState]);
-    const duration = playback?.length ?? take?.at(-1).time ?? maxTake;
+    const duration = playback?.length ?? durationOf(take || sample);
     const captureTime = recording ? limit(performance.now() - recording.start, 0, maxTake) : 0;
-    timeUI(playback?.elapsed ?? (take && !recording ? duration : captureTime), recording ? maxTake : duration);
+    timeUI(playback?.elapsed ?? captureTime, recording ? maxTake : duration);
   }
 
   function sourcePose() {
@@ -219,32 +208,43 @@
     const pose = playback?.pose || demo?.pose || sourcePose();
     const weak = activeCamera && !playback ? cameraPose?.weak || neutral.map(() => true) : undefined;
     const target = targets[gameIndex];
-    const guide = mode === 'match' && showGuide && !activeCamera
+    const guide = mode === 'match' && !activeCamera
       ? target.joints.map(i => target.pose[i]) : [];
     MotionStage.draw($('input'), pose, 'skeleton', weak, [], guide);
     const style = mode === 'match' ? 'target' : mode === 'mirror' ? 'robot' : character;
-    MotionStage.draw($('output'), mode === 'match' ? target.pose : pose, style, undefined, target.joints);
-    $('handles').hidden = !!activeCamera || !!playback;
+    const traces = playback?.clip === sample && !playback.paused
+      ? [5, 6].map(joint => Array.from({length: 10}, (_, i) => {
+        const time = Math.max(0, playback.elapsed - (10 - i) * 36);
+        const [x, y] = clipPose(sample, time)[joint];
+        return character === 'panda' ? [150 + (x - 150) * .94, 275 + (y - 275) * .90] : [x, y];
+      })) : [];
+    MotionStage.draw($('output'), mode === 'match' ? target.pose : pose, style, undefined, target.joints, [], traces);
+    $('handles').hidden = !!activeCamera;
     if (!$('handles').hidden) {
+      const scale = $('input').clientWidth / MotionStage.width;
       for (const handle of $('handles').children) {
         const [x,y] = pose[Number(handle.dataset.joint)];
-        handle.style.left = 100 * x / MotionStage.width + '%';
-        handle.style.top = 100 * y / MotionStage.height + '%';
+        handle.style.transform = `translate(${x * scale}px, ${y * scale}px) translate(-50%, -50%)`;
       }
     }
   }
 
-  function revealSkeleton() {
-    mirrorPlayed = true;
-    $('mirror-why').hidden = false;
+  function takeOver() {
+    const pose = playback?.pose || demo?.pose;
+    if (pose) puppet = copyPose(pose);
+    if (playback) {
+      takeText = words.puppetLive;
+      playback = null;
+      stateUI();
+    }
+    demo = null;
   }
 
   function movePuppet(index, x, y) {
-    if (demo) puppet = copyPose(demo.pose);
-    demo = null;
+    takeOver();
     setPoint(puppet, index, x, y);
-    if (mode === 'mirror') revealSkeleton();
-    paint();
+    if (mode === 'match') comparePose();
+    else paint();
   }
 
   function stagePoint(event) {
@@ -270,8 +270,7 @@
       handle.addEventListener('pointerdown', e => {
         if (e.button !== 0 || drag) return;
         const [x,y] = stagePoint(e);
-        if (demo) puppet = copyPose(demo.pose);
-        demo = null;
+        takeOver();
         drag = {x, y, moved: false, dx: puppet[index][0] - x, dy: puppet[index][1] - y};
         handle.setPointerCapture(e.pointerId);
         handle.classList.add('md-grab');
@@ -297,15 +296,14 @@
         const direction = keys[e.key];
         if (!direction) return;
         e.preventDefault();
-        if (demo) puppet = copyPose(demo.pose);
-        demo = null;
+        takeOver();
         const step = e.shiftKey ? 16 : 5;
         const [x,y] = puppet[index];
         movePuppet(index, x + step * direction[0], y + step * direction[1]);
       });
       handle.addEventListener('click', e => {
         if (e.detail !== 0) return;
-        if (demo) puppet = copyPose(demo.pose);
+        takeOver();
         const [x,y] = puppet[index];
         movePuppet(index, x, y - 16);
       });
@@ -320,7 +318,7 @@
       }
     });
     $('input').addEventListener('click', event => {
-      if (pickedJoint !== null && !activeCamera && !playback) {
+      if (pickedJoint !== null && !activeCamera) {
         movePuppet(pickedJoint, ...stagePoint(event));
       }
     });
@@ -336,8 +334,8 @@
     });
   }
 
-  function judge() {
-    waiting = false;
+  function comparePose() {
+    if (matched > gameIndex) { paint(); return; }
     const target = targets[gameIndex];
     if (activeCamera && !cameraPose) matchText = words.noTrack;
     else if (activeCamera && target.joints.some(i => cameraPose.weak[i])) matchText = words.lowTrack;
@@ -351,18 +349,13 @@
       const far = differences.reduce((a,b) => a.distance >= b.distance ? a : b);
       if (far.distance <= (activeCamera ? 35 : 21)) {
         matched = gameIndex + 1;
-        beatUnlocked = true;
-        showGuide = false;
         matchText = matched === targets.length ? words.allMatched : words.matched;
       } else {
-        showGuide = true;
         const direction = Math.abs(far.dx) > Math.abs(far.dy) ? (far.dx > 0 ? 'right' : 'left') : (far.dy > 0 ? 'down' : 'up');
         matchText = directions[direction](bodyParts[far.i]);
       }
     }
     refresh();
-    if (!$('next').hidden) $('next').focus({preventScroll:true});
-    if (!$('retry').hidden) $('retry').focus({preventScroll:true});
   }
 
   function renderBeat() {
@@ -375,7 +368,6 @@
   function tickBeat() {
     beat = (beat + 1) % 4;
     renderBeat();
-    if (waiting) judge();
     if (!audio || audio.state !== 'running') return;
     const click = audio.createOscillator();
     const volume = audio.createGain();
@@ -392,17 +384,13 @@
     clearInterval(beatTimer);
     beatTimer = null;
     beat = -1;
-    if (waiting) matchText = words.freshMatch;
-    waiting = false;
     renderBeat();
   }
 
   function newGame() {
     gameIndex = 0;
     matched = 0;
-    waiting = false;
-    matchText = words.freshMatch;
-    showGuide = false;
+    matchText = targets[0].prompt;
   }
 
   function saveTake(now) {
@@ -430,16 +418,17 @@
     return MotionStage.mix(a.pose, b.pose, clip === sample ? t * t * (3 - 2 * t) : t);
   }
 
-  function finishPlayback() {
-    playback = null;
-    seenClip = true;
-    if (character === 'panda' && timingGuess && !verifiedTiming) {
-      verifiedTiming = true;
-      takeText = timingGuess === 'same' ? words.sameTiming : words.surpriseTiming;
-    } else {
-      takeText = verifiedTiming ? words.takeReady : words.takeFinished;
-    }
-    refresh();
+  function openClip(clip, elapsed = 0) {
+    return {clip, length: durationOf(clip), elapsed, pose: clipPose(clip, elapsed),
+      start: performance.now() - elapsed, paused: true, loop: false};
+  }
+
+  function startShowpiece() {
+    playback = openClip(sample, 1000);
+    playback.loop = true;
+    playback.paused = reduced.matches;
+    takeText = words.sampleStart;
+    if (!playback.paused) schedule();
   }
 
   function animate(now) {
@@ -461,18 +450,23 @@
       timeUI(elapsed, maxTake);
       if (elapsed >= maxTake) saveTake(now);
     }
-    if (playback && !playback.manual) {
-      playback.elapsed = Math.min(playback.length, now - playback.start);
+    if (playback && !playback.paused) {
+      const elapsed = now - playback.start;
+      playback.elapsed = playback.loop ? elapsed % playback.length : Math.min(playback.length, elapsed);
       playback.pose = clipPose(playback.clip, playback.elapsed);
       timeUI(playback.elapsed, playback.length);
-      if (playback.elapsed >= playback.length) finishPlayback();
+      if (!playback.loop && playback.elapsed >= playback.length) {
+        playback.paused = true;
+        takeText = words.takeFinished;
+        stateUI();
+      }
     }
     paint();
-    if (demo || recording || (playback && !playback.manual)) schedule();
+    if (demo || recording || (playback && !playback.paused && stageVisible)) schedule();
   }
 
   function schedule() {
-    if (!frameId) frameId = requestAnimationFrame(animate);
+    if (!frameId && (stageVisible || demo || recording)) frameId = requestAnimationFrame(animate);
   }
 
   const cdn = 'https://cdn.jsdelivr.net/npm/';
@@ -560,9 +554,9 @@
         if (session !== activeCamera) return;
         cameraPose = unpack(poses[0]?.keypoints);
         cameraState = !cameraPose ? 'cameraFrame' : cameraPose.weak.some(Boolean) ? 'cameraWeak' : 'cameraLive';
-        if (cameraPose && mode === 'mirror') revealSkeleton();
         setText('camera-state', words[cameraState]);
-        if (!frameId) paint();
+        if (mode === 'match') comparePose();
+        else if (!frameId) paint();
       } catch {
         if (session === activeCamera) stopCamera('cameraError');
       } finally {
@@ -623,35 +617,33 @@
       if (mode === button.dataset.mode) return;
       saveTake(performance.now());
       stopBeat();
-      demo = null;
-      playback = null;
+      takeOver();
       mode = button.dataset.mode;
-      refresh();
+      if (mode === 'match') {
+        puppet = copyPose(neutral);
+        comparePose();
+      } else refresh();
     }));
     $('reset').onclick = () => {
       stopBeat();
       puppet = copyPose(neutral);
-      mirrorPlayed = false;
       pickedJoint = null;
       $('joint-picker').value = '';
       for (const handle of $('handles').children) handle.classList.remove('md-picked');
       take = recording = playback = demo = null;
       takeText = words.takeStart;
-      seenClip = false;
-      timingGuess = null;
-      verifiedTiming = false;
-      beatUnlocked = false;
-      character = 'robot';
-      mode = 'mirror';
+      character = 'panda';
+      mode = 'record';
       newGame();
       stopCamera();
       $('camera-options').open = false;
       $('beat-options').open = false;
       $('record-options').open = false;
       $('key-help').open = false;
+      startShowpiece();
+      refresh();
     };
     $('demo').onclick = () => {
-      revealSkeleton();
       if (reduced.matches) {
         const next = puppet[5][1] > 100 ? wave[0] : neutral[5];
         movePuppet(5, ...next);
@@ -662,25 +654,17 @@
         schedule();
       }
     };
-    $('check').onclick = () => {
-      if (waiting || matched > gameIndex) return;
-      if (beatTimer) {
-        waiting = true;
-        matchText = words.matching;
-        stateUI();
-      } else judge();
-    };
     $('next').onclick = () => {
       gameIndex++;
-      showGuide = false;
-      matchText = words.freshMatch;
-      refresh();
-      $('check').focus({preventScroll:true});
+      matchText = targets[gameIndex].prompt;
+      $('pose-name').focus({preventScroll: true});
+      comparePose();
     };
     $('retry').onclick = () => {
+      puppet = copyPose(neutral);
       newGame();
-      refresh();
-      $('check').focus({preventScroll:true});
+      $('pose-name').focus({preventScroll: true});
+      comparePose();
     };
     $('beat').onclick = () => {
       if (beatTimer) stopBeat();
@@ -706,7 +690,7 @@
     $('record').onclick = () => {
       if (recording) saveTake(performance.now());
       else {
-        playback = null;
+        takeOver();
         const valid = !activeCamera || (cameraPose && !cameraPose.weak.some(Boolean));
         recording = {start: performance.now(), frames: valid ? [{time: 0, pose: copyPose(sourcePose())}] : [], last: 0};
         takeText = words.taking;
@@ -715,40 +699,42 @@
       refresh();
     };
     $('play').onclick = () => {
-      if (playback?.manual) {
-        if (playback.elapsed >= playback.length) {
-          finishPlayback();
-        } else {
-          playback.elapsed = Math.min(playback.length, playback.elapsed + playback.length / 4);
-          playback.pose = clipPose(playback.clip, playback.elapsed);
-        }
-      } else if (playback) {
-        playback = null;
-        seenClip = true;
-        takeText = words.takeFinished;
+      if (reduced.matches) {
+        const clip = take || sample;
+        const length = durationOf(clip);
+        const nextTime = playback && playback.elapsed < length ? Math.min(length, playback.elapsed + length / 5) : 0;
+        playback = openClip(clip, nextTime);
+        takeText = words.previewNote;
+      } else if (playback && !playback.paused) {
+        playback.paused = true;
+        takeText = words.sampleStart;
       } else {
         const clip = take || sample;
-        playback = {clip, start: performance.now(), length: Math.max(1, clip.at(-1).time),
-          pose: clip[0].pose, elapsed: 0, manual: reduced.matches};
-        takeText = reduced.matches ? words.previewNote : words.takePlaying;
-        if (!playback.manual) schedule();
+        if (!playback || playback.elapsed >= playback.length) playback = openClip(clip);
+        playback.paused = false;
+        playback.start = performance.now() - playback.elapsed;
+        takeText = words.takePlaying;
+        schedule();
       }
       refresh();
     };
+    $('timebar').addEventListener('input', () => {
+      const clip = take || sample;
+      const time = Math.min(durationOf(clip), $('timebar').valueAsNumber * 1000);
+      playback = openClip(clip, time);
+      takeText = words.previewNote;
+      stateUI();
+      paint();
+    });
     $('stop-preview').onclick = () => {
-      playback = null;
-      seenClip = true;
-      takeText = words.takeFinished;
-      refresh();
+      takeOver();
+      paint();
       $('play').focus();
     };
     reduced.addEventListener('change', () => {
-      if (reduced.matches && demo) {
-        puppet = copyPose(demo.pose);
-        demo = null;
-      }
+      if (reduced.matches && demo) takeOver();
       if (playback && reduced.matches) {
-        playback.manual = true;
+        playback.paused = true;
         takeText = words.previewNote;
       }
       refresh();
@@ -759,16 +745,8 @@
       refresh();
       $('record').focus({preventScroll:true});
     };
-    all('[data-timing]').forEach(button => button.addEventListener('click', () => {
-      timingGuess = button.dataset.timing;
-      takeText = words.pickPanda;
-      refresh();
-    }));
     all('#md-cast button').forEach(button => button.addEventListener('click', () => {
       character = button.dataset.character;
-      if (!verifiedTiming) takeText = character === 'panda'
-        ? (playback?.manual ? words.previewNote : playback ? words.takePlaying : words.replayPanda)
-        : words.pickPanda;
       refresh();
     }));
     $('camera-start').onclick = startCamera;
@@ -776,6 +754,7 @@
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) return;
       stopBeat();
+      if (playback) playback.paused = true;
       if (cameraState !== 'cameraOff') stopCamera();
       else stateUI();
     });
@@ -787,6 +766,21 @@
     });
     if (window.ResizeObserver) new ResizeObserver(paint).observe($('input').parentElement);
     else window.addEventListener('resize', paint);
+    $('pose-name').tabIndex = -1;
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(([entry]) => {
+        stageVisible = entry.isIntersecting;
+        if (!playback || playback.paused) return;
+        if (stageVisible) {
+          playback.start = performance.now() - playback.elapsed;
+          schedule();
+        } else if (!demo && !recording) {
+          cancelAnimationFrame(frameId);
+          frameId = 0;
+        }
+      }).observe($('input'));
+    }
+    startShowpiece();
     renderBeat();
     Lab.onLang(refresh);
   });
@@ -794,7 +788,7 @@
   const speech = [
     ...Object.values(words), ...Object.values(bodyParts), ...targets.flatMap(({name, prompt}) => [name, prompt]),
     ...targets.map((_, i) => poseCount(i)),
-    ...Array.from({length: 11}, (_, i) => progressLabel(i)),
+    ...Array.from({length: 101}, (_, i) => progressLabel(i / 10)),
     ...Object.entries(bodyParts).filter(([key]) => key !== '0').flatMap(([, part]) => Object.values(directions).map(hint => hint(part))),
   ].flatMap(text => [[text.en, 'en'], [text.zh, 'zh']]);
   Lab.readAll(() => speech);

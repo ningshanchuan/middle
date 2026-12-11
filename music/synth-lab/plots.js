@@ -38,7 +38,7 @@
     g.stroke();
   }
 
-  function curve(g, w, h, sample) {
+  function curve(g, w, h, sample, glow = false) {
     g.beginPath();
     const mid = h / 2;
     for (let x = 0; x <= w; x++) {
@@ -46,14 +46,26 @@
       if (x === 0) g.moveTo(x, y);
       else g.lineTo(x, y);
     }
-    g.lineWidth = 2;
     g.lineJoin = 'round';
+    if (glow) {
+      g.lineWidth = 9;
+      g.strokeStyle = '#83f6d21a';
+      g.stroke();
+      g.lineWidth = 5;
+      g.strokeStyle = '#83f6d23b';
+      g.stroke();
+    }
+    g.lineWidth = 2;
     g.strokeStyle = MINT;
     g.stroke();
     g.lineTo(w, mid);
     g.lineTo(0, mid);
     g.closePath();
-    g.fillStyle = '#83f6d21e';
+    const fill = g.createLinearGradient(0, 0, 0, h);
+    fill.addColorStop(0, '#83f6d249');
+    fill.addColorStop(.5, '#83f6d20a');
+    fill.addColorStop(1, '#83f6d22e');
+    g.fillStyle = fill;
     g.fill();
   }
 
@@ -98,12 +110,18 @@
     });
   }
 
-  function monitors(wave, freq, patch, hz, engine, live, level) {
+  function monitors(wave, freq, patch, hz, engine, live, level, motionPhase) {
     const waveform = surface(wave), spectrum = surface(freq);
     if (!waveform || !spectrum) return;
     const cols = Math.max(24, Math.floor(spectrum.w / 5));
     const levels = new Float32Array(cols);
     grid(waveform.g, waveform.w, waveform.h, 8, 4);
+    const centre = Math.floor(waveform.h / 2) + .5;
+    waveform.g.strokeStyle = '#56897b';
+    waveform.g.beginPath();
+    waveform.g.moveTo(0, centre);
+    waveform.g.lineTo(waveform.w, centre);
+    waveform.g.stroke();
     grid(spectrum.g, spectrum.w, spectrum.h, 8, 4);
     if (live && engine.scope) {
       const analyser = engine.scope;
@@ -123,7 +141,7 @@
           break;
         }
       }
-      curve(waveform.g, waveform.w, waveform.h, x => 2.6 * engine.waveSamples[start + Math.round(x * n)]);
+      curve(waveform.g, waveform.w, waveform.h, x => 2.6 * engine.waveSamples[start + Math.round(x * n)], true);
       for (let bin = 1; bin < engine.freqSamples.length; bin++) {
         const col = Math.floor(bin * rate / analyser.fftSize / widthHz * cols);
         if (col >= cols) break;
@@ -131,9 +149,12 @@
       }
     } else {
       const components = partials(patch, hz);
-      curve(waveform.g, waveform.w, waveform.h, x => 0.65 * level * components.reduce(
-        (sum, [f, gain, phase]) => sum + gain * Math.sin(tau * f * timeWidth * x + phase), 0
-      ));
+      // Slow the visual phase so the repeating motion is visible between audio gestures.
+      const displayTime = motionPhase / hz;
+      const height = Math.min(.8, 1.18 * level) * (.94 + .06 * Math.cos(motionPhase * 2));
+      curve(waveform.g, waveform.w, waveform.h, x => height * components.reduce(
+        (sum, [f, gain, phase]) => sum + gain * Math.sin(tau * f * (timeWidth * x + displayTime) + phase), 0
+      ), true);
       for (const [frequency, level] of components) {
         const col = Math.min(cols - 1, Math.floor(frequency / widthHz * cols));
         levels[col] = Math.max(levels[col], clamp(level ** 0.7 * 0.88, 0, 1));
@@ -234,7 +255,8 @@
         } else {
           const strike = Math.exp(-24 * t) * Math.min(1, t * 80);
           const echo = t >= .2 ? .49 ** Math.floor(t / .2) * Math.exp(-42 * (t % .2)) : 0;
-          gain = strike + (target.echo ? echo : .36 * (1 - Math.exp(-34 * t)) * Math.exp(-5.5 * t));
+          const tail = .36 * (1 - Math.exp(-34 * t)) * Math.exp(-5.5 * t);
+          gain = strike + (target.echo ? echo : 0) + (target.reverb ? tail : 0);
         }
         return [4 + t * (w - 8), baseline - gain * (h - 10)];
       });

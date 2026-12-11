@@ -2,35 +2,33 @@
   'use strict';
   const $ = id => document.getElementById('md-' + id);
   const pair = (en, zh) => ({en, zh});
-  const captions = {
-    front: pair('View 1. A panel crosses the line to the raised hand.', '镜头一。伸出去的手前面有一块挡板。'),
-    hidden: pair('View 1. The question mark shows where the wrist might be.', '镜头一。问号标出了手腕可能在的位置。'),
-    side: pair('View 2. The wrist dot is visible beside the panel.', '镜头二。挡板侧面露出了手腕上的点。'),
-    first: pair('Switch to view 1', '切回镜头一'),
-    second: pair('Switch to view 2', '换到镜头二'),
-    guess: pair('Guess, then switch views to test your idea.', '先猜一猜，再换个角度验证。'),
-    ready: pair('Guess saved. Look from the side.', '猜好了。从侧面找找看。'),
-    yes: pair('There it is! In view 1, the panel hid the wrist.', '找到了！原来镜头一里的手腕被挡住了。'),
-    no: pair('You spotted the blind spot! View 2 reveals the wrist.', '你发现了盲区！换到镜头二，手腕就露出来了。'),
-    back: pair('Same wrist, blocked again. The camera angle makes the difference.', '同一只手腕又被挡住了。关键在拍摄角度。'),
+  const wristCopy = {
+    hidden: pair('Wrist hidden behind the panel', '手腕被挡板遮住'),
+    visible: pair('Wrist visible beside the panel', '挡板旁边露出了手腕'),
   };
-  let guess = null;
-  let side = false;
-  let tried = false;
-  function tracking() {
-    const buttons = document.querySelectorAll('[data-guess]');
-    buttons.forEach(button => button.setAttribute('aria-pressed', button.dataset.guess === guess));
-    $('vision-tools').hidden = !guess;
-    $('vision-why').hidden = !tried;
-    $('vision-switch').textContent = Lab.L(side ? captions.first : captions.second);
-    const note = side ? captions[guess] : tried ? captions.back : guess ? captions.ready : captions.guess;
-    if ($('vision-note').textContent !== Lab.L(note)) $('vision-note').textContent = Lab.L(note);
-    $('vision-caption').textContent = Lab.L(side ? captions.side : tried ? captions.hidden : captions.front);
-    drawVision();
+  const percent = value => pair(`${value}%`, `${value}%`);
+  const distance = value => pair(value === 1 ? '1 meter' : `${value} meters`, `${value} 米`);
+
+  function displayValue(slider, output, text) {
+    const value = Lab.L(text);
+    $(output).textContent = value;
+    slider.setAttribute('aria-valuetext', value);
   }
 
   function drawVision() {
-    MotionStage.vision($('vision'), side, tried);
+    const slider = $('vision-angle');
+    const position = slider.valueAsNumber / 100;
+    const visible = MotionStage.wristVisible(position);
+    const note = Lab.L(wristCopy[visible ? 'visible' : 'hidden']);
+    if ($('vision-note').textContent !== note) $('vision-note').textContent = note;
+    displayValue(slider, 'vision-value', percent(slider.value));
+    MotionStage.vision($('vision'), position);
+  }
+
+  function drawDepth() {
+    const slider = $('depth-distance');
+    displayValue(slider, 'depth-value', distance(slider.valueAsNumber));
+    MotionStage.depth($('depth-view'), slider.valueAsNumber);
   }
 
   const quiz = [
@@ -93,36 +91,32 @@
   });
 
   Lab.readAll(() => {
-    const textPairs = [...Object.values(captions), languageLabel, voiceLabel, Lab.UI.theme, enrichment];
+    const textPairs = [...Object.values(wristCopy), languageLabel, voiceLabel, Lab.UI.theme, enrichment,
+      ...Array.from({length: 11}, (_, i) => percent(i * 10)),
+      ...Array.from({length: 7}, (_, i) => distance(1 + i * .5))];
     // Include collapsed notes and the controls of all three studio activities.
-    document.querySelectorAll('[data-zh], [data-alt-zh], [data-nav-zh]').forEach(node => {
+    document.querySelectorAll('[data-zh], [data-zh-html], [data-alt-zh], [data-nav-zh]').forEach(node => {
+      if (node.closest('[data-noread]')) return;
       if (node.dataset.en) textPairs.push(pair(node.dataset.en.trim(), node.dataset.zh));
+      if (node.dataset.enHtml) {
+        const plain = html => {
+          const span = document.createElement('span');
+          span.innerHTML = html;
+          return span.textContent.trim();
+        };
+        textPairs.push(pair(plain(node.dataset.enHtml), plain(node.dataset.zhHtml)));
+      }
       if (node.dataset.altEn) textPairs.push(pair(node.dataset.altEn, node.dataset.altZh));
       if (node.dataset.nav) textPairs.push(pair(node.dataset.nav, node.dataset.navZh));
     });
     return bilingual(textPairs);
   });
   Lab.ready(() => {
-    document.querySelectorAll('[data-guess]').forEach(button => button.addEventListener('click', () => {
-      side = false;
-      tried = false;
-      guess = button.dataset.guess;
-      tracking();
-    }));
-    $('vision-switch').addEventListener('click', () => {
-      side = !side;
-      tried = true;
-      tracking();
-    });
-    $('vision-reset').addEventListener('click', () => {
-      guess = null;
-      side = tried = false;
-      tracking();
-      document.querySelector('[data-guess]').focus({preventScroll: true});
-    });
-    const vision = $('vision');
-    if (window.ResizeObserver) new ResizeObserver(drawVision).observe(vision);
-    else window.addEventListener('resize', drawVision);
+    for (const [id, input, draw] of [['vision', 'vision-angle', drawVision], ['depth-view', 'depth-distance', drawDepth]]) {
+      $(input).addEventListener('input', draw);
+      if (window.ResizeObserver) new ResizeObserver(draw).observe($(id));
+      else window.addEventListener('resize', draw);
+    }
     const quizHost = $('quiz');
     Lab.quiz(quizHost, quiz, {count: quiz.length});
     const question = quizHost.querySelector('.qtext');
@@ -135,7 +129,8 @@
       if (event.target.closest('.qnext')) question.focus();
     });
     Lab.onLang(() => {
-      tracking();
+      drawVision();
+      drawDepth();
       const footerNote = document.querySelector('.lab-footer > p');
       if (footerNote) footerNote.textContent = Lab.L(enrichment);
       const language = document.querySelector('.lab-lang');

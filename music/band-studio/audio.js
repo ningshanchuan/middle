@@ -211,9 +211,9 @@
       pan.setValueAtTime(0, start);
       pan.setTargetAtTime(state.mix[3].pan / 100, start + 8 * beat, .018);
     }
-    const looping = mode === 'loop';
-    const startSection = mode === 'part' || looping ? section : 0;
-    const total = stepsPerSection * (mode === 'song' ? state.clips.length : 1);
+    const looping = mode === 'loop' || mode === 'hero';
+    const startSection = mode === 'part' || mode === 'loop' ? section : 0;
+    const total = stepsPerSection * (mode === 'song' || mode === 'hero' ? state.clips.length : 1);
     const mood = state.mood;
     let next = 0;
     function schedule() {
@@ -294,8 +294,10 @@
       playGeneration++;
       stop();
     },
-    updateMix(mix) {
-      if (current && ['song', 'part', 'loop'].includes(current.mode)) setMix(current.desk, mix, true);
+    updateMix(mix, mode) {
+      if (current && (mode ? current.mode === mode : ['song', 'part', 'loop'].includes(current.mode))) {
+        setMix(current.desk, mix, true);
+      }
     }
   };
 })();

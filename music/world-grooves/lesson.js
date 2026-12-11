@@ -13,8 +13,11 @@
     play: t('▶ Play groove', '▶ 播放节奏'),
     stop: t('■ Stop', '■ 停止'),
     ringPlay: t('▶ Play the necklace', '▶ 播放项链节奏'),
-    polyPlay: t('▶ Play both rings', '▶ 播放两圈'),
-    polyCheck: t('▶ Play and check', '▶ 播放验证'),
+    polyPlay: t('▶ Hear the rings', '▶ 听两圈合奏'),
+    polyMute: t('Mute rings', '关闭两圈声音'),
+    pauseMotion: t('Pause previews', '暂停预览'),
+    resumeMotion: t('Animate previews', '播放动画预览'),
+    joinClap: t('Try clapping as an outer circle lights up.', '外圈圆点亮起时，跟着拍一下。'),
     tapStart: t('▶ Start count-in', '▶ 开始预备拍'),
     mute: t('Mute', '静音'),
     solo: t('Solo', '独听'),
@@ -35,19 +38,8 @@
     dropMiss: t('Move the hit to a hollow bead.', '把响珠移到空心珠的位置吧。'),
     ringName: t('Your loop', '你的循环'),
     spacing: t('★ You found the 3, 3, 2 spacing. It makes a Cuban pattern called tresillo.', '★ 你找到了 3、3、2 格的排法。这是古巴常见的三击型节奏。'),
-    spacingTry: t('Hear the shorter last gap? The gaps of 3, 3, and 2 make the Cuban tresillo.', '听到最后一段较短了吗？古巴三击型的间隔是 3、3、2 格。'),
     euclid: t('This way of spacing hits gives a Euclidean rhythm.', '这样把响珠尽量排匀，得到的叫欧几里得节奏。'),
-    ringThree: t('3 claps · 2 knocks', '拍手 3 下 · 敲击 2 下'),
-    ringFour: t('4 claps · 3 knocks', '拍手 4 下 · 敲击 3 下'),
     ringTime: t('2.4 seconds per lap', '每圈 2.4 秒'),
-    together: t('★ You caught it! The rings meet only at the top.', '★ 你猜对了！两圈只在顶端一起响。'),
-    halfway: t('Only the knock sounds at the bottom.', '转到底部时，只有内圈敲一下。'),
-    polyObserved: t('Both rings sound at the top.', '两圈在顶端一起响。'),
-    polyWhy: t('Different rhythms playing together make a polyrhythm.', '几种不同的节奏同时响，这里叫复节奏。'),
-    morePoly: t('Try four against three', '试试四对三'),
-    lessPoly: t('Back to three against two', '回到三对二'),
-    clapPlay: t('Start the rings. Then try clapping with the outer ring.', '先播放两圈，再试着跟着外圈拍手。'),
-    clapWait: t('Wait for the hand to reach the top.', '等指针走到顶端。'),
     near: t('Right with the beat.', '跟得真准。'),
     early: t('A little early. Wait for the next hit.', '稍微早了一点。再等下一下。'),
     late: t('A little late. Aim for the next hit.', '稍微晚了一点。试着跟住下一下。'),
@@ -56,14 +48,13 @@
     ready: t('Get ready. Four beats first.', '准备好，先跟四拍。'),
     go: t('Tap when each tile lights up.', '每亮一格就拍一下。'),
     again: t('That beat already has a tap. Listen for the next one.', '这一拍已经记下了。听下一拍。'),
-    tapEnd: t('{n} of 8 on the beat. Play again any time.', '8 拍里有 {n} 拍跟准了。随时可以再来。'),
-    tapStar: t('★ {n} of 8 on the beat. You kept the groove going!', '★ 8 拍里有 {n} 拍跟准了。你稳稳跟住了节奏！'),
+    tapEnd: t('Eight beats complete. Try another tempo or backing track.', '八拍走完了。试试换个速度或伴奏。'),
+    tapStar: t('★ You played through the eight beats.', '★ 你跟着打完了八拍。'),
     tempo: t('{n} beats/min', '每分钟 {n} 拍'),
     clickOnly: t('Steady clicks', '稳定的节拍声'),
     watch: t('▶ Watch on YouTube', '▶ 在 YouTube 观看'),
     source: t('Cultural source', '文化资料'),
-    storyLabel: t('Where this rhythm comes from', '了解这段节奏的来历'),
-    creditLine: t('Photo · {author} · Wikimedia Commons · {license}', '照片 · {author} · 维基共享资源 · {license}'),
+    tryLoop: t('Try the practice loop', '试试节奏示范'),
     credit: t('Photo ·', '照片 ·'),
     commons: t('Wikimedia Commons', '维基共享资源'),
     footer: t('Music enrichment · World rhythms and Chinese opera percussion', '音乐课外拓展 · 世界节奏与京剧锣鼓')
@@ -77,7 +68,7 @@
   }
 
   let mapStop = stopById('clave');
-  let performanceStop = mapStop;
+  let performanceStop = stopById('opera');
   let muted = new Set();
   let solo = -1;
   let mixMessage = null;
@@ -115,10 +106,7 @@
     const tab = document.createElement('button');
     tab.type = 'button';
     tab.className = 'wg-btn';
-    tab.onclick = () => {
-      performanceStop = stop;
-      renderPerformance();
-    };
+    tab.onclick = () => selectPerformance(stop);
     $('performance-tabs').append(tab);
   }
 
@@ -153,6 +141,7 @@
     set('map-location', mapStop.location);
     set('groove-name', mapStop.name);
     set('map-listen', mapStop.listen);
+    set('map-example', mapStop.answer);
     $('map-tracks').innerHTML = mapStop.layers.map(([label, , hits], lane) => {
       const cells = Array.from({length: mapStop.steps}, (_, step) =>
         '<i class="wg-track-cell' + (hits.includes(step) ? ' wg-hit' : '') +
@@ -195,7 +184,7 @@
       mapRows[i].classList.toggle('wg-muted', !audible(i));
     });
     const message = solo !== -1
-      ? [fill(copy.soloLane, {name: mapStop.layers[solo][0]}), mapStop.answer]
+      ? fill(copy.soloLane, {name: mapStop.layers[solo][0]})
       : muted.size === mapStop.layers.length ? copy.mixSilent : mixMessage;
     feedback('mixer-feedback', message);
   }
@@ -223,35 +212,64 @@
   }
 
   $('watch-stop').onclick = () => {
-    performanceStop = mapStop;
     stopTransport();
-    renderPerformance();
+    selectPerformance(mapStop);
     $('performance-watch').focus({preventScroll: true});
   };
 
+  const performanceGallery = $('performance-card');
+  function selectPerformance(stop) {
+    performanceStop = stop;
+    wgStops.forEach((item, index) => {
+      const active = item === stop;
+      const entry = performanceGallery.children[index];
+      const watch = entry.querySelector('.wg-performance-watch');
+      const loop = entry.querySelector('.wg-performance-loop');
+      pressed($('performance-tabs').children[index], active);
+      entry.inert = !active;
+      entry.setAttribute('aria-hidden', String(!active));
+      if (active) {
+        watch.id = 'performance-watch';
+        loop.id = 'performance-loop';
+        const photo = entry.querySelector('img');
+        if (!photo.hasAttribute('src')) photo.src = 'world-grooves/' + item.id + '.jpg';
+      } else {
+        watch.removeAttribute('id');
+        loop.removeAttribute('id');
+      }
+    });
+  }
+
   function renderPerformance() {
     wgStops.forEach((stop, i) => {
-      const tab = $('performance-tabs').children[i];
-      tab.textContent = L(stop.place);
-      pressed(tab, stop === performanceStop);
+      $('performance-tabs').children[i].textContent = L(stop.place);
     });
-    const p = performanceStop;
-    const [file, author, license, licensePath] = p.photo;
-    const [video, videoTitle, publisher] = p.video;
-    const filePage = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_'));
-    const licensePage = licensePath.startsWith('publicdomain') ? licensePath : 'licenses/' + licensePath;
-    $('performance-card').innerHTML =
-      '<figure><img src="world-grooves/' + p.id + '.jpg" alt="" style="--photo-position:' +
-      (p.id === 'hiphop' ? 'center 30%' : 'center') + '"><figcaption><p>' + L(p.caption) + '</p> <p>' +
-      L(copy.credit) + ' ' + author + ' · <a href="' + filePage + '">' + L(copy.commons) +
-      '</a> · <a href="https://creativecommons.org/' + licensePage + '/">' + license + '</a></p></figcaption></figure>' +
-      '<div><div class="wg-eyebrow">' + L(p.location) + '</div><h3>' + L(videoTitle) +
-      '</h3><p>' + L(p.cue) + '</p><a class="wg-btn wg-primary" id="performance-watch" href="https://www.youtube.com/watch?v=' +
-      video + '" target="_blank" rel="noopener">' + L(copy.watch) + '</a><p class="wg-credit">' +
-      L(publisher) + '</p><details class="wg-details"><summary>' + L(copy.storyLabel) + '</summary><p>' +
-      L(p.story) + '</p><a class="wg-btn" href="' + p.source + '">' + L(copy.source) + '</a></details></div>';
-    $('performance-watch').addEventListener('click', stopTransport);
+    // Stack the entries so the tallest one sets the height at each width and language.
+    performanceGallery.innerHTML = wgStops.map(p => {
+      const [file, author, license, licensePath] = p.photo;
+      const [video, videoTitle, publisher] = p.video;
+      const filePage = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_'));
+      const licensePage = licensePath.startsWith('publicdomain') ? licensePath : 'licenses/' + licensePath;
+      return '<article class="wg-perf-entry" inert aria-hidden="true"><figure><img alt="" width="600" height="360" style="--photo-position:' +
+        (p.id === 'hiphop' ? 'center 30%' : 'center') + '"><figcaption><p>' + L(p.caption) + '</p><p data-noread>' +
+        L(copy.credit) + ' ' + author + ' · <a href="' + filePage + '">' + L(copy.commons) +
+        '</a> · <a href="https://creativecommons.org/' + licensePage + '/">' + license + '</a></p></figcaption></figure>' +
+        '<div class="wg-perf-copy"><p class="wg-eyebrow">' + L(p.location) + '</p><h3>' + L(videoTitle) +
+        '</h3><p>' + L(p.cue) + '</p><div class="wg-actions"><a class="wg-btn wg-primary wg-performance-watch" href="https://www.youtube.com/watch?v=' +
+        video + '" target="_blank" rel="noopener">' + L(copy.watch) + '</a><a class="wg-btn wg-performance-loop" href="#groove-map">' +
+        L(copy.tryLoop) + '</a></div><p class="wg-credit" data-noread>' + L(publisher) + '</p>' +
+        '<p>' + L(p.story) + '</p><a class="wg-source-link" href="' + p.source + '">' + L(copy.source) + '</a></div></article>';
+    }).join('');
+    selectPerformance(performanceStop);
   }
+
+  performanceGallery.addEventListener('click', event => {
+    if (event.target.closest('.wg-performance-watch')) stopTransport();
+    if (event.target.closest('.wg-performance-loop')) {
+      chooseStop(performanceStop);
+      $('play-map').focus({preventScroll: true});
+    }
+  });
 
   // Round evenly spaced hits clockwise to make a Euclidean pattern.
   function spread(hits, steps) {
@@ -285,12 +303,10 @@
   let beadTracks = [[0, 1, 2], [], []];
   let beadLane = 0;
   let beadPreset = 0;
-  let beadGuess = null;
   let beadFeedback = null;
   let beadResult = null;
   let beadMove = null;
   let beadFocus = 0;
-  let pendingSpread = null;
   let beadStep = -1;
   let drag;
   const beadButtons = () => $('bead-dots').querySelectorAll('button');
@@ -320,7 +336,6 @@
     beadResult = null;
     beadMove = null;
     beadFocus = Math.min(beadFocus, beadN - 1);
-    pendingSpread = null;
     beadFeedback = null;
     renderBeads();
   }
@@ -361,11 +376,9 @@
     $('bead-hits').max = beadN;
     $('bead-hits').value = beadHits;
     $('hit-value').value = L(hitLabel(beadHits));
+    $('bead-hits').setAttribute('aria-valuetext', $('hit-value').value);
     feedback('bead-result', beadResult);
-    feedback('bead-feedback', beadMove);
-    Array.from($('spread-choices').children).forEach((b, i) => pressed(b, i === beadGuess));
-    $('spread-beads').disabled = beadGuess === null;
-    feedback('spread-feedback', beadFeedback);
+    feedback('bead-feedback', beadMove ?? beadFeedback);
   }
 
   function moveBead(from, to) {
@@ -387,8 +400,10 @@
     beadPreset = presets.length - 1;
     beadHits = Math.max(1, beadTracks[beadLane].length);
     beadResult = null;
-    pendingSpread = null;
-    beadFeedback = null;
+    const hits = beadTracks[beadLane];
+    const gaps = hits.map((hit, i) => (hits[i + 1] ?? hits[0] + beadN) - hit);
+    beadFeedback = beadLane === 0 && beadN === 8 && gaps.length === 3 && Math.max(...gaps) === 3
+      ? copy.spacing : null;
     beadMove = null;
     updateBeads();
   }
@@ -465,22 +480,15 @@
 
   function resetBeads() {
     if (wgSound.active() === 'beads') stopTransport();
-    beadGuess = null;
     beadFocus = 0;
     changeBeads([presets[0].hits, [], []], 8, 0, 0);
   }
   $('reset-beads').onclick = resetBeads;
-  $('spread-choices').onclick = event => {
-    if (!event.target.matches('button[data-guess]')) return;
-    beadGuess = Number(event.target.dataset.guess);
-    pendingSpread = null;
-    beadFeedback = null;
-    updateBeads();
-  };
   $('spread-beads').onclick = () => {
-    changeBeads([spread(3, 8), [], []], 8, 0, 1);
-    pendingSpread = [beadGuess === 1 ? copy.spacing : copy.spacingTry, copy.euclid];
-    playBeads();
+    changeBeads([spread(3, 8), beadTracks[1], beadTracks[2]].map(hits => hits.filter(i => i < 8)), 8, 0, 1);
+    beadFeedback = copy.spacing;
+    updateBeads();
+    if (wgSound.active() !== 'beads') playBeads();
   };
   $('bead-preset').onchange = () => {
     const index = Number($('bead-preset').value);
@@ -502,26 +510,25 @@
     const n = Number($('bead-steps').value);
     changeBeads(beadTracks.map(hits => hits.filter(i => i < n)), n, beadLane, presets.length - 1);
   };
-  $('bead-hits').oninput = () => {
-    beadHits = Number($('bead-hits').value);
-    $('hit-value').value = L(hitLabel(beadHits));
-  };
-  $('spread-custom').onclick = () => {
+  function applySpread() {
     beadTracks[beadLane] = spread(beadHits, beadN);
     beadPreset = presets.length - 1;
     beadResult = [spreadGapLabel(beadN, beadHits), copy.euclid];
-    pendingSpread = null;
     beadFeedback = null;
+    beadMove = null;
     updateBeads();
-    playBeads();
+  }
+
+  $('bead-hits').oninput = () => {
+    beadHits = Number($('bead-hits').value);
+    applySpread();
+  };
+  $('spread-custom').onclick = () => {
+    applySpread();
+    if (wgSound.active() !== 'beads') playBeads();
   };
 
   function paintBeads(phase) {
-    if (pendingSpread && phase >= beadN) {
-      beadFeedback = pendingSpread;
-      pendingSpread = null;
-      feedback('spread-feedback', beadFeedback);
-    }
     paintHand('bead-ring', phase, beadN);
     const step = phase < 0 ? -1 : Math.floor(phase) % beadN;
     if (step === beadStep) return;
@@ -539,79 +546,48 @@
   }
 
   let polyExtra = false;
-  let polyGuess = null;
-  let polyRevealed = false;
   let polyStep = -1;
-  let clapFeedback = null;
+  let clapFeedback = copy.joinClap;
   const polyLength = () => polyExtra ? 12 : 6;
   const polySplit = () => polyExtra ? [4, 3] : [3, 2];
+  const lapTime = 2.4;
 
   function renderPoly() {
     const [outer, inner] = polySplit();
-    set('poly-ratio', polyExtra ? copy.ringFour : copy.ringThree);
+    $('poly-ratio').textContent = outer + ' : ' + inner;
     set('poly-duration', copy.ringTime);
-    set('poly-extra', polyExtra ? copy.lessPoly : copy.morePoly);
     pressed($('poly-extra'), polyExtra);
-    Array.from($('poly-choices').children).forEach((b, i) => pressed(b, i === polyGuess));
+    pressed($('reset-poly'), !polyExtra);
     $('poly-dots').innerHTML = [outer, inner].map((count, row) =>
       Array.from({length: count}, (_, i) =>
-        '<span class="wg-dot wg-hit" data-step="' + i * polyLength() / count +
+        '<span class="wg-dot wg-hit' + (row ? ' wg-knock' : '') + '" data-step="' + i * polyLength() / count +
         '" style="' + pos(i, count, row ? 25 : 41) + ';--lane:var(' + lanes[row] +
         ')"><i class="wg-dot-mark">' + (i + 1) + '</i></span>').join('')).join('');
     polyStep = -1;
-    updatePolyFeedback();
-  }
-
-  const polyFlip = t('Only the clap sounds at the bottom.', '转到底部时，只有外圈拍一下。');
-  function updatePolyFeedback() {
-    $('reset-poly').hidden = !polyExtra && !polyRevealed;
-    feedback('poly-feedback', polyRevealed
-      ? [polyGuess === 0 ? copy.together : copy.polyObserved, polyExtra ? polyFlip : copy.halfway, copy.polyWhy]
-      : null);
     feedback('clap-feedback', clapFeedback);
   }
 
-  $('poly-choices').onclick = event => {
-    const button = event.target.closest('button[data-guess]');
-    if (!button) return;
-    if (wgSound.active() === 'poly') stopTransport();
-    polyGuess = Number(button.dataset.guess);
-    polyRevealed = false;
+  function switchRatio(next) {
+    if (polyExtra === next) return;
+    polyExtra = next;
+    clapFeedback = copy.joinClap;
     renderPoly();
-    refreshTransport();
-  };
-  $('poly-extra').onclick = () => {
-    if (wgSound.active() === 'poly') stopTransport();
-    polyExtra = !polyExtra;
-    polyGuess = null;
-    polyRevealed = false;
-    clapFeedback = null;
-    renderPoly();
-    refreshTransport();
-  };
-  $('reset-poly').onclick = () => {
-    if (wgSound.active() === 'poly') stopTransport();
-    polyExtra = false;
-    polyGuess = null;
-    polyRevealed = false;
-    clapFeedback = null;
-    renderPoly();
-    refreshTransport();
-    $('play-poly').focus({preventScroll: true});
-  };
+    if (wgSound.active() === 'poly') playPoly();
+    else paintPoly(previewPhase.poly / lapTime * polyLength());
+  }
+
+  $('poly-extra').onclick = () => switchRatio(true);
+  $('reset-poly').onclick = () => switchRatio(false);
   function clap() {
-    if (wgSound.active() !== 'poly') clapFeedback = copy.clapPlay;
-    else {
-      const phase = wgSound.position();
-      if (phase < 0) clapFeedback = copy.clapWait;
-      else {
-        const beats = phase * polySplit()[0] / polyLength();
-        const drift = beats - Math.round(beats);
-        clapFeedback = Math.abs(drift) <= .19 ? copy.near : drift < 0 ? copy.early : copy.late;
-        wgSound.preview('poly', 'clap');
-      }
-    }
-    updatePolyFeedback();
+    const phase = wgSound.active() === 'poly'
+      ? wgSound.position() : previewPhase.poly / lapTime * polyLength();
+    if (phase >= 0 && (wgSound.active() === 'poly' || previewsRun())) {
+      const beats = phase * polySplit()[0] / polyLength();
+      const drift = beats - Math.round(beats);
+      clapFeedback = Math.abs(drift) <= .19 ? copy.near : drift < 0 ? copy.early : copy.late;
+    } else clapFeedback = copy.joinClap;
+    feedback('clap-feedback', clapFeedback);
+    wgSound.preview('poly', 'clap');
   }
   playOnPress($('poly-clap'), clap);
 
@@ -629,19 +605,17 @@
       $('poly-dots').querySelectorAll('[data-step="' + step + '"]').forEach(b => b.classList.add('wg-now'));
       polyStep = step;
     }
-    if (!polyRevealed && phase >= size) {
-      polyRevealed = true;
-      updatePolyFeedback();
-    }
+    const lap = ((Math.max(phase, 0) % size) / size);
+    const flare = Math.max(0, 1 - lap * 7);
+    $('poly-ring').style.setProperty('--flare', motion.matches ? 0 : flare);
   }
 
   function playPoly() {
     const size = polyLength();
     const [outer, inner] = polySplit();
-    polyRevealed = false;
-    clapFeedback = null;
-    updatePolyFeedback();
-    start('poly', 2.4 / size, (step, sound) => {
+    clapFeedback = copy.joinClap;
+    feedback('clap-feedback', clapFeedback);
+    start('poly', lapTime / size, (step, sound) => {
       if (step % (size / outer) === 0) sound('clap', .95);
       if (step % (size / inner) === 0) sound('wood', .8);
     }, paintPoly);
@@ -649,7 +623,7 @@
 
   let backing = 0;
   let tempo = 80;
-  let tapResult = {copy: copy.tapIntro};
+  let tapResult = copy.tapIntro;
   let tapStatus = 'idle';
   let tapSlot = -1;
   const landed = new Map();
@@ -661,12 +635,12 @@
     $('tap-grid').append(tile);
   }
 
-  function tellTap(label, n) {
-    tapResult = {copy: label, n};
+  function tellTap(label) {
+    tapResult = label;
     renderTapFeedback();
   }
   function renderTapFeedback() {
-    const message = tapResult.n === undefined ? L(tapResult.copy) : fmt(tapResult.copy, {n: tapResult.n});
+    const message = L(tapResult);
     if ($('tap-feedback').textContent !== message) $('tap-feedback').textContent = message;
   }
 
@@ -674,6 +648,7 @@
     selectOptions('tap-groove', [copy.clickOnly, ...wgStops.map(stop => stop.name)], backing);
     $('tap-tempo').value = tempo;
     $('tempo-value').value = fmt(copy.tempo, {n: tempo});
+    $('tap-tempo').setAttribute('aria-valuetext', $('tempo-value').value);
     renderTapFeedback();
   }
 
@@ -703,10 +678,10 @@
   }
 
   function endTap() {
-    const count = [...landed.values()].filter(Boolean).length;
-    tapStatus = 'idle';
-    tellTap(count >= 6 ? copy.tapStar : copy.tapEnd, count);
-    refreshTransport();
+    const playedEight = landed.size === 8;
+    tapStatus = 'complete';
+    drawTap(-1);
+    tellTap(playedEight ? copy.tapStar : copy.tapEnd);
   }
 
   function playTap(event) {
@@ -729,6 +704,7 @@
       tellTap(copy.tapPractice);
       return;
     }
+    wgSound.preview('tap', 'clap');
     const position = wgSound.position() / (wgStops[backing - 1]?.sub ?? 1);
     if (position < 3.65) {
       tellTap(copy.ready);
@@ -779,11 +755,14 @@
     tempo = wgStops[backing - 1]?.bpm ?? 80;
     $('tap-reset').click();
     renderTap();
+    previewDraw.tap(previewPhase.tap);
   };
   $('tap-tempo').oninput = () => {
     tempo = Number($('tap-tempo').value);
     $('tap-reset').click();
     $('tempo-value').value = fmt(copy.tempo, {n: tempo});
+    $('tap-tempo').setAttribute('aria-valuetext', $('tempo-value').value);
+    previewDraw.tap(previewPhase.tap);
   };
 
   const transportButtons = [
@@ -796,14 +775,11 @@
 
   function refreshTransport() {
     for (const [id, button, label, , status] of transportButtons) {
-      const ready = id === 'poly' && polyGuess !== null ? copy.polyCheck : label;
-      set(button, wgSound.active() === id ? copy.stop : ready);
+      const stopLabel = id === 'poly' ? copy.polyMute : copy.stop;
+      set(button, wgSound.active() === id ? stopLabel : label);
       if (status) feedback(status, id === silentRun ? copy.noAudio : null);
     }
-    if (wgSound.active() !== 'map') paintMap(-1);
-    if (wgSound.active() !== 'beads') paintBeads(-1);
-    if (wgSound.active() !== 'poly') paintPoly(-1);
-    if (wgSound.active() !== 'tap') drawTap(-1);
+    drawPreviews();
   }
 
   function start(id, stepTime, schedule, paint, limit, onEnd) {
@@ -812,6 +788,7 @@
     wgSound.play(id, stepTime, schedule, paint, limit, () => {
       silentRun = '';
       onEnd?.();
+      refreshTransport();
     }, audible => {
       if (!audible) {
         silentRun = id;
@@ -831,8 +808,68 @@
   transportButtons.forEach(([id, button, , play]) => {
     $(button).onclick = event => wgSound.active() === id ? stopTransport() : play(event);
   });
+  // Run quiet previews only while their diagrams are in view.
+  const previewPhase = {poly: 0, map: 0, beads: 0, tap: 0};
+  const previewDraw = {
+    poly: time => paintPoly(time / lapTime * polyLength()),
+    map: time => paintMap(Math.floor(time * mapStop.bpm * mapStop.sub / 60) % mapStop.steps),
+    beads: time => paintBeads(time / .23),
+    tap: time => { if (tapStatus === 'idle') drawTap(4 + Math.floor(time * tempo / 60) % 8); }
+  };
+  const visible = new Set();
+  let previewsPaused = false;
+  let previewFrame = 0;
+  let lastFrame = 0;
+  const previewsRun = () => !motion.matches && !previewsPaused && !document.hidden;
+  function drawPreviews() {
+    for (const [id, draw] of Object.entries(previewDraw)) {
+      if (wgSound.active() !== id) draw(previewPhase[id]);
+    }
+  }
+  function tickPreviews(now) {
+    const elapsed = lastFrame ? Math.min(now - lastFrame, 60) / 1000 : 0;
+    lastFrame = now;
+    for (const id of visible) {
+      if (wgSound.active() === id) continue;
+      previewPhase[id] += elapsed;
+      previewDraw[id](previewPhase[id]);
+    }
+    previewFrame = requestAnimationFrame(tickPreviews);
+  }
+  function syncPreviews() {
+    if (previewsRun() && visible.size) {
+      if (!previewFrame) previewFrame = requestAnimationFrame(tickPreviews);
+    } else {
+      cancelAnimationFrame(previewFrame);
+      previewFrame = 0;
+      lastFrame = 0;
+    }
+  }
+  function renderMotion() {
+    set('toggle-motion', previewsPaused ? copy.resumeMotion : copy.pauseMotion);
+    $('toggle-motion').hidden = motion.matches;
+    syncPreviews();
+  }
+  const previewStages = new Map([
+    [$('poly-ring'), 'poly'], [$('map-tracks'), 'map'], [$('bead-ring'), 'beads'], [$('tap-grid'), 'tap']
+  ]);
+  const previewObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const id = previewStages.get(entry.target);
+      if (entry.isIntersecting) visible.add(id);
+      else visible.delete(id);
+    }
+    syncPreviews();
+  });
+  previewStages.forEach((_, stage) => previewObserver.observe(stage));
+  $('toggle-motion').onclick = () => {
+    previewsPaused = !previewsPaused;
+    renderMotion();
+  };
+  motion.addEventListener('change', renderMotion);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopTransport();
+    syncPreviews();
   });
 
   Lab.ready(() => {
@@ -880,7 +917,12 @@
     renderBeads();
     renderPoly();
     renderTap();
+    renderMotion();
     refreshTransport();
+    queueMicrotask(() => {
+      window.LabPinyin?.refresh();
+      document.documentElement.classList.remove('wg-starting');
+    });
   });
 
   const quiz = $('wg-quiz');
@@ -898,16 +940,17 @@
   });
 
   // Include closed panels and off-screen states in the recording manifest.
+  const {credit, commons, ...spokenCopy} = copy;
   const allLabels = [
-    ...Object.values(copy), polyFlip, ...names, ...presets.map(p => p.name),
+    ...Object.values(spokenCopy), ...names, ...presets.map(p => p.name),
     ...wgStops.flatMap(p => [p.place, p.location, p.name, p.listen, p.caption, p.video[1],
-      p.video[2], p.answer, p.story, p.cue, ...p.layers.map(([label]) => label),
-      fill(copy.creditLine, {author: p.photo[1], license: p.photo[2]})])
+      p.answer, p.story, p.cue, ...p.layers.map(([label]) => label)])
   ];
   const both = labels => labels.flatMap(({en, zh}) => [[en, 'en'], [zh, 'zh']]);
   const join = (...labels) => t(labels.map(label => label.en).join(' '), labels.map(label => label.zh).join(' '));
   Lab.readAll(() => {
-    const staticLabels = Array.from(document.querySelectorAll('[data-zh]'), el =>
+    const equations = [t('3 : 2', '3 : 2'), t('4 : 3', '4 : 3')];
+    const staticLabels = Array.from(document.querySelectorAll('[data-zh]:not([data-noread] *)'), el =>
       t(el.dataset.en, el.dataset.zh));
     staticLabels.push(t('World Grooves', '环球节奏之旅'));
     const safety = Array.from(document.querySelectorAll('.wg-note > [data-zh]'), el => t(el.dataset.en, el.dataset.zh));
@@ -919,14 +962,9 @@
     const hitCounts = Array.from({length: 16}, (_, i) => hitLabel(i + 1));
     const gaps = sizes.flatMap(steps => Array.from({length: steps}, (_, i) =>
       join(spreadGapLabel(steps, i + 1), copy.euclid)));
-    const captions = wgStops.map(p =>
-      join(p.caption, fill(copy.creditLine, {author: p.photo[1], license: p.photo[2]})));
     const labelsWithMix = wgStops.flatMap(stop => stop.layers.flatMap(([name]) => [
-      fill(copy.mutedLane, {name}), fill(copy.unmutedLane, {name}), join(fill(copy.soloLane, {name}), stop.answer)
+      fill(copy.mutedLane, {name}), fill(copy.unmutedLane, {name}), fill(copy.soloLane, {name})
     ]));
-    const ringResults = [copy.together, copy.polyObserved].flatMap(start =>
-      [copy.halfway, polyFlip].map(end => join(start, end, copy.polyWhy)));
-    const results = Array.from({length: 9}, (_, n) => fill(n >= 6 ? copy.tapStar : copy.tapEnd, {n}));
     const rates = new Set([...Array.from({length: 39}, (_, i) => 56 + i * 2), ...wgStops.map(stop => stop.bpm)]);
     const tempos = Array.from(rates, n => fill(copy.tempo, {n}));
     const quizUI = [Lab.UI.right, Lab.UI.nextQ, Lab.UI.again, ...wgQuestions.map(q => {
@@ -935,9 +973,8 @@
     }), ...Array.from({length: wgQuestions.length + 1}, (_, n) =>
       fill(Lab.UI.done, {s: n, t: wgQuestions.length})),
     ...Array.from({length: wgQuestions.length}, (_, i) => fill(Lab.UI.q, {n: i + 1, t: wgQuestions.length}))];
-    const labels = [...staticLabels, ...allLabels, ...numbers, ...spots, ...hitCounts, ...gaps, ...captions,
-      ...labelsWithMix, ...ringResults,
-      ...results, ...tempos, ...quizUI, join(copy.spacing, copy.euclid), join(copy.spacingTry, copy.euclid)];
+    const labels = [...staticLabels, ...allLabels, ...numbers, ...spots, ...hitCounts, ...gaps,
+      ...labelsWithMix, ...tempos, ...quizUI, ...equations];
     return both(labels.filter(label => label.en && label.zh && !label.en.includes('{')));
   });
   if (window.Lab && Lab.collectAll && Lab.registerPool) {

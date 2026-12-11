@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Synth Lab: Design Your Own Sounds · 合成器实验室：自己设计声音 | Genius Classroom 天才课堂</title>
 <!-- seo:start (tools/seo/seo.ps1) -->
 <meta name="description" content="Build a sound from an oscillator and hear sine, square, sawtooth and triangle waves; shape loudness over time with an envelope (attack, decay, sustain, release). 合成器实验室：自己设计声音 Free bilingual (English · 中文) interactive Music lesson for middle school. 免费中英双语初中。">
@@ -24,7 +25,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Synth Lab: Design Your Own Sounds","alternateName":"合成器实验室：自己设计声音","url":"https://shanchuan.org/middle/music/synth-lab.html","inLanguage":["en","zh-Hans"],"educationalLevel":"Grades 6–9","learningResourceType":"Interactive lesson","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Genius Classroom 天才课堂","url":"https://shanchuan.org/middle/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=optional" rel="stylesheet">
 <link rel="stylesheet" href="../shared/lab.css">
 <link rel="stylesheet" href="synth-lab/studio.css">
 <script src="../shared/catalog.js"></script>
@@ -35,14 +36,18 @@
   if (music?.all) music.topics = music.all.filter(topic => !topic.soon || topic.id === 'synth-lab');
 })();
 </script>
+<script src="../shared/pinyin.js"></script>
 <script src="../shared/lab.js"></script>
+<script src="synth-lab/audio.js" defer blocking="render"></script>
+<script src="synth-lab/plots.js" defer blocking="render"></script>
+<script src="synth-lab/studio.js" defer blocking="render"></script>
+<script src="synth-lab/quiz.js" defer blocking="render"></script>
 </head>
 <body data-subject="music" data-topic="synth-lab">
 <div id="lab-nav"></div>
 <header class="hero wrap synth-hero">
-  <p class="synth-kicker" data-zh="音乐 · 课外拓展">Music · Enrichment</p>
   <h1 data-zh-html="合成器实验室 <span>自己设计声音</span>">Synth Lab <span>Design Your Own Sounds</span></h1>
-  <p class="lead" data-zh="弹一个音，把它变成捡金币的音效，或让它像钟声一样回荡。">Play a note. Turn it into a coin chime or let it ring like a bell.</p>
+  <p class="lead" data-zh="一枚电子钟在屏幕上振动。弹弹琴，把钟声变成拨弦声或捡金币的音效。">An electronic bell ripples across the screen. Play the keys to turn it into a pluck or a coin chime.</p>
 </header>
 
 <main class="synth-main" data-nofs>
@@ -56,179 +61,202 @@
       </div>
     </div>
     <div class="console-layout">
-      <div class="console-play">
-        <p class="listen-note" data-zh="先调低设备音量，再弹琴。">Start with your device volume low.</p>
+      <div class="console-play" data-lab-scroll-stage>
         <div class="synth-screen">
           <div class="screen-head">
             <div class="screen-note"><span data-zh="琴键">Key</span><b id="noteName"></b><span id="noteHz" class="lab-readout"></span></div>
-            <div class="screen-tags"><span id="signalMode"></span><span id="screenPatch" class="screen-patch"></span></div>
+            <div class="screen-tags"><span id="screenPatch" class="screen-patch"></span><span id="signalMode"></span></div>
           </div>
           <div class="screen-plots">
             <figure>
               <h3 id="scopeTitle" data-zh="波形">Waveform</h3>
               <canvas id="scope" role="img" aria-labelledby="scopeTitle scopeCaption"></canvas>
-              <figcaption id="scopeCaption" data-zh="看波形怎样重复。波形越高，振幅越大。">Watch the shape repeat. Taller waves have greater amplitude.</figcaption>
+              <div class="plot-axis" aria-hidden="true"><span>0</span><span data-zh="16 毫秒">16 ms</span></div>
+              <figcaption id="scopeCaption" data-zh="看信号上下摆动。离中线越远，振幅越大。">Watch the signal swing. A bigger swing means more amplitude.</figcaption>
             </figure>
             <figure>
               <h3 id="spectrumTitle" data-zh="频谱">Spectrum</h3>
               <canvas id="spectrum" role="img" aria-labelledby="spectrumTitle spectrumCaption"></canvas>
-              <figcaption id="spectrumCaption" data-zh="每根柱子代表一组相近的频率。越靠右，频率越高。">Each bar groups nearby frequencies. Higher frequencies sit farther right.</figcaption>
+              <div class="plot-axis" aria-hidden="true"><span data-zh="低频">Low</span><span data-zh="高频">High</span></div>
+              <figcaption id="spectrumCaption" data-zh="柱子越高，该频率附近的成分越强。">Taller bars show stronger frequencies.</figcaption>
             </figure>
           </div>
         </div>
+        <div class="hero-playbar synth-actions">
+          <button type="button" id="ringBell" class="instrument-btn synth-primary" data-zh="♪ 敲钟">♪ Ring the bell</button>
+          <button type="button" id="scopeMotion" class="instrument-btn" aria-pressed="false"></button>
+          <p class="listen-note" data-zh="先把设备音量调低。">Start with your device volume low.</p>
+        </div>
         <div class="synth-keyboard" id="mainKeyboard" role="group" aria-labelledby="playHelp"></div>
-        <p class="synth-hint" id="playHelp" data-zh="点按或按住琴键。也可以用电脑键盘上对应的字母。">Tap or hold a key. On a computer, use the letters shown.</p>
-        <p class="synth-hint" id="audioStatus" role="status" hidden></p>
+        <p class="synth-hint" id="playHelp" data-zh="点按或按住琴键。也可以用电脑键盘上标出的字母。">Tap or hold a key. On a computer, use the letters shown.</p>
+        <p class="synth-hint reserved-status" id="audioStatus" role="status"></p>
       </div>
-      <div class="console-tool">
-        <div id="synthSteps" class="synth-steps" role="group" aria-labelledby="studioHeading"></div>
-        <div class="synth-panel" data-panel="0">
-          <h3 tabindex="-1" data-zh="同一个音，换个声音">Same note, different sound</h3>
-        </div>
-        <div class="synth-panel" data-panel="1" hidden>
-          <h3 tabindex="-1" data-zh="像拨弦，还是像吹气？">A pluck or a breath?</h3>
-        </div>
-        <div class="synth-panel" data-panel="2" hidden>
-          <h3 tabindex="-1" data-zh="给声音盖一层毯子">Put a blanket over it</h3>
-        </div>
-        <div class="synth-panel" data-panel="3" hidden>
-          <h3 tabindex="-1" data-zh="把声音送进山谷">Send it across a canyon</h3>
-        </div>
-        <div id="studioTrial" class="sound-trial"></div>
-        <div class="panel-actions synth-actions">
-          <button type="button" id="nextPanel" class="instrument-btn synth-primary"></button>
-        </div>
-        <details class="studio-details studio-options" id="studioOptions">
-          <summary data-zh="试试更多设置">Try more options</summary>
-          <div data-options="0">
+      <div class="console-tool" data-lab-scroll-panel>
+        <h3 id="presetHeading" data-zh="一键换音色">Change the sound</h3>
+        <div id="presetChoices" class="preset-choices" role="group" aria-labelledby="presetHeading"></div>
+        <p class="preset-tip" id="presetTip" role="status"></p>
+        <div id="synthSteps" class="synth-steps" role="group" aria-label="Sound controls"></div>
+        <div class="panel-stack">
+          <div class="synth-panel" data-panel="0">
+            <h3 data-zh="同一个音，换种波形">One note, four waves</h3>
             <div id="waveChoices" class="wave-choices"></div>
-            <p data-zh="振荡器产生重复的波形。波形重复得越快，音高越高。">An oscillator makes a repeating wave. Faster repeats give a higher pitch.</p>
-            <p data-zh="赫兹（Hz）表示每秒重复的次数。A4 的波形每秒重复 440 次。">Hertz (Hz) counts repeats per second. An A4 wave repeats 440 times each second.</p>
+            <p data-zh="先试正弦波，再试方波。留意右图多出了哪些柱子。">Switch from sine to square. Watch the extra bars appear on the right.</p>
           </div>
-          <div data-options="1" hidden>
-          <figure class="envelope-figure">
-            <div class="envelope-plot" id="envelopePlot">
-              <canvas id="envelopeCanvas" role="img" aria-labelledby="envelopeCaption"></canvas>
-              <button type="button" class="envelope-handle" data-handle="a"><span aria-hidden="true"></span></button>
-              <button type="button" class="envelope-handle" data-handle="ds"><span aria-hidden="true"></span></button>
-              <button type="button" class="envelope-handle" data-handle="r"><span aria-hidden="true"></span></button>
+          <div class="synth-panel" data-panel="1" hidden>
+            <figure class="envelope-figure">
+              <div class="envelope-plot" id="envelopePlot">
+                <canvas id="envelopeCanvas" role="img" aria-labelledby="envelopeCaption envelopeLabels"></canvas>
+                <button type="button" class="envelope-handle" data-handle="a"><span aria-hidden="true">A</span></button>
+                <button type="button" class="envelope-handle" data-handle="ds"><span aria-hidden="true">D</span></button>
+                <button type="button" class="envelope-handle" data-handle="r"><span aria-hidden="true">R</span></button>
+              </div>
+              <div class="plot-axis" id="envelopeLabels"><span data-zh="按下">Press</span><span data-zh="时间 →">Time →</span><span data-zh="松键（虚线）">Release (dashes)</span></div>
+              <figcaption id="envelopeCaption" data-zh="把 A 点向右拖，声音会更慢变响。方向键也能移动圆点。">Move A right for a slower swell. Arrow keys move the dots too.</figcaption>
+            </figure>
+            <details class="studio-details" id="envelopeFine">
+              <summary data-zh="用滑块微调">Fine-tune with sliders</summary>
+              <div id="envelopeSliders"></div>
+            </details>
+          </div>
+          <div class="synth-panel" data-panel="2" hidden>
+            <div class="cutoff-control">
+              <div id="cutoffDial" class="cutoff-dial" aria-hidden="true"><i></i></div>
+              <label for="cutoffRange"><span data-zh="截止频率">Cutoff frequency</span><output for="cutoffRange" id="cutoffValue" class="lab-readout"></output></label>
+              <input id="cutoffRange" type="range" min="0" max="100" step="1">
+              <div class="dial-ends"><span data-zh="柔和">Mellow</span><span data-zh="明亮">Bright</span></div>
             </div>
-            <figcaption id="envelopeCaption" data-zh="拖动圆点，或用方向键移动它们。虚线表示松键。">Drag a dot or move it with the arrow keys. The dash marks key release.</figcaption>
-          </figure>
-          <details class="studio-details" id="envelopeFine">
-            <summary data-zh="用滑块微调">Fine-tune with sliders</summary>
-            <div id="envelopeSliders"></div>
-            <p data-zh="起音是变响的阶段，衰减是随后的回落。">Attack is the rise. Decay is the first drop.</p>
-            <p data-zh="延音是按住琴键时维持的电平。释音是松手后的淡出。">Sustain is the held level. Release is the fade after you let go.</p>
-            <p data-zh="把延音调低，再弹同一个音。看波形变矮，听声音变轻。">Lower sustain. Play the same note and watch its waveform shrink.</p>
-            <p data-zh="其他条件相同时，振幅越大，声波携带的能量越多。">With other conditions equal, sound waves with greater amplitude carry more energy.</p>
-          </details>
+            <p data-zh="选锯齿波，按住琴键。把旋钮往下拖，看看高频柱怎样缩短。">Hold a saw-wave note. Drag the dial down and watch the high bars shrink.</p>
           </div>
-          <div data-options="2" hidden>
-          <div class="cutoff-control">
-            <div id="cutoffDial" class="cutoff-dial" aria-hidden="true"><i></i></div>
-            <label for="cutoffRange"><span data-zh="截止频率">Cutoff frequency</span><output for="cutoffRange" id="cutoffValue" class="lab-readout"></output></label>
-            <input id="cutoffRange" type="range" min="0" max="100" step="1">
-            <div class="dial-ends"><span data-zh="柔和">Mellow</span><span data-zh="明亮">Bright</span></div>
+          <div class="synth-panel" data-panel="3" hidden>
+            <figure class="effect-figure">
+              <canvas id="effectCanvas" role="img" aria-labelledby="effectCaption"></canvas>
+              <div class="plot-axis"><span data-zh="原声">Original note</span><span data-zh="时间 →">Time →</span></div>
+              <figcaption id="effectCaption" data-zh="打开回声，看看分开的峰。再打开混响，看看它们之间的余音。">Turn on echo for separate peaks. Add reverb to see the tail between them.</figcaption>
+            </figure>
+            <div class="synth-actions">
+              <button type="button" class="instrument-btn" data-effect="echo" aria-pressed="false" data-zh="回声">Echo</button>
+              <button type="button" class="instrument-btn" data-effect="reverb" aria-pressed="false" data-zh="混响">Reverb</button>
+            </div>
           </div>
-          <p data-zh="截止频率越低，高频越弱。用锯齿波更容易听出区别。">A lower cutoff weakens more highs. Try a saw wave for a clearer difference.</p>
-          </div>
-          <div class="synth-actions" data-options="3" hidden>
-            <button type="button" class="instrument-btn" data-effect="echo" aria-pressed="false" data-zh="回声">Echo</button>
-            <button type="button" class="instrument-btn" data-effect="reverb" aria-pressed="false" data-zh="混响">Reverb</button>
-          </div>
-          <button type="button" id="auditionNote" class="instrument-btn" data-zh="▶ 试听我的音色">▶ Play my sound</button>
-        </details>
+        </div>
+        <button type="button" id="auditionNote" class="instrument-btn" data-zh="▶ 试听我的音色">▶ Play my sound</button>
       </div>
     </div>
-    <details id="presetDrawer" class="preset-drawer">
-      <summary data-zh="试试现成音色">Try preset sounds</summary>
-      <div id="presetChoices" class="preset-choices"></div>
-      <p class="preset-tip" id="presetTip" role="status"></p>
-      <details class="studio-details">
-        <summary data-zh="进阶挑战：用噪声做拨弦音">Go deeper: make a pluck from noise</summary>
-        <p data-zh="选古筝风格音色，按住琴键。留意音色先亮后柔。">Pick the guzheng-style sound. Hold a key. Listen for the bright snap and softer tail.</p>
-        <p data-zh="卡普拉斯–斯特朗算法让一小段噪声循环。每一轮都削弱高频。">The Karplus–Strong method loops a bit of noise. Each pass weakens the high frequencies.</p>
-      </details>
+  </div>
+
+  <div class="exhibit-explain card" id="soundGuide">
+    <div class="guide-stack">
+      <article data-guide="0">
+        <h3 data-zh="音高相同，音色可以不同">Same pitch, different colour</h3>
+        <p data-zh="钟声有金属感，因为好几个频率同时振动。合成器能把不同的振动混成一种声音。">A bell sounds metallic because several frequencies ring together. A synthesizer makes sounds by generating and shaping signals.</p>
+        <p data-zh="振荡器会产生重复的波形。频率是每秒重复的次数，单位是赫兹（Hz）。重复越快，音高越高。">An oscillator makes a repeating wave. Frequency counts repeats per second in hertz (Hz). Faster repeats give a higher pitch.</p>
+        <p data-zh="这里的 A4 每秒重复 440 次。换成方波后，最低的频率仍是 440 赫兹。"><strong>Example.</strong> A4 repeats 440 times per second here. The lowest frequency of a square-wave A4 is still 440 Hz.</p>
+        <p data-zh="游戏设计师用不同的波形，让短短的音效也有鲜明的特点。">Game designers use different wave shapes to give short effects a distinct sound.</p>
+      </article>
+      <article data-guide="1" hidden>
+        <h3 data-zh="从轻响到余音">From first swell to last fade</h3>
+        <p data-zh="拨弦声一下就响。吹奏声可以慢慢变响。包络描述信号强度怎样随时间变化。">A pluck starts sharply. A blown note can swell. The envelope tracks how signal strength changes over time.</p>
+        <p data-zh="起音（A）是变响的时间。衰减（D）是从峰值回落的时间。延音（S）是按住时维持的电平。释音（R）是松键后淡出的时间。">Attack (A) is the rise time. Decay (D) is the drop time. Sustain (S) is the held level. Release (R) is the fade after letting go.</p>
+        <p data-zh="试把起音从 25 毫秒拉到 500 毫秒。开头就从一瞬间拉长到半秒。"><strong>Example.</strong> Stretch attack from 25 to 500 milliseconds. The rise now takes half a second.</p>
+      </article>
+      <article data-guide="2" hidden>
+        <h3 data-zh="把明亮的边缘削柔和">Soften the bright edge</h3>
+        <p data-zh="隔着被子听声音，尖亮的部分会变弱。低通滤波器也能削弱高频，让低频较容易通过。">A blanket muffles the bright edge of a sound. A low-pass filter does something similar. It weakens highs and lets lows through more easily.</p>
+        <p data-zh="截止频率标出滤波开始明显的区域。越过它以后，高频会逐渐变弱。">The cutoff marks where the change becomes noticeable. Higher frequencies roll off gradually.</p>
+        <p data-zh="把截止频率从 9000 调到约 500 赫兹。A4 的 440 赫兹成分比 1320 赫兹成分保留得更多。"><strong>Example.</strong> Lower cutoff from 9,000 to about 500 Hz. A4’s 440 Hz component survives better than its 1,320 Hz component.</p>
+        <p data-zh="电子音乐里常能听到音色逐渐变亮。这时，滤波器的截止频率可能正在升高。">In electronic music, a tone can brighten as the cutoff sweeps upward.</p>
+      </article>
+      <article data-guide="3" hidden>
+        <h3 data-zh="让一个音有空间感">Give one note a room</h3>
+        <p data-zh="山谷会把喊声送回来。回声是隔一会儿还能听清的一次次重复。大厅里的许多反射声叠在一起，就成了混响。">A canyon sends your shout back. An echo is a repeat you can hear separately. In a hall, many reflections blend into reverb.</p>
+        <p data-zh="这里的回声每隔 0.25 秒响一次。第一声之后，0.25 秒和 0.50 秒时各有一次重复。"><strong>Example.</strong> This echo repeats every 0.25 seconds. The first two repeats arrive at 0.25 and 0.50 seconds.</p>
+        <p data-zh="制作音乐时，可以用混响让干净的人声听起来像在大厅里。">Music producers use reverb to give a dry vocal the sound of a room.</p>
+      </article>
+    </div>
+    <details class="studio-details comparison-drawer">
+      <summary data-zh="进阶：试听一组对照">Go deeper: listen to a comparison</summary>
+      <div id="studioTrial" class="sound-comparison"></div>
     </details>
   </div>
 </section>
 
-<section class="wrap synth-section" id="detective" data-nav="Detective" data-nav-zh="声音侦探">
-  <div class="section-intro">
-    <h2 data-zh="声音侦探">Sound detective</h2>
-  </div>
+<section class="wrap synth-section" id="detective" data-nav="Compare" data-nav-zh="比较音色">
+  <div class="section-intro"><h2 data-zh="声音侦探">Sound detective</h2></div>
   <div class="synth-feature detective-card card">
-    <div class="detective-display">
-      <div class="compare-ears">
-        <button type="button" id="hearTarget" class="instrument-btn" aria-controls="guessCard" data-zh="▶ 目标音色">▶ Mystery sound</button>
-        <button type="button" id="hearGuess" class="instrument-btn" aria-controls="guessCard" data-zh="▶ 我的音色">▶ My sound</button>
-      </div>
-      <p id="caseSample" class="case-sample" role="status"></p>
-      <p id="casePrompt"></p>
-      <p class="synth-hint" id="detectiveAudioStatus" role="status" hidden></p>
-      <details id="caseClue" class="studio-details">
-        <summary data-zh="看看图形线索">See a visual clue</summary>
+    <div class="detective-display" data-lab-scroll-stage>
+      <div class="case-plots">
         <figure>
-          <canvas id="clueCanvas" role="img" aria-labelledby="clueCaption"></canvas>
+          <h3 data-zh="参考音色">Reference</h3>
+          <canvas id="clueCanvas" role="img" aria-labelledby="clueCaption caseAxis"></canvas>
           <figcaption id="clueCaption"></figcaption>
         </figure>
         <figure>
-          <canvas id="guessCanvas" role="img" aria-labelledby="guessCaption"></canvas>
-          <figcaption id="guessCaption" data-zh="这是你的声音。调一调，让两幅图更接近。">This is your sound. Change it to bring the two pictures closer.</figcaption>
+          <h3 data-zh="我的音色">Your sound</h3>
+          <canvas id="guessCanvas" role="img" aria-labelledby="guessCaption caseAxis"></canvas>
+          <figcaption id="guessCaption" data-zh="调一调，让图形变化。再听听声音有什么不同。">Change the sound and watch this plot respond.</figcaption>
         </figure>
-      </details>
-      <details class="studio-details">
-        <summary data-zh="换个谜题">Choose another case</summary>
-        <div id="caseButtons" class="case-buttons"></div>
-      </details>
-    </div>
-    <div class="detective-dial" id="guessCard" hidden>
-      <h3 id="guessHeading"></h3>
-      <div id="guessField"></div>
-      <div class="synth-actions">
-        <button type="button" id="checkGuess" class="instrument-btn synth-primary" data-zh="检查相似度">Check match</button>
-        <button type="button" id="resetGuess" class="instrument-btn" data-zh="重试本题">Retry case</button>
       </div>
-      <div class="match-meter" aria-hidden="true"><i id="matchFill"></i></div>
-      <p id="matchFeedback" role="status"></p>
+      <p class="case-axis" id="caseAxis"></p>
+      <div class="compare-ears">
+        <button type="button" id="hearTarget" class="instrument-btn" data-zh="▶ 听参考音色">▶ Hear reference</button>
+        <button type="button" id="hearGuess" class="instrument-btn" data-zh="▶ 听我的音色">▶ Hear my sound</button>
+      </div>
+      <p id="caseSample" class="case-sample" role="status"></p>
+      <p class="synth-hint reserved-status" id="detectiveAudioStatus" role="status"></p>
     </div>
+    <div class="detective-dial" data-lab-scroll-panel>
+      <div id="caseButtons" class="case-buttons" role="group" aria-label="Sound comparisons"></div>
+      <h3 id="guessHeading"></h3>
+      <p id="casePrompt"></p>
+      <div id="guessField"></div>
+      <div class="match-meter" aria-hidden="true"><i id="matchFill"></i></div>
+      <p id="matchFeedback"></p>
+      <p id="caseStar" class="reserved-status" role="status"></p>
+      <button type="button" id="resetGuess" class="instrument-btn" data-zh="还原对照">Reset comparison</button>
+    </div>
+  </div>
+  <div class="exhibit-explain card">
+    <h3 data-zh="听出来的差别，也能看见">Hear the difference, then see it</h3>
+    <p data-zh="音色是声音的特点，同样的音高也能听出差别。频谱把声音按频率拆开，显示各成分的强弱。">Timbre is the character of a sound. A spectrum shows how strong its different frequencies are.</p>
+    <p data-zh="基频是重复波形的基本频率。谐波的频率是基频的整数倍。基频是 440 赫兹时，第三谐波就是 1320 赫兹。">The fundamental is a repeating wave’s base frequency. Harmonics are whole-number multiples of it. For 440 Hz, the third harmonic is 1,320 Hz.</p>
+    <p data-zh="方波有第 3、第 5 等奇数次谐波。录音师也用频谱寻找突出的嗡声。">A square wave adds odd harmonics like the third and fifth. Recording engineers use spectra to spot unwanted hum.</p>
   </div>
 </section>
 
 <section class="wrap synth-section" id="loop" data-nav="Loop" data-nav-zh="循环录音">
-  <div class="section-intro">
-    <h2 data-zh="录一段循环旋律">Make a four-bar loop</h2>
-  </div>
+  <div class="section-intro"><h2 data-zh="录一段循环旋律">Make a four-bar loop</h2></div>
   <div class="loop-card synth-feature card">
+    <figure class="loop-figure">
+      <div class="loop-bars"><span data-zh="第 1 小节">Bar 1</span><span data-zh="第 2 小节">Bar 2</span><span data-zh="第 3 小节">Bar 3</span><span data-zh="第 4 小节">Bar 4</span></div>
+      <canvas id="loopCanvas" role="img" aria-labelledby="loopCaption"></canvas>
+      <figcaption id="loopCaption" data-zh="从左往右是时间。音符的位置越高，音高越高。线条越长，音符持续越久。">Time moves right. Higher lines mean higher notes. Longer lines mean longer notes.</figcaption>
+    </figure>
     <div class="loop-controls synth-actions">
-      <button type="button" id="recordLoop" class="instrument-btn synth-primary" data-zh="● 开始录音">● Record</button>
-      <button type="button" id="exampleLoop" class="instrument-btn" data-zh="▶ 听一段示例">▶ Hear an example</button>
+      <button type="button" id="exampleLoop" class="instrument-btn synth-primary" data-zh="▶ 听一段示例">▶ Hear the example</button>
+      <button type="button" id="recordLoop" class="instrument-btn" data-zh="● 开始录音">● Record</button>
       <button type="button" id="playLoop" class="instrument-btn" hidden data-zh="▶ 循环播放">▶ Play loop</button>
       <button type="button" id="stopLoop" class="instrument-btn" hidden data-zh="■ 停止">■ Stop</button>
       <button type="button" id="clearLoop" class="instrument-btn" hidden data-zh="清空">Clear</button>
     </div>
-    <figure class="loop-figure">
-      <div class="loop-bars"><span data-zh="第 1 小节">Bar 1</span><span data-zh="第 2 小节">Bar 2</span><span data-zh="第 3 小节">Bar 3</span><span data-zh="第 4 小节">Bar 4</span></div>
-      <canvas id="loopCanvas" role="img" aria-labelledby="loopCaption"></canvas>
-      <figcaption id="loopCaption" data-zh="从左往右是时间。每个音画成一条线，位置越高，音越高。">Time moves right. Higher notes sit higher on the track.</figcaption>
-    </figure>
     <div class="loop-readouts"><p id="loopStatus" role="status"></p><p id="recordedCount"></p></div>
-    <p class="synth-hint" id="loopAudioStatus" role="status" hidden></p>
+    <p class="synth-hint reserved-status" id="loopAudioStatus" role="status"></p>
     <div id="loopKeyboard" class="synth-keyboard" role="group" aria-labelledby="loopKeysHelp"></div>
-    <p id="loopKeysHelp" class="synth-hint" data-zh="点按琴键来录音。每分钟 100 拍，四小节约 10 秒。">Tap the keys to record. Four bars take about ten seconds at 100 beats per minute.</p>
+    <p id="loopKeysHelp" class="synth-hint" data-zh="先听示例，再点录音。录音从你弹下的第一个音开始。">Hear the example, then try recording. Your first note starts the recording.</p>
     <details class="studio-details">
-      <summary data-zh="挑战：一问一答">Challenge: call and response</summary>
+      <summary data-zh="创作挑战：一问一答">Make it your own: call and response</summary>
       <p data-zh="给游戏角色编一段出场旋律。第 3 小节开始，用更轻快的节奏回应。">Give a game character an entrance tune. Make the answer bouncier in bar three.</p>
     </details>
+  </div>
+  <div class="exhibit-explain card">
+    <h3 data-zh="十秒钟的旋律，可以一直循环">Ten seconds of music that can keep going</h3>
+    <p data-zh="拍是音乐中均匀的脉搏。小节是几拍组成的一组。循环是到了末尾就从头播放的乐段。">A beat is a steady pulse. A bar groups beats. A loop is a passage that starts again when it ends.</p>
+    <p data-zh="这里每分钟 100 拍，所以每拍 0.6 秒。每小节四拍，四小节共 16 拍，也就是 9.6 秒。">At 100 beats per minute, each beat takes 0.6 seconds. Four bars of four beats make 16 beats, or 9.6 seconds.</p>
+    <p data-zh="示例里，长笛先奏，拨弦从第三小节回应。音乐制作人常用循环搭起伴奏。">In the example, a flute calls and a pluck answers in bar three. Producers use loops to build backing tracks.</p>
   </div>
 </section>
 
 <section class="wrap synth-section" id="instruments" data-nav="Listen" data-nav-zh="听演奏">
-  <div class="section-intro">
-    <h2 data-zh="从拨弦到旋钮">From plucks to knobs</h2>
-  </div>
-  <div class="sound-trial listen-trial" id="listenTrial"></div>
+  <div class="section-intro"><h2 data-zh="从拨弦到旋钮">From plucks to knobs</h2></div>
   <div class="synth-gallery">
     <figure class="card">
       <a class="performance-image" href="https://www.youtube.com/watch?v=_R42p8lr6FA" target="_blank" rel="noopener" aria-labelledby="guzhengVideo">
@@ -238,8 +266,8 @@
       <figcaption>
         <h3 id="guzhengVideo" data-zh="古筝合奏">Guzheng ensemble</h3>
         <p data-zh="留意拨弦瞬间的亮声，以及余音怎样慢慢变弱。">Listen for the bright pluck and the softer tail.</p>
-        <small data-zh="视频：史密森尼民俗文化项目（YouTube）">Video: Smithsonian Folklife (YouTube)</small>
-        <small><span data-zh="照片：">Photo: </span>Janak Bhatta · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Guzheng_(%E5%8F%A4%E7%AD%9D)1.jpg" target="_blank" rel="noopener" data-zh="来源">Source</a></small>
+        <small data-noread data-zh="视频：史密森尼民俗文化项目（YouTube）">Video: Smithsonian Folklife (YouTube)</small>
+        <small data-noread><span data-zh="照片：">Photo: </span>Janak Bhatta · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Guzheng_(%E5%8F%A4%E7%AD%9D)1.jpg" target="_blank" rel="noopener" data-zh="来源">Source</a></small>
       </figcaption>
     </figure>
     <figure class="card">
@@ -250,16 +278,41 @@
       <figcaption>
         <h3 id="moogVideo" data-zh="迷你穆格合成器演奏">Minimoog performance</h3>
         <p data-zh="找找琴键上方的旋钮。听听哪些声音能一直持续。">Spot the knobs above the keys. Listen for sounds that keep going.</p>
-        <small data-zh="视频：穆格音乐（YouTube）">Video: Moog Music (YouTube)</small>
-        <small><span data-zh="照片：">Photo: </span>Alain · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Minimoog_model_D_(1975)_(by_Alain,_6919141447).jpg" target="_blank" rel="noopener" data-zh="来源">Source</a></small>
+        <small data-noread data-zh="视频：穆格音乐（YouTube）">Video: Moog Music (YouTube)</small>
+        <small data-noread><span data-zh="照片：">Photo: </span>Alain · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Minimoog_model_D_(1975)_(by_Alain,_6919141447).jpg" target="_blank" rel="noopener" data-zh="来源">Source</a></small>
       </figcaption>
     </figure>
   </div>
-</section>
-
-<section class="wrap synth-section" id="check" data-nav="Quiz" data-nav-zh="小测验">
-  <div class="section-intro"><h2 data-zh="声音小测验">Sound check</h2></div>
-  <div id="quiz" class="quiz card"></div>
+  <div class="listen-comparison" id="listenTrial"></div>
+  <div class="exhibit-explain card">
+    <h3 data-zh="同样能塑造声音，两种不同的起点">Two ways to start a sound</h3>
+    <ol class="signal-flow" aria-label="Sound paths">
+      <li><span data-zh="手指拨弦">Finger plucks</span><span data-zh="琴弦振动">String vibrates</span><span data-zh="琴体带动空气">Body moves air</span></li>
+      <li><span data-zh="手指按键">Finger presses</span><span data-zh="合成器产生信号">Synth makes a signal</span><span data-zh="扬声器带动空气">Speaker moves air</span></li>
+    </ol>
+    <p data-zh="古筝的弦架在筝码上。常见的现代古筝有 21 根弦。拨弦后，振动的能量逐渐传给琴体和空气。">Guzheng strings rest on bridges. A common modern guzheng has 21 strings. After a pluck, energy passes into the instrument and the air.</p>
+    <p data-zh="中国音乐家杨艺曾在美国华盛顿的史密森尼民俗节演奏古筝。1970 年，罗伯特·穆格的团队开始生产便携式迷你穆格合成器。">Chinese musician Yang Yi played zheng at the Smithsonian Folklife Festival in Washington, D.C. Bob Moog’s team began making the portable Minimoog in 1970.</p>
+    <details class="studio-details">
+      <summary data-zh="进阶：用噪声模拟拨弦">Go deeper: make a string from noise</summary>
+      <p data-zh="1983 年，凯文·卡普拉斯和亚历克斯·斯特朗发表了一种模拟拨弦的方法。把一小段噪声反复播放，每次都削弱一点高频。">In 1983, Kevin Karplus and Alex Strong published a plucked-string model. A short burst of noise loops, losing some high frequencies each time.</p>
+      <p data-zh="试试古筝风格音色。开头明亮，余音柔和，就像琴弦慢慢静下来。">Try the guzheng-like preset. Listen for the bright snap and a softer tail as the vibration fades.</p>
+    </details>
+  </div>
+  <details class="studio-details synth-sources">
+    <summary data-zh="资料来源">Sources</summary>
+    <ul class="synth-links">
+      <li><a href="https://openstax.org/books/physics/pages/14-1-speed-of-sound-frequency-and-wavelength" data-zh="OpenStax：声音与频率">OpenStax: sound and frequency</a></li>
+      <li><a href="https://openstax.org/books/physics/pages/14-2-sound-intensity-and-sound-level" data-zh="OpenStax：振幅与响度">OpenStax: amplitude and loudness</a></li>
+      <li><a href="https://learningsynths.ableton.com/" data-zh="Ableton：波形、包络与滤波">Ableton: waves, envelopes and filters</a></li>
+      <li><a href="https://www.phys.unsw.edu.au/jw/sound.spectrum.html" data-zh="新南威尔士大学：频谱与谐波">UNSW: spectra and harmonics</a></li>
+      <li><a href="https://www.audacityteam.org/manual/effects/delay-and-reverb/" data-zh="Audacity：延迟与混响">Audacity: delay and reverb</a></li>
+      <li><a href="https://learningmusic.ableton.com/make-beats/bars.html" data-zh="Ableton：拍与小节">Ableton: beats and bars</a></li>
+      <li><a href="https://asia-archive.si.edu/podcast/chinese-music-of-the-seasons-bing-xia-zheng/" data-zh="史密森尼：古筝">Smithsonian: the zheng</a></li>
+      <li><a href="https://festival.si.edu/2014/china/wu-man-and-friends/smithsonian" data-zh="史密森尼民俗节：杨艺的演出">Smithsonian Folklife Festival: Yang Yi</a></li>
+      <li><a href="https://exhibits.library.cornell.edu/moog/feature/introduction" data-zh="康奈尔大学图书馆：穆格合成器">Cornell University Library: the Moog synthesizer</a></li>
+      <li><a href="https://www.jstor.org/stable/10.2307/3680062" data-zh="卡普拉斯与斯特朗：拨弦声的数字合成">Karplus and Strong: digital plucked strings</a></li>
+    </ul>
+  </details>
 </section>
 
 <section class="wrap synth-section" id="more" data-nav="Explore" data-nav-zh="继续探索">
@@ -279,11 +332,12 @@
     <p><a href="https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening" target="_blank" rel="noopener" data-zh="世界卫生组织的安全聆听建议">WHO tips for safe listening</a></p>
   </details>
 </section>
+
+<section class="wrap synth-section" id="check" data-nav="Quiz" data-nav-zh="小测验">
+  <div class="section-intro"><h2 data-zh="声音小测验">Sound check</h2></div>
+  <div id="quiz" class="quiz card"></div>
+</section>
 </main>
 <div id="lab-footer"></div>
-<script src="synth-lab/audio.js"></script>
-<script src="synth-lab/plots.js"></script>
-<script src="synth-lab/studio.js"></script>
-<script src="synth-lab/quiz.js"></script>
 </body>
 </html>

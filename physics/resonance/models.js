@@ -61,18 +61,27 @@
     return 10 / Math.hypot(1 - r * r, 2 * SWING_DAMPING * r);
   }
 
-  function swingAngle(f, t) {
+  function swingMotion(f, phase, t = 0, angle, velocity) {
     const omega = TAU * SWING_F0;
     const drive = TAU * f;
     const decay = omega * SWING_DAMPING;
     const damped = Math.sqrt(omega * omega - decay * decay);
     const ratio = f / SWING_F0;
-    const phase = Math.atan2(2 * SWING_DAMPING * ratio, 1 - ratio * ratio);
-    const magnitude = swingResponse(f);
-    const c = Math.sin(phase);
-    const d = (decay * c - drive * Math.cos(phase)) / damped;
-    return magnitude * (Math.sin(drive * t - phase) +
-      Math.exp(-decay * t) * (c * Math.cos(damped * t) + d * Math.sin(damped * t)));
+    const lag = Math.atan2(2 * SWING_DAMPING * ratio, 1 - ratio * ratio);
+    const amplitude = swingResponse(f);
+    const steadyAngle = at => amplitude * Math.sin(at - lag);
+    const steadySpeed = at => amplitude * drive * Math.cos(at - lag);
+    const next = (phase + drive * t) % TAU;
+    const a = (angle ?? steadyAngle(phase)) - steadyAngle(phase);
+    const b = ((velocity ?? steadySpeed(phase)) - steadySpeed(phase) + decay * a) / damped;
+    const cos = Math.cos(damped * t), sin = Math.sin(damped * t);
+    const envelope = Math.exp(-decay * t);
+    const offset = a * cos + b * sin;
+    return {
+      phase: next,
+      angle: steadyAngle(next) + envelope * offset,
+      velocity: steadySpeed(next) + envelope * (damped * (-a * sin + b * cos) - decay * offset)
+    };
   }
 
   function park(ctx) {
@@ -154,25 +163,22 @@
     }
   }
 
-  function drawResponse(ctx, rates, current, progress) {
+  function drawResponse(ctx, current) {
     const w = 520, h = 180;
     ctx.clearRect(0, 0, w, h);
     const px = f => 12 + (f - .25) / .7 * (w - 24);
     const py = a => h - 9 - a / 40 * (h - 18);
     for (const a of [0, 20, 40]) line(ctx, [[12, py(a)], [w - 12, py(a)]], '#89a8b452', 1.4);
-    const end = .25 + .7 * progress;
-    const curve = [];
-    for (let f = .25; f < end; f += .005) curve.push([px(f), py(swingResponse(f))]);
-    curve.push([px(end), py(swingResponse(end))]);
-    if (curve.length > 1) {
-      const fade = ctx.createLinearGradient(0, 10, 0, h);
-      fade.addColorStop(0, '#80e8ce6b');
-      fade.addColorStop(1, '#80e8ce0b');
-      polygon(ctx, [[12, py(0)], ...curve, [px(end), py(0)]], fade);
-      line(ctx, curve, MINT, 3);
-    }
-    for (const f of rates) dot(ctx, px(f), py(swingResponse(f)), 4.5, '#effdf9');
-    if (current) dot(ctx, px(current), py(swingResponse(current)), 6.5, GOLD);
+    const curve = Array.from({ length:141 }, (_, i) => {
+      const f = .25 + i * .005;
+      return [px(f), py(swingResponse(f))];
+    });
+    const fade = ctx.createLinearGradient(0, 10, 0, h);
+    fade.addColorStop(0, '#80e8ce6b');
+    fade.addColorStop(1, '#80e8ce0b');
+    polygon(ctx, [[12, py(0)], ...curve, [px(.95), py(0)]], fade);
+    line(ctx, curve, MINT, 3);
+    dot(ctx, px(current), py(swingResponse(current)), 7, GOLD);
   }
 
   function waveStage(ctx) {
@@ -184,7 +190,7 @@
   }
 
   let waveLayer;
-  function drawWave(ctx, mode, tube, phase, marked) {
+  function drawWave(ctx, mode, tube, phase) {
     waveLayer ||= makeLayer(640, 310, waveStage);
     ctx.drawImage(waveLayer, 0, 0);
     const x0 = 54, width = 526, center = 155, amp = 77;
@@ -202,7 +208,6 @@
     } else {
       rounded(ctx, x0 - 12, center - 32, 14, 64, 5, '#9badbe');
       rounded(ctx, x0 + width - 2, center - 32, 14, 64, 5, '#9badbe');
-      if (!marked) line(ctx, [[x0 + width / 2, 52], [x0 + width / 2, 258]], '#ffd28485', 1.5, [4, 7]);
     }
     const signal = [];
     const envelopes = [[], []];
@@ -217,24 +222,22 @@
     if (!tube) {
       line(ctx, signal, '#80e8ce33', 10);
       line(ctx, signal, MINT, 4);
-      if (!marked) dot(ctx, x0 + width / 2, center - amp * phase, 6, GOLD);
     }
-    if (marked) {
-      const loops = tube ? mode / 2 : mode;
-      for (let j = 0; j <= loops; j++) {
-        const nx = x0 + j / loops * width;
-        dot(ctx, nx, center, 6.5, GOLD);
-        dot(ctx, nx, center, 3.5, SKY);
-        if (j + .5 <= loops) {
-          const ax = x0 + (j + .5) / loops * width;
-          polygon(ctx, [[ax,center-8],[ax+7,center],[ax,center+8],[ax-7,center]], MINT);
-        }
+    const loops = tube ? mode / 2 : mode;
+    for (let j = 0; j <= loops; j++) {
+      const nx = x0 + j / loops * width;
+      dot(ctx, nx, center, 6.5, GOLD);
+      dot(ctx, nx, center, 3.5, SKY);
+      if (j + .5 <= loops) {
+        const ax = x0 + (j + .5) / loops * width;
+        polygon(ctx, [[ax,center-8],[ax+7,center],[ax,center+8],[ax-7,center]], MINT);
       }
     }
   }
 
-  const PLATE_RADIUS = 156;
-  const PLATE_CENTER = [320, 217];
+  const PLATE_WIDTH = 500, PLATE_HEIGHT = 430;
+  const PLATE_RADIUS = 186;
+  const PLATE_CENTER = [250, 216];
   const PLATE_FIELDS = [
     (x, y) => Math.cos(Math.PI * x) - Math.cos(Math.PI * y),
     (x, y) => Math.cos(2 * Math.PI * x) - Math.cos(2 * Math.PI * y),
@@ -271,11 +274,12 @@
       for (let j = 0; j < 190; j++) {
         const x = -1 + i * step, y = -1 + j * step;
         const z = plateField(circle, mode, x, y);
-        for (const [dx, dy] of [[step, 0], [0, step]]) {
-          const next = plateField(circle, mode, x + dx, y + dy);
+        // Neighboring cells must use the same edge coordinates, including on the plate axes.
+        for (const [nx, ny] of [[-1 + (i + 1) * step, y], [x, -1 + (j + 1) * step]]) {
+          const next = plateField(circle, mode, nx, ny);
           if ((z <= 0) !== (next <= 0)) {
             const a = z / (z - next);
-            const point = [x + a * dx, y + a * dy];
+            const point = [x + a * (nx - x), y + a * (ny - y)];
             if (!circle || Math.hypot(...point) < .99) points.push(point);
           }
         }
@@ -304,16 +308,24 @@
 
   function plateStage(ctx, circle) {
     const [x, y] = PLATE_CENTER, r = PLATE_RADIUS;
-    ctx.fillStyle = gradient(ctx, x, y, 360, '#3d3448', '#141e2e');
-    ctx.fillRect(0, 0, 640, 440);
-    for (let i = 17; i < 640; i += 22) {
-      for (let j = 12; j < 440; j += 22) dot(ctx, i, j, 1, '#c4b2d441');
+    ctx.fillStyle = gradient(ctx, x, y, 310, '#283845', '#0d1722');
+    ctx.fillRect(0, 0, PLATE_WIDTH, PLATE_HEIGHT);
+    for (const radius of [202, 209]) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, TAU);
+      ctx.strokeStyle = '#c3d0cc26';
+      ctx.stroke();
+    }
+    for (let i = 0; i < 48; i++) {
+      const angle = i * TAU / 48;
+      const point = r => [x + r * Math.cos(angle), y + r * Math.sin(angle)];
+      line(ctx, [point(i % 4 ? 202 : 197), point(209)], '#c3d0cc3b');
     }
     const rim = ctx.createLinearGradient(x-r, y-r, x+r, y+r);
-    rim.addColorStop(0, '#d9abd3');
-    rim.addColorStop(.5, '#6f648b');
-    rim.addColorStop(1, '#b7a3d3');
-    const face = gradient(ctx, x-55, y-65, 340, '#55526b', '#282d44');
+    rim.addColorStop(0, '#bdb89d');
+    rim.addColorStop(.5, '#5c6564');
+    rim.addColorStop(1, '#aab9b2');
+    const face = gradient(ctx, x-55, y-65, 340, '#34414b', '#161d2c');
     ctx.shadowColor = '#080b16';
     ctx.shadowBlur = 21;
     ctx.shadowOffsetY = 8;
@@ -331,8 +343,11 @@
   }
 
   const plateLayers = new Map();
-  function drawPlate(ctx, circle, starts, targets, progress, elapsed) {
-    if (!plateLayers.has(circle)) plateLayers.set(circle, makeLayer(640, 440, c => plateStage(c, circle)));
+  const guideLayers = new Map();
+  function drawPlate(ctx, circle, mode, starts, targets, progress, elapsed, guides) {
+    if (!plateLayers.has(circle)) {
+      plateLayers.set(circle, makeLayer(PLATE_WIDTH, PLATE_HEIGHT, c => plateStage(c, circle)));
+    }
     ctx.drawImage(plateLayers.get(circle), 0, 0);
     const [cx, cy] = PLATE_CENTER;
     const r = PLATE_RADIUS;
@@ -341,6 +356,17 @@
     if (circle) ctx.arc(cx, cy, r, 0, TAU);
     else ctx.roundRect(cx-r, cy-r, r*2, r*2, 10);
     ctx.clip();
+    if (guides) {
+      const key = [circle, mode].join('-');
+      if (!guideLayers.has(key)) {
+        guideLayers.set(key, makeLayer(PLATE_WIDTH, PLATE_HEIGHT, layer => {
+          for (const [x, y] of nodalPoints(circle, mode)) {
+            dot(layer, cx + x * r, cy + y * r, 2.2, '#80e8cea8');
+          }
+        }));
+      }
+      ctx.drawImage(guideLayers.get(key), 0, 0);
+    }
     for (const [shade, color] of ['#c99464', '#ffd284', '#ffebb9'].entries()) {
       ctx.beginPath();
       for (let i = shade; i < starts.length; i += 3) {
@@ -446,5 +472,5 @@
     drawBuilding(ctx, 480, displacement(response.right), displacement(response.ball), attached, MINT);
   }
 
-  window.ResonanceModels = { swingResponse, swingAngle, drawSwing, drawResponse, drawWave, scatter, settle, drawPlate, towerResponse, drawTowers };
+  window.ResonanceModels = { swingResponse, swingMotion, drawSwing, drawResponse, drawWave, scatter, settle, drawPlate, towerResponse, drawTowers };
 })();

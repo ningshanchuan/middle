@@ -127,7 +127,7 @@ window.DramaArt = (() => {
     box(ctx, -600, 314, 1850, 3, 0, '#aaa4bf69');
   }
 
-  function floor(ctx, dawn, lit, time) {
+  function floor(ctx, dawn, lit, time, cinematic) {
     ctx.fillStyle = gradient(ctx, 0, 333, 520, dawn ? ['#7b5368','#362b43'] : ['#45425f','#1f263f']);
     ctx.fillRect(-600, 333, 1840, 900);
     for (let x = -230; x <= 870; x += 74) {
@@ -147,6 +147,15 @@ window.DramaArt = (() => {
       glow(ctx, 0, 0, 180, '#ffd997aa');
       ctx.restore();
       const spark = 130 + easeOut((time - .1) / 1.55) * 370;
+      if (cinematic) {
+        const tail = spark - 166;
+        const streak = ctx.createLinearGradient(tail, 420, spark, 420);
+        streak.addColorStop(0, '#ff9e6400');
+        streak.addColorStop(.64, '#ffb97591');
+        streak.addColorStop(1, '#fff2bb');
+        shape(ctx, streak, [[tail, 421], [spark - 35, 423], [spark, 420], [spark - 35, 417]]);
+        glow(ctx, spark, 420, 68, '#ffc58096');
+      }
       glow(ctx, spark, 420, 39, '#ffe3a399');
       star(ctx, spark, 420, 9, '#fff1b7');
       for (let i = 0; i < 16; i++) {
@@ -282,11 +291,13 @@ window.DramaArt = (() => {
   function scene(canvas, options = {}) {
     const ctx = canvas.getContext('2d');
     const { beat = 'hook', shot = 'wide', angle = 'eye', mood = 'surprised', light = 'moon',
-      weather = 'clear', subject = 'pip', setting = 'platform', lens = 'natural', style = 'glow', time = 0 } = options;
+      weather = 'clear', subject = 'pip', setting = 'platform', lens = 'natural', style = 'glow', time = 0,
+      cinematic = false } = options;
     const portrait = canvas.height > canvas.width;
     const base = Math.max(canvas.height/520, canvas.width/640);
     const framing = shot === 'close' ? 2.2 : shot === 'shoulder' ? 1.15 : 1;
-    const zoom = framing * (lens === 'wide' ? .82 : 1);
+    const push = cinematic ? 1 + .06 * easeOut(time / 3) : 1;
+    const zoom = framing * (lens === 'wide' ? .82 : 1) * push;
     const focusY = shot === 'close' ? 273 : 260;
     const tilt = angle === 'low' ? 35 : angle === 'high' ? -37 : 0;
     const dawn = light === 'dawn';
@@ -297,10 +308,11 @@ window.DramaArt = (() => {
     skyline(ctx, light, setting === 'roof');
     ctx.restore();
     if (setting === 'platform') concourse(ctx, dawn);
-    floor(ctx, dawn, lit, time);
+    floor(ctx, dawn, lit, time, cinematic);
     if (beat === 'twist' || beat === 'end') {
       const ending = beat === 'end';
-      train(ctx, ending ? 1 : .28 + .72 * easeOut(time / 2.2), ending ? easeOut((time-.22)/1.25) : 0, time);
+      const arrival = cinematic ? easeOut(time / 3.1) : .28 + .72 * easeOut(time / 2.2);
+      train(ctx, ending ? 1 : arrival, ending ? easeOut((time-.22)/1.25) : 0, time);
     }
     if (beat === 'twist') {
       shape(ctx, '#d7c4ff94', [[279,419],[316,409],[350,418],[316,429]], 2);
@@ -323,7 +335,7 @@ window.DramaArt = (() => {
     ctx.fillRect(0,0,canvas.width,canvas.height);
   }
 
-  function review(canvas, flaw, solved) {
+  function review(canvas, repaired) {
     const ctx = canvas.getContext('2d');
     ctx.setTransform(canvas.width/640,0,0,canvas.height/520,0,0);
     ctx.fillStyle = gradient(ctx,0,0,520,['#242d4d','#3d4665']);
@@ -335,7 +347,7 @@ window.DramaArt = (() => {
       box(ctx,x+2,y+2,w-4,h-4,15,'#212a46');
     };
     tile(26,38,280,228); tile(334,38,280,228); tile(26,283,588,210);
-    const odd = name => name === flaw && !solved;
+    const odd = name => !repaired.has(name);
     ctx.save();
     ctx.translate(112,179);
     const ink = '#24253d';

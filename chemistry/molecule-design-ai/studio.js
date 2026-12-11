@@ -3,56 +3,69 @@
   const $ = Lab.$, $$ = Lab.$$, L = Lab.L;
   const o = (en, zh) => ({en, zh});
   const text = {
-    boilRight: o('Yes! Ethanol stays liquid to a higher temperature.', '猜对了！乙醇要加热到更高的温度才沸腾。'),
-    boilOther: o('Surprise! Ethanol has a higher boiling point, even with the same formula.', '揭晓：虽然化学式相同，乙醇的沸点却更高。'),
-    skyRight: o('Yes! With two beads, each first bead has four possible partners.', '猜对了！串两颗珠子时，第一颗的每种选法都有四种搭配。'),
-    skyOther: o('With two beads, each first bead has four partners. That makes sixteen pairs.', '串两颗珠子时，第一颗的每种选法都有四种搭配，一共十六种。'),
+    liquid: o('Liquid', '液体'),
+    boiling: o('At its boiling point', '达到沸点'),
+    gas: o('Gas', '气体'),
     skyArt: o('A star map of possible bead strings', '各种串珠排列组成的星图'),
     skyBeads: o('Four bead choices', '四种珠子可选'),
     skyPairs: o('All the two-bead strings', '两颗珠子的全部排列'),
     skyDots: o('One dot per string', '一个光点代表一种排列'),
     skyClusters: o('Dots stand for groups of strings', '一个光点代表一组排列'),
-    skyMax: o('At one check per second, this takes about 136 years. That’s more than a century.', '每秒检查一种排列，大约要 136 年。比一个世纪还长。'),
-    grip: o('Thin and grippy', '薄而牢固'),
-    rinse: o('Thin and easy to rinse', '薄而易冲洗'),
+    skyMax: o('At one check per second, this takes about 136 years.', '每秒检查一种排列，大约要 136 年。'),
     design: o('Design', '设计'), make: o('Make', '制作'), test: o('Test', '检测'),
-    starter: o('Pick one pattern to try. Each shape is a piece of the coating.', '选一种图案试试。每个图形代表涂层中的一种小部件。'),
-    selected: o('Selected', '已选'),
-    remix: o('You kept that idea. Each new proposal changes one piece.', '你保留了这个方案。每个新方案只改一处。'),
-    skipped: o('You kept the earlier design. Compare two different edits.', '你保留了之前的方案。比较另外两种改法吧。'),
-    mixed: o('Test results are in. The model now favors more varied patterns.', '结果出炉了。模型现在更偏向搭配多样的方案。'),
-    tweak: o('Test results are in. Try using the top score to guide your next pick.', '结果出炉了。下一轮可以参考最高分来选。'),
-    chosen: o('That’s your sample. Predict how it will do in the splash test.', '样品做好了。猜猜它能不能通过溅水检测。'),
-    expectedPass: o('It passed, just as you guessed!', '猜对了，样品达标！'),
-    surprisePass: o('A surprise pass! This sample met the target.', '出乎意料，样品达标了！'),
-    expectedFail: o('You spotted a risk. The sample missed the target.', '你看出了风险，样品没有达标。'),
-    surpriseFail: o('The sample missed the target. What would you change?', '样品没有达标。你打算改哪里？'),
-    weak: o('The mixed pattern held up, but its score was too low for this target.', '混合排列经受住了水滴，但分数还达不到这个目标的要求。'),
-    repeated: o('Water weakened the repeating pattern. The first model missed that effect.', '遇水后，重复排列的表现变差了。第一版模型漏掉了这一点。'),
-    held: o('The mixed pattern held up when water hit the screen.', '水溅上屏幕后，混合排列依然表现稳定。'),
-    score: o('Predicted score', '预测得分'),
-    checked: o('Splash test score', '溅水检测得分'),
+    starter: o('The sample is ready to splash-test. Try the two triangles first.', '样品可以做溅水检测了。先试试两个三角形。'),
+    changed: o('The pattern changed. Make a sample or splash-test it now.', '排列变了。可以先制作样品，也可以直接检测。'),
+    chosen: o('Sample made. Splash it to see how it holds up.', '样品做好了。溅些水，看看它的表现。'),
+    remix: o('The model found two ways to change one piece.', '模型找到了两种只改一处的方案。'),
+    skipped: o('Here are two more edits to compare.', '再比较两种改法。'),
+    updated: o('The model now takes the water penalty into account.', '模型现在把遇水扣分也算进去了。'),
+    tweak: o('Try the model’s next suggestion, or swap a piece by hand.', '试试模型的新方案，或自己换一个图形。'),
+    repeated: o('Water weakened the repeating pattern. That can cost up to 37 points.', '重复排列遇水变弱，最多会被扣 37 分。'),
+    weak: o('The drops slid off. The coating scored below the 72-point target.', '水滴滑走了。保护膜的得分低于 72 分。'),
+    held: o('The drops slid off. The coating reached the 72-point target.', '水滴滑走了。保护膜达到了 72 分的目标。'),
+    score: o('Predicted score', '预测分数'),
+    checked: o('Splash test score', '溅水检测分数'),
     a: o('Idea A', '方案 A'), b: o('Idea B', '方案 B'),
-    c: o('circle', '圆形'), t: o('triangle', '三角形'), s: o('square', '方形'),
+    c: o('Circle', '圆形'), t: o('Triangle', '三角形'), s: o('Square', '方形'),
+    none: o('Empty', '空'),
+    cool: o('At 85 °C, the change generally helped the films last longer.', '在 85 °C 下，这项改动通常延长薄膜寿命。'),
+    hot: o('At 140 °C, the same change generally shortened the films’ lifetime.', '在 140 °C 下，同一改动通常缩短薄膜寿命。'),
     quizRight: o('You got it!', '答对了！'),
     quizAnswer: o('Here’s the answer', '正确答案'),
     curriculum: o('Enrichment · molecules and atoms, properties of matter, and AI', '课外拓展 · 分子和原子、物质的性质、人工智能'),
     voice: o('Read-aloud settings', '朗读设置')
   };
-
-  let boilChoice = null;
+  const degrees = value => o(`${value} °C`, `${value} 摄氏度`);
+  const thermometer = $('#temperature');
+  const boilPoints = {ethanol:78, ether:-25};
   function renderBoil() {
-    $('#boil-reveal').hidden = !boilChoice;
-    $$('[data-boil]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.boil === boilChoice)));
-    $('#boil-feedback').textContent = boilChoice ? L(boilChoice === 'ethanol' ? text.boilRight : text.boilOther) : '';
+    const value = thermometer.valueAsNumber;
+    $('#temperature-value').textContent = `${value} °C`;
+    thermometer.setAttribute('aria-valuetext',L(degrees(value)));
+    for (const [name, point] of Object.entries(boilPoints)) {
+      const state = value === point ? 'boiling' : value > point ? 'gas' : 'liquid';
+      $(`[data-liquid="${name}"]`).dataset.phase = state;
+      $(`#${name}-phase`).textContent = L(text[state]);
+    }
   }
-  $$('[data-boil]').forEach(b => b.onclick = () => { boilChoice = b.dataset.boil; renderBoil(); });
-  $('#reset-boil').onclick = () => { boilChoice = null; renderBoil(); $('[data-boil]').focus({preventScroll:true}); };
+  thermometer.oninput = renderBoil;
+
+  const researchTemp = $('#research-temp');
+  function renderResearch() {
+    const value = researchTemp.valueAsNumber;
+    const hot = value === 140;
+    $('#research-temp-value').textContent = `${value} °C`;
+    researchTemp.setAttribute('aria-valuetext',L(degrees(value)));
+    $('#research-result').dataset.hot = hot;
+    $('#research-arrow').textContent = hot ? '↓' : '↑';
+    $('#research-outcome').textContent = L(hot ? text.hot : text.cool);
+  }
+  researchTemp.oninput = renderResearch;
 
   const sky = $('#star-map');
   const skyCtx = sky.getContext('2d');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let slots = 1, skyGuess = null, fromSlots = 1, skyFrame = 0;
+  let slots = 8, fromSlots = 1, skyFrame = 0;
   function noise(n) { const x = Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
   const beadColors = ['#a5f8d4','#ffd3a0','#aabfff','#f2b4e6'];
   function drawBeads(w,h) {
@@ -98,15 +111,15 @@
     ctx.clearRect(0,0,w,h);
     if (slots <= 2) { drawBeads(w,h); return; }
     const depth = prev+(slots-prev)*progress;
-    const dots = Math.min(1000,4**Math.max(prev,slots));
+    const dots = Math.min(1050,4**Math.max(prev,slots));
     const size = Math.min(w,h);
     for (let k = 0; k < dots; k++) {
       const group = k%4;
       const turn = group*Math.PI/2, noiseA = noise(k+4), noiseB = noise(k+109);
-      const radius = size*((k < 4 ? .35 : .035+.44*noiseA)/(1+Math.max(0,depth-3)*.018));
-      const angle = turn + radius/size*4 + (k < 4 ? 0 : (noiseB-.5)*(.83+depth*.018));
+      const radius = size*((k < 4 ? .40 : .024+.47*noiseA)/(1+Math.max(0,depth-3)*.01));
+      const angle = turn + radius/size*5 + (k < 4 ? 0 : (noiseB-.5)*(.62+depth*.014));
       const x = w*.51+Math.cos(angle)*radius*Math.min(1.72,w/size*.97);
-      const y = h*.56+Math.sin(angle)*radius*.76;
+      const y = h*.55+Math.sin(angle)*radius*.79;
       const appear = k < 4**prev ? 1 : progress;
       const disappear = k < 4**slots ? 1 : 1-progress;
       const r = dots < 70 ? 2.4 + noiseB*1.8 : .75 + 1.5*noiseB;
@@ -116,12 +129,12 @@
     }
     ctx.globalAlpha = 1;
   }
-  function animateSky() {
+  function animateSky(duration = 300) {
     cancelAnimationFrame(skyFrame);
     if (reduceMotion.matches || slots <= 2) { drawSky(); return; }
     const start = performance.now(), prev = fromSlots;
     function step(now) {
-      const p = Math.min(1,(now-start)/300);
+      const p = Math.min(1,(now-start)/duration);
       drawSky(prev,1-(1-p)**3);
       if (p < 1) skyFrame = requestAnimationFrame(step);
     }
@@ -145,11 +158,6 @@
     $('#sky-count').textContent = L(countLabel(slots));
     const key = slots === 1 ? text.skyBeads : slots === 2 ? text.skyPairs : slots <= 4 ? text.skyDots : text.skyClusters;
     $('#sky-key').textContent = L(key);
-    $('#sky-guess').hidden = skyGuess !== null;
-    $('#sky-feedback').hidden = skyGuess === null;
-    $('#zoom-panel').hidden = skyGuess === null;
-    if (skyGuess !== null) $('#sky-feedback').textContent = L(skyGuess === 16 ? text.skyRight : text.skyOther);
-    $('#sky-feedback').toggleAttribute('data-badge',skyGuess === 16);
     $('#zoom').value = slots;
     $('#zoom').setAttribute('aria-valuetext',L(slotLabel(slots)));
     $('#zoom-value').textContent = L(slotLabel(slots));
@@ -158,27 +166,38 @@
     if (paint) drawSky();
   }
   function setSlots(n) { fromSlots = slots; slots = n; renderSky(false); animateSky(); }
-  $$('[data-guess]').forEach(b => b.onclick = () => { skyGuess = Number(b.dataset.guess); setSlots(2); $('#zoom').focus({preventScroll:true}); });
   $('#zoom').oninput = e => setSlots(Number(e.target.value));
   $('#zoom-out').onclick = () => { setSlots(16); $('#zoom').focus({preventScroll:true}); };
-  $('#reset-sky').onclick = () => { skyGuess = null; setSlots(1); $('[data-guess="8"]').focus({preventScroll:true}); };
+  $('#reset-sky').onclick = () => { setSlots(1); $('#zoom').focus({preventScroll:true}); };
   new ResizeObserver(() => drawSky()).observe(sky);
+  const skyEntrance = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    if (slots === 8 && !reduceMotion.matches) animateSky(800);
+    skyEntrance.disconnect();
+  }, {threshold:.25});
+  skyEntrance.observe(sky);
+
 
   const shapes = ['c','t','s'];
   const weights = {grip:{c:9,t:32,s:18},rinse:{c:32,t:8,s:18}};
   const passMark = 72;
-  const phoneLayout = matchMedia('(max-width: 760px)');
-  let run = null;
-  function repeats(pattern) { return pattern.length > 1 && pattern.every(piece => piece === pattern[0]); }
+  const goal = $('#design-goal');
+  const editor = $('#film-editor');
+  let run;
+
+  function repeats(pattern) {
+    return pattern.length > 1 && pattern.every(piece => piece === pattern[0]);
+  }
   function baseScore(pattern) {
-    const total = pattern.reduce((score,piece) => score+weights[run.target][piece],36);
+    const total = pattern.reduce((score,piece) => score+weights[goal.value][piece],36);
     return Math.max(0,Math.min(100,total-25*Math.max(0,pattern.length-2)-10*Math.max(0,2-pattern.length)));
   }
   function wetScore(pattern) { return Math.max(0,baseScore(pattern) - (repeats(pattern) ? 37 : 0)); }
   function predict(pattern) { return run.learned ? wetScore(pattern) : baseScore(pattern); }
   function proposals(pattern) {
     const edits = new Map();
-    const add = variant => { if (variant.join('') !== pattern.join('')) edits.set(variant.join(''),variant); };
+    const original = pattern.join('');
+    const add = variant => { if (variant.join('') !== original) edits.set(variant.join(''),variant); };
     pattern.forEach((_,i) => {
       shapes.forEach(part => add(pattern.map((p,k) => k === i ? part : p)));
       if (pattern.length > 1) add(pattern.filter((_,k) => k !== i));
@@ -186,111 +205,157 @@
     if (pattern.length < 3) shapes.forEach(part => add([...pattern,part]));
     return Array.from(edits.values()).sort((a,b) => predict(b)-predict(a));
   }
-  function preview(i) { return run.batch[i]; }
-  function nextBatch() {
+  const readout = (prefix, value) => o(`${prefix.en} · ${value}/100 points`,`${prefix.zh} · ${value}/100 分`);
+  const patternLabel = pattern => o(pattern.map(piece => text[piece].en).join(', '), pattern.map(piece => text[piece].zh).join('、'));
+  const swatches = pattern => pattern.map(piece => `<i class="swatch ${piece}"></i>`).join('');
+  const pieceLabel = i => o(`Piece ${i+1}`,`第 ${i+1} 块`);
+  const shortScore = n => `${n}/100`;
+
+  for (let i=0; i<3; i++) {
+    const label = document.createElement('label');
+    const name = document.createElement('span');
+    const select = document.createElement('select');
+    if (i > 0) select.add(new Option('',''));
+    for (const shape of shapes) select.add(new Option('', shape));
+    select.onchange = () => {
+      changePattern($$('select',editor).map(field => field.value).filter(Boolean));
+    };
+    label.append(name,select);
+    editor.append(label);
+  }
+
+  function renderSuggestions() {
     const list = proposals(run.parent);
     const begin = (run.skip*2)%list.length;
-    run.batch = [list[begin],list[(begin+1)%list.length]];
-    run.selected = 0;
+    const candidates = [list[begin],list[(begin+1)%list.length]];
+    const buttons = $$('#candidates button');
+    candidates.forEach((pattern,i) => {
+      const score = predict(pattern);
+      const info = L(readout(text.score,score));
+      const button = buttons[i];
+      const selected = run.pattern.join('') === pattern.join('');
+      button.setAttribute('aria-pressed', String(selected));
+      button.querySelector('b').textContent = L(i === 0 ? text.a : text.b);
+      const artwork = button.querySelector('.pattern');
+      artwork.setAttribute('aria-label', L(patternLabel(pattern)));
+      artwork.innerHTML = swatches(pattern);
+      button.querySelector('.score-label').textContent = info;
+      button.querySelector('meter').value = score;
+      button.onclick = () => changePattern(pattern, false);
+    });
   }
-  function readout(prefix, value) {
-    return o(`${prefix.en} · ${value}/100 points`,`${prefix.zh} · ${value}/100 分`);
-  }
-  function patternLabel(pattern) {
-    return o(pattern.map(piece => text[piece].en).join(', '), pattern.map(piece => text[piece].zh).join('、'));
-  }
-  function swatches(pattern) { return pattern.map(piece => `<i class="swatch ${piece}"></i>`).join(''); }
-  function candidateLabel(i) { return i === 0 ? text.a : text.b; }
-
-  function placePhone() {
-    const testing = run && run.phase !== 'design';
-    const slot = $(testing && phoneLayout.matches ? '#test-art-slot' : '#design-art-home');
-    const art = $('#design-art');
-    if (art.parentElement !== slot) slot.append(art);
-  }
-  phoneLayout.addEventListener('change',placePhone);
+  $('#candidates').innerHTML = [0,1].map(() => `<button type="button" class="studio-btn secondary candidate">
+    <b></b><span class="pattern" role="img"></span><span class="score-label"></span>
+    <meter min="0" max="100" aria-hidden="true"></meter></button>`).join('');
 
   function renderDesign() {
-    const active = !!run, art = $('#design-art');
-    $('#goal-panel').hidden = active;
-    $('#design-game').hidden = !active;
-    placePhone();
-    if (!active) {
-      $('#design-film').innerHTML = '';
-      art.removeAttribute('data-phase');
-      $('#ai-note').hidden = true;
-      return;
-    }
-    const pattern = preview(run.selected);
-    const isDesign = run.phase === 'design', tested = run.phase === 'test';
-    $('#ai-note').hidden = !run.hasTested;
+    const tested = run.phase === 'test';
+    const prediction = predict(run.pattern);
+    const art = $('#design-art');
+    editor.querySelectorAll('label').forEach((label,i) => {
+      label.firstElementChild.textContent = L(pieceLabel(i));
+      const select = label.lastElementChild;
+      for (const option of select.options) option.textContent = L(text[option.value || 'none']);
+      select.value = run.pattern[i] || '';
+      select.disabled = i === 2 && run.pattern.length < 2;
+    });
     $('#design-steps').setAttribute('aria-label', [text.design,text.make,text.test].map(L).join(', '));
     $$('#design-steps li').forEach(step => {
       if (step.dataset.step === run.phase) step.setAttribute('aria-current','step');
       else step.removeAttribute('aria-current');
     });
-    const prediction = predict(pattern);
-    $('#design-state').textContent = L(text[run.target]);
+    $('#design-film').innerHTML = swatches(run.pattern);
+    art.dataset.phase = tested ? (repeats(run.pattern) ? 'fail' : 'pass') : run.phase === 'make' ? 'make' : 'dry';
+    $('#design-score').textContent = shortScore(prediction);
+    $('#wet-score').textContent = tested ? shortScore(run.result) : '—';
+    if (!tested) $$('.phone-glass > i',art).forEach(drop => drop.getAnimations().forEach(animation => animation.cancel()));
     $('#design-feedback').textContent = L(run.feedback);
     $('#design-feedback').toggleAttribute('data-badge',tested && run.result >= passMark);
-    $('#design-actions').hidden = !isDesign;
-    $('#test-panel').hidden = isDesign;
-    $('#test-question').hidden = tested;
-    $('#test-buttons').hidden = tested;
-    $('#after-test').hidden = !tested;
-    $('#wet-score').textContent = tested ? L(readout(text.checked,run.result)) : '';
-    $('#test-note').textContent = tested ? L(run.testNote) : '';
-    const focused = document.activeElement?.dataset.pick;
-    $('#candidates').innerHTML = run.batch.map((p,i) => {
-      if (!isDesign && run.selected !== i) return '';
-      const score = p === pattern ? prediction : predict(p);
-      const label = L(candidateLabel(i));
-      const info = L(readout(text.score,score));
-      const content = `<b>${label}</b><span class="pattern" role="img" aria-label="${L(patternLabel(p))}">${swatches(p)}</span><span class="score-label">${info}</span><meter min="0" max="100" value="${score}" aria-hidden="true"></meter>`;
-      if (!isDesign) return `<div class="candidate sample">${content}</div>`;
-      return `<button type="button" class="studio-btn secondary candidate" data-pick="${i}" aria-pressed="${run.selected === i}">${content}<span class="selected-mark" aria-hidden="true">${L(text.selected)}</span></button>`;
-    }).join('');
-    $$('[data-pick]').forEach(b => b.onclick = () => {
-      run.selected = Number(b.dataset.pick);
-      renderDesign();
-    });
-    if (isDesign && focused !== undefined) $(`[data-pick="${focused}"]`)?.focus({preventScroll:true});
-    $('#design-film').innerHTML = swatches(pattern);
-    art.dataset.phase = isDesign ? 'dry' : !tested ? 'make' : repeats(pattern) ? 'fail' : 'pass';
+    $('#redesign').disabled = !tested;
+    renderSuggestions();
   }
 
-  $$('[data-goal]').forEach(b => b.onclick = () => {
-    run = {target:b.dataset.goal,parent:['c','t'],phase:'design',skip:0,learned:false,hasTested:false,feedback:text.starter};
-    nextBatch(); renderDesign(); $('[data-pick="0"]').focus({preventScroll:true});
-  });
-  $('#keep').onclick = () => {
-    run.parent = preview(run.selected); run.skip = 0; run.feedback = text.remix;
-    nextBatch(); renderDesign();
+  function changePattern(pattern, updateSuggestions = true) {
+    run.pattern = pattern;
+    if (updateSuggestions) {
+      run.parent = pattern;
+      run.skip = 0;
+    }
+    run.phase = 'design';
+    run.feedback = text.changed;
+    renderDesign();
+  }
+  function resetDesign() {
+    goal.value = 'grip';
+    run = {pattern:['t','t'],parent:['t','t'],phase:'make',skip:0,learned:false,feedback:text.starter};
+    renderDesign();
+  }
+
+  goal.onchange = () => changePattern(run.pattern);
+  $('#make').onclick = () => {
+    run.phase = 'make';
+    run.feedback = text.chosen;
+    renderDesign();
   };
-  $('#skip').onclick = () => { run.skip++; run.feedback = text.skipped; nextBatch(); renderDesign(); };
-  $('#make').onclick = () => { run.phase = 'make'; run.feedback = text.chosen; renderDesign(); $('[data-test="pass"]').focus(); };
-  $$('[data-test]').forEach(b => b.onclick = () => {
-    const pattern = preview(run.selected);
-    run.result = wetScore(pattern);
-    const passes = run.result >= passMark, guessedPass = b.dataset.test === 'pass';
-    run.feedback = passes ? (guessedPass ? text.expectedPass : text.surprisePass)
-      : (guessedPass ? text.surpriseFail : text.expectedFail);
-    run.testNote = repeats(pattern) ? text.repeated : (passes ? text.held : text.weak);
-    run.phase = 'test'; run.hasTested = true; renderDesign(); $('#after-test').focus();
-  });
+  $('#splash').onclick = () => {
+    run.result = wetScore(run.pattern);
+    run.phase = 'test';
+    run.feedback = repeats(run.pattern) ? text.repeated : run.result >= passMark ? text.held : text.weak;
+    const art = $('#design-art');
+    renderDesign();
+    if (reduceMotion.matches) return;
+    for (const drop of $$('.phone-glass > i',art)) {
+      drop.getAnimations().forEach(animation => animation.cancel());
+      const stays = repeats(run.pattern);
+      drop.animate([
+        {transform:'translateY(-36px) rotate(34deg)',opacity:0},
+        {transform:'translateY(0) rotate(34deg)',opacity:.95,offset:.36},
+        {transform:stays ? 'scale(1.57) rotate(34deg)' : 'translateY(290px) rotate(34deg)',opacity:stays ? .9 : 0}
+      ], {duration:620,easing:'ease-out'});
+    }
+  };
   $('#redesign').onclick = () => {
-    run.parent = preview(run.selected);
-    const newLesson = !run.learned && repeats(run.parent);
-    run.learned ||= newLesson;
-    run.phase = 'design'; run.skip = 0; run.feedback = newLesson ? text.mixed : text.tweak;
-    $('#edit-options').open = false;
-    nextBatch(); renderDesign(); $('[data-pick="0"]').focus({preventScroll:true});
+    const learnedNow = !run.learned && repeats(run.pattern);
+    run.learned ||= learnedNow;
+    run.parent = run.pattern;
+    run.pattern = proposals(run.parent)[0];
+    run.phase = 'design';
+    run.skip = 0;
+    run.feedback = learnedNow ? text.updated : text.tweak;
+    renderDesign();
+    $('#splash').focus({preventScroll:true});
   };
-  $('#reset-design').onclick = () => {
-    run = null;
-    $('#ai-note').open = false; $('#edit-options').open = false;
-    renderDesign(); $('[data-goal="grip"]').focus({preventScroll:true});
+  $('#keep').onclick = () => {
+    run.parent = run.pattern;
+    run.skip = 0;
+    run.feedback = text.remix;
+    renderDesign();
   };
+  $('#skip').onclick = () => {
+    run.skip++;
+    run.feedback = text.skipped;
+    renderDesign();
+  };
+  $('#reset-design').onclick = resetDesign;
+  resetDesign();
+
+  // Position the shared read-aloud button with a transform so it can follow the text without a layout shift.
+  const findReadButton = new MutationObserver(() => {
+    const button = $('body > .lab-hsay');
+    if (!button) return;
+    findReadButton.disconnect();
+    const position = () => {
+      if (!button.style.left || !button.style.top) return;
+      const x = Math.min(parseFloat(button.style.left),scrollX + innerWidth - 48);
+      const y = Math.max(scrollY,parseFloat(button.style.top) - (button.classList.contains('touch') ? 4 : 0));
+      const translate = `${x}px ${y}px`;
+      if (button.style.translate !== translate) button.style.translate = translate;
+    };
+    new MutationObserver(position).observe(button,{attributes:true,attributeFilter:['style']});
+    position();
+  });
+  findReadButton.observe(document.body,{childList:true});
+
   function speakParts(parts) {
     const queue = [...new Set(parts.filter(Boolean))];
     const lang = Lab.lang;
@@ -300,29 +365,36 @@
     next(true);
   }
   function visibleText(root, selector) {
-    return $$(selector,root).filter(node => node.getClientRects().length).map(node => {
+    return $$(selector,root).filter(node => node.getClientRects().length && !node.closest('[data-noread]')).map(node => {
       const copy = node.cloneNode(true);
-      $$('rt, rp, .py, [aria-hidden="true"]',copy).forEach(child => child.remove());
+      $$('rt, rp, .py, [aria-hidden="true"], [data-noread]',copy).forEach(child => child.remove());
       return copy.textContent.trim();
     });
   }
+  const commonRead = '.studio-title :is(h1,h2), .exhibit-note [data-zh], .studio-details > :is(summary,p[data-zh])';
+  function readSection(section, selector, extras = []) {
+    speakParts([...visibleText($(section),`${commonRead}, ${selector}`),...extras]);
+  }
   $('#hear-build').onclick = () => {
-    const bench = $('#bench');
-    const choices = $$('select',bench).filter(select => select.getClientRects().length).map(select => select.selectedOptions[0].textContent);
-    speakParts([...visibleText(bench,
-      '.scope-label, #molecule-caption, #water-question, [data-water] span, #build-feedback, #metrics dt, [data-read], #workbench summary, #workbench label > span, #palette button, #undo, #reset-build, #reset-workbench'), ...choices]);
+    const choices = $$('#bench select').filter(select => select.getClientRects().length).map(select => select.selectedOptions[0].textContent);
+    readSection('#bench','.scope-label, #water-title, .studio-panel > p, #molecule-caption, #metrics dt, [data-read], #workbench label > span, #palette button, #undo, #reset-workbench',choices);
   };
-  $('#hear-boil').onclick = () => speakParts(visibleText($('#twins'),
-    '#twins figcaption, .compare-panel h3, .compare-panel p:not(.studio-credit), [data-boil], .boil-chart span, #reset-boil'));
-  $('#hear-sky').onclick = () => speakParts(visibleText($('#galaxy'),
-    '#sky-caption, #sky-key, #sky-count, #sky-guess h3, [data-guess], #sky-feedback, #zoom-value, #zoom-out, #sky-time, #zoom-panel summary'));
+  $('#hear-boil').onclick = () => readSection('#twins',
+    '.twins-grid figcaption > *, .phase-chip, .compare-panel > p[data-zh], .boil-chart span, .studio-range span',
+    [L(degrees(thermometer.valueAsNumber))]);
+  $('#hear-sky').onclick = () => readSection('#galaxy',
+    '#sky-caption, #sky-title, .studio-panel > p, .studio-range span, [data-read], #zoom-out, #reset-sky');
   $('#hear-design').onclick = () => {
-    const options = run.phase === 'design' ? run.batch : [preview(run.selected)];
-    const items = [L(text[run.target]), L(text[run.phase])];
-    options.forEach((pattern,i) => items.push(L(candidateLabel(run.phase === 'design' ? i : run.selected)),
-      L(patternLabel(pattern)), L(readout(text.score,predict(pattern)))));
-    speakParts([...items,...visibleText($('#design'),'#design-feedback, #make, #edit-options summary, #test-question, #after-test p, [data-test], #redesign')]);
+    const choices = visibleText($('#design'),'.candidate b, .candidate .score-label');
+    const patterns = $$('#candidates .pattern').filter(node => node.getClientRects().length).map(node => node.getAttribute('aria-label'));
+    const scores = [L(readout(text.score,predict(run.pattern)))];
+    if (run.phase === 'test') scores.push(L(readout(text.checked,run.result)));
+    readSection('#design','#design-caption, #design-title, #design-steps li, .studio-panel > p, .design-actions button, #film-editor label > span',
+      [goal.selectedOptions[0].textContent,L(patternLabel(run.pattern)),...scores,...choices,...patterns]);
   };
+  $('#hear-research').onclick = () => readSection('#research',
+    '#robot-caption, #research-title, .studio-range span, .studio-panel > p, #research-outcome, .research-card summary strong, .research-copy p[data-zh]',
+    [L(degrees(researchTemp.valueAsNumber))]);
 
   const quiz = [
     {q:o('What do the sticks between balls show?','球之间的棍代表什么？'),
@@ -380,7 +452,8 @@
     }
   });
   Lab.onLang(() => {
-    document.title = `${$('h1',document).firstElementChild.textContent} · ${L(Lab.UI.home)}`;
+    const {en,zh} = $('#bench h1').dataset;
+    document.title = `${L({en,zh})} · ${L(Lab.UI.home)}`;
     $('.lab-nav .home')?.setAttribute('aria-label',L(Lab.UI.home));
     if (Lab.subject) $('.lab-nav .crumb a')?.setAttribute('aria-label',L(Lab.subject));
     for (const [selector,label] of [['.lab-voice',text.voice],['.lab-theme',Lab.UI.theme]]) {
@@ -390,28 +463,40 @@
     const curriculum = $('.lab-footer > p');
     if (curriculum) curriculum.textContent = L(text.curriculum);
     renderQuizFeedback();
-    renderBoil(); renderSky(); renderDesign();
+    renderBoil();
+    renderSky();
+    renderDesign();
+    renderResearch();
+    window.LabPinyin?.refresh();
   });
 
-  if (window.Lab && Lab.collectAll && Lab.registerPool) {
-    const controls = $$('.studio-skip, .studio-hero [data-zh], main [data-zh]').map(node => o(node.textContent.trim(),node.dataset.zh));
-    const navLabels = $$('[data-nav]').map(node => o(node.dataset.nav,node.dataset.navZh));
-    const groups = $$('[data-read-group]').map(node => {
-      const parts = [...node.childNodes];
-      return o(node.textContent.trim(),parts.map(part => part.dataset?.zh ?? part.textContent).join('').trim());
-    });
+  if (Lab.collectAll) {
+    const translated = $$('.studio-skip, main [data-zh]').filter(node => !node.closest('[data-noread]'));
+    const groups = $$('main :is(p,li):has(> a)').filter(node => !node.closest('[data-noread]')).map(node =>
+      o(node.textContent.trim(),[...node.childNodes].map(part => part.dataset?.zh ?? part.textContent).join('').trim()));
+    const controls = [
+      ...translated.map(node => o(node.textContent.trim(),node.dataset.zh)),
+      ...$$('[data-nav]').map(node => o(node.dataset.nav,node.dataset.navZh)),
+      ...groups,
+      ...Array.from({length:3},(_,i) => pieceLabel(i)),
+      ...Array.from({length:151},(_,i) => {
+        const value = i-40;
+        return o(`${value} °C`,`${value} °C`);
+      })
+    ];
     const readQuiz = [Lab.UI.nextQ,Lab.UI.again,...quiz.map(q => quizAnswer(q.options[q.answer]))];
     for (let i=0; i<=quiz.length; i++) {
       if (i) readQuiz.push(o(...['en','zh'].map(lang => Lab.UI.q[lang].replace('{n}',i).replace('{t}',quiz.length))));
       readQuiz.push(o(...['en','zh'].map(lang => Lab.UI.done[lang].replace('{s}',i).replace('{t}',quiz.length))));
     }
+    const temperatures = Array.from({length:151},(_,i) => degrees(i-40)).concat(degrees(140),o('140 °C','140 °C'));
     const counts = Array.from({length:16},(_,i) => i+1).flatMap(n => [countLabel(n),slotLabel(n),timeLabel(n)]);
-    const scores = Array.from({length:101},(_,n) => [readout(text.score,n),readout(text.checked,n)]).flat();
+    const scores = Array.from({length:101},(_,n) => [readout(text.score,n),readout(text.checked,n),o(shortScore(n),shortScore(n))]).flat();
     const one = shapes.map(s => [s]);
     const two = one.flatMap(parts => shapes.map(s => [...parts,s]));
     const three = two.flatMap(parts => shapes.map(s => [...parts,s]));
     const patterns = [...one,...two,...three].map(patternLabel);
-    Lab.registerPool([...Object.values(text),...controls,...navLabels,...groups,...counts,...scores,...patterns,...readQuiz,...quiz.flatMap(q => [q.q,...q.options,q.explain])]
+    Lab.registerPool([...Object.values(text),...controls,...temperatures,...counts,...scores,...patterns,...readQuiz,...quiz.flatMap(q => [q.q,...q.options,q.explain])]
       .flatMap(t => [[t.en,'en'],[t.zh,'zh']]));
   }
 })();

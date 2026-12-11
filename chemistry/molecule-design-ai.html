@@ -17,236 +17,291 @@
 <meta name="description" content="Build a molecule, zoom through chemical space, and put an AI prediction to the test. 搭建分子、遨游化学空间，检验 AI 的预测。">
 <link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/chemistry/molecule-design-ai.html">
 <link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/chemistry/molecule-design-ai.html?lang=zh">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="../shared/lab.css">
 <link rel="stylesheet" href="molecule-design-ai/studio.css">
+<script>
+  document.documentElement.classList.add('molecule-loading');
+  document.addEventListener('DOMContentLoaded', () => {
+    requestAnimationFrame(() => document.documentElement.classList.remove('molecule-loading'));
+  }, {once:true});
+</script>
 <script src="../shared/catalog.js"></script>
+<script src="../shared/pinyin.js"></script>
 <script src="../shared/lab.js"></script>
 </head>
 <body data-subject="chemistry" data-topic="molecule-design-ai">
-<a class="studio-skip" href="#bench" data-zh="直接开始搭分子">Skip to the molecule builder</a>
+<a class="studio-skip" href="#bench" data-zh="跳到分子搭建台">Skip to the molecule builder</a>
 <div id="lab-nav"></div>
-<header class="hero wrap studio-hero">
-  <h1><span data-zh="用 AI 设计新分子">Designing new molecules with AI</span></h1>
-  <p class="lead" data-zh="拼出一颗水分子，探索星图，再给手机保护膜做个溅水测试。">Snap together a water molecule, explore a star map, and splash-test a phone coating.</p>
-</header>
 <main class="studio">
-<section class="wrap studio-section" id="bench" tabindex="-1" data-nav="Build" data-nav-zh="搭分子">
-  <div class="studio-title"><h2 data-zh="给水分子拼上最后一颗原子">Snap the last piece onto water</h2></div>
+<section class="wrap studio-section studio-hero" id="bench" tabindex="-1" data-nav="Build" data-nav-zh="搭分子">
+  <header class="studio-title hero-title">
+    <h1 data-zh="用 AI 设计新分子">Designing new molecules with AI</h1>
+  </header>
   <div class="studio-card bench-grid">
-    <figure class="molecule-view">
+    <figure class="molecule-view" data-lab-scroll-stage>
       <div class="scope" data-fs>
         <canvas id="molecule" role="img" tabindex="0" aria-describedby="molecule-caption" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"></canvas>
-        <div class="scope-top"><span class="scope-label" data-zh="3D 球棍模型">3D ball-and-stick model</span><span id="formula" class="scope-value" data-read></span><span id="scope-anchor" class="scope-label" hidden></span></div>
+        <div class="scope-top"><span class="scope-label" data-zh="球棍模型">Ball-and-stick model</span><span id="formula" class="scope-value" data-read>H₂O</span><span id="scope-anchor" class="scope-label" hidden></span></div>
         <div class="scope-tools">
           <button type="button" id="turn-left" class="scope-btn">↶</button>
           <button type="button" id="turn-right" class="scope-btn">↷</button>
+          <button type="button" id="orbit" class="scope-btn" aria-pressed="true"><span aria-hidden="true">Ⅱ</span></button>
         </div>
       </div>
-      <figcaption id="molecule-caption" data-zh="哪颗球还能接上一根棍？拖动模型或按方向键转一转。">Which ball can take another stick? Rotate the model with a drag or the arrow keys.</figcaption>
+      <figcaption id="molecule-caption" data-zh="拖动模型或按方向键。留意两个氢原子之间的夹角。">Drag or use the arrow keys. Watch the angle between the hydrogen atoms.</figcaption>
     </figure>
-    <div class="studio-panel">
-      <div id="water-step">
-        <h3 id="water-question" data-zh="再加一颗氢原子，接到哪儿？">Where would you snap on one more hydrogen?</h3>
-        <div class="controls" role="group" aria-labelledby="water-question">
-          <button type="button" data-water="O" class="studio-btn water-choice"><i class="atom-dot oxygen" aria-hidden="true"></i><span data-zh="试试氧原子">Try oxygen</span></button>
-          <button type="button" data-water="H" class="studio-btn water-choice"><i class="atom-dot hydrogen" aria-hidden="true"></i><span data-zh="试试氢原子">Try hydrogen</span></button>
-        </div>
-      </div>
-      <div id="water-feedback-slot"><p class="studio-feedback" id="build-feedback" role="status"></p></div>
-      <dl class="studio-metrics" id="metrics" hidden>
-        <div><dt data-zh="估算质量">Estimated mass</dt><dd id="mass" data-read></dd></div>
-        <div><dt data-zh="极性提示">Polarity hint</dt><dd id="polarity" data-read></dd></div>
+    <div class="studio-panel" aria-labelledby="water-title" data-lab-scroll-panel>
+      <h2 id="water-title" data-zh="一滴水里的形状">The shape inside a drop</h2>
+      <p data-zh="两个氢原子接在一个氧原子上，组成弯弯的水分子。转一转，再亲手搭一次。">Two hydrogens and one oxygen make a bent water molecule. Turn it, then rebuild it.</p>
+      <dl class="studio-metrics" id="metrics">
+        <div><dt data-zh="估算质量">Estimated mass</dt><dd id="mass" data-read>18.02 Da</dd></div>
+        <div><dt data-zh="极性提示">Polarity hint</dt><dd id="polarity" data-read>Uneven charge</dd></div>
       </dl>
-      <details class="studio-details" id="workbench" hidden>
-        <summary data-zh="试试自由搭建">Try building your own</summary>
-        <div id="bench-feedback-slot"></div>
+      <button type="button" class="studio-btn water-piece" id="water-piece"><i class="atom-dot hydrogen" aria-hidden="true"></i><span data-read></span></button>
+      <p class="studio-feedback" id="build-feedback" role="status"></p>
+      <details class="studio-details" id="workbench">
+        <summary data-zh="打开自由搭建台">Open the workbench</summary>
         <div id="palette">
           <div class="controls atom-controls" id="starter-atoms"></div>
           <details class="studio-details" id="bond-tools">
-            <summary data-zh="更多原子和连接方式">More atoms and ways to connect</summary>
+            <summary data-zh="更多原子和化学键">More atoms and bonds</summary>
             <div class="controls atom-controls" id="extra-atoms"></div>
             <label class="studio-field"><span data-zh="连接点">Anchor atom</span><select id="anchor"></select></label>
-            <label class="studio-field"><span data-zh="两颗原子间的棍数">Sticks between atoms</span><select id="order"><option value="1" data-zh="单键 · 1 根棍">Single bond · 1 stick</option><option value="2" data-zh="双键 · 2 根棍">Double bond · 2 sticks</option><option value="3" data-zh="三键 · 3 根棍">Triple bond · 3 sticks</option></select></label>
-            <label class="studio-field"><span data-zh="从这里开始搭">Start from</span><select id="preset"></select></label>
-            <button type="button" class="studio-btn secondary" id="co2-challenge" data-zh="挑战：搭出二氧化碳">Challenge · Build carbon dioxide</button>
+            <label class="studio-field"><span data-zh="两颗原子间的键数">Bonds between atoms</span><select id="order"><option value="1" data-zh="单键">Single bond</option><option value="2" data-zh="双键">Double bond</option><option value="3" data-zh="三键">Triple bond</option></select></label>
+            <label class="studio-field"><span data-zh="起始结构">Starting structure</span><select id="preset"></select></label>
+            <button type="button" class="studio-btn secondary" id="co2-challenge" data-zh="挑战：搭出二氧化碳">Build challenge · carbon dioxide</button>
           </details>
         </div>
-        <div class="controls studio-footer-controls"><button type="button" class="studio-btn secondary" id="undo" data-zh="撤销一步">Undo addition</button><button type="button" class="studio-btn secondary" id="reset-workbench" data-zh="从一颗碳原子重新开始">Start over with carbon</button></div>
+        <div class="controls studio-footer-controls"><button type="button" class="studio-btn secondary" id="undo" data-zh="撤销添加">Undo addition</button><button type="button" class="studio-btn secondary" id="reset-workbench" data-zh="从一颗碳原子开始">Start with one carbon</button></div>
       </details>
-      <div class="controls studio-footer-controls"><button type="button" class="studio-btn secondary" id="reset-build" data-zh="重玩水分子">Reset water puzzle</button><button type="button" class="studio-btn secondary" id="hear-build" data-zh="朗读搭建台">Read the bench aloud</button></div>
+      <button type="button" class="studio-btn secondary hear" id="hear-build" data-zh="朗读分子搭建台">Read the bench aloud</button>
     </div>
   </div>
-  <details class="studio-details compact" id="shape-note" hidden>
-    <summary data-zh="这些位置有什么用？">What do the slots mean?</summary>
-    <p data-zh="球代表原子，棍代表化学键。这里用空位数来表示原子通常能形成几根键。">Balls are atoms. Sticks are bonds. Open slots count the bonds each atom can still form.</p>
-    <p data-zh="在这个模型里，化合价决定一个原子总共能接几根棍。">In this model, valence sets how many sticks an atom can take in total.</p>
-    <p data-zh="极性指电荷偏向分子的一侧。氧比氢更容易吸引电子。水分子是弯的，两根键的拉力不会抵消。">Polarity means charge leans toward one side. Oxygen attracts electrons more strongly than hydrogen. In bent water, the pulls do not cancel.</p>
-    <p data-zh="模型只搭无环的结构，角度和极性也只是估算。接满空位的结构还要验证能否稳定存在。">The bench builds structures without rings and estimates angles and polarity. A full model can still be unstable.</p>
-    <p data-zh="质量用道尔顿表示。一颗氢原子约为 1 道尔顿。">Mass is in daltons. One hydrogen atom is about one dalton.</p>
+  <article class="exhibit-note">
+    <div>
+      <h3 data-zh="成键方式塑造分子">Bonds give molecules shape</h3>
+      <p data-zh="球代表原子，棍代表化学键。化学键把原子连在一起。">Balls represent atoms. Sticks represent chemical bonds, which hold atoms together.</p>
+      <p data-zh="化合价表示原子通常能形成几个键。这里氢能接一个键，氧能接两个。">Valence tells us how many bonds an atom usually forms. Here, hydrogen forms one and oxygen forms two.</p>
+      <p data-zh="氧更容易吸引键中的电子。两根键斜着指向氧，电荷向氧的一侧偏移。">Oxygen pulls the shared electrons closer. Both bonds pull toward oxygen at an angle, shifting charge toward that side.</p>
+      <p data-zh="这种电荷分布不均叫极性。水的极性有助于溶解食盐。">That uneven charge is called polarity. Water’s polarity helps it dissolve table salt.</p>
+    </div>
+    <figure class="diagram">
+      <div class="bond-diagram" aria-hidden="true"><b class="oxygen">O</b><i></i><i></i><b class="hydrogen">H</b><b class="hydrogen">H</b><strong>104.5°</strong></div>
+      <figcaption data-zh="水分子的键角约为 104.5°。氧的一侧略带负电，氢的一侧略带正电。">Water bends at about 104.5°. The oxygen side is slightly negative. The hydrogen side is slightly positive.</figcaption>
+    </figure>
+  </article>
+  <details class="studio-details compact" id="shape-note">
+    <summary data-zh="深入探索：直线形的二氧化碳">Go deeper · straight carbon dioxide</summary>
+    <p data-zh="二氧化碳中，两颗氧用双键连着中间的碳。两边相反方向的拉动恰好抵消。">In carbon dioxide, two oxygens double-bond to the middle carbon. The two opposite pulls cancel.</p>
+    <p data-zh="搭建台只能搭无环结构，角度和极性都是粗略估计。结构是否稳定还要验证。">The bench builds structures without rings and gives rough estimates of shape and polarity. Stability needs a separate check.</p>
+    <p data-zh="质量用道尔顿表示。一颗氢原子的质量约为一道尔顿。">Mass is measured in daltons. A hydrogen atom has a mass of about one dalton.</p>
+    <p><a href="https://openstax.org/books/chemistry-2e/pages/7-6-molecular-structure-and-polarity" data-zh="OpenStax：分子的结构与极性">OpenStax · Molecular structure and polarity</a> · <a href="https://openstax.org/books/biology-2e/pages/2-2-water" data-zh="OpenStax：水的性质">OpenStax · Properties of water</a></p>
   </details>
 </section>
 
 <section class="wrap studio-section" id="twins" data-nav="Compare" data-nav-zh="比分子">
-  <div class="studio-title"><h2 data-zh="同样的原子，会有同样的性质吗？">Same atoms. Same properties?</h2></div>
+  <div class="studio-title"><h2 data-zh="化学式相同，沸点相差 103 °C">Same formula, boiling points 103 °C apart</h2></div>
   <div class="studio-card twins-card">
     <div class="twins-grid">
-      <figure>
-        <div class="portrait"><img src="molecule-design-ai/ethanol.png" width="1100" height="754" loading="lazy" alt="" aria-describedby="ethanol-caption"></div>
-        <figcaption id="ethanol-caption" data-read-group><strong data-zh="乙醇">Ethanol</strong> <span data-zh="碳连碳，末端有氧和氢。">Two carbons together, with oxygen and hydrogen at one end.</span></figcaption>
+      <figure class="substance" data-liquid="ethanol">
+        <div class="portrait"><img src="molecule-design-ai/ethanol.png" width="1100" height="754" decoding="async" loading="lazy" alt="" aria-describedby="ethanol-caption"><span class="phase-chip" id="ethanol-phase" data-read></span></div>
+        <figcaption id="ethanol-caption"><strong data-zh="乙醇">Ethanol</strong><span data-zh="碳连着碳，氧和氢接在末端。">Carbon joins carbon. The oxygen and hydrogen sit at the end.</span></figcaption>
       </figure>
-      <figure>
-        <div class="portrait"><img src="molecule-design-ai/ether.png" width="1100" height="590" loading="lazy" alt="" aria-describedby="ether-caption"></div>
-        <figcaption id="ether-caption" data-read-group><strong data-zh="二甲醚">Dimethyl ether</strong> <span data-zh="氧夹在两个碳之间。">Oxygen sits between two carbons.</span></figcaption>
+      <figure class="substance" data-liquid="ether">
+        <div class="portrait"><img src="molecule-design-ai/ether.png" width="1100" height="590" decoding="async" loading="lazy" alt="" aria-describedby="ether-caption"><span class="phase-chip" id="ether-phase" data-read></span></div>
+        <figcaption id="ether-caption"><strong data-zh="二甲醚">Dimethyl ether</strong><span data-zh="氧夹在两个碳之间。">Oxygen sits between two carbons.</span></figcaption>
       </figure>
     </div>
     <div class="studio-panel compare-panel">
-      <h3 data-zh="哪种物质的沸点更高？">Which one boils at a higher temperature?</h3>
-      <p data-zh="找一找红色的氧原子。两种分子都有两个碳、六个氢和一个氧。">Spot the red oxygen ball. Both molecules have two carbons, six hydrogens, and one oxygen.</p>
-      <div class="controls">
-        <button type="button" class="studio-btn secondary" data-boil="ethanol" data-zh="乙醇">Ethanol</button>
-        <button type="button" class="studio-btn secondary" data-boil="ether" data-zh="二甲醚">Dimethyl ether</button>
-        <button type="button" class="studio-btn secondary" data-boil="same" data-zh="沸点相同">Same temperature</button>
+      <label class="studio-range" for="temperature"><span data-zh="改变温度">Change the temperature</span><output id="temperature-value" for="temperature" data-read>20 °C</output></label>
+      <input type="range" id="temperature" min="-40" max="110" value="20">
+      <p data-zh="把滑块从 −40 °C 推到 100 °C，观察两种物质何时沸腾。">Slide from −40 °C toward 100 °C. Look for when each substance boils.</p>
+      <div class="boil-chart">
+        <div><span data-zh="二甲醚沸腾 −25 °C">Dimethyl ether boils at −25 °C</span><i style="--position:10%" aria-hidden="true"></i></div>
+        <div><span data-zh="水结冰 0 °C">Water freezes at 0 °C</span><i style="--position:26.67%" aria-hidden="true"></i></div>
+        <div><span data-zh="乙醇沸腾 78 °C">Ethanol boils at 78 °C</span><i style="--position:78.67%" aria-hidden="true"></i></div>
+        <div><span data-zh="水沸腾 100 °C">Water boils at 100 °C</span><i style="--position:93.33%" aria-hidden="true"></i></div>
       </div>
-      <div id="boil-reveal" hidden>
-        <p id="boil-feedback" class="studio-feedback" role="status"></p>
-        <div class="boil-chart" data-read>
-          <div><span data-zh="二甲醚沸腾 −25 °C">Dimethyl ether boils at −25 °C</span><i style="--position:10%" aria-hidden="true"></i></div>
-          <div><span data-zh="水结冰 0 °C">Water freezes at 0 °C</span><i style="--position:26.67%" aria-hidden="true"></i></div>
-          <div><span data-zh="乙醇沸腾 78 °C">Ethanol boils at 78 °C</span><i style="--position:78.67%" aria-hidden="true"></i></div>
-          <div><span data-zh="水沸腾 100 °C">Water boils at 100 °C</span><i style="--position:93.33%" aria-hidden="true"></i></div>
-        </div>
-        <p data-zh="这些温度是一个标准大气压下的近似值。乙醇末端的氧和氢让分子之间的吸引更强。">These temperatures are rounded for air pressure at sea level. Ethanol’s oxygen–hydrogen end helps its molecules attract each other more strongly.</p>
-        <button type="button" class="studio-btn secondary" id="reset-boil" data-zh="再比一次">Compare again</button>
-      </div>
-      <button type="button" class="studio-btn secondary" id="hear-boil" data-zh="朗读分子对比">Read the comparison aloud</button>
-      <p class="studio-credit" data-read-group><span data-zh="球棍模型：Benjah-bmm27，维基共享资源，公有领域。">Ball-and-stick models by Benjah-bmm27, Wikimedia Commons, public domain.</span> <a href="https://commons.wikimedia.org/wiki/File:Ethanol-3D-balls.png" data-zh="乙醇原图">Ethanol image</a> · <a href="https://commons.wikimedia.org/wiki/File:Dimethyl-ether-3D-balls.png" data-zh="二甲醚原图">Ether image</a></p>
+      <button type="button" class="studio-btn secondary hear" id="hear-boil" data-zh="朗读分子对比">Read the comparison aloud</button>
+      <p class="studio-credit" data-noread><span data-zh="球棍模型：Benjah-bmm27，维基共享资源，公有领域。">Ball-and-stick models by Benjah-bmm27, Wikimedia Commons, public domain.</span> <a href="https://commons.wikimedia.org/wiki/File:Ethanol-3D-balls.png" data-zh="乙醇原图">Ethanol image</a> · <a href="https://commons.wikimedia.org/wiki/File:Dimethyl-ether-3D-balls.png" data-zh="二甲醚原图">Ether image</a></p>
     </div>
   </div>
+  <article class="exhibit-note">
+    <div>
+      <h3 data-zh="连接方式改变物质的性质">A new connection changes a property</h3>
+      <p data-zh="两种分子中，每种原子的数目都相同。连接方式不同，它们互为结构异构体。">These molecules have the same atom counts with different connections. They are structural isomers.</p>
+      <p data-zh="乙醇的 O–H 端能与附近分子的氧形成氢键。氢键是分子之间的一种吸引。">Ethanol’s O–H end can form a hydrogen bond with a nearby oxygen. That is an attraction between molecules.</p>
+      <p data-zh="二甲醚没有 O–H 端，彼此间的吸引较弱。要让乙醇沸腾，需要加热到更高温度。">Dimethyl ether lacks that O–H end. Its molecules attract less strongly, so they boil at a lower temperature.</p>
+      <p data-zh="在一个标准大气压下，20 °C 时乙醇是液体，二甲醚是气体。">At 20 °C and standard pressure, ethanol is a liquid and dimethyl ether is a gas.</p>
+      <p data-zh="二甲醚容易变成气体，可用来把液体从喷雾罐里推出。">Dimethyl ether turns to gas easily, which helps push liquid out of some spray cans.</p>
+    </div>
+    <figure class="diagram formula-pair">
+      <div><strong data-zh="乙醇">Ethanol</strong><b data-zh="CH₃–CH₂–OH">CH₃–CH₂–OH</b></div>
+      <div><strong data-zh="二甲醚">Dimethyl ether</strong><b data-zh="CH₃–O–CH₃">CH₃–O–CH₃</b></div>
+      <figcaption data-zh="两种结构的化学式都是 C₂H₆O。">Both structures have the formula C₂H₆O.</figcaption>
+    </figure>
+  </article>
+  <details class="studio-details compact">
+    <summary data-zh="深入探索：沸点与压强">Go deeper · boiling and pressure</summary>
+    <p data-zh="液体沸腾时，气泡能在液体内部形成。压强较低，沸点也较低。">When a liquid boils, bubbles can form inside it. Lower pressure means a lower boiling point.</p>
+    <p><a href="https://webbook.nist.gov/cgi/cbook.cgi?Name=ethanol&amp;cTP=on" data-zh="NIST 乙醇沸点数据">NIST ethanol boiling point</a> · <a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C115106&amp;Mask=4" data-zh="NIST 二甲醚沸点数据">NIST dimethyl ether boiling point</a> · <a href="https://openstax.org/books/chemistry-atoms-first-2e/pages/10-1-intermolecular-forces" data-zh="OpenStax：分子间作用力">OpenStax · Intermolecular forces</a> · <a href="https://pubchem.ncbi.nlm.nih.gov/compound/8254" data-zh="PubChem：二甲醚的用途">PubChem · Uses of dimethyl ether</a></p>
+  </details>
 </section>
 
 <section class="wrap studio-section" id="galaxy" data-nav="Explore" data-nav-zh="逛星图">
-  <div class="studio-title"><h2 data-zh="放大分子星图">Zoom into a galaxy of choices</h2></div>
+  <div class="studio-title"><h2 data-zh="四种珠子，串出一片星海">Four beads make a galaxy</h2></div>
   <div class="studio-card galaxy-card">
-    <figure class="sky-figure">
+    <figure class="sky-figure" data-lab-scroll-stage>
       <div class="sky-scope" data-fs>
         <canvas id="star-map" aria-describedby="sky-caption" role="img"></canvas>
-        <div class="sky-label"><span id="sky-key"></span><strong id="sky-count" data-read></strong></div>
+        <div class="sky-label"><span id="sky-key" data-read></span><strong id="sky-count" data-read></strong></div>
       </div>
-      <figcaption id="sky-caption" data-zh="先看单颗珠子，再看两颗珠子的排列。拉远后，一片点群代表许多种串法。">Look for single beads, then pairs. Wide views use clusters to stand for many strings.</figcaption>
+      <figcaption id="sky-caption" data-zh="珠子少时，能看清每种排法。珠子多时，一个光点代表一组排法。">At low counts, see individual strings. At high counts, each dot represents a group of strings.</figcaption>
     </figure>
-    <div class="studio-panel">
-      <div id="sky-guess">
-        <h3 data-zh="每颗珠子都有四种选法。两颗珠子能串出几种？">Choose from four beads for each spot. How many pairs can you make?</h3>
-        <div class="controls">
-          <button type="button" class="studio-btn" data-guess="8" data-zh="8 种">8 strings</button>
-          <button type="button" class="studio-btn" data-guess="16" data-zh="16 种">16 strings</button>
-        </div>
-      </div>
-      <p id="sky-feedback" class="studio-feedback" role="status" hidden></p>
-      <div id="zoom-panel" hidden>
-        <label class="studio-range" for="zoom"><span data-zh="串上的珠子数">Beads on the string</span><output id="zoom-value" for="zoom" data-read></output></label>
-        <input type="range" id="zoom" min="1" max="16" value="2">
-        <div class="controls"><button type="button" class="studio-btn" id="zoom-out" data-zh="跳到 16 颗珠子">Jump to 16 beads</button><button type="button" class="studio-btn secondary" id="reset-sky" data-zh="重玩星图">Reset map</button></div>
-        <p id="sky-time" aria-live="polite"></p>
-        <details class="studio-details">
-          <summary data-zh="分子和珠子有什么关系？">How are molecules like beads?</summary>
-          <p data-zh="每加一颗珠子，串法就变成四倍。分子也能有很多种搭法。">Each extra bead multiplies the choices by four. There are many ways to build molecules too.</p>
-          <p data-zh="所有可能分子的集合叫作化学空间。分子还要遵守成键规则。">All possible molecules make up chemical space. Molecules follow bonding rules as well.</p>
-        </details>
-      </div>
-      <button type="button" class="studio-btn secondary" id="hear-sky" data-zh="朗读星图">Read the star map aloud</button>
+    <div class="studio-panel" aria-labelledby="sky-title" data-lab-scroll-panel>
+      <h3 id="sky-title" data-zh="拉近看排列，拉远看星海">Zoom from strings to stars</h3>
+      <label class="studio-range" for="zoom"><span data-zh="串上的珠子数">Beads on the string</span><output id="zoom-value" for="zoom" data-read></output></label>
+      <input type="range" id="zoom" min="1" max="16" value="8">
+      <p data-zh="先滑到两颗，找找每种搭配。再加一颗，看看总数怎么变。">Slide to two beads to see each pairing. Add one bead and watch the count change.</p>
+      <div class="controls"><button type="button" class="studio-btn secondary" id="reset-sky" data-zh="看一颗珠子">See one bead</button><button type="button" class="studio-btn" id="zoom-out" data-zh="跳到 16 颗珠子">Jump to 16 beads</button></div>
+      <p id="sky-time" data-read aria-live="polite"></p>
+      <button type="button" class="studio-btn secondary hear" id="hear-sky" data-zh="朗读星图">Read the star map aloud</button>
     </div>
   </div>
+  <article class="exhibit-note">
+    <div>
+      <h3 data-zh="每加一个位置，排列数就变成四倍">One more slot multiplies the count by four</h3>
+      <p data-zh="每种两颗珠子的排法，后面都能接四种珠子。16 种排法就变成了 64 种。">Each two-bead string can take any of four new beads. That grows 16 strings into 64.</p>
+      <p data-zh="化学空间指所有可能的分子。原子的种类和连接方式都会增加可能性。">Chemical space means all possible molecules. Different atoms and connections multiply the possibilities.</p>
+      <p data-zh="分子还要遵守成键规则。药物研究人员可以用模型挑出值得优先检测的分子。">Molecules also follow bonding rules. Drug researchers can use models to shortlist molecules worth testing.</p>
+    </div>
+    <figure class="diagram count-diagram">
+      <ol><li><span data-zh="一颗">One bead</span><b data-zh="4 种">4 strings</b></li><li><span data-zh="两颗">Two beads</span><b data-zh="16 种">16 strings</b></li><li><span data-zh="三颗">Three beads</span><b data-zh="64 种">64 strings</b></li></ol>
+      <figcaption data-zh="三个位置各有四种选法，四乘四再乘四。">Three slots with four choices each give 4 × 4 × 4 = 64 strings.</figcaption>
+    </figure>
+  </article>
+  <details class="studio-details compact">
+    <summary data-zh="深入探索：1664 亿个可能的分子">Go deeper · 166.4 billion possibilities</summary>
+    <p data-zh="2012 年，瑞士伯尔尼的一个团队做了一次计算。他们列出了 1664 亿种可能的小分子。">In 2012, a team in Bern, Switzerland, listed 166.4 billion possible small molecules by computer.</p>
+    <p data-zh="这份清单只包括最多含 17 个非氢原子的结构。研究团队用一套规则筛选这些结构。">Their list used structures with up to 17 non-hydrogen atoms. The team filtered the structures using chemical rules.</p>
+    <p><a href="https://doi.org/10.1021/ci300415d" data-zh="GDB-17 化学空间研究">GDB-17 chemical space study</a></p>
+  </details>
 </section>
 
 <section class="wrap studio-section" id="design" data-nav="Design & test" data-nav-zh="设计与检测">
-  <div class="studio-title"><h2 data-zh="让设计经受一滴水的考验">Will your design survive a splash?</h2></div>
+  <div class="studio-title"><h2 data-zh="让水滴检验设计">A splash puts a design to work</h2></div>
   <div class="studio-card designer">
-    <div id="design-art-home"><div class="design-art" id="design-art" aria-hidden="true"><div class="phone-frame"><div class="phone-glass"><i></i><i></i><i></i><div class="design-film" id="design-film"></div></div></div></div></div>
-    <div class="studio-panel design-panel-body">
-      <h3 data-zh="为手机挑一层保护膜">Pick a coating for a phone screen</h3>
-      <p class="studio-small" data-zh="小游戏用虚构的材料和分数。">This game uses imaginary materials and scores.</p>
-      <div id="goal-panel">
-        <h4 data-zh="选一个目标">Choose a target</h4>
-        <div class="controls">
-          <button type="button" class="studio-btn" data-goal="grip" data-zh="薄而牢固">Thin and grippy</button>
-          <button type="button" class="studio-btn" data-goal="rinse" data-zh="薄而易冲洗">Thin and easy to rinse</button>
-        </div>
+    <figure class="design-figure" data-lab-scroll-stage>
+      <div class="design-art" id="design-art" aria-hidden="true"><div class="phone-frame"><div class="phone-glass"><i></i><i></i><i></i><div class="design-film" id="design-film"></div></div></div></div>
+      <figcaption id="design-caption" data-zh="观察水滴是滑走，还是留在保护膜上。">Look for drops sliding off or clinging to the coating.</figcaption>
+    </figure>
+    <div class="studio-panel design-panel-body" aria-labelledby="design-title" data-lab-scroll-panel>
+      <h3 id="design-title" data-zh="改变手机保护膜的排列">Remix the phone coating</h3>
+      <p class="studio-small" data-zh="在这个模拟里，图形代表虚构的材料。换一个图形，看看预测分数。">In this simulation, shapes stand for imaginary materials. Swap a piece and watch the prediction.</p>
+      <label class="studio-field"><span data-zh="设计目标">Design target</span><select id="design-goal"><option value="grip" data-zh="薄而牢固">Thin and grippy</option><option value="rinse" data-zh="薄而易冲洗">Thin and easy to rinse</option></select></label>
+      <ol class="design-steps" id="design-steps">
+        <li data-step="design" data-zh="设计" aria-current="step">Design</li><li data-step="make" data-zh="制作">Make</li><li data-step="test" data-zh="检测">Test</li>
+      </ol>
+      <div class="film-editor" id="film-editor"></div>
+      <div class="score-board">
+        <div><span data-zh="预测分数">Predicted score</span><output id="design-score" data-read></output></div>
+        <div><span data-zh="溅水检测分数">Splash test score</span><output id="wet-score" data-read>—</output></div>
       </div>
-      <div id="design-game" hidden>
-        <ol class="design-steps" aria-label="Design, make, test" id="design-steps">
-          <li data-step="design" data-zh="设计">Design</li><li data-step="make" data-zh="制作">Make</li><li data-step="test" data-zh="检测">Test</li>
-        </ol>
-        <p id="design-state" class="design-state" data-read></p>
+      <p class="studio-feedback" id="design-feedback" role="status"></p>
+      <div class="controls design-actions">
+        <button type="button" class="studio-btn secondary" id="make" data-zh="制作样品">Make sample</button>
+        <button type="button" class="studio-btn" id="splash" data-zh="溅水检测">Splash test</button>
+        <button type="button" class="studio-btn secondary" id="redesign" data-zh="用检测结果改方案">Redesign from result</button>
+      </div>
+      <details class="studio-details" id="edit-options">
+        <summary data-zh="比较模型推荐的方案">Compare model suggestions</summary>
         <div class="design-candidates" id="candidates"></div>
-        <p class="studio-feedback" id="design-feedback" role="status"></p>
-        <div id="design-actions">
-          <div class="controls"><button type="button" class="studio-btn" id="make" data-zh="制作这份样品">Make this sample</button></div>
-          <details class="studio-details" id="edit-options">
-            <summary data-zh="试试改方案">Try more edits</summary>
-            <div class="controls"><button type="button" class="studio-btn secondary" id="keep" data-zh="保留并改一处">Keep and remix</button>
-            <button type="button" class="studio-btn secondary" id="skip" data-zh="跳过这组">Skip these ideas</button></div>
-          </details>
-        </div>
-        <div id="test-panel" hidden>
-          <div id="test-art-slot"></div>
-          <h4 id="test-question" data-zh="猜一猜，样品遇水会怎样？">Predict what water will do</h4>
-          <div class="controls" id="test-buttons">
-            <button type="button" data-test="pass" class="studio-btn" data-zh="我猜会达标">I think it will pass</button>
-            <button type="button" data-test="fail" class="studio-btn" data-zh="我猜会失败">I think it will fail</button>
-          </div>
-          <div id="after-test" tabindex="-1" hidden>
-            <div class="test-score"><p id="wet-score" data-read></p><p data-zh="合格线：72 分">Pass mark · 72 points</p></div>
-            <p id="test-note"></p>
-            <button type="button" class="studio-btn" id="redesign" data-zh="根据结果改一轮">Redesign using the result</button>
-          </div>
-        </div>
-        <div class="controls studio-footer-controls"><button type="button" class="studio-btn secondary" id="reset-design" data-zh="重选目标">Reset target</button><button type="button" class="studio-btn secondary" id="hear-design" data-zh="朗读设计台">Read the designer aloud</button></div>
-      </div>
+        <div class="controls studio-footer-controls"><button type="button" class="studio-btn secondary" id="keep" data-zh="保留并改一处">Keep and remix</button><button type="button" class="studio-btn secondary" id="skip" data-zh="看另外两个方案">See two more ideas</button></div>
+      </details>
+      <div class="controls studio-footer-controls"><button type="button" class="studio-btn secondary" id="reset-design" data-zh="重置设计台">Reset workshop</button><button type="button" class="studio-btn secondary" id="hear-design" data-zh="朗读设计台">Read the workshop aloud</button></div>
     </div>
   </div>
-  <details class="studio-details compact" id="ai-note" hidden>
-    <summary data-zh="真实 AI 怎么预测？">How does real AI predict?</summary>
-    <p data-zh="小游戏用固定规则给虚构材料打分。真实的 AI 模型则可以从已有的测量结果中找规律。">This game scores imaginary materials with fixed rules. Real AI models can learn patterns from past measurements.</p>
-    <p data-zh="模型能估计物质的溶解量。它还可以预测毒性或与目标结合的强弱。">Models can estimate how much dissolves, how harmful it is, or how tightly it binds.</p>
-    <p data-zh="溶解度指一种物质在一定条件下能溶解多少。有些模型还会提出新的候选方案。">Solubility tells how much can dissolve under specific conditions. Some models also suggest new candidates.</p>
-    <p data-zh="研究人员制作样品、做实验，再用结果改进设计。他们还会评估对人和环境的影响。">Researchers make samples, test them, and use the results to improve designs. They also check effects on people and the environment.</p>
+  <article class="exhibit-note">
+    <div>
+      <h3 data-zh="预测分数来自模型，检测分数来自实验">Predictions rank ideas. Experiments check them.</h3>
+      <p data-zh="选择牢固的目标，用两个三角形。初版模型预测 100 分，溅水检测得 63 分。">Try two triangles with the grippy target. The starting model gives 100 points. The splash test gives 63.</p>
+      <p data-zh="第一版模型漏掉了一条规则。重复图案遇水会被扣分，最多扣 37 分。">The first model misses one rule in this simulation. Repeating patterns lose up to 37 points when wet.</p>
+      <p data-zh="机器学习模型会从过去的测量数据中找规律。科学家用预测筛选方案，再做样品验证。">Machine learning models find patterns in past measurements. Scientists use predictions to shortlist ideas, then test real samples.</p>
+    </div>
+    <figure class="diagram cycle-diagram">
+      <ol><li data-zh="预测方案">Predict</li><li data-zh="制作样品">Make</li><li data-zh="检测性质">Test</li><li data-zh="根据结果改进">Revise</li></ol>
+      <figcaption data-zh="把检测结果用到下一轮设计中。">Carry the test result into your next design.</figcaption>
+    </figure>
+  </article>
+  <details class="studio-details compact" id="ai-note">
+    <summary data-zh="深入探索：模型学到什么">Go deeper · what the model learns</summary>
+    <p data-zh="先检测重复图案，再点「用检测结果改方案」。模型就会把遇水扣分计入预测。">After testing a repeating pattern, use the result to redesign. The model then includes the water penalty.</p>
+    <p data-zh="真实研究常要反复收集数据。材料还要经受安全性、寿命等方面的检测。">Real research often takes several rounds of data. Materials also need safety and durability testing.</p>
+    <p><a href="https://www.pnnl.gov/news-media/simulation-synthesis" data-zh="PNNL：从模拟到合成">PNNL · From simulation to synthesis</a></p>
   </details>
 </section>
 
 <section class="wrap studio-section" id="research" data-nav="Discoveries" data-nav-zh="真实发现">
-  <div class="studio-title"><h2 data-zh="翻开三张研究卡">Open three research cards</h2></div>
-  <div class="research-grid">
-    <details class="studio-card research-card"><summary><span class="research-art medicine" aria-hidden="true"><i></i><i></i><i></i></span><strong data-zh="寻找抗生素">Antibiotic search</strong></summary><div class="research-copy">
-      <p data-zh="2020 年，美国麻省理工学院用 AI 筛选出了哈利霉素。实验显示，它能杀死多种细菌。">In 2020, an MIT team in the US used AI to shortlist halicin for testing. In lab tests, it killed several kinds of bacteria.</p>
-      <p data-zh="实验室发现要经过安全性和疗效验证，才可能用于人体。日常用抗生素要遵医嘱。">Lab discoveries need safety and effectiveness testing before use in people. Take antibiotics as prescribed.</p>
-      <p data-read-group><a href="https://news.mit.edu/2020/artificial-intelligence-identifies-new-antibiotic-0220" data-zh="麻省理工学院研究报道">MIT research story</a> · <a href="https://www.cdc.gov/antibiotic-use/about/index.html" data-zh="美国疾控中心用药指南">CDC antibiotic guidance</a></p>
-      <p data-read-group><a href="https://www.youtube.com/watch?v=oxVzNcGP7M8" data-zh="TED 视频：用 AI 寻找新抗生素">TED video about finding antibiotics with AI</a> · <a href="https://www.ted.com/talks/jim_collins_how_we_re_using_ai_to_discover_new_antibiotics?view=transcript" data-zh="TED 讲稿">TED transcript</a></p>
-    </div></details>
-    <details class="studio-card research-card"><summary><span class="research-art battery" aria-hidden="true"><i></i><i></i><i></i></span><strong data-zh="用更少锂的电池材料">A battery material with less lithium</strong></summary><div class="research-copy">
-      <p data-zh="2024 年，AI 帮研究人员筛出一种固体电解质。研究人员做出材料样品，并在原型电池中测试。">In 2024, AI helped researchers shortlist a solid electrolyte. They made a sample and tried it in a prototype battery.</p>
-      <p data-zh="电解质让带电粒子在电池内部移动。这种材料用钠替代了一部分锂。">An electrolyte lets charged particles move inside a battery. This material uses sodium in place of some lithium.</p>
-      <p data-read-group><a href="https://www.pnnl.gov/news-media/pnnl-kicks-multi-year-energy-storage-scientific-discovery-collaboration-microsoft" data-zh="美国太平洋西北国家实验室报道">Pacific Northwest National Laboratory report</a> · <a href="https://news.microsoft.com/source/features/innovation/how-ai-and-hpc-are-speeding-up-scientific-discovery/" data-zh="电池样品照片与报道">Prototype photos and story</a></p>
-      <p><a href="https://www.youtube.com/watch?v=X1aWMYukuUk" data-zh="美国太平洋西北国家实验室视频：AI 与电池材料">PNNL video about AI and battery materials</a></p>
-    </div></details>
-    <details class="studio-card research-card"><summary><span class="research-art solar" aria-hidden="true"><i></i><i></i><i></i></span><strong data-zh="太阳能薄膜怕热吗？">Can solar films take the heat?</strong></summary><div class="research-copy">
-      <p data-zh="2021 年，湖南大学的研究人员与同行合作研究太阳能薄膜。他们用到了机器人和机器学习。">In 2021, researchers from Hunan University and other institutions studied solar films. They used robots and machine learning.</p>
-      <p data-zh="改一下配方，薄膜在较低温度下能用得更久。可在较高温度下，同样的改动反而缩短了寿命。">The same recipe change helped solar films last longer at lower temperatures. At higher temperatures, it shortened their life.</p>
+  <div class="studio-title"><h2 data-zh="实验室里，温度让结果反转">In the lab, heat flips the result</h2></div>
+  <div class="studio-card research-showcase">
+    <figure data-lab-scroll-stage>
+      <img class="lab-photo" src="molecule-design-ai/solar-lab.jpg" width="833" height="482" decoding="async" loading="lazy" alt="" aria-describedby="robot-caption">
+      <figcaption id="robot-caption" data-zh="这是制备和检测太阳能薄膜的机器人。图中 1 号是移液机械臂，4 号是多孔板。">This robot made and tested solar films. Label 1 marks the pipetting arm. Label 4 marks the mixing plates.</figcaption>
+      <p class="studio-credit photo-credit" data-noread><a href="https://doi.org/10.1038/s41467-021-22472-x" data-zh="图片：Zhao 等，图 1d（局部裁剪）">Photo · Zhao et al., Fig. 1d (cropped)</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    </figure>
+    <div class="studio-panel" aria-labelledby="research-title" data-lab-scroll-panel>
+      <h3 id="research-title" data-zh="改变检测温度">Change the test temperature</h3>
+      <label class="studio-range" for="research-temp"><span data-zh="实验温度">Test temperature</span><output id="research-temp-value" for="research-temp" data-read>85 °C</output></label>
+      <input type="range" id="research-temp" min="85" max="140" step="55" value="85">
+      <div class="research-result" id="research-result" aria-live="polite">
+        <span id="research-arrow" aria-hidden="true">↑</span><p id="research-outcome" data-zh="在 85 °C 下，这项改动通常延长薄膜寿命。">At 85 °C, the change generally helped the films last longer.</p>
+      </div>
+      <p data-zh="配方改动相同。把温度调到 140 °C，比较研究结果。">Keep the recipe change the same. Slide to 140 °C to compare the study’s findings.</p>
+      <button type="button" class="studio-btn secondary hear" id="hear-research" data-zh="朗读研究案例">Read the research aloud</button>
+    </div>
+  </div>
+  <article class="exhibit-note research-note">
+    <div>
+      <h3 data-zh="材料要在实际使用条件下检测">Test materials under the conditions they will face</h3>
+      <p data-zh="2021 年，湖南大学的冯页新参与了一项国际研究。团队研究的是太阳能电池薄膜。">In 2021, Yexin Feng from Hunan University in Changsha studied solar-cell films with international colleagues.</p>
+      <p data-zh="团队用机器人制备样品，并用机器学习分析薄膜的寿命。">The team used a robot to make samples. They used machine learning to analyze how long the films lasted.</p>
+      <p data-zh="太阳能电池把光能转成电能。薄膜老化会影响发电，所以寿命很重要。">Solar cells turn light into electricity. The films’ lifetime matters because aging can reduce power output.</p>
+      <p data-zh="多加一些特定成分，在 85 °C 下通常能延长寿命。在 140 °C 下却会缩短寿命。">Adding more of one ingredient generally helped at 85 °C. At 140 °C, it shortened the films’ lifetime.</p>
       <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8044090/" data-zh="太阳能材料研究原文">Solar materials study</a></p>
+    </div>
+    <figure class="diagram heat-diagram">
+      <div><b>85 °C</b><span data-zh="↑ 通常更耐用">↑ Generally lasted longer</span></div>
+      <div><b>140 °C</b><span data-zh="↓ 通常更快老化">↓ Generally aged faster</span></div>
+      <figcaption data-zh="同一项配方改动在两种温度下的效果。">The effect of the same recipe change at two temperatures.</figcaption>
+    </figure>
+  </article>
+  <div class="research-grid">
+    <details class="studio-card research-card"><summary><span class="research-art medicine" aria-hidden="true"><i></i><i></i><i></i></span><strong data-zh="2020 年 · 寻找抗生素">2020 · Searching for antibiotics</strong></summary><div class="research-copy">
+      <p data-zh="詹姆斯·柯林斯和雷吉娜·巴齐莱在美国麻省理工学院带队。他们用 AI 筛选出了哈利霉素。">At MIT in the US, teams led by James Collins and Regina Barzilay shortlisted halicin with AI.</p>
+      <p data-zh="实验显示，它能杀死多种细菌。用于人体前，还需要验证安全性和疗效。">Experiments showed it could kill several kinds of bacteria. Use in people would require safety and effectiveness testing.</p>
+      <p><a href="https://news.mit.edu/2020/artificial-intelligence-identifies-new-antibiotic-0220" data-zh="麻省理工学院研究报道">MIT research story</a> · <a href="https://www.cdc.gov/antibiotic-use/about/index.html" data-zh="美国疾控中心用药指南">CDC antibiotic guidance</a></p>
+      <p><a href="https://www.youtube.com/watch?v=oxVzNcGP7M8" data-zh="TED 视频：用 AI 寻找新抗生素">TED video about finding antibiotics with AI</a> · <a href="https://www.ted.com/talks/jim_collins_how_we_re_using_ai_to_discover_new_antibiotics?view=transcript" data-zh="TED 讲稿">TED transcript</a></p>
+    </div></details>
+    <details class="studio-card research-card"><summary><span class="research-art battery" aria-hidden="true"><i></i><i></i><i></i></span><strong data-zh="2024 年 · 用更少锂的电池材料">2024 · A battery material with less lithium</strong></summary><div class="research-copy">
+      <p data-zh="维贾伊·穆鲁格桑的团队在美国里奇兰工作。他们测试了一种用 AI 筛出的材料。">In Richland, Washington, Vijay Murugesan’s team tested a material shortlisted with AI.</p>
+      <p data-zh="他们做出了固体电解质，并装进试制电池。电解质让带电粒子在电池内部移动。">They made a solid electrolyte and tried it in a prototype battery. Electrolytes let charged particles move inside batteries.</p>
+      <p data-zh="这种材料用钠替代了一部分锂。还要考虑其他原料、安全性和使用寿命。">This material replaces some lithium with sodium. Other ingredients, safety, and lifetime matter too.</p>
+      <p><a href="https://www.pnnl.gov/news-media/pnnl-kicks-multi-year-energy-storage-scientific-discovery-collaboration-microsoft" data-zh="美国太平洋西北国家实验室报道">Pacific Northwest National Laboratory report</a> · <a href="https://news.microsoft.com/source/features/innovation/how-ai-and-hpc-are-speeding-up-scientific-discovery/" data-zh="电池样品照片与报道">Prototype photos and story</a></p>
+      <p><a href="https://www.youtube.com/watch?v=X1aWMYukuUk" data-zh="美国太平洋西北国家实验室视频：AI 与电池材料">PNNL video about AI and battery materials</a></p>
     </div></details>
   </div>
   <details class="studio-details compact">
-    <summary data-zh="来源与延伸探索">Sources and related lessons</summary>
+    <summary data-zh="相关课程">Related lessons</summary>
     <ul class="sources-list">
-      <li data-read-group><a href="https://webbook.nist.gov/cgi/cbook.cgi?Name=ethanol&amp;cTP=on" data-zh="NIST 乙醇沸点数据">NIST ethanol boiling point</a> · <a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C115106&amp;Mask=4" data-zh="NIST 二甲醚沸点数据">NIST dimethyl ether boiling point</a></li>
-      <li><a href="https://www.nextgenscience.org/dci-arrangement/ms-ps1-matter-and-its-interactions" data-zh="美国 NGSS：MS-PS1-1 分子模型、MS-PS1-3 合成材料">NGSS MS-PS1-1 (molecular models) and MS-PS1-3 (synthetic materials)</a></li>
-      <li data-read-group><a href="atoms.html" data-lab-link data-zh="原子">Atoms</a> · <a href="formulas-valence.html" data-lab-link data-zh="化学式和化合价">Formulas and valence</a> · <a href="carbon.html" data-lab-link data-zh="碳">Carbon</a> · <a href="chemistry-life.html" data-lab-link data-zh="生活中的化学">Chemistry in daily life</a> · <a href="../biology/protein-folding-ai.html" data-lab-link data-zh="AI 预测蛋白质折叠">AI and protein folding</a> · <a href="../cs/neural-networks.html" data-lab-link data-zh="神经网络">Neural networks</a></li>
+      <li><a href="https://www.nextgenscience.org/dci-arrangement/ms-ps1-matter-and-its-interactions" data-zh="美国 NGSS：分子模型和合成材料">NGSS · Molecular models and synthetic materials</a></li>
+      <li><a href="atoms.html" data-lab-link data-zh="原子">Atoms</a> · <a href="formulas-valence.html" data-lab-link data-zh="化学式和化合价">Formulas and valence</a> · <a href="carbon.html" data-lab-link data-zh="碳">Carbon</a> · <a href="chemistry-life.html" data-lab-link data-zh="生活中的化学">Chemistry in daily life</a> · <a href="../biology/protein-folding-ai.html" data-lab-link data-zh="AI 预测蛋白质折叠">AI and protein folding</a> · <a href="../cs/neural-networks.html" data-lab-link data-zh="神经网络">Neural networks</a></li>
     </ul>
   </details>
 </section>
 
 <section class="wrap studio-section" id="check" data-nav="Quiz" data-nav-zh="测验">
-  <div class="studio-title"><h2 data-zh="给你的设计直觉做个小测试">Test your design instincts</h2></div>
+  <div class="studio-title"><h2 data-zh="分子设计小测验">Molecule design quiz</h2></div>
   <div class="studio-card studio-panel"><button type="button" class="studio-btn secondary" id="hear-quiz" data-zh="朗读当前题目">Read the current question aloud</button><div id="studio-quiz"></div></div>
 </section>
 </main>

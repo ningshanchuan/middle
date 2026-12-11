@@ -13,7 +13,17 @@
     const text = L(pair);
     if (element.dataset.bandText === text) return;
     element.dataset.bandText = text;
-    element.textContent = text;
+    if (Lab.lang === 'zh' && pair?.zhPhrases) {
+      const nodes = pair.zhPhrases.flatMap((phrase, index) => {
+        const span = document.createElement('span');
+        span.className = 'quiz-phrase';
+        span.textContent = phrase;
+        return index === 0 ? [span] : [document.createElement('wbr'), span];
+      });
+      element.replaceChildren(...nodes);
+    } else {
+      element.textContent = text;
+    }
   };
   const empty = words('', '');
   const rest = words('Rest', '留空');
@@ -42,30 +52,25 @@
     {name:words('Epic', '壮阔'), sky:'#572e5a', glow:'#bb5f83'},
     {name:words('Chill', '松弛'), sky:'#255458', glow:'#4b9d8b'}
   ];
-  const opening = [
-    {name:words('Keys + tune', '键盘和旋律'), clips:[0,0,1,1]},
-    {name:words('Full band', '全乐队'), clips:[2,2,1,1]}
-  ];
+  const opening = [[0,0,1,1], [2,2,1,1]];
   const studioModes = ['song', 'part', 'loop'];
   const text = {
     ready:words('Select a section to preview it.', '选一个段落，就能试听。'), finished:words('Playback finished. Try another edit.', '播放结束。再改一处试试。'),
     play:words('▶ Play song', '▶ 播放整首'), stop:words('■ Stop', '■ 停止'),
-    preview:words('▷ Hear section', '▷ 试听选中段'), loop:words('↻ Loop section', '↻ 循环试听选中段'),
+    preview:words('▷ Hear section', '▷ 试听选中段'),
     playing:words('Playing the song', '正在播放整首'), opened:words('Demo restored. Try a new edit.', '示范曲已恢复。再改一处试试。'),
-    openingNext:words('Now play the other opening. Listen for the drums and bass.', '再听另一种开场，留意鼓和贝斯的声音。'),
-    openingRight:words('★ The full band sounds bigger. Drums and bass add two layers.', '★ 全乐队听起来更饱满。鼓和贝斯多加了两层声音。'),
-    openingOther:words('★ Hear the difference? The keys and tune stay. Drums and bass fill out the sound.', '★ 听出变化了吗？键盘和旋律没变。加上鼓和贝斯，声音更饱满。'),
-    panStart:words('Listen for the tune to move halfway through.', '留意旋律在中途移向哪边。'),
-    panRight:words('★ There it goes! Pan sends more of the tune to the right speaker.', '★ 移过去了！声像让右边扬声器的旋律声更响。'),
-    panOther:words('★ It moved right. Pan sends more of the tune to the right speaker.', '★ 它往右移了。声像让右边扬声器的旋律声更响。'),
-    panReplay:words('▷ Hear the move again', '▷ 再听一次方向变化'),
+    liveSound:words('▶ Play with sound', '▶ 开启声音'),
+    liveStop:words('■ Stop sound', '■ 关闭声音'),
+    lightsPause:words('Pause lights', '暂停灯光'),
+    lightsResume:words('Animate lights', '播放灯光'),
+    liveParts:words('Bring band parts in or out', '让乐队声部加入或休息'),
+    mixLoop:words('↻ Loop this mix', '↻ 循环试听混音'),
+    panReplay:words('▷ Hear the tune move right', '▷ 听旋律向右移'),
+    panStart:words('The tune starts in the center.', '旋律先从中央响起。'),
     panTune:words('Tune in the center', '旋律在中间'),
     panMoved:words('Tune to the right', '旋律偏右'),
-    moodStart:words('Pick Daylight or Twilight to hear the tune.', '选日光或暮色，听听旋律。'),
-    listenAgain:words('Try the other backdrop. Watch which dots light up.', '再换个背景，看看哪些圆点会亮起来。'),
-    guessedRight:words('★ You heard it! The tune stayed the same. The chords changed its feel.', '★ 听出来了！旋律没变，换了和弦，感觉就变了。'),
-    guessedDifferent:words('★ Listen again. Both versions use the same tune notes. The chords underneath change.', '★ 再听一遍。两版的旋律音符相同，变的是下面的和弦。'),
-    moodApplied:words('Your song now uses this backdrop and speed. Play it below.', '这组和弦和速度已用到你的歌里。到下方播放试听。'),
+    panShift:words('The tune has moved right.', '旋律移到了右边。'),
+    moodApplied:words('Chords and tempo applied. Play your song in the arrangement.', '和弦与速度已应用。到编曲区播放整首歌。'),
     center:words('Center', '居中'),
     codeReady:words('Code ready. Copy it from the box to share.', '作品码已生成。复制输入框里的内容就能分享。'),
     codeLoaded:words('Song opened. Press play to hear it.', '作品已打开。按播放键试听。'),
@@ -75,17 +80,13 @@
     waveError:words('WAV export failed in this browser. Your song code still works.', '这个浏览器没能导出 WAV。你仍可以生成作品码。'),
     audioError:words('Audio couldn’t start. You can still follow the pictures and change the tracks.', '声音没能播放。你仍可以看图和编辑音轨。'),
     previewing:words('Previewing', '正在试听'), playMap:words('Song sections', '歌曲段落'),
-    tools:words('Studio tools', '工作室工具'), clipboard:words('Available clips', '可选音块'),
+    clipboard:words('Available clips', '可选音块'),
     trackPicker:words('Choose a track to mix', '选择要混音的音轨'),
-    guess:words('Make a prediction', '先猜一猜'), moodPicker:words('Choose chords and listen', '选择和弦并试听'),
+    moodPicker:words('Choose chords and listen', '选择和弦并试听'),
     challengePicker:words('Choose a challenge', '选择挑战'),
     photo:words('Rows of faders on a real mixing desk', '调音台上一排排的音量推子'),
     loaded:words('Practice setup loaded. Try a change and listen.', '练习片段已就绪。改一处，再听听看。'),
     challengeReady:words('Try your own song, or load the practice setup to hear the problem.', '可以用自己的歌试试，也可以载入练习片段，先听听问题。'),
-    challengeJump:words('Back to the challenge', '返回挑战'),
-    openingError:words('Audio couldn’t start. Two extra lights show the drums and bass joining in.', '声音没能播放。多亮的两盏灯表示鼓和贝斯加入了。'),
-    panError:words('Audio couldn’t start. The picture still shows the tune moving right.', '声音没能播放。图上仍能看出旋律移向右边。'),
-    moodError:words('Audio couldn’t start. Both backdrops still show the same tune notes.', '声音没能播放。两个背景中的旋律音符仍然相同。')
   };
   const mixKeys = ['volume', 'pan', 'echo', 'reverb'];
   const defaults = () => ({
@@ -99,19 +100,16 @@
     ]
   });
   let song = defaults();
-  let view = 'arrange';
   let selected = 2;
   let clipTrack = 3;
-  let mixTrack = 2;
-  let openingGuess, openingPlaying, openingFailed = false;
-  const openingHeard = new Set();
-  let panGuess, panShifted = false, panFailed = false;
-  let choice, mood = 0, tempo = 104, moodFailed = false, moodApplied = false;
-  const heard = new Set();
-  let moodUnlocked = false;
+  let mixTrack = 3;
+  let panShifted = false;
+  let choice = 0, tempo = 104;
+  let moodStatus = empty, mixStatus = empty, liveStatus = empty;
+  let moodTimer;
   let challenge = 0;
   let challengeResult = text.challengeReady;
-  let challengeWon = false;
+  let challengeActive = false, challengeWon = false;
   let saveStatus = empty;
   let playback = '';
   let transportMessage = text.ready;
@@ -127,7 +125,7 @@
   const challenges = [
     {
       name:words('Big chorus', '让副歌更饱满'),
-      prompt:words('Can you fill the first chorus with all four parts? Leave a gap in the verse.', '能给第一段副歌配齐四个声部吗？让主歌少一个声部。'),
+      prompt:words('Fill the first chorus with all four parts. Leave a gap in the verse.', '给第一段副歌配齐四个声部。主歌至少留空一个声部。'),
       prepare() { song.clips[1] = [1,1,1,0]; song.clips[2] = [1,0,0,1]; selected = 2; clipTrack = 1; },
       pass:() => stackCount(song.clips[2]) === 4 && stackCount(song.clips[1]) < 4,
       success:words('Star earned! All four parts arrive in the chorus after a thinner verse.', '拿到星星！主歌留出了空间，四个声部在副歌齐奏。'),
@@ -135,7 +133,7 @@
     },
     {
       name:words('Quiet intro', '安静开场'),
-      prompt:words('Can you start with only one or two parts? Give the drums a rest.', '能只用一两个声部开场吗？先让鼓休息。'),
+      prompt:words('Start with one or two parts. Give the drums a rest.', '用一两个声部开场。先让鼓休息。'),
       prepare() { song.clips[0] = [2,1,1,1]; selected = 0; clipTrack = 0; },
       pass:() => song.clips[0][0] === 0 && [1,2].includes(stackCount(song.clips[0])),
       success:words('Star earned! A sparse intro makes room for the band to build.', '拿到星星！开场留白，后面的乐队声就能一层层叠起来。'),
@@ -143,7 +141,7 @@
     },
     {
       name:words('Clear the mix', '让混音更清楚'),
-      prompt:words('The chords cover the tune. Can you make it clearer by turning down the chords?', '和弦盖住了旋律。你能调低和弦音量，让旋律更清楚吗？'),
+      prompt:words('Turn down the chords until the tune comes through.', '调低和弦的音量，让旋律更清楚。'),
       prepare() {
         song.clips[2] = [2,2,1,1];
         song.mix[2] = {volume:100, pan:0, echo:0, reverb:15};
@@ -173,48 +171,109 @@
   function setTrackColor(node, index) {
     node.style.setProperty('--track-color', 'var(--track-' + index + ')');
   }
-  const openingButtons = opening.map(({clips}, index) => {
-    const node = button($('#opening-choices'), 'opening-card', () => {
-      if (playback === 'opening' && openingPlaying === index) {
-        stopPlayback();
-        return;
-      }
-      openingGuess ??= index;
-      openingFailed = false;
-      openingPlaying = index;
-      const state = defaults();
-      state.clips = [clips];
-      startPlayback('opening', state);
+  let liveClips = opening.map(row => [...row]);
+  let liveManual = false;
+  let liveScene = 0;
+  let liveStep = -1;
+  let lights = !reduced.matches;
+  let liveInView = false;
+  let liveFrame = 0;
+  let liveStart = 0;
+  const liveDisplay = $('#live-display');
+  const liveGrid = $('#live-tracks');
+  const liveTracks = tracks.map((track, index) => {
+    const node = button(liveGrid, 'live-track', () => {
+      const current = [...liveClips[liveScene]];
+      current[index] = current[index] ? 0 : opening[1][index];
+      liveManual = true;
+      liveClips.forEach(row => current.forEach((clip, i) => { row[i] = clip; }));
+      if (playback === 'hero') BandAudio.updateMix(heroMix(current), 'hero');
+      showLive(liveScene, liveStep);
     });
-    const lights = el('span', 'opening-lights', node);
-    lights.setAttribute('aria-hidden', 'true');
-    tracks.forEach(({symbol}, track) => {
-      const light = el('span', clips[track] ? 'lit' : '', lights);
-      setTrackColor(light, track);
-      light.textContent = symbol;
-    });
-    const name = el('b', '', node);
-    const mark = el('span', 'play-mark', node);
-    mark.setAttribute('aria-hidden', 'true');
-    return {node, name, mark, lights};
+    setTrackColor(node, index);
+    const icon = el('span', 'live-icon', node);
+    icon.textContent = track.symbol;
+    icon.setAttribute('aria-hidden', 'true');
+    const name = el('span', 'live-name', node);
+    const grid = el('span', 'live-notes', node);
+    grid.setAttribute('aria-hidden', 'true');
+    const notes = Array.from({length:16}, () => el('i', '', grid));
+    return {node, name, notes};
   });
-  function drawOpening() {
-    openingButtons.forEach(({node, name, mark}, index) => {
-      const active = playback === 'opening' && index === openingPlaying;
-      pressed(node, active);
-      say(name, opening[index].name);
-      mark.textContent = active ? '■' : '▶';
-      label(node, openingLabels[index][active ? 1 : 0]);
-    });
-    const feedback = openingFailed ? text.openingError
-      : openingHeard.size === 2 ? (openingGuess === 1 ? text.openingRight : text.openingOther)
-      : openingHeard.size ? text.openingNext : empty;
-    say($('#opening-feedback'), feedback);
-  }
-  const soundLabels = ({name}) => [
-    words('Play ' + name.en, '试听：' + name.zh), words('Stop ' + name.en, '停止试听：' + name.zh)
+  const heroOnsets = [
+    Array.from({length:16}, (_, i) => i),
+    [0,3,4,7,8,11,12,15],
+    [0,8],
+    BandAudio.tune.map(([at]) => at)
   ];
-  const openingLabels = opening.map(soundLabels);
+  liveTracks.forEach(({notes}, track) => {
+    heroOnsets[track].forEach(i => {
+      notes[i].classList.add('onset');
+      const pitch = track === 3 ? BandAudio.tune.find(([at]) => at === i)[1] - 72 : 4;
+      notes[i].style.setProperty('--note-level', pitch);
+    });
+  });
+
+  function heroMix(clips) {
+    const mix = defaults().mix;
+    mix.forEach((track, i) => { if (!clips[i]) track.volume = 0; });
+    return mix;
+  }
+  function showLive(scene, step) {
+    liveScene = scene;
+    liveStep = step;
+    liveDisplay.dataset.scene = liveManual ? 'custom' : scene;
+    liveTracks.forEach(({node, notes}, index) => {
+      const on = Boolean(liveClips[scene][index]);
+      pressed(node, on);
+      notes.forEach((note, i) => note.classList.toggle('now', lights && i === step));
+    });
+  }
+  function animateLive(now) {
+    if (!liveStart) liveStart = now;
+    const step = Math.floor((now - liveStart) * 104 / 30000);
+    const scene = Math.floor(step / 16) % opening.length;
+    if (scene !== liveScene || step % 16 !== liveStep) showLive(scene, step % 16);
+    liveFrame = requestAnimationFrame(animateLive);
+  }
+  function syncLights() {
+    cancelAnimationFrame(liveFrame);
+    if (!lights) showLive(liveScene, liveStep);
+    if (liveInView && lights && playback !== 'hero' && !document.hidden) {
+      liveStart = 0;
+      liveFrame = requestAnimationFrame(animateLive);
+    }
+  }
+  function drawLiveControls() {
+    say($('#live-play'), playback === 'hero' ? text.liveStop : text.liveSound);
+    say($('#live-motion'), lights ? text.lightsPause : text.lightsResume);
+    say($('#live-status'), liveStatus);
+  }
+  const stageWatch = new IntersectionObserver(([entry]) => {
+    liveInView = entry.isIntersecting;
+    if (!liveInView && playback === 'hero') stopPlayback();
+    syncLights();
+  });
+  stageWatch.observe(liveDisplay);
+  reduced.addEventListener('change', () => {
+    lights = !reduced.matches;
+    syncLights();
+    drawLiveControls();
+  });
+  $('#live-motion').addEventListener('click', () => {
+    lights = !lights;
+    syncLights();
+    drawLiveControls();
+  });
+  $('#live-play').addEventListener('click', () => {
+    if (playback === 'hero') { stopPlayback(); return; }
+    const state = defaults();
+    state.clips = liveClips;
+    if (liveManual) state.mix = heroMix(liveClips[0]);
+    startPlayback('hero', state);
+  });
+  showLive(0, 0);
+
   const partNodes = parts.map(({color}, index) => {
     const node = button($('#song-map'), 'part', () => selectClip(index, clipTrack));
     node.style.setProperty('--section-color', color);
@@ -277,7 +336,11 @@
     return node;
   });
   const pickerButtons = tracks.map((track, index) => {
-    const node = button($('#mix-tracks'), 'band-btn', () => { mixTrack = index; drawMix(); });
+    const node = button($('#mix-tracks'), 'band-btn', () => {
+      if (playback === 'pan') stopPlayback();
+      mixTrack = index;
+      drawMix();
+    });
     setTrackColor(node, index);
     return node;
   });
@@ -289,23 +352,29 @@
     return node;
   });
   const tuneDots = BandAudio.tune.map(([at, note]) => {
-    const node = el('span', 'mood-note', $('#mood-picture'));
-    node.style.setProperty('--x', (10 + at * 5.65) + '%');
-    node.style.setProperty('--y', (76 - (note - 72) * 6) + '%');
+    const node = el('span', 'mood-note', $('#mood-notes'));
+    node.style.setProperty('--x', (at + .5) / 16 * 100 + '%');
+    node.style.setProperty('--y', (74 - (note - 72) * 5) + '%');
     return node;
   });
-  const moodButtons = moods.map((_, index) => button($(index < 2 ? '#mood-choices' : '#extra-moods'), 'band-btn', () => {
-    if (playback === 'mood' && mood === index) {
+  const chordLabels = [
+    [words('Cmaj7', 'C 大七'), words('Fmaj7', 'F 大七')],
+    [words('Am7', 'A 小七'), words('Dm7', 'D 小七')],
+    [words('Am7', 'A 小七'), words('F', 'F 大三')],
+    [words('Dm9', 'D 小九'), words('Gsus4(add9)', 'G 挂四（加九音）')]
+  ];
+  const chordBands = chordLabels[0].map(() => el('b', '', $('#chord-bands')));
+  const moodButtons = moods.map((_, index) => button($('#mood-choices'), 'band-btn', () => {
+    if (playback === 'mood' && choice === index) {
       stopPlayback();
       return;
     }
-    mood = index;
-    moodFailed = false;
-    moodApplied = false;
+    choice = index;
     hearMood();
   }));
   const challengeButtons = challenges.map((entry, index) => button($('#challenge-choices'), 'band-btn', () => {
     challenge = index;
+    challengeActive = false;
     challengeWon = false;
     challengeResult = text.challengeReady;
     drawChallenge();
@@ -315,6 +384,7 @@
     song.clips[selected][clipTrack] = value;
     drawArrangement();
     drawMix();
+    checkChallenge();
   }
   function selectClip(section, track) {
     if (selected !== section && ['part', 'loop'].includes(playback)) stopPlayback();
@@ -388,7 +458,7 @@
       field.setAttribute('aria-valuetext', L(value));
     });
     const section = lastFrame.part ?? selected;
-    const testStage = !$('#mix-options').open && !studioModes.includes(playback);
+    const testStage = playback === 'pan';
     players.forEach((node, index) => {
       const {pan, volume, reverb} = song.mix[index];
       const position = testStage ? (index === 3 && panShifted ? .773 : .5) * 100 : 50 + pan * .39;
@@ -404,114 +474,70 @@
       positions.join(Lab.lang === 'zh' ? '，' : ', '));
   }
   mixKeys.forEach(key => $('#' + key).addEventListener('input', event => {
-    song.mix[mixTrack][key] = Number(event.target.value);
+    const value = Number(event.target.value);
+    if (playback === 'pan') stopPlayback();
+    song.mix[mixTrack][key] = value;
     BandAudio.updateMix(song.mix);
     drawMix();
+    checkChallenge();
   }));
-  $('#mix-options').addEventListener('toggle', () => {
-    if ($('#mix-options').open && playback === 'pan') stopPlayback();
-    drawTransport();
-    drawMix();
-  });
   function soloMix(pan = 0) {
     return [
       {volume:0, pan:0, echo:0, reverb:0}, {volume:0, pan:0, echo:0, reverb:0},
       {volume:70, pan:0, echo:0, reverb:10}, {volume:75, pan, echo:0, reverb:0}
     ];
   }
-  function hearPan() {
-    $('#mix-options').open = false;
-    panFailed = false;
-    panShifted = false;
+  $('#pan-replay').addEventListener('click', () => {
+    if (playback === 'pan') { stopPlayback(); return; }
     startPlayback('pan', {tempo:104, mood:0, clips:[[0,0,0,1]], mix:soloMix(70)});
-  }
-  function drawPan() {
-    $('#pan-guess').hidden = Boolean(panGuess);
-    $('#pan-listen').hidden = !panGuess;
-    say($('#pan-replay'), playback === 'pan' ? text.stop : text.panReplay);
-    say($('#pan-feedback'), panFailed ? text.panError : panShifted ?
-      (panGuess === 'right' ? text.panRight : text.panOther) : panGuess ? text.panStart : empty);
-  }
-  $('#pan-guess').addEventListener('click', event => {
-    const target = event.target.closest('[data-side]');
-    if (!target) return;
-    panGuess = target.dataset.side;
-    hearPan();
-    $('#pan-replay').focus();
-  });
-  $('#pan-replay').addEventListener('click', () => playback === 'pan' ? stopPlayback() : hearPan());
-  $('#pan-reset').addEventListener('click', () => {
-    panGuess = undefined;
-    panShifted = false;
-    panFailed = false;
-    if (playback === 'pan') stopPlayback();
-    drawMix();
-    drawPan();
-    $('#pan-guess button').focus();
   });
 
   function drawMood() {
-    $('#mood-controls').hidden = !choice;
-    $('#mood-guess').hidden = Boolean(choice);
-    $('#mood-more').hidden = !moodUnlocked;
     moodButtons.forEach((node, index) => {
       say(node, moods[index].name);
-      pressed(node, playback === 'mood' && mood === index);
-      label(node, moodLabels[index][playback === 'mood' && mood === index ? 1 : 0]);
+      pressed(node, choice === index);
+      node.classList.toggle('auditioning', playback === 'mood' && choice === index);
+      label(node, moodLabels[index][playback === 'mood' && choice === index ? 1 : 0]);
     });
-    $('#mood-picture').style.setProperty('--mood-sky', moods[mood].sky);
-    $('#mood-picture').style.setProperty('--mood-glow', moods[mood].glow);
-    const feedback = moodFailed ? text.moodError : heard.size >= 2 ?
-      (choice === 'same' ? text.guessedRight : text.guessedDifferent) : heard.size ? text.listenAgain : text.moodStart;
-    say($('#mood-feedback'), feedback);
-    say($('#mood-applied'), moodApplied ? text.moodApplied : empty);
+    const {sky, glow} = moods[choice];
+    $('#mood-picture').style.setProperty('--mood-sky', sky);
+    $('#mood-picture').style.setProperty('--mood-glow', glow);
+    chordBands.forEach((node, index) => say(node, chordLabels[choice][index]));
+    say($('#mood-status'), moodStatus);
     $('#tempo').value = tempo;
     $('#tempo').setAttribute('aria-valuetext', L(tempos.get(tempo)));
     say($('#tempo-value'), tempos.get(tempo));
   }
-  const moodLabels = moods.map(soundLabels);
+  const moodLabels = moods.map(({name}) => [
+    words('Play ' + name.en, '试听：' + name.zh), words('Stop ' + name.en, '停止试听：' + name.zh)
+  ]);
   function hearMood() {
-    startPlayback('mood', {tempo, mood, clips:[[0,0,1,1]], mix:soloMix()});
+    startPlayback('mood', {tempo, mood:choice, clips:[[0,0,1,1]], mix:soloMix()});
   }
-  $('#mood-guess').addEventListener('click', event => {
-    const target = event.target.closest('[data-guess]');
-    if (!target) return;
-    choice = target.dataset.guess;
-    drawMood();
-    moodButtons[0].focus();
-  });
   $('#tempo').addEventListener('input', event => {
     tempo = Number(event.target.value);
-    moodApplied = false;
+    moodStatus = empty;
     drawMood();
+    if (playback === 'mood') {
+      clearTimeout(moodTimer);
+      moodTimer = setTimeout(hearMood, 150);
+    }
   });
   $('#tempo').addEventListener('change', () => {
     if (playback === 'mood') hearMood();
   });
   function resetMood() {
-    choice = undefined;
-    heard.clear();
-    mood = song.mood;
+    choice = song.mood;
     tempo = song.tempo;
-    moodUnlocked = false;
-    moodFailed = false;
-    moodApplied = false;
-    $('#mood-more').open = false;
+    moodStatus = empty;
     drawMood();
   }
-  $('#mood-reset').addEventListener('click', () => {
-    if (playback === 'mood') stopPlayback();
-    resetMood();
-    drawTransport();
-    $('#mood-guess button').focus();
-  });
   $('#mood-apply').addEventListener('click', () => {
     stopPlayback();
-    song.mood = mood;
+    song.mood = choice;
     song.tempo = tempo;
-    moodApplied = true;
+    moodStatus = text.moodApplied;
     drawMood();
-    drawTransport();
   });
 
   function drawChallenge() {
@@ -521,40 +547,58 @@
     });
     say($('#challenge-prompt'), challenges[challenge].prompt);
     say($('#challenge-feedback'), challengeResult);
-    say($('#challenge-jump'), text.challengeJump);
     $('#challenge-feedback').classList.toggle('won', challengeWon);
+    const stageStatus = challenge === 2 ? '#mix-challenge' : '#arrange-challenge';
+    for (const id of ['#mix-challenge', '#arrange-challenge']) {
+      say($(id), challengeActive && id === stageStatus ? challengeResult : empty);
+      $(id).classList.toggle('won', challengeWon && id === stageStatus);
+    }
+  }
+  function checkChallenge() {
+    if (!challengeActive) return;
+    const goal = challenges[challenge];
+    const won = goal.pass();
+    if (won === challengeWon) return;
+    challengeWon = won;
+    challengeResult = won ? goal.success : goal.hint;
+    drawChallenge();
+  }
+  function focusChallengeControls() {
+    if (challenge === 2) {
+      mixTrack = 2;
+      drawMix();
+      $('#volume').focus();
+    } else laneNodes[clipTrack].slots[selected].node.focus();
   }
   $('#challenge-start').addEventListener('click', () => {
     stopPlayback();
     challenges[challenge].prepare();
-    selectView(challenge === 2 ? 'mix' : 'arrange');
-    if (challenge === 2) $('#mix-options').open = true;
-    else $('#timeline').open = true;
+    challengeActive = true;
     challengeWon = false;
     challengeResult = text.loaded;
-    $('#challenge-jump').hidden = false;
     refresh();
-    const focusTarget = challenge === 2 ? $('#volume') : laneNodes[clipTrack].slots[selected].node;
-    focusTarget.focus();
+    focusChallengeControls();
   });
-  $('#challenge-check').addEventListener('click', () => {
-    const goal = challenges[challenge];
-    challengeWon = goal.pass();
-    challengeResult = challengeWon ? goal.success : goal.hint;
+  $('#challenge-edit').addEventListener('click', () => {
+    challengeActive = true;
+    challengeWon = false;
+    challengeResult = challenges[challenge].hint;
+    if (challenge === 2) selectClip(2, 2);
+    else selectClip(challenge === 0 ? 2 : 0, challenge === 0 ? 1 : 0);
+    checkChallenge();
     drawChallenge();
+    focusChallengeControls();
   });
 
   function drawTransport() {
-    const mixerOpen = view === 'mix' && $('#mix-options').open;
-    const available = view === 'arrange' || mixerOpen || (view === 'mood' && moodApplied) || studioModes.includes(playback);
-    $('#desk-transport').hidden = !available && $('#challenge-jump').hidden;
-    $('.transport').hidden = !available;
     say($('#play-song'), playback === 'song' ? text.stop : text.play);
-    say($('#preview'), ['part', 'loop'].includes(playback) ? text.stop : view === 'mix' ? text.loop : text.preview);
-    $('#preview').hidden = view !== 'arrange' && !mixerOpen && !['part', 'loop'].includes(playback);
-    $('#arrange-map').hidden = view !== 'arrange' && !mixerOpen;
-    $('#transport-state').hidden = !available;
+    say($('#finish-preview'), playback === 'song' ? text.stop : text.play);
+    say($('#preview'), playback === 'part' ? text.stop : text.preview);
+    say($('#mix-play'), playback === 'loop' ? text.stop : text.mixLoop);
+    say($('#pan-replay'), playback === 'pan' ? text.stop : text.panReplay);
     say($('#transport-state'), transportMessage);
+    say($('#mix-status'), playback === 'pan' ? (panShifted ? text.panShift : text.panStart) :
+      playback === 'loop' ? transportMessage : mixStatus);
   }
   function clearPlayhead() {
     lastFrame = {};
@@ -562,17 +606,19 @@
     partNodes.forEach(({node}) => node.classList.remove('now'));
     laneNodes.forEach(({slots}) => slots.forEach(({node}) => node.classList.remove('now')));
     tuneDots.forEach(dot => dot.classList.remove('current'));
-    openingButtons.forEach(({lights}) => lights.classList.remove('on-beat'));
+    chordBands.forEach(node => node.classList.remove('current'));
     drawMix();
   }
   function showFrame(mode, part, step, progress) {
-    if (mode === 'opening' && step !== lastFrame.step) {
-      openingButtons[openingPlaying].lights.classList.toggle('on-beat', step % 2 === 0);
+    if (mode === 'hero' && (step !== lastFrame.step || part !== lastFrame.part)) {
+      if (lights) showLive(part, step);
+      else if (part !== liveScene) showLive(part, -1);
+      lastFrame.part = part;
     }
     if (mode === 'pan' && step >= 8 && !panShifted) {
       panShifted = true;
       drawMix();
-      drawPan();
+      drawTransport();
     }
     if (studioModes.includes(mode) && (!reduced.matches || part !== lastFrame.part)) {
       $('#song-map').classList.add('running');
@@ -582,93 +628,72 @@
       const next = BandAudio.tune.findIndex(([at]) => at > step);
       const note = next < 0 ? tuneDots.length - 1 : next - 1;
       tuneDots.forEach((dot, index) => dot.classList.toggle('current', index === note));
+      chordBands.forEach((node, index) => node.classList.toggle('current', index === Math.floor(step / 8)));
     } else if (studioModes.includes(mode) && part !== lastFrame.part) {
       partNodes.forEach(({node}, i) => node.classList.toggle('now', part === i));
       laneNodes.forEach(({slots}) => slots.forEach(({node}, i) => node.classList.toggle('now', part === i)));
       lastFrame.part = part;
       drawMix();
     }
-    if (progress >= 1 && mode === 'opening' && !openingHeard.has(openingPlaying)) {
-      openingHeard.add(openingPlaying);
-      drawOpening();
-    }
-    if (progress >= 1 && mode === 'mood' && !heard.has(mood)) {
-      heard.add(mood);
-      moodUnlocked ||= heard.size >= 2;
-      drawMood();
-    }
     lastFrame.step = step;
   }
   function stopPlayback(message = text.ready) {
+    clearTimeout(moodTimer);
     playRequest++;
     BandAudio.stop();
+    const wasHero = playback === 'hero';
     playback = '';
     transportMessage = message;
     clearPlayhead();
     drawTransport();
-    drawOpening();
+    drawLiveControls();
     drawMood();
-    drawPan();
+    if (wasHero) syncLights();
   }
   async function startPlayback(mode, state = song) {
     stopPlayback();
     const request = playRequest;
     const part = selected;
     playback = mode;
+    if (mode === 'hero') {
+      liveStatus = empty;
+      showLive(0, 0);
+      syncLights();
+    }
+    if (mode === 'pan') panShifted = false;
+    if (mode === 'pan' || mode === 'loop') mixStatus = empty;
+    if (mode === 'mood') moodStatus = empty;
     transportMessage = mode === 'song' ? text.playing : mode === 'part' ? previewLabels[part] :
       mode === 'loop' ? loopLabels[part] : text.ready;
     drawTransport();
-    drawOpening();
+    drawLiveControls();
     drawMood();
-    drawPan();
     drawMix();
     try {
-      await BandAudio.play(state, mode, part, showFrame, () => stopPlayback(studioModes.includes(mode) ? text.finished : text.ready));
+      await BandAudio.play(state, mode, part, showFrame, () => {
+        if (mode === 'pan') mixStatus = text.panShift;
+        stopPlayback(mode === 'song' || mode === 'part' ? text.finished : text.ready);
+      });
     } catch (_) {
       if (request !== playRequest) return;
-      if (mode === 'opening') openingFailed = true;
-      if (mode === 'pan') {
-        panFailed = true;
-        panShifted = true;
-      }
-      if (mode === 'mood') {
-        moodFailed = true;
-        moodUnlocked = true;
-      }
-      stopPlayback(text.audioError);
+      if (mode === 'hero') liveStatus = text.audioError;
+      if (mode === 'pan' || mode === 'loop') mixStatus = text.audioError;
+      if (mode === 'mood') moodStatus = text.audioError;
+      stopPlayback(studioModes.includes(mode) ? text.audioError : text.ready);
     }
   }
-  $('#play-song').addEventListener('click', () => {
-    if (playback === 'song') stopPlayback();
-    else startPlayback('song');
-  });
-  $('#preview').addEventListener('click', () => ['part', 'loop'].includes(playback) ? stopPlayback() :
-    startPlayback(view === 'mix' ? 'loop' : 'part'));
-  document.addEventListener('visibilitychange', () => { if (document.hidden && playback) stopPlayback(); });
-  window.addEventListener('pagehide', () => { if (playback) stopPlayback(); });
-  const viewButtons = [...document.querySelectorAll('#studio-views button')];
-  function selectView(name) {
-    if (name !== 'mood' && playback === 'mood') stopPlayback();
-    if (name !== 'mix' && ['pan', 'loop'].includes(playback)) stopPlayback();
-    view = name;
-    viewButtons.forEach(node => {
-      const active = node.dataset.view === view;
-      pressed(node, active);
-      $('#' + node.dataset.view).hidden = !active;
-    });
-    drawTransport();
-    drawMix();
+  for (const id of ['play-song', 'finish-preview']) {
+    $('#' + id).addEventListener('click', () => playback === 'song' ? stopPlayback() : startPlayback('song'));
   }
-  viewButtons.forEach(node => {
-    node.setAttribute('aria-controls', node.dataset.view);
-    node.addEventListener('click', () => selectView(node.dataset.view));
+  $('#preview').addEventListener('click', () => playback === 'part' ? stopPlayback() : startPlayback('part'));
+  $('#mix-play').addEventListener('click', () => playback === 'loop' ? stopPlayback() : startPlayback('loop'));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && playback) stopPlayback();
+    syncLights();
   });
-  $('#studio-tools').addEventListener('toggle', () => {
-    if (!$('#studio-tools').open && playback && playback !== 'opening') stopPlayback();
-  });
-  $('#challenge-jump').addEventListener('click', () => {
-    $('#challenges').open = true;
-    $('#challenge-check').focus();
+  window.addEventListener('pagehide', () => {
+    if (playback) stopPlayback();
+    cancelAnimationFrame(liveFrame);
   });
 
   function validSong(data) {
@@ -703,6 +728,7 @@
         mix:parsed.mix.map(row => Object.fromEntries(mixKeys.map(key => [key, row[key]])))
       };
       resetMood();
+      challengeActive = false;
       challengeResult = text.challengeReady;
       challengeWon = false;
       updateSave(text.codeLoaded);
@@ -740,70 +766,64 @@
     song = defaults();
     selected = 2;
     clipTrack = 3;
-    mixTrack = 2;
+    mixTrack = 3;
     resetMood();
-    openingHeard.clear();
-    openingGuess = undefined;
-    openingFailed = false;
-    panGuess = undefined;
-    panShifted = false;
-    panFailed = false;
-    $('#mix-options').open = false;
+    liveManual = false;
+    liveClips = opening.map(row => [...row]);
+    showLive(0, 0);
+    liveStatus = mixStatus = empty;
     $('#effects').open = false;
-    $('#timeline').open = false;
+    challengeActive = false;
     challenge = 0;
     challengeResult = text.challengeReady;
     challengeWon = false;
-    $('#challenge-jump').hidden = true;
     updateSave(empty);
-    selectView('arrange');
     refresh();
-    $('#play-song').focus();
+    $('#finish-preview').focus();
   });
 
   function refresh() {
     drawArrangement();
     drawMix();
     drawMood();
-    drawPan();
-    drawOpening();
+    drawLiveControls();
     drawChallenge();
     drawTransport();
     updateSave(saveStatus);
   }
 
-  function question(en, zh, options, why, reason) {
-    return {q:{en, zh}, options:options.map(([en, zh]) => ({en, zh})), answer:0, explain:{en:why, zh:reason}};
+  function question(en, zhPhrases, options, why, reason) {
+    return {q:{en, zh:zhPhrases.join(''), zhPhrases}, options:options.map(([en, zh]) => ({en, zh})), answer:0, explain:{en:why, zh:reason}};
   }
   const quiz = [
-    question('The tune sounds lonely. Which track can add several pitches underneath it?', '旋律听起来有点单薄。哪条音轨能用几个音给旋律铺底？',
+    question('The tune sounds lonely. Which track can add several pitches underneath it?', ['旋律听起来有点单薄。','哪条音轨能用几个音给旋律铺底？'],
       [['Chords', '和弦'], ['Kick drum', '底鼓'], ['Metronome', '节拍器'], ['Handclaps', '拍手']],
       'Chords put several pitches together beneath the tune.', '和弦让几个不同的音同时响起，为旋律铺底。'),
-    question('You want the chorus to feel fuller than the verse. What could help?', '怎样让副歌听起来比主歌更饱满？',
+    question('You want the chorus to feel fuller than the verse. What could help?', ['怎样让副歌听起来','比主歌更饱满？'],
       [['Bring in an extra part at the chorus', '进副歌时再加一个声部'], ['Add the same part to every section', '每一段都加同一个声部'], ['Take a part out of the chorus', '从副歌删掉一个声部'], ['Rename the verse', '给主歌改名']],
       'The extra layer makes the chorus stand out after the verse.', '副歌多了一层声音，接在主歌后面就更鲜明。'),
-    question('Which section can offer a fresh change before the chorus returns?', '副歌再次出现前，哪一段可以带来新变化？',
+    question('Which section can offer a fresh change before the chorus returns?', ['副歌再次出现前，','哪一段可以带来新变化？'],
       [['Bridge', '过渡段'], ['Outro', '尾奏'], ['Intro', '前奏'], ['The chorus itself', '副歌本身']],
       'A bridge can bring in new material before a familiar part returns.', '过渡段可以先带来新鲜的声音，再回到熟悉的段落。'),
-    question('The chords cover the melody. What is a good first move?', '和弦盖住了旋律。可以先怎么调？',
+    question('The chords cover the melody. What is a good first move?', ['和弦盖住了旋律。','可以先怎么调？'],
       [['Turn down the chord track', '调低和弦音轨的音量'], ['Turn up every track', '调高所有音轨的音量'], ['Slow down the whole song', '放慢整首歌'], ['Turn down the melody', '调低旋律音量']],
       'Lowering the chord volume helps the melody come through.', '把和弦音量调低，就比较容易听到旋律。'),
-    question('Which control moves a sound toward the right speaker?', '什么控制能把声音移向右边的扬声器？',
+    question('Which control moves a sound toward the right speaker?', ['什么控制能把声音','移向右边的扬声器？'],
       [['Pan', '声像'], ['Tempo', '速度'], ['Echo send', '回声发送量'], ['Reverb send', '混响发送量']],
       'Pan changes how much sound goes to each side.', '声像控制声音在左右两边各有多少。'),
-    question('Which effect makes a note trail away like sound in a hall?', '什么效果让音符像在大厅里一样慢慢消散？',
+    question('Which effect makes a note trail away like sound in a hall?', ['什么效果让音符','像在大厅里一样慢慢消散？'],
       [['Reverb', '混响'], ['Panning', '调整声像'], ['A higher volume setting', '调高音量'], ['A higher tempo', '加快速度']],
       'Reverb blends many reflections into a fading tail.', '许多反射声混在一起，形成渐渐消散的余音。'),
-    question('The notes and tempo stay the same. What can still change the tune’s feel?', '音符和速度都相同，什么还会改变旋律的感觉？',
+    question('The notes and tempo stay the same. What can still change the tune’s feel?', ['音符和速度都相同，','什么还会改变旋律的感觉？'],
       [['Play different chords underneath', '给旋律配上不同的和弦'], ['Rename the song file', '给歌曲文件改名'], ['Move the stop button', '挪动停止按钮'], ['Change the timeline colors', '改变时间线的颜色']],
       'A new chord can make the same melody feel different.', '换了和弦，同样的旋律也能带来不同的感觉。'),
-    question('A friend wants to edit your mix. What should you send?', '朋友想接着编辑你的混音。你该发给对方什么？',
+    question('A friend wants to edit your mix. What should you send?', ['朋友想接着编辑你的混音。','你该发给对方什么？'],
       [['The song code', '作品码'], ['Only the WAV recording', '只发 WAV 录音'], ['The name of the chorus', '副歌的名字'], ['A picture of the mixing desk', '调音台的照片']],
       'A song code keeps the clip choices and mix controls editable here.', '作品码保存了音块和混音设置，可以在这里继续修改。'),
-    question('A clap comes back in clear, spaced repeats. Which effect made it?', '拍手声隔一会儿就清楚地重复一次。这是什么效果？',
+    question('A clap comes back in clear, spaced repeats. Which effect made it?', ['拍手声隔一会儿就清楚地重复一次。','这是什么效果？'],
       [['Echo', '回声'], ['Pan', '声像'], ['Bass', '贝斯'], ['Tempo', '速度']],
       'An echo repeats a sound after a short wait.', '声音隔一小会儿又响一遍，就是回声。'),
-    question('You double the beats per minute. What happens to the time between beats?', '每分钟拍数翻倍，拍与拍的间隔会怎样？',
+    question('You double the beats per minute. What happens to the time between beats?', ['每分钟拍数翻倍，','拍与拍的间隔会怎样？'],
       [['It halves', '缩短一半'], ['It doubles', '延长一倍'], ['It stays the same', '不变'], ['It becomes zero', '变成零']],
       'Twice as many beats fit into a minute. Each one takes half as long.', '一分钟内能打两倍的拍数，每拍只用原来一半的时间。')
   ];
@@ -886,10 +906,19 @@
 
   function speechRows() {
     const all = [...spoken.values()];
-    document.querySelectorAll('.band-hero [data-zh], main [data-zh], .lab-nav .links [data-zh], .lab-nav .crumb [data-zh], .lab-footer .pn [data-zh]').forEach(node => {
-      all.push({en:node.dataset.en ?? node.textContent, zh:node.dataset.zh});
+    const template = document.createElement('template');
+    const textFromHtml = html => {
+      template.innerHTML = html;
+      return template.content.textContent;
+    };
+    document.querySelectorAll('.band-hero :is([data-zh],[data-zh-html]), main [data-zh], .lab-nav .links [data-zh], .lab-nav .crumb [data-zh], .lab-footer .pn [data-zh]').forEach(node => {
+      if (node.closest('[data-noread]')) return;
+      if (node.dataset.zhHtml != null) {
+        all.push({en:textFromHtml(node.dataset.enHtml ?? node.innerHTML), zh:textFromHtml(node.dataset.zhHtml)});
+      } else {
+        all.push({en:node.dataset.en ?? node.textContent, zh:node.dataset.zh});
+      }
     });
-    all.push({en:'Band Studio', zh:'我的乐队工作室'});
     all.push({en:'Paste or copy the song code here', zh:'在这里粘贴或复制作品码'});
     return all.flatMap(({en, zh}) => [[en, 'en'], [zh, 'zh']]);
   }
@@ -901,23 +930,28 @@
 
   Lab.onLang(() => {
     [
-      ['song-map', text.playMap], ['studio-views', text.tools], ['clip-palette', text.clipboard],
-      ['mix-tracks', text.trackPicker], ['mood-guess', text.guess], ['mood-choices', text.moodPicker], ['extra-moods', text.moodPicker],
+      ['song-map', text.playMap], ['live-tracks', text.liveParts], ['clip-palette', text.clipboard],
+      ['mix-tracks', text.trackPicker], ['mood-choices', text.moodPicker],
       ['challenge-choices', text.challengePicker]
     ].forEach(([id, message]) => label($('#' + id), message));
     $('#console-photo').alt = L(text.photo);
     $('#listening-guide').href = 'https://www.who.int' + (Lab.lang === 'zh' ? '/zh' : '') +
       '/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening';
+    liveTracks.forEach(({node, name}, index) => { say(name, tracks[index].name); label(node, tracks[index].name); });
     refresh();
     drawQuiz();
   });
   Lab.ready(() => {
-    selectView('arrange');
     // The lesson’s bilingual curriculum credit is already shown above the shared navigation.
     $('.lab-footer > p')?.remove();
     document.querySelectorAll('.planned-link').forEach(link => {
       const id = link.getAttribute('href').split('.')[0];
       if (Lab.subject?.topics.some(topic => topic.id === id && !topic.soon)) link.hidden = false;
+    });
+    // Reveal after the shared navigation and translated ruby annotations have settled.
+    requestAnimationFrame(() => {
+      window.LabPinyin?.refresh();
+      document.documentElement.classList.remove('band-booting');
     });
   });
 })();

@@ -46,9 +46,9 @@
     const register = octave(midi) > 4 ? o("high", "高音") : octave(midi) < 4 ? o("low", "低音") : o("middle", "中音");
     return o(`${name} · ${register.en} ${number} · ${hz} Hz`, `${name} · ${register.zh} ${number} · ${hz} 赫兹`);
   };
-  const pairNote = (spot, heard) => {
+  const pairNote = spot => {
     const name = strikeNames[spot];
-    const note = heard ? noteName(bells[featured][spot]) : "—";
+    const note = noteName(bells[featured][spot]);
     return o(`${name.en} · ${note}`, `${name.zh} · ${note}`);
   };
   const bellLabel = (index, spot) => {
@@ -61,15 +61,10 @@
     return o(`Next note: ${name.en}.`, `下一音：${name.zh}。`);
   };
   const rackText = {
-    welcome: o("Tap the glowing C to strike the bell’s center.", "敲亮着的“正”，也就是钟面中央的正鼓。"),
-    guess: o("Now tap S to strike the side of the same bell.", "再敲“侧”，也就是靠边的侧鼓。"),
-    first: o("Pitch means how high or low a note sounds.", "音高就是声音的高低。"),
-    twoPlayed: o("Compare the two notes from this bell.", "听听同一口钟敲出的两个音。"),
-    reveal: o("★ One bell, two pitches! The side note sounds higher.", "★ 一钟双音！这口钟的侧鼓音更高。"),
-    revealSame: o("A surprise! The side note sounds higher on this same bell.", "没想到吧！同一口钟，侧鼓的音更高。"),
-    revealDifferent: o("★ You called it! The side note sounds higher on this bell.", "★ 猜对了！这口钟的侧鼓音更高。"),
-    open: o("Tap a small top bell and a big bottom bell.", "试敲上层的小钟，再敲下层的大钟。"),
-    size: o("★ The big bells ring lower. Try making up a tune.", "★ 大钟的音更低。试着敲出自己的旋律吧。"),
+    demo: o("Hear “Jasmine Flower”", "听《茉莉花》"),
+    stopDemo: o("Stop the phrase", "停止播放"),
+    stopSong: o("Stop song", "停止旋律"),
+    lastNote: o("Strike a bell to see its pitch.", "敲一口钟，就能看到它的音高。"),
     playing: o("Listen and watch the strike points.", "边听边看亮起的敲击点。"),
     follow: o("Strike the outlined spot. Go at your own pace.", "敲带亮圈的点。按自己的节奏来。"),
     near: o("That bell rings too! Try the spot with the bright outline.", "这口钟也响了！再试试带亮圈的那个点。"),
@@ -181,7 +176,7 @@
 
   // Studio
   const featured = 4;
-  const rack = { open: false, guess: null, last: null, message: "", touched: new Set(), tiers: new Set() };
+  const rack = { last: null };
   const song = { step: -1, message: "songWait", phase: "idle" };
   const recording = { notes: [], active: false, playback: -1, message: "recordWait", lastTime: 0 };
   let rackPlayback;
@@ -190,6 +185,22 @@
   const takeVoices = "take";
   const bellButtons = [];
   const bellTimers = [];
+  let previewTimers = [];
+
+  function stopPreview() {
+    previewTimers.forEach(clearTimeout);
+    previewTimers = [];
+  }
+
+  function onFirstView(element, preview) {
+    if (!("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries[0].isIntersecting) return;
+      observer.disconnect();
+      if (!reducedMotion.matches) preview();
+    }, { threshold: .35 });
+    observer.observe(element);
+  }
 
   function bellArt(index) {
     const isHigh = index < 3;
@@ -248,36 +259,20 @@
           spots.append(button);
           return button;
         });
-        bellButtons.push({ bell, spots, buttons });
+        bellButtons.push({ bell, buttons });
         tier.append(bell);
       }
       host.append(tier);
     }
   }
   function renderRack() {
-    $("#bellRack").toggleAttribute("data-open", rack.open);
-    show("#rackPreview", rack.touched.size === 0);
-    show("#openRack", !rack.open && rack.touched.size === 2);
-    show("#rackMore", rack.open);
-    show("#rackReset", rack.touched.size > 0);
-    show("#rackGuess", rack.touched.size === 1 && !rack.guess);
-    show("#rackPrompt", !rack.open && rack.touched.size === 1 && !rack.guess);
-    show("#rackPair", !rack.open && rack.touched.size > 0);
-    show("#notation", rack.touched.size === 2);
-    show("#rackNote", rack.touched.size === 2);
-    put("#rackPrompt", rackPrompts.guess);
-    put("#centerRead", pairNote(0, rack.touched.has(0)));
-    put("#sideRead", pairNote(1, rack.touched.has(1)));
+    put("#centerRead", pairNote(0));
+    put("#sideRead", pairNote(1));
+    put("#rackDemo", rackText[song.phase === "demo" ? "stopDemo" : "demo"]);
     put("#mute span:last-child", rackText[muted ? "unmute" : "mute"]);
     const target = song.phase === "follow" ? melody[song.step] : null;
-    const lead = target ? nextBellLabel(target.index, target.spot) : rack.open ? rackText.open :
-      rack.touched.size === 2 ? rackText.twoPlayed : rack.guess ? rackText.guess :
-        rack.touched.size === 1 ? rackText.first : rackText.welcome;
-    put("#rackLead", lead);
-    bellButtons.forEach(({ spots, buttons }, index) => {
-      spots.hidden = !rack.open && index !== featured;
+    bellButtons.forEach(({ buttons }, index) => {
       buttons.forEach((button, spot) => {
-        button.hidden = !rack.open && index === featured && spot === 1 && !rack.guess;
         const targetOn = target?.index === index && target?.spot === spot;
         const mark = $("span", button);
         if (mark.textContent !== L(strikeMarks[spot])) mark.textContent = L(strikeMarks[spot]);
@@ -287,16 +282,14 @@
         button.classList.toggle("bz-target", targetOn);
       });
     });
-    $$("#rackGuess button").forEach(button => pressed(button, button.dataset.guess === rack.guess));
-    put("#rackFeedback", rackText[rack.message]);
-    const liveSong = song.phase !== "idle";
+    const liveSong = song.phase === "follow" || song.phase === "complete";
     const liveTake = recording.active || rackPlayback?.group === takeVoices;
     show("#activeTake", liveSong || liveTake || recording.notes.length > 0);
-    show("#activeTakeStop", liveTake || (liveSong && song.phase !== "complete"));
+    show("#activeTakeStop", liveTake || song.phase === "follow");
     show("#activeTakePlay", !liveSong && !liveTake && recording.notes.length > 0);
-    put("#activeTakeStatus", song.phase === "follow" && song.message === "follow" && song.step ?
-      songCount(song.step) : liveSong ? rackText[song.message] : noteStatus());
-    put("#activeTakeStop", liveSong ? rackPrompts.stopSong : rackText[recording.active ? "stopRecord" : "stopPlay"]);
+    put("#activeTakeStatus", target && song.message === "follow" ?
+      nextBellLabel(target.index, target.spot) : liveSong ? rackText[song.message] : noteStatus());
+    put("#activeTakeStop", rackText[liveSong ? "stopSong" : recording.active ? "stopRecord" : "stopPlay"]);
     renderNotation();
     renderSong();
     renderRecording();
@@ -307,7 +300,7 @@
     show("#staffMark", note !== null);
     if (note === null) {
       host.textContent = "—";
-      put("#rackNote", "");
+      put("#rackNote", rackText.lastNote);
       return;
     }
     const dots = "•".repeat(Math.abs(octave(note) - 4));
@@ -317,7 +310,6 @@
     const ledger = [];
     for (let line = 73; line <= y; line += 10) ledger.push(`M64 ${line}H88`);
     for (let line = 13; line >= y; line -= 10) ledger.push(`M64 ${line}H88`);
-    $("#noteStaff").setAttribute("viewBox", octave(note) === 3 ? "0 0 134 113" : octave(note) >= 6 ? "0 -15 134 100" : "0 0 134 86");
     $("#staffLedger").setAttribute("d", ledger.join(" "));
     $("#staffNotehead").setAttribute("cy", y);
     $("#staffNotehead").setAttribute("transform", `rotate(-16 76 ${y})`);
@@ -325,7 +317,7 @@
     $("#staffAccidental").toggleAttribute("hidden", !degree.includes("♯"));
     put("#rackNote", readNote(note));
   }
-  function hitBell(index, spot, group) {
+  function lightBell(index, spot) {
     const { bell, buttons } = bellButtons[index];
     const button = buttons[spot];
     clearTimeout(bellTimers[index]);
@@ -337,22 +329,17 @@
       bell.removeAttribute("data-hit");
       button.classList.remove("bz-hit");
     }, 460);
+  }
+  function hitBell(index, spot, group) {
+    lightBell(index, spot);
     rack.last = bells[index][spot];
     chime(index, spot, group);
     renderNotation();
   }
   function strikeRack(index, spot, keyboard) {
+    stopPreview();
     if (rackPlayback) cancelPlayback();
     hitBell(index, spot, rackVoices);
-    if (!rack.open) {
-      rack.touched.add(spot);
-      rack.message = rack.touched.size === 2 ?
-        ({ same: "revealSame", different: "revealDifferent" }[rack.guess] || "reveal") :
-        "";
-    } else {
-      rack.tiers.add(Math.floor(index / 3));
-      rack.message = rack.tiers.has(0) && rack.tiers.has(2) ? "size" : "";
-    }
     let advanceFocus = false;
     if (song.phase === "follow") {
       const target = melody[song.step];
@@ -377,10 +364,6 @@
   // Opening two bars in Barrow's 1804 version, transposed to C.
   const melodyMidi = [64, 64, 67, 69, 72, 72, 69, 67, 67, 69, 67];
   const beatOffsets = [0, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12];
-  const rackPrompts = {
-    guess: o("Same bell, new spot. Will the pitch change?", "同一口钟，换个地方敲，音高会变吗？"),
-    stopSong: o("Stop song", "停止旋律")
-  };
   const melody = melodyMidi.map((midi, i) => {
     const index = bells.findIndex(pair => pair.includes(midi));
     return { index, spot: bells[index].indexOf(midi), ms: beatOffsets[i] * 260 };
@@ -393,9 +376,8 @@
     if (host.innerHTML !== markup) host.innerHTML = markup;
   }
   function renderSong() {
-    show("#songStop", song.phase === "follow" || song.phase === "demo");
-    show("#songScore", song.phase !== "idle");
-    put("#songStatus", rackText[song.message]);
+    $("#songStop").disabled = song.phase !== "follow" && song.phase !== "demo";
+    put("#songStatus", song.phase === "follow" && song.message === "follow" ? songCount(song.step) : rackText[song.message]);
     renderSequence($("#songScore"), melody, song.step, song.phase === "follow" || song.phase === "complete" ? song.step : 0);
   }
   function renderRecording() {
@@ -456,19 +438,16 @@
   }
   function setupRack() {
     buildRack();
-    $$("#rackGuess button").forEach(button => {
-      button.onclick = () => {
-        rack.guess = button.dataset.guess;
-        renderRack();
-        bellButtons[featured].buttons[1].focus();
-      };
+    onFirstView($("#bellRack"), () => {
+      if (rack.last !== null || rackPlayback || recording.active) return;
+      const preview = [
+        { index: featured, spot: 0, ms: 180 }, { index: featured, spot: 1, ms: 670 },
+        ...melody.map(note => ({ ...note, ms: 1150 + note.ms * .85 }))
+      ];
+      previewTimers = preview.map(({ index, spot, ms }) => setTimeout(() => {
+        if (!reducedMotion.matches) lightBell(index, spot);
+      }, ms));
     });
-    $("#openRack").onclick = () => {
-      rack.open = true;
-      rack.message = "";
-      renderRack();
-      bellButtons[featured].buttons[0].focus();
-    };
     $("#mute").onclick = () => {
       muted = !muted;
       $("#mute").toggleAttribute("data-muted", muted);
@@ -476,14 +455,21 @@
       if (master) master.gain.setTargetAtTime(muted ? 0 : .68, audio.currentTime, .02);
     };
     $("#songStart").onclick = () => {
+      stopPreview();
       cancelPlayback();
       stopRecording();
       Object.assign(song, { phase: "follow", step: 0, message: "follow" });
       renderRack();
       showSongInView();
     };
-    $("#songHear").onclick = () => {
+    function playDemo(event) {
+      stopPreview();
+      const wasPlaying = song.phase === "demo";
       cancelPlayback();
+      if (wasPlaying) {
+        renderRack();
+        return;
+      }
       stopRecording();
       Object.assign(song, { phase: "demo", step: -1, message: "playing" });
       playSequence(melody, songVoices, i => {
@@ -491,14 +477,16 @@
         renderSong();
       }, () => {
         Object.assign(song, { phase: "idle", step: -1, message: "songEnd" });
-        const returnToRack = document.activeElement === $("#activeTakeStop");
+        if (document.activeElement === $("#songStop")) $("#rackDemo").focus({ preventScroll: true });
         renderRack();
-        if (returnToRack) bellButtons[featured].buttons[0].focus({ preventScroll: true });
       }, 850);
       renderRack();
-      $("#bellRack").scrollIntoView({ block: "start", behavior: reducedMotion.matches ? "instant" : "smooth" });
-      $("#activeTakeStop").focus({ preventScroll: true });
-    };
+      if (event.currentTarget === $("#songHear")) {
+        $("#bellRack").scrollIntoView({ block: "start", behavior: reducedMotion.matches ? "instant" : "smooth" });
+        $("#rackDemo").focus({ preventScroll: true });
+      }
+    }
+    $("#songHear").onclick = $("#rackDemo").onclick = playDemo;
     $("#songStop").onclick = () => {
       cancelPlayback();
       resetSong();
@@ -506,6 +494,7 @@
       $("#songStart").focus();
     };
     $("#recordToggle").onclick = () => {
+      stopPreview();
       cancelPlayback();
       resetSong();
       if (recording.active) {
@@ -551,6 +540,7 @@
       bellButtons[featured].buttons[0].focus();
     };
     $("#rackReset").onclick = () => {
+      stopPreview();
       cancelPlayback();
       stopGroup(rackVoices);
       bellTimers.forEach(clearTimeout);
@@ -560,9 +550,7 @@
       });
       resetSong();
       Object.assign(recording, { notes: [], active: false, playback: -1, message: "recordWait" });
-      rack.touched.clear();
-      rack.tiers.clear();
-      Object.assign(rack, { open: false, guess: null, message: "", last: null });
+      rack.last = null;
       $("#songPanel").open = $("#recordPanel").open = false;
       $("#notation").open = false;
       renderRack();
@@ -571,25 +559,15 @@
   }
 
   // Cross-sections and modes. The rotating pair is degenerate in the ideal round rim.
-  const mode = { shape: "almond", spot: null, seen: new Set(), roundSeen: new Set(), guess: null, frame: 0, start: 0 };
+  const mode = { shape: "almond", spot: 0, frame: 0, start: 0, interacted: false };
   const modeText = {
     almondName: o("Almond-shaped rim.", "杏仁形钟口。"),
     roundName: o("Round rim.", "圆形钟口。"),
-    wait: o("Now try the other spot. The hollow dots mark places that stay still.", "再试另一处。空心点标出几乎不动的位置。"),
-    almond: o("The still points shifted. The rim bends more easily one way, so that pattern vibrates slower.", "空心点换了位置。钟口沿一个方向更容易变形，那种振动就更慢。"),
-    round: o("★ Same pitch. The two patterns bend this ideal round rim equally easily.", "★ 音高相同。理想圆口沿这两个方向同样容易变形。"),
-    roundSurprise: o("Surprise! Both are the same pitch. This ideal round rim flexes equally in both directions.", "没想到吧！两处音高相同。理想圆口在两个方向上的振动一样快。"),
-    switch: o("Tap both spots on this rim.", "在这个钟口上，两处都敲一敲。"),
-    waveStart: o("Start with a soft tap.", "先轻轻敲一下。"),
-    waveSoft: o("Here’s the soft tap. Take a guess before trying a firm tap.", "这是轻敲的波形。先猜一猜，再试着重敲。"),
-    waveTaller: o("★ You spotted it! The peaks are twice as tall. The pitch stays the same.", "★ 猜对了！波峰的高度变成两倍，音高没变。"),
-    waveCloser: o("Look at the spacing. It stayed the same. The peaks are twice as tall.", "看看间距，它没变。波峰的高度变成两倍。"),
-    waveGuess: o("Prediction set. Try a firm tap.", "猜好了。重敲试试。"),
-    waveBoth: o("The solid line shows your soft tap. Compare it with the dashed firm tap.", "实线是轻敲的波形，虚线是重敲的。比一比。")
+    almond: o("The center and side favor different pitches.", "正鼓和侧鼓各有一个更明显的音高。"),
+    round: o("Both spots give the same pitch in this ideal round rim.", "在这个理想圆口上，两处敲出的音高相同。")
   };
   const modeHz = bells[featured].map(midiHz);
   const modeFrequency = () => mode.shape === "round" ? modeHz[0] : modeHz[mode.spot];
-  let waveTap = 0, waveRevealed = false, waveGuess = null;
   function modePoint(angle, displacement = 0) {
     const x = Math.cos(angle), y = Math.sin(angle);
     // The almond outline is the overlap of two offset circles.
@@ -597,7 +575,7 @@
     return [180 + (radius + displacement) * x, 126 + (radius + displacement) * y];
   }
   function modePath(phase, amplitude) {
-    const orientation = Math.PI / 2 - (mode.spot || 0) * Math.PI / 4;
+    const orientation = Math.PI / 2 - mode.spot * Math.PI / 4;
     return Array.from({ length: 96 }, (_, i) => {
       const angle = i / 96 * 2 * Math.PI;
       const distance = amplitude * Math.cos(2 * (angle - orientation)) * phase;
@@ -607,11 +585,6 @@
   }
   function drawMode(phase = 1, amplitude = 10) {
     $("#modeBase").setAttribute("d", modePath(0, 0));
-    show("#modeRing", mode.spot !== null);
-    show("#modeGhost", mode.spot !== null);
-    show("#modeNodes", mode.spot !== null);
-    show("#modeStrike", mode.spot !== null);
-    if (mode.spot === null) return;
     $("#modeRing").setAttribute("d", modePath(phase, amplitude));
     $("#modeGhost").setAttribute("d", modePath(-1, 10));
     const orientation = Math.PI / 2 - mode.spot * Math.PI / 4;
@@ -634,59 +607,44 @@
     $("#modeRing").setAttribute("d", modePath(1, displacement * (1 - settle) + 10 * settle));
     mode.frame = requestAnimationFrame(animateMode);
   }
-  function modeNote(shape, spot, heard = true) {
+  function modeNote(shape, spot) {
     const hz = fixed(shape === "round" ? modeHz[0] : modeHz[spot]);
-    return o(`${strikeNames[spot].en} · ${heard ? hz + " Hz" : "—"}`,
-      `${strikeNames[spot].zh} · ${heard ? hz + " 赫兹" : "—"}`);
+    return o(`${strikeNames[spot].en} · ${hz} Hz`, `${strikeNames[spot].zh} · ${hz} 赫兹`);
   }
   function renderMode() {
-    const heard = mode.shape === "round" ? mode.roundSeen : mode.seen;
-    show("#modePair", heard.size > 0);
     put("#rimName", modeText[`${mode.shape}Name`]);
-    [0, 1].forEach(spot => put(spot === 0 ? "#rimCenter" : "#rimSide", modeNote(mode.shape, spot, heard.has(spot))));
-    show("#modeCompare", mode.seen.size === 2 && (mode.shape === "almond" || mode.roundSeen.size === 2));
-    show("#shapeGuess", !mode.guess);
-    show("#shapeButtons", !!mode.guess);
-    show("#shapeAlmond", mode.roundSeen.size === 2);
-    show("#modeGloss", mode.seen.size >= 1);
-    show("#modeReset", mode.seen.size >= 1);
-    const triedBoth = heard.size === 2;
-    const why = mode.spot === null ? modeText.switch : triedBoth ?
-      modeText[mode.shape === "round" && mode.guess === "different" ? "roundSurprise" : mode.shape] : modeText.wait;
-    put("#modeWhy", mode.guess || mode.spot !== null ? why : "");
-    $$("#shapeGuess button").forEach(button => pressed(button, button.dataset.guess === mode.guess));
+    put("#rimCenter", modeNote(mode.shape, 0));
+    put("#rimSide", modeNote(mode.shape, 1));
+    put("#modeWhy", modeText[mode.shape]);
+    pressed($("#modeCenter"), mode.spot === 0);
+    pressed($("#modeSide"), mode.spot === 1);
     pressed($("#shapeRound"), mode.shape === "round");
     pressed($("#shapeAlmond"), mode.shape === "almond");
     drawMode();
   }
-  function strikeMode(spot) {
-    mode.spot = spot;
-    (mode.shape === "almond" ? mode.seen : mode.roundSeen).add(spot);
-    sound(modeFrequency(), bellPartials, mode.shape === "round" ? 2.2 : 1.25, 1, "rim");
+  function moveRim() {
     cancelAnimationFrame(mode.frame);
-    renderMode();
     if (!reducedMotion.matches) {
       mode.start = performance.now();
       mode.frame = requestAnimationFrame(animateMode);
     }
   }
+  function strikeMode(spot) {
+    mode.spot = spot;
+    mode.interacted = true;
+    sound(modeFrequency(), bellPartials, mode.shape === "round" ? 2.2 : 1.25, 1, "rim");
+    renderMode();
+    moveRim();
+  }
+  const strengthText = strength => o(`${strength}%`, `${strength}%`);
   function drawWave() {
+    const strength = $("#tapStrength").valueAsNumber;
     const curve = amplitude => Array.from({ length: 161 }, (_, i) =>
       `${i ? "L" : "M"}${i * 2},${(58 - amplitude * Math.sin(i / 20 * Math.PI)).toFixed(1)}`).join(" ");
-    $("#waveLine").setAttribute("d", curve(waveTap === 2 ? 37 : waveTap === 1 ? 18.5 : 0));
-    $("#waveBaseline").setAttribute("d", curve(waveTap === 1 ? 37 : 18.5));
-    show("#waveBaseline", waveRevealed);
-    show("#waveQuestion", waveTap === 1 && !waveGuess);
-    show("#waveGuess", waveTap === 1 && !waveGuess && !waveRevealed);
-    show("#firmTap", !!waveGuess);
-    show("#waveReset", waveTap !== 0);
-    pressed($("#softTap"), waveTap === 1);
-    pressed($("#firmTap"), waveTap === 2);
-    const feedback = waveTap === 0 ? "waveStart" :
-      waveTap === 1 ? (waveRevealed ? "waveBoth" : waveGuess ? "waveGuess" : "waveSoft") :
-        (waveGuess === "taller" ? "waveTaller" : "waveCloser");
-    put("#waveRead", modeText[feedback]);
-    show("#waveWhy", waveRevealed);
+    $("#waveLine").setAttribute("d", curve(18.5 * strength / 100));
+    $("#waveBaseline").setAttribute("d", curve(18.5));
+    put("#strengthValue", strengthText(strength));
+    $("#tapStrength").setAttribute("aria-valuetext", L(strengthText(strength)));
   }
   function setupMode() {
     $("#modeCenter").onclick = () => strikeMode(0);
@@ -694,52 +652,35 @@
     $("#modeReset").onclick = () => {
       cancelAnimationFrame(mode.frame);
       stopGroup("rim");
-      Object.assign(mode, { shape: "almond", spot: null, guess: null });
-      mode.seen.clear();
-      mode.roundSeen.clear();
+      Object.assign(mode, { shape: "almond", spot: 0, interacted: true });
       renderMode();
       $("#modeCenter").focus();
     };
-    $$("#shapeGuess button").forEach(button => {
-      button.onclick = () => {
-        mode.guess = button.dataset.guess;
-        renderMode();
-        $("#shapeRound").focus();
-      };
-    });
     [["#shapeRound", "round"], ["#shapeAlmond", "almond"]].forEach(([id, shape]) => {
-      $(id).onclick = event => {
-        if (mode.shape === shape) return;
-        cancelAnimationFrame(mode.frame);
-        Object.assign(mode, { shape, spot: null });
-        renderMode();
-        if (event.detail === 0 || !$(id).getClientRects().length) $("#modeCenter").focus();
-      };
-    });
-    $$("#waveGuess button").forEach(button => {
-      button.onclick = () => {
-        waveGuess = button.dataset.guess;
-        drawWave();
-        $("#firmTap").focus();
-      };
-    });
-    [["#softTap", 1], ["#firmTap", 2]].forEach(([id, level]) => {
       $(id).onclick = () => {
-        waveTap = level;
-        if (level === 2) waveRevealed = true;
-        stopGroup("wave");
-        sound(modeHz[0], bellPartials, 1.15, level * .36, "wave");
-        drawWave();
+        if (mode.shape === shape) return;
+        stopGroup("rim");
+        Object.assign(mode, { shape, interacted: true });
+        renderMode();
+        moveRim();
       };
     });
-    $("#waveReset").onclick = () => {
+    onFirstView($("#modeSvg"), () => {
+      if (!mode.interacted) moveRim();
+    });
+    $("#tapStrength").oninput = drawWave;
+    function playTap() {
       stopGroup("wave");
-      waveTap = 0;
-      waveGuess = null;
-      waveRevealed = false;
-      drawWave();
-      $("#softTap").focus();
-    };
+      sound(modeHz[0], bellPartials, 1.15, $("#tapStrength").valueAsNumber * .0036, "wave");
+    }
+    $("#hearTap").onclick = playTap;
+    [["#softTap", 100], ["#firmTap", 200]].forEach(([id, strength]) => {
+      $(id).onclick = () => {
+        $("#tapStrength").value = strength;
+        drawWave();
+        playTap();
+      };
+    });
   }
   const degrees = [
     { step: 0, name: o("Gong", "宫"), number: 1 },
@@ -763,56 +704,34 @@
   }
   const stringHz = length => midiHz(60) * stringStart / length;
   const tuning = {
-    step: 0, shown: 0, plucked: false, guessed: null, built: 5, key: null,
-    compared: "", heardBoth: false, compareGuess: null, previous: null, stringFrame: 0, melodyTimers: []
+    step: 0, length: stringStart, built: 5, key: 0, compared: "",
+    previous: null, stringFrame: 0, melodyTimers: [], interacted: false
   };
   const tuneText = {
-    start: o("Pluck a string about as long as a small guitar.", "拨一拨这根弦。它差不多有一把小吉他长。"),
-    predict: o("Shorter string. Higher or lower pitch?", "弦变短，音会更高还是更低？"),
-    test: o("Move the bridge to test your guess.", "移琴码，试试你猜得对不对。"),
-    build: o("Can you make five notes with the same string?", "一根弦能调出五个音吗？"),
-    short: o("Under the same tension, the shorter string vibrates faster. That makes its pitch higher.", "弦拉得一样紧时，较短的弦振动更快，音更高。"),
-    shortHigher: o("★ You called it! The shorter string vibrates faster and sounds higher.", "★ 猜对了！弦变短，振动更快，音就升高。"),
-    shortLower: o("The pitch went up. The shorter string fits more vibrations into each second.", "音升高了。弦缩短后，每秒振动次数变多。"),
-    long: o("Adding a third makes the string longer and its pitch lower.", "弦长加上三分之一，音就降低。"),
-    five: o("★ Five pitches built! Play them like a five-note game jingle.", "★ 五音齐了！用它们拨一段游戏开场曲吧。"),
-    rule: o("Taking away or adding a third is the thirds rule.", "弦长减去或加上三分之一，这叫三分损益法。"),
-    first: o("Shorten by a third", "减去三分之一"),
-    add: o("Lengthen by a third", "加上三分之一"),
+    restart: o("Return to 81 cm", "回到 81 厘米"),
     pianoHint: o("★ All twelve! The original bells also cover twelve pitches in their middle range.", "★ 十二律齐了！曾侯乙编钟的中间音区也能奏齐十二个半音。"),
     ancient: o("Playing the thirds-rule pitch.", "正在播放三分损益律的音。"),
     piano: o("Playing the equal-tempered pitch.", "正在播放十二平均律的音。"),
     both: o("The sound pulses. The two pitches are slightly apart.", "声音忽强忽弱。两个音的音高略有差别。"),
-    bothSteady: o("See the little dips? The two pitches are slightly apart, so the sound pulses.", "看到曲线的起伏了吗？音高略有差别，声音就会忽强忽弱。"),
-    bothPulse: o("★ You found the pulse! The pitches are slightly apart.", "★ 猜对了！两个音的音高略有差别，所以声音有起伏。"),
-    unison: o("The sound stays steady. Both tunings start at the same C.", "声音没有起伏。两种定音方法都从同一个 C 音开始。"),
-    unisonPulse: o("Try another key. Both tunings start at this same C, so there’s no pulse.", "换个键试试。两种定音方法的 C 音一样，所以声音没有起伏。"),
-    compareReady: o("Prediction set. Play the two pitches together.", "猜好了。把两个音一起播放。"),
-    choosePitch: o("Play any available key to pick a pitch.", "任选一个可拨的琴键，听听音高。")
+    unison: o("The sound stays steady. Both tunings start at the same C.", "声音没有起伏。两种定音方法都从同一个 C 音开始。")
   };
   const degreeLabel = note => o(`${note.name.en} · ${note.number}`, `${note.name.zh} · ${note.number}`);
-  function tuneLength(step) {
-    const length = stringLengths[step];
-    const degree = degrees.find(item => item.step === step).name;
-    return o(`${degree.en} · ${length} cm · ${fixed(stringHz(length))} Hz`, `${degree.zh} · ${length} 厘米 · ${fixed(stringHz(length))} 赫兹`);
-  }
+  const lengthText = length => o(`${length} cm`, `${length} 厘米`);
+  const stringPitch = length => o(`${fixed(stringHz(length))} Hz`, `${fixed(stringHz(length))} 赫兹`);
+  const bridgeX = length => 46 + 246 * length / stringStart;
   function drawString(wave = 0) {
-    const x = 46 + 246 * stringLengths[tuning.shown] / stringStart;
+    const x = bridgeX(tuning.length);
     $("#stringBridge").setAttribute("transform", `translate(${x},0)`);
     $("#activeString").setAttribute("d", `M46 86Q${(46 + x) / 2} ${86 + wave} ${x} 86`);
   }
   function drawPreviousString() {
-    const step = tuning.previous;
-    show("#previousString", step !== null);
-    if (step !== null) {
-      const x = 46 + 246 * stringLengths[step] / stringStart;
+    show("#previousString", tuning.previous !== null);
+    if (tuning.previous !== null) {
+      const x = bridgeX(tuning.previous);
       $("#previousString").setAttribute("d", `M46 99H${x}V91`);
     }
   }
-  function pluckString(step) {
-    tuning.shown = step;
-    $("#stringSvg").setAttribute("data-plucked", "");
-    sound(stringHz(stringLengths[step]), pluckPartials, 1.08, 1, "string");
+  function vibrateString() {
     cancelAnimationFrame(tuning.stringFrame);
     drawString(reducedMotion.matches ? 0 : 10);
     if (!reducedMotion.matches) {
@@ -825,29 +744,26 @@
       };
       tuning.stringFrame = requestAnimationFrame(animate);
     }
+  }
+  function pluckString(length = tuning.length) {
+    tuning.interacted = true;
+    if (length !== tuning.length) tuning.previous = tuning.length;
+    tuning.length = length;
+    sound(stringHz(length), pluckPartials, 1.08, 1, "string");
+    vibrateString();
     renderTuning();
   }
   function renderTuning() {
-    const step = tuning.step;
+    const { step, length } = tuning;
     drawPreviousString();
-    show("#tuneGuess", tuning.plucked && step === 0 && !tuning.guessed);
-    show("#tuneReset", tuning.plucked);
-    show("#tuneStep", !!tuning.guessed && step < 4);
-    show("#pluck", step === 0);
-    show("#scaleTray", step === 4);
-    show("#hearFive", step === 4);
-    show("#fiveWhy", step === 4);
-    show("#pianoPanel", step === 4);
-    put("#tuneQuestion", tuneText[!tuning.plucked ? "start" : step === 0 ? (tuning.guessed ? "test" : "predict") :
-      step < 4 ? "build" : "rule"]);
-    put("#tuneRead", tuning.plucked ? tuneLength(tuning.shown) : "");
-    put("#tuneStep", tuneText[step % 2 ? "add" : "first"]);
-    const firstResult = tuning.guessed === "higher" ? "shortHigher" : "shortLower";
-    const why = ["", firstResult, "long", "short", "five"][step];
-    put("#tuneWhy", tuneText[why]);
+    $("#stringLength").value = length;
+    $("#stringLength").setAttribute("aria-valuetext", L(lengthText(length)));
+    put("#lengthValue", lengthText(length));
+    put("#tuneRead", stringPitch(length));
+    put("#tuneStep", step === 4 ? tuneText.restart : bridgeStep(step + 1));
     $$("#fiveNotes button").forEach(button => {
       const note = degrees[+button.dataset.degree];
-      pressed(button, note.step === tuning.shown);
+      pressed(button, stringLengths[note.step] === length);
       put(`#fiveNotes [data-degree="${button.dataset.degree}"]`, degreeLabel(note));
     });
   }
@@ -858,6 +774,12 @@
   }
   function pitchCount(count) {
     return o(`${count} of 12 pitches tuned.`, `已调出 ${count} 个音，共 12 个。`);
+  }
+  function bridgeStep(step) {
+    const from = stringLengths[step - 1];
+    const to = stringLengths[step];
+    const move = to < from ? "−⅓" : "+⅓";
+    return o(`${from} → ${to} cm (${move})`, `${from} → ${to} 厘米（${move}）`);
   }
   function twelveMove(step) {
     const from = fixed(stringLengths[step - 1]);
@@ -887,19 +809,14 @@
   }
   function renderPiano() {
     const count = tuning.built;
-    show("#twelveStep", count < 12);
+    $("#twelveStep").disabled = count === 12;
     put("#twelveStatus", count === 12 ? tuneText.pianoHint : pitchCount(count));
     put("#twelveMove", count > 5 ? twelveMove(count - 1) : "");
     const key = tuning.key;
-    show("#comparePanel", key !== null);
-    show("#pianoReset", key !== null || count > 5);
-    show("#compareGuess", !tuning.heardBoth && !tuning.compareGuess);
-    show("#hearBoth", !!tuning.compareGuess);
-    show("#beatFigure", tuning.heardBoth);
-    show("#compareDetails", tuning.heardBoth);
-    put("#pianoNote", key === null ? tuneText.choosePitch : pianoNote(key));
-    put("#compareRead", key === null ? "" : deltaText(key));
-    put("#compareSound", tuneText[tuning.compared || (tuning.compareGuess ? "compareReady" : "")]);
+    drawBeat(key);
+    put("#pianoNote", pianoNote(key));
+    put("#compareRead", deltaText(key));
+    put("#compareSound", tuneText[tuning.compared || (key === 0 ? "unison" : "both")]);
     $$("#pianoKeys button").forEach(button => {
       const buttonKey = +button.dataset.key;
       label(button, pianoNote(buttonKey));
@@ -916,10 +833,7 @@
       const tone = [[1, .12, 1]];
       sound(thirdsHz, tone, .6, 1, "compare", 2);
       if (key !== 0) sound(pianoHz, tone, .6, 1, "compare", 2);
-      tuning.heardBoth = true;
-      tuning.compared = key === 0 ? (tuning.compareGuess === "pulse" ? "unisonPulse" : "unison") :
-        ({ steady: "bothSteady", pulse: "bothPulse" }[tuning.compareGuess] || "both");
-      drawBeat(key);
+      tuning.compared = "";
     } else {
       sound(kind === "ancient" ? thirdsHz : pianoHz, kind === "ancient" ? pluckPartials : pianoPartials, 1.65, 1, "compare");
       tuning.compared = kind;
@@ -927,10 +841,7 @@
     renderPiano();
   }
   function pickPitch(key) {
-    if (key !== tuning.key) {
-      Object.assign(tuning, { key, heardBoth: false, compareGuess: null });
-      $("#compareDetails").open = false;
-    }
+    tuning.key = key;
     tuning.compared = "ancient";
     stopGroup("compare");
     sound(stringHz(stringLengths[pitchClasses.indexOf(key)]), pluckPartials, 1.1, 1, "compare");
@@ -948,12 +859,17 @@
     $("#pianoKeys").append(button);
   }
   function setupTuning() {
-    $$("#tuneGuess button").forEach(button => {
-      button.onclick = () => {
-        tuning.guessed = button.dataset.guess;
-        renderTuning();
-        $("#tuneStep").focus();
-      };
+    $("#stringLength").oninput = event => {
+      stopFive();
+      cancelAnimationFrame(tuning.stringFrame);
+      tuning.interacted = true;
+      tuning.previous = tuning.length;
+      tuning.length = event.currentTarget.valueAsNumber;
+      drawString();
+      renderTuning();
+    };
+    onFirstView($("#stringSvg"), () => {
+      if (!tuning.interacted) vibrateString();
     });
     degrees.forEach((note, index) => {
       const button = document.createElement("button");
@@ -962,46 +878,34 @@
       button.dataset.degree = index;
       button.onclick = () => {
         stopFive();
-        tuning.previous = tuning.shown;
-        pluckString(note.step);
+        pluckString(stringLengths[note.step]);
       };
       $("#fiveNotes").append(button);
     });
     $("#pluck").onclick = () => {
       stopFive();
-      tuning.plucked = true;
-      pluckString(tuning.shown);
+      pluckString();
     };
     $("#tuneStep").onclick = () => {
       stopFive();
-      tuning.previous = tuning.shown;
-      tuning.step++;
-      pluckString(tuning.step);
-      if (tuning.step === 4) $("#hearFive").focus({ preventScroll: true });
+      tuning.step = (tuning.step + 1) % degrees.length;
+      pluckString(stringLengths[tuning.step]);
     };
     $("#tuneReset").onclick = () => {
       stopFive();
-      stopGroup("compare");
       cancelAnimationFrame(tuning.stringFrame);
       Object.assign(tuning, {
-        step: 0, shown: 0, plucked: false, guessed: null, built: 5, key: null,
-        compared: "", heardBoth: false, compareGuess: null, previous: null
+        step: 0, length: stringStart, previous: null, interacted: true
       });
-      $("#pianoPanel").open = false;
-      $("#comparePanel").open = false;
-      $("#compareDetails").open = false;
-      $("#stringSvg").removeAttribute("data-plucked");
       drawString();
       renderTuning();
-      renderPiano();
       $("#pluck").focus();
     };
     $("#hearFive").onclick = () => {
       stopFive();
       if (!muted) initAudio();
       tuning.melodyTimers = degrees.map((note, index) => setTimeout(() => {
-        tuning.previous = tuning.shown;
-        pluckString(note.step);
+        pluckString(stringLengths[note.step]);
       }, index * 310));
     };
     const whites = [0, 2, 4, 5, 7, 9, 11];
@@ -1014,60 +918,41 @@
     };
     $("#pianoReset").onclick = () => {
       stopGroup("compare");
-      Object.assign(tuning, { built: 5, key: null, compared: "", heardBoth: false, compareGuess: null });
+      Object.assign(tuning, { built: 5, key: 0, compared: "" });
       $("#comparePanel").open = false;
       $("#compareDetails").open = false;
       renderPiano();
       $("#twelveStep").focus();
     };
-    $$("#compareGuess button").forEach(button => {
-      button.onclick = () => {
-        tuning.compareGuess = button.dataset.guess;
-        tuning.compared = "";
-        renderPiano();
-        $("#hearBoth").focus();
-      };
-    });
     [["#hearAncient", "ancient"], ["#hearPiano", "piano"], ["#hearBoth", "both"]].forEach(([id, kind]) => {
       $(id).onclick = () => compareTuning(kind);
     });
   }
 
   const history = {
-    start: [
-      o("Can you find all three clues?", "你能找齐三条线索吗？"),
-      o("Pick the clue you’d look for first in the museum.", "如果你就在展厅，会先看哪条线索？")
-    ],
     dig: [
-      o("1978 · Suizhou, Hubei", "1978 年 · 湖北随州"),
-      o("Archaeologists found 65 bells in the tomb of Marquis Yi of Zeng.", "考古人员在曾侯乙墓出土了 65 件钟。"),
-      o("A bell from the king of Chu bears the date 433 BCE. That dates the burial to around then, early in the Warring States period.", "楚王赠送的钟，刻着相当于公元前 433 年的纪年。墓葬大约在那时，属于战国早期。")
+      o("Three tiers around a corner", "拐角处的三层钟架"),
+      o("The rack turns at a right angle. Smaller bells hang above larger ones.", "钟架拐了一个直角。小钟挂在上方，大钟挂在下方。"),
+      o("Players reached the large, low bells with long wooden poles.", "演奏者用长木棒敲下面发低音的大钟。")
     ],
     cast: [
-      o("About 2.6 metric tons of bells", "钟体总重约 2.6 吨"),
-      o("The bells weigh about as much as two small cars. Makers cast them by pouring melted bronze into molds.", "这些钟约有两辆小汽车那么重。工匠把熔化的青铜倒进模具，铸成钟。"),
-      o("The shape and thickness affect how each bell flexes and rings.", "钟体的形状和厚度会影响钟的振动和声音。")
+      o("Bronze shaped in a mold", "用模具铸出的青铜钟"),
+      o("Bronze is a metal mixture, mainly copper and tin. Makers poured it into molds to cast the bells.", "青铜主要由铜和锡混合而成。工匠把熔化的青铜倒进模具，铸成钟。"),
+      o("Together, the bells weigh about 2.6 metric tons.", "这些钟加起来重约 2.6 吨。")
     ],
     words: [
       o("Notes written in bronze", "刻在青铜上的乐音"),
-      o("The bells, rack, and hooks carry 3,755 characters. Some inscriptions name pitches and show how they relate.", "编钟、钟架和挂钩上共有 3755 个字。有些铭文记下音名和音高之间的关系。"),
-      o("These pitch labels work a little like note names on a music app.", "这些音名有点像音乐软件上的音符标签。")
+      o("The set carries 3,755 written characters. Look for rows of writing on the bronze.", "整套编钟共有 3755 个字。看看青铜表面成行的文字。"),
+      o("Some of these markings work like note labels in a music app.", "有些铭文就像音乐软件里的音符标签。")
     ]
   };
-  let historyPick = null;
-  const historySeen = new Set();
-  const historyProgress = count => count === 3 ?
-    o("★ All three clues found!", "★ 三条线索都找齐了！") :
-    o(`${count} of 3 clues found.`, `已找到 ${count} 条线索，共 3 条。`);
+  let historyPick = "dig";
   function renderHistory() {
-    const items = history[historyPick || "start"];
+    const items = history[historyPick];
     ["#historyName", "#historyText", "#historyMore"].forEach((id, i) => put(id, items[i] || ""));
     $$("#historyChoices button").forEach(button => {
       pressed(button, button.dataset.history === historyPick);
-      button.toggleAttribute("data-found", historySeen.has(button.dataset.history));
     });
-    put("#historyProgress", historySeen.size ? historyProgress(historySeen.size) : "");
-    show("#historyReset", historySeen.size > 0);
   }
   const quiz = [
     {
@@ -1119,7 +1004,6 @@
     });
     label($("#songScore"), o("Jasmine Flower note sequence", "《茉莉花》的音符顺序"));
     label($("#takeScore"), o("Recorded note sequence", "录下的音符顺序"));
-    label($("#historyChoices"), o("Museum clues", "博物馆线索"));
     const theme = $(".lab-theme");
     if (theme) {
       theme.title = L(Lab.UI.theme);
@@ -1149,17 +1033,19 @@
     "课外拓展 · 中国传统乐器、战国文化与声音。");
   function setupReadAloud() {
     const states = [
-      ...Object.values(rackText), ...Object.values(rackPrompts), ...Object.values(modeText), ...Object.values(tuneText),
+      ...Object.values(rackText), ...Object.values(modeText), ...Object.values(tuneText),
       ...Object.values(history).flat(), ...strikeMarks, curriculum,
       ...$$(".bz [data-nav]").map(el => o(el.dataset.nav, el.dataset.navZh)),
-      ...Array.from({ length: 3 }, (_, i) => historyProgress(i + 1)),
       ...Array.from({ length: 25 }, (_, i) => recordingCount(i)),
       ...Array.from({ length: melody.length }, (_, i) => songCount(i)),
-      ...[0, 1].flatMap(spot => [pairNote(spot, false), pairNote(spot, true), modeNote("almond", spot, false)]),
+      ...[0, 1].map(pairNote),
       ...bells.flatMap((pair, index) => pair.flatMap((midi, spot) => [readNote(midi), bellLabel(index, spot)])),
       ...melody.map(({ index, spot }) => nextBellLabel(index, spot)),
       ...["almond", "round"].flatMap(shape => strikeNames.map((_, spot) => modeNote(shape, spot))),
-      ...degrees.flatMap((note, index) => [tuneLength(index), degreeLabel(note)]),
+      ...degrees.map(degreeLabel),
+      ...Array.from({ length: 41 }, (_, i) => [lengthText(41 + i), stringPitch(41 + i)]).flat(),
+      ...Array.from({ length: 101 }, (_, i) => strengthText(100 + i)),
+      ...Array.from({ length: 4 }, (_, i) => bridgeStep(i + 1)),
       ...pitchClasses.flatMap(key => [pianoNote(key), deltaText(key), o(pitchNames[key], pitchNames[key])]),
       ...[...new Set(bells.flat())].map(midi => o(noteName(midi), noteName(midi))),
       ...Array.from({ length: 7 }, (_, i) => pitchCount(i + 5)),
@@ -1167,6 +1053,7 @@
     ];
     // Shared read-aloud handles visible blocks. Register texts for states and panels that start hidden.
     const staticText = $$(":is(.bz, .bz-hero) :is([data-zh], [data-zh-html])").flatMap(el => {
+      if (el.closest("[data-noread]")) return [];
       if (!el.dataset.zhHtml) return bi(o(el.dataset.en ?? el.textContent, el.dataset.zh));
       const template = document.createElement("template");
       template.innerHTML = el.dataset.zhHtml;
@@ -1194,7 +1081,7 @@
       return [[plain, lang], [sharp, lang]].filter(([part]) => part !== text);
     });
     const rimCaptions = [modeText.almondName, modeText.roundName].flatMap(name => {
-      const caption = $("#modeSvg + figcaption span");
+      const caption = $("#rimName + span");
       return bi(o(`${name.en} ${caption.dataset.en ?? caption.textContent}`, `${name.zh} ${caption.dataset.zh}`));
     });
     Lab.readAll(() => [...rows, ...spokenRows, ...rimCaptions]);
@@ -1211,16 +1098,9 @@
     $$("#historyChoices button").forEach(button => {
       button.onclick = () => {
         historyPick = button.dataset.history;
-        historySeen.add(historyPick);
         renderHistory();
       };
     });
-    $("#historyReset").onclick = () => {
-      historyPick = null;
-      historySeen.clear();
-      renderHistory();
-      $("#historyChoices button").focus();
-    };
     Lab.quiz($("#quiz"), quiz, { count: quiz.length });
     $("#quiz .qtext").tabIndex = -1;
     $("#quiz .qtext").setAttribute("role", "heading");

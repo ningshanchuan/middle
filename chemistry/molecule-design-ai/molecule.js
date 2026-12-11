@@ -4,9 +4,14 @@
   const o = (en, zh) => ({en, zh});
   const L = Lab.L;
   const messages = {
-    opening: o('', ''),
-    hydrogen: o('Hydrogen already has its one bond. Can you spot the open slot?', '氢已经有一根键了。你能找到空位吗？'),
-    water: o('You made water! Oxygen has two bonds. Each hydrogen has one.', '拼出水分子了！氧有两根键，每颗氢各有一根。'),
+    opening: o('Water has two bonds and a bend.', '水分子有两根键，呈弯曲形。'),
+    vacant: o('Add a hydrogen at the dotted slot.', '在虚线圈处接上一颗氢原子。'),
+    water: o('Water is back together. Turn it to see the bend.', '水分子搭好了。转一转，看看它的弯曲形状。'),
+    removeHydrogen: o('Lift off a hydrogen', '取下一颗氢原子'),
+    addHydrogen: o('Add the hydrogen', '接上氢原子'),
+    showWater: o('Return to water', '回到水分子'),
+    pause: o('Pause rotation', '暂停转动'),
+    play: o('Start rotation', '开始转动'),
     full: o('That bond needs more open slots. Try a lower bond order or another anchor.', '空位不够。试试少用几根棍，或换一个连接点。'),
     limit: o('The model holds up to 12 atoms. Undo an addition or choose another starting point.', '模型最多容纳 12 个原子。撤销一步，或换一个起点。'),
     complete: o('Every slot is filled! Turn the model to see its shape.', '空位都填满了！转动模型，看看它的形状。'),
@@ -15,9 +20,9 @@
     removed: o('Last addition undone. Check the slots before you rebuild.', '已撤销上一次添加。再搭之前看看空位。'),
     start: o('Tap or drag an atom to fill a dotted slot.', '点选或拖动一种原子，把它接到虚线圈上。'),
     filled: o('This anchor is full. Choose another starting point to keep building.', '这个连接点没有空位了。试试换一个起点继续搭。'),
-    challenge: o('Can you fill all four carbon slots with just two oxygens? Pick a bond and try.', '只用两颗氧原子，能填满碳的四个空位吗？选一种化学键试试看。'),
-    waterCaption: o('Which ball can take another stick? Rotate the model with a drag or the arrow keys.', '哪颗球还能接上一根棍？拖动模型或按方向键转一转。'),
-    doneCaption: o('Drag or press the arrow keys to see the molecule from another side.', '拖动模型或按方向键，从不同角度看看分子。'),
+    challenge: o('Try forming two double bonds, one to each oxygen.', '试试用两根双键，分别接上两个氧原子。'),
+    waterCaption: o('Tap the dotted slot or drag hydrogen onto it.', '点一下虚线圈，或把氢原子拖进去。'),
+    doneCaption: o('Drag or use the arrow keys. Watch the angle between the hydrogen atoms.', '拖动模型或按方向键。留意两个氢原子之间的夹角。'),
     benchCaption: o('Tap a ball to choose where new atoms attach. Dotted circles mark its open slots.', '点一颗球来选择连接点。虚线圈标出它的空位。'),
     selected: o('Anchor selected. Add an atom where a dotted spot appears.', '连接点已选好。有虚线圈的地方可以接原子。'),
     noSlots: o('This atom is full. Try another anchor.', '这颗原子没有空位了。换个连接点试试。'),
@@ -46,9 +51,53 @@
   const canvas = $('#molecule');
   const context = canvas.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let atoms, anchor, goalDone, building, feedback, history, yaw, pitch, geometry, screenAtoms;
+  let atoms, anchor, waterMissing, building, feedback, history, yaw, pitch, geometry, screenAtoms, waterSlot;
   let drag = null;
-  let frame = 0;
+  let frame = 0, orbitFrame = 0, lastTick = 0, wasInView = false;
+  let orbiting = !reduced.matches;
+  const orbitButton = $('#orbit');
+  const waterPiece = $('#water-piece');
+  const workbench = $('#workbench');
+
+  function renderOrbit() {
+    orbitButton.setAttribute('aria-pressed',String(orbiting));
+    orbitButton.querySelector('span').textContent = orbiting ? 'Ⅱ' : '▶';
+    const label = L(orbiting ? messages.pause : messages.play);
+    orbitButton.setAttribute('aria-label',label);
+    orbitButton.title = label;
+  }
+  function stopOrbitFrame() {
+    cancelAnimationFrame(orbitFrame);
+    orbitFrame = lastTick = 0;
+  }
+  function orbit(now) {
+    if (lastTick) yaw += Math.min(now-lastTick,35)*.00048;
+    lastTick = now;
+    draw();
+    orbitFrame = requestAnimationFrame(orbit);
+  }
+  function updateOrbit() {
+    renderOrbit();
+    if (orbiting && wasInView && !document.hidden) {
+      if (!orbitFrame) orbitFrame = requestAnimationFrame(orbit);
+    } else stopOrbitFrame();
+  }
+  function pauseOrbit() {
+    orbiting = false;
+    updateOrbit();
+  }
+  orbitButton.onclick = () => {
+    cancelAnimationFrame(frame);
+    orbiting = !orbiting;
+    updateOrbit();
+  };
+  const orbitObserver = new IntersectionObserver(([entry]) => {
+    wasInView = entry.isIntersecting;
+    updateOrbit();
+  });
+  orbitObserver.observe(canvas);
+  reduced.addEventListener('change', () => { if (reduced.matches) pauseOrbit(); });
+  document.addEventListener('visibilitychange',updateOrbit);
 
   const dot = (a,b) => a.reduce((sum,n,i) => sum + n*b[i],0);
   const scale = (v,n) => v.map(c => c*n);
@@ -134,12 +183,12 @@
     ctx.clearRect(0,0,width,height);
     const {points,vacancies} = geometry;
     const anchorMarks = vacancies.filter(v => v.i === anchor);
-    const marks = goalDone || feedback === messages.hydrogen ? anchorMarks : [];
+    const marks = waterMissing || (building && workbench.open) ? anchorMarks : [];
     const fit = [...points, ...anchorMarks.map(v => v.point)];
     const center = [0,1,2].map(k => (Math.min(...fit.map(p => p[k])) + Math.max(...fit.map(p => p[k])))/2);
     const radius = Math.max(1.12,...fit.map(p => Math.hypot(...delta(p,center))));
-    const unit = Math.min(width*.41,(height-(building ? 126 : goalDone ? 104 : 74))/2)/(radius+.38);
-    const centerY = (height + (building ? 30 : goalDone ? 20 : 0))/2;
+    const unit = Math.min(width*.51,(height-48)*.56)/(radius+.38);
+    const centerY = height*.52;
     const yawX = [Math.cos(yaw),0,-Math.sin(yaw)], yawZ = [Math.sin(yaw),0,Math.cos(yaw)];
     function project(point) {
       const p = delta(point,center), z = dot(p,yawZ), y = p[1];
@@ -147,6 +196,7 @@
     }
     const ballRadius = i => atoms[i][0] === 'H' ? Math.max(13,unit*.227) : Math.max(16,unit*.326);
     screenAtoms = points.map((point,i) => [...project(point),ballRadius(i)]);
+    waterSlot = waterMissing && marks.length ? project(marks[0].point) : null;
     const drawables = [];
     function line(a,b,w,color,offset=0) {
       const dx = b[0]-a[0], dy = b[1]-a[1], length = Math.hypot(dx,dy) || 1;
@@ -182,16 +232,18 @@
     screenAtoms.forEach(([x,y,z],i) => drawables.push({z,paint() {
       const [symbol] = atoms[i], [shine,middle,edge] = elements[symbol].colors;
       const r = ballRadius(i);
-      if (i === anchor && building) {
+      if (i === anchor && building && workbench.open) {
         ctx.beginPath(); ctx.arc(x,y,r+5,0,2*Math.PI); ctx.lineWidth = 2; ctx.strokeStyle = '#a3efc5'; ctx.stroke();
       }
-      if (!goalDone && feedback === messages.hydrogen && symbol === 'H') {
-        ctx.beginPath(); ctx.arc(x,y,r+5,0,2*Math.PI); ctx.lineWidth = 2; ctx.strokeStyle = '#ffd8a5'; ctx.stroke();
-        ctx.setLineDash([3,4]); ctx.beginPath(); ctx.arc(x,y,r+9,0,2*Math.PI); ctx.stroke(); ctx.setLineDash([]);
-      }
       const fill = ctx.createRadialGradient(x-r*.33,y-r*.39,0,x,y,r);
-      fill.addColorStop(0,shine); fill.addColorStop(.59,middle); fill.addColorStop(1,edge);
-      ctx.beginPath(); ctx.arc(x,y,r,0,2*Math.PI); ctx.fillStyle = fill; ctx.fill();
+      fill.addColorStop(0,shine); fill.addColorStop(.52,middle); fill.addColorStop(1,edge);
+      ctx.beginPath(); ctx.arc(x,y,r,0,2*Math.PI);
+      ctx.fillStyle = fill;
+      ctx.shadowColor = symbol === 'O' ? '#ff845b55' : '#b9ffe14d';
+      ctx.shadowBlur = 21;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#f1fff545'; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = symbol === 'C' ? '#f1fff2' : '#172b23';
       ctx.font = `800 ${Math.max(14,Math.round(r*.76))}px system-ui`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -206,42 +258,39 @@
     const counts = {C:0,H:0,N:0,O:0};
     for (const [symbol] of atoms) counts[symbol]++;
     const {formula,mass} = composition(counts);
-    $('#formula').textContent = goalDone ? formula : '';
+    $('#formula').textContent = formula;
     $('#mass').textContent = L(massLabel(mass));
     $('#polarity').textContent = polarity();
     $('#build-feedback').textContent = L(feedback);
     $('#build-feedback').toggleAttribute('data-badge',[messages.water,messages.complete,messages.carbonDioxide].includes(feedback));
-    $('#metrics').hidden = !goalDone;
-    $('#water-step').hidden = goalDone;
-    $('#workbench').hidden = !goalDone;
-    $('#shape-note').hidden = !goalDone;
     const descriptions = atoms.map(([symbol],i) => L(atomDescription(symbol,i,openSlots(i))));
-    const editing = building && $('#workbench').open;
+    const editing = building && workbench.open;
     $('#scope-anchor').hidden = !editing;
     $('#scope-anchor').textContent = editing ? descriptions[anchor] : '';
-    $('#molecule-caption').textContent = L(editing ? messages.benchCaption : goalDone ? messages.doneCaption : messages.waterCaption);
+    $('#molecule-caption').textContent = L(editing ? messages.benchCaption : waterMissing ? messages.waterCaption : messages.doneCaption);
+    waterPiece.querySelector('[data-read]').textContent = L(building ? messages.showWater : waterMissing ? messages.addHydrogen : messages.removeHydrogen);
+    waterPiece.draggable = waterMissing;
     $('#anchor').replaceChildren(...descriptions.map((label,i) => new Option(label,i)));
     $('#anchor').value = anchor;
     $('#undo').disabled = !history.length;
-    canvas.setAttribute('aria-label',goalDone ? `${L(messages.view)}. ${formula}.` : L(messages.view));
+    canvas.setAttribute('aria-label', L(messages.view));
+    renderOrbit();
     draw();
   }
 
   function reset() {
-    atoms = [['O'],['H',0,1]];
-    yaw = -.29; pitch = -.21; anchor = 0; history = []; goalDone = false; building = false;
+    atoms = startingPoints.water.atoms.map(atom => [...atom]);
+    yaw = -.35; pitch = -.28; anchor = 0; history = []; waterMissing = false; building = false;
     feedback = messages.opening;
-    $('#workbench').open = false;
-    $('#shape-note').open = false;
+    workbench.open = false;
     $('#bond-tools').open = false;
-    $('#water-feedback-slot').append($('#build-feedback'));
     $('#preset').value = 'water';
     $('#order').value = '1';
     render();
   }
 
   function append(symbol) {
-    if (!building || !$('#workbench').open) return;
+    if (!building || !workbench.open) return;
     const order = $('#bond-tools').open ? Number($('#order').value) : 1;
     if (atoms.length >= 12) feedback = messages.limit;
     else if (order > openSlots(anchor) || order > elements[symbol].slots) feedback = messages.full;
@@ -256,11 +305,12 @@
   }
 
   function pick(i) {
-    if (!building || !$('#workbench').open) return;
+    if (!building || !workbench.open) return;
     anchor = i; feedback = openSlots(i) ? messages.selected : messages.noSlots; render();
   }
 
   function turn(amount, vertical = false) {
+    pauseOrbit();
     cancelAnimationFrame(frame);
     const origin = vertical ? pitch : yaw;
     const target = vertical ? Math.max(-1.5,Math.min(1.5,origin+amount)) : origin+amount;
@@ -279,14 +329,27 @@
     frame = requestAnimationFrame(animate);
   }
 
-  function tryWater(symbol, moveFocus = true) {
-    if (goalDone) return;
-    if (symbol === 'H') feedback = messages.hydrogen;
-    else { atoms.push(['H',0,1]); goalDone = true; feedback = messages.water; }
+  function addHydrogen() {
+    atoms.push(['H',0,1]);
+    waterMissing = false;
+    feedback = messages.water;
     render();
-    if (goalDone && moveFocus) $('#workbench summary').focus({preventScroll:true});
   }
-  document.querySelectorAll('[data-water]').forEach(button => button.onclick = () => tryWater(button.dataset.water));
+  waterPiece.onclick = () => {
+    pauseOrbit();
+    cancelAnimationFrame(frame);
+    if (building) { reset(); return; }
+    if (waterMissing) { addHydrogen(); return; }
+    atoms.pop();
+    waterMissing = true;
+    feedback = messages.vacant;
+    render();
+  };
+  waterPiece.ondragstart = e => {
+    if (!waterMissing) return;
+    e.dataTransfer.setData('text/plain','H');
+    e.dataTransfer.effectAllowed = 'copy';
+  };
   $('#turn-left').onclick = () => turn(-Math.PI/4);
   $('#turn-right').onclick = () => turn(Math.PI/4);
   canvas.onkeydown = e => {
@@ -295,21 +358,20 @@
     e.preventDefault();
     turn(...steps[e.key]);
   };
-  $('#reset-build').onclick = () => { cancelAnimationFrame(frame); reset(); $('[data-water="O"]').focus({preventScroll:true}); };
   function startFrom(value, introduction) {
     atoms = startingPoints[value].atoms.map(atom => [...atom]);
     anchor = 0; history = []; $('#preset').value = value;
     feedback = introduction ?? (openSlots(anchor) ? messages.start : messages.filled);
     render();
   }
-  $('#workbench').ontoggle = () => {
-    if ($('#workbench').open && goalDone) {
-      $('#bench-feedback-slot').append($('#build-feedback'));
-      if (!building) {
-        building = true;
-        startFrom('carbon');
-        return;
-      }
+  workbench.ontoggle = () => {
+    if (workbench.open && !building) {
+      pauseOrbit();
+      cancelAnimationFrame(frame);
+      waterMissing = false;
+      building = true;
+      startFrom('carbon');
+      return;
     }
     render();
   };
@@ -341,19 +403,31 @@
     return hits.filter(h => h.d <= h.r).sort((a,b) => b.z-a.z)[0]
       ?? hits.filter(h => h.d <= 22).sort((a,b) => a.d-b.d)[0];
   }
-  canvas.ondragover = e => { if (building && $('#workbench').open) { e.preventDefault(); canvas.classList.add('drag-over'); } };
+  function hitSlot(x,y) {
+    if (!waterSlot) return false;
+    const rect = canvas.getBoundingClientRect();
+    return Math.hypot(x-rect.left-waterSlot[0],y-rect.top-waterSlot[1]) <= 24;
+  }
+  canvas.ondragover = e => {
+    if (waterMissing || (building && workbench.open)) {
+      e.preventDefault();
+      canvas.classList.add('drag-over');
+    }
+  };
   canvas.ondragleave = () => canvas.classList.remove('drag-over');
   canvas.ondrop = e => {
     e.preventDefault(); canvas.classList.remove('drag-over');
     const symbol = e.dataTransfer.getData('text/plain');
-    if (building && $('#workbench').open && Object.hasOwn(elements,symbol)) {
-      const hit = hitAtom(e.clientX,e.clientY);
+    const hit = hitAtom(e.clientX,e.clientY);
+    if (waterMissing && symbol === 'H' && (hit?.i === 0 || hitSlot(e.clientX,e.clientY))) addHydrogen();
+    if (building && workbench.open && Object.hasOwn(elements,symbol)) {
       if (hit) anchor = hit.i;
       append(symbol);
     }
   };
   canvas.onpointerdown = e => {
     if (e.button !== 0 || !e.isPrimary) return;
+    pauseOrbit();
     cancelAnimationFrame(frame);
     drag = {id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
     canvas.setPointerCapture(e.pointerId);
@@ -370,7 +444,7 @@
     if (!drag || e.pointerId !== drag.id) return;
     if (!drag.moved) {
       const hit = hitAtom(e.clientX,e.clientY);
-      if (hit && !goalDone) tryWater(atoms[hit.i][0], false);
+      if (waterMissing && hitSlot(e.clientX,e.clientY)) addHydrogen();
       else if (hit) pick(hit.i);
     }
     drag = null;
