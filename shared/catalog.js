@@ -64,7 +64,9 @@ window.LAB_CATALOG = [
    {id:'leaf-surface-stomata', std:'人教七下 第三单元 第二章 植物体内的物质与能量变化：观察叶片的结构和气孔', en:'Turn Over a Leaf and Count Its Pores', zh:'翻到叶片背面，看看气孔分布', d:{en:'Identify a stoma and its two guard cells; match a pore to gas exchange and water loss.',zh:'翻到叶片背面，看看气孔分布'}},
    {id:'pea-test-cross-evidence', std:'人教八下 遗传和变异；显性与隐性及性状证据', en:'Two Peas That Look Alike', zh:'两粒看起来一样的豌豆', d:{en:'Distinguish visible seed shape from genotype; design a diagnostic cross against a known recessive.',zh:'两粒看起来一样的豌豆'}},
    {id:'stickleback-armor-records', std:'人教八下 生物的进化：环境、遗传变异与种群变化', en:'Fish Armor Across Three Decades', zh:'三十年间，鱼的骨甲怎样变了？', d:{en:'Recognize armor categories on illustrated fish; distinguish a sample percentage from a count.',zh:'三十年间，鱼的骨甲怎样变了？'}},
-   {id:'whale-fossil-trait-timeline', std:'人教八下 生物的进化：化石证据和生物演化', en:'The Fossils Between Land and Sea', zh:'从陆地到海洋：古鲸化石的证据', d:{en:'Place selected fossil specimens in broad age ranges; compare a few preserved traits across time.',zh:'从陆地到海洋：古鲸化石的证据'}}
+   {id:'whale-fossil-trait-timeline', std:'人教八下 生物的进化：化石证据和生物演化', en:'The Fossils Between Land and Sea', zh:'从陆地到海洋：古鲸化石的证据', d:{en:'Place selected fossil specimens in broad age ranges; compare a few preserved traits across time.',zh:'从陆地到海洋：古鲸化石的证据'}},
+   {id:'kingdom-model-revisions', std:'人教七上 多种多样的生物与分类；历史模型拓展', en:'When a Mushroom Changed Groups', zh:'蘑菇为什么换了类群？', d:{en:'Identify the historical criteria for grouping familiar organisms; locate the fungus problem in a two-kingdom model.',zh:'蘑菇为什么换了类群？'}},
+   {id:'meadow-carbon-energy-budget', std:'人教八上 生态系统：物质循环和能量流动', en:'One Meadow, Two Ledgers', zh:'同一片草地，两本账', d:{en:'Follow carbon from air into a producer and across a food chain; track carbon through waste and decomposition.',zh:'同一片草地，两本账'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -421,7 +423,8 @@ window.LAB_CATALOG = [
    {id:'potato-origin-evidence', std:'人教地理 七上 跨学科主题学习：探索外来食料作物传播史', en:'Follow the Potato From the Andes', zh:'追踪马铃薯从安第斯山走向世界', d:{en:'Locate early potato cultivation in the Andes; distinguish a tuber from a root in a botanical illustration.',zh:'追踪马铃薯从安第斯山走向世界'}},
    {id:'bengal-delta-settlement', std:'人教七下 亚洲与地区地理：南亚季风、河流、人口与聚落', en:'Read a Floodplain Where People Live and Farm', zh:'看人口与农田怎样分布在恒河三角洲', d:{en:'Locate the Ganges delta and Bay of Bengal; recognize distributaries and low floodplain terrain.',zh:'看人口与农田怎样分布在恒河三角洲'}},
    {id:'europe-language-families', std:'人教七上 居民与文化：世界的语言；七下 欧洲西部', en:'Trace Three Branches of Europe’s Languages', zh:'沿着词语看欧洲语言的三个分支', d:{en:'Locate selected language examples on a European map; group examples into romance, germanic and slavic branches.',zh:'沿着词语看欧洲语言的三个分支'}},
-   {id:'us-population-manufacturing', std:'人教七下 第十章 美国：人口分布与工业地区', en:'Where Do U.S. Residents and Factory Jobs Cluster?', zh:'美国人口和制造业岗位集中在哪里', d:{en:'Read a population measure and a manufacturing employment measure; match geographic units and years across layers.',zh:'美国人口和制造业岗位集中在哪里'}}
+   {id:'us-population-manufacturing', std:'人教七下 第十章 美国：人口分布与工业地区', en:'Where Do U.S. Residents and Factory Jobs Cluster?', zh:'美国人口和制造业岗位集中在哪里', d:{en:'Read a population measure and a manufacturing employment measure; match geographic units and years across layers.',zh:'美国人口和制造业岗位集中在哪里'}},
+   {id:'african-water-access-networks', std:'人教七下 非洲区域探究与水资源；人地关系', en:'How Water Reaches a Village', zh:'水怎样到达村庄？', d:{en:'Separate the presence of water from reliable access; trace a source-to-tap route.',zh:'水怎样到达村庄？'}}
  ]},
  { id:'ela', icon:'📖', color:'#7a4cc2', en:'English Language Arts', zh:'英语语言艺术',
    blurb:{en:'Reading stories and nonfiction, writing arguments and narratives, grammar, vocabulary and media literacy (Georgia ELA, grades 6–8).',zh:'阅读文学与非虚构文本，写议论文和记叙文，语法、词汇与媒介素养（佐治亚州 ELA，6–8 年级）。'},
@@ -449,7 +452,8 @@ window.LAB_CATALOG = [
    {id:'modifier-attachment', std:'义务教育英语 第四学段：语境中的句法和准确表达', en:'Move a Phrase, Change the Picture', zh:'短语挪一挪，画面就变了', d:{en:'Identify the phrase that adds a detail; identify the word or participant it describes.',zh:'短语挪一挪，画面就变了'}},
    {id:'paired-fables-theme', std:'统编语文七上 寓言阅读；比较情节、人物行动与作品寓意', en:'Two Fables, Two Responses to Help', zh:'两则寓言，怎样写出不同的报答', d:{en:'Infer a theme from a character\'s decision; distinguish themes from single-word topics.',zh:'两则寓言，怎样写出不同的报答'}},
    {id:'evidence-discussion-workshop', std:'统编语文 口语交际：倾听、回应、讨论；以和为贵的理性表达', en:'Make a Discussion Build on Evidence', zh:'用证据接住别人的发言', d:{en:'Prepare one claim and a source detail before speaking; paraphrase a previous speaker\'s point.',zh:'用证据接住别人的发言'}},
-   {id:'historical-fiction-evidence', std:'统编语文 第四学段 文学阅读与跨媒介证据比较迁移', en:'One Morning, Two Kinds of Story', zh:'同一个清晨，两种讲述', d:{en:'Identify a verified setting detail; distinguish fictional invention from documented observation.',zh:'同一个清晨，两种讲述'}}
+   {id:'historical-fiction-evidence', std:'统编语文 第四学段 文学阅读与跨媒介证据比较迁移', en:'One Morning, Two Kinds of Story', zh:'同一个清晨，两种讲述', d:{en:'Identify a verified setting detail; distinguish fictional invention from documented observation.',zh:'同一个清晨，两种讲述'}},
+   {id:'multimodal-production-sequence', std:'统编语文 第四学段 实用性阅读与交流；跨媒介表达迁移', en:'Build a Two-Minute Museum Guide', zh:'制作一份两分钟博物馆导览', d:{en:'Define a specific visitor and purpose; select a compact fact set from labeled sources.',zh:'制作一份两分钟博物馆导览'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},
@@ -529,7 +533,8 @@ window.LAB_CATALOG = [
    {id:'trade-rules', std:'Enrichment · 课外拓展（联系：道德与法治 世界舞台上的中国；地理 国际贸易）', en:'The Rules of World Trade: Tariffs, Agreements and the WTO', zh:'世界贸易的规则：关税、协定与世界贸易组织', d:{en:'Explain what tariffs, quotas and subsidies do, and who pays a tariff in the end; see how trade agreements lower barriers (rcep, usmca, the eu single market) and why rules and dispute settlement matter (wto).',zh:'世界贸易的规则：关税、协定与世界贸易组织'}},
    {id:'european-single-market', std:'人教地理 发展与合作；欧洲西部（区域合作实例）', en:'How Europe’s Single Market Works', zh:'货物怎样跨境：欧洲单一市场', d:{en:'Explain how compatible rules can lower trade friction; trace a shipment from producer through a shared market.',zh:'货物怎样跨境：欧洲单一市场'}},
    {id:'asia-economic-indicators', std:'人教七下 亚洲区域地理：人文环境和经济差异的应用', en:'Read East and South Asia’s Growth in Numbers', zh:'用数据读懂东亚与南亚的经济增长', d:{en:'Distinguish human capital from capital goods; read real gdp per person across years.',zh:'用数据读懂东亚与南亚的经济增长'}},
-   {id:'canada-trade-data', std:'义务教育地理：区域资源、工业与贸易联系；加拿大拓展案例', en:'Read Canada’s Exports by Sector', zh:'按行业读加拿大商品出口', d:{en:'Match energy, forest products and vehicles to consistent series; read annual export value and its currency units.',zh:'按行业读加拿大商品出口'}}
+   {id:'canada-trade-data', std:'义务教育地理：区域资源、工业与贸易联系；加拿大拓展案例', en:'Read Canada’s Exports by Sector', zh:'按行业读加拿大商品出口', d:{en:'Match energy, forest products and vehicles to consistent series; read annual export value and its currency units.',zh:'按行业读加拿大商品出口'}},
+   {id:'africa-growth-measurements', std:'人教七下 世界区域与人地关系；发展指标迁移', en:'Three Economies, Three Ways to Read Growth', zh:'用三种指标读懂三个非洲经济体', d:{en:'Distinguish total output from output per person; read literacy or schooling as human-capital evidence with its date.',zh:'用三种指标读懂三个非洲经济体'}}
  ]},
  { id:'yuwen', icon:'🖌️', color:'#9f1239', en:'Chinese Language Arts (语文)', zh:'初中语文',
    blurb:{en:'Mainland China’s middle-school Chinese (统编版 七—九年级): characters, classical poems and prose, reading and writing.',zh:'依据统编版初中语文（七—九年级）：汉字、古诗词、文言文、现代文阅读与写作。'},
