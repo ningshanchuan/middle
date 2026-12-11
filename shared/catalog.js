@@ -52,7 +52,8 @@ window.LAB_CATALOG = [
    {id:'human-evolution-evidence', std:'人教八下 第六单元 生物的进化：人类的起源和进化', en:'Human Evolution Has Branches', zh:'化石中的人类演化：一棵分枝的树', d:{en:'Place several hominin fossils on a time scale; compare selected skull and locomotion clues.',zh:'化石中的人类演化：一棵分枝的树'}},
    {id:'biodiversity-conservation', std:'人教八下 第六单元 第四章 生物多样性及其保护', en:'Keep a Habitat Connected', zh:'给生物留一条路：生物多样性保护', d:{en:'Distinguish genetic, species and ecosystem diversity; explain how fragmentation limits movement.',zh:'给生物留一条路：生物多样性保护'}},
    {id:'root-tip-growth', std:'人教七下 第三单元 植株的生长：根尖结构与功能', en:'Watch a Root Grow From the Tip', zh:'根怎样向前长：根尖的四个区域', d:{en:'Locate the root cap and three growth zones; explain how cell division adds cells.',zh:'根怎样向前长：根尖的四个区域'}},
-   {id:'plant-group-structures', std:'人教七上 第二单元 第一章 植物的类群', en:'From Spores to Seeds', zh:'从孢子到种子：比较植物的类群', d:{en:'Compare an algal example with a moss and a fern; locate vascular tissue in a fern.',zh:'从孢子到种子：比较植物的类群'}}
+   {id:'plant-group-structures', std:'人教七上 第二单元 第一章 植物的类群', en:'From Spores to Seeds', zh:'从孢子到种子：比较植物的类群', d:{en:'Compare an algal example with a moss and a fern; locate vascular tissue in a fern.',zh:'从孢子到种子：比较植物的类群'}},
+   {id:'animal-locomotion', std:'人教八上 人体生命活动的调节：神经、肌肉与骨骼协同的应用拓展', en:'Make an Elbow Move', zh:'肘是怎样动起来的：肌肉、骨与关节', d:{en:'Identify bones, joint, muscles and tendons; model flexion and extension.',zh:'肘是怎样动起来的：肌肉、骨与关节'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -255,7 +256,11 @@ window.LAB_CATALOG = [
    {id:'coordinate-midpoints', std:'人教七下 平面直角坐标系；八下 平行四边形的对角线（应用衔接）', en:'Find the Meeting Point on a Map', zh:'地图上的会合点：中点与定比分点', d:{en:'Find signed horizontal and vertical changes between two points; derive midpoint coordinates by halving each change.',zh:'地图上的会合点：中点与定比分点'}},
    {id:'repeating-decimals', std:'人教七上 有理数；七下 实数', en:'Catch a Repeating Decimal', zh:'把循环小数化成分数', d:{en:'Mark a repeating block with a bar; trace the remainder that makes long division repeat.',zh:'把循环小数化成分数'}},
    {id:'mixed-solid-cross-sections', std:'人教九下 三视图与投影 · 截面几何的衔接应用', en:'Slice a Solid at an Angle', zh:'斜着切立体：截面怎样变形', d:{en:'Distinguish a section from a shadow; find the solid edges touched by a plane.',zh:'斜着切立体：截面怎样变形'}},
-   {id:'survey-display-choices', std:'人教七下 第十二章 数据的收集、整理与描述 · 统计图选择', en:'One Survey, Four Ways to Show It', zh:'同一份调查，四种图怎么选', d:{en:'Identify the unit of observation; separate category, count, measurement and time fields.',zh:'同一份调查，四种图怎么选'}}
+   {id:'survey-display-choices', std:'人教七下 第十二章 数据的收集、整理与描述 · 统计图选择', en:'One Survey, Four Ways to Show It', zh:'同一份调查，四种图怎么选', d:{en:'Identify the unit of observation; separate category, count, measurement and time fields.',zh:'同一份调查，四种图怎么选'}},
+   {id:'dependent-draws', std:'人教九上 概率初步：用列举法求概率', en:'Draw Twice From the Same Bag', zh:'同一个袋子抽两次：放回与不放回', d:{en:'Distinguish ordered draw sequences; compare with and without replacement.',zh:'同一个袋子抽两次：放回与不放回'}},
+   {id:'rounding-measurement', std:'人教七上 第二章 有理数的运算：近似数', en:'How Many Digits Should You Keep?', zh:'近似数：该保留几位', d:{en:'Locate a reading between adjacent rounded values; round at a named place value.',zh:'近似数：该保留几位'}},
+   {id:'rational-irrational-operations', std:'人教七下 实数 · 八下 二次根式运算的推理应用', en:'When Do Irrational Numbers Make a Rational Result?', zh:'哪些无理数运算会得到有理数', d:{en:'Classify exact results; explain why rational numbers are closed under addition and multiplication.',zh:'哪些无理数运算会得到有理数'}},
+   {id:'compare-growth-models', std:'人教九上 二次函数及数据分析的应用拓展', en:'Three Curves, One Messy Data Set', zh:'同一组有波动的数据，怎样选模型', d:{en:'Distinguish constant difference, second difference and multiplier; compare plausible functions on a shared domain.',zh:'同一组有波动的数据，怎样选模型'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
