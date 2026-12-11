@@ -88,7 +88,9 @@ window.LAB_CATALOG = [
    {id:'climate-tech', std:'Enrichment · 课外拓展（地理/地球科学 气候；物理 能源；化学 碳循环）', en:'Climate Tech: Inventions That Cut Carbon', zh:'应对气候变化的新科技', d:{en:'Explain why carbon dioxide traps heat and where emissions come from; compare solutions by how much carbon they cut and what they cost: solar, wind, heat pumps, electric transport, efficient buildings, carbon capture, tree planting.',zh:'应对气候变化的新科技'}},
    {id:'urban-watershed-runoff', std:'2022 地理 人地协调；初中地理 河流与聚落的应用', en:'Where a City’s Rain Goes', zh:'一场雨落进城市：径流与渗透', d:{en:'Identify a drainage divide and outlet; distinguish infiltration, runoff and temporary storage.',zh:'一场雨落进城市：径流与渗透'}},
    {id:'hurricane-observation-track', std:'人教七上 天气与气候 · 八上 中国的气候与气象灾害的证据拓展', en:'Follow a Hurricane Through Real Observations', zh:'跟着真实观测看飓风怎样变化', d:{en:'Follow a storm track through dated observations; read wind intensity and time units.',zh:'跟着真实观测看飓风怎样变化'}},
-   {id:'coastal-gauge-data', std:'人教七上 海陆和地图 · 八上 水资源与自然灾害的资料应用', en:'Read the Coast With Two Tide Gauges', zh:'两座潮位站，读懂真实海岸水位', d:{en:'Read time, height and reference datum; compare predicted and observed water level.',zh:'两座潮位站，读懂真实海岸水位'}}
+   {id:'coastal-gauge-data', std:'人教七上 海陆和地图 · 八上 水资源与自然灾害的资料应用', en:'Read the Coast With Two Tide Gauges', zh:'两座潮位站，读懂真实海岸水位', d:{en:'Read time, height and reference datum; compare predicted and observed water level.',zh:'两座潮位站，读懂真实海岸水位'}},
+   {id:'resource-stewardship-design', std:'义务教育地理 八上 中国的自然资源；因地制宜利用与保护资源', en:'Protect Soil, Water and Air on One Hillside', zh:'在同一片坡地上保护土、水和空气', d:{en:'Locate three pathways by which a site loses resources; distinguish runoff sediment from airborne dust.',zh:'在同一片坡地上保护土、水和空气'}},
+   {id:'glacial-trace-maps', std:'义务教育地理 七上 陆地地形与海陆变迁；地貌与环境演变拓展', en:'Find the Ice That Left the Land', zh:'看岩石线索，找消失的冰川', d:{en:'Recognize glacial striations in a photograph; compare groove orientation with mapped ice-flow indicators.',zh:'看岩石线索，找消失的冰川'}}
  ]},
  { id:'astronomy', icon:'🪐', color:'#5b5bd6', en:'Astronomy', zh:'天文',
    blurb:{en:'The solar system, stars, galaxies, Moon phases, eclipses and seasons.',zh:'太阳系、恒星、星系、月相、日月食与四季。'},
@@ -162,7 +164,8 @@ window.LAB_CATALOG = [
    {id:'pinhole-imaging', std:'人教八上 光现象：光的直线传播与小孔成像', en:'A Camera With Only a Pinhole', zh:'不用透镜的照相机：小孔成像', d:{en:'Explain why rays through a tiny hole cross; trace top and bottom rays to an inverted image.',zh:'不用透镜的照相机：小孔成像'}},
    {id:'noise-control', std:'人教八上 第二章 声现象：噪声的危害和控制', en:'Make a Loud Street Quieter', zh:'让街道安静下来：噪声从哪里控制', d:{en:'Define noise in relation to a listener and activity; recognize that exposure depends on loudness and duration.',zh:'让街道安静下来：噪声从哪里控制'}},
    {id:'plane-mirror-measurement', std:'人教八上 第四章 光现象：探究平面镜成像的特点', en:'Find the Image Behind the Mirror', zh:'平面镜成像：像的位置怎样测', d:{en:'Locate an image by matching it with a second object; align positions from two viewpoints.',zh:'平面镜成像：像的位置怎样测'}},
-   {id:'wave-travel-media', std:'人教八上 第二、四章 声现象与光现象：传播条件和速度', en:'Race Sound and Light Through Materials', zh:'声与光穿过不同介质有多快', d:{en:'Distinguish a mechanical pulse from light; compare travel in air, water and glass.',zh:'声与光穿过不同介质有多快'}}
+   {id:'wave-travel-media', std:'人教八上 第二、四章 声现象与光现象：传播条件和速度', en:'Race Sound and Light Through Materials', zh:'声与光穿过不同介质有多快', d:{en:'Distinguish a mechanical pulse from light; compare travel in air, water and glass.',zh:'声与光穿过不同介质有多快'}},
+   {id:'field-distance-evidence', std:'义务教育物理：电荷间相互作用、磁现象与重力；跨单元证据探究', en:'How Far Does an Invisible Force Reach?', zh:'看不见的力随距离怎样变化', d:{en:'Distinguish a force arrow from a field map; set a repeatable distance origin for each source.',zh:'看不见的力随距离怎样变化'}}
  ]},
  { id:'chemistry', icon:'⚗️', color:'#c23b7a', en:'Chemistry', zh:'化学',
    blurb:{en:'Atoms, the periodic table, states of matter and chemical reactions.',zh:'原子、元素周期表、物质状态与化学反应。'},
@@ -191,7 +194,8 @@ window.LAB_CATALOG = [
    {id:'molecule-design-ai', std:'Enrichment · 课外拓展（化学 分子与原子、物质的性质；信息科技 人工智能）', en:'Designing New Molecules with AI: Medicines and Materials', zh:'AI设计新分子：新药与新材料', d:{en:'Build molecules from atoms and bonds and see how shape gives properties; understand why the space of possible molecules is astronomically large.',zh:'AI设计新分子：新药与新材料'}},
    {id:'heat-of-dissolving', std:'人教九下 第九单元 溶液及其应用：溶解时的吸热或放热', en:'Why Dissolving Can Cool or Warm Water', zh:'溶解为什么会使水变冷或变热', d:{en:'Compare a warming and a cooling dissolution; explain why temperature change is evidence of energy transfer.',zh:'溶解为什么会使水变冷或变热'}},
    {id:'solution-dilution-mass-balance', std:'人教九下 第九单元 溶质质量分数及其计算：稀释与混合应用', en:'Track the Solute Through Mixing and Dilution', zh:'稀释与混合：跟踪溶质质量', d:{en:'Read mass percent as dissolved solute mass per solution mass; calculate solute mass in a stock sample.',zh:'稀释与混合：跟踪溶质质量'}},
-   {id:'household-neutralization-evidence', std:'人教九下 第十单元 常见的酸、碱、盐：检验与中和反应', en:'Identify a Mystery Sample With Evidence', zh:'用实验现象辨别模拟未知样品', d:{en:'Compare an unknown with a reference and blank; record what color or bubbles can establish.',zh:'用实验现象辨别模拟未知样品'}}
+   {id:'household-neutralization-evidence', std:'人教九下 第十单元 常见的酸、碱、盐：检验与中和反应', en:'Identify a Mystery Sample With Evidence', zh:'用实验现象辨别模拟未知样品', d:{en:'Compare an unknown with a reference and blank; record what color or bubbles can establish.',zh:'用实验现象辨别模拟未知样品'}},
+   {id:'soil-ph-plant-trials', std:'人教九下 第10单元 常见的酸、碱、盐；酸碱性在土壤中的应用', en:'One Soil Difference, Four Trays', zh:'同样的幼苗，不同的土壤酸碱度', d:{en:'Read pH as a measure of acidity; explain why ph influences nutrient availability.',zh:'同样的幼苗，不同的土壤酸碱度'}}
  ]},
  { id:'math', icon:'📐', color:'#3b6fd6', en:'Math', zh:'数学',
    blurb:{en:'Animated, intuition-first explanations of every middle-school math topic (Georgia K-12 Mathematics Standards, 2021).',zh:'用动画讲清每个初中数学知识点背后的“为什么”。'},
@@ -266,7 +270,8 @@ window.LAB_CATALOG = [
    {id:'dependent-draws', std:'人教九上 概率初步：用列举法求概率', en:'Draw Twice From the Same Bag', zh:'同一个袋子抽两次：放回与不放回', d:{en:'Distinguish ordered draw sequences; compare with and without replacement.',zh:'同一个袋子抽两次：放回与不放回'}},
    {id:'rounding-measurement', std:'人教七上 第二章 有理数的运算：近似数', en:'How Many Digits Should You Keep?', zh:'近似数：该保留几位', d:{en:'Locate a reading between adjacent rounded values; round at a named place value.',zh:'近似数：该保留几位'}},
    {id:'rational-irrational-operations', std:'人教七下 实数 · 八下 二次根式运算的推理应用', en:'When Do Irrational Numbers Make a Rational Result?', zh:'哪些无理数运算会得到有理数', d:{en:'Classify exact results; explain why rational numbers are closed under addition and multiplication.',zh:'哪些无理数运算会得到有理数'}},
-   {id:'compare-growth-models', std:'人教九上 二次函数及数据分析的应用拓展', en:'Three Curves, One Messy Data Set', zh:'同一组有波动的数据，怎样选模型', d:{en:'Distinguish constant difference, second difference and multiplier; compare plausible functions on a shared domain.',zh:'同一组有波动的数据，怎样选模型'}}
+   {id:'compare-growth-models', std:'人教九上 二次函数及数据分析的应用拓展', en:'Three Curves, One Messy Data Set', zh:'同一组有波动的数据，怎样选模型', d:{en:'Distinguish constant difference, second difference and multiplier; compare plausible functions on a shared domain.',zh:'同一组有波动的数据，怎样选模型'}},
+   {id:'fraction-decimal-workbench', std:'人教七上 第2章 有理数的运算；分数与小数的运算和估算', en:'One Recipe, Two Ways to Measure', zh:'同一份配方，分数和小数都能算', d:{en:'Read fraction and decimal marks on one scale; convert between familiar terminating decimals and fractions.',zh:'同一份配方，分数和小数都能算'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
