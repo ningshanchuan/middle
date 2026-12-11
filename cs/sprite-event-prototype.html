@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a Sprite React to Your First Move · 给角色编好第一个动作 | Genius Classroom 天才课堂</title>
+<meta name="description" content="Program a paper boat, replay a collision and test your controls. 给纸船编程，回放碰撞，测试两种操作方式。">
+<link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/cs/sprite-event-prototype.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/cs/sprite-event-prototype.html?lang=zh">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="sprite-event-prototype/lesson.css">
+<script src="../shared/catalog.js"></script>
+<script src="../shared/lab.js"></script>
+</head>
+<body data-subject="cs" data-topic="sprite-event-prototype">
+<div id="lab-nav"></div>
+<main id="harbor">
+  <section class="wrap water-section" id="launch" data-nav="Boat lab" data-nav-zh="纸船实验">
+    <header class="harbor-heading">
+      <h1 data-zh="给角色编好第一个动作">Make a Sprite React to Your First Move</h1>
+      <p class="harbor-deck" data-zh="一艘纸船穿过暮色。碰到浮标的那一刻，水面亮了。">A paper boat glides through dusk. At the buoy, it sets the water aglow.</p>
+    </header>
+
+    <div class="harbor-bench">
+      <figure class="harbor-stage card">
+        <div class="harbor-viewport">
+          <canvas id="water" aria-hidden="true"></canvas>
+          <p class="viewport-title" data-zh="暮色港湾">Dusk Harbor</p>
+          <p class="harbor-counter"><span data-zh="接触计数">Contact count</span> <span id="stage-count" class="lab-readout" data-noread>0</span></p>
+          <p id="signal" class="harbor-signal" hidden><span aria-hidden="true">✓</span> <span data-zh="已抵达浮标">Buoy reached</span></p>
+        </div>
+        <div class="harbor-control">
+          <button type="button" class="harbor-btn primary" id="sail" data-say data-zh="放船">Launch boat</button>
+          <button type="button" class="harbor-btn" id="key-focus" data-say data-zh="键盘操控">Keyboard control</button>
+          <button type="button" class="harbor-btn" id="reset" data-say data-zh="重置纸船">Reset boat</button>
+        </div>
+        <figcaption data-zh="留意纸船经过浮标的瞬间。点“放船”，或选“键盘操控”后按右方向键。">Watch the buoy as the boat passes. Tap Launch boat, or choose Keyboard control and press →.</figcaption>
+        <p id="stage-status" class="harbor-status" role="status" aria-atomic="true"></p>
+      </figure>
+
+      <div class="harbor-editor card" id="boat-blocks">
+        <h2 data-zh="给纸船搭程序">Build the boat’s script</h2>
+        <p data-zh="换一块积木，马上看一次预演。一帧就是模拟更新一次。试试每个接触帧都加 1。">Swap a block to see a preview. A frame is one update. Try counting every frame of contact.</p>
+        <div class="harbor-block trigger">
+          <label for="event-rule" data-say data-zh="触发 · 收到什么输入">Event · What starts it</label>
+          <select id="event-rule">
+            <option value="both" data-zh="右方向键或屏幕按钮">Right arrow or screen button</option>
+            <option value="key" data-zh="仅右方向键">Right arrow only</option>
+            <option value="button" data-zh="仅屏幕按钮">Screen button only</option>
+          </select>
+        </div>
+        <p class="harbor-fixed" data-zh="让纸船向右滑行">Glide to the right</p>
+        <div class="harbor-block state">
+          <label for="state-rule" data-say data-zh="计数规则 · 何时加 1">Counting rule · When to add 1</label>
+          <select id="state-rule">
+            <option value="entry" data-zh="刚碰到浮标时">On first contact</option>
+            <option value="each" data-zh="接触期间的每一帧">On every touching frame</option>
+          </select>
+        </div>
+        <div class="harbor-block feedback">
+          <label for="cue-rule" data-say data-zh="反馈 · 怎样提示抵达">Feedback · How to show arrival</label>
+          <select id="cue-rule">
+            <option value="words" data-zh="亮灯＋对勾和文字">Light + check and words</option>
+            <option value="light" data-zh="只亮灯">Light only</option>
+          </select>
+        </div>
+        <p class="harbor-trial" data-zh="试试“仅右方向键”，再点“放船”。随后接通两种输入。">Try Right arrow only, then tap Launch boat. Next, connect both inputs.</p>
+      </div>
+    </div>
+    <figure class="harbor-flow">
+      <figcaption data-zh="一次放船，程序依次做了什么">What the program does on one launch</figcaption>
+      <ol>
+        <li><strong data-zh="输入事件">Input event</strong><span data-zh="收到按键或按钮操作">Receives a key press or button click</span></li>
+        <li><strong data-zh="角色动作">Sprite action</strong><span data-zh="让纸船向右滑行">Glides the paper boat to the right</span></li>
+        <li><strong data-zh="更新状态">State update</strong><span data-zh="首次重叠时，计数从 0 变成 1">On first overlap, changes the count from 0 to 1</span></li>
+        <li><strong data-zh="反馈">Feedback</strong><span data-zh="点亮浮标，显示对勾和文字">Lights the buoy and shows a check and words</span></li>
+      </ol>
+    </figure>
+    <div class="harbor-facts">
+      <article><h3 data-zh="角色">Sprite</h3><p data-zh="角色是程序能独立控制的对象，比如纸船或浮标。">A sprite is an object the program can control, like the boat or buoy.</p></article>
+      <article><h3 data-zh="事件与动作">Event and action</h3><p data-zh="按键是程序可以接收的事件。滑行是这个事件触发的动作。">A key press is an event the program can receive. Gliding is the action it starts.</p></article>
+      <article><h3 data-zh="状态与反馈">State and feedback</h3><p data-zh="状态是程序此刻记住的信息。计数就是一种状态。反馈让玩家知道发生了什么。">State is what the program remembers right now. The count is state. Feedback tells the player what happened.</p></article>
+    </div>
+  </section>
+
+  <section class="wrap water-section" id="replay" data-nav="Replay and test" data-nav-zh="回放与测试">
+    <header class="harbor-section-head">
+      <h2 data-zh="把碰撞慢放">See the collision in slow motion</h2>
+      <p data-zh="纸船经过一次浮标，有两帧都与它接触。">The boat passes once and touches the buoy for two frames.</p>
+    </header>
+    <div class="harbor-evidence">
+      <div class="harbor-replay card">
+        <div class="replay-heading">
+          <h3 data-zh="逐帧回放">Frame-by-frame replay</h3>
+          <p id="trace-source"></p>
+        </div>
+        <div class="replay-water" aria-hidden="true">
+          <div class="replay-lane"></div>
+          <div class="replay-buoy"></div>
+          <div id="replay-boat"><span></span></div>
+        </div>
+        <p class="replay-legend"><span data-say data-zh="实线：纸船的检测范围">Solid outline · Boat’s detection zone</span><span data-say data-zh="虚线：浮标的检测范围">Dashed outline · Buoy’s detection zone</span></p>
+        <div class="replay-controls">
+          <button type="button" id="prev-frame" class="harbor-btn arrow" data-say data-zh-aria="上一帧" aria-label="Previous frame">←</button>
+          <div class="frame-slider">
+            <label for="frame"><span data-say data-zh="模拟帧">Simulation frame</span> <span id="frame-value" aria-hidden="true" data-noread></span></label>
+            <input id="frame" type="range" min="0" max="5" step="1" value="2">
+          </div>
+          <button type="button" id="next-frame" class="harbor-btn arrow" data-say data-zh-aria="下一帧" aria-label="Next frame">→</button>
+        </div>
+        <p id="frame-note" class="frame-note"></p>
+        <dl class="frame-readings">
+          <div><dt data-zh="动作指令">Motion command</dt><dd id="trace-trigger"></dd></div>
+          <div><dt data-zh="接触状态">Contact</dt><dd id="trace-contact"></dd></div>
+          <div><dt data-zh="计数（前 → 后）">Count (before → after)</dt><dd id="trace-count" data-noread></dd></div>
+        </dl>
+        <div class="notebook-actions">
+          <button type="button" id="play-trace" class="harbor-btn"></button>
+          <button type="button" id="listen-frame" class="harbor-btn" data-say data-zh="朗读本帧数据">Hear this frame</button>
+        </div>
+        <div class="worked-run">
+          <h4 data-zh="同一次经过，两种计数">One pass, two ways to count</h4>
+          <p data-zh="第 3 帧刚接触，第 4 帧仍在接触。检测范围重叠时，模型就判定发生了碰撞。">Contact starts at frame 3 and continues at frame 4. Overlap between the zones is a collision in this model.</p>
+          <p data-zh="只数首次接触：0 → 1 → 1。逐帧计数：0 → 1 → 2。">First contact only gives 0 → 1 → 1. Every touching frame gives 0 → 1 → 2.</p>
+        </div>
+      </div>
+
+      <div class="harbor-notebook card">
+        <h3 data-zh="试玩记录">Playtest notebook</h3>
+        <p data-zh="两种输入都让纸船加 1 并显示抵达提示，就能点亮一颗星。">Earn a star when both inputs count one arrival and show a message.</p>
+        <p data-zh="选中“模拟右方向键”后，也可以直接按右方向键测试真实按键。">With focus on Simulate right arrow, press → to test a real key press.</p>
+        <div class="notebook-actions">
+          <button type="button" id="test-button" class="harbor-btn" data-say data-zh="测试屏幕按钮">Test screen button</button>
+          <button type="button" id="simulate-key" class="harbor-btn" data-say data-zh="模拟右方向键">Simulate right arrow</button>
+        </div>
+        <dl class="test-readings">
+          <div><dt data-zh="屏幕按钮">Screen button</dt><dd id="button-result"></dd></div>
+          <div><dt data-zh="右方向键">Right arrow</dt><dd id="key-result"></dd></div>
+        </dl>
+        <p id="notebook-status" class="notebook-status" role="status" aria-atomic="true"></p>
+        <hr>
+        <h4 data-zh="一次只改一块">Change one block at a time</h4>
+        <p data-zh="保存改前的记录（基准）。只换一块积木，再用同一种输入测试。">Save a baseline, or before record. Change one block and repeat the same input.</p>
+        <button type="button" id="save-baseline" class="harbor-btn" data-say data-zh="记下最近一次结果" disabled>Save last run as baseline</button>
+        <a class="harbor-btn" href="#boat-blocks" data-say data-zh="修改纸船积木">Edit the boat blocks</a>
+        <dl class="test-readings revisions">
+          <div><dt data-zh="改前记录">Baseline</dt><dd id="baseline-result"></dd></div>
+          <div><dt data-zh="同输入复测">Same-input retest</dt><dd id="retest-result"></dd></div>
+        </dl>
+        <p id="revision-note" role="status" aria-atomic="true"></p>
+      </div>
+    </div>
+    <div class="harbor-facts">
+      <article><h3 data-zh="每帧都检测接触">Check contact each frame</h3><p data-zh="在这个模型里，纸船每更新一次位置，程序就检查一次接触状态。">In this model, each update moves the boat and checks for contact.</p></article>
+      <article><h3 data-zh="让测试可重复">Make the test repeatable</h3><p data-zh="每次从同一位置和计数 0 出发。只改一块，就更容易找出哪条规则造成了变化。">Start each run from the same spot with a count of zero. One edit makes changes easier to explain.</p></article>
+      <article><h3 data-zh="让反馈看得明白">Make feedback clear</h3><p data-zh="对勾和“已抵达浮标”让灯光的含义更清楚。车站的检票机也会用文字或图标提示能否通行。">A check and words explain the light. Station ticket gates also use symbols or words to show when you can pass.</p></article>
+    </div>
+    <details class="harbor-details card">
+      <summary data-say data-zh="进阶：怎么检测“刚碰到”？">Go deeper · Detecting first contact</summary>
+      <p data-zh="程序记住上一帧是否接触。只有从“未接触”变为“接触”时，才加 1。">The program remembers whether the sprites touched in the previous frame. It adds one when contact changes from no to yes.</p>
+      <p data-zh="离开后，接触状态恢复为“未接触”。下回再碰到，就可以再加 1。">Leaving makes contact false again. Another arrival can then add another point.</p>
+    </details>
+  </section>
+
+  <section class="wrap water-section" id="scratch" data-nav="Scratch example" data-nav-zh="Scratch 实例">
+    <header class="harbor-section-head">
+      <h2 data-zh="从纸船到接苹果">From paper boats to falling apples</h2>
+    </header>
+    <div class="harbor-media">
+      <figure class="card catch-lab">
+        <div class="catch-stage" id="catch-stage">
+          <div class="catch-orchard" aria-hidden="true"></div>
+          <div class="catch-guide" aria-hidden="true"></div>
+          <div class="catch-apple" aria-hidden="true"></div>
+          <div class="catch-bowl" aria-hidden="true"></div>
+          <p class="catch-score"><span data-say data-zh="得分">Score</span> <span id="catch-score" aria-hidden="true" data-noread>0</span></p>
+        </div>
+        <figcaption data-zh="这幅简图改编自 Scratch 基金会的接苹果活动。留意苹果碰到碗的瞬间。">This model adapts the Scratch Foundation’s Catch Game. Watch the moment the apple touches the bowl.</figcaption>
+        <div class="catch-controls">
+          <div class="frame-slider">
+            <label for="bowl-position"><span data-say data-zh="碗的位置">Bowl position</span><span id="bowl-value" aria-hidden="true" data-noread></span></label>
+            <input id="bowl-position" type="range" min="15" max="85" value="61" aria-describedby="catch-hint">
+          </div>
+          <div class="frame-slider">
+            <label for="apple-drop"><span data-say data-zh="下落进度">Apple’s fall</span><span id="apple-value" aria-hidden="true" data-noread></span></label>
+            <input id="apple-drop" type="range" min="0" max="100" value="0" aria-describedby="catch-hint">
+          </div>
+          <button type="button" id="drop-apple" class="harbor-btn primary"></button>
+          <p id="catch-result" aria-live="off"></p>
+          <span id="catch-announcement" class="harbor-sr" role="status"></span>
+        </div>
+        <p id="catch-hint" data-zh="把碗移到虚线下，再慢慢拖动“下落进度”。移开碗，对比同一时刻的结果。">Move the bowl under the dashed line. Scrub the fall, then move the bowl aside to compare.</p>
+      </figure>
+      <article class="card scratch-example">
+        <h3 data-zh="接住苹果，分数加一">Catch an apple, score a point</h3>
+        <p data-zh="在 Scratch 的版本里，方向键移动碗。苹果碰到碗时加 1 分，然后回到顶部。">In the Scratch version, arrow keys move the bowl. A catch adds one point and sends the apple back up.</p>
+        <p data-zh="苹果离开碗后，接触就结束了。纸船用另一种办法：只在刚接触时计数。">Moving the apple away ends contact. The boat uses another method. It counts only at the start of contact.</p>
+        <a class="harbor-btn primary" href="https://www.youtube.com/watch?v=7NN5v2wSL4U" target="_blank" rel="noopener" data-say data-zh="▶ 观看 Scratch 团队教程（英语）">▶ Watch the Scratch Team tutorial (English)</a>
+        <a class="harbor-btn" href="https://scratch.wistia.com/medias/hwezgi1c3z" data-say data-zh="在 Wistia 上观看同一教程">Watch the same tutorial on Wistia</a>
+        <p class="scratch-links"><a href="https://cms.scratchfoundation.org/assets/92d2b0dd-bd61-4cf0-8377-ef87573d58bb" data-say data-zh="编程卡（英语）">Coding cards (English)</a><a href="https://cms.scratchfoundation.org/assets/44c76022-60ac-402f-bf56-c736fbac505b" data-say data-zh="编程卡（繁体中文）">Coding cards (Traditional Chinese)</a></p>
+        <a class="harbor-btn" href="https://www.scratchfoundation.org/learn/learning-library/catch-game" data-say data-zh="Scratch 基金会：接苹果活动">Scratch Foundation · Catch Game resources</a>
+      </article>
+    </div>
+    <div class="harbor-media harbor-history">
+      <figure class="card scratch-photo">
+        <img id="scratch-image" src="sprite-event-prototype/scratch-editor.png" width="2224" height="1390" loading="lazy" alt="Scratch editor with block categories at left and a sprite on the stage at right">
+        <figcaption data-zh="Scratch 编辑器左边是积木，右边是角色活动的舞台。">Scratch puts blocks on the left and the sprites’ stage on the right.</figcaption>
+        <p class="media-credit"><span data-say data-zh="截图：SergioFLS · Scratch 由麻省理工学院团队等开发。">Screenshot by SergioFLS. Scratch by MIT and contributors.</span> <a href="https://commons.wikimedia.org/wiki/File:Scratch_3.0_editor.png" data-say data-zh="图片来源">Image source</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" data-say>CC BY-SA 2.0</a></p>
+      </figure>
+      <article class="card scratch-example scratch-history">
+        <figure>
+          <img id="portrait" src="sprite-event-prototype/resnick.jpg" width="4314" height="2871" loading="lazy" alt="Portrait of Mitchel Resnick">
+          <figcaption data-zh="米切尔·雷斯尼克">Mitchel Resnick</figcaption>
+          <p class="media-credit"><a href="https://commons.wikimedia.org/wiki/File:Mitchel_Resnick.jpg" data-say data-zh="摄影：伊藤穰一">Photo by Joi Ito</a> · <a href="https://creativecommons.org/licenses/by/2.0/" data-say>CC BY 2.0</a></p>
+        </figure>
+        <div>
+          <h3 data-zh="从麻省理工学院到上海">From MIT to Shanghai</h3>
+          <p data-zh="2007 年，米切尔·雷斯尼克带领麻省理工学院媒体实验室的团队推出 Scratch。">Mitchel Resnick led the MIT Media Lab team that launched Scratch in 2007.</p>
+          <p data-zh="在上海，童毓舟、魏睦和同事把《创意计算》指南译成中文。">In Shanghai, Tong Yuzhou, Wei Mu, and colleagues translated the Creative Computing guide into Chinese.</p>
+          <p class="scratch-links"><a href="https://news.mit.edu/2007/resnick-scratch" data-say data-zh="麻省理工学院报道">MIT News</a><a href="https://scratched.gse.harvard.edu/resources/%E5%88%9B%E6%84%8F%E8%AE%A1%E7%AE%97-chinese-translation.html" data-say data-zh="中文指南">Chinese guide</a></p>
+        </div>
+      </article>
+    </div>
+    <aside class="harbor-further">
+      <h3 data-zh="继续动手">Keep building</h3>
+      <ul class="harbor-links">
+        <li><a href="cs-coding.html" data-lab-link data-zh="编程基础 · 用指令走迷宫">Coding Basics · Program a path</a></li>
+        <li><a href="list-processing.html" data-lab-link data-zh="列表处理 · 追踪每一步">List Processing · Trace each step</a></li>
+        <li><a href="../art/art-games.html" data-lab-link data-zh="游戏设计 · 让反馈更清楚">Game Design · Make feedback clear</a></li>
+      </ul>
+    </aside>
+    <details class="harbor-details card">
+      <summary data-say data-zh="课程衔接">Curriculum connections</summary>
+      <p><a href="https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582361024968.pdf#page=53" data-say data-zh="义务教育信息科技课程标准（2022 年版）">China’s 2022 information technology standard</a> · <span data-zh="第四学段：用程序处理输入并给出反馈。">Fourth stage · Use a program to process input and give feedback.</span></p>
+      <p><a href="https://gavirtual.instructure.com/courses/34336" data-say data-zh="美国佐治亚州 11.01300 交互设计基础">Georgia 11.01300 Foundations of Interactive Design</a> · <a href="https://cms.gavirtualschool.org/DEV23/CTAE/FDNInteractiveDesign/Documents/GTD_MSA.pdf" data-say>MS-CS-FID-9</a> · <span data-zh="制作游戏原型，试玩并根据结果修改。">Build, playtest, and revise a game prototype.</span></p>
+    </details>
+  </section>
+
+  <section class="wrap water-section" id="check" data-nav="Quiz" data-nav-zh="小测验">
+    <header class="harbor-section-head"><h2 data-zh="回顾纸船的程序">Review the boat’s script</h2></header>
+    <div id="quiz" class="card game"></div>
+  </section>
+</main>
+<div id="lab-footer"></div>
+<script src="sprite-event-prototype/harbor.js"></script>
+<script src="sprite-event-prototype/lesson.js"></script>
+</body>
+</html>

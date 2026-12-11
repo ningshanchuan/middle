@@ -273,7 +273,9 @@ window.LAB_CATALOG = [
    {id:'rational-irrational-operations', std:'人教七下 实数 · 八下 二次根式运算的推理应用', en:'When Do Irrational Numbers Make a Rational Result?', zh:'哪些无理数运算会得到有理数', d:{en:'Classify exact results; explain why rational numbers are closed under addition and multiplication.',zh:'哪些无理数运算会得到有理数'}},
    {id:'compare-growth-models', std:'人教九上 二次函数及数据分析的应用拓展', en:'Three Curves, One Messy Data Set', zh:'同一组有波动的数据，怎样选模型', d:{en:'Distinguish constant difference, second difference and multiplier; compare plausible functions on a shared domain.',zh:'同一组有波动的数据，怎样选模型'}},
    {id:'fraction-decimal-workbench', std:'人教七上 第2章 有理数的运算；分数与小数的运算和估算', en:'One Recipe, Two Ways to Measure', zh:'同一份配方，分数和小数都能算', d:{en:'Read fraction and decimal marks on one scale; convert between familiar terminating decimals and fractions.',zh:'同一份配方，分数和小数都能算'}},
-   {id:'recursive-explicit-patterns', std:'人教七上 第3章 代数式：用字母表示规律；一次与指数关系的衔接', en:'Grow the Pattern or Jump to Step 100', zh:'逐步长大，还是一步找到第100项', d:{en:'Define the first term and the step index; build a fixed-addition pattern tile by tile.',zh:'逐步长大，还是一步找到第100项'}}
+   {id:'recursive-explicit-patterns', std:'人教七上 第3章 代数式：用字母表示规律；一次与指数关系的衔接', en:'Grow the Pattern or Jump to Step 100', zh:'逐步长大，还是一步找到第100项', d:{en:'Define the first term and the step index; build a fixed-addition pattern tile by tile.',zh:'逐步长大，还是一步找到第100项'}},
+   {id:'bivariate-two-way-tables', std:'人教七下 第12章 数据的收集、整理与描述：交叉分类拓展', en:'One Penguin Count, Three Denominators', zh:'同一组企鹅，三种比例的分母', d:{en:'Sort observations by two categorical variables; read joint and marginal counts.',zh:'同一组企鹅，三种比例的分母'}},
+   {id:'linear-systems-three-variables', std:'人教七下 第10章 §10.4 三元一次方程组的解法（选学）', en:'Three Planes, One Point', zh:'三个平面怎样交于一点', d:{en:'Represent three linked constraints with three unknowns; see a linear equation in three variables as a plane.',zh:'三个平面怎样交于一点'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
@@ -487,7 +489,8 @@ window.LAB_CATALOG = [
    {id:'sports-economics', std:'Enrichment · 课外拓展（联系：体育与健康；数学 统计；经济生活）', en:'The Economics of Sport: Tickets, Salaries and the Olympics', zh:'体育里的经济学：门票、薪水与奥运会', d:{en:'See why star athletes earn so much (scarce talent, huge audiences, TV and streaming money); set ticket prices for a stadium and find the price that fills seats and earns most.',zh:'体育里的经济学：门票、薪水与奥运会'}},
    {id:'trade-rules', std:'Enrichment · 课外拓展（联系：道德与法治 世界舞台上的中国；地理 国际贸易）', en:'The Rules of World Trade: Tariffs, Agreements and the WTO', zh:'世界贸易的规则：关税、协定与世界贸易组织', d:{en:'Explain what tariffs, quotas and subsidies do, and who pays a tariff in the end; see how trade agreements lower barriers (rcep, usmca, the eu single market) and why rules and dispute settlement matter (wto).',zh:'世界贸易的规则：关税、协定与世界贸易组织'}},
    {id:'european-single-market', std:'人教地理 发展与合作；欧洲西部（区域合作实例）', en:'How Europe’s Single Market Works', zh:'货物怎样跨境：欧洲单一市场', d:{en:'Explain how compatible rules can lower trade friction; trace a shipment from producer through a shared market.',zh:'货物怎样跨境：欧洲单一市场'}},
-   {id:'asia-economic-indicators', std:'人教七下 亚洲区域地理：人文环境和经济差异的应用', en:'Read East and South Asia’s Growth in Numbers', zh:'用数据读懂东亚与南亚的经济增长', d:{en:'Distinguish human capital from capital goods; read real gdp per person across years.',zh:'用数据读懂东亚与南亚的经济增长'}}
+   {id:'asia-economic-indicators', std:'人教七下 亚洲区域地理：人文环境和经济差异的应用', en:'Read East and South Asia’s Growth in Numbers', zh:'用数据读懂东亚与南亚的经济增长', d:{en:'Distinguish human capital from capital goods; read real gdp per person across years.',zh:'用数据读懂东亚与南亚的经济增长'}},
+   {id:'canada-trade-data', std:'义务教育地理：区域资源、工业与贸易联系；加拿大拓展案例', en:'Read Canada’s Exports by Sector', zh:'按行业读加拿大商品出口', d:{en:'Match energy, forest products and vehicles to consistent series; read annual export value and its currency units.',zh:'按行业读加拿大商品出口'}}
  ]},
  { id:'yuwen', icon:'🖌️', color:'#9f1239', en:'Chinese Language Arts (语文)', zh:'初中语文',
    blurb:{en:'Mainland China’s middle-school Chinese (统编版 七—九年级): characters, classical poems and prose, reading and writing.',zh:'依据统编版初中语文（七—九年级）：汉字、古诗词、文言文、现代文阅读与写作。'},
@@ -516,7 +519,8 @@ window.LAB_CATALOG = [
    {id:'yw-source-based-biography', std:'统编语文 八上 第二单元 回忆与传记：学写传记', en:'Build a Biography From Dated Evidence', zh:'用有日期的证据写一篇小传', d:{en:'Distinguish biography, memoir and a timeline; select facts from several records.',zh:'用有日期的证据写一篇小传'}},
    {id:'yw-reading-response', std:'统编语文 八下 第三单元 写作：学写读后感', en:'Write From One Line You Kept Thinking About', zh:'抓住一句话，写出自己的读后感', d:{en:'Distinguish a reading response from a plot summary; choose a short textual detail that matters.',zh:'抓住一句话，写出自己的读后感'}},
    {id:'yw-travelogue-route', std:'统编语文 八下 第五单元 写作：学写游记', en:'Write a Journey One View at a Time', zh:'沿着路线换视角：学写游记', d:{en:'Select meaningful stops from a journey; move the viewpoint between near and far details.',zh:'沿着路线换视角：学写游记'}},
-   {id:'yw-paragraph-cohesion', std:'统编语文 八上 第四单元 写作：语言要连贯', en:'Give Each Paragraph a Handoff', zh:'让上下段接得自然', d:{en:'Identify the work each paragraph does; track old and new information across a join.',zh:'让上下段接得自然'}}
+   {id:'yw-paragraph-cohesion', std:'统编语文 八上 第四单元 写作：语言要连贯', en:'Give Each Paragraph a Handoff', zh:'让上下段接得自然', d:{en:'Identify the work each paragraph does; track old and new information across a join.',zh:'让上下段接得自然'}},
+   {id:'yw-register-audience', std:'统编语文 八上 第六单元 写作：表达要得体', en:'One Message for Three Readers', zh:'同一条消息，怎样说才得体', d:{en:'Identify what all versions must tell readers; identify what each reader already knows.',zh:'同一条消息，怎样说才得体'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
@@ -559,7 +563,8 @@ window.LAB_CATALOG = [
    {id:'quantum-computing', std:'Enrichment · 课外拓展（信息科技 计算机系统；物理 量子初步）', en:'Quantum Computers: Computing with Qubits', zh:'量子计算机：用量子比特来计算', d:{en:'Compare a bit (0 or 1) with a qubit (a superposition you can picture as an arrow on a sphere); apply simple gates (flip, hadamard) and see the probabilities change.',zh:'量子计算机：用量子比特来计算'}},
    {id:'semiconductor-chips', std:'Enrichment · 课外拓展（信息科技 计算机系统；物理 电路；化学 材料）', en:'How Chips Are Made: Billions of Switches on a Fingernail', zh:'芯片是怎样造出来的：指甲盖上的百亿开关', d:{en:'Explain what a transistor does (a switch controlled by voltage); follow the chip-making steps: sand to silicon, wafer, photolithography, etching, doping, layers, packaging, testing.',zh:'芯片是怎样造出来的：指甲盖上的百亿开关'}},
    {id:'self-driving', std:'Enrichment · 课外拓展（信息科技 人工智能与物联网）', en:'Self-Driving Cars: How a Car Learns to See and Decide', zh:'自动驾驶：汽车怎样看路、怎样做决定', d:{en:'Follow the sense-plan-act pipeline of an autonomous vehicle; compare sensors: cameras, radar, lidar, and how they complement each other.',zh:'自动驾驶：汽车怎样看路、怎样做决定'}},
-   {id:'list-processing', std:'义务教育信息科技 第四学段 物联网实践与探索：序列数据应用', en:'Keep a Whole Day of Sensor Readings', zh:'让传感器记下一整天：列表与索引', d:{en:'Store successive simulated readings in order; distinguish a list from a single variable.',zh:'让传感器记下一整天：列表与索引'}}
+   {id:'list-processing', std:'义务教育信息科技 第四学段 物联网实践与探索：序列数据应用', en:'Keep a Whole Day of Sensor Readings', zh:'让传感器记下一整天：列表与索引', d:{en:'Store successive simulated readings in order; distinguish a list from a single variable.',zh:'让传感器记下一整天：列表与索引'}},
+   {id:'sprite-event-prototype', std:'义务教育信息科技 第四学段：算法与程序、输入和反馈的应用', en:'Make a Sprite React to Your First Move', zh:'给角色编好第一个动作', d:{en:'Connect a key or button event to a sprite action; track one state before and after a collision.',zh:'给角色编好第一个动作'}}
  ]},
  { id:'labor', icon:'🛠️', color:'#b7791f', en:'Labor Education', zh:'劳动',
    blurb:{en:'Hands-on life skills, making and service (China 劳动课程 grades 7–9; US Family & Consumer Sciences and CTE).',zh:'日常生活劳动、生产劳动与服务性劳动（劳动课程 7–9 年级；对应美国家庭与消费科学、职业技术教育）。'},
