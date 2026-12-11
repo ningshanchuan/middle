@@ -1,0 +1,259 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where America lives and makes things · 美国人口与制造业的分布 | Genius Classroom 天才课堂</title>
+<meta name="description" content="Explore a bilingual map of U.S. population and manufacturing. Swipe between 2020 datasets, compare counties, and follow iron ore across the Great Lakes. 对照美国人口和制造业地图，沿五大湖追踪铁矿石航线。">
+<link rel="canonical" href="https://shanchuan.org/middle/geography/us-population-manufacturing.html">
+<link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/geography/us-population-manufacturing.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/geography/us-population-manufacturing.html?lang=zh">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="us-population-manufacturing/atlas.css">
+<script src="../shared/catalog.js"></script>
+<script src="../shared/lab.js"></script>
+</head>
+<body data-subject="geography" data-topic="us-population-manufacturing">
+<div id="lab-nav"></div>
+<main class="clusters">
+<section class="wrap cluster-hero" id="atlas" data-nav="Map studio" data-nav-zh="地图工作台">
+  <header class="cluster-heading">
+    <h1 data-zh="美国人口与制造业的分布">Where America lives and makes things</h1>
+  </header>
+
+  <div class="atlas-layout">
+    <div class="atlas-shell">
+      <figure class="national-figure">
+        <div class="map-header">
+          <span class="map-date" data-zh="美国 · 2020 年">United States · 2020</span>
+          <button id="replay-dots" class="map-button" type="button"><span aria-hidden="true">↻</span> <span id="replay-label"></span></button>
+        </div>
+        <div id="map-window" class="map-window">
+          <canvas id="national-map" role="img" aria-labelledby="map-caption"></canvas>
+          <span class="geo-label geo-lakes" data-zh="五大湖">Great Lakes</span>
+          <span class="geo-label geo-alaska" data-zh="阿拉斯加州">Alaska</span>
+          <span class="geo-label geo-hawaii" data-zh="夏威夷州">Hawaii</span>
+          <div id="map-divider" aria-hidden="true"><span>‹ ›</span></div>
+          <span class="map-pin" id="pin-a" aria-hidden="true">A</span>
+          <span class="map-pin" id="pin-b" aria-hidden="true">B</span>
+        </div>
+        <div class="map-captions">
+          <figcaption id="map-caption" data-zh="留意人口点沿海岸和五大湖聚集。拖动分隔线，可从左侧逐步显示六个样本县的私营制造业岗位。">Watch the dots gather along the coasts and the Great Lakes. Drag the divider to reveal private manufacturing jobs in six counties.</figcaption>
+          <div class="map-legend" role="group" aria-labelledby="legend-title">
+            <span id="legend-title" class="cluster-sr" data-zh="地图图例">Map legend</span>
+            <span id="dot-key" class="legend-item"><i class="dot-key" aria-hidden="true"></i><span data-zh="每点约 2.5 万人">One dot ≈ 25,000 people</span></span>
+            <div id="density-key" hidden>
+              <span data-zh="每平方千米的人口">People per km²</span>
+              <div class="density-steps">
+                <span data-zh="不足 10 人">Under 10</span><span data-zh="10 至不足 100 人">10–&lt;100</span><span data-zh="100 至不足 500 人">100–&lt;500</span><span data-zh="至少 500 人">500+</span>
+              </div>
+            </div>
+            <span class="legend-item"><i class="square-key" aria-hidden="true"></i><span id="jobs-key"></span></span>
+            <span class="legend-item"><i class="missing-key" aria-hidden="true">×</i><span data-zh="数值未公开">Withheld</span></span>
+            <span class="legend-item"><span aria-hidden="true">A · B</span><span data-zh="选中的县">Selected counties</span></span>
+          </div>
+        </div>
+      </figure>
+      <div class="atlas-control">
+        <label for="map-swipe" class="range-label"><span data-zh="拖动图层分隔线">Map divider</span><span id="swipe-value" aria-hidden="true" data-noread></span></label>
+        <input type="range" id="map-swipe" min="0" max="100" step="1" value="0">
+        <div id="swipe-choices" class="cluster-options">
+          <button type="button" data-swipe="0" aria-pressed="true" data-zh="人口图">Population</button>
+          <button type="button" data-swipe="76" aria-pressed="false" data-zh="并排对照">Compare layers</button>
+          <button type="button" data-swipe="100" aria-pressed="false" data-zh="岗位图">Factory jobs</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="comparison" aria-labelledby="compare-heading">
+      <h2 id="compare-heading" data-zh="选两个县来比较">Compare two counties</h2>
+      <div id="metric-choices" class="cluster-options metric-choices" role="group">
+        <button type="button" data-metric="count" aria-pressed="true" data-zh="比较总数">Totals</button>
+        <button type="button" data-metric="rate" aria-pressed="false" data-zh="比较密度和占比">Density &amp; share</button>
+      </div>
+      <template id="county-template">
+        <article class="county-card">
+          <div class="county-pick">
+            <span class="county-badge" aria-hidden="true"></span>
+            <label class="county-label"></label>
+          </div>
+          <select class="county-select"></select>
+          <dl class="county-values" aria-live="polite">
+            <div><dt class="people-label"></dt><dd class="people-value" data-noread></dd></div>
+            <div><dt class="jobs-label"></dt><dd class="jobs-value" data-noread></dd></div>
+          </dl>
+          <button type="button" class="county-listen speak"><span aria-hidden="true">🔊</span> <span class="listen-label"></span></button>
+          <p class="county-speech-status" role="status" hidden></p>
+        </article>
+      </template>
+      <div id="county-cards" tabindex="-1"></div>
+      <p class="county-tip" data-zh="先对照韦恩县和纽约县的人口总数，再切换到人口密度。">Compare the populations of Wayne and New York counties. Then switch to population density.</p>
+    </aside>
+  </div>
+
+  <div class="cluster-notes">
+    <article class="field-note">
+      <h2 data-zh="人口总数相近，密度差别很大">Similar totals, very different densities</h2>
+      <p data-zh="东北沿海、五大湖周边和太平洋沿岸的一些城市，人口点格外密集。美国西部山区的许多地方则较稀疏。">Dots bunch up along the Northeast coast, around the Great Lakes, and near some Pacific coast cities. Much of the Mountain West is more sparsely populated.</p>
+      <p data-zh="2020 年，纽约县有约 169 万人，韦恩县有约 179 万人。纽约县的陆地面积只有约 59 平方千米。">In 2020, New York County had 1.69 million residents. Wayne County had 1.79 million. New York County had only about 59 square kilometers of land.</p>
+      <p data-zh="人口密度＝人口总数 ÷ 陆地面积。纽约县每平方千米约有 2.9 万人，韦恩县约有 1,130 人。">Population density is population divided by land area. That’s about 29,000 people per square kilometer in New York County and 1,130 in Wayne.</p>
+    </article>
+    <article class="field-note">
+      <h2 data-zh="岗位总数和占比各有含义">A job count and a job share tell different stories</h2>
+      <p data-zh="制造业是把材料加工成产品的行业，例如用钢材生产汽车。岗位总数表示有多少份这样的工作。">Manufacturing turns materials into products. Making cars from steel is one example. The job count tells you how many of those jobs there are.</p>
+      <p data-zh="这里的私营岗位指企业等非政府雇主提供的工作岗位。">Private jobs are jobs with businesses and other nongovernment employers.</p>
+      <p data-zh="岗位占比表示每 100 个私营岗位中约有多少个是制造业岗位。埃尔克哈特县约有 61,500 个制造业岗位。用它除以约 116,400 个私营岗位，得到约 53%。">Job share tells you how many of every 100 private jobs are in manufacturing. In Elkhart, divide about 61,500 factory jobs by 116,400 private jobs. That’s about 53%.</p>
+    </article>
+    <article class="field-note">
+      <h2 data-zh="按县、按年份对照">Match the county and year</h2>
+      <p data-zh="县是州内的一种行政区。对照时要用同一个县和同一年。人口普查按 4 月 1 日的常住地统计。就业资料按工作地点统计全年平均岗位数。有人住在一个县，却在另一个县上班。">A county is a division of a state. Match the county and year across layers. The census counts where people lived on April 1. Jobs are counted at workplaces and averaged over the year. People can live in one county and work in another.</p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap cluster-section" id="route" data-nav="Great Lakes route" data-nav-zh="五大湖航线">
+  <div class="sec-head"><h2 data-zh="跟着一船铁矿石穿过五大湖">Follow an ore ship across the Great Lakes</h2></div>
+  <div class="route-layout">
+    <div class="route-exhibit">
+      <figure class="route-figure">
+        <div id="route-window" class="route-window">
+          <canvas id="route-map" role="img" aria-labelledby="route-caption"></canvas>
+          <span class="geo-label route-superior" data-zh="苏必利尔湖">Lake Superior</span>
+          <span class="geo-label route-huron" data-zh="休伦湖">Lake Huron</span>
+        </div>
+        <figcaption id="route-caption" data-zh="路线示意：从苏必利尔湖的港口出发，经苏船闸，驶向底特律附近的钢厂。">Follow the schematic route from a Lake Superior port through the Soo Locks to a steel mill near Detroit.</figcaption>
+      </figure>
+      <div class="route-control">
+        <label for="route-slider" class="range-label"><span data-zh="沿航线移动货船">Move the freighter</span><span id="route-progress" aria-hidden="true" data-noread></span></label>
+        <input type="range" id="route-slider" min="0" max="100" step="1" value="0">
+        <div id="route-stops" class="cluster-options">
+          <button type="button" data-stop="0"> <span aria-hidden="true">●</span> <span data-zh="德卢斯">Duluth</span></button>
+          <button type="button" data-stop="1"> <span aria-hidden="true">◆</span> <span data-zh="苏船闸">Soo Locks</span></button>
+          <button type="button" data-stop="2"> <span aria-hidden="true">■</span> <span data-zh="底特律一带">Detroit area</span></button>
+        </div>
+        <div class="route-note">
+          <h3 id="route-title"></h3>
+          <p id="route-text"></p>
+          <button class="route-listen speak" id="route-listen" type="button"><span aria-hidden="true">🔊</span> <span data-zh="朗读这一站">Read this stop</span></button>
+          <button class="route-listen" id="sail" type="button" hidden></button>
+        </div>
+      </div>
+    </div>
+    <figure class="rouge-photo">
+      <img id="rouge-photo" src="us-population-manufacturing/rouge-aerial.jpg" width="1200" height="800" loading="lazy" alt="Aerial view of the Ford factory and its industrial surroundings in Dearborn, Michigan.">
+      <figcaption>
+        <span data-zh="密歇根州迪尔伯恩的福特鲁日工厂。留意河道与厂区的距离。">Ford’s Rouge complex in Dearborn, Michigan. Notice how close the river is to the factory.</span>
+        <small class="cluster-credit"><a href="https://commons.wikimedia.org/wiki/File:Ford_Dearborn_Factory_Aerial_(45574999515).jpg" data-zh="摄影：formulanone（缩小尺寸）">formulanone (resized)</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></small>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="cluster-notes route-notes">
+    <article class="field-note">
+      <h3 data-zh="湖运把原料和工厂连起来">A water route connects raw materials and mills</h3>
+      <p data-zh="货船能把大量铁矿石运到五大湖下游的钢厂。为了让运矿船抵达厂区，鲁日工厂附近的一段河道曾被挖深和拓宽。工厂选址也会考虑劳动力、供应商和市场。">Freighters carry large loads of iron ore to mills on the lower lakes. Part of the Rouge River was deepened and widened so ore ships could reach the complex. Workers, suppliers, and markets also influence factory locations.</p>
+    </article>
+    <article class="field-note">
+      <h3 data-zh="佐治亚州也有制造业集聚区">A manufacturing cluster in Georgia</h3>
+      <p data-zh="惠特菲尔德县的多尔顿以地毯制造闻名。凯瑟琳·埃文斯·惠特纳把纱线穿过布面，手工制成带有绒毛图案的床罩。后来，工厂用类似的方法批量生产地毯。">Dalton, in Whitfield County, is known for making carpets. Catherine Evans Whitener pushed yarn through fabric by hand to make raised patterns on bedspreads. Factories later used a similar technique to mass-produce carpets.</p>
+    </article>
+  </div>
+  <figure class="lock-card">
+    <figcaption>
+      <h3 data-zh="船闸像一部水上电梯">A lock works like a water elevator</h3>
+      <p data-zh="从苏必利尔湖驶向休伦湖，船要下降约 6.4 米。船闸用闸门围住一段水道，改变里面的水位。">A ship drops about 6.4 meters on its way from Lake Superior to Lake Huron. Gates enclose a chamber where the water level can change.</p>
+    </figcaption>
+    <ol class="lock-diagram">
+      <li><div class="lock-art lock-entry" aria-hidden="true"><i></i><em></em><b></b></div><span data-zh="船从水位较高的一侧驶入。">The ship enters from the higher side.</span></li>
+      <li><div class="lock-art lock-lower" aria-hidden="true"><i></i><em></em><b></b></div><span data-zh="闸门关闭。水排出，船随水位下降。">The gates close. Water drains and the ship drops.</span></li>
+      <li><div class="lock-art lock-exit" aria-hidden="true"><i></i><em></em><b></b></div><span data-zh="水位齐平后，低处的闸门打开。">Once levels match, the lower gate opens.</span></li>
+    </ol>
+  </figure>
+</section>
+
+<section class="wrap cluster-section" id="evidence" data-nav="Map evidence" data-nav-zh="地图证据">
+  <div class="sec-head"><h2 data-zh="两张地图能说明什么">What two maps can show</h2></div>
+  <div class="evidence-layout">
+    <div class="evidence-samples" aria-labelledby="sample-heading">
+      <h3 id="sample-heading" data-zh="每百个私营岗位里，有多少制造业岗位">Factory jobs out of every 100 private jobs</h3>
+      <div id="job-grids"></div>
+      <p class="sample-legend"><span class="legend-item"><i class="square-key" aria-hidden="true"></i><span data-zh="制造业岗位">Factory jobs</span></span><span class="legend-item"><i class="other-key" aria-hidden="true"></i><span data-zh="其他私营岗位">Other private jobs</span></span></p>
+      <p class="sample-caption" data-zh="每格代表一个百分点。填了不到一格，表示占比不足一个百分点。">Each tile is one percentage point. A sliver shows part of a percentage point.</p>
+      <div class="cluster-options evidence-choices">
+        <button type="button" data-pair="18039,06037" data-zh="对照埃尔克哈特和洛杉矶">Compare Elkhart and Los Angeles</button>
+        <button type="button" data-pair="26163,13313" data-zh="对照韦恩和惠特菲尔德">Compare Wayne and Whitfield</button>
+      </div>
+      <a class="back-to-map" href="#county-cards" data-zh="返回县域对照 ↑">Back to the county comparison ↑</a>
+    </div>
+    <div class="evidence-copy">
+      <article class="field-note">
+        <h3 data-zh="重合与反差">Overlap and contrast</h3>
+        <p data-zh="洛杉矶县约有 1,000 万居民和 31.4 万个制造业岗位。人口和制造业岗位都在这里集中。纽约县的人口密度很高，但制造业只占当地私营岗位的约 0.8%。">Los Angeles County had about 10 million residents and 314,000 factory jobs. Both were concentrated there. New York County was very dense. Yet only about 0.8% of its private jobs were in manufacturing.</p>
+      </article>
+      <article class="field-note">
+        <h3 data-zh="空缺也有含义">A blank has meaning</h3>
+        <p data-zh="阿尔派恩县的制造业岗位数标着叉号。美国劳工统计局为保护企业信息，没有公开这个数值。它不能当作零，也无法用来计算制造业岗位占比。">Alpine County has a cross for factory jobs. The U.S. Bureau of Labor Statistics withheld the count to protect employer information. Its job count and share are unknown.</p>
+      </article>
+      <article class="field-note">
+        <h3 data-zh="地图提供线索">Use the map as a clue</h3>
+        <p data-zh="韦恩县的岗位数和水运路线为理解当地制造业提供了线索。要进一步解释某家工厂为何选在这里，还可查工厂档案、铁路图和供应商分布。六个样本县也不能代表全美各县。">Wayne’s job count and water route give clues about manufacturing there. Factory records, rail maps, and supplier locations can help explain individual site choices. Six counties are a small sample of the country.</p>
+      </article>
+    </div>
+  </div>
+  <details class="cluster-details">
+    <summary data-zh="深入阅读 · 数据是怎样对齐的">Go deeper · How the data were matched</summary>
+    <p data-zh="县域人口来自 2020 年人口普查的 P1 表。人口密度使用陆地面积。人口点按普查小区人口抽样，落在各小区的人口重心附近。点表示地理分布的大致格局。">County populations come from 2020 Census table P1. Density uses land area. The dots sample census tracts by population. Each dot marks a tract’s population center. Together they show an approximate pattern.</p>
+    <p data-zh="就业数据来自美国劳工统计局 2020 年就业与工资季度普查的年平均值。记录按五位县代码配对。占比的分子是制造业（行业代码 31–33）的私营岗位数，分母是所有行业的私营岗位数。">Jobs come from the 2020 Quarterly Census of Employment and Wages. Records are matched by five-digit county codes. The numerator counts private jobs in manufacturing (industry codes 31–33). The denominator counts private jobs across all industries.</p>
+    <ul class="cluster-links">
+      <li><a href="https://www2.census.gov/geo/maps/DC2020/Profiles20/2020_State_Profile_United_States.pdf#page=1" data-zh="美国人口普查局 · 全国人口密度图">U.S. Census Bureau · National population density map</a></li>
+      <li><a href="https://services-nocdn.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/USA_Census_2020_DHC_Total_Population/FeatureServer/2" data-zh="美国人口普查局 · 2020 年县域人口和面积数据">U.S. Census Bureau · 2020 county population and area data</a></li>
+      <li><a href="https://www.census.gov/geographies/reference-files/2020/geo/2020-centers-population.html" data-zh="美国人口普查局 · 2020 年人口重心">U.S. Census Bureau · 2020 centers of population</a></li>
+      <li><a href="https://blsmon1.bls.gov/cew/publications/state-and-county-map/user-guide.htm" data-zh="美国劳工统计局 · 州县就业地图指南">BLS · State and County Map guide</a></li>
+      <li><a href="https://data.bls.gov/cew/data/files/2020/csv/2020_annual_by_industry.zip" data-zh="美国劳工统计局 · 2020 年分行业数据（ZIP，约 146 MB）">BLS · 2020 industry data (ZIP, about 146 MB)</a></li>
+      <li><a href="https://github.com/topojson/us-atlas" data-zh="美国人口普查局／U.S. Atlas · 地图边界">U.S. Census Bureau / U.S. Atlas · Map boundaries</a></li>
+      <li><a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/" data-zh="Natural Earth · 湖泊轮廓">Natural Earth · Lake outlines</a></li>
+    </ul>
+  </details>
+
+  <div class="follow-up">
+    <div>
+      <h3 data-zh="在官方地图上继续探索">Explore an official map</h3>
+      <p data-zh="跟美国人口普查局的视频操作，找到一个州或县，看看 2010 年和 2020 年的人口数据。">Follow the Census Bureau demo to find a county or state and view its 2010 and 2020 population data.</p>
+      <a class="video-link" href="https://www.youtube.com/watch?v=h1RvjYDi3kg"><span aria-hidden="true">▶</span> <span data-zh="观看人口普查局演示（英语）">Watch the Census Bureau demo (English)</span></a>
+      <a class="transcript-link" href="https://www.census.gov/data/academy/data-gems/2021/how-to-visualize-population-and-housing-trends-between-2020-and-2010.html" data-zh="视频说明与文字稿">Video notes and transcript</a>
+    </div>
+    <div>
+      <h3 data-zh="沿着地图继续读">Keep exploring</h3>
+      <ul class="cluster-links">
+        <li><a href="us-agricultural-belts.html" data-lab-link data-zh="美国农业带">U.S. agricultural belts</a></li>
+        <li><a href="thematic-map-overlays.html" data-lab-link data-zh="叠加专题地图">Overlay thematic maps</a></li>
+        <li><a href="../georgia/georgia-freight-network.html" data-lab-link data-zh="佐治亚州的货运网络">Georgia’s freight network</a></li>
+        <li><a href="../china/economy.html" data-lab-link data-zh="中国的经济与工业布局">China’s economy and industrial geography</a></li>
+      </ul>
+    </div>
+  </div>
+  <details class="cluster-details">
+    <summary data-zh="课程对应与实地资料">Curriculum and place sources</summary>
+    <p data-zh="人教版七年级下册地理《美国》。对应佐治亚州初中地图与地球仪技能，练习依据地图得出结论，并迁移到 SS8E1 的交通与经济主题。">PEP Grade 7 geography, United States. Practices Georgia middle-school Map and Globe Skills and supports SS8E1 as a comparison in transport and the economy.</p>
+    <ul class="cluster-links">
+      <li><a href="https://www.pep.com.cn/products/jc/czjks/201510/t20151026_1250708.shtml" data-zh="人民教育出版社 · 七年级下册地理">People’s Education Press · Grade 7 geography</a></li>
+      <li><a href="https://inspire.gadoe.org/user-files/08f5ac09-e19e-4f0d-bdb1-f9dbf9272b2a.pdf#page=8" data-zh="佐治亚州教育部 · 地图与地球仪技能">Georgia DOE · Map and Globe Skills</a></li>
+      <li><a href="https://www.gpb.org/education/learn/eighth-grade/social-studies" data-zh="佐治亚州公共广播 · 八年级社会学科 SS8E1">Georgia Public Broadcasting · Grade 8 Social Studies SS8E1</a></li>
+      <li><a href="https://lre-ops.usace.army.mil/OandM/GLNAV/Main_Page/FY23_GLCNS_FINAL_20FEB2024.pdf#page=14" data-zh="美国陆军工程兵团 · 五大湖航运报告">U.S. Army Corps of Engineers · Great Lakes shipping report</a></li>
+      <li><a href="https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=H774224" data-zh="美国陆军工程兵团 · 苏船闸">U.S. Army Corps of Engineers · Soo Locks</a></li>
+      <li><a href="https://www.detroithistorical.org/learn/online-research/encyclopedia-of-detroit/ford-rouge-complex" data-zh="底特律历史学会 · 福特鲁日工厂">Detroit Historical Society · Ford Rouge Complex</a></li>
+      <li><a href="https://www.georgiaencyclopedia.org/articles/counties-cities-neighborhoods/whitfield-county/" data-zh="《新佐治亚百科全书》 · 惠特菲尔德县">New Georgia Encyclopedia · Whitfield County</a></li>
+    </ul>
+  </details>
+</section>
+
+<section class="wrap cluster-section" id="check" data-nav="Quiz" data-nav-zh="测验">
+  <div class="sec-head"><h2 data-zh="读图小测验">Map reading quiz</h2></div>
+  <div class="card cluster-quiz"><div class="quiz" id="cluster-quiz"></div></div>
+</section>
+</main>
+<div id="lab-footer"></div>
+<script src="us-population-manufacturing/map-data.js"></script>
+<script src="us-population-manufacturing/atlas.js"></script>
+<script src="us-population-manufacturing/quiz.js"></script>
+</body>
+</html>

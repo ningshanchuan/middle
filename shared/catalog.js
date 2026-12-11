@@ -97,7 +97,8 @@ window.LAB_CATALOG = [
    {id:'coastal-gauge-data', std:'人教七上 海陆和地图 · 八上 水资源与自然灾害的资料应用', en:'Read the Coast With Two Tide Gauges', zh:'两座潮位站，读懂真实海岸水位', d:{en:'Read time, height and reference datum; compare predicted and observed water level.',zh:'两座潮位站，读懂真实海岸水位'}},
    {id:'resource-stewardship-design', std:'义务教育地理 八上 中国的自然资源；因地制宜利用与保护资源', en:'Protect Soil, Water and Air on One Hillside', zh:'在同一片坡地上保护土、水和空气', d:{en:'Locate three pathways by which a site loses resources; distinguish runoff sediment from airborne dust.',zh:'在同一片坡地上保护土、水和空气'}},
    {id:'glacial-trace-maps', std:'义务教育地理 七上 陆地地形与海陆变迁；地貌与环境演变拓展', en:'Find the Ice That Left the Land', zh:'看岩石线索，找消失的冰川', d:{en:'Recognize glacial striations in a photograph; compare groove orientation with mapped ice-flow indicators.',zh:'看岩石线索，找消失的冰川'}},
-   {id:'reservoir-sediment-budget', std:'人教八上 地理 第二章 河流；跨学科实践 输沙与河流地貌', en:'Follow Sand Stored Behind a Dam', zh:'追踪水库拦下并释放的泥沙', d:{en:'Identify the river, reservoir and river mouth; explain why slowed water can deposit sediment.',zh:'追踪水库拦下并释放的泥沙'}}
+   {id:'reservoir-sediment-budget', std:'人教八上 地理 第二章 河流；跨学科实践 输沙与河流地貌', en:'Follow Sand Stored Behind a Dam', zh:'追踪水库拦下并释放的泥沙', d:{en:'Identify the river, reservoir and river mouth; explain why slowed water can deposit sediment.',zh:'追踪水库拦下并释放的泥沙'}},
+   {id:'varved-lake-records', std:'人教七上 地理 天气和气候；地貌和古环境记录的拓展', en:'Count the Years in a Stripe of Mud', zh:'在湖底泥层里数年份', d:{en:'Recognize a paired layer in a photographed lake core; match deposits to seasonal processes in the studied lake.',zh:'在湖底泥层里数年份'}}
  ]},
  { id:'astronomy', icon:'🪐', color:'#5b5bd6', en:'Astronomy', zh:'天文',
    blurb:{en:'The solar system, stars, galaxies, Moon phases, eclipses and seasons.',zh:'太阳系、恒星、星系、月相、日月食与四季。'},
@@ -342,7 +343,8 @@ window.LAB_CATALOG = [
    {id:'irrigation-systems-evidence', std:'人教地理 八上 跨学科主题学习：认识我国的“世界灌溉工程遗产”及相关传统水利案例', en:'Send Mountain Water to Two Kinds of Fields', zh:'让山水流进两种不同的田地', d:{en:'Locate Dujiangyan and the Honghe Hani terraces; trace water from source to fields in both systems.',zh:'让山水流进两种不同的田地'}},
    {id:'lower-yangtze-city-network', std:'人教地理 八下 南方地区：长江三角洲地区与区域联系', en:'Follow the Links Between Lower Yangtze Cities', zh:'沿着交通线认识长三角城市群', d:{en:'Locate Shanghai, Suzhou, Nanjing and Hangzhou on one regional map; distinguish a destination from an interchange.',zh:'沿着交通线认识长三角城市群'}},
    {id:'land-cover-land-use', std:'人教地理 八上 中国的自然资源：土地资源、利用类型与因地制宜', en:'What a Land Map Can Tell You', zh:'从地表覆盖图读懂土地利用', d:{en:'Distinguish observable land cover from a human use; read a regional map legend and pixel size.',zh:'从地表覆盖图读懂土地利用'}},
-   {id:'song-urban-everyday', std:'统编中国历史 七下 辽宋夏金元时期：宋代城市经济与社会生活', en:'Walk a Song Marketplace Through Two Sources', zh:'用两份史料走进宋代市集', d:{en:'Locate the Northern Song capital in time and place; identify work and exchange clues in a period image.',zh:'用两份史料走进宋代市集'}}
+   {id:'song-urban-everyday', std:'统编中国历史 七下 辽宋夏金元时期：宋代城市经济与社会生活', en:'Walk a Song Marketplace Through Two Sources', zh:'用两份史料走进宋代市集', d:{en:'Locate the Northern Song capital in time and place; identify work and exchange clues in a period image.',zh:'用两份史料走进宋代市集'}},
+   {id:'placename-map-evidence', std:'人教八下 地理 跨学科主题学习：认识地名的由来和演变', en:'Read Two Names on Maps of the Same City', zh:'在两幅旧地图上辨认同一座城', d:{en:'Find two persistent landmarks on separate maps; read date, publisher and title from the catalog records.',zh:'在两幅旧地图上辨认同一座城'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -406,7 +408,9 @@ window.LAB_CATALOG = [
    {id:'lake-basin-types', std:'人教地理 八上 地形、气候、河流与湖泊：湖盆及流域', en:'Three Lakes, Three Ways to Make a Basin', zh:'三座湖，三种湖盆成因', d:{en:'Read a lake’s shape from a map and a profile; compare volcanic, tectonic and glacial origins.',zh:'三座湖，三种湖盆成因'}},
    {id:'campus-space-redesign', std:'人教地理 七上 跨学科主题学习：美化校园', en:'Redesign One Corner of a Campus', zh:'给校园一角重新做规划', d:{en:'Read a scale drawing and a slope arrow; measure walking distance on a site plan.',zh:'给校园一角重新做规划'}},
    {id:'potato-origin-evidence', std:'人教地理 七上 跨学科主题学习：探索外来食料作物传播史', en:'Follow the Potato From the Andes', zh:'追踪马铃薯从安第斯山走向世界', d:{en:'Locate early potato cultivation in the Andes; distinguish a tuber from a root in a botanical illustration.',zh:'追踪马铃薯从安第斯山走向世界'}},
-   {id:'bengal-delta-settlement', std:'人教七下 亚洲与地区地理：南亚季风、河流、人口与聚落', en:'Read a Floodplain Where People Live and Farm', zh:'看人口与农田怎样分布在恒河三角洲', d:{en:'Locate the Ganges delta and Bay of Bengal; recognize distributaries and low floodplain terrain.',zh:'看人口与农田怎样分布在恒河三角洲'}}
+   {id:'bengal-delta-settlement', std:'人教七下 亚洲与地区地理：南亚季风、河流、人口与聚落', en:'Read a Floodplain Where People Live and Farm', zh:'看人口与农田怎样分布在恒河三角洲', d:{en:'Locate the Ganges delta and Bay of Bengal; recognize distributaries and low floodplain terrain.',zh:'看人口与农田怎样分布在恒河三角洲'}},
+   {id:'europe-language-families', std:'人教七上 居民与文化：世界的语言；七下 欧洲西部', en:'Trace Three Branches of Europe’s Languages', zh:'沿着词语看欧洲语言的三个分支', d:{en:'Locate selected language examples on a European map; group examples into romance, germanic and slavic branches.',zh:'沿着词语看欧洲语言的三个分支'}},
+   {id:'us-population-manufacturing', std:'人教七下 第十章 美国：人口分布与工业地区', en:'Where Do U.S. Residents and Factory Jobs Cluster?', zh:'美国人口和制造业岗位集中在哪里', d:{en:'Read a population measure and a manufacturing employment measure; match geographic units and years across layers.',zh:'美国人口和制造业岗位集中在哪里'}}
  ]},
  { id:'ela', icon:'📖', color:'#7a4cc2', en:'English Language Arts', zh:'英语语言艺术',
    blurb:{en:'Reading stories and nonfiction, writing arguments and narratives, grammar, vocabulary and media literacy (Georgia ELA, grades 6–8).',zh:'阅读文学与非虚构文本，写议论文和记叙文，语法、词汇与媒介素养（佐治亚州 ELA，6–8 年级）。'},
@@ -545,7 +549,8 @@ window.LAB_CATALOG = [
    {id:'yw-paragraph-cohesion', std:'统编语文 八上 第四单元 写作：语言要连贯', en:'Give Each Paragraph a Handoff', zh:'让上下段接得自然', d:{en:'Identify the work each paragraph does; track old and new information across a join.',zh:'让上下段接得自然'}},
    {id:'yw-register-audience', std:'统编语文 八上 第六单元 写作：表达要得体', en:'One Message for Three Readers', zh:'同一条消息，怎样说才得体', d:{en:'Identify what all versions must tell readers; identify what each reader already knows.',zh:'同一条消息，怎样说才得体'}},
    {id:'yw-drama-stage-evidence', std:'统编语文 九下 第五单元 活动·探究：戏剧阅读与排演（已核在用版）', en:'Carry a Clue From Scene to Scene', zh:'让一条线索穿过两场戏', d:{en:'Distinguish spoken lines from stage directions; track an entrance, exit and prop across scenes.',zh:'让一条线索穿过两场戏'}},
-   {id:'yw-xiangzi-annotation', std:'统编语文 七下 名著导读：《骆驼祥子》与圈点批注', en:'Build a Reading Notebook for Rickshaw Boy', zh:'为《骆驼祥子》做一本追踪式阅读笔记', d:{en:'Distinguish a page observation from an interpretation; write a short note anchored to a chapter.',zh:'为《骆驼祥子》做一本追踪式阅读笔记'}}
+   {id:'yw-xiangzi-annotation', std:'统编语文 七下 名著导读：《骆驼祥子》与圈点批注', en:'Build a Reading Notebook for Rickshaw Boy', zh:'为《骆驼祥子》做一本追踪式阅读笔记', d:{en:'Distinguish a page observation from an interpretation; write a short note anchored to a chapter.',zh:'为《骆驼祥子》做一本追踪式阅读笔记'}},
+   {id:'yw-observation-log', std:'统编语文 七上 观察与具体表达；八上 写景与感官细节', en:'Turn Three Visits Into One Scene', zh:'从三次观察写出一个场景', d:{en:'Set a stable viewpoint for repeated observations; record time and one verifiable detail on each visit.',zh:'从三次观察写出一个场景'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
