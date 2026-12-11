@@ -62,7 +62,9 @@ window.LAB_CATALOG = [
    {id:'plant-graft-union', std:'人教八下 第六单元 第一章 生物的生殖；植物的扦插或嫁接', en:'Where Two Stems Become One Tree', zh:'两段枝干怎样接成一棵树', d:{en:'Identify the scion, rootstock and graft union; follow how tissues reconnect across the union.',zh:'两段枝干怎样接成一棵树'}},
    {id:'speciation-barrier-evidence', std:'人教八下 第六单元 第三章 生物的进化：进化原因与多样性形成的拓展', en:'When a River Separates Two Populations', zh:'河流隔开后，两个种群会怎样分化', d:{en:'Distinguish a population from a species; track how individuals can exchange genes between populations.',zh:'河流隔开后，两个种群会怎样分化'}},
    {id:'leaf-surface-stomata', std:'人教七下 第三单元 第二章 植物体内的物质与能量变化：观察叶片的结构和气孔', en:'Turn Over a Leaf and Count Its Pores', zh:'翻到叶片背面，看看气孔分布', d:{en:'Identify a stoma and its two guard cells; match a pore to gas exchange and water loss.',zh:'翻到叶片背面，看看气孔分布'}},
-   {id:'pea-test-cross-evidence', std:'人教八下 遗传和变异；显性与隐性及性状证据', en:'Two Peas That Look Alike', zh:'两粒看起来一样的豌豆', d:{en:'Distinguish visible seed shape from genotype; design a diagnostic cross against a known recessive.',zh:'两粒看起来一样的豌豆'}}
+   {id:'pea-test-cross-evidence', std:'人教八下 遗传和变异；显性与隐性及性状证据', en:'Two Peas That Look Alike', zh:'两粒看起来一样的豌豆', d:{en:'Distinguish visible seed shape from genotype; design a diagnostic cross against a known recessive.',zh:'两粒看起来一样的豌豆'}},
+   {id:'stickleback-armor-records', std:'人教八下 生物的进化：环境、遗传变异与种群变化', en:'Fish Armor Across Three Decades', zh:'三十年间，鱼的骨甲怎样变了？', d:{en:'Recognize armor categories on illustrated fish; distinguish a sample percentage from a count.',zh:'三十年间，鱼的骨甲怎样变了？'}},
+   {id:'whale-fossil-trait-timeline', std:'人教八下 生物的进化：化石证据和生物演化', en:'The Fossils Between Land and Sea', zh:'从陆地到海洋：古鲸化石的证据', d:{en:'Place selected fossil specimens in broad age ranges; compare a few preserved traits across time.',zh:'从陆地到海洋：古鲸化石的证据'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -300,7 +302,9 @@ window.LAB_CATALOG = [
    {id:'rearrange-measurement-formulas', std:'人教七上 第5章 一元一次方程、等式的性质；八下 第23章 一次函数应用', en:'One Formula, Three Unknowns to Choose From', zh:'同一个公式，怎样求不同的量', d:{en:'Choose which quantity to isolate; use the same inverse operation on both sides.',zh:'同一个公式，怎样求不同的量'}},
    {id:'points-lines-rays-segments', std:'人教七上 第6章 几何图形初步：直线、射线、线段', en:'One Line Drawing, Four Kinds of Marks', zh:'一张图上，点、线、射线和线段', d:{en:'Mark a point and its label; distinguish a line, a ray and a segment by how each extends.',zh:'一张图上，点、线、射线和线段'}},
    {id:'scientific-scale-unit-conversion', std:'人教七上 有理数的乘方与科学记数法；面积、体积单位应用', en:'A Million Squares in One Square Meter', zh:'一平方米里有一百万个小方格', d:{en:'Relate a metric prefix to a power of ten; distinguish edge scale from area scale.',zh:'一平方米里有一百万个小方格'}},
-   {id:'box-surface-shortest-path', std:'人教八上 勾股定理；几何体展开图的综合应用', en:'The Shortest Walk Around a Box', zh:'沿着盒子的表面走，哪条路最短？', d:{en:'Distinguish paths along faces from a space diagonal; unfold two adjacent faces without changing path length.',zh:'沿着盒子的表面走，哪条路最短？'}}
+   {id:'box-surface-shortest-path', std:'人教八上 勾股定理；几何体展开图的综合应用', en:'The Shortest Walk Around a Box', zh:'沿着盒子的表面走，哪条路最短？', d:{en:'Distinguish paths along faces from a space diagonal; unfold two adjacent faces without changing path length.',zh:'沿着盒子的表面走，哪条路最短？'}},
+   {id:'integer-system-feasibility', std:'人教七下 二元一次方程组：数量约束与应用', en:'The Intersection Between Two Dots', zh:'交点落在两个整点之间', d:{en:'Model two exact constraints with linear equations; identify the intersection with rational coordinates.',zh:'交点落在两个整点之间'}},
+   {id:'equal-capacity-dimensions', std:'人教八上立方根与实数；圆柱、圆锥和球的体积应用拓展', en:'Different Shapes, Exactly the Same Capacity', zh:'不同的容器，相同的容量', d:{en:'Relate the radius and volume of a sphere; use a cube root to recover a physical radius.',zh:'不同的容器，相同的容量'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
@@ -444,7 +448,8 @@ window.LAB_CATALOG = [
    {id:'verb-tense-timeline', std:'义务教育英语 第四学段：在语境中理解和运用时态；连贯表达', en:'Give the Story a Time Anchor', zh:'给故事找准时间基点', d:{en:'Locate the main time of a whole passage; place a prior action relative to that anchor.',zh:'给故事找准时间基点'}},
    {id:'modifier-attachment', std:'义务教育英语 第四学段：语境中的句法和准确表达', en:'Move a Phrase, Change the Picture', zh:'短语挪一挪，画面就变了', d:{en:'Identify the phrase that adds a detail; identify the word or participant it describes.',zh:'短语挪一挪，画面就变了'}},
    {id:'paired-fables-theme', std:'统编语文七上 寓言阅读；比较情节、人物行动与作品寓意', en:'Two Fables, Two Responses to Help', zh:'两则寓言，怎样写出不同的报答', d:{en:'Infer a theme from a character\'s decision; distinguish themes from single-word topics.',zh:'两则寓言，怎样写出不同的报答'}},
-   {id:'evidence-discussion-workshop', std:'统编语文 口语交际：倾听、回应、讨论；以和为贵的理性表达', en:'Make a Discussion Build on Evidence', zh:'用证据接住别人的发言', d:{en:'Prepare one claim and a source detail before speaking; paraphrase a previous speaker\'s point.',zh:'用证据接住别人的发言'}}
+   {id:'evidence-discussion-workshop', std:'统编语文 口语交际：倾听、回应、讨论；以和为贵的理性表达', en:'Make a Discussion Build on Evidence', zh:'用证据接住别人的发言', d:{en:'Prepare one claim and a source detail before speaking; paraphrase a previous speaker\'s point.',zh:'用证据接住别人的发言'}},
+   {id:'historical-fiction-evidence', std:'统编语文 第四学段 文学阅读与跨媒介证据比较迁移', en:'One Morning, Two Kinds of Story', zh:'同一个清晨，两种讲述', d:{en:'Identify a verified setting detail; distinguish fictional invention from documented observation.',zh:'同一个清晨，两种讲述'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},
