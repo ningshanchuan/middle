@@ -61,7 +61,8 @@ window.LAB_CATALOG = [
    {id:'leaf-litter-mass-loss', std:'人教八上 第五单元 第一章 生态系统：分解者、物质循环与环境因素', en:'Watch the Forest Floor Recycle a Leaf', zh:'一片落叶怎样回到生态系统', d:{en:'Distinguish intact litter, fragments and decomposed matter; explain the roles of litter animals and microbial decomposers.',zh:'一片落叶怎样回到生态系统'}},
    {id:'plant-graft-union', std:'人教八下 第六单元 第一章 生物的生殖；植物的扦插或嫁接', en:'Where Two Stems Become One Tree', zh:'两段枝干怎样接成一棵树', d:{en:'Identify the scion, rootstock and graft union; follow how tissues reconnect across the union.',zh:'两段枝干怎样接成一棵树'}},
    {id:'speciation-barrier-evidence', std:'人教八下 第六单元 第三章 生物的进化：进化原因与多样性形成的拓展', en:'When a River Separates Two Populations', zh:'河流隔开后，两个种群会怎样分化', d:{en:'Distinguish a population from a species; track how individuals can exchange genes between populations.',zh:'河流隔开后，两个种群会怎样分化'}},
-   {id:'leaf-surface-stomata', std:'人教七下 第三单元 第二章 植物体内的物质与能量变化：观察叶片的结构和气孔', en:'Turn Over a Leaf and Count Its Pores', zh:'翻到叶片背面，看看气孔分布', d:{en:'Identify a stoma and its two guard cells; match a pore to gas exchange and water loss.',zh:'翻到叶片背面，看看气孔分布'}}
+   {id:'leaf-surface-stomata', std:'人教七下 第三单元 第二章 植物体内的物质与能量变化：观察叶片的结构和气孔', en:'Turn Over a Leaf and Count Its Pores', zh:'翻到叶片背面，看看气孔分布', d:{en:'Identify a stoma and its two guard cells; match a pore to gas exchange and water loss.',zh:'翻到叶片背面，看看气孔分布'}},
+   {id:'pea-test-cross-evidence', std:'人教八下 遗传和变异；显性与隐性及性状证据', en:'Two Peas That Look Alike', zh:'两粒看起来一样的豌豆', d:{en:'Distinguish visible seed shape from genotype; design a diagnostic cross against a known recessive.',zh:'两粒看起来一样的豌豆'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -178,7 +179,8 @@ window.LAB_CATALOG = [
    {id:'insulation-heat-paths', std:'人教九年级 第13章 内能；热传递及保温设计应用', en:'Where Does a Warm Cup Lose Its Heat?', zh:'热量从杯子的哪里跑掉', d:{en:'Trace energy leaving a cup through the wall or top; match conduction, convection and radiation to specific paths.',zh:'热量从杯子的哪里跑掉'}},
    {id:'cart-stopping-time', std:'人教八下 第8、11章 运动和力、功和机械能：受力与速度变化的应用', en:'Give a Moving Cart More Time to Stop', zh:'让同一辆小车停得更柔和', d:{en:'Read the same starting speed and mass in two trials; compare short and long stopping intervals.',zh:'让同一辆小车停得更柔和'}},
    {id:'steelyard-calibration', std:'人教八下 第12章 §12.2 跨学科实践 制作简易杆秤', en:'Turn a Sliding Weight Into a Scale', zh:'给一杆秤刻上能称重的刻度', d:{en:'Identify pivot, load hook and sliding counterweight; zero the scale with the empty hook.',zh:'给一杆秤刻上能称重的刻度'}},
-   {id:'circuit-open-fault-evidence', std:'人教九年级 第15–17章 电流、电压、电阻：用虚拟电表解释断路', en:'Find the Open Path in a Dark Circuit', zh:'灯不亮，断点藏在哪里', d:{en:'Read a known-good branch before testing a fault; distinguish an open path from a weak simulated source.',zh:'灯不亮，断点藏在哪里'}}
+   {id:'circuit-open-fault-evidence', std:'人教九年级 第15–17章 电流、电压、电阻：用虚拟电表解释断路', en:'Find the Open Path in a Dark Circuit', zh:'灯不亮，断点藏在哪里', d:{en:'Read a known-good branch before testing a fault; distinguish an open path from a weak simulated source.',zh:'灯不亮，断点藏在哪里'}},
+   {id:'spring-layout-stiffness', std:'人教八下 力：弹力和弹簧测力计；组合弹簧拓展', en:'Same Springs, Different Stretch', zh:'同样两根弹簧，不同的伸长', d:{en:'Read extension relative to the unloaded length; measure the force per unit extension of one spring.',zh:'同样两根弹簧，不同的伸长'}}
  ]},
  { id:'chemistry', icon:'⚗️', color:'#c23b7a', en:'Chemistry', zh:'化学',
    blurb:{en:'Atoms, the periodic table, states of matter and chemical reactions.',zh:'原子、元素周期表、物质状态与化学反应。'},
@@ -212,7 +214,8 @@ window.LAB_CATALOG = [
    {id:'dissolved-gas-pressure', std:'人教九下 第9单元 溶液：气体溶解度与温度、压强', en:'Follow the Fizz from Liquid to Air', zh:'汽水开盖后，二氧化碳去了哪里', d:{en:'Locate carbon dioxide in the liquid and headspace; explain why less gas stays dissolved after a pressure drop.',zh:'汽水开盖后，二氧化碳去了哪里'}},
    {id:'dissolved-ion-conductivity', std:'人教九上 第3、4单元 离子与水；九下 第9单元 溶液性质的应用', en:'Clear Liquids That Carry Different Currents', zh:'同样清澈，导电能力却不同', d:{en:'Distinguish dissolved molecules from dissolved ions; identify what moves in the liquid and in the wires.',zh:'同样清澈，导电能力却不同'}},
    {id:'ink-chromatography-evidence', std:'人教九上 第1、4单元 科学探究、混合物分离；纸色谱为拓展', en:'Open Up the Colors Inside Black Ink', zh:'把黑墨水里的颜色分开看', d:{en:'Label the origin, dye bands and solvent front; explain that dyes spend different amounts of time moving with the solvent.',zh:'把黑墨水里的颜色分开看'}},
-   {id:'local-air-particle-data', std:'人教九上 第2单元 空气和氧气：空气质量监测的跨学科实践', en:'Follow a Day of Fine-Particle Readings', zh:'追踪一天里的细颗粒物读数', d:{en:'Explain what the size category PM2.5 includes; read concentration and units separately from aqi.',zh:'追踪一天里的细颗粒物读数'}}
+   {id:'local-air-particle-data', std:'人教九上 第2单元 空气和氧气：空气质量监测的跨学科实践', en:'Follow a Day of Fine-Particle Readings', zh:'追踪一天里的细颗粒物读数', d:{en:'Explain what the size category PM2.5 includes; read concentration and units separately from aqi.',zh:'追踪一天里的细颗粒物读数'}},
+   {id:'limiting-reagent-particle-ledger', std:'人教九上 化学方程式：定量反应与质量守恒；双反应物进阶应用', en:'Which Ingredient Runs Out First?', zh:'哪种反应物先用完？', d:{en:'Read the mole or particle ratio represented by coefficients; find complete reaction groups.',zh:'哪种反应物先用完？'}}
  ]},
  { id:'math', icon:'📐', color:'#3b6fd6', en:'Math', zh:'数学',
    blurb:{en:'Animated, intuition-first explanations of every middle-school math topic (Georgia K-12 Mathematics Standards, 2021).',zh:'用动画讲清每个初中数学知识点背后的“为什么”。'},
@@ -295,7 +298,9 @@ window.LAB_CATALOG = [
    {id:'compare-linear-representations', std:'人教八下 第22–23章 函数、一次函数：在不同表示之间解释初始值、变化率', en:'Two Tanks, Two Ways to Tell Their Story', zh:'两只水箱，两种读法', d:{en:'Read a rate from a table with unequal input steps; mark rise and run on a graph with scaled axes.',zh:'两只水箱，两种读法'}},
    {id:'composite-round-volumes', std:'人教七上 第6章 立体图形初步；九下 投影与视图的量感应用', en:'Fill the Tank One Shape at a Time', zh:'把储水罐分成几部分来算', d:{en:'Read radius and axial height from a side view; decompose a round tank into the cylinder and conical base.',zh:'把储水罐分成几部分来算'}},
    {id:'rearrange-measurement-formulas', std:'人教七上 第5章 一元一次方程、等式的性质；八下 第23章 一次函数应用', en:'One Formula, Three Unknowns to Choose From', zh:'同一个公式，怎样求不同的量', d:{en:'Choose which quantity to isolate; use the same inverse operation on both sides.',zh:'同一个公式，怎样求不同的量'}},
-   {id:'points-lines-rays-segments', std:'人教七上 第6章 几何图形初步：直线、射线、线段', en:'One Line Drawing, Four Kinds of Marks', zh:'一张图上，点、线、射线和线段', d:{en:'Mark a point and its label; distinguish a line, a ray and a segment by how each extends.',zh:'一张图上，点、线、射线和线段'}}
+   {id:'points-lines-rays-segments', std:'人教七上 第6章 几何图形初步：直线、射线、线段', en:'One Line Drawing, Four Kinds of Marks', zh:'一张图上，点、线、射线和线段', d:{en:'Mark a point and its label; distinguish a line, a ray and a segment by how each extends.',zh:'一张图上，点、线、射线和线段'}},
+   {id:'scientific-scale-unit-conversion', std:'人教七上 有理数的乘方与科学记数法；面积、体积单位应用', en:'A Million Squares in One Square Meter', zh:'一平方米里有一百万个小方格', d:{en:'Relate a metric prefix to a power of ten; distinguish edge scale from area scale.',zh:'一平方米里有一百万个小方格'}},
+   {id:'box-surface-shortest-path', std:'人教八上 勾股定理；几何体展开图的综合应用', en:'The Shortest Walk Around a Box', zh:'沿着盒子的表面走，哪条路最短？', d:{en:'Distinguish paths along faces from a space diagonal; unfold two adjacent faces without changing path length.',zh:'沿着盒子的表面走，哪条路最短？'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
