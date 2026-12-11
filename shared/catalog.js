@@ -69,7 +69,8 @@ window.LAB_CATALOG = [
    {id:'screen-eye-routines', std:'水平四 健康行为与生活方式：视力、科学用脑、劳逸结合。衔接水平三近视预防', en:'Screen Habits, Sleep & Healthy Vision', zh:'网络生活、作息与用眼健康', d:{en:'Recognize screen habits that disrupt sleep or concentration; distinguish eye fatigue from a need for evaluation.',zh:'网络生活、作息与用眼健康'}},
    {id:'school-health-response', std:'水平四 疾病预防与突发公共卫生事件应对、公共卫生意识', en:'School Health Decisions During an Outbreak', zh:'学校公共卫生：发现风险，协同应对', d:{en:'Find current school health instructions; distinguish protective behaviors by context.',zh:'学校公共卫生：发现风险，协同应对'}},
    {id:'substance-refusal', std:'水平四 健康行为与生活方式：控烟、限酒、禁毒、反兴奋剂法规与健康决策', en:'Refusal Skills: Vaping, Alcohol & Other Risky Substances', zh:'控烟限酒、远离毒品与反兴奋剂', d:{en:'Recognize persuasive marketing cues; explain one risk each for nicotine, alcohol and unsafe substance use.',zh:'控烟限酒、远离毒品与反兴奋剂'}},
-   {id:'checkups-active-safely', std:'水平四 生长发育、常规体检、科学评价体重、脊柱侧弯和运动伤病预防', en:'Checkups, Posture & Safer Activity', zh:'体检、姿势与运动自我监测', d:{en:'Explain the purpose of routine checkups; distinguish screening from diagnosis.',zh:'体检、姿势与运动自我监测'}}
+   {id:'checkups-active-safely', std:'水平四 生长发育、常规体检、科学评价体重、脊柱侧弯和运动伤病预防', en:'Checkups, Posture & Safer Activity', zh:'体检、姿势与运动自我监测', d:{en:'Explain the purpose of routine checkups; distinguish screening from diagnosis.',zh:'体检、姿势与运动自我监测'}},
+   {id:'health-goal-feedback', std:'义务教育体育与健康 第四学段：健康行为与可持续的生活习惯', en:'Adjust a Walking Goal After Two Weeks', zh:'两周之后，怎样调整步行小目标', d:{en:'Write a small behavior goal that can be observed; define when and where a fictional learner can act.',zh:'两周之后，怎样调整步行小目标'}}
  ]},
  { id:'earth', icon:'🌋', color:'#c2622d', en:'Earth Science', zh:'地球科学',
    blurb:{en:'Earth’s layers, plates, rocks, water, weather, climate and resources.',zh:'地球圈层、板块、岩石、水、天气、气候与资源。'},
@@ -323,7 +324,8 @@ window.LAB_CATALOG = [
    {id:'liangzhu-archaeological-evidence', std:'统编中国历史 七上 活动课：考古发现与早期文明', en:'Rebuild a Liangzhu Story From Finds', zh:'把良渚的发现放回原处', d:{en:'Distinguish an object from its archaeological context; relate a findspot to a larger site plan.',zh:'把良渚的发现放回原处'}},
    {id:'irrigation-systems-evidence', std:'人教地理 八上 跨学科主题学习：认识我国的“世界灌溉工程遗产”及相关传统水利案例', en:'Send Mountain Water to Two Kinds of Fields', zh:'让山水流进两种不同的田地', d:{en:'Locate Dujiangyan and the Honghe Hani terraces; trace water from source to fields in both systems.',zh:'让山水流进两种不同的田地'}},
    {id:'lower-yangtze-city-network', std:'人教地理 八下 南方地区：长江三角洲地区与区域联系', en:'Follow the Links Between Lower Yangtze Cities', zh:'沿着交通线认识长三角城市群', d:{en:'Locate Shanghai, Suzhou, Nanjing and Hangzhou on one regional map; distinguish a destination from an interchange.',zh:'沿着交通线认识长三角城市群'}},
-   {id:'land-cover-land-use', std:'人教地理 八上 中国的自然资源：土地资源、利用类型与因地制宜', en:'What a Land Map Can Tell You', zh:'从地表覆盖图读懂土地利用', d:{en:'Distinguish observable land cover from a human use; read a regional map legend and pixel size.',zh:'从地表覆盖图读懂土地利用'}}
+   {id:'land-cover-land-use', std:'人教地理 八上 中国的自然资源：土地资源、利用类型与因地制宜', en:'What a Land Map Can Tell You', zh:'从地表覆盖图读懂土地利用', d:{en:'Distinguish observable land cover from a human use; read a regional map legend and pixel size.',zh:'从地表覆盖图读懂土地利用'}},
+   {id:'song-urban-everyday', std:'统编中国历史 七下 辽宋夏金元时期：宋代城市经济与社会生活', en:'Walk a Song Marketplace Through Two Sources', zh:'用两份史料走进宋代市集', d:{en:'Locate the Northern Song capital in time and place; identify work and exchange clues in a period image.',zh:'用两份史料走进宋代市集'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -427,7 +429,8 @@ window.LAB_CATALOG = [
    {id:'ga-civilrights', std:'SS8H10–11', en:'The Civil Rights Movement in Georgia', zh:'佐治亚州的民权运动', d:{en:'Martin Luther King Jr., the Albany Movement, SNCC and Atlanta.',zh:'马丁·路德·金、奥尔巴尼运动、SNCC 与亚特兰大。'}},
    {id:'ga-modern', std:'SS8H12', en:'Modern Georgia', zh:'现代佐治亚州', d:{en:'Atlanta’s growth, the 1996 Olympics and Georgia’s economy today.',zh:'亚特兰大的发展、1996 年奥运会与今天的佐治亚经济。'}},
    {id:'ga-government', std:'SS8CG1–6', en:'Georgia Government & Citizenship', zh:'佐治亚州政府与公民', d:{en:'The state constitution, three branches, local government and juvenile justice.',zh:'州宪法、三权分立、地方政府与未成年人司法。'}},
-   {id:'georgia-freight-network', std:'人教地理八上 中国的经济发展：交通运输（比较应用）', en:'Route a Shipment Across Georgia', zh:'一批货怎样穿过佐治亚州：公铁水空联运', d:{en:'Locate the main Georgia freight nodes on a map; match rail, road, air and port to suitable cargo.',zh:'一批货怎样穿过佐治亚州：公铁水空联运'}}
+   {id:'georgia-freight-network', std:'人教地理八上 中国的经济发展：交通运输（比较应用）', en:'Route a Shipment Across Georgia', zh:'一批货怎样穿过佐治亚州：公铁水空联运', d:{en:'Locate the main Georgia freight nodes on a map; match rail, road, air and port to suitable cargo.',zh:'一批货怎样穿过佐治亚州：公铁水空联运'}},
+   {id:'ga-depression-sector-records', std:'义务教育历史：史料实证；20世纪经济变化的地方比较案例', en:'Read Georgia’s Depression Across Three Records', zh:'用三份记录看佐治亚州大萧条', d:{en:'Read a census table’s coverage year and units; track an agricultural indicator at two documented dates.',zh:'用三份记录看佐治亚州大萧条'}}
  ]},
  { id:'ushistory', icon:'🗽', color:'#1d4ed8', en:'U.S. History', zh:'美国历史',
    blurb:{en:'From the thirteen colonies to today: how the United States was built and changed.',zh:'从十三个殖民地到今天：美国是如何建立和变化的。'},
@@ -520,7 +523,9 @@ window.LAB_CATALOG = [
    {id:'yw-reading-response', std:'统编语文 八下 第三单元 写作：学写读后感', en:'Write From One Line You Kept Thinking About', zh:'抓住一句话，写出自己的读后感', d:{en:'Distinguish a reading response from a plot summary; choose a short textual detail that matters.',zh:'抓住一句话，写出自己的读后感'}},
    {id:'yw-travelogue-route', std:'统编语文 八下 第五单元 写作：学写游记', en:'Write a Journey One View at a Time', zh:'沿着路线换视角：学写游记', d:{en:'Select meaningful stops from a journey; move the viewpoint between near and far details.',zh:'沿着路线换视角：学写游记'}},
    {id:'yw-paragraph-cohesion', std:'统编语文 八上 第四单元 写作：语言要连贯', en:'Give Each Paragraph a Handoff', zh:'让上下段接得自然', d:{en:'Identify the work each paragraph does; track old and new information across a join.',zh:'让上下段接得自然'}},
-   {id:'yw-register-audience', std:'统编语文 八上 第六单元 写作：表达要得体', en:'One Message for Three Readers', zh:'同一条消息，怎样说才得体', d:{en:'Identify what all versions must tell readers; identify what each reader already knows.',zh:'同一条消息，怎样说才得体'}}
+   {id:'yw-register-audience', std:'统编语文 八上 第六单元 写作：表达要得体', en:'One Message for Three Readers', zh:'同一条消息，怎样说才得体', d:{en:'Identify what all versions must tell readers; identify what each reader already knows.',zh:'同一条消息，怎样说才得体'}},
+   {id:'yw-drama-stage-evidence', std:'统编语文 九下 第五单元 活动·探究：戏剧阅读与排演（已核在用版）', en:'Carry a Clue From Scene to Scene', zh:'让一条线索穿过两场戏', d:{en:'Distinguish spoken lines from stage directions; track an entrance, exit and prop across scenes.',zh:'让一条线索穿过两场戏'}},
+   {id:'yw-xiangzi-annotation', std:'统编语文 七下 名著导读：《骆驼祥子》与圈点批注', en:'Build a Reading Notebook for Rickshaw Boy', zh:'为《骆驼祥子》做一本追踪式阅读笔记', d:{en:'Distinguish a page observation from an interpretation; write a short note anchored to a chapter.',zh:'为《骆驼祥子》做一本追踪式阅读笔记'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
