@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keep a Whole Day of Sensor Readings · 让传感器记下一整天：列表与索引 | Genius Classroom 天才课堂</title>
+  <meta name="description" content="Watch a weather station fill a list, then build and test a program that finds the highest reading. 动手记录气温，试试列表、索引和循环。">
+  <link rel="canonical" href="https://shanchuan.org/middle/cs/list-processing.html">
+  <link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/cs/list-processing.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/cs/list-processing.html?lang=zh">
+  <link rel="alternate" hreflang="x-default" href="https://shanchuan.org/middle/cs/list-processing.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/lab.css">
+  <link rel="stylesheet" href="list-processing/lesson.css">
+  <script src="../shared/catalog.js"></script>
+  <script src="../shared/lab.js"></script>
+</head>
+<body data-subject="cs" data-topic="list-processing">
+<div id="lab-nav"></div>
+
+<header class="hero wrap lp-intro">
+  <h1 data-zh-html="让传感器记下一整天 <em>列表与索引</em>">Keep a Whole Day of <em>Sensor Readings</em></h1>
+  <p class="lead" data-zh="星光隐去，太阳升起。山间气象站每隔三小时记下一次气温，把一天的变化连成曲线。">Stars fade. The sun rises. Every three hours, a hilltop station adds a dot to the day’s temperature record.</p>
+</header>
+
+<main class="lp">
+  <section class="wrap lp-day" id="station" data-nav="Weather station" data-nav-zh="气象站" aria-labelledby="station-heading">
+    <h2 class="lp-sr" id="station-heading" data-zh="山间气象站">Hilltop weather station</h2>
+    <figure class="lp-observatory card">
+      <div class="lp-sky" id="sky" data-phase="0">
+        <div class="lp-skywash" aria-hidden="true"></div>
+        <div class="lp-stars" aria-hidden="true"></div>
+        <div class="lp-sun" aria-hidden="true"></div>
+        <svg class="lp-hills" viewBox="0 0 1000 330" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="far-hills" x1="0" x2="0" y1="0" y2="1">
+              <stop stop-color="#759096"/><stop offset="1" stop-color="#293e59"/>
+            </linearGradient>
+            <linearGradient id="near-hills" x1="0" x2="0" y1="0" y2="1">
+              <stop stop-color="#1d4e58"/><stop offset="1" stop-color="#102a40"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#far-hills)" opacity=".7" d="M0 234 81 194 164 216 275 169 315 175 411 121 506 172 600 150 700 204 816 167 909 214 1000 174V330H0Z"/>
+          <path fill="#37586b" opacity=".8" d="M0 259 94 233 160 242 256 213 345 233 438 197 520 226 593 217 683 252 755 211 846 190 925 211 1000 197V330H0Z"/>
+          <path fill="url(#near-hills)" d="M0 272Q100 222 190 266T390 271Q494 221 590 263T760 264Q898 219 1000 272V330H0Z"/>
+          <path d="M0 299Q112 270 229 300T423 301Q518 266 625 298T808 297Q908 267 1000 300V330H0Z" fill="#142d46"/>
+        </svg>
+        <div class="lp-skyhead">
+          <p class="lp-station-label"><span aria-hidden="true"></span><b data-zh="山间气象站">Hilltop station</b></p>
+          <p class="lp-model"><span data-zh="模拟时刻">Simulated time</span> <b id="day-clock"></b></p>
+        </div>
+        <div class="lp-plotbox">
+          <p class="lp-axis-name" data-zh="气温（℃）">Temperature (°C)</p>
+          <div class="lp-plot" id="day-plot"></div>
+          <div class="lp-time-axis"><span>00:00</span><span>09:00</span><span>21:00</span></div>
+        </div>
+      </div>
+      <div class="lp-drawer">
+        <div class="lp-drawer-head">
+          <h3 data-zh="气温列表">Temperature list</h3>
+          <p id="day-count" class="lp-count"></p>
+        </div>
+        <div id="day-slots" class="lp-slots"></div>
+        <p id="day-read" class="lp-read" role="status"></p>
+      </div>
+      <figcaption class="lp-figure-caption" data-zh="每测一次，图上就多一个点，列表末尾就多一张卡。线段连接采样点。选中卡片，看看它对应哪个点。">Each sample adds a dot to the graph and a card to the list. Lines connect the samples. Pick a card to find its dot.</figcaption>
+    </figure>
+
+    <div class="lp-sampling card">
+      <div>
+        <h3 data-zh="亲手采样">Take a sample</h3>
+        <p id="day-instruction" class="lp-muted"></p>
+      </div>
+      <label class="lp-slider" for="day-temp">
+        <span id="day-temp-label" data-zh="下一次的气温">Next temperature</span>
+        <span class="lp-slider-value" id="day-temp-value">20 °C</span>
+        <input type="range" id="day-temp" min="10" max="34" value="20" aria-labelledby="day-temp-label">
+      </label>
+      <div class="lp-actions">
+        <button class="btn lp-primary" id="sample" type="button" data-zh="记录读数">Record sample</button>
+        <button class="btn ghost" id="demo" type="button">Pause day</button>
+        <button class="btn ghost" id="clear-day" type="button" data-zh="清空列表">Clear list</button>
+      </div>
+    </div>
+
+    <div class="lp-compare">
+      <article class="card lp-note-card">
+        <h3 data-zh="一个数，还是一串数？">One number or a whole record</h3>
+        <div class="lp-example">
+          <p><span data-zh="最新读数变量">Latest-reading variable</span> <strong>24 °C</strong></p>
+          <p><span data-zh="按测量顺序存下的列表">List in sampling order</span> <strong>[16, 22, 24]</strong></p>
+        </div>
+        <p data-zh-html="<b>变量</b>是带名字的存储位置。每次更新“最新读数”，旧读数就被替换。">A <b>variable</b> is a named place to store a value. Updating the latest reading replaces the old one.</p>
+        <p data-zh-html="<b>列表</b>按顺序存放元素。<b>追加</b>就是把新元素加在末尾，原有位置不变。">A <b>list</b> stores items in order. To <b>append</b> is to add an item at the end, keeping earlier items in place.</p>
+      </article>
+      <article class="card lp-note-card">
+        <h3 data-zh="索引表示位置">An index is a position</h3>
+        <div class="lp-index-example">
+          <p><span data-zh="索引">Index</span> <b>1</b> <b>2</b> <b>3</b></p>
+          <p><span data-zh="值（℃）">Value (°C)</span> <b>16</b> <b>22</b> <b>24</b></p>
+        </div>
+        <p data-zh-html="<b>索引</b>是元素的位置编号。<b>值</b>是这个位置存放的内容。这里和 Scratch 一样从 1 开始数，所以索引 2 对应 22 ℃。">An <b>index</b> is an item’s position. Its <b>value</b> is what it holds. We count from 1, like Scratch. So index 2 holds 22 °C.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap" id="workbench" data-nav="Block workbench" data-nav-zh="积木工作台">
+    <div class="sec-head">
+      <h2 data-zh="游标追踪最大值">Follow the cursor to the high</h2>
+    </div>
+    <div class="lp-bench card" id="bench">
+      <div class="lp-monitor" id="program-trace" tabindex="-1">
+        <div class="lp-drawer-head">
+          <h3 data-zh="程序里的列表">List in the program</h3>
+          <p id="bench-count" class="lp-count"></p>
+        </div>
+        <figure class="lp-trace">
+          <div class="lp-trace-chart">
+            <p class="lp-axis-name" data-zh="气温（℃）">Temperature (°C)</p>
+            <div class="lp-plot" id="bench-plot"></div>
+            <p class="lp-axis-end" data-zh="位置（索引）">Position (index)</p>
+          </div>
+          <div id="bench-slots" class="lp-slots lp-trace-slots"></div>
+          <figcaption class="lp-figure-caption" data-zh="圆环标出游标当前的位置。星号标出循环目前找到的最大值；并列时标出最早出现的那个。">The ring marks the cursor’s position. The star marks the highest reading found so far, using the earliest position for ties.</figcaption>
+        </figure>
+        <div class="lp-outputs">
+          <div><h4 data-zh="读取结果">Read result</h4><p id="read-output"></p></div>
+          <div><h4 data-zh="循环找到的最大值">Maximum from Loop</h4><p id="max-output"></p></div>
+        </div>
+        <div class="lp-log" id="trace-log" role="status" aria-atomic="true">
+          <p id="trace-event"></p>
+          <p id="trace-detail"></p>
+          <p id="trace-done" hidden></p>
+        </div>
+        <div class="lp-actions lp-run">
+          <button class="btn lp-primary" id="step" type="button" data-zh="单步运行">Step</button>
+          <button class="btn ghost" id="run" type="button">Run</button>
+          <button class="btn ghost" id="rewind" type="button" data-zh="回到开头">Rewind</button>
+        </div>
+      </div>
+      <div class="lp-editor">
+        <label class="lp-select-label" for="case-select"><span data-zh="起始列表">Starting list</span><select id="case-select"></select></label>
+        <div class="lp-parameters">
+          <label class="lp-select-label" for="read-index"><span data-zh="读取哪个索引">Index to read</span><select id="read-index"></select></label>
+          <label class="lp-select-label" for="incoming"><span data-zh="待追加的读数">Incoming sample</span><select id="incoming"></select></label>
+        </div>
+        <div class="lp-edit-blocks">
+          <h3 data-zh="可用积木">Blocks</h3>
+          <p data-zh="试着把“追加”拖到最上面，也可以点按添加，再用箭头移动。">Try dragging Append to the top. You can also tap to add it, then move it with the arrows.</p>
+          <div id="palette" class="lp-palette"></div>
+        </div>
+        <div>
+          <h3 data-zh="程序从上到下运行">Program order, top to bottom</h3>
+          <div id="program" class="lp-program"></div>
+        </div>
+        <aside class="lp-expected">
+          <h4 data-zh="对照卡：追加前的最大值">Expected maximum before appending</h4>
+          <p id="expected-max"></p>
+          <p data-zh="让循环先于追加运行，再对照这个结果。也试试只有一个负数的列表和空列表。">Run Loop before Append and compare with this result. Try a single negative reading and an empty list.</p>
+        </aside>
+        <p class="lp-links lp-jump"><a href="#program-trace" data-zh="回到运行画面 ↑">Back to the program trace ↑</a></p>
+      </div>
+    </div>
+    <div class="lp-compare lp-traversal">
+      <article class="card lp-note-card">
+        <h3 data-zh="一路记住目前最大的值">Keep the best-so-far value</h3>
+        <table class="lp-walk">
+          <thead><tr><th scope="col" data-zh="索引">Index</th><th scope="col" data-zh="读到的值">Reading</th><th scope="col" data-zh="当前最大值">Maximum so far</th></tr></thead>
+          <tbody><tr><td>1</td><td>16</td><td>16</td></tr><tr><td>2</td><td>22</td><td>22</td></tr><tr><td>3</td><td>18</td><td>22</td></tr></tbody>
+        </table>
+        <p data-zh="先记下 16。读到更大的 22，就更新。最后读到 18，仍保留 22。">Start with 16. Replace it with the higher value, 22. Keep 22 when the loop reads 18.</p>
+        <p data-zh-html="逐个访问列表元素叫作<b>遍历</b>。<b>循环</b>会重复同一组指令，这里是逐项比较。仅在遇到更大值时更新，并列时就保留最早的位置。">A <b>traversal</b> visits each item. A <b>loop</b> repeats instructions, here comparing one item at a time. Updating only for a higher value keeps the first position in a tie.</p>
+      </article>
+      <article class="card lp-note-card">
+        <h3 data-zh="用小例子找问题">Test with small inputs</h3>
+        <p data-zh="只有 −4 ℃ 时，最大值就是 −4 ℃。用 0 开始比较会误报 0 ℃。空列表没有第一个元素，所以循环应返回“没有读数”。">With only −4 °C, the maximum is −4 °C. Starting at zero would incorrectly report 0 °C. An empty list has no first item, so the loop reports “No readings.”</p>
+        <p data-zh="测试时，先算出预期结果，再和程序输出对照。如果两者不一致，可以逐步运行，检查是从哪一步开始不同的。">To test, work out the expected result and compare it with the program’s output. If they differ, step through to find the first place things go wrong.</p>
+        <details>
+          <summary data-zh="再进一步：如果从 0 开始编号">Go deeper · Counting from zero</summary>
+          <p data-zh="Python 的列表和 JavaScript 的数组都从 0 开始编号。三个元素的索引是 0、1、2。在 Scratch 里，位置编号是 1、2、3。">Python lists and JavaScript arrays count from 0. Three items have indices 0, 1, and 2. In Scratch, the positions are 1, 2, and 3.</p>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap" id="field-notes" data-nav="Field notes" data-nav-zh="观测笔记">
+    <div class="sec-head"><h2 data-zh="从仪器到气温记录">From instruments to weather records</h2></div>
+    <div class="lp-field">
+      <figure class="card lp-photo">
+        <img id="shelter-photo" src="list-processing/sensor-shelter.jpg" loading="lazy" width="1632" height="1232" alt="Four weather instruments mounted inside a white, slatted shelter.">
+        <figcaption>
+          <p data-zh="这些仪器装在百叶箱里。最右侧的热敏电阻会随温度改变电阻值，因此可以用来测量气温。">These instruments sit inside a slatted shelter called a Stevenson screen. The rightmost sensor is a thermistor. Its electrical resistance changes with temperature.</p>
+          <p class="lp-photo-credit" data-zh-html="图片：CambridgeBayWeather · <a href='https://commons.wikimedia.org/wiki/File:Stevenson_screen_interior.JPG'>维基共享资源</a> · 公有领域">Image: CambridgeBayWeather · <a href="https://commons.wikimedia.org/wiki/File:Stevenson_screen_interior.JPG">Wikimedia Commons</a> · Public domain</p>
+          <details>
+            <summary data-zh="观测记录背后的人">People behind the records</summary>
+            <p data-zh="托马斯·史蒂文森设计的百叶箱既能遮挡阳光，又能让空气流通。1928 年，气象学家竺可桢拟订了建站计划，推动中国早期气象观测网的建设。">Thomas Stevenson designed a shelter that shades instruments and lets air flow. In 1928, meteorologist Zhu Kezhen drafted a plan that helped build China’s early weather station network.</p>
+            <p class="lp-links"><a href="https://www.abs.gov.au/AUSSTATS/abs%40.nsf/lookup/1301.0Feature%20Article22005" data-zh="澳大利亚统计局">Australian Bureau of Statistics</a><a href="https://iap.cas.cn/qt/zthd/sq/lc/201811/t20181107_5166363.html" hreflang="zh" data-zh="中国科学院大气物理研究所">CAS Institute of Atmospheric Physics (Chinese)</a></p>
+          </details>
+        </figcaption>
+      </figure>
+      <div class="lp-field-copy">
+        <figure class="card lp-note-card lp-interval">
+          <h3 data-zh="一次午后的升温">A spike on a warm afternoon</h3>
+          <div class="lp-interval-bars" id="interval-bars"></div>
+          <figcaption class="lp-figure-caption" data-zh="柱顶显示模拟气温。带勾的柱表示这次测到了，虚线柱表示跳过的时刻。">Each column shows a simulated temperature. Check marks show logged readings. Dashed columns show skipped times.</figcaption>
+          <label class="lp-slider" for="interval">
+            <span id="interval-label" data-zh="采样间隔">Time between samples</span>
+            <span class="lp-slider-value" id="interval-value"></span>
+            <input id="interval" type="range" min="1" max="3" value="3" aria-labelledby="interval-label">
+          </label>
+          <p class="lp-muted" data-zh="把间隔缩短到 1 小时，看看列表和最大值怎样变化。">Shorten the interval to one hour. Watch the list and maximum change.</p>
+          <div class="lp-interval-result" id="interval-result" role="status"></div>
+        </figure>
+        <article class="card lp-note-card">
+          <h3 data-zh="真实气象站怎样记录最高气温">How real stations report a high</h3>
+          <p data-zh="如果每三小时采样，12:00 之后要到 15:00 才测。13:00 的 30 ℃ 就会漏掉。列表的最大值只代表已记录的读数。">At three-hour intervals, noon and 3 p.m. make the list. The 30 °C spike at 1 p.m. slips through. A list’s maximum only describes the readings it holds.</p>
+          <p data-zh="香港天文台用一分钟平均气温计算当天零时以来的最高、最低值。洛杉矶国际机场的气象站每分钟读取一次，再计算最近五分钟的平均值。">The Hong Kong Observatory reports highs and lows since midnight using one-minute averages. The Los Angeles airport station takes a reading every minute. It averages the last five minutes.</p>
+          <p class="lp-links"><a id="hko-link" href="https://www.hko.gov.hk/en/abouthko/opendata_intro.htm" data-zh="香港天文台">Hong Kong Observatory</a><a href="https://www.weather.gov/lox/asostemperature" hreflang="en" data-zh="美国国家气象局（英语）">U.S. National Weather Service</a></p>
+        </article>
+        <article class="card lp-note-card">
+          <h3 data-zh="在 Scratch 里搭一搭">Build it in Scratch</h3>
+          <div class="lp-scratch-demo">
+            <p data-zh-html="将 <b>24</b> 加入 <b>气温</b>">add <b>24</b> to <b>temperatures</b></p>
+            <p data-zh-html="<b>气温</b> 的第 <b>2</b> 项">item <b>2</b> of <b>temperatures</b></p>
+          </div>
+          <p data-zh="第一块把读数添到末尾。第二块从指定位置取值。把它放进循环，就能依次读出列表里的值。">The first block appends a reading. The second retrieves a value by position. Put it inside a loop to visit the list in order.</p>
+          <p class="lp-links"><a href="https://www.youtube.com/watch?v=kRJ37shzFp0" hreflang="en" data-zh="Scratch 团队视频（英语，YouTube）">Scratch Team video (YouTube)</a><a href="https://scratch.wistia.com/medias/uzboq1a8i1" hreflang="en" data-zh="同一视频（英语，Wistia）">Same video on Wistia</a><a href="https://scratchfoundation.org/learn/learning-library/variables-lists" hreflang="en" data-zh="Scratch 基金会指南与积木示例（英语）">Scratch Foundation guide and examples</a></p>
+        </article>
+      </div>
+    </div>
+    <aside class="lp-further card lp-note-card">
+      <h3 data-zh="从采样到编程">Keep exploring</h3>
+      <p class="lp-links"><a href="connected-weather-station.html" data-lab-link data-zh="在线数字气象站：设计采样方案">Connected Weather Station · Design a sampling plan</a><a href="cs-coding.html" data-lab-link data-zh="编程基础：练习循环">Coding Basics · Practice loops</a></p>
+      <details class="lp-curriculum">
+        <summary data-zh="课程衔接">Curriculum connections</summary>
+        <p><a href="https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582361024968.pdf#page=45" hreflang="zh" data-zh="义务教育信息科技课程标准（2022 年版）">China’s compulsory education information technology standard (2022, Chinese)</a> · <span data-zh="第四学段“物联网实践与探索”：读取并处理物联网设备采集的数据。">Grades 7–9 Internet of Things practice connects to reading and processing data from devices.</span></p>
+        <p><a href="https://core-docs.s3.us-east-1.amazonaws.com/documents/asset/uploaded_file/3165/WWCHS/5161977/MS_CS_Foundations_of_Computer_Programming.pdf#page=4" data-zh="美国佐治亚州 11.01200 计算机编程基础">Georgia 11.01200 Foundations of Computer Programming</a> · <span data-zh="标准 MS-CS-FCP-4：用变量和列表存储数据，用循环处理数据，并通过测试调试程序。">MS-CS-FCP-4: use variables and lists, implement a loop, and test and debug a program.</span></p>
+      </details>
+    </aside>
+  </section>
+
+  <section class="wrap" id="check" data-nav="Quiz" data-nav-zh="测验">
+    <div class="sec-head"><h2 data-zh="回顾列表与采样">Review lists and sampling</h2></div>
+    <div class="game card lp-quiz" id="quiz"></div>
+  </section>
+</main>
+
+<div id="lab-footer"></div>
+<script src="list-processing/lesson.js"></script>
+</body>
+</html>

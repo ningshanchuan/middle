@@ -310,7 +310,8 @@ window.LAB_CATALOG = [
    {id:'taiwan-hkm', std:'地理 八下 第七章', deep:true, en:'Taiwan Province, Hong Kong & Macao', zh:'台湾省与香港、澳门', d:{en:'Mountains, ports and cities of Taiwan Province and the two special administrative regions.',zh:'台湾省以及两个特别行政区的山地、港口与城市。'}},
    {id:'seas-islands', std:'地理 八上 第一章', deep:true, en:'China’s Seas & Islands', zh:'中国的海洋与岛屿', d:{en:'The four seas, the South China Sea Islands and ocean resources — navigate the coast.',zh:'四大海域、南海诸岛与海洋资源——沿海岸线航行。'}},
    {id:'beijing-capital', std:'地理 八下 第六章', deep:true, en:'Beijing: The Capital & Its Central Axis', zh:'北京：祖国的首都与中轴线', d:{en:'Walk the 7.8 km Central Axis, explore hutongs and see how a capital city works.',zh:'走完 7.8 千米中轴线、逛胡同四合院，了解首都的城市职能。'}},
-   {id:'yellow-river-sediment', std:'人教八上 跨学科主题学习：探究束水攻沙原理', en:'Watch a Narrower Channel Move Sand', zh:'束水攻沙：河道宽度怎样影响输沙', d:{en:'Identify channel width, depth and discharge; compare two cross-sections with the same input flow.',zh:'束水攻沙：河道宽度怎样影响输沙'}}
+   {id:'yellow-river-sediment', std:'人教八上 跨学科主题学习：探究束水攻沙原理', en:'Watch a Narrower Channel Move Sand', zh:'束水攻沙：河道宽度怎样影响输沙', d:{en:'Identify channel width, depth and discharge; compare two cross-sections with the same input flow.',zh:'束水攻沙：河道宽度怎样影响输沙'}},
+   {id:'liangzhu-archaeological-evidence', std:'统编中国历史 七上 活动课：考古发现与早期文明', en:'Rebuild a Liangzhu Story From Finds', zh:'把良渚的发现放回原处', d:{en:'Distinguish an object from its archaeological context; relate a findspot to a larger site plan.',zh:'把良渚的发现放回原处'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -494,6 +495,7 @@ window.LAB_CATALOG = [
    {id:'yw-news-workshop', std:'统编八上 第一单元 活动·探究：新闻阅读、采访、写作', en:'Publish a Short News Story', zh:'把现场写成一则消息', d:{en:'Identify time, place, people, action, cause and method in a report; distinguish an observation from a reported claim.',zh:'把现场写成一则消息'}},
    {id:'yw-speech-studio', std:'统编八下 第四单元 活动·探究：学习、撰写与演讲', en:'Write and Deliver a Short Speech', zh:'写一篇说给人听的演讲稿', d:{en:'State a purpose for a defined audience; arrange a hook, main point and supporting example.',zh:'写一篇说给人听的演讲稿'}},
    {id:'yw-source-based-biography', std:'统编语文 八上 第二单元 回忆与传记：学写传记', en:'Build a Biography From Dated Evidence', zh:'用有日期的证据写一篇小传', d:{en:'Distinguish biography, memoir and a timeline; select facts from several records.',zh:'用有日期的证据写一篇小传'}},
+   {id:'yw-reading-response', std:'统编语文 八下 第三单元 写作：学写读后感', en:'Write From One Line You Kept Thinking About', zh:'抓住一句话，写出自己的读后感', d:{en:'Distinguish a reading response from a plot summary; choose a short textual detail that matters.',zh:'抓住一句话，写出自己的读后感'}},
    {id:'yw-travelogue-route', std:'统编语文 八下 第五单元 写作：学写游记', en:'Write a Journey One View at a Time', zh:'沿着路线换视角：学写游记', d:{en:'Select meaningful stops from a journey; move the viewpoint between near and far details.',zh:'沿着路线换视角：学写游记'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
@@ -536,7 +538,8 @@ window.LAB_CATALOG = [
    {id:'ai-agents', std:'Enrichment · 课外拓展（信息科技 人工智能初步的延伸）', en:'AI Agents: AI That Plans and Takes Action', zh:'AI智能体：会规划、会动手的AI', d:{en:'Tell the difference between a chatbot that answers and an agent that plans and acts with tools; follow the agent loop: goal, think, choose a tool, act, observe, repeat.',zh:'AI智能体：会规划、会动手的AI'}},
    {id:'quantum-computing', std:'Enrichment · 课外拓展（信息科技 计算机系统；物理 量子初步）', en:'Quantum Computers: Computing with Qubits', zh:'量子计算机：用量子比特来计算', d:{en:'Compare a bit (0 or 1) with a qubit (a superposition you can picture as an arrow on a sphere); apply simple gates (flip, hadamard) and see the probabilities change.',zh:'量子计算机：用量子比特来计算'}},
    {id:'semiconductor-chips', std:'Enrichment · 课外拓展（信息科技 计算机系统；物理 电路；化学 材料）', en:'How Chips Are Made: Billions of Switches on a Fingernail', zh:'芯片是怎样造出来的：指甲盖上的百亿开关', d:{en:'Explain what a transistor does (a switch controlled by voltage); follow the chip-making steps: sand to silicon, wafer, photolithography, etching, doping, layers, packaging, testing.',zh:'芯片是怎样造出来的：指甲盖上的百亿开关'}},
-   {id:'self-driving', std:'Enrichment · 课外拓展（信息科技 人工智能与物联网）', en:'Self-Driving Cars: How a Car Learns to See and Decide', zh:'自动驾驶：汽车怎样看路、怎样做决定', d:{en:'Follow the sense-plan-act pipeline of an autonomous vehicle; compare sensors: cameras, radar, lidar, and how they complement each other.',zh:'自动驾驶：汽车怎样看路、怎样做决定'}}
+   {id:'self-driving', std:'Enrichment · 课外拓展（信息科技 人工智能与物联网）', en:'Self-Driving Cars: How a Car Learns to See and Decide', zh:'自动驾驶：汽车怎样看路、怎样做决定', d:{en:'Follow the sense-plan-act pipeline of an autonomous vehicle; compare sensors: cameras, radar, lidar, and how they complement each other.',zh:'自动驾驶：汽车怎样看路、怎样做决定'}},
+   {id:'list-processing', std:'义务教育信息科技 第四学段 物联网实践与探索：序列数据应用', en:'Keep a Whole Day of Sensor Readings', zh:'让传感器记下一整天：列表与索引', d:{en:'Store successive simulated readings in order; distinguish a list from a single variable.',zh:'让传感器记下一整天：列表与索引'}}
  ]},
  { id:'labor', icon:'🛠️', color:'#b7791f', en:'Labor Education', zh:'劳动',
    blurb:{en:'Hands-on life skills, making and service (China 劳动课程 grades 7–9; US Family & Consumer Sciences and CTE).',zh:'日常生活劳动、生产劳动与服务性劳动（劳动课程 7–9 年级；对应美国家庭与消费科学、职业技术教育）。'},
