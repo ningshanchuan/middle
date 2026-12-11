@@ -53,7 +53,8 @@ window.LAB_CATALOG = [
    {id:'biodiversity-conservation', std:'人教八下 第六单元 第四章 生物多样性及其保护', en:'Keep a Habitat Connected', zh:'给生物留一条路：生物多样性保护', d:{en:'Distinguish genetic, species and ecosystem diversity; explain how fragmentation limits movement.',zh:'给生物留一条路：生物多样性保护'}},
    {id:'root-tip-growth', std:'人教七下 第三单元 植株的生长：根尖结构与功能', en:'Watch a Root Grow From the Tip', zh:'根怎样向前长：根尖的四个区域', d:{en:'Locate the root cap and three growth zones; explain how cell division adds cells.',zh:'根怎样向前长：根尖的四个区域'}},
    {id:'plant-group-structures', std:'人教七上 第二单元 第一章 植物的类群', en:'From Spores to Seeds', zh:'从孢子到种子：比较植物的类群', d:{en:'Compare an algal example with a moss and a fern; locate vascular tissue in a fern.',zh:'从孢子到种子：比较植物的类群'}},
-   {id:'animal-locomotion', std:'人教八上 人体生命活动的调节：神经、肌肉与骨骼协同的应用拓展', en:'Make an Elbow Move', zh:'肘是怎样动起来的：肌肉、骨与关节', d:{en:'Identify bones, joint, muscles and tendons; model flexion and extension.',zh:'肘是怎样动起来的：肌肉、骨与关节'}}
+   {id:'animal-locomotion', std:'人教八上 人体生命活动的调节：神经、肌肉与骨骼协同的应用拓展', en:'Make an Elbow Move', zh:'肘是怎样动起来的：肌肉、骨与关节', d:{en:'Identify bones, joint, muscles and tendons; model flexion and extension.',zh:'肘是怎样动起来的：肌肉、骨与关节'}},
+   {id:'disturbance-recovery-plots', std:'人教八上 第五单元 生态系统和生态安全：群落恢复的证据', en:'Watch Two Habitats Recover', zh:'同一次扰动，两处生境怎样恢复', d:{en:'Distinguish disturbance from recovery; compare plots at a common time since disturbance.',zh:'同一次扰动，两处生境怎样恢复'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -357,7 +358,8 @@ window.LAB_CATALOG = [
    {id:'polar-regions', std:'人教七下 第十章 · SS6G / SS7G', en:'The Polar Regions', zh:'极地地区', d:{en:'The Arctic and the Antarctic: location, climate, resources, research and protection.',zh:'北极和南极地区：位置、气候、资源、科考与环境保护。'}},
    {id:'straits-and-routes', std:'Enrichment · 课外拓展（联系：地理 世界的海洋与交通；历史 丝绸之路、郑和下西洋）', en:'Straits, Canals and Sea Routes: The Geography of Power and Trade', zh:'海峡、运河与航线：贸易与力量的地理', d:{en:'Find the world\'s key chokepoints on a 3D globe: the Strait of Malacca, Hormuz, Bab-el-Mandeb, the Suez and Panama canals, Gibraltar, the Bosporus; explain why a narrow strait matters for oil, food and goods for many countries.',zh:'海峡、运河与航线：贸易与力量的地理'}},
    {id:'resources-world', std:'Enrichment · 课外拓展（联系：地理 自然资源；化学 金属；道德与法治 国家利益与合作）', en:'Oil, Lithium and Grain: How Resources Shape the World', zh:'石油、锂与粮食：资源怎样影响世界', d:{en:'Map where key resources are found and produced: oil and gas, lithium and cobalt, rare earths, grain, fresh water; explain why uneven resources lead to trade, cooperation and sometimes tension.',zh:'石油、锂与粮食：资源怎样影响世界'}},
-   {id:'parliamentary-presidential', std:'八下 道德与法治 走近国家机构（比较阅读）', en:'Two Ways to Choose a Government Leader', zh:'怎样产生政府首脑：议会制与总统制', d:{en:'Distinguish a legislature from an executive; trace how voters influence leadership indirectly.',zh:'怎样产生政府首脑：议会制与总统制'}}
+   {id:'parliamentary-presidential', std:'八下 道德与法治 走近国家机构（比较阅读）', en:'Two Ways to Choose a Government Leader', zh:'怎样产生政府首脑：议会制与总统制', d:{en:'Distinguish a legislature from an executive; trace how voters influence leadership indirectly.',zh:'怎样产生政府首脑：议会制与总统制'}},
+   {id:'thematic-map-overlays', std:'人教七上 第二章 地图：地图的选择与使用 · 校园空间跨学科活动的迁移', en:'Layer Maps to Choose a Site', zh:'叠加专题地图，怎样选地点', d:{en:'Read the legend and scale of each layer; place layers on a common map.',zh:'叠加专题地图，怎样选地点'}}
  ]},
  { id:'ela', icon:'📖', color:'#7a4cc2', en:'English Language Arts', zh:'英语语言艺术',
    blurb:{en:'Reading stories and nonfiction, writing arguments and narratives, grammar, vocabulary and media literacy (Georgia ELA, grades 6–8).',zh:'阅读文学与非虚构文本，写议论文和记叙文，语法、词汇与媒介素养（佐治亚州 ELA，6–8 年级）。'},
@@ -378,7 +380,9 @@ window.LAB_CATALOG = [
    {id:'compare-nonfiction-perspectives', std:'2022 语文第四学段 思辨性阅读与表达；八上实用性阅读', en:'One Event, Two Nonfiction Lenses', zh:'同一事件，两种说明视角', d:{en:'Identify a fact both accounts share; explain how audience and purpose shape selection.',zh:'同一事件，两种说明视角'}},
    {id:'explanatory-writing', std:'统编八下 说明的顺序；第四学段 实用性阅读与交流', en:'Build an Explanation a Reader Can Follow', zh:'把原理讲清楚：说明性写作', d:{en:'Turn a research question into a controlling idea; select relevant facts and examples.',zh:'把原理讲清楚：说明性写作'}},
    {id:'active-passive-voice', std:'2022 语文第四学段 语言运用（主语和表达重点的比较）', en:'Put the Actor in Focus', zh:'谁是焦点：主动语态与被动语态', d:{en:'Identify the agent and the receiver of an action; recognize the auxiliary and participle in a passive sentence.',zh:'谁是焦点：主动语态与被动语态'}},
-   {id:'source-to-citation', std:'2022 语文第四学段 跨媒介阅读与交流（借鉴引用规范）', en:'Follow a Claim Back to Its Source', zh:'从一条说法追溯到出处：引述与注释', d:{en:'Capture creator, title, date and stable link; distinguish the original artifact from its hosting page.',zh:'从一条说法追溯到出处：引述与注释'}}
+   {id:'source-to-citation', std:'2022 语文第四学段 跨媒介阅读与交流（借鉴引用规范）', en:'Follow a Claim Back to Its Source', zh:'从一条说法追溯到出处：引述与注释', d:{en:'Capture creator, title, date and stable link; distinguish the original artifact from its hosting page.',zh:'从一条说法追溯到出处：引述与注释'}},
+   {id:'clear-pronoun-reference', std:'统编语文 八上 语言连贯 · 九下 修改润色的英语迁移', en:'Make Every Pronoun Point Somewhere', zh:'让代词的指向一目了然', d:{en:'Find the noun phrase a pronoun refers to; distinguish unclear reference from agreement.',zh:'让代词的指向一目了然'}},
+   {id:'source-based-briefing', std:'统编语文 七下 活动·探究：资料支撑的展示与交流', en:'Brief an Audience With One Graph', zh:'用一张图做有依据的口头简报', d:{en:'Choose one result for the audience; read chart labels and units aloud accurately.',zh:'用一张图做有依据的口头简报'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},
