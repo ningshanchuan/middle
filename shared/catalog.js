@@ -80,7 +80,9 @@ window.LAB_CATALOG = [
    {id:'substance-refusal', std:'水平四 健康行为与生活方式：控烟、限酒、禁毒、反兴奋剂法规与健康决策', en:'Refusal Skills: Vaping, Alcohol & Other Risky Substances', zh:'控烟限酒、远离毒品与反兴奋剂', d:{en:'Recognize persuasive marketing cues; explain one risk each for nicotine, alcohol and unsafe substance use.',zh:'控烟限酒、远离毒品与反兴奋剂'}},
    {id:'checkups-active-safely', std:'水平四 生长发育、常规体检、科学评价体重、脊柱侧弯和运动伤病预防', en:'Checkups, Posture & Safer Activity', zh:'体检、姿势与运动自我监测', d:{en:'Explain the purpose of routine checkups; distinguish screening from diagnosis.',zh:'体检、姿势与运动自我监测'}},
    {id:'health-goal-feedback', std:'义务教育体育与健康 第四学段：健康行为与可持续的生活习惯', en:'Adjust a Walking Goal After Two Weeks', zh:'两周之后，怎样调整步行小目标', d:{en:'Write a small behavior goal that can be observed; define when and where a fictional learner can act.',zh:'两周之后，怎样调整步行小目标'}},
-   {id:'health-claim-source-check', std:'义务教育 体育与健康：健康信息、预防与健康行为', en:'Follow a Tooth-Care Claim Back to Its Source', zh:'追溯一条护齿说法的来源', d:{en:'Identify the organization responsible for a health statement; check publication or review information.',zh:'追溯一条护齿说法的来源'}}
+   {id:'health-claim-source-check', std:'义务教育 体育与健康：健康信息、预防与健康行为', en:'Follow a Tooth-Care Claim Back to Its Source', zh:'追溯一条护齿说法的来源', d:{en:'Identify the organization responsible for a health statement; check publication or review information.',zh:'追溯一条护齿说法的来源'}},
+   {id:'oral-habit-planning', std:'体育与健康 水平四 健康行为与生活方式；口腔保健应用', en:'A Tiny Routine for Healthy Teeth', zh:'把护齿变成每天的小习惯', d:{en:'Identify clues in an official diagram of tooth decay; connect effective brushing and between-teeth cleaning to an everyday routine.',zh:'把护齿变成每天的小习惯'}},
+   {id:'shared-decision-listening', std:'体育与健康 水平四 心理健康与社会适应；有效沟通', en:'Find a Plan Both People Can Use', zh:'一起商量一个双方都能做到的计划', d:{en:'Distinguish a stated preference from the reason behind it; use an open question to clarify a barrier.',zh:'一起商量一个双方都能做到的计划'}}
  ]},
  { id:'earth', icon:'🌋', color:'#c2622d', en:'Earth Science', zh:'地球科学',
    blurb:{en:'Earth’s layers, plates, rocks, water, weather, climate and resources.',zh:'地球圈层、板块、岩石、水、天气、气候与资源。'},
@@ -573,7 +575,9 @@ window.LAB_CATALOG = [
    {id:'yw-drama-stage-evidence', std:'统编语文 九下 第五单元 活动·探究：戏剧阅读与排演（已核在用版）', en:'Carry a Clue From Scene to Scene', zh:'让一条线索穿过两场戏', d:{en:'Distinguish spoken lines from stage directions; track an entrance, exit and prop across scenes.',zh:'让一条线索穿过两场戏'}},
    {id:'yw-xiangzi-annotation', std:'统编语文 七下 名著导读：《骆驼祥子》与圈点批注', en:'Build a Reading Notebook for Rickshaw Boy', zh:'为《骆驼祥子》做一本追踪式阅读笔记', d:{en:'Distinguish a page observation from an interpretation; write a short note anchored to a chapter.',zh:'为《骆驼祥子》做一本追踪式阅读笔记'}},
    {id:'yw-observation-log', std:'统编语文 七上 观察与具体表达；八上 写景与感官细节', en:'Turn Three Visits Into One Scene', zh:'从三次观察写出一个场景', d:{en:'Set a stable viewpoint for repeated observations; record time and one verifiable detail on each visit.',zh:'从三次观察写出一个场景'}},
-   {id:'yw-interview-followups', std:'统编语文 八上第一单元 活动·探究：新闻采访；口语交际中的倾听和追问', en:'Ask the Follow-up That Gets a Detail', zh:'追问一句，把细节问清楚', d:{en:'Prepare a neutral opening question; notice a vague phrase in the initial answer.',zh:'追问一句，把细节问清楚'}}
+   {id:'yw-interview-followups', std:'统编语文 八上第一单元 活动·探究：新闻采访；口语交际中的倾听和追问', en:'Ask the Follow-up That Gets a Detail', zh:'追问一句，把细节问清楚', d:{en:'Prepare a neutral opening question; notice a vague phrase in the initial answer.',zh:'追问一句，把细节问清楚'}},
+   {id:'yw-whole-text-revision', std:'统编语文 第四学段 表达与交流：修改自己的作文', en:'Revise the Whole Story', zh:'把整篇文章改得更清楚', d:{en:'State the draft’s purpose in one sentence; mark where each paragraph serves that purpose.',zh:'把整篇文章改得更清楚'}},
+   {id:'yw-classics-common-reading-map', std:'统编八下 名著导读《经典常谈》；选择性阅读和整本书阅读', en:'Open Three Doors Into Classics', zh:'从三扇门走进《经典常谈》', d:{en:'Recognize Zhu Ziqing’s purpose and the book’s structure; follow a question across three chapters.',zh:'从三扇门走进《经典常谈》'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
@@ -632,7 +636,8 @@ window.LAB_CATALOG = [
    {id:'prototype-with-3d-printing', std:'劳动第4学段 任务群7 新技术体验与应用（生产劳动）', en:'From Design to 3D-Printed Prototype', zh:'新技术体验：从模型到3D打印样件', d:{en:'Explain design, slicing and layer build stages; read a dimensioned sketch.',zh:'新技术体验：从模型到3D打印样件'}},
    {id:'accessible-library-service', std:'劳动第4学段 任务群8 现代服务业劳动（服务性劳动）', en:'Design a Better Library Service', zh:'现代服务业劳动：改进图书馆服务', d:{en:'Identify patron needs; map the return and checkout workflow.',zh:'现代服务业劳动：改进图书馆服务'}},
    {id:'volunteer-shift', std:'劳动第4学段 任务群9 公益劳动与志愿服务（服务性劳动）', en:'Run a Community Volunteer Shift', zh:'公益劳动与志愿服务：完成一次服务班次', d:{en:'Confirm the partner’s needs; assign roles and handoffs.',zh:'公益劳动与志愿服务：完成一次服务班次'}},
-   {id:'how-3d-printers-work', std:'Enrichment · 课外拓展（联系：劳动 新技术体验、信息科技、三视图）', en:'How a 3D Printer Turns Code into Objects', zh:'3D打印机是怎样把代码变成实物的', d:{en:'Follow the pipeline: 3D model -> slices -> toolpaths -> G-code -> motors; slice a model and see each layer.',zh:'3D打印机是怎样把代码变成实物的'}}
+   {id:'how-3d-printers-work', std:'Enrichment · 课外拓展（联系：劳动 新技术体验、信息科技、三视图）', en:'How a 3D Printer Turns Code into Objects', zh:'3D打印机是怎样把代码变成实物的', d:{en:'Follow the pipeline: 3D model -> slices -> toolpaths -> G-code -> motors; slice a model and see each layer.',zh:'3D打印机是怎样把代码变成实物的'}},
+   {id:'repair-a-split-seam', std:'劳动 第四学段 日常生活劳动：维护用品、节用与安全操作；传统工艺联系', en:'Save a Bag with a Few Stitches', zh:'缝几针，修好开线的布袋', d:{en:'Identify a split seam and locate intact stitching; select a suitable repair for a simple fabric bag.',zh:'缝几针，修好开线的布袋'}}
  ]},
  { id:'projects', icon:'🧭', color:'#2f855a', en:'Integrated Practice & Projects', zh:'综合实践活动',
    blurb:{en:'Learn how to investigate, design, serve and explore careers through real projects.',zh:'考察探究、设计制作、社会服务与职业体验：在真实项目中学方法。'},
