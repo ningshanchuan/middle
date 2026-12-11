@@ -96,7 +96,8 @@ window.LAB_CATALOG = [
    {id:'hurricane-observation-track', std:'人教七上 天气与气候 · 八上 中国的气候与气象灾害的证据拓展', en:'Follow a Hurricane Through Real Observations', zh:'跟着真实观测看飓风怎样变化', d:{en:'Follow a storm track through dated observations; read wind intensity and time units.',zh:'跟着真实观测看飓风怎样变化'}},
    {id:'coastal-gauge-data', std:'人教七上 海陆和地图 · 八上 水资源与自然灾害的资料应用', en:'Read the Coast With Two Tide Gauges', zh:'两座潮位站，读懂真实海岸水位', d:{en:'Read time, height and reference datum; compare predicted and observed water level.',zh:'两座潮位站，读懂真实海岸水位'}},
    {id:'resource-stewardship-design', std:'义务教育地理 八上 中国的自然资源；因地制宜利用与保护资源', en:'Protect Soil, Water and Air on One Hillside', zh:'在同一片坡地上保护土、水和空气', d:{en:'Locate three pathways by which a site loses resources; distinguish runoff sediment from airborne dust.',zh:'在同一片坡地上保护土、水和空气'}},
-   {id:'glacial-trace-maps', std:'义务教育地理 七上 陆地地形与海陆变迁；地貌与环境演变拓展', en:'Find the Ice That Left the Land', zh:'看岩石线索，找消失的冰川', d:{en:'Recognize glacial striations in a photograph; compare groove orientation with mapped ice-flow indicators.',zh:'看岩石线索，找消失的冰川'}}
+   {id:'glacial-trace-maps', std:'义务教育地理 七上 陆地地形与海陆变迁；地貌与环境演变拓展', en:'Find the Ice That Left the Land', zh:'看岩石线索，找消失的冰川', d:{en:'Recognize glacial striations in a photograph; compare groove orientation with mapped ice-flow indicators.',zh:'看岩石线索，找消失的冰川'}},
+   {id:'reservoir-sediment-budget', std:'人教八上 地理 第二章 河流；跨学科实践 输沙与河流地貌', en:'Follow Sand Stored Behind a Dam', zh:'追踪水库拦下并释放的泥沙', d:{en:'Identify the river, reservoir and river mouth; explain why slowed water can deposit sediment.',zh:'追踪水库拦下并释放的泥沙'}}
  ]},
  { id:'astronomy', icon:'🪐', color:'#5b5bd6', en:'Astronomy', zh:'天文',
    blurb:{en:'The solar system, stars, galaxies, Moon phases, eclipses and seasons.',zh:'太阳系、恒星、星系、月相、日月食与四季。'},
@@ -174,7 +175,8 @@ window.LAB_CATALOG = [
    {id:'field-distance-evidence', std:'义务教育物理：电荷间相互作用、磁现象与重力；跨单元证据探究', en:'How Far Does an Invisible Force Reach?', zh:'看不见的力随距离怎样变化', d:{en:'Distinguish a force arrow from a field map; set a repeatable distance origin for each source.',zh:'看不见的力随距离怎样变化'}},
    {id:'insulation-heat-paths', std:'人教九年级 第13章 内能；热传递及保温设计应用', en:'Where Does a Warm Cup Lose Its Heat?', zh:'热量从杯子的哪里跑掉', d:{en:'Trace energy leaving a cup through the wall or top; match conduction, convection and radiation to specific paths.',zh:'热量从杯子的哪里跑掉'}},
    {id:'cart-stopping-time', std:'人教八下 第8、11章 运动和力、功和机械能：受力与速度变化的应用', en:'Give a Moving Cart More Time to Stop', zh:'让同一辆小车停得更柔和', d:{en:'Read the same starting speed and mass in two trials; compare short and long stopping intervals.',zh:'让同一辆小车停得更柔和'}},
-   {id:'steelyard-calibration', std:'人教八下 第12章 §12.2 跨学科实践 制作简易杆秤', en:'Turn a Sliding Weight Into a Scale', zh:'给一杆秤刻上能称重的刻度', d:{en:'Identify pivot, load hook and sliding counterweight; zero the scale with the empty hook.',zh:'给一杆秤刻上能称重的刻度'}}
+   {id:'steelyard-calibration', std:'人教八下 第12章 §12.2 跨学科实践 制作简易杆秤', en:'Turn a Sliding Weight Into a Scale', zh:'给一杆秤刻上能称重的刻度', d:{en:'Identify pivot, load hook and sliding counterweight; zero the scale with the empty hook.',zh:'给一杆秤刻上能称重的刻度'}},
+   {id:'circuit-open-fault-evidence', std:'人教九年级 第15–17章 电流、电压、电阻：用虚拟电表解释断路', en:'Find the Open Path in a Dark Circuit', zh:'灯不亮，断点藏在哪里', d:{en:'Read a known-good branch before testing a fault; distinguish an open path from a weak simulated source.',zh:'灯不亮，断点藏在哪里'}}
  ]},
  { id:'chemistry', icon:'⚗️', color:'#c23b7a', en:'Chemistry', zh:'化学',
    blurb:{en:'Atoms, the periodic table, states of matter and chemical reactions.',zh:'原子、元素周期表、物质状态与化学反应。'},
@@ -207,7 +209,8 @@ window.LAB_CATALOG = [
    {id:'soil-ph-plant-trials', std:'人教九下 第10单元 常见的酸、碱、盐；酸碱性在土壤中的应用', en:'One Soil Difference, Four Trays', zh:'同样的幼苗，不同的土壤酸碱度', d:{en:'Read pH as a measure of acidity; explain why ph influences nutrient availability.',zh:'同样的幼苗，不同的土壤酸碱度'}},
    {id:'dissolved-gas-pressure', std:'人教九下 第9单元 溶液：气体溶解度与温度、压强', en:'Follow the Fizz from Liquid to Air', zh:'汽水开盖后，二氧化碳去了哪里', d:{en:'Locate carbon dioxide in the liquid and headspace; explain why less gas stays dissolved after a pressure drop.',zh:'汽水开盖后，二氧化碳去了哪里'}},
    {id:'dissolved-ion-conductivity', std:'人教九上 第3、4单元 离子与水；九下 第9单元 溶液性质的应用', en:'Clear Liquids That Carry Different Currents', zh:'同样清澈，导电能力却不同', d:{en:'Distinguish dissolved molecules from dissolved ions; identify what moves in the liquid and in the wires.',zh:'同样清澈，导电能力却不同'}},
-   {id:'ink-chromatography-evidence', std:'人教九上 第1、4单元 科学探究、混合物分离；纸色谱为拓展', en:'Open Up the Colors Inside Black Ink', zh:'把黑墨水里的颜色分开看', d:{en:'Label the origin, dye bands and solvent front; explain that dyes spend different amounts of time moving with the solvent.',zh:'把黑墨水里的颜色分开看'}}
+   {id:'ink-chromatography-evidence', std:'人教九上 第1、4单元 科学探究、混合物分离；纸色谱为拓展', en:'Open Up the Colors Inside Black Ink', zh:'把黑墨水里的颜色分开看', d:{en:'Label the origin, dye bands and solvent front; explain that dyes spend different amounts of time moving with the solvent.',zh:'把黑墨水里的颜色分开看'}},
+   {id:'local-air-particle-data', std:'人教九上 第2单元 空气和氧气：空气质量监测的跨学科实践', en:'Follow a Day of Fine-Particle Readings', zh:'追踪一天里的细颗粒物读数', d:{en:'Explain what the size category PM2.5 includes; read concentration and units separately from aqi.',zh:'追踪一天里的细颗粒物读数'}}
  ]},
  { id:'math', icon:'📐', color:'#3b6fd6', en:'Math', zh:'数学',
    blurb:{en:'Animated, intuition-first explanations of every middle-school math topic (Georgia K-12 Mathematics Standards, 2021).',zh:'用动画讲清每个初中数学知识点背后的“为什么”。'},
@@ -289,7 +292,8 @@ window.LAB_CATALOG = [
    {id:'linear-systems-three-variables', std:'人教七下 第10章 §10.4 三元一次方程组的解法（选学）', en:'Three Planes, One Point', zh:'三个平面怎样交于一点', d:{en:'Represent three linked constraints with three unknowns; see a linear equation in three variables as a plane.',zh:'三个平面怎样交于一点'}},
    {id:'compare-linear-representations', std:'人教八下 第22–23章 函数、一次函数：在不同表示之间解释初始值、变化率', en:'Two Tanks, Two Ways to Tell Their Story', zh:'两只水箱，两种读法', d:{en:'Read a rate from a table with unequal input steps; mark rise and run on a graph with scaled axes.',zh:'两只水箱，两种读法'}},
    {id:'composite-round-volumes', std:'人教七上 第6章 立体图形初步；九下 投影与视图的量感应用', en:'Fill the Tank One Shape at a Time', zh:'把储水罐分成几部分来算', d:{en:'Read radius and axial height from a side view; decompose a round tank into the cylinder and conical base.',zh:'把储水罐分成几部分来算'}},
-   {id:'rearrange-measurement-formulas', std:'人教七上 第5章 一元一次方程、等式的性质；八下 第23章 一次函数应用', en:'One Formula, Three Unknowns to Choose From', zh:'同一个公式，怎样求不同的量', d:{en:'Choose which quantity to isolate; use the same inverse operation on both sides.',zh:'同一个公式，怎样求不同的量'}}
+   {id:'rearrange-measurement-formulas', std:'人教七上 第5章 一元一次方程、等式的性质；八下 第23章 一次函数应用', en:'One Formula, Three Unknowns to Choose From', zh:'同一个公式，怎样求不同的量', d:{en:'Choose which quantity to isolate; use the same inverse operation on both sides.',zh:'同一个公式，怎样求不同的量'}},
+   {id:'points-lines-rays-segments', std:'人教七上 第6章 几何图形初步：直线、射线、线段', en:'One Line Drawing, Four Kinds of Marks', zh:'一张图上，点、线、射线和线段', d:{en:'Mark a point and its label; distinguish a line, a ray and a segment by how each extends.',zh:'一张图上，点、线、射线和线段'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
@@ -428,7 +432,8 @@ window.LAB_CATALOG = [
    {id:'source-based-briefing', std:'统编语文 七下 活动·探究：资料支撑的展示与交流', en:'Brief an Audience With One Graph', zh:'用一张图做有依据的口头简报', d:{en:'Choose one result for the audience; read chart labels and units aloud accurately.',zh:'用一张图做有依据的口头简报'}},
    {id:'verb-tense-timeline', std:'义务教育英语 第四学段：在语境中理解和运用时态；连贯表达', en:'Give the Story a Time Anchor', zh:'给故事找准时间基点', d:{en:'Locate the main time of a whole passage; place a prior action relative to that anchor.',zh:'给故事找准时间基点'}},
    {id:'modifier-attachment', std:'义务教育英语 第四学段：语境中的句法和准确表达', en:'Move a Phrase, Change the Picture', zh:'短语挪一挪，画面就变了', d:{en:'Identify the phrase that adds a detail; identify the word or participant it describes.',zh:'短语挪一挪，画面就变了'}},
-   {id:'paired-fables-theme', std:'统编语文七上 寓言阅读；比较情节、人物行动与作品寓意', en:'Two Fables, Two Responses to Help', zh:'两则寓言，怎样写出不同的报答', d:{en:'Infer a theme from a character\'s decision; distinguish themes from single-word topics.',zh:'两则寓言，怎样写出不同的报答'}}
+   {id:'paired-fables-theme', std:'统编语文七上 寓言阅读；比较情节、人物行动与作品寓意', en:'Two Fables, Two Responses to Help', zh:'两则寓言，怎样写出不同的报答', d:{en:'Infer a theme from a character\'s decision; distinguish themes from single-word topics.',zh:'两则寓言，怎样写出不同的报答'}},
+   {id:'evidence-discussion-workshop', std:'统编语文 口语交际：倾听、回应、讨论；以和为贵的理性表达', en:'Make a Discussion Build on Evidence', zh:'用证据接住别人的发言', d:{en:'Prepare one claim and a source detail before speaking; paraphrase a previous speaker\'s point.',zh:'用证据接住别人的发言'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},
