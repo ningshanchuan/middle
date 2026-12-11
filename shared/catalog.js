@@ -59,7 +59,9 @@ window.LAB_CATALOG = [
    {id:'plant-propagation-cuttings', std:'人教八下 第六单元 第一章 生物的生殖：植物的无性生殖', en:'Watch a Cutting Grow Its Own Roots', zh:'扦插的茎怎样长出新根', d:{en:'Identify a node and an adventitious root; distinguish rooting from seed germination.',zh:'扦插的茎怎样长出新根'}},
    {id:'early-life-rock-evidence', std:'人教八下 第六单元 第3章 生物的进化：地球上生命的起源', en:'Read the First Traces of Life in Stone', zh:'从岩石中寻找早期生命的痕迹', d:{en:'Recognize repeated layers in a stromatolite; explain how microbial mats can help build layered structures.',zh:'从岩石中寻找早期生命的痕迹'}},
    {id:'leaf-litter-mass-loss', std:'人教八上 第五单元 第一章 生态系统：分解者、物质循环与环境因素', en:'Watch the Forest Floor Recycle a Leaf', zh:'一片落叶怎样回到生态系统', d:{en:'Distinguish intact litter, fragments and decomposed matter; explain the roles of litter animals and microbial decomposers.',zh:'一片落叶怎样回到生态系统'}},
-   {id:'plant-graft-union', std:'人教八下 第六单元 第一章 生物的生殖；植物的扦插或嫁接', en:'Where Two Stems Become One Tree', zh:'两段枝干怎样接成一棵树', d:{en:'Identify the scion, rootstock and graft union; follow how tissues reconnect across the union.',zh:'两段枝干怎样接成一棵树'}}
+   {id:'plant-graft-union', std:'人教八下 第六单元 第一章 生物的生殖；植物的扦插或嫁接', en:'Where Two Stems Become One Tree', zh:'两段枝干怎样接成一棵树', d:{en:'Identify the scion, rootstock and graft union; follow how tissues reconnect across the union.',zh:'两段枝干怎样接成一棵树'}},
+   {id:'speciation-barrier-evidence', std:'人教八下 第六单元 第三章 生物的进化：进化原因与多样性形成的拓展', en:'When a River Separates Two Populations', zh:'河流隔开后，两个种群会怎样分化', d:{en:'Distinguish a population from a species; track how individuals can exchange genes between populations.',zh:'河流隔开后，两个种群会怎样分化'}},
+   {id:'leaf-surface-stomata', std:'人教七下 第三单元 第二章 植物体内的物质与能量变化：观察叶片的结构和气孔', en:'Turn Over a Leaf and Count Its Pores', zh:'翻到叶片背面，看看气孔分布', d:{en:'Identify a stoma and its two guard cells; match a pore to gas exchange and water loss.',zh:'翻到叶片背面，看看气孔分布'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -286,7 +288,8 @@ window.LAB_CATALOG = [
    {id:'bivariate-two-way-tables', std:'人教七下 第12章 数据的收集、整理与描述：交叉分类拓展', en:'One Penguin Count, Three Denominators', zh:'同一组企鹅，三种比例的分母', d:{en:'Sort observations by two categorical variables; read joint and marginal counts.',zh:'同一组企鹅，三种比例的分母'}},
    {id:'linear-systems-three-variables', std:'人教七下 第10章 §10.4 三元一次方程组的解法（选学）', en:'Three Planes, One Point', zh:'三个平面怎样交于一点', d:{en:'Represent three linked constraints with three unknowns; see a linear equation in three variables as a plane.',zh:'三个平面怎样交于一点'}},
    {id:'compare-linear-representations', std:'人教八下 第22–23章 函数、一次函数：在不同表示之间解释初始值、变化率', en:'Two Tanks, Two Ways to Tell Their Story', zh:'两只水箱，两种读法', d:{en:'Read a rate from a table with unequal input steps; mark rise and run on a graph with scaled axes.',zh:'两只水箱，两种读法'}},
-   {id:'composite-round-volumes', std:'人教七上 第6章 立体图形初步；九下 投影与视图的量感应用', en:'Fill the Tank One Shape at a Time', zh:'把储水罐分成几部分来算', d:{en:'Read radius and axial height from a side view; decompose a round tank into the cylinder and conical base.',zh:'把储水罐分成几部分来算'}}
+   {id:'composite-round-volumes', std:'人教七上 第6章 立体图形初步；九下 投影与视图的量感应用', en:'Fill the Tank One Shape at a Time', zh:'把储水罐分成几部分来算', d:{en:'Read radius and axial height from a side view; decompose a round tank into the cylinder and conical base.',zh:'把储水罐分成几部分来算'}},
+   {id:'rearrange-measurement-formulas', std:'人教七上 第5章 一元一次方程、等式的性质；八下 第23章 一次函数应用', en:'One Formula, Three Unknowns to Choose From', zh:'同一个公式，怎样求不同的量', d:{en:'Choose which quantity to isolate; use the same inverse operation on both sides.',zh:'同一个公式，怎样求不同的量'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
@@ -398,7 +401,8 @@ window.LAB_CATALOG = [
    {id:'europe-dairy-land-use', std:'人教地理 七下 第9章 欧洲西部：海洋性气候与畜牧业', en:'Follow Milk From Pasture to Market', zh:'追踪西欧牧场的牛奶怎样到市场', d:{en:'Read annual rainfall and temperature for a pasture district; explain how growing conditions can support grass production.',zh:'追踪西欧牧场的牛奶怎样到市场'}},
    {id:'lake-basin-types', std:'人教地理 八上 地形、气候、河流与湖泊：湖盆及流域', en:'Three Lakes, Three Ways to Make a Basin', zh:'三座湖，三种湖盆成因', d:{en:'Read a lake’s shape from a map and a profile; compare volcanic, tectonic and glacial origins.',zh:'三座湖，三种湖盆成因'}},
    {id:'campus-space-redesign', std:'人教地理 七上 跨学科主题学习：美化校园', en:'Redesign One Corner of a Campus', zh:'给校园一角重新做规划', d:{en:'Read a scale drawing and a slope arrow; measure walking distance on a site plan.',zh:'给校园一角重新做规划'}},
-   {id:'potato-origin-evidence', std:'人教地理 七上 跨学科主题学习：探索外来食料作物传播史', en:'Follow the Potato From the Andes', zh:'追踪马铃薯从安第斯山走向世界', d:{en:'Locate early potato cultivation in the Andes; distinguish a tuber from a root in a botanical illustration.',zh:'追踪马铃薯从安第斯山走向世界'}}
+   {id:'potato-origin-evidence', std:'人教地理 七上 跨学科主题学习：探索外来食料作物传播史', en:'Follow the Potato From the Andes', zh:'追踪马铃薯从安第斯山走向世界', d:{en:'Locate early potato cultivation in the Andes; distinguish a tuber from a root in a botanical illustration.',zh:'追踪马铃薯从安第斯山走向世界'}},
+   {id:'bengal-delta-settlement', std:'人教七下 亚洲与地区地理：南亚季风、河流、人口与聚落', en:'Read a Floodplain Where People Live and Farm', zh:'看人口与农田怎样分布在恒河三角洲', d:{en:'Locate the Ganges delta and Bay of Bengal; recognize distributaries and low floodplain terrain.',zh:'看人口与农田怎样分布在恒河三角洲'}}
  ]},
  { id:'ela', icon:'📖', color:'#7a4cc2', en:'English Language Arts', zh:'英语语言艺术',
    blurb:{en:'Reading stories and nonfiction, writing arguments and narratives, grammar, vocabulary and media literacy (Georgia ELA, grades 6–8).',zh:'阅读文学与非虚构文本，写议论文和记叙文，语法、词汇与媒介素养（佐治亚州 ELA，6–8 年级）。'},
@@ -423,7 +427,8 @@ window.LAB_CATALOG = [
    {id:'clear-pronoun-reference', std:'统编语文 八上 语言连贯 · 九下 修改润色的英语迁移', en:'Make Every Pronoun Point Somewhere', zh:'让代词的指向一目了然', d:{en:'Find the noun phrase a pronoun refers to; distinguish unclear reference from agreement.',zh:'让代词的指向一目了然'}},
    {id:'source-based-briefing', std:'统编语文 七下 活动·探究：资料支撑的展示与交流', en:'Brief an Audience With One Graph', zh:'用一张图做有依据的口头简报', d:{en:'Choose one result for the audience; read chart labels and units aloud accurately.',zh:'用一张图做有依据的口头简报'}},
    {id:'verb-tense-timeline', std:'义务教育英语 第四学段：在语境中理解和运用时态；连贯表达', en:'Give the Story a Time Anchor', zh:'给故事找准时间基点', d:{en:'Locate the main time of a whole passage; place a prior action relative to that anchor.',zh:'给故事找准时间基点'}},
-   {id:'modifier-attachment', std:'义务教育英语 第四学段：语境中的句法和准确表达', en:'Move a Phrase, Change the Picture', zh:'短语挪一挪，画面就变了', d:{en:'Identify the phrase that adds a detail; identify the word or participant it describes.',zh:'短语挪一挪，画面就变了'}}
+   {id:'modifier-attachment', std:'义务教育英语 第四学段：语境中的句法和准确表达', en:'Move a Phrase, Change the Picture', zh:'短语挪一挪，画面就变了', d:{en:'Identify the phrase that adds a detail; identify the word or participant it describes.',zh:'短语挪一挪，画面就变了'}},
+   {id:'paired-fables-theme', std:'统编语文七上 寓言阅读；比较情节、人物行动与作品寓意', en:'Two Fables, Two Responses to Help', zh:'两则寓言，怎样写出不同的报答', d:{en:'Infer a theme from a character\'s decision; distinguish themes from single-word topics.',zh:'两则寓言，怎样写出不同的报答'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},
