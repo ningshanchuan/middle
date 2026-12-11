@@ -58,7 +58,8 @@ window.LAB_CATALOG = [
    {id:'human-prenatal-development', std:'人教七下 第四单元 第一章 人的生殖和发育', en:'From One Cell to a Developing Baby', zh:'从一个细胞到胎儿：出生前的发育', d:{en:'Put fertilization, implantation and major stages in sequence; distinguish a zygote, embryo and fetus.',zh:'从一个细胞到胎儿：出生前的发育'}},
    {id:'plant-propagation-cuttings', std:'人教八下 第六单元 第一章 生物的生殖：植物的无性生殖', en:'Watch a Cutting Grow Its Own Roots', zh:'扦插的茎怎样长出新根', d:{en:'Identify a node and an adventitious root; distinguish rooting from seed germination.',zh:'扦插的茎怎样长出新根'}},
    {id:'early-life-rock-evidence', std:'人教八下 第六单元 第3章 生物的进化：地球上生命的起源', en:'Read the First Traces of Life in Stone', zh:'从岩石中寻找早期生命的痕迹', d:{en:'Recognize repeated layers in a stromatolite; explain how microbial mats can help build layered structures.',zh:'从岩石中寻找早期生命的痕迹'}},
-   {id:'leaf-litter-mass-loss', std:'人教八上 第五单元 第一章 生态系统：分解者、物质循环与环境因素', en:'Watch the Forest Floor Recycle a Leaf', zh:'一片落叶怎样回到生态系统', d:{en:'Distinguish intact litter, fragments and decomposed matter; explain the roles of litter animals and microbial decomposers.',zh:'一片落叶怎样回到生态系统'}}
+   {id:'leaf-litter-mass-loss', std:'人教八上 第五单元 第一章 生态系统：分解者、物质循环与环境因素', en:'Watch the Forest Floor Recycle a Leaf', zh:'一片落叶怎样回到生态系统', d:{en:'Distinguish intact litter, fragments and decomposed matter; explain the roles of litter animals and microbial decomposers.',zh:'一片落叶怎样回到生态系统'}},
+   {id:'plant-graft-union', std:'人教八下 第六单元 第一章 生物的生殖；植物的扦插或嫁接', en:'Where Two Stems Become One Tree', zh:'两段枝干怎样接成一棵树', d:{en:'Identify the scion, rootstock and graft union; follow how tissues reconnect across the union.',zh:'两段枝干怎样接成一棵树'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -169,7 +170,9 @@ window.LAB_CATALOG = [
    {id:'plane-mirror-measurement', std:'人教八上 第四章 光现象：探究平面镜成像的特点', en:'Find the Image Behind the Mirror', zh:'平面镜成像：像的位置怎样测', d:{en:'Locate an image by matching it with a second object; align positions from two viewpoints.',zh:'平面镜成像：像的位置怎样测'}},
    {id:'wave-travel-media', std:'人教八上 第二、四章 声现象与光现象：传播条件和速度', en:'Race Sound and Light Through Materials', zh:'声与光穿过不同介质有多快', d:{en:'Distinguish a mechanical pulse from light; compare travel in air, water and glass.',zh:'声与光穿过不同介质有多快'}},
    {id:'field-distance-evidence', std:'义务教育物理：电荷间相互作用、磁现象与重力；跨单元证据探究', en:'How Far Does an Invisible Force Reach?', zh:'看不见的力随距离怎样变化', d:{en:'Distinguish a force arrow from a field map; set a repeatable distance origin for each source.',zh:'看不见的力随距离怎样变化'}},
-   {id:'insulation-heat-paths', std:'人教九年级 第13章 内能；热传递及保温设计应用', en:'Where Does a Warm Cup Lose Its Heat?', zh:'热量从杯子的哪里跑掉', d:{en:'Trace energy leaving a cup through the wall or top; match conduction, convection and radiation to specific paths.',zh:'热量从杯子的哪里跑掉'}}
+   {id:'insulation-heat-paths', std:'人教九年级 第13章 内能；热传递及保温设计应用', en:'Where Does a Warm Cup Lose Its Heat?', zh:'热量从杯子的哪里跑掉', d:{en:'Trace energy leaving a cup through the wall or top; match conduction, convection and radiation to specific paths.',zh:'热量从杯子的哪里跑掉'}},
+   {id:'cart-stopping-time', std:'人教八下 第8、11章 运动和力、功和机械能：受力与速度变化的应用', en:'Give a Moving Cart More Time to Stop', zh:'让同一辆小车停得更柔和', d:{en:'Read the same starting speed and mass in two trials; compare short and long stopping intervals.',zh:'让同一辆小车停得更柔和'}},
+   {id:'steelyard-calibration', std:'人教八下 第12章 §12.2 跨学科实践 制作简易杆秤', en:'Turn a Sliding Weight Into a Scale', zh:'给一杆秤刻上能称重的刻度', d:{en:'Identify pivot, load hook and sliding counterweight; zero the scale with the empty hook.',zh:'给一杆秤刻上能称重的刻度'}}
  ]},
  { id:'chemistry', icon:'⚗️', color:'#c23b7a', en:'Chemistry', zh:'化学',
    blurb:{en:'Atoms, the periodic table, states of matter and chemical reactions.',zh:'原子、元素周期表、物质状态与化学反应。'},
@@ -201,7 +204,8 @@ window.LAB_CATALOG = [
    {id:'household-neutralization-evidence', std:'人教九下 第十单元 常见的酸、碱、盐：检验与中和反应', en:'Identify a Mystery Sample With Evidence', zh:'用实验现象辨别模拟未知样品', d:{en:'Compare an unknown with a reference and blank; record what color or bubbles can establish.',zh:'用实验现象辨别模拟未知样品'}},
    {id:'soil-ph-plant-trials', std:'人教九下 第10单元 常见的酸、碱、盐；酸碱性在土壤中的应用', en:'One Soil Difference, Four Trays', zh:'同样的幼苗，不同的土壤酸碱度', d:{en:'Read pH as a measure of acidity; explain why ph influences nutrient availability.',zh:'同样的幼苗，不同的土壤酸碱度'}},
    {id:'dissolved-gas-pressure', std:'人教九下 第9单元 溶液：气体溶解度与温度、压强', en:'Follow the Fizz from Liquid to Air', zh:'汽水开盖后，二氧化碳去了哪里', d:{en:'Locate carbon dioxide in the liquid and headspace; explain why less gas stays dissolved after a pressure drop.',zh:'汽水开盖后，二氧化碳去了哪里'}},
-   {id:'dissolved-ion-conductivity', std:'人教九上 第3、4单元 离子与水；九下 第9单元 溶液性质的应用', en:'Clear Liquids That Carry Different Currents', zh:'同样清澈，导电能力却不同', d:{en:'Distinguish dissolved molecules from dissolved ions; identify what moves in the liquid and in the wires.',zh:'同样清澈，导电能力却不同'}}
+   {id:'dissolved-ion-conductivity', std:'人教九上 第3、4单元 离子与水；九下 第9单元 溶液性质的应用', en:'Clear Liquids That Carry Different Currents', zh:'同样清澈，导电能力却不同', d:{en:'Distinguish dissolved molecules from dissolved ions; identify what moves in the liquid and in the wires.',zh:'同样清澈，导电能力却不同'}},
+   {id:'ink-chromatography-evidence', std:'人教九上 第1、4单元 科学探究、混合物分离；纸色谱为拓展', en:'Open Up the Colors Inside Black Ink', zh:'把黑墨水里的颜色分开看', d:{en:'Label the origin, dye bands and solvent front; explain that dyes spend different amounts of time moving with the solvent.',zh:'把黑墨水里的颜色分开看'}}
  ]},
  { id:'math', icon:'📐', color:'#3b6fd6', en:'Math', zh:'数学',
    blurb:{en:'Animated, intuition-first explanations of every middle-school math topic (Georgia K-12 Mathematics Standards, 2021).',zh:'用动画讲清每个初中数学知识点背后的“为什么”。'},
@@ -281,7 +285,8 @@ window.LAB_CATALOG = [
    {id:'recursive-explicit-patterns', std:'人教七上 第3章 代数式：用字母表示规律；一次与指数关系的衔接', en:'Grow the Pattern or Jump to Step 100', zh:'逐步长大，还是一步找到第100项', d:{en:'Define the first term and the step index; build a fixed-addition pattern tile by tile.',zh:'逐步长大，还是一步找到第100项'}},
    {id:'bivariate-two-way-tables', std:'人教七下 第12章 数据的收集、整理与描述：交叉分类拓展', en:'One Penguin Count, Three Denominators', zh:'同一组企鹅，三种比例的分母', d:{en:'Sort observations by two categorical variables; read joint and marginal counts.',zh:'同一组企鹅，三种比例的分母'}},
    {id:'linear-systems-three-variables', std:'人教七下 第10章 §10.4 三元一次方程组的解法（选学）', en:'Three Planes, One Point', zh:'三个平面怎样交于一点', d:{en:'Represent three linked constraints with three unknowns; see a linear equation in three variables as a plane.',zh:'三个平面怎样交于一点'}},
-   {id:'compare-linear-representations', std:'人教八下 第22–23章 函数、一次函数：在不同表示之间解释初始值、变化率', en:'Two Tanks, Two Ways to Tell Their Story', zh:'两只水箱，两种读法', d:{en:'Read a rate from a table with unequal input steps; mark rise and run on a graph with scaled axes.',zh:'两只水箱，两种读法'}}
+   {id:'compare-linear-representations', std:'人教八下 第22–23章 函数、一次函数：在不同表示之间解释初始值、变化率', en:'Two Tanks, Two Ways to Tell Their Story', zh:'两只水箱，两种读法', d:{en:'Read a rate from a table with unequal input steps; mark rise and run on a graph with scaled axes.',zh:'两只水箱，两种读法'}},
+   {id:'composite-round-volumes', std:'人教七上 第6章 立体图形初步；九下 投影与视图的量感应用', en:'Fill the Tank One Shape at a Time', zh:'把储水罐分成几部分来算', d:{en:'Read radius and axial height from a side view; decompose a round tank into the cylinder and conical base.',zh:'把储水罐分成几部分来算'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
