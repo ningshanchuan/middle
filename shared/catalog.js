@@ -443,7 +443,8 @@ window.LAB_CATALOG = [
    {id:'russian-revolution-ussr', std:'统编九下 第三单元 · SSWH17', en:'The Russian Revolution & the Soviet Union', zh:'俄国十月革命与苏联的建设', d:{en:'1917, Lenin, the New Economic Policy, the Soviet model, and its lessons.',zh:'1917年十月革命、列宁、新经济政策、斯大林模式及其经验教训。'}},
    {id:'japan-postwar-reconstruction', std:'统编九下 第二次世界大战后的世界变化：日本经济发展', en:'Japan Rebuilds After World War II', zh:'二战后日本的重建', d:{en:'Place surrender, occupation and recovery markers in order; explain the role of the u.s.-led occupation and japanese institutions.',zh:'二战后日本的重建'}},
    {id:'medieval-japan', std:'统编九上 第10课 古代日本：大化改新与幕府统治', en:'From Nara’s Grid to Kamakura’s Government', zh:'从平城京到镰仓：古代日本制度的变化', d:{en:'Place Asuka, Nara, Heian and Kamakura on a timeline; identify an example of borrowed state practice.',zh:'从平城京到镰仓：古代日本制度的变化'}},
-   {id:'kenya-nigeria-independence', std:'统编世界历史 九下 战后亚非拉的新发展 · 民族独立个案', en:'Two Paths to Independence', zh:'肯尼亚与尼日利亚：两条独立之路', d:{en:'Place Kenya and Nigeria on an Africa map; arrange dated events in each timeline.',zh:'肯尼亚与尼日利亚：两条独立之路'}}
+   {id:'kenya-nigeria-independence', std:'统编世界历史 九下 战后亚非拉的新发展 · 民族独立个案', en:'Two Paths to Independence', zh:'肯尼亚与尼日利亚：两条独立之路', d:{en:'Place Kenya and Nigeria on an Africa map; arrange dated events in each timeline.',zh:'肯尼亚与尼日利亚：两条独立之路'}},
+   {id:'medieval-university-towns', std:'统编世界历史 九上 中古时期的欧洲：城市和大学的兴起', en:'How a Medieval Town Became a University Town', zh:'中世纪的城市怎样长出一所大学', d:{en:'Locate medieval Bologna on a trade and travel map; explain why students and teachers gathered.',zh:'中世纪的城市怎样长出一所大学'}}
  ]},
  { id:'economics', icon:'💰', color:'#15803d', en:'Economics & Personal Finance', zh:'经济与个人理财',
    blurb:{en:'Choices, markets, trade and money skills (Georgia SS6E / SS7E).',zh:'选择、市场、贸易与理财技能（佐治亚州 SS6E / SS7E）。'},
@@ -492,7 +493,8 @@ window.LAB_CATALOG = [
    {id:'yw-modern-classics', std:'语文 · 统编7–9 现代文名篇', en:'Modern Classics (Lu Xun, Zhu Ziqing …)', zh:'现代文名篇（鲁迅、朱自清等）', d:{en:'Public-domain modern classics in full; guides for the rest.',zh:'已进入公有领域的现代名篇全文；其余篇目附导读。'}},
    {id:'yw-news-workshop', std:'统编八上 第一单元 活动·探究：新闻阅读、采访、写作', en:'Publish a Short News Story', zh:'把现场写成一则消息', d:{en:'Identify time, place, people, action, cause and method in a report; distinguish an observation from a reported claim.',zh:'把现场写成一则消息'}},
    {id:'yw-speech-studio', std:'统编八下 第四单元 活动·探究：学习、撰写与演讲', en:'Write and Deliver a Short Speech', zh:'写一篇说给人听的演讲稿', d:{en:'State a purpose for a defined audience; arrange a hook, main point and supporting example.',zh:'写一篇说给人听的演讲稿'}},
-   {id:'yw-source-based-biography', std:'统编语文 八上 第二单元 回忆与传记：学写传记', en:'Build a Biography From Dated Evidence', zh:'用有日期的证据写一篇小传', d:{en:'Distinguish biography, memoir and a timeline; select facts from several records.',zh:'用有日期的证据写一篇小传'}}
+   {id:'yw-source-based-biography', std:'统编语文 八上 第二单元 回忆与传记：学写传记', en:'Build a Biography From Dated Evidence', zh:'用有日期的证据写一篇小传', d:{en:'Distinguish biography, memoir and a timeline; select facts from several records.',zh:'用有日期的证据写一篇小传'}},
+   {id:'yw-travelogue-route', std:'统编语文 八下 第五单元 写作：学写游记', en:'Write a Journey One View at a Time', zh:'沿着路线换视角：学写游记', d:{en:'Select meaningful stops from a journey; move the viewpoint between near and far details.',zh:'沿着路线换视角：学写游记'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
