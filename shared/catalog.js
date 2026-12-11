@@ -424,7 +424,9 @@ window.LAB_CATALOG = [
    {id:'bengal-delta-settlement', std:'人教七下 亚洲与地区地理：南亚季风、河流、人口与聚落', en:'Read a Floodplain Where People Live and Farm', zh:'看人口与农田怎样分布在恒河三角洲', d:{en:'Locate the Ganges delta and Bay of Bengal; recognize distributaries and low floodplain terrain.',zh:'看人口与农田怎样分布在恒河三角洲'}},
    {id:'europe-language-families', std:'人教七上 居民与文化：世界的语言；七下 欧洲西部', en:'Trace Three Branches of Europe’s Languages', zh:'沿着词语看欧洲语言的三个分支', d:{en:'Locate selected language examples on a European map; group examples into romance, germanic and slavic branches.',zh:'沿着词语看欧洲语言的三个分支'}},
    {id:'us-population-manufacturing', std:'人教七下 第十章 美国：人口分布与工业地区', en:'Where Do U.S. Residents and Factory Jobs Cluster?', zh:'美国人口和制造业岗位集中在哪里', d:{en:'Read a population measure and a manufacturing employment measure; match geographic units and years across layers.',zh:'美国人口和制造业岗位集中在哪里'}},
-   {id:'african-water-access-networks', std:'人教七下 非洲区域探究与水资源；人地关系', en:'How Water Reaches a Village', zh:'水怎样到达村庄？', d:{en:'Separate the presence of water from reliable access; trace a source-to-tap route.',zh:'水怎样到达村庄？'}}
+   {id:'african-water-access-networks', std:'人教七下 非洲区域探究与水资源；人地关系', en:'How Water Reaches a Village', zh:'水怎样到达村庄？', d:{en:'Separate the presence of water from reliable access; trace a source-to-tap route.',zh:'水怎样到达村庄？'}},
+   {id:'sahel-restoration-evidence', std:'人教七下 非洲区域探究；干旱区环境变化与治理', en:'When Greener Land Tells Two Stories', zh:'土地变绿，背后可能有两种原因', d:{en:'Locate the Sahel as a semiarid belt; compare vegetation observations in the same season.',zh:'土地变绿，背后可能有两种原因'}},
+   {id:'congo-river-market-access', std:'人教七下 非洲区域地理；河流、聚落与交通', en:'A Market Journey on the Congo River', zh:'沿刚果河赶集', d:{en:'Locate the Congo River and the Democratic Republic of the Congo; read a settlement and river overlay.',zh:'沿刚果河赶集'}}
  ]},
  { id:'ela', icon:'📖', color:'#7a4cc2', en:'English Language Arts', zh:'英语语言艺术',
    blurb:{en:'Reading stories and nonfiction, writing arguments and narratives, grammar, vocabulary and media literacy (Georgia ELA, grades 6–8).',zh:'阅读文学与非虚构文本，写议论文和记叙文，语法、词汇与媒介素养（佐治亚州 ELA，6–8 年级）。'},
@@ -453,7 +455,9 @@ window.LAB_CATALOG = [
    {id:'paired-fables-theme', std:'统编语文七上 寓言阅读；比较情节、人物行动与作品寓意', en:'Two Fables, Two Responses to Help', zh:'两则寓言，怎样写出不同的报答', d:{en:'Infer a theme from a character\'s decision; distinguish themes from single-word topics.',zh:'两则寓言，怎样写出不同的报答'}},
    {id:'evidence-discussion-workshop', std:'统编语文 口语交际：倾听、回应、讨论；以和为贵的理性表达', en:'Make a Discussion Build on Evidence', zh:'用证据接住别人的发言', d:{en:'Prepare one claim and a source detail before speaking; paraphrase a previous speaker\'s point.',zh:'用证据接住别人的发言'}},
    {id:'historical-fiction-evidence', std:'统编语文 第四学段 文学阅读与跨媒介证据比较迁移', en:'One Morning, Two Kinds of Story', zh:'同一个清晨，两种讲述', d:{en:'Identify a verified setting detail; distinguish fictional invention from documented observation.',zh:'同一个清晨，两种讲述'}},
-   {id:'multimodal-production-sequence', std:'统编语文 第四学段 实用性阅读与交流；跨媒介表达迁移', en:'Build a Two-Minute Museum Guide', zh:'制作一份两分钟博物馆导览', d:{en:'Define a specific visitor and purpose; select a compact fact set from labeled sources.',zh:'制作一份两分钟博物馆导览'}}
+   {id:'multimodal-production-sequence', std:'统编语文 第四学段 实用性阅读与交流；跨媒介表达迁移', en:'Build a Two-Minute Museum Guide', zh:'制作一份两分钟博物馆导览', d:{en:'Define a specific visitor and purpose; select a compact fact set from labeled sources.',zh:'制作一份两分钟博物馆导览'}},
+   {id:'punctuating-essential-details', std:'语文第四学段 标点与语义比较迁移；按 GA ELA 教学', en:'One Pair of Commas Changes the Crowd', zh:'一对逗号，改变了说的是谁', d:{en:'Identify the group described by a noun phrase; contrast a restricting clause with a supplementary detail.',zh:'一对逗号，改变了说的是谁'}},
+   {id:'myth-adaptation-voice', std:'统编语文 文学阅读与创意表达；跨体裁比较迁移', en:'Eurydice Tells Her Side', zh:'欧律狄刻自己讲这个故事', d:{en:'Identify the pivotal event shared by two retellings; compare narrative focus before and after a change in speaker.',zh:'欧律狄刻自己讲这个故事'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},
@@ -534,7 +538,8 @@ window.LAB_CATALOG = [
    {id:'european-single-market', std:'人教地理 发展与合作；欧洲西部（区域合作实例）', en:'How Europe’s Single Market Works', zh:'货物怎样跨境：欧洲单一市场', d:{en:'Explain how compatible rules can lower trade friction; trace a shipment from producer through a shared market.',zh:'货物怎样跨境：欧洲单一市场'}},
    {id:'asia-economic-indicators', std:'人教七下 亚洲区域地理：人文环境和经济差异的应用', en:'Read East and South Asia’s Growth in Numbers', zh:'用数据读懂东亚与南亚的经济增长', d:{en:'Distinguish human capital from capital goods; read real gdp per person across years.',zh:'用数据读懂东亚与南亚的经济增长'}},
    {id:'canada-trade-data', std:'义务教育地理：区域资源、工业与贸易联系；加拿大拓展案例', en:'Read Canada’s Exports by Sector', zh:'按行业读加拿大商品出口', d:{en:'Match energy, forest products and vehicles to consistent series; read annual export value and its currency units.',zh:'按行业读加拿大商品出口'}},
-   {id:'africa-growth-measurements', std:'人教七下 世界区域与人地关系；发展指标迁移', en:'Three Economies, Three Ways to Read Growth', zh:'用三种指标读懂三个非洲经济体', d:{en:'Distinguish total output from output per person; read literacy or schooling as human-capital evidence with its date.',zh:'用三种指标读懂三个非洲经济体'}}
+   {id:'africa-growth-measurements', std:'人教七下 世界区域与人地关系；发展指标迁移', en:'Three Economies, Three Ways to Read Growth', zh:'用三种指标读懂三个非洲经济体', d:{en:'Distinguish total output from output per person; read literacy or schooling as human-capital evidence with its date.',zh:'用三种指标读懂三个非洲经济体'}},
+   {id:'payday-budget-calendar', std:'生活劳动与综合实践迁移：有限收入与收支安排', en:'When the Paycheck Arrives on Friday', zh:'如果周五才领到收入', d:{en:'Distinguish total income from the timing of income; place bills, spending and savings on a calendar.',zh:'如果周五才领到收入'}}
  ]},
  { id:'yuwen', icon:'🖌️', color:'#9f1239', en:'Chinese Language Arts (语文)', zh:'初中语文',
    blurb:{en:'Mainland China’s middle-school Chinese (统编版 七—九年级): characters, classical poems and prose, reading and writing.',zh:'依据统编版初中语文（七—九年级）：汉字、古诗词、文言文、现代文阅读与写作。'},
