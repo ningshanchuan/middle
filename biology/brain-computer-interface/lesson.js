@@ -3,63 +3,71 @@
   const { $, $$, L } = Lab;
   const o = (en, zh) => ({ en, zh });
   const visibleCopy = new Map();
-  const setCopy = (target, copy) => {
+  const appliedCopy = new WeakMap();
+  function setCopy(target, copy) {
     const element = typeof target === 'string' ? $(target) : target;
+    const value = L(copy);
     visibleCopy.set(element, copy);
-    const text = L(copy);
-    if (element.textContent !== text) element.textContent = text;
-  };
+    if (appliedCopy.get(element) !== value || !element.textContent) {
+      element.textContent = value;
+      appliedCopy.set(element, value);
+    }
+  }
   const pressed = (element, active) => element.setAttribute('aria-pressed', String(active));
-  const show = (selector, visible) => { $(selector).hidden = !visible; };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const spikeCounts = Array.from({ length: 25 }, (_, n) => o(`${n} ${n === 1 ? 'spike' : 'spikes'}`, `${n} 个尖峰`));
+  const spikeCounts = Array.from({ length: 25 }, (_, n) =>
+    o(`${n} ${n === 1 ? 'spike' : 'spikes'}`, `${n} 次放电`));
 
-  // The same spike times drive the picture and the optional sound.
+  function onView(element, run) {
+    if (!window.IntersectionObserver) return run();
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        run();
+      }
+    }, { threshold: .25 });
+    observer.observe(element);
+  }
+
+  // The plot and its optional sonification use the same spike times.
   function spikesAt(count) {
-    return Array.from({ length: count }, (_, i) => 28 + (i + 0.5 + 0.23 * Math.sin(i * 3.7 + count)) * 344 / count);
+    return Array.from({ length: count }, (_, i) =>
+      28 + (i + .5 + .23 * Math.sin(i * 3.7 + count)) * 344 / count);
   }
   function spikePath(count) {
     return `M0 37 ${spikesAt(count).map(x => `L${x - 5} 37 l3 3 2 -27 3 34 3 -10`).join(' ')} L400 37`;
   }
   const listener = $('#listener');
   const trace = $('#spikeTrace');
-  const listening = { guess: null, reveal: null, reach: false, sound: false, audioFailed: false, animation: null, audio: null, clicks: [] };
+  const reachLevel = $('#reachLevel');
+  const listening = { sound: false, animation: null, audio: null, clicks: [], touched: false, audioFailed: false };
   const listenCopy = {
-    more: o('You called it! This cell went from two to eight spikes in one second.', '猜中了！这个细胞一秒内的放电次数从两次变成了八次。'),
-    fewer: o('Surprise! This cell fired eight times in one second. Try Rest to compare.', '结果有点意外！这个细胞一秒放电八次。选「静息」比一比。'),
-    rest: o('Even at rest, this cell fires twice in one second.', '即使手不动，这个细胞也会在一秒内放电两次。'),
-    reach: o('During the reach, the peaks are closer together. This cell fires more often.', '手伸出去时，尖峰挨得更近。这个细胞放电更频繁了。'),
-    handRest: o('Hand at rest', '手保持不动'),
-    handReach: o('Hand reaching', '手伸向目标'),
-    sound: o('Spike clicks', '放电提示音'),
-    soundUnavailable: o('Clicks are unavailable here. You can still watch the peaks.', '这里无法播放提示音。你还可以观察曲线的尖峰。')
+    rest: o('Hand at rest', '手保持不动'),
+    reaching: o('Hand reaching', '手正伸向目标'),
+    full: o('At full reach', '手伸到最远处'),
+    soundUnavailable: o('Clicks are unavailable here. You can still watch the peaks.', '这里无法播放提示音。你还可以观察尖峰。'),
+    percentage: Array.from({ length: 7 }, (_, i) => o(`${Math.round(i / 6 * 100)}%`, `${Math.round(i / 6 * 100)}%`))
   };
   function renderListener() {
-    listener.dataset.reach = String(listening.reach);
-    trace.setAttribute('d', spikePath(listening.reach ? 8 : 2));
-    setCopy('#handState', listening.reach ? listenCopy.handReach : listenCopy.handRest);
-    setCopy('#spikeCount', spikeCounts[listening.reach ? 8 : 2]);
-    setCopy('#spikeSound', listenCopy.sound);
+    const level = +reachLevel.value;
+    const reach = level / 6;
+    listener.style.setProperty('--reach-x', `${45 * reach}px`);
+    listener.style.setProperty('--reach-y', `${12 * reach}px`);
+    listener.style.setProperty('--reach-angle', `${12 * reach}deg`);
+    trace.setAttribute('d', spikePath(level + 2));
+    setCopy('#handState', level === 0 ? listenCopy.rest : level === 6 ? listenCopy.full : listenCopy.reaching);
+    setCopy('#spikeCount', spikeCounts[level + 2]);
+    setCopy('#reachLevelValue', listenCopy.percentage[level]);
+    reachLevel.setAttribute('aria-valuetext', L(listenCopy.percentage[level]));
     pressed($('#spikeSound'), listening.sound);
-    pressed($('#rest'), !listening.reach);
-    pressed($('#reach'), listening.reach);
-    $$('[data-predict]').forEach(button => pressed(button, button.dataset.predict === listening.guess));
-    show('#spikePredict', !listening.reveal);
-    show('#testReach', !!listening.guess && !listening.reveal);
-    show('#spikeReplay', !!listening.reveal);
-    show('#listenTools', !!listening.reveal);
-    show('#spikeFeedback', !!listening.reveal);
-    if (listening.reveal) setCopy('#spikeFeedback', listenCopy[listening.reveal]);
-    show('#spikeAudioStatus', listening.audioFailed);
-    if (listening.audioFailed) setCopy('#spikeAudioStatus', listenCopy.soundUnavailable);
   }
   function stopClicks() {
     for (const click of listening.clicks) click.stop();
     listening.clicks = [];
   }
   function playClicks(count) {
-    if (!listening.sound || listening.audio?.state !== 'running') return;
     const audio = listening.audio;
+    if (!listening.sound || audio?.state !== 'running') return;
     for (const x of spikesAt(count)) {
       const time = audio.currentTime + x / 400;
       const oscillator = audio.createOscillator();
@@ -78,39 +86,39 @@
       };
     }
   }
-  function replayTrace() {
+  function stopSweep() {
     listening.animation?.cancel();
     listener.dataset.playing = 'false';
+  }
+  function replayTrace() {
+    stopSweep();
     stopClicks();
-    playClicks(listening.reach ? 8 : 2);
+    playClicks(+reachLevel.value + 2);
     if (reduced.matches || !trace.animate) return;
     listener.dataset.playing = 'true';
-    listening.animation = trace.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], { duration: 1000 });
+    listening.animation = trace.animate(
+      [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], { duration: 1000 });
     listening.animation.onfinish = () => { listener.dataset.playing = 'false'; };
   }
-  $$('[data-predict]').forEach(button => button.onclick = () => {
-    listening.guess = button.dataset.predict;
+  reachLevel.oninput = () => {
+    listening.touched = true;
+    stopSweep();
+    stopClicks();
     renderListener();
-  });
-  $('#testReach').onclick = () => {
-    listening.reveal = listening.guess;
-    listening.reach = true;
-    renderListener();
-    replayTrace();
-    $('#rest').focus();
   };
-  for (const motion of ['rest', 'reach']) {
-    $('#' + motion).onclick = () => {
-      listening.reveal = motion;
-      listening.reach = motion === 'reach';
-      renderListener();
-      replayTrace();
-    };
-  }
+  reachLevel.onchange = () => {
+    if (listening.sound) playClicks(+reachLevel.value + 2);
+  };
+  $('#replayTrace').onclick = () => {
+    listening.touched = true;
+    replayTrace();
+  };
   $('#spikeSound').hidden = !(window.AudioContext || window.webkitAudioContext);
   $('#spikeSound').onclick = async () => {
+    listening.touched = true;
     listening.sound = !listening.sound;
     listening.audioFailed = false;
+    $('#spikeAudioStatus').hidden = true;
     renderListener();
     if (!listening.sound) return stopClicks();
     try {
@@ -122,429 +130,365 @@
       if (!listening.sound) return;
       listening.sound = false;
       listening.audioFailed = true;
+      $('#spikeAudioStatus').hidden = false;
+      setCopy('#spikeAudioStatus', listenCopy.soundUnavailable);
       renderListener();
     }
   };
-  reduced.addEventListener('change', () => {
-    if (!reduced.matches) return;
-    listening.animation?.cancel();
-    listener.dataset.playing = 'false';
-  });
   $('#resetListen').onclick = () => {
-    listening.animation?.cancel();
+    listening.touched = true;
+    listening.sound = false;
+    listening.audioFailed = false;
+    $('#spikeAudioStatus').hidden = true;
+    reachLevel.value = 0;
+    stopSweep();
     stopClicks();
-    listener.dataset.playing = 'false';
-    Object.assign(listening, { guess: null, reveal: null, reach: false, sound: false, audioFailed: false });
     renderListener();
-    $('[data-predict]').focus();
   };
+  onView(listener, () => {
+    if (!listening.touched && !reduced.matches) replayTrace();
+  });
 
   const directions = {
-    left: { glyph: '←', name: o('Left', '左'), delta: [-1, 0], source: [4, 9], teaching: [[6, 10], [2, 8], [4, 9]] },
-    right: { glyph: '→', name: o('Right', '右'), delta: [1, 0], source: [16, 9], teaching: [[14, 11], [17, 7], [17, 9]] },
-    up: { glyph: '↑', name: o('Up', '上'), delta: [0, -1], source: [10, 16], teaching: [[12, 14], [8, 16], [10, 18]] },
-    down: { glyph: '↓', name: o('Down', '下'), delta: [0, 1], source: [10, 3], teaching: [[9, 5], [9, 2], [12, 2]] }
+    left: { name: o('Left', '左'), delta: [-1, 0], source: [4, 9], teaching: [[6, 10], [2, 8], [4, 9]] },
+    right: { name: o('Right', '右'), delta: [1, 0], source: [16, 9], teaching: [[14, 11], [17, 7], [17, 9]] },
+    up: { name: o('Up', '上'), delta: [0, -1], source: [10, 16], teaching: [[12, 14], [8, 16], [10, 18]] },
+    down: { name: o('Down', '下'), delta: [0, 1], source: [10, 3], teaching: [[9, 5], [9, 2], [12, 2]] }
   };
-  const trainingOrder = Object.keys(directions);
-  const fireflies = [[2, 1], [3, 1], [1, 1]];
+  const fireflies = [[3, 2], [3, 1], [1, 1]];
   const heldOut = [
     ['left', [2, 9]], ['left', [7, 7]], ['right', [17, 11]], ['right', [14, 6]],
     ['up', [9, 17]], ['up', [7, 14]], ['down', [11, 3]], ['down', [14, 4]]
   ];
-  const playNoise = [[0, 0], [1, -1], [5, -3], [-2, 2], [0, 1], [1, -2]];
+  const playNoise = [[0, 0], [1, -1], [5, -3], [-2, 2], [-2, -3], [1, -2]];
   const decoderCopy = {
-    demo: o('Catch your first firefly', '先捉一只萤火虫'),
-    demoCue: o('Which way should the cursor go?', '光标该往哪边走？'),
-    demoTry: o('The firefly is still to the right. Try that direction.', '萤火虫还在右边。试试向右。'),
-    demoCaught: o('You caught it! A decoder turned a simulated signal into a move.', '捉到了！解码器把模拟信号变成了一次移动。'),
-    demoDone: o('A decoder is a program that turns patterns into instructions. Teach it four moves.', '解码器是把信号模式变成指令的程序。来教它四个方向。'),
-    teach: o('Label a signal', '给信号加标签'),
-    play: o('Guide the cursor', '移动光标'),
-    trainHint: o('Look at the arrow. Use the label that matches it.', '看一看箭头，选和它方向相同的标签。'),
-    learned: o('Example saved. Try the next arrow.', '例子存好了。试试下一个箭头。'),
-    trained: o('Four labels saved. The decoder now matches new signals to the patterns it learned.', '四个例子都存好了。解码器会把新信号和学过的模式进行比较。'),
-    practiceBoard: o('The arrow shows the move. The bars count spikes in one second.', '箭头显示移动方向。两条横条分别表示一秒内的放电次数。'),
-    playCue: o('Aim at the firefly. Watch where the cursor actually goes.', '瞄准萤火虫。看看光标实际往哪边走。'),
-    missed: o('The signals looked alike. Check the guess, then aim again.', '两种信号太像了。看看电脑猜的方向，再瞄准一次。'),
-    moved: o('Your aim and the guess matched. Check where the firefly is now.', '电脑猜对了方向。看看萤火虫现在在哪边。'),
-    edge: o('The cursor hit an edge. Try aiming back toward the firefly.', '光标到了边缘。试着转向萤火虫。'),
-    caught: o('A firefly caught! Look for the next one.', '捉到一只！找找下一只萤火虫。'),
-    done: o('All three fireflies caught. Try the training challenge or reset the arena.', '三只萤火虫都捉到了！可以挑战更多训练，也可以重来。'),
-    help: o('You predicted it. More examples helped on these eight signals.', '猜中了。这 8 条信号里，例子多了，猜对的也多了。'),
-    same: o('This time, more examples helped. The decoder had a better idea of each pattern.', '这一次，多学几个例子有帮助。解码器更熟悉每个方向的信号模式。'),
-    compareWhy: o('The decoder learns a typical pattern for each direction. Learning from examples is called machine learning.', '解码器学习每个方向的典型信号模式。让电脑从例子中学习，叫作机器学习。'),
-    baseline: o('Now using one example per direction. Try another move.', '现在每个方向只用一个例子。再试着移动一次。'),
-    enriched: o('Now using three examples per direction. Try another move.', '现在每个方向用了三个例子。再试着移动一次。'),
+    play: o('Play demo', '播放演示'),
+    pause: o('Pause demo', '暂停演示'),
+    resume: o('Resume demo', '继续演示'),
+    ready: o('Your direction becomes a signal pattern.', '你选的方向会变成一组信号。'),
+    demo: o('Demo · Follow the cursor and signal bars.', '演示 · 留意光标和信号条。'),
+    demoStop: o('Demo paused. Use the pad to play.', '演示已暂停。点方向键就能玩。'),
+    demoDone: o('Demo complete. Use the pad to take over.', '演示完成。点方向键接手。'),
+    blank: o('Ready', '就绪'),
+    mismatch: o('The decoder chose a different pattern. Try another move.', '解码器选了另一个方向。试着再走一步。'),
+    moved: o('The signals matched your intended direction.', '解码方向与你的目标方向一致。'),
+    edge: o('The cursor is at the edge. Aim back toward the firefly.', '光标到了边缘。试着转向萤火虫。'),
+    caught: o('A firefly caught! Look for the next one.', '捉到一只！找找下一只。'),
+    done: o('All three caught! Reset the game to play again.', '三只都捉到了！重置游戏再玩一次。'),
     goal: {
-      left: o('The firefly is to the left of the cursor.', '萤火虫在光标左侧。'),
-      right: o('The firefly is to the right of the cursor.', '萤火虫在光标右侧。'),
-      up: o('The firefly is above the cursor.', '萤火虫在光标上方。'),
-      down: o('The firefly is below the cursor.', '萤火虫在光标下方。'),
-      upLeft: o('The firefly is above and left of the cursor.', '萤火虫在光标左上方。'),
-      upRight: o('The firefly is above and right of the cursor.', '萤火虫在光标右上方。'),
-      downLeft: o('The firefly is below and left of the cursor.', '萤火虫在光标左下方。'),
-      downRight: o('The firefly is below and right of the cursor.', '萤火虫在光标右下方。')
-    },
-    aim: {
-      left: o('1 of 4 · This signal means ← Left.', '第 1 条，共 4 条。这条信号表示「← 左」。'),
-      right: o('2 of 4 · This signal means → Right.', '第 2 条，共 4 条。这条信号表示「→ 右」。'),
-      up: o('3 of 4 · This signal means ↑ Up.', '第 3 条，共 4 条。这条信号表示「↑ 上」。'),
-      down: o('4 of 4 · This signal means ↓ Down.', '第 4 条，共 4 条。这条信号表示「↓ 下」。')
+      left: o('Target to the left.', '目标在左侧。'),
+      right: o('Target to the right.', '目标在右侧。'),
+      up: o('Target above.', '目标在上方。'),
+      down: o('Target below.', '目标在下方。'),
+      upLeft: o('Target above and left.', '目标在左上方。'),
+      upRight: o('Target above and right.', '目标在右上方。'),
+      downLeft: o('Target below and left.', '目标在左下方。'),
+      downRight: o('Target below and right.', '目标在右下方。')
     }
   };
-  const demoScore = [o('First catch', '试捉一只'), o('★ First catch!', '★ 捉到第一只！')];
-  const fireflyScores = [o('0 / 3 caught', '已捉到 0 / 3 只'), o('1 / 3 caught', '已捉到 1 / 3 只'), o('2 / 3 caught', '已捉到 2 / 3 只'), o('★ 3 / 3 caught', '★ 已捉到 3 / 3 只')];
-  const testScores = Array.from({ length: heldOut.length + 1 }, (_, n) => o(`${n} of 8 correct`, `答对 ${n} / 8 条`));
-  const directionButtons = $$('[data-dir]');
-  const initialExamples = Object.fromEntries(trainingOrder.map(direction => [direction, directions[direction].teaching.slice(0, 1)]));
-  let game;
-  function dialPositions(element, [x, y]) {
-    element.style.transform = `translate(${10 + x * 20}%, ${10 + y * 20}%)`;
+  const fireflyScores = [
+    o('0 / 3 caught', '已捉到 0 / 3 只'), o('1 / 3 caught', '已捉到 1 / 3 只'),
+    o('2 / 3 caught', '已捉到 2 / 3 只'), o('★ 3 / 3 caught', '★ 已捉到 3 / 3 只')
+  ];
+  const testScores = Array.from({ length: heldOut.length + 1 }, (_, n) =>
+    o(`${n} of 8 matched`, `匹配 ${n} / 8 条`));
+  const sampleLabels = Object.fromEntries(Object.entries(directions).map(([dir, { name }]) => [dir,
+    [1, 2, 3].map(n => o(`${name.en} · example ${n} of 3`, `${name.zh} · 第 ${n} 个，共 3 个例子`))
+  ]));
+  const pad = $('#directionPad');
+  const sizeInput = $('#trainingSize');
+  const arena = $('.bci-arena');
+  const demoMoves = ['right', 'up', 'left', 'left'];
+  const freshGame = () => ({ cursor: [2, 2], caught: 0, turns: 0, signal: [10, 9], result: null, message: 'ready' });
+  const demo = { state: 'ready', timer: null, step: 0, game: null };
+  let game = freshGame();
+  let engaged = false;
+  let sampleDirection = 'right';
+  let sampleIndex = 0;
+  const viewedSamples = new Map();
+
+  function average(examples, axis) {
+    return examples.reduce((sum, sample) => sum + sample[axis], 0) / examples.length;
   }
-  function average(data, axis) {
-    return data.reduce((sum, sample) => sum + sample[axis], 0) / data.length;
-  }
-  function decode(signal, examples) {
-    const distances = trainingOrder.map(name => ({ name, distance: signal.reduce((sum, count, axis) => sum + (count - average(examples[name], axis)) ** 2, 0) }));
+  function decode(signal, size) {
+    const distances = Object.entries(directions).map(([name, { teaching }]) => {
+      const examples = teaching.slice(0, size);
+      return { name, distance: signal.reduce((sum, count, axis) => sum + (count - average(examples, axis)) ** 2, 0) };
+    });
     return distances.reduce((best, candidate) => candidate.distance < best.distance ? candidate : best).name;
   }
-  function goalDirection() {
-    const [x, y] = fireflies[game.caught];
-    const [cx, cy] = game.cursor;
+  function place(element, [x, y]) {
+    element.style.transform = `translate(${10 + x * 20}%, ${10 + y * 20}%)`;
+  }
+  function targetDirection({ caught, cursor: [cx, cy] }) {
+    const [x, y] = fireflies[caught];
     if (x !== cx && y !== cy) return (y < cy ? 'up' : 'down') + (x < cx ? 'Left' : 'Right');
     if (x !== cx) return x < cx ? 'left' : 'right';
     return y < cy ? 'up' : 'down';
   }
   function renderDecoder() {
-    const nextLabel = game.phase === 'label' ? trainingOrder[game.labelled] : null;
-    const complete = game.phase === 'play' && game.caught === fireflies.length;
-    const demo = game.phase === 'demo' || game.phase === 'demoDone';
-    const demoDone = game.phase === 'demoDone';
-    const challenge = game.phase === 'play' && (game.caught > 0 || !!game.trainingGuess);
-    $('#board').dataset.stage = game.phase;
-    const [a, b] = game.signal;
-    $('#featureA').setAttribute('d', spikePath(a));
-    $('#featureB').setAttribute('d', spikePath(b));
-    setCopy('#countA', spikeCounts[a]);
-    setCopy('#countB', spikeCounts[b]);
-    for (const [channel, count] of [['A', a], ['B', b]]) {
+    const current = demo.game ?? game;
+    const complete = current.caught === fireflies.length;
+    const result = current.result;
+    place($('#cursorPosition'), current.cursor);
+    if (!complete) place($('#fireflyPosition'), fireflies[current.caught]);
+    $('#firefly').hidden = complete;
+    $('#board').dataset.complete = String(complete);
+    setCopy('#fireflyScore', fireflyScores[current.caught]);
+    current.signal.forEach((count, index) => {
+      const channel = index === 0 ? 'A' : 'B';
       setCopy(`#arenaCount${channel}`, spikeCounts[count]);
       $(`#arenaBar${channel}`).style.transform = `scaleX(${count / 24})`;
-    }
-    setCopy('#decoderStep', demo ? decoderCopy.demo : nextLabel ? decoderCopy.teach : decoderCopy.play);
-    setCopy('#decoderCue', demoDone ? decoderCopy.demoDone : demo ? decoderCopy.demoCue : nextLabel ? decoderCopy.aim[nextLabel] : decoderCopy.playCue);
-    setCopy('#fireflyScore', demo ? demoScore[+demoDone] : fireflyScores[game.caught]);
-    setCopy('#boardCaption', nextLabel ? decoderCopy.practiceBoard : complete ? decoderCopy.done : demoDone ? decoderCopy.demoCaught : decoderCopy.goal[demo ? 'right' : goalDirection()]);
-    $('#sampleArrow').textContent = nextLabel ? directions[nextLabel].glyph : '';
-    dialPositions($('#cursorPosition'), game.cursor);
-    if (!complete) dialPositions($('#fireflyPosition'), demo ? [3, 2] : fireflies[game.caught]);
-    show('#firefly', !complete && !demoDone && !nextLabel);
-    show('#cursor', !nextLabel);
-    show('#sampleArrow', !!nextLabel);
-    show('#arenaSignals', !demo);
-    show('#directionPad', !complete && !demoDone);
-    show('#startTraining', demoDone);
-    show('#decoderCue', !complete);
-    show('#decoderFeedback', !!game.message);
-    if (game.message) setCopy('#decoderFeedback', decoderCopy[game.message]);
-    show('#decoderOutput', !!game.result);
-    if (game.result) {
-      setCopy('#intended', directions[game.result.aim].name);
-      setCopy('#decoded', directions[game.result.guess].name);
-    }
-    const alternatives = demo ? ['up', 'right'] : nextLabel ? [nextLabel, trainingOrder[(game.labelled + 1) % trainingOrder.length]] : trainingOrder;
-    directionButtons.forEach(button => {
-      const direction = button.dataset.dir;
-      button.hidden = !alternatives.includes(direction);
-      button.classList.toggle('bci-chosen', direction === game.result?.aim);
     });
-    show('#signalDetails', game.phase === 'play');
-    show('#trainingChallenge', challenge);
-    show('#trainingPrediction', !game.trainingGuess);
-    show('#trainingScores', !!game.trainingGuess);
-    show('#trainingUse', !!game.trainingGuess);
-    show('#trainingFeedback', !!game.trainingMessage);
-    if (game.trainingMessage) setCopy('#trainingFeedback', decoderCopy[game.trainingMessage]);
-    if (game.trainingGuess) {
-      for (const [name, size] of [['small', 1], ['large', 3]]) {
-        const score = game.scores.get(size);
-        setCopy('#' + name + 'Score', testScores[score]);
-        $('#' + name + 'Bar').style.transform = `scaleX(${score / heldOut.length})`;
+    setCopy('#intended', result ? directions[result.aim].name : decoderCopy.blank);
+    setCopy('#decoded', result ? directions[result.choice].name : decoderCopy.blank);
+    const message = { playing: 'demo', paused: 'demoStop', finished: 'demoDone' }[demo.state] ?? game.message;
+    const status = $('.bci-game-status');
+    if (demo.state === 'playing') status.setAttribute('aria-live', 'off');
+    setCopy('#decoderFeedback', decoderCopy[message]);
+    if (complete) {
+      const hint = $('#targetHint');
+      hint.textContent = '';
+      visibleCopy.delete(hint);
+    } else setCopy('#targetHint', decoderCopy.goal[targetDirection(current)]);
+    if (demo.state !== 'playing') status.setAttribute('aria-live', 'polite');
+    setCopy('#demoToggle', decoderCopy[{ playing: 'pause', paused: 'resume' }[demo.state] ?? 'play']);
+    $('#demoToggle').setAttribute('aria-disabled', String(reduced.matches));
+  }
+  function sendSignal(current, aim, offset, trainingSize) {
+    current.signal = directions[aim].source.map((n, axis) => Math.max(0, n + offset[axis]));
+    const choice = decode(current.signal, trainingSize);
+    const [dx, dy] = directions[choice].delta;
+    const [x, y] = current.cursor;
+    const next = [x + dx, y + dy];
+    const inside = next.every(coordinate => coordinate >= 0 && coordinate < 5);
+    if (inside) current.cursor = next;
+    current.result = { aim, choice };
+    current.message = !inside ? 'edge' : aim === choice ? 'moved' : 'mismatch';
+    const target = fireflies[current.caught];
+    if (current.cursor[0] === target[0] && current.cursor[1] === target[1]) {
+      current.caught++;
+      current.message = current.caught === fireflies.length ? 'done' : 'caught';
+      const glow = $('#catchGlow');
+      place(glow.parentElement, target);
+      if (!reduced.matches) glow.animate?.(
+        [{ opacity: .95, transform: 'translate(-50%, -50%) scale(.45)' },
+         { opacity: 0, transform: 'translate(-50%, -50%) scale(2.6)' }],
+        { duration: 720, easing: 'ease-out' });
+    }
+  }
+  function scheduleDemo(delay) {
+    demo.timer = setTimeout(() => {
+      if (demo.step === demoMoves.length) {
+        demo.state = 'finished';
+        renderDecoder();
+        return;
       }
-      setCopy('#trainingWhy', decoderCopy.compareWhy);
-    }
-    pressed($('#baseline'), game.activeSet === 1);
-    pressed($('#enrich'), game.activeSet === 3);
+      sendSignal(demo.game, demoMoves[demo.step++], [0, 0], 1);
+      renderDecoder();
+      scheduleDemo(760);
+    }, delay);
   }
-  function resetDecoder() {
-    game = {
-      phase: 'demo', labelled: 0, examples: {}, signal: directions.right.source, cursor: [2, 2], caught: 0,
-      result: null, message: null, turns: 0, activeSet: 1, scores: new Map(), trainingGuess: null, trainingMessage: null
-    };
-    $('#trainingChallenge').open = false;
-    $('#signalDetails').open = false;
+  function playDemo() {
+    if (reduced.matches) return;
+    if (demo.state !== 'paused') {
+      demo.game = freshGame();
+      demo.step = 0;
+    }
+    demo.state = 'playing';
     renderDecoder();
+    scheduleDemo(550);
   }
-  $('#startTraining').onclick = () => {
-    Object.assign(game, { phase: 'label', cursor: [2, 2], signal: directions.left.teaching[0], message: null });
-    renderDecoder();
-    $('[data-dir]:not([hidden])').focus({ preventScroll: true });
-  };
-  function labelExample(label) {
-    const expected = trainingOrder[game.labelled];
-    if (label !== expected) {
-      game.message = 'trainHint';
-      return;
-    }
-    game.examples[label] = [game.signal];
-    game.labelled++;
-    const next = trainingOrder[game.labelled];
-    game.message = next ? 'learned' : 'trained';
-    if (next) game.signal = directions[next].teaching[0];
-    else {
-      game.phase = 'play';
-    }
-  }
-  function sendSignal(aim) {
-    const offset = playNoise[game.turns % playNoise.length];
-    game.turns++;
-    game.signal = directions[aim].source.map((n, axis) => Math.max(0, n + offset[axis]));
-    const guess = decode(game.signal, game.examples);
-    const [dx, dy] = directions[guess].delta;
-    const [x, y] = game.cursor;
-    const inside = x + dx >= 0 && x + dx < 5 && y + dy >= 0 && y + dy < 5;
-    if (inside) game.cursor = [x + dx, y + dy];
-    game.result = { aim, guess };
-    game.message = !inside ? 'edge' : aim === guess ? 'moved' : 'missed';
-    const [gx, gy] = fireflies[game.caught];
-    if (game.cursor[0] === gx && game.cursor[1] === gy) {
-      game.caught++;
-      game.message = game.caught === fireflies.length ? 'done' : 'caught';
-    }
+  function stopDemo() {
+    clearTimeout(demo.timer);
+    demo.state = 'ready';
+    demo.game = null;
   }
   function chooseDirection(direction) {
-    const button = $(`[data-dir="${direction}"]`);
-    if (button.hidden || game.phase === 'demoDone' || game.caught === fireflies.length) return;
-    const wasLabelling = game.phase === 'label';
-    const previousLabel = game.labelled;
-    if (game.phase === 'demo') {
-      game.signal = directions[direction].source;
-      if (decode(game.signal, initialExamples) === 'right') {
-        Object.assign(game, { phase: 'demoDone', cursor: [3, 2], message: null });
-      } else {
-        game.message = 'demoTry';
-        if (!reduced.matches) $('#cursor').animate?.([
-          { transform: 'translate(-50%, -50%)' },
-          { transform: 'translate(-50%, -90%)', offset: .35 },
-          { transform: 'translate(-50%, -50%)' }
-        ], { duration: 330, easing: 'ease-out' });
-      }
-    } else if (wasLabelling) labelExample(direction);
-    else sendSignal(direction);
-    renderDecoder();
-    if (game.phase === 'demoDone') $('#startTraining').focus();
-    else if (game.caught === fireflies.length) $('#trainingChallenge summary').focus();
-    else if (wasLabelling && previousLabel !== game.labelled) {
-      $('#decoderCue').focus({ preventScroll: true });
+    engaged = true;
+    stopDemo();
+    if (game.caught < fireflies.length) {
+      const offset = playNoise[game.turns++ % playNoise.length];
+      sendSignal(game, direction, offset, +sizeInput.value);
     }
+    renderDecoder();
   }
-  directionButtons.forEach(button => button.onclick = () => chooseDirection(button.dataset.dir));
-  $('.bci-controls').addEventListener('keydown', event => {
+  $$('[data-dir]', pad).forEach(button => button.onclick = () => chooseDirection(button.dataset.dir));
+  pad.addEventListener('keydown', event => {
     const direction = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[event.key];
-    if (!event.target.closest('#directionPad, #decoderCue') || !direction ||
-        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-        $(`[data-dir="${direction}"]`).hidden || $('#directionPad').hidden) return;
+    if (!direction || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     if (!event.repeat) chooseDirection(direction);
   });
+  $('#demoToggle').onclick = () => {
+    engaged = true;
+    if (demo.state === 'playing') {
+      clearTimeout(demo.timer);
+      demo.state = 'paused';
+      renderDecoder();
+    } else playDemo();
+  };
   $('#resetDecoder').onclick = () => {
-    resetDecoder();
-    $('[data-dir]:not([hidden])').focus({ preventScroll: true });
+    engaged = true;
+    stopDemo();
+    game = freshGame();
+    renderDecoder();
   };
-  function examplesFor(size) {
-    return Object.fromEntries(trainingOrder.map(direction => [direction, [
-      game.examples[direction][0], ...directions[direction].teaching.slice(1, size)
-    ]]));
-  }
-  function useTraining(size) {
-    game.examples = examplesFor(size);
-    game.activeSet = size;
-    if (game.caught === fireflies.length) {
-      Object.assign(game, { cursor: [2, 2], caught: 0, turns: 0, result: null });
-    }
-    game.message = size === 1 ? 'baseline' : 'enriched';
-    $('#trainingChallenge').open = false;
-    renderDecoder();
-    $('.bci-pad button:not([hidden])').focus();
-  }
-  $$('[data-training-guess]').forEach(button => button.onclick = () => {
-    game.trainingGuess = button.dataset.trainingGuess;
-    game.trainingMessage = game.trainingGuess;
-    for (const size of [1, 3]) {
-      const examples = examplesFor(size);
-      game.scores.set(size, heldOut.filter(([direction, signal]) => decode(signal, examples) === direction).length);
-    }
-    renderDecoder();
-    $('#trainingFeedback').focus();
+  onView(arena, () => {
+    if (!engaged && !reduced.matches) playDemo();
   });
-  $('#baseline').onclick = () => useTraining(1);
-  $('#enrich').onclick = () => useTraining(3);
 
-  const sensors = { guess: null, compared: false, blink: false, blinkTried: false };
-  const sensorCopy = {
-    capTrace: o('Simulated trace. This scalp recording blends signals from many cells.', '模拟曲线：头皮上记录到的是许多细胞活动叠加后的信号。'),
-    blinkTrace: o('A blink adds the big bump in the middle.', '曲线中间的大波是眨眼带来的。'),
-    cap: o('The scalp picks up a mix of activity. Can the closer sensor show finer detail?', '头皮上测到的是叠在一起的活动。靠得更近，细节会更清楚吗？'),
-    implant: o('You picked the closer spot. Compare it with the scalp trace.', '你选了更近的位置。和头皮上的记录比一比。'),
-    compared: o('A scalp cap needs no surgery. An implant can show finer detail. Surgery has risks, including infection.', '戴脑电帽不用做手术。植入电极能记录更多细节。手术有感染等风险。'),
-    blinkOn: o('Electrical activity around the eyes can cover part of the brain signal. That’s interference.', '眼睛周围的电活动会盖住一部分脑信号。这叫干扰。'),
-    blinkOff: o('The blink is gone. Compare the two traces again.', '眨眼带来的大波峰消失了。再比一比两条曲线。')
+  const sampleButtons = $$('[data-sample]');
+  function renderTraining() {
+    const example = directions[sampleDirection].teaching[sampleIndex];
+    example.forEach((count, index) => {
+      const channel = index === 0 ? 'A' : 'B';
+      $(`#feature${channel}`).setAttribute('d', spikePath(count));
+      setCopy(`#count${channel}`, spikeCounts[count]);
+    });
+    sampleButtons.forEach(button => pressed(button, button.dataset.sample === sampleDirection));
+    setCopy('#sampleLabel', sampleLabels[sampleDirection][sampleIndex]);
+    const size = +sizeInput.value;
+    $('#trainingSizeValue').value = size;
+    const score = heldOut.filter(([direction, signal]) => decode(signal, size) === direction).length;
+    setCopy('#trainingScore', testScores[score]);
+    $('#trainingBar').style.transform = `scaleX(${score / heldOut.length})`;
+  }
+  sampleButtons.forEach(button => button.onclick = () => {
+    sampleDirection = button.dataset.sample;
+    sampleIndex = ((viewedSamples.get(sampleDirection) ?? -1) + 1) % 3;
+    viewedSamples.set(sampleDirection, sampleIndex);
+    renderTraining();
+  });
+  sizeInput.oninput = () => {
+    engaged = true;
+    stopDemo();
+    renderDecoder();
+    renderTraining();
   };
+
   const scopePaths = {
     cap: 'M0 40 Q22 36 39 45 T72 40 Q87 33 103 43 T142 41 T183 39 T232 43 T277 40 T324 41 T351 44 T400 39',
     implant: 'M0 42 H40 l9 4 4 -24 5 31 6 -11 H107 l10 5 5 -35 3 42 6 -12 H163 l6 5 5 -17 4 25 5 -13 H212 l7 6 4 -30 5 37 5 -13 H276 l7 5 4 -21 5 29 4 -13 H337 l6 5 4 -28 6 38 4 -15 H400',
     blink: 'M0 40 Q22 36 39 45 T72 40 Q87 33 103 43 T142 41 Q154 38 162 19 Q172 -1 184 19 T208 45 Q220 52 232 43 T277 40 T324 41 T351 44 T400 39'
   };
-  const sensorButtons = $$('[data-sensor]', $('#sensorChoices'));
+  const sensorCopy = {
+    position: [o('Scalp', '头皮'), o('Implanted', '植入')],
+    clear: o('Simulated trace. It shows the activity of many cells together.', '模拟曲线，显示许多细胞叠加后的活动。'),
+    blink: o('Simulated trace. The blink adds a broad bump in the middle.', '模拟曲线。中间宽宽的波峰来自眨眼。')
+  };
+  const depthInput = $('#sensorDepth');
+  let blink = false;
   function renderSensors() {
-    const { guess, compared, blink } = sensors;
-    $('#sensorArt').dataset.sensor = compared ? 'both' : guess || 'preview';
+    const sensor = +depthInput.value;
+    $('#sensorArt').dataset.sensor = sensor ? 'implant' : 'cap';
+    $('.bci-sensor').dataset.sensor = sensor ? 'implant' : 'cap';
     $('#capWave').setAttribute('d', scopePaths[blink ? 'blink' : 'cap']);
     $('#implantWave').setAttribute('d', scopePaths.implant);
-    setCopy('#capCaption', sensorCopy[blink ? 'blinkTrace' : 'capTrace']);
-    show('#sensorPrompt', !guess);
-    show('#sensorChoices', !guess);
-    show('#sensorTraces', !!guess);
-    show('#capTrace', compared || guess === 'cap');
-    show('#implantTrace', compared || guess === 'implant');
-    show('#sensorFeedback', !!guess);
-    if (guess) setCopy('#sensorFeedback', sensorCopy[sensors.blinkTried ? (blink ? 'blinkOn' : 'blinkOff') : compared ? 'compared' : guess]);
-    show('#compareSensors', !!guess && !compared);
-    show('#blink', compared);
-    show('#blinkPrompt', compared && !sensors.blinkTried);
-    show('#resetSensors', !!guess);
-    pressed($('#blink'), sensors.blink);
+    setCopy('#capCaption', sensorCopy[blink ? 'blink' : 'clear']);
+    setCopy('#sensorDepthValue', sensorCopy.position[sensor]);
+    depthInput.setAttribute('aria-valuetext', L(sensorCopy.position[sensor]));
+    pressed($('#blink'), blink);
   }
-  sensorButtons.forEach(button => button.onclick = () => {
-    sensors.guess = button.dataset.sensor;
-    renderSensors();
-    $('#compareSensors').focus();
-  });
-  $('#compareSensors').onclick = () => {
-    sensors.compared = true;
-    renderSensors();
-    $('#blink').focus();
-  };
+  depthInput.oninput = renderSensors;
   $('#blink').onclick = () => {
-    sensors.blink = !sensors.blink;
-    sensors.blinkTried = true;
+    blink = !blink;
     renderSensors();
   };
-  $('#resetSensors').onclick = () => {
-    Object.assign(sensors, { guess: null, compared: false, blink: false, blinkTried: false });
-    renderSensors();
-    sensorButtons[0].focus();
-  };
+  onView($('.bci-sensor-grid'), () => {
+    if (reduced.matches) return;
+    for (const path of $$('.bci-traces path')) {
+      path.animate?.([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], { duration: 850 });
+    }
+  });
 
   const storyCopy = {
-    words: o('Yes! The computer made words from brain signals. A computer voice read them aloud.', '猜中了！电脑用脑信号生成文字，再用合成语音读出来。'),
-    volume: o('Turning up the volume makes sounds louder. Here, brain signals became words and speech.', '调高音量能让声音变大。这里，电脑用脑信号生成了文字和语音。'),
-    glove: o('Yes. The glove moved his fingers when the system detected a grasp attempt.', '对。系统识别到抓握意图后，手套就带动他的手指合拢。'),
-    speaker: o('A speaker makes sound. This system sent a movement command to a glove.', '扬声器能发声。这套系统把动作指令发给了手套。')
+    speech: [o('Brain signal', '脑信号'), o('Hello!', '你好！'), o('Speaker · Hello!', '扬声器 · 你好！')],
+    grasp: [o('Brain signal', '脑信号'), o('Grasp command', '抓握指令'), o('Glove closed', '手套已合拢')]
   };
-  const stories = $$('[data-story]');
-  function renderStory(card) {
-    const choice = card.dataset.choice;
-    card.dataset.revealed = String(!!choice);
-    const feedback = $('.bci-feedback', card);
-    feedback.hidden = !choice;
-    $('.bci-story-detail', card).hidden = !choice;
-    const greeting = $('.bci-speech-lines span', card);
-    if (greeting) greeting.hidden = !choice;
-    if (choice) setCopy(feedback, storyCopy[choice]);
-    $$('[data-story-choice]', card).forEach(button => pressed(button, button.dataset.storyChoice === choice));
+  const stories = $$('[data-story]').map(card => {
+    const kind = card.dataset.story;
+    return { card, kind, control: $(`#${kind}Step`), touched: false, timer: null };
+  });
+  function renderStory(story) {
+    const { card, kind, control } = story;
+    const step = +control.value;
+    const label = storyCopy[kind][step];
+    card.dataset.step = String(step);
+    setCopy(`#${kind}StepValue`, label);
+    control.setAttribute('aria-valuetext', L(label));
+    if (kind === 'speech') setCopy('#speechScene', label);
   }
-  stories.forEach(card => card.addEventListener('click', event => {
-    const button = event.target.closest('[data-story-choice]');
-    if (button) {
-      card.dataset.choice = button.dataset.storyChoice;
-      renderStory(card);
-    } else if (event.target.closest('[data-story-reset]')) {
-      delete card.dataset.choice;
-      renderStory(card);
-      $('[data-story-choice]', card).focus();
-    }
-  }));
+  stories.forEach(story => {
+    story.control.oninput = () => {
+      story.touched = true;
+      clearTimeout(story.timer);
+      renderStory(story);
+    };
+    onView($('.bci-story-figure', story.card), () => {
+      const next = () => {
+        if (story.touched || reduced.matches) return;
+        story.control.value++;
+        renderStory(story);
+        if (+story.control.value < 2) story.timer = setTimeout(next, 650);
+      };
+      if (!story.touched && !reduced.matches) story.timer = setTimeout(next, 650);
+    });
+  });
 
   const forumCases = [
     {
-      id: 'privacy', icon: '🔒', title: o('A game wants Mei’s data', '游戏公司想要小梅的数据'),
-      prompt: o('A game records Mei’s brain signals. Who should get a say before they’re shared?', '游戏记录了小梅的脑信号。分享这些记录之前，应该先问谁？'),
+      id: 'privacy', icons: ['⇢', '▣'],
+      prompt: o('A game wants to send Mei’s brain recordings to another company.', '一个游戏想把小梅的脑记录发给另一家公司。'),
       options: [
-        { icon: '🔐', outcome: o('Mei gets a choice', '小梅可以选择'), label: o('Ask Mei first', '先问小梅'), feedback: o('Mei learns who wants her data and why. She can say no. That’s informed consent.', '小梅先了解谁想用她的数据、用来做什么。她可以拒绝。这叫知情同意。') },
-        { icon: '📤', outcome: o('Data leaves Mei’s device', '数据发出了'), label: o('Let the company decide', '让公司决定'), feedback: o('Mei loses control over who sees her data. She should be free to say no.', '小梅就不能决定谁能看她的数据了。她应该有权拒绝。') }
+        { label: o('Automatic sharing', '自动分享'), outcome: o('Data leaves Mei’s device', '数据离开小梅的设备'), effect: o('Another company gets the data before Mei can make a choice.', '小梅还没来得及选择，另一家公司就拿到了数据。') },
+        { label: o('Ask permission', '先征求同意'), outcome: o('Data waits for consent', '征得同意后才发送'), effect: o('Mei can find out who wants her data and decide whether to share it.', '小梅可以先了解谁想用她的数据，再决定是否分享。') }
       ]
     },
     {
-      id: 'safety', icon: '🥤', title: o('A robot brings a drink', '机器人递饮料'),
-      prompt: o('A robot holds Jay’s drink. The decoder might have mistaken a signal for “reach.”', '机器人拿着杰伊的饮料。解码器可能把其他信号误判成了「伸手」。'),
+      id: 'safety', icons: ['↗', 'Ⅱ'],
+      prompt: o('Jay uses a robot to bring a drink. The decoder is unsure about the reach signal.', '杰伊用机器人递饮料。解码器拿不准这个信号是不是要伸手。'),
       options: [
-        { icon: '💧', outcome: o('The cup could spill', '饮料可能洒出'), label: o('Move on the best guess', '按最可能的指令行动'), feedback: o('A wrong guess could knock the cup over. A real robot needs a way to pause.', '猜错可能撞倒杯子。真实的机器人需要能及时暂停。') },
-        { icon: '⏸', outcome: o('The robot waits', '机器人先等待'), label: o('Pause and ask Jay to confirm', '先暂停，请杰伊确认'), feedback: o('Jay gets a chance to catch a mistake before the robot moves.', '机器人动起来之前，杰伊有机会发现误判。') }
+        { label: o('Move immediately', '立刻移动'), outcome: o('The robot moves', '机器人开始移动'), effect: o('If it misread the signal, the robot could tip the cup.', '如果解码有误，机器人可能碰倒杯子。') },
+        { label: o('Wait for confirmation', '等本人确认'), outcome: o('The robot pauses', '机器人暂停'), effect: o('Jay can stop a mistaken reach before the robot moves.', '机器人动起来之前，杰伊可以拦住错误的动作。') }
       ]
     },
     {
-      id: 'access', icon: '💬', title: o('Who gets heard?', '谁的话能被准确识别？'),
-      prompt: o('A speech decoder makes few mistakes for some people. Others have to repeat themselves.', '语音解码器对有些人的话很少出错。另一些人却得反复说。'),
+      id: 'access', icons: ['•', '•••'],
+      prompt: o('A speech decoder works well for some people. Others have to repeat themselves.', '语音解码器能听懂一些人，另一些人却得反复说。'),
       options: [
-        { icon: '👥', outcome: o('More people are heard', '更多人参与测试'), label: o('Invite different people to try it', '邀请更多不同的人来试用'), feedback: o('With their consent, more volunteers can show where it fails. Then the team can improve it.', '征得同意后，让更多志愿者试用，就能发现哪里容易出错。团队可以据此改进。') },
-        { icon: '👤', outcome: o('Same group, same blind spots', '测试人群没变，问题容易漏掉'), label: o('Keep testing with the same people', '继续请原来的人测试'), feedback: o('The average may look good while some people still struggle to use the tool.', '平均表现可能不错，但还是有人很难用好这个工具。') }
+        { label: o('Same test group', '原来的试用人群'), outcome: o('Some problems stay hidden', '有些问题可能被漏掉'), effect: o('A strong average can hide the people who have trouble being understood.', '平均成绩不错，也可能有人说的话很难被识别。') },
+        { label: o('Broader test group', '邀请更多不同的人'), outcome: o('More people are represented', '听到更多使用者的体验'), effect: o('More volunteers can help the team spot whose speech is hardest to decode.', '更多志愿者参加，团队就更容易发现哪些人的话难以解码。') }
       ]
     }
   ];
-  const forumCopy = {
-    next: o('Next case →', '下一个案例 →'),
-    finish: o('Finish →', '完成 →'),
-    again: o('Replay the cases', '再玩一轮'),
-    complete: o('Three cases explored', '三个案例都体验过了'),
-    takeaway: o('Ask before sharing. Pause when unsure. Find out who’s being left out.', '分享前先问。拿不准就暂停。想一想还有谁没被照顾到。'),
-    badge: o('Case explorer', '案例探索达人')
-  };
-  const policyButtons = $$('[data-policy]');
-  const forum = { step: 0, pick: null };
+  const forumSelect = $('#forumCase');
+  const policyLevel = $('#policyLevel');
   function renderForum() {
-    const item = forumCases[forum.step];
-    const option = item?.options[forum.pick];
-    const complete = !item;
-    $('#forumArt').dataset.case = complete ? 'complete' : item.id;
-    $('#forumArt').dataset.pick = forum.pick ?? '';
-    $('#forumIcon').textContent = complete ? '★' : option?.icon ?? item.icon;
-    show('#forumOutcome', complete || !!option);
-    if (complete || option) setCopy('#forumOutcome', complete ? forumCopy.badge : option.outcome);
-    setCopy('#forumStep', complete ? forumCopy.complete : item.title);
-    setCopy('#forumPrompt', complete ? forumCopy.takeaway : item.prompt);
-    show('#resetForum', !complete);
-    show('.bci-choices', !complete);
-    policyButtons.forEach((button, index) => {
-      if (item) setCopy(button, item.options[index].label);
-      pressed(button, index === forum.pick);
-    });
-    show('#forumFeedback', forum.pick !== null);
-    show('#nextForum', complete || forum.pick !== null);
-    if (option) setCopy('#forumFeedback', option.feedback);
-    setCopy('#nextForum', complete ? forumCopy.again : forum.step === forumCases.length - 1 ? forumCopy.finish : forumCopy.next);
+    const scene = forumCases[+forumSelect.value];
+    const setting = +policyLevel.value;
+    const option = scene.options[setting];
+    $('#forumArt').dataset.case = scene.id;
+    $('#forumArt').dataset.setting = setting;
+    $('#forumIcon').textContent = scene.icons[setting];
+    setCopy('#forumPrompt', scene.prompt);
+    setCopy('#policyLevelValue', option.label);
+    policyLevel.setAttribute('aria-valuetext', L(option.label));
+    setCopy('#forumOutcome', option.outcome);
+    setCopy('#forumFeedback', option.effect);
   }
-  policyButtons.forEach((button, index) => button.onclick = () => {
-    forum.pick = index;
+  forumSelect.onchange = () => {
+    policyLevel.value = 0;
     renderForum();
+  };
+  policyLevel.oninput = renderForum;
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) {
+      stopSweep();
+      stopDemo();
+    }
+    renderDecoder();
   });
-  function setForumStep(step) {
-    Object.assign(forum, { step, pick: null });
-    renderForum();
-    $('#forumStep').focus();
-  }
-  $('#nextForum').onclick = () => setForumStep((forum.step + 1) % (forumCases.length + 1));
-  $('#resetForum').onclick = () => setForumStep(0);
 
   const quiz = [
     {
@@ -594,7 +538,7 @@
     template.innerHTML = html.replace(/<br\s*\/?\s*>/gi, ' ');
     return template.content.textContent.trim();
   };
-  const staticElements = $$('.bci-skip, .bci-hero [data-zh], .bci-hero [data-zh-html], main [data-zh], main [data-zh-html]');
+  const staticElements = $$('.bci-skip, .bci-hero [data-zh], .bci-hero [data-zh-html], main [data-zh], main [data-zh-html]').filter(element => !element.closest('.lp-credit'));
   const staticCopy = new Map(staticElements.map(element => [element, element.hasAttribute('data-zh-html')
     ? o(plain(element.dataset.enHtml ?? element.innerHTML), plain(element.dataset.zhHtml))
     : o((element.dataset.en ?? element.textContent).trim(), element.dataset.zh)]));
@@ -606,15 +550,11 @@
   }
   const altCopy = $$('[data-alt-zh]').map(image => ({ image, label: o(image.alt, image.dataset.altZh) }));
   altCopy.forEach(({ image, label }) => staticCopy.set(image, label));
-  const mediaCredits = $$('.bci-media figcaption').map(caption => {
-    const parts = Array.from(caption.children, element => staticCopy.get(element));
-    return o(parts.map(({ en }) => en).join(' · '), parts.map(({ zh }) => zh).join(' · '));
-  });
   const navCopy = $$('[data-nav]').map(section => o(section.dataset.nav, section.dataset.navZh));
   const voiceLabel = o('Read-aloud voice', '朗读声音');
   const referencesLabel = o($('#references').getAttribute('aria-label'), $('#references').dataset.labelZh);
   const ethicsSource = $('#ethicsSource');
-  const ethicsUrl = o(ethicsSource.href, 'https://www.unesco.org/zh/articles/shenjingjishulunlijiaokewenzuzhitongguogaiqianyanjishulingyushougequanqiuguifan?hub=83294');
+  const ethicsUrl = o(ethicsSource.href, 'https://www.unesco.org/zh/legal-affairs/recommendation-ethics-neurotechnology');
   const quizStatus = [
     Lab.UI.right, Lab.UI.nextQ, Lab.UI.again,
     ...Array.from({ length: quiz.length }, (_, i) => o(
@@ -626,9 +566,9 @@
     ...quiz.map(q => o(Lab.UI.wrong.en + q.options[q.answer].en, Lab.UI.wrong.zh + q.options[q.answer].zh))
   ];
   Lab.readAll(() => pairs([
-    ...staticCopy.values(), ...mediaCredits, ...navCopy, ...quizStatus, voiceLabel, referencesLabel,
+    ...staticCopy.values(), ...navCopy, ...quizStatus, voiceLabel, referencesLabel,
     Lab.UI.home, Lab.UI.theme, ...collectCopy([
-      listenCopy, spikeCounts, decoderCopy, demoScore, fireflyScores, testScores, directions, sensorCopy, storyCopy, forumCases, forumCopy
+      listenCopy, spikeCounts, decoderCopy, fireflyScores, testScores, directions, sampleLabels, sensorCopy, storyCopy, forumCases
     ])
   ]));
   if (Lab.collectAll) {
@@ -717,12 +657,19 @@
       else if (event.target.closest('.qnext')) question.focus();
     });
   });
-  resetDecoder();
+  renderListener();
+  renderDecoder();
+  renderTraining();
+  renderSensors();
+  stories.forEach(renderStory);
+  renderForum();
   Lab.onLang(() => {
     activeReader = null;
     if (Lab.topic) document.title = `${L(Lab.topic)} · ${L(Lab.UI.home)}`;
     renderListener();
+    if (listening.audioFailed) setCopy('#spikeAudioStatus', listenCopy.soundUnavailable);
     renderDecoder();
+    renderTraining();
     renderSensors();
     stories.forEach(renderStory);
     renderForum();
@@ -738,5 +685,9 @@
       button.lang = button.dataset.lang;
       pressed(button, button.dataset.lang === Lab.lang);
     });
+    if (document.documentElement.classList.contains('bci-loading')) {
+      window.LabPinyin?.refresh();
+      document.documentElement.classList.remove('bci-loading');
+    }
   });
 })();

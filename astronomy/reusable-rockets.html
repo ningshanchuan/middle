@@ -17,230 +17,222 @@
 <meta name="description" content="Land a booster, replay your flight, and compare real rocket recoveries. 模拟火箭着陆，回看飞行曲线，探索真实的火箭回收。">
 <link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/astronomy/reusable-rockets.html">
 <link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/astronomy/reusable-rockets.html?lang=zh">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="../shared/lab.css">
 <link rel="stylesheet" href="reusable-rockets/lesson.css">
+<script>
+  document.documentElement.classList.add("rr-initializing");
+  document.addEventListener("DOMContentLoaded", () => {
+    requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("rr-initializing")));
+  }, { once: true });
+</script>
 <script src="../shared/catalog.js"></script>
+<script src="../shared/pinyin.js"></script>
 <script src="../shared/lab.js"></script>
 </head>
 <body data-subject="astronomy" data-topic="reusable-rockets">
 <a class="rr-skip" href="#rr-landing-title" data-zh="跳到火箭着陆">Skip to the landing game</a>
 <div id="lab-nav"></div>
 <header class="hero wrap rr-hero">
-  <span class="eyebrow" data-zh="天文 · 课外拓展">Astronomy · Enrichment</span>
   <h1 data-zh-html="可回收火箭：<em>让火箭竖着落回来</em>">Reusable Rockets: <em>Landing a Rocket Upright</em></h1>
-  <p class="lead" data-zh="火箭正朝着地面下落。你能让它轻轻落在着陆台上吗？">A rocket is falling toward Earth. Can you set it down gently?</p>
+  <p class="lead" data-zh="夜幕中，尾焰骤然亮起。高高的助推器放慢速度，双脚稳稳落地。">A flame lights up the dusk. The tall booster slows and settles onto its feet.</p>
 </header>
 
 <main class="rr-main">
 <section class="wrap" id="landing" data-nav="Land a booster" data-nav-zh="火箭着陆" aria-labelledby="rr-landing-title">
   <div class="rr-lab card" data-fs>
-    <figure class="rr-view">
+    <figure class="rr-view" data-lab-scroll-stage>
       <div class="rr-stage">
         <canvas id="rr-flight" aria-hidden="true"></canvas>
-        <p class="rr-location" id="rr-location"></p>
-        <p class="rr-phase" id="rr-phase"></p>
+        <p class="rr-location" id="rr-location" data-nopy></p>
+        <p class="rr-phase" id="rr-phase" data-nopy></p>
+        <button class="rr-demo" id="rr-demo" type="button" data-nopy></button>
         <div class="rr-hud">
           <p><span data-zh="高度">Altitude</span> <output id="rr-alt" aria-live="off"></output></p>
-          <p><span data-zh="向下速度">Downward speed</span> <output id="rr-speed" aria-live="off"></output></p>
+          <p><span data-zh="下降速度">Descent speed</span> <output id="rr-speed" aria-live="off"></output></p>
           <p><span data-zh="推进剂余量">Propellant left</span> <output id="rr-fuel" aria-live="off"></output><meter id="rr-gauge" min="0" max="100" value="100" aria-hidden="true"></meter></p>
         </div>
       </div>
-      <figcaption data-zh="看看火箭离平台还有多远。发动机消耗推进剂，点火时会亮起尾焰。">Watch the gap below the rocket. The engine burns propellant to make that flame.</figcaption>
+      <figcaption data-zh="尾焰亮起后，留意助推器是怎样越落越慢的。">Watch the booster keep falling as it slows after ignition.</figcaption>
     </figure>
-    <div class="rr-console">
-      <h2 id="rr-landing-title" tabindex="-1" data-zh="让火箭轻轻着陆">Stick the landing</h2>
-      <fieldset class="rr-field" id="rr-predict">
-        <legend data-zh="你猜什么时候点火最合适？">When should you fire the engine?</legend>
-        <div class="rr-options">
-          <button class="rr-pick" type="button" data-timing="early" aria-pressed="false"><span data-zh="早点">Early</span><span class="rr-option-value" id="rr-early"></span></button>
-          <button class="rr-pick" type="button" data-timing="middle" aria-pressed="false"><span data-zh="中间">Middle</span><span class="rr-option-value" id="rr-middle"></span></button>
-          <button class="rr-pick" type="button" data-timing="late" aria-pressed="false"><span data-zh="晚点">Late</span><span class="rr-option-value" id="rr-late"></span></button>
-        </div>
-      </fieldset>
+    <div class="rr-console" data-lab-scroll-panel>
+      <h2 id="rr-landing-title" tabindex="-1" data-zh="接手这次着陆">Take the controls</h2>
+      <p class="rr-small" data-zh="拖动点火高度滑块，移动虚线。试飞一次，再单独调整推力。">Drag the ignition slider to move the line. Fly once, then change just the throttle.</p>
       <div class="rr-actions">
-        <button class="btn rr-primary" id="rr-run" type="button" disabled><span id="rr-run-label">Try the landing</span></button>
+        <button class="btn rr-primary" id="rr-run" type="button" data-nopy></button>
         <button class="btn ghost" id="rr-reset" type="button" data-zh="重置飞行">Reset flight</button>
-        <a class="btn ghost" id="rr-replay-link" href="#rr-replay" hidden data-zh="查看回放 ↓">See the replay ↓</a>
+        <a class="btn ghost" id="rr-replay-link" href="#rr-replay" data-zh="回放 ↓">Replay ↓</a>
       </div>
+      <label class="rr-setting" for="rr-ignition"><span data-zh="点火高度">Ignition height</span><output id="rr-ignition-value" for="rr-ignition"></output>
+        <input id="rr-ignition" type="range" min="26" max="85" step=".5" value="60">
+      </label>
+      <label class="rr-setting" for="rr-throttle"><span data-zh="推力档位">Throttle</span><output id="rr-throttle-value" for="rr-throttle"></output>
+        <input id="rr-throttle" type="range" min="45" max="100" value="80" step="1">
+      </label>
       <div class="rr-report" role="status" aria-atomic="true">
         <p id="rr-status"></p>
         <p id="rr-why"></p>
       </div>
-      <details id="rr-more" hidden>
-        <summary data-zh="试试改变发动机推力">Try the throttle</summary>
-        <div class="rr-controls">
-          <p data-zh="推力调大后，火箭会更早停下吗？只改推力，保持原来的点火高度。">Will a stronger push stop you sooner? Change the throttle. Keep the same ignition height.</p>
-          <label class="rr-setting" for="rr-throttle"><span data-zh="推力档位">Throttle · engine push</span><output id="rr-throttle-value" for="rr-throttle"></output>
-            <input id="rr-throttle" type="range" min="45" max="100" value="80" step="1" aria-describedby="rr-throttle-hint">
+      <details id="rr-sea">
+        <summary data-zh="海上挑战：在侧风中着陆">Sea challenge · land in a crosswind</summary>
+        <div class="rr-setting">
+          <label for="rr-mode" data-zh="选择着陆场景">Landing site</label>
+          <select id="rr-mode">
+            <option value="pad" data-zh="陆地 · 无风">Land pad · Calm</option>
+            <option value="ship" data-zh="海上平台 · 有侧风">Drone ship · Crosswind</option>
+            <option value="lean" data-zh="海上平台 · 推进剂较少">Drone ship · Low propellant</option>
+          </select>
+        </div>
+        <p class="rr-small" id="rr-mission-hint"></p>
+        <div id="rr-steer" hidden>
+          <figure class="rr-alignment">
+            <div class="rr-alignment-track" aria-hidden="true"><span></span></div>
+            <figcaption data-zh="用栅格舵把亮点带回平台中央。">Use the fins to guide the dot back to the deck’s center.</figcaption>
+          </figure>
+          <label class="rr-setting" for="rr-fins"><span data-zh="栅格舵">Grid fins</span><output id="rr-fins-value" for="rr-fins" data-nopy></output>
+            <input id="rr-fins" type="range" min="-3" max="3" value="0" step="1">
           </label>
-          <p id="rr-throttle-hint" class="rr-small" data-zh="对准平台。游戏里的接地速度上限是 5 米/秒，约等于快跑。">Aim for the pad. The game’s landing limit is 5 m/s, about a fast run.</p>
-          <details id="rr-sea">
-            <summary data-zh="挑战：在侧风中着陆">Challenge: land in a crosswind</summary>
-            <div class="rr-setting">
-              <label for="rr-mode" data-zh="选择着陆场景">Choose a landing site</label>
-              <select id="rr-mode">
-                <option value="pad" data-zh="陆地 · 无风">Land pad · Calm</option>
-                <option value="ship" data-zh="海上平台 · 有侧风">Drone ship · Crosswind</option>
-                <option value="lean" data-zh="海上平台 · 推进剂较少">Drone ship · Low propellant</option>
-              </select>
-            </div>
-            <p class="rr-small" id="rr-mission-hint"></p>
-            <div id="rr-steer" hidden>
-              <figure class="rr-alignment">
-                <div class="rr-alignment-track" aria-hidden="true"><span></span></div>
-                <figcaption data-zh="让亮点回到平台中央。">Guide the dot back to the center of the deck.</figcaption>
-              </figure>
-              <label class="rr-setting" for="rr-fins"><span data-zh="栅格舵 · 借气流转向">Grid fins · steer with air</span><output id="rr-fins-value" for="rr-fins"></output>
-                <input id="rr-fins" type="range" min="-3" max="3" value="0" step="1">
-              </label>
-              <p class="rr-offset"><span data-zh="距平台中心">Offset from pad center</span> <output id="rr-offset"></output></p>
-              <details id="rr-engine-steering">
-                <summary data-zh="试试摆动喷管">Try engine steering</summary>
-                <label class="rr-setting" for="rr-gimbal"><span data-zh="摆动喷管 · 改变推力方向">Engine gimbal · tilt the push</span><output id="rr-gimbal-value" for="rr-gimbal"></output>
-                  <input id="rr-gimbal" type="range" min="-10" max="10" value="0" step="1">
-                </label>
-                <p class="rr-small" data-zh="点火后，喷管才能靠推力给火箭转向。">Engine steering takes effect when the flame appears.</p>
-              </details>
-              <div class="rr-actions"><button class="btn rr-primary" id="rr-steer-run" type="button" disabled></button></div>
-              <p class="rr-small" id="rr-steer-progress"></p>
-              <p class="rr-small" id="rr-steer-feedback"></p>
-            </div>
+          <p class="rr-offset"><span data-zh="相对平台中央的位置">Position from deck center</span> <output id="rr-offset" aria-live="off"></output></p>
+          <details id="rr-engine-steering">
+            <summary data-zh="试试摆动喷管">Try engine steering</summary>
+            <label class="rr-setting" for="rr-gimbal"><span data-zh="喷管偏转角度">Nozzle tilt</span><output id="rr-gimbal-value" for="rr-gimbal"></output>
+              <input id="rr-gimbal" type="range" min="-10" max="10" value="0" step="1">
+            </label>
+            <p class="rr-small" data-zh="点火后，摆动的喷管才能靠推力转向。">A tilted nozzle steers with thrust once the engine fires.</p>
           </details>
+          <div class="rr-actions"><button class="btn rr-primary" id="rr-steer-run" type="button" data-nopy></button></div>
         </div>
       </details>
     </div>
   </div>
-  <article class="card rr-replay" id="rr-replay" aria-labelledby="rr-replay-title" hidden>
-    <div class="rr-replay-head">
-      <div>
-        <h3 id="rr-replay-title" tabindex="-1" data-zh="回放：找出制动的瞬间">Replay: spot the moment of braking</h3>
+  <article class="card rr-explain rr-split">
+    <figure class="rr-forces">
+      <div class="rr-force-diagram">
+        <span class="rr-shell" aria-hidden="true"></span>
+        <span class="rr-arrow"><b aria-hidden="true">↑</b> <span data-zh="发动机推力">Engine thrust</span></span>
+        <span class="rr-arrow"><b aria-hidden="true">↑</b> <span data-zh="空气阻力">Air drag</span></span>
+        <span class="rr-arrow"><b aria-hidden="true">↓</b> <span data-zh="地球引力">Earth’s gravity</span></span>
       </div>
-      <a class="btn ghost" href="#rr-landing-title" id="rr-back" data-zh="再飞一次 ↑">Fly again ↑</a>
-    </div>
-    <figure class="rr-replay-scene" data-nofs>
-      <canvas id="rr-replay-flight" aria-hidden="true"></canvas>
-      <figcaption data-zh="点火了！看看尾焰出现时，火箭还在往哪儿飞。">Ignition! Look at where the booster is going as the flame appears.</figcaption>
+      <figcaption data-zh="火箭下落时的竖直受力。箭头表示方向。">Vertical forces during descent. The arrows show direction.</figcaption>
     </figure>
-    <fieldset class="rr-field" id="rr-replay-guess">
-      <legend data-zh="点火时，什么会马上变？">What changes instantly when the flame appears?</legend>
-      <div class="rr-pair">
-        <button class="rr-pick" type="button" data-replay-guess="speed" aria-pressed="false" data-zh="速度本身">Speed itself</button>
-        <button class="rr-pick" type="button" data-replay-guess="rate" aria-pressed="false" data-zh="速度变化的快慢">How quickly speed changes</button>
-      </div>
-    </fieldset>
-    <div id="rr-replay-data" hidden>
-      <p id="rr-replay-answer" role="status"></p>
-      <figure class="rr-plot"><figcaption><span data-zh="向下速度 · 找找曲线转弯的地方">Downward speed · look for the bend</span> <output id="rr-plot-speed"></output></figcaption><canvas id="rr-chart-speed" aria-hidden="true"></canvas><p class="rr-axis" id="rr-axis-speed"></p></figure>
-      <label class="rr-setting" for="rr-scrub"><span data-zh="拖动回放时间">Scrub through time</span><output id="rr-time" for="rr-scrub"></output><input type="range" id="rr-scrub" min="0" max="1" value="0"></label>
-      <p class="rr-small" id="rr-replay-point"></p>
-      <p class="rr-small" data-zh="菱形标出点火的瞬间。圆点随滑块移动。">The diamond marks ignition. The round dot follows your slider.</p>
-      <p class="rr-small" id="rr-previous" hidden data-zh="实线是这次飞行，虚线是同一场景的上一次飞行。">The solid line is this flight. The dashed line is your previous flight here.</p>
-      <details id="rr-instruments">
-        <summary data-zh="展开高度和推力曲线">Open the altitude and thrust graphs</summary>
-        <div class="rr-plots">
-          <figure class="rr-plot"><figcaption><span data-zh="高度 · 看火箭何时接近平台">Altitude · watch the approach to the pad</span> <output id="rr-plot-alt"></output></figcaption><canvas id="rr-chart-alt" aria-hidden="true"></canvas><p class="rr-axis" id="rr-axis-alt"></p></figure>
-          <figure class="rr-plot"><figcaption><span data-zh="发动机推力 · 找到点火的瞬间">Engine thrust · spot when the engine fires</span> <output id="rr-plot-force"></output></figcaption><canvas id="rr-chart-force" aria-hidden="true"></canvas><p class="rr-axis" id="rr-axis-force"></p></figure>
-        </div>
-      </details>
+    <div>
+      <h3 data-zh="向下落，也能慢下来">Falling down, slowing down</h3>
+      <p data-zh="助推器在发射时推动火箭升空。分离后，上面级继续把卫星等载荷送入轨道。">A booster helps lift the rocket at launch. After separation, the upper stage carries cargo onward.</p>
+      <p data-zh="重力向下拉。空气阻力妨碍下落。发动机向下喷气，就能产生向上的力，叫作推力。">Gravity pulls down. Drag from the air acts against the fall. Exhaust shoots down, producing an upward force called thrust.</p>
+      <p data-zh="推进剂是发动机用来产生推力的物质。推力档位越高，模型里的发动机推得越用力。">Propellant is what the engine uses to make thrust. Turning up the throttle makes the engine push harder.</p>
+      <p data-zh="在这个模型里，接地速度不能超过每秒 5 米，约等于快跑。点火太晚，剩下的距离可能不够减速。点火太早，推进剂可能提前耗尽。">In this model, land at 5 m/s or less, about a fast run. Late ignition can leave too little braking distance. Early ignition can use up propellant.</p>
+      <p data-zh="猎鹰 9 号用栅格舵借气流转向。发动机点火后，摆动喷管可以改变推力的方向。">Falcon 9’s grid fins steer by deflecting air. When the engine fires, tilting its nozzle redirects thrust.</p>
+      <p class="rr-source-links"><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/four-rocket-forces/" data-zh="NASA：火箭受力">NASA · Forces on a rocket</a> <a href="https://www.spacex.com/vehicles/falcon-9/" data-zh="SpaceX：猎鹰 9 号">SpaceX · Falcon 9</a></p>
     </div>
-    <details id="rr-deeper" hidden>
-      <summary data-zh="深入看看：为什么会减速？">Go deeper: why did it slow down?</summary>
-      <p data-zh="想想骑车时捏刹车。火箭也可以一边下落，一边减速。">Think of squeezing a bike brake. A booster can fall and slow down at the same time.</p>
-      <p data-zh="重力往下拉，发动机产生的推力主要朝上。空气阻力总是阻碍相对于空气的运动。">Gravity pulls down. Engine thrust pushes mostly up. Drag opposes motion through the air.</p>
-      <p data-zh="发动机消耗推进剂，火箭的质量随之减小。同样的合力会让较轻的火箭速度变化更快。">The engine uses propellant, so the rocket gets lighter. The same net force changes a lighter rocket’s velocity faster.</p>
-      <p data-zh="合力是把所有力按方向相加的结果。加速度表示速度变化的快慢和方向。">Net force combines all the pushes and pulls, including their directions. Acceleration describes how fast velocity changes.</p>
-      <p data-zh="加速度 = 合力 ÷ 质量。">Acceleration = net force ÷ mass.</p>
-      <p data-zh="有一种制动方式在最后关头点火，让接地时的速度接近零。它有个绰号，叫「自杀式点火」。">A last-moment landing burn aims for near-zero speed at touchdown. It’s sometimes called a “suicide burn.”</p>
-      <p class="rr-small" data-zh="这是简化模型。火箭保持竖直，平台不动，火箭和场景没有按同一比例绘制。">This model keeps the booster upright and the deck still. The rocket and scenery use different scales.</p>
-    </details>
   </article>
 </section>
 
-<section class="wrap" id="recoveries" data-nav="Ways to return" data-nav-zh="回收方式">
-  <div class="sec-head"><h2 data-zh="火箭可以落在哪里？">Where can a rocket land?</h2></div>
-  <div class="rr-methods card">
-    <div class="rr-method-buttons" role="group" aria-label="Recovery methods" data-label-zh="回收方式">
-      <button class="rr-pick" type="button" data-method="0" aria-pressed="true"><span class="rr-symbol rr-pad" aria-hidden="true"></span><span data-zh="陆地">Land pad</span></button>
-      <button class="rr-pick" type="button" data-method="1" aria-pressed="false"><span class="rr-symbol rr-ship" aria-hidden="true"></span><span data-zh="海上平台">Drone ship</span></button>
-      <button class="rr-pick" type="button" data-method="2" aria-pressed="false"><span class="rr-symbol rr-tower" aria-hidden="true"></span><span data-zh="塔架捕获">Tower catch</span></button>
-      <button class="rr-pick" type="button" data-method="3" aria-pressed="false"><span class="rr-symbol rr-chute" aria-hidden="true"></span><span data-zh="降落伞溅落">Splashdown</span></button>
+<section class="wrap" id="rr-replay" data-nav="Flight replay" data-nav-zh="飞行回放" aria-labelledby="rr-replay-title">
+  <div class="sec-head"><h2 id="rr-replay-title" tabindex="-1" data-zh="尾焰亮起的那一刻">The instant the flame appears</h2></div>
+  <article class="card rr-replay">
+    <div class="rr-replay-grid">
+      <figure class="rr-replay-scene" data-nofs>
+        <canvas id="rr-replay-flight" aria-hidden="true"></canvas>
+        <figcaption data-zh="点火后，助推器依然在下落。拖动滑块，看它怎样减速。">The booster is still falling at ignition. Drag the slider to see it slow.</figcaption>
+      </figure>
+      <figure class="rr-plot" data-nofs><figcaption><span data-zh="下降速度 · 留意曲线转折">Descent speed · watch for the bend</span> <output id="rr-plot-speed"></output></figcaption><canvas id="rr-chart-speed" aria-hidden="true"></canvas><p class="rr-axis" id="rr-axis-speed"></p></figure>
     </div>
-    <div id="rr-method-panel" class="rr-method-panel" aria-labelledby="rr-method-name">
+    <label class="rr-setting" for="rr-scrub"><span data-zh="回放时间">Replay time</span><output id="rr-time" for="rr-scrub"></output><input type="range" id="rr-scrub" aria-controls="rr-replay-flight rr-chart-speed" min="0" max="1" value="0"></label>
+    <div class="rr-replay-note">
+      <p id="rr-replay-point"></p>
+      <p class="rr-small" data-zh="菱形标出点火。圆点随滑块移动。">The diamond marks ignition. The dot follows your slider.</p>
+      <p class="rr-small" id="rr-previous"></p>
+    </div>
+    <details id="rr-instruments">
+      <summary data-zh="展开高度和推力曲线">Open the altitude and thrust graphs</summary>
+      <div class="rr-plots">
+        <figure class="rr-plot" data-nofs><figcaption><span data-zh="高度 · 留意助推器接近平台的过程">Altitude · watch the approach to the pad</span> <output id="rr-plot-alt"></output></figcaption><canvas id="rr-chart-alt" aria-hidden="true"></canvas><p class="rr-axis" id="rr-axis-alt"></p></figure>
+        <figure class="rr-plot" data-nofs><figcaption><span data-zh="发动机推力 · 找到点火的瞬间">Engine thrust · spot when the engine fires</span> <output id="rr-plot-force"></output></figcaption><canvas id="rr-chart-force" aria-hidden="true"></canvas><p class="rr-axis" id="rr-axis-force"></p></figure>
+      </div>
+    </details>
+    <div class="rr-explain rr-replay-explain">
+      <h3 data-zh="速度逐渐变化，曲线却立刻转弯">Speed changes gradually. The curve bends at once.</h3>
+      <p data-zh="曲线先往上走：下落越来越快。点火后曲线往下走：下落越来越慢。">The line first climbs as the booster falls faster. After ignition, it slopes down as the booster slows.</p>
+      <p data-zh="合力是把各个力按方向加起来的结果。加速度说明速度每秒改变多少、向哪个方向改变。">Net force combines the pushes and pulls, including their directions. Acceleration is how much velocity changes each second, and in which direction.</p>
+      <p data-zh="例如，下降速度一秒内从每秒 20 米减到每秒 15 米。火箭仍在下落，平均加速度却向上，大小是 5 米/秒²。">Say descent speed drops from 20 to 15 m/s in one second. The rocket still falls. Its average acceleration is 5 m/s² upward.</p>
+      <p data-zh="真实的助推器也要靠一段制动时间逐渐减速。每飞完一次，你就能在这里回放。">Real boosters also take time to slow during a landing burn. Your latest flight appears here when it ends.</p>
+      <details id="rr-deeper">
+        <summary data-zh="深入看看：牛顿的第二定律">Go deeper · Newton’s second law</summary>
+        <p data-zh="加速度 = 合力 ÷ 质量。发动机消耗推进剂后，助推器变轻。同样的合力会让较轻的助推器速度改变得更快。">Acceleration = net force ÷ mass. As propellant runs out, a booster gets lighter. The same net force changes a lighter booster’s velocity faster.</p>
+        <p class="rr-small" data-zh="模型让火箭一直竖直，平台保持静止。火箭和场景使用不同的比例。">The model keeps the booster upright and the deck still. The booster and scenery use different scales.</p>
+        <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/newtons-laws-of-motion/" data-zh="NASA：牛顿运动定律">NASA · Newton’s laws of motion</a>
+      </details>
+    </div>
+  </article>
+</section>
+
+<section class="wrap" id="recoveries" data-nav="Recoveries" data-nav-zh="回收方式">
+  <div class="sec-head"><h2 data-zh="四种回收方式">Four ways to bring a booster home</h2></div>
+  <div class="rr-methods card">
+    <div class="rr-method-visual">
       <figure class="rr-photo">
         <img id="rr-method-image" src="reusable-rockets/pad.jpg" alt="" decoding="async" loading="lazy" width="1512" height="2016">
-        <figcaption><span id="rr-photo-caption"></span> <a id="rr-credit"></a> <a id="rr-license"></a></figcaption>
+        <figcaption><span id="rr-photo-caption"></span><span class="rr-credit" data-noread><a id="rr-credit" data-noread></a> <a id="rr-license" data-noread></a></span></figcaption>
       </figure>
-      <div class="rr-method-copy">
-        <h3 id="rr-method-name" aria-live="polite"></h3>
-        <fieldset class="rr-field" id="rr-method-hunt">
-          <legend id="rr-method-spot"></legend>
-          <div class="rr-pair">
-            <button class="rr-pick" type="button" data-photo-guess="0" aria-pressed="false" id="rr-photo-option-0"></button>
-            <button class="rr-pick" type="button" data-photo-guess="1" aria-pressed="false" id="rr-photo-option-1"></button>
-          </div>
-        </fieldset>
-        <p id="rr-method-clue" role="status"></p>
-        <details id="rr-method-reveal" hidden>
-          <summary data-zh="这种回收方式有什么特点？">Why land this way?</summary>
-          <p id="rr-method-trade"></p>
-          <p id="rr-method-body"></p>
-        </details>
-        <a id="rr-film" class="btn ghost" target="_blank" rel="noopener noreferrer"></a>
-        <p><a id="rr-method-source"></a></p>
+      <div class="rr-method-buttons" role="group" aria-label="Recovery methods" data-label-zh="回收方式">
+        <button class="rr-pick" type="button" data-method="0" aria-controls="rr-method-panel" aria-pressed="true"><span class="rr-symbol rr-pad" aria-hidden="true"></span><span data-zh="陆地">Land pad</span></button>
+        <button class="rr-pick" type="button" data-method="1" aria-controls="rr-method-panel" aria-pressed="false"><span class="rr-symbol rr-ship" aria-hidden="true"></span><span data-zh="海上平台">Drone ship</span></button>
+        <button class="rr-pick" type="button" data-method="2" aria-controls="rr-method-panel" aria-pressed="false"><span class="rr-symbol rr-tower" aria-hidden="true"></span><span data-zh="塔架捕获">Tower catch</span></button>
+        <button class="rr-pick" type="button" data-method="3" aria-controls="rr-method-panel" aria-pressed="false"><span class="rr-symbol rr-chute" aria-hidden="true"></span><span data-zh="降落伞溅落">Splashdown</span></button>
       </div>
+    </div>
+    <div class="rr-method-copy">
+      <p class="rr-small" data-zh="切换照片，看看发动机、塔架和降落伞如何接力。">Switch photos to compare engines, tower arms, and parachutes.</p>
+      <div id="rr-method-panel" aria-live="polite"></div>
     </div>
   </div>
 </section>
 
 <section class="wrap" id="milestones" data-nav="Milestones" data-nav-zh="回收历程">
-  <div class="sec-head"><h2 data-zh="从第一次试飞到再次飞行">From first tests to flying again</h2></div>
+  <div class="sec-head"><h2 data-zh="回来的助推器，再飞一次">A booster comes home and flies again</h2></div>
   <div class="card rr-timeline">
-    <div class="rr-years" id="rr-years" role="group" aria-label="Milestone years" data-label-zh="回收里程碑年份"></div>
-    <p class="rr-timeline-prompt" data-zh="2016 年在海上着陆的猎鹰 9 号助推器，哪年又飞了一次？点年份找找。">When did the Falcon 9 booster from the 2016 sea landing fly again? Pick a year.</p>
-    <p id="rr-timeline-answer" role="status"></p>
-    <div id="rr-events" aria-live="polite" aria-atomic="true"></div>
+    <figure class="rr-journey">
+      <p><b>2016</b> <span data-zh="CRS-8 · 在大西洋着陆">CRS-8 · Landed in the Atlantic</span></p>
+      <span class="rr-journey-arrow" aria-hidden="true">→</span>
+      <p><b>2017</b> <span data-zh="SES-10 · 同一枚助推器再次发射">SES-10 · Same booster launched again</span></p>
+      <figcaption data-zh="这两次任务用的是同一枚猎鹰 9 号助推器。">Both missions used the same Falcon 9 booster.</figcaption>
+    </figure>
+    <label class="rr-setting" for="rr-year"><span data-zh="拖动滑块，浏览中美两国的回收历程">Slide through milestones in China and the United States</span><output id="rr-year-value" for="rr-year"></output><input type="range" id="rr-year" aria-controls="rr-events" min="0" max="5" step="1" value="2"></label>
+    <div class="rr-years" id="rr-years" aria-hidden="true"></div>
+    <div id="rr-events"></div>
+    <div class="rr-explain rr-timeline-explain">
+      <h3 data-zh="从试飞到回收，再到复飞">From test flight to recovery to reflight</h3>
+      <p data-zh="试飞能检验某个动作，例如垂直着陆。回收是把部件带回来。复飞是用同一部件再飞一次。">A test flight can check a maneuver, such as a vertical landing. Recovery brings a part back. Reflight means flying the same part again.</p>
+      <p data-zh="蓝箭航天的戴政团队从 2025 年的回收试验中找出问题。2026 年，朱雀三号在甘肃稳稳落地。">Dai Zheng’s team at LandSpace studied its missed landing in 2025. In 2026, Zhuque-3 landed in Gansu.</p>
+      <p class="rr-source-links"><a href="https://en.wikipedia.org/wiki/SES-10" data-zh="SES-10：首次复用猎鹰 9 号一级（英文）">SES-10 · First reflown Falcon 9 first stage</a> <a href="https://www.news.cn/20260919/94f8060eb7cc4180bf29402d0b5ac5b5/c.html" data-zh="新华社：采访戴政">Xinhua · Interview with Dai Zheng (Chinese)</a></p>
+    </div>
   </div>
 </section>
 
 <section class="wrap" id="cost" data-nav="Cost lab" data-nav-zh="成本实验">
-  <div class="sec-head"><h2 data-zh="同一块滑板，用八次？">One skateboard, eight rides?</h2></div>
+  <div class="sec-head"><h2 data-zh="一块滑板，滑很多次">One skateboard, many rides</h2></div>
   <div class="card rr-cost">
-    <div class="rr-cost-play">
+    <figure id="rr-cost-bars" class="rr-cost-visual">
       <div class="rr-track" aria-hidden="true"><span class="rr-board"><i></i><i></i></span></div>
-      <fieldset class="rr-field" id="rr-cost-guess">
-        <legend data-zh="用同一块滑板滑四次，平均每次要花多少钱？">Ride one board four times. What will each ride cost on average?</legend>
-        <p data-zh="买一块新滑板要 120 美元。先假设滑板不用维修。">A new board costs $120. Start with no repairs.</p>
-        <div class="rr-pair">
-          <button class="rr-pick" type="button" data-cost-guess="30" aria-pressed="false" data-zh="30 美元">$30</button>
-          <button class="rr-pick" type="button" data-cost-guess="120" aria-pressed="false" data-zh="120 美元">$120</button>
-        </div>
-      </fieldset>
-      <div class="rr-actions">
-        <button class="btn rr-primary" id="rr-cost-test" type="button" disabled data-zh="试滑四次">Try four rides</button>
-        <button class="btn ghost" id="rr-cost-reset" type="button" hidden data-zh="重置滑板实验">Reset the board</button>
-      </div>
-      <div id="rr-cost-controls" hidden>
-        <label class="rr-setting" for="rr-uses"><span data-zh="滑行次数">Rides</span><output id="rr-uses-value" for="rr-uses"></output><input type="range" min="1" max="8" value="1" id="rr-uses"></label>
-        <details id="rr-service-card">
-          <summary data-zh="挑战：维修费多高才不划算？">Challenge: when do repairs cancel the savings?</summary>
-          <p data-zh="每次再滑前花多少钱维修，才会和每次买新滑板一样贵？先猜，再拖动滑块。">How much per repair would make buying new cost the same? Guess, then move the slider.</p>
-          <label class="rr-setting" for="rr-service"><span data-zh="每次再用前的检修费">Repairs before each extra ride</span><output id="rr-service-value" for="rr-service"></output><input type="range" min="0" max="160" step="5" value="0" id="rr-service"></label>
-        </details>
-      </div>
+      <figcaption data-zh="每块滑板 120 美元。看滑得越多，平均每次花费怎样变化。">A board costs $120. Watch the average cost change as you add rides.</figcaption>
+      <div class="rr-cost-row"><span data-zh="每次买新的">Buy new each time</span><output id="rr-new"></output><div class="rr-bar" aria-hidden="true"><i id="rr-new-bar"></i></div></div>
+      <div class="rr-cost-row"><span data-zh="继续用同一块">Ride the same board</span><output id="rr-reuse"></output><div class="rr-bar" aria-hidden="true"><i id="rr-reuse-bar"></i></div></div>
+      <p class="rr-small" id="rr-cost-result"></p>
+    </figure>
+    <div class="rr-cost-play">
+      <p data-zh="先增加滑行次数，再调高检修费，观察两根条形何时一样长。">Add rides, then raise the repair cost until the bars match.</p>
+      <label class="rr-setting" for="rr-uses"><span data-zh="滑行次数">Rides</span><output id="rr-uses-value" for="rr-uses"></output><input type="range" min="1" max="8" value="4" id="rr-uses"></label>
+      <label class="rr-setting" for="rr-service"><span data-zh="每次再用前的检修费">Repairs before each extra ride</span><output id="rr-service-value" for="rr-service"></output><input type="range" min="0" max="160" step="5" value="0" id="rr-service"></label>
+      <div class="rr-actions"><button class="btn ghost" id="rr-cost-reset" type="button" data-zh="重置滑板实验">Reset the board</button></div>
     </div>
-    <div class="rr-cost-visual">
-      <p id="rr-cost-answer" role="status"></p>
-      <figure id="rr-cost-bars" hidden>
-        <figcaption data-zh="平均每次花费。看哪根条更短。">Average cost per ride. Look for the shorter bar.</figcaption>
-        <div class="rr-cost-row"><span data-zh="每次买新的">Buy new each time</span><output id="rr-new"></output><div class="rr-bar" aria-hidden="true"><i id="rr-new-bar"></i></div></div>
-        <div class="rr-cost-row"><span data-zh="继续用同一块">Ride the same board</span><output id="rr-reuse"></output><div class="rr-bar" aria-hidden="true"><i id="rr-reuse-bar"></i></div></div>
-      </figure>
-      <p id="rr-cost-result" aria-live="polite"></p>
-    </div>
-    <div class="rr-cost-note" id="rr-cost-note" hidden>
-      <p data-zh="多次飞行可以分摊助推器的制造成本。回收、检修和返航用的推进剂也要花钱。">Several flights can share a booster’s build cost. Recovery, repairs and return propellant cost money too.</p>
-      <p class="rr-small" data-zh="滑板价格是本实验的示例。">The skateboard prices are made up for this model.</p>
-      <a href="https://www.nasa.gov/space-shuttle-recordation/srb/" data-zh="NASA：航天飞机助推器如何回收再用">NASA: How Shuttle boosters were recovered and reused</a>
+    <div class="rr-explain rr-cost-note">
+      <h3 data-zh="多次使用，共同分摊制造成本">One build cost, shared across flights</h3>
+      <p data-zh="滑四次、零检修时，总共花 120 美元。120 ÷ 4 = 30，平均每次 30 美元。">Four rides with no repairs cost $120 total. $120 ÷ 4 = $30 per ride.</p>
+      <p data-zh="如果每次再滑前花 20 美元检修，总共花 180 美元。平均每次 45 美元。">At $20 per repair, three repairs bring the total to $180. That’s $45 per ride.</p>
+      <p data-zh="两种方案平均花费相同时，就是成本临界点。滑板模型中，每次检修花 120 美元就会打平。">At break-even, both choices cost the same on average. Here, that happens at $120 per repair with multiple rides.</p>
+      <p data-zh="助推器也能靠多次飞行分摊制造成本。回收、检查、维修和返航用的推进剂也要花钱。">Several flights can share a booster’s build cost. Recovery, inspection, repairs, and return propellant also cost money.</p>
+      <p class="rr-small" data-zh="滑板价格是模型示例。">The skateboard prices are examples for this model.</p>
+      <a href="https://www.nasa.gov/space-shuttle-recordation/srb/" data-zh="NASA：航天飞机助推器如何回收再用">NASA · How Shuttle boosters were recovered and reused</a>
     </div>
   </div>
 </section>
@@ -250,7 +242,7 @@
   <div class="quiz card" id="rr-quiz"></div>
 </section>
 
-<section class="wrap" id="sources" data-nav="Explore and sources" data-nav-zh="拓展与来源">
+<section class="wrap" id="sources" data-nav="Sources" data-nav-zh="拓展与来源">
   <div class="sec-head"><h2 data-zh="继续探索">Keep exploring</h2></div>
   <div class="rr-link-grid">
     <a class="btn ghost" href="rocketry.html" data-lab-link data-zh="火箭如何升空">How rockets launch</a>
@@ -271,7 +263,7 @@
       <li><a href="https://www.nasa.gov/space-shuttle-recordation/srb/" data-zh="NASA：航天飞机助推器回收">NASA: Shuttle booster recovery</a></li>
       <li><a href="https://english.news.cn/20251203/81fb366b5e064a6b9217037188ebf5d5/c.html" data-href-zh="https://www.news.cn/20251203/fe748a0f8232418b85905ce9cbe1b3e2/c.html" data-zh="新华社：朱雀三号遥一回收试验">Xinhua: Zhuque-3’s first recovery attempt</a></li>
       <li><a href="https://english.news.cn/20260710/b4a934ab25284ea799ea3548b392c735/c.html" data-href-zh="https://www.news.cn/politics/20260710/1a2fac984d9a468aa9a71cdcce236eba/c.html" data-zh="新华社：长征十号乙海上网系回收">Xinhua: Long March-10B sea net recovery</a></li>
-      <li><a href="https://english.news.cn/20260819/328279e310354f758346271b2e83103c/c.html" data-href-zh="https://www.news.cn/politics/20260819/1a901f63eb2c43fd9793eaf6849bce47/c.html" data-zh="新华社：朱雀三号遥二陆地回收">Xinhua: Zhuque-3 Y2 land recovery</a></li>
+      <li><a href="https://english.scio.gov.cn/m/chinavoices/2026-08/19/content_118654353.html" data-href-zh="https://www.news.cn/politics/20260819/1a901f63eb2c43fd9793eaf6849bce47/c.html" data-zh="新华社：朱雀三号遥二陆地回收">Xinhua: Zhuque-3 Y2 land recovery</a></li>
     </ul>
   </details>
 </section>

@@ -11,7 +11,7 @@
   };
   const setText = (id, label) => {
     const el = $(id);
-    const text = Lab.L(label);
+    const text = label ? Lab.L(label) : "";
     if (el.textContent !== text) el.textContent = text;
   };
   const selectButton = (host, key, value) => {
@@ -26,25 +26,99 @@
     });
   };
 
-  function drawHelix() {
-    const bars = Array.from({ length: 35 }, (_, i) => {
-      const bar = document.createElement("i");
-      const turn = i * .29 + .65;
-      const front = Math.sin(turn);
-      bar.style.setProperty("--x", `${4 + i * 2.75}%`);
-      bar.style.setProperty("--span", `${Math.max(2, Math.abs(Math.cos(turn)) * 55)}%`);
-      bar.style.setProperty("--bead", `${9 + 9 * Math.abs(front)}px`);
-      bar.style.setProperty("--opacity", .63 + .36 * Math.abs(front));
-      bar.style.setProperty("--a", Math.cos(turn) > 0 ? "#a0f6cc" : "#76ccdb");
-      bar.style.setProperty("--b", Math.cos(turn) > 0 ? "#76ccdb" : "#a0f6cc");
-      if (i === 18) {
-        bar.style.setProperty("--a", "#ffd58a");
-        bar.style.setProperty("--b", "#ffd58a");
+  const hero = {
+    phase: 0,
+    playing: !matchMedia("(prefers-reduced-motion: reduce)").matches
+  };
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const phases = [
+    {
+      title: words("1 / 3 · Match", "1 / 3 · 配对"),
+      note: words("Guide RNA pairs with the target. Watch the glowing spot on DNA.", "向导 RNA 与目标配对。留意 DNA 上发亮的一处。")
+    },
+    {
+      title: words("2 / 3 · Cut", "2 / 3 · 剪开"),
+      note: words("Cas9 cuts both strands. Watch the two ends pull apart.", "Cas9 切断 DNA 双链。看看两边的断口怎样分开。")
+    },
+    {
+      title: words("3 / 3 · Repair", "3 / 3 · 修复"),
+      note: words("The cell joins the DNA again. The gold patch shows a model edit.", "细胞重新接好 DNA。金色的一段表示模型中的编辑。")
+    }
+  ];
+  const pauseLabel = words("Pause", "暂停");
+  const playLabel = words("Play", "播放");
+  let heroVisible = true;
+  let heroTimer;
+
+  function drawStrand() {
+    for (let side = 0; side < 2; side++) {
+      const half = document.createElement("div");
+      half.className = "strand-half";
+      for (let i = 0; i < 18; i++) {
+        const turn = (side * 18 + i - 17.5) * .38;
+        const depth = Math.cos(turn);
+        const bar = document.createElement("i");
+        bar.style.setProperty("--x", `${(i + .5) / 18 * 100}%`);
+        bar.style.setProperty("--span", `${10 + Math.abs(Math.sin(turn)) * 60}%`);
+        bar.style.setProperty("--dot", `${6 + Math.abs(depth) * 6}px`);
+        bar.style.setProperty("--opacity", .48 + .5 * Math.abs(depth));
+        if (Math.sin(turn) < 0) bar.classList.add("strand-flipped");
+        if ((side === 0 && i >= 15) || (side === 1 && i <= 2)) bar.classList.add("strand-target");
+        half.append(bar);
       }
-      return bar;
-    });
-    $("helix").replaceChildren(...bars);
+      $("molecular-strand").append(half);
+    }
   }
+
+  function renderHero() {
+    const phase = phases[hero.phase];
+    $("molecular-stage").dataset.phase = hero.phase;
+    $("hero-step").value = hero.phase;
+    $("hero-step").setAttribute("aria-valuetext", Lab.L(phase.title));
+    setText("hero-readout", phase.title);
+    setText("hero-note", phase.note);
+    setText("hero-toggle", hero.playing ? pauseLabel : playLabel);
+  }
+
+  function syncHeroTimer() {
+    clearInterval(heroTimer);
+    if (hero.playing && heroVisible && !document.hidden) {
+      heroTimer = setInterval(() => {
+        // A focused slider stays still while a student reads or uses it.
+        if (document.activeElement === $("hero-step")) return;
+        hero.phase = (hero.phase + 1) % phases.length;
+        renderHero();
+      }, 2300);
+    }
+  }
+
+  drawStrand();
+  $("hero-step").addEventListener("input", event => {
+    hero.phase = Number(event.target.value);
+    hero.playing = false;
+    renderHero();
+    syncHeroTimer();
+  });
+  $("hero-toggle").addEventListener("click", () => {
+    hero.playing = !hero.playing;
+    if (hero.playing) hero.phase = (hero.phase + 1) % phases.length;
+    renderHero();
+    syncHeroTimer();
+  });
+  reducedMotion.addEventListener("change", event => {
+    if (event.matches) hero.playing = false;
+    renderHero();
+    syncHeroTimer();
+  });
+  if ("IntersectionObserver" in window) {
+    const watcher = new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
+      syncHeroTimer();
+    });
+    watcher.observe($("molecular-stage"));
+  }
+  document.addEventListener("visibilitychange", syncHeroTimer);
+  syncHeroTimer();
 
   const shapeNames = [
     words("circle", "圆形"), words("diamond", "菱形"), words("triangle", "三角形"),
@@ -78,417 +152,193 @@
   ];
   const locations = sites.map((_, i) => words(`Window ${i + 1} of ${sites.length}`, `第 ${i + 1} 窗，共 ${sites.length} 窗`));
   const huntCopy = {
-    yes: words("Guess saved: it will cut.", "已选：会剪开。"),
-    no: words("Guess saved: it will skip.", "已选：会跳过。"),
-    miss: words("The dashed tiles show where the shapes differ. Scan another window.", "虚线框标出了不同的图形。换一格找找。"),
-    noPam: words("The shapes match. Keep looking for a match with a flag.", "图形配上了。接着找，看看哪里既匹配又有小旗。"),
-    cut: words("Both clues match! Cas9, the molecular scissors, cuts the model strand.", "两条线索都对上了！分子剪刀 Cas9 剪开了模型链。"),
-    challenge: words("New guide! Its last shape changed. Find the new target.", "换向导了！最后一个图形变了。找找新的目标。"),
+    miss: words("A dashed tile marks a mismatch. Slide to the next window.", "虚线框标出一处不同。滑到下一窗看看。"),
+    noPam: words("The shapes pair up here. This spot has no PAM flag.", "图形配上了。这里没有 PAM 小旗。"),
+    cut: words("The pattern and flag match. Cas9 cuts here. Try a repair below.", "图形配上了，也有小旗。Cas9 在这里剪开。接下来试试修补。"),
     flag: words("PAM flag present", "有 PAM 小旗"),
-    noFlag: words("PAM flag absent", "没有 PAM 小旗")
+    noFlag: words("PAM flag absent", "没有 PAM 小旗"),
+    award: words("Both repairs explored", "两种修复都探索过了")
   };
-  const fit = words("You called it!", "猜对了！");
-  const compare = words("Look closely.", "仔细看。");
-  const results = Object.fromEntries(["miss", "noPam", "cut"].map(key => [key,
-    [fit, compare].map(prefix => words(`${prefix.en} ${huntCopy[key].en}`, prefix.zh + huntCopy[key].zh))
-  ]));
   const repairs = {
-    idle: {
-      lamp: words("Strand cut · repair pending", "链已剪开 · 等待修复")
-    },
-    join: {
-      lamp: words("A tile is lost · lamp off", "少了一块 · 灯没亮"),
-      feedback: words("A tile went missing. The protein that powers the toy lamp stopped working.", "少了一块。给玩具灯供电的模型蛋白质失去了功能。")
-    },
-    copy: {
-      lamp: words("A patch is copied · lamp on", "照样补好 · 灯亮了"),
-      feedback: words("The cell copied a patch. The working protein lights the toy lamp.", "细胞照着样板补好缺口。恢复功能的模型蛋白质点亮了玩具灯。")
-    }
+    waiting: words("Slide to a matching window with a flag to start repairing.", "滑到图形匹配且有小旗的一窗，再开始修补。"),
+    idle: words("DNA cut · Choose how the model cell repairs it.", "DNA 已剪开 · 试试让模型细胞修补。"),
+    join: words("One tile is lost. The toy lamp stays off.", "少了一块，玩具灯没亮。"),
+    copy: words("The copied patch restores the missing tile. The toy lamp lights up.", "照样板补回缺的一块，玩具灯亮了。")
   };
-  const repairGuesses = {
-    join: words("Your guess: joining the ends lights the lamp.", "你的猜想：接合断口会点亮灯。"),
-    copy: words("Your guess: copying a patch lights the lamp.", "你的猜想：照样补一块会点亮灯。")
-  };
-  const repairAfterPrediction = [fit, compare].map(prefix =>
-    words(`${prefix.en} ${repairs.copy.feedback.en}`, prefix.zh + repairs.copy.feedback.zh));
-  const completedHunt = words("Target found and lamp lit!", "找到了目标，也点亮了玩具灯！");
-  const initialHunt = { guide: 0, site: 0, guess: null, result: null, cut: false, repair: null, repairGuess: null, challenge: false };
-  const hunt = { ...initialHunt };
+  const hunt = { guide: 0, site: 0, repair: null, tried: new Set() };
 
-  function mismatches() {
-    return sites[hunt.site].pattern.flatMap((shape, index) => shape === guides[hunt.guide][index] ? [] : [index]);
-  }
   function renderHunt(moving = false) {
     const site = sites[hunt.site];
+    const guide = guides[hunt.guide];
+    const mismatches = site.pattern.flatMap((shape, i) => shape === guide[i] ? [] : [i]);
+    const cut = !mismatches.length && site.pam;
     const location = locations[hunt.site];
-    renderTiles("guide-strip", guides[hunt.guide]);
-    renderTiles("dna-strip", site.pattern, hunt.result ? mismatches() : [], true, moving);
-    describePattern("guide-strip", guides[hunt.guide]);
+    renderTiles("guide-strip", guide);
+    renderTiles("dna-strip", site.pattern, mismatches, true, moving);
+    describePattern("guide-strip", guide);
     describePattern("dna-strip", site.pattern);
     $("pam").className = `pam ${site.pam ? "flag" : "no-flag"}`;
     $("pam").setAttribute("role", "img");
     $("pam").setAttribute("aria-label", Lab.L(site.pam ? huntCopy.flag : huntCopy.noFlag));
-    $("scope").classList.toggle("snipped", hunt.cut);
+    $("scope").classList.toggle("snipped", cut);
     $("hunt-position").value = hunt.site + 1;
     $("hunt-position").setAttribute("aria-valuetext", Lab.L(location));
-    $("hunt-position").disabled = hunt.cut;
-    $("hunt-pick").hidden = hunt.cut;
-    selectButton("hunt-pick", "cut", hunt.guess);
-    $("test-cut").hidden = !hunt.guess || Boolean(hunt.result);
+    $("next-guide").setAttribute("aria-pressed", String(hunt.guide === 1));
     setText("hunt-window", location);
-    const result = hunt.result && results[hunt.result][Number((hunt.guess === "yes") !== hunt.cut)];
-    setText("hunt-feedback", result || huntCopy[hunt.guess] || (hunt.challenge ? huntCopy.challenge : null));
-    $("repair-stage").hidden = !hunt.cut;
-    $("repair-prediction").hidden = Boolean(hunt.repairGuess);
-    $("repair-choices").hidden = !hunt.repairGuess;
-    $("repair-display").dataset.result = hunt.repair || "idle";
+    setText("hunt-feedback", mismatches.length ? huntCopy.miss : cut ? huntCopy.cut : huntCopy.noPam);
+    const repair = cut ? hunt.repair || "idle" : "waiting";
+    $("repair-display").dataset.result = repair;
+    for (const button of $("repair-choices").querySelectorAll("button")) {
+      button.setAttribute("aria-disabled", String(!cut));
+    }
     selectButton("repair-choices", "repair", hunt.repair);
-    setText("lamp-status", repairs[hunt.repair || "idle"].lamp);
-    const repairFeedback = hunt.repair === "copy"
-      ? repairAfterPrediction[Number(hunt.repairGuess !== "copy")]
-      : repairs[hunt.repair]?.feedback || repairGuesses[hunt.repairGuess];
-    setText("repair-feedback", repairFeedback);
-    setText("hunt-award", hunt.repair === "copy" ? completedHunt : null);
-    $("next-guide").hidden = hunt.guide !== 0 || !hunt.repair;
+    setText("lamp-status", repairs[repair]);
+    setText("hunt-award", hunt.tried.size === 2 ? huntCopy.award : null);
   }
-  function resetHunt(guide = 0) {
-    Object.assign(hunt, initialHunt, { guide, challenge: guide === 1 });
-    renderHunt();
-  }
+
   $("hunt-position").addEventListener("input", event => {
     const next = Number(event.target.value) - 1;
     $("dna-strip").style.setProperty("--scan-from", next > hunt.site ? "12px" : "-12px");
-    Object.assign(hunt, { site: next, guess: null, result: null, challenge: false });
+    Object.assign(hunt, { site: next, repair: null });
     renderHunt(true);
   });
-  followButtons("hunt-pick", "cut", guess => {
-    Object.assign(hunt, { guess, result: null, challenge: false });
-    renderHunt();
-  });
-  $("test-cut").addEventListener("click", () => {
-    hunt.result = mismatches().length ? "miss" : sites[hunt.site].pam ? "cut" : "noPam";
-    hunt.cut = hunt.result === "cut";
-    renderHunt();
-    if (hunt.cut) {
-      $("repair-title").focus();
-    } else {
-      $("hunt-position").focus();
-    }
-  });
   $("hunt-reset").addEventListener("click", () => {
-    resetHunt();
-    $("hunt-position").focus({ preventScroll: true });
+    Object.assign(hunt, { guide: 0, site: 0, repair: null });
+    hunt.tried.clear();
+    renderHunt();
   });
   $("next-guide").addEventListener("click", () => {
-    resetHunt(1);
-    $("hunt-position").focus();
-  });
-  followButtons("repair-prediction", "repair-guess", guess => {
-    hunt.repairGuess = guess;
-    renderHunt();
-    $("repair-choices").querySelector(`[data-repair="${guess}"]`).focus();
+    hunt.guide = 1 - hunt.guide;
+    hunt.repair = null;
+    renderHunt(true);
   });
   followButtons("repair-choices", "repair", repair => {
+    if (!$("scope").classList.contains("snipped")) return;
     hunt.repair = repair;
+    hunt.tried.add(repair);
     renderHunt();
   });
 
+  const oxygenLevels = Array.from({ length: 21 }, (_, i) => words(`${i * 5}%`, `${i * 5}%`));
   const bloodLabels = {
-    guessApart: words("Your guess: the molecules stay apart.", "你的猜想：分子会保持分散。"),
-    guessBundle: words("Your guess: the molecules form fibers.", "你的猜想：分子会聚成纤维。"),
-    apart: words("Watch the molecules bunch up first. Sickle hemoglobin can form fibers that bend the cell.", "先看分子聚在一起。镰状血红蛋白可能聚成纤维，让红细胞变弯。"),
-    bundle: words("You spotted it! Sickle hemoglobin can form fibers. Those fibers can bend the cell.", "猜对了！镰状血红蛋白可能聚成纤维。这些纤维可能让红细胞变弯。"),
-    usual: words("The molecules stay separate in this model. The cell keeps its rounded shape.", "模型里的分子保持分散，红细胞仍然是圆盘状。"),
-    variant: words("One DNA letter differs. At low oxygen, the altered protein can form fibers and bend the cell.", "DNA 有一个字母不同。氧气少时，变异蛋白可能形成纤维，让红细胞变弯。"),
-    usualLabel: words("Low oxygen · usual DNA letter · round cell", "低氧 · 常见 DNA 字母 · 圆盘状红细胞"),
-    variantLabel: words("Low oxygen · changed DNA letter · sickle-shaped cell", "低氧 · 一个 DNA 字母改变 · 镰刀形红细胞"),
-    startLabel: words("One changed DNA letter · oxygen available", "一个 DNA 字母改变 · 氧气充足")
+    fibers: words("Fibers form in the model. The red cell bends into a crescent.", "模型中的分子聚成纤维，红细胞弯成镰刀形。"),
+    apart: words("The molecules stay apart at this oxygen level. The cell stays rounded.", "在这个氧气水平下，分子保持分散，细胞仍是圆盘状。"),
+    usual: words("With the usual letter, molecules stay apart and the cell stays rounded.", "换成常见字母后，分子保持分散，红细胞仍是圆盘状。")
   };
-  const blood = { revealed: false, version: "variant", guess: null, feedback: null };
+  const blood = { version: "variant", oxygen: 25 };
   function renderBlood() {
-    $("blood-scene").dataset.blood = blood.revealed ? blood.version : "start";
-    $("blood-guess").hidden = blood.revealed;
-    $("blood-question").hidden = blood.revealed;
-    $("blood-test").hidden = !blood.guess || blood.revealed;
-    selectButton("blood-guess", "guess", blood.guess);
-    $("blood-compare").hidden = !blood.revealed;
-    $("variant-tile").textContent = blood.version === "variant" ? "◆" : "●";
-    setText("variant-label", blood.revealed ? bloodLabels[`${blood.version}Label`] : bloodLabels.startLabel);
-    setText("blood-feedback", bloodLabels[blood.feedback]);
-    $("blood-scene").removeAttribute("aria-hidden");
-    $("blood-scene").querySelectorAll(":scope > *").forEach(el => el.setAttribute("aria-hidden", "true"));
-    $("blood-scene").setAttribute("role", "img");
-    $("blood-scene").setAttribute("aria-label", Lab.L(blood.revealed ? bloodLabels[`${blood.version}Label`] : bloodLabels.startLabel));
+    const strength = blood.version === "variant" ? Math.max(0, (60 - blood.oxygen) / 60) : 0;
+    const readout = blood.version === "usual" ? bloodLabels.usual : strength > .12 ? bloodLabels.fibers : bloodLabels.apart;
+    $("blood-scene").style.setProperty("--fiber", strength);
+    $("blood-scene").setAttribute("aria-label", Lab.L(readout));
+    $("blood-oxygen").value = blood.oxygen;
+    setText("blood-level", oxygenLevels[blood.oxygen / 5]);
+    setText("blood-feedback", readout);
     selectButton("blood-compare", "blood", blood.version);
   }
-  followButtons("blood-guess", "guess", guess => {
-    Object.assign(blood, { guess, feedback: guess === "apart" ? "guessApart" : "guessBundle" });
+  $("blood-oxygen").addEventListener("input", event => {
+    blood.oxygen = Number(event.target.value);
     renderBlood();
-  });
-  $("blood-test").addEventListener("click", () => {
-    Object.assign(blood, { revealed: true, version: "variant", feedback: blood.guess });
-    renderBlood();
-    $("blood-compare").querySelector("button").focus();
   });
   followButtons("blood-compare", "blood", version => {
-    Object.assign(blood, { version, feedback: version });
+    blood.version = version;
     renderBlood();
   });
   $("blood-reset").addEventListener("click", () => {
-    Object.assign(blood, { revealed: false, version: "variant", guess: null, feedback: null });
+    Object.assign(blood, { version: "variant", oxygen: 25 });
     renderBlood();
-    $("blood-guess").querySelector("button").focus({ preventScroll: true });
   });
 
   const original = [0, 1, 2, 3];
   const tools = {
+    original: {
+      pattern: original, edited: [],
+      caption: words("Each row starts with the same four tiles.", "左右两组各有四块相同的图形。")
+    },
     cut: {
       pattern: [0, "empty", 2, 3], edited: [1],
-      caption: words("One piece is missing in this example.", "这次的修复结果少了一块。"),
-      feedback: words("The cell repaired the cut. This time, a piece went missing.", "细胞修复了断口。这次修复少了一块。")
+      caption: words("A gap shows where one tile went missing during repair.", "虚线框里的空位表示修复时少了一块。")
     },
     base: {
       pattern: [0, 4, 2, 3], edited: [1],
-      caption: words("A diamond became a square.", "一个菱形换成了正方形。"),
-      feedback: words("One tile changed. That’s like base editing, which can swap certain DNA letters.", "有一块变了。这就像碱基编辑，可以更换某些 DNA 字母。")
+      caption: words("The pen swaps one tile. The diamond becomes a square.", "笔换掉一块图形：菱形变成了正方形。")
     },
     prime: {
       pattern: [0, 1, 4, 0, 2, 3], edited: [2, 3],
-      caption: words("A square and a circle were added.", "中间加进了一个正方形和一个圆形。"),
-      feedback: words("You added two tiles! This models prime editing, which can write a short DNA patch.", "你加进了两块！这就像引导编辑，可以写入一小段 DNA。")
+      caption: words("The roller adds two tiles, a square and a circle.", "滚轮加进两块：一个正方形和一个圆形。")
     }
   };
-  const chooseTool = words("Start with four tiles. Watch the right side change.", "先看这四块图形。留意右边的变化。");
-  const toolQuestion = words("Can you add two tiles? Guess which tool can do it.", "想加进两块图形？猜猜哪把工具能做到。");
-  const otherTool = words("Now try another tool. What might it change?", "再试一把。它会怎么改？");
-  const toolGuesses = {
-    base: words("Pen selected. Try it to see what it edits.", "选了笔形工具。试试看，它会改哪里？"),
-    prime: words("Roller selected. Try it to see what it edits.", "选了滚轮工具。试试看，它会改哪里？"),
-    cut: words("Scissors selected. Try them to see what they change.", "选了剪刀。试试看，它会留下什么？")
-  };
-  let selectedTool = null;
-  let appliedTool = null;
-  let triedTool = false;
-  let extraTool = false;
-  function renderTool() {
+  let appliedTool = "prime";
+  function renderTool(moving = false) {
     const tool = tools[appliedTool];
-    selectButton("tool-choices", "tool", selectedTool);
+    selectButton("tool-choices", "tool", appliedTool);
     renderTiles("tool-before", original);
-    renderTiles("tool-after", tool?.pattern || original, tool?.edited, false, Boolean(tool));
+    renderTiles("tool-after", tool.pattern, tool.edited, false, moving);
     describePattern("tool-before", original);
-    describePattern("tool-after", tool?.pattern || original);
-    setText("tool-prompt", triedTool ? otherTool : toolQuestion);
-    setText("tool-caption", tool?.caption || chooseTool);
-    setText("tool-feedback", tool?.feedback || toolGuesses[selectedTool]);
-    $("tool-board").classList.toggle("armed", Boolean(selectedTool && !tool));
-    $("tool-test").hidden = !selectedTool || Boolean(tool);
-    $("tool-cut").hidden = !extraTool;
-    $("tool-more").hidden = !triedTool || extraTool;
+    describePattern("tool-after", tool.pattern);
+    setText("tool-caption", tool.caption);
   }
   followButtons("tool-choices", "tool", tool => {
-    selectedTool = tool;
-    appliedTool = null;
-    renderTool();
-  });
-  $("tool-test").addEventListener("click", () => {
-    appliedTool = selectedTool;
-    triedTool = true;
-    renderTool();
-    $("tool-feedback").focus();
-  });
-  $("tool-more").addEventListener("click", () => {
-    extraTool = true;
-    renderTool();
-    $("tool-cut").focus();
+    appliedTool = tool;
+    renderTool(true);
   });
   $("tool-reset").addEventListener("click", () => {
-    selectedTool = null;
-    appliedTool = null;
-    triedTool = false;
-    extraTool = false;
+    appliedTool = "original";
     renderTool();
   });
 
-  const caseFiles = {
-    medicine: {
-      before: words("Model · Many cells are crescent-shaped.", "模型 · 许多红细胞是镰刀形的。"),
-      after: words("Model · Fewer cells take a crescent shape.", "模型 · 镰刀形的红细胞变少了。"),
-      question: words("Casgevy helps some people with sickle cell disease. What does it change?", "Casgevy 能帮助部分镰状细胞病患者。它改变了什么？"),
-      options: [words("It boosts a different hemoglobin", "让另一种血红蛋白增多"), words("It replaces the sickle DNA letter", "换掉致病的 DNA 字母")],
-      answer: 0,
-      right: words("Yes. This edit boosts fetal hemoglobin, a kind people make before birth.", "对。这次编辑让胎儿血红蛋白增多。人在出生前就会制造这种血红蛋白。"),
-      retry: words("Here’s the surprise. The edit helps the patient’s cells make more fetal hemoglobin.", "答案有点出人意料。编辑让患者的细胞制造更多胎儿血红蛋白。"),
-      fact: words("Fetal hemoglobin makes sickling less likely. Casgevy edits stem cells that make new blood cells.", "胎儿血红蛋白能减少红细胞变成镰刀形。Casgevy 编辑的是能生成新血细胞的造血干细胞。"),
-      ask: words("The U.S. FDA first approved Casgevy on December 8, 2023. On July 1, 2026, it expanded the approval to ages 2 and up.", "美国食品药品监督管理局于 2023 年 12 月 8 日首次批准 Casgevy。2026 年 7 月 1 日，适用年龄扩大到 2 岁及以上。"),
-      safety: words("Approval covers sickle cell disease with repeated blood vessel blockages. Specialist teams give the treatment. It can cause serious side effects.", "获批治疗适用于反复出现血管阻塞的镰状细胞病患者。治疗由专科团队实施，可能引发严重副作用。"),
-      label: words("Read the FDA approval announcement", "查看美国食品药品监督管理局的批准公告"),
-      url: "https://www.fda.gov/news-events/press-announcements/fda-approves-first-gene-therapies-treat-patients-sickle-cell-disease",
-      more: words("FDA · July 2026 approval and safety", "美国食品药品监督管理局 · 2026 年批准公告与安全信息"),
-      moreUrl: "https://www.fda.gov/news-events/press-announcements/fda-approves-first-gene-therapy-young-children-sickle-cell-disease"
-    },
-    wheat: {
-      before: words("Model · Look for white spots on the leaves.", "模型 · 找找叶片上的白斑。"),
-      after: words("Model · The resistant leaves show fewer spots.", "模型 · 抗病小麦叶片上的白斑变少了。"),
-      question: words("Researchers in China edited wheat. What did they show?", "中国科学家用基因编辑研究小麦。他们发现了什么？"),
-      options: [words("It could resist many kinds of disease", "小麦能抵抗多种病害"), words("It could resist powdery mildew", "小麦能抵抗白粉病")],
-      answer: 1,
-      right: words("Yes. The edited wheat resisted powdery mildew in the study.", "对。研究中的编辑小麦能抵抗白粉病。"),
-      retry: words("The white spots stand for powdery mildew. That’s the disease the team tested.", "白斑代表白粉病。这就是研究团队测试的病害。"),
-      fact: words("The edited wheat resisted mildew. It produced as much grain as the comparison plants.", "编辑后的小麦能抵抗白粉病，产量和用来比较的小麦相当。"),
-      ask: words("What would you measure on a different farm? Could the plants pass this trait to their seeds?", "如果换一块田，你会测量什么？小麦能把这种抗病性传给后代吗？"),
-      label: words("Read the Chinese Academy of Sciences report", "查看中国科学院的研究报道"),
-      url: "https://english.cas.cn/newsroom/news--archives/2022/headlines/202202/t20220210_1124410.shtml"
-    },
-    research: {
-      before: words("Model · Both dishes start with matching cells.", "模型 · 两碟一开始装的是条件相同的细胞。"),
-      after: words("Model · Compare the edited dish with the matching cells on the left.", "模型 · 把编辑过的细胞和左边条件相同的细胞作比较。"),
-      question: words("Imagine two dishes of cells. What’s a fair way to test one edit?", "想象桌上有两碟细胞。怎样比较，才能看出一次编辑的影响？"),
-      options: [words("Keep a matching unedited group", "留一组条件相同的未编辑细胞"), words("Compare them with a different species", "和另一种生物的细胞比较")],
-      answer: 0,
-      right: words("Exactly. The unedited cells show what happens without the edit.", "对。未编辑的细胞能告诉我们，没有这次编辑会怎样。"),
-      retry: words("Different species bring many differences. Start with matching cells to see the edit’s effect.", "物种不同，差别就多了。用条件相同的细胞，更容易看出编辑的影响。"),
-      fact: words("Researchers use edits to test what a gene does.", "研究人员可以借助基因编辑来检验一个基因的作用。"),
-      ask: words("Think further. What results would make you repeat the test?", "再想一想：看到怎样的结果，你会想重做实验？"),
-      label: words("Read how NHGRI describes genome editing", "查看美国国家人类基因组研究所的介绍"),
-      url: "https://www.genome.gov/about-genomics/policy-issues/Genome-Editing/How-genome-editing-works"
-    }
+  const caseCaptions = {
+    medicine: [
+      words("Model before treatment · Many cells are curved.", "治疗前的模型 · 很多细胞呈镰刀形。"),
+      words("Model after treatment · Fewer cells are curved.", "治疗后的模型 · 镰刀形的细胞变少了。")
+    ],
+    wheat: [
+      words("Model before editing · White spots mark mildew on the leaves.", "编辑前的模型 · 叶片上的白斑表示白粉病。"),
+      words("Model after editing · The resistant leaves show fewer spots.", "编辑后的模型 · 抗病小麦叶片上的白斑少了。")
+    ],
+    research: [
+      words("Model before editing · Both dishes start under the same conditions.", "编辑前的模型 · 两碟细胞起初条件相同。"),
+      words("Model after editing · Spots change in the edited dish on the right.", "编辑后的模型 · 右碟做过编辑，里面的斑点变了。")
+    ]
   };
-  const caseGuessSaved = words("Guess saved. Reveal the result to compare.", "已选好猜想。揭晓结果，比一比。");
   let caseKey = "medicine";
-  let caseAnswer = null;
-  let caseRevealed = false;
-  const caseButtons = [0, 1].map(i => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "gene-btn choice";
-    button.dataset.answer = i;
-    return button;
-  });
-  $("case-answers").append(...caseButtons);
-  function renderCase() {
-    const card = caseFiles[caseKey];
-    selectButton("case-choices", "case", caseKey);
-    setText("case-heading", card.question);
-    caseButtons.forEach((button, index) => {
-      const name = Lab.L(card.options[index]);
-      if (button.textContent !== name) button.textContent = name;
-      button.setAttribute("aria-pressed", String(caseAnswer === index));
-      button.disabled = caseRevealed;
-    });
-    $("case-reveal").hidden = !caseRevealed;
-    $("case-test").hidden = caseAnswer === null || caseRevealed;
-    $("case-reset").hidden = caseAnswer === null;
-    $("case-exhibit").dataset.caseScene = caseKey;
-    $("case-exhibit").dataset.revealed = String(caseRevealed);
-    setText("case-caption", caseRevealed ? card.after : card.before);
-    let feedback = null;
-    if (caseAnswer !== null) feedback = caseGuessSaved;
-    if (caseRevealed) feedback = caseAnswer === card.answer ? card.right : card.retry;
-    setText("case-feedback", feedback);
-    setText("case-fact", card.fact);
-    setText("case-question", card.ask);
-    setText("case-safety", card.safety);
-    $("case-safety").hidden = !card.safety;
-    setText("case-source", card.label);
-    $("case-source").href = card.url;
-    $("case-more-source").hidden = !card.more;
-    if (card.more) {
-      setText("case-more-source", card.more);
-      $("case-more-source").href = card.moreUrl;
-    }
-    if (!caseRevealed) $("case-reveal").querySelector("details").open = false;
-  }
-  function resetCase(key = caseKey) {
-    caseKey = key;
-    caseAnswer = null;
-    caseRevealed = false;
-    renderCase();
-  }
-  followButtons("case-choices", "case", key => {
-    resetCase(key);
-    $("case-picker").open = false;
-    $("case-heading").focus();
-  });
-  followButtons("case-answers", "answer", answer => {
-    caseAnswer = Number(answer);
-    renderCase();
-  });
-  $("case-test").addEventListener("click", () => {
-    caseRevealed = true;
-    renderCase();
-    $("case-feedback").focus();
-  });
-  $("case-reset").addEventListener("click", () => {
-    resetCase();
-    caseButtons[0].focus();
-  });
+  let caseEdited = true;
+  let ethicsKey = "patient";
 
-  const ethicsCases = [
-    {
-      title: words("A patient chooses treatment", "一位患者选择接受治疗"),
-      prompt: words("An eligible adult understands the risks. They agree to an approved treatment. How would you sort it?", "一位符合条件的成年人了解风险，同意接受已获批的治疗。你会怎么归类？"),
-      answer: "accepted",
-      clue: words("The adult can weigh the risks and decide. Has this treatment already passed review?", "这位成年人能衡量风险并作出决定。治疗已经通过审查了吗？"),
-      reason: words("Understanding the risks before agreeing is informed consent. Edits to blood stem cells affect that patient.", "了解风险后再决定，就是知情同意。造血干细胞中的编辑只影响接受治疗的患者。")
-    },
-    {
-      title: words("Only a few hospitals can offer it", "只有少数医院能提供治疗"),
-      prompt: words("Some families cannot afford the treatment. How settled is the question of who gets help?", "有些家庭负担不起治疗费用。谁该得到帮助，这个问题有定论了吗？"),
-      answer: "debated",
-      clue: words("The question is who can get treatment. Who should have a say?", "这里问的是谁能获得治疗。哪些人应该参与讨论？"),
-      reason: words("An approved treatment can still be hard to get. How to share costs fairly takes public discussion.", "治疗即使获批，也可能难以获得。怎样公平地分担费用，需要社会共同讨论。")
-    },
-    {
-      title: words("An edit that could be inherited", "可能遗传给后代的改变"),
-      prompt: words("A clinic in China proposes starting a pregnancy with an edited human embryo.", "中国一家医疗机构提议用编辑过的人类胚胎开始妊娠。"),
-      answer: "restricted",
-      clue: words("Think about whose DNA could change. Check China’s guidelines in the timeline.", "想想哪些人的 DNA 可能改变。可以查看时间线里的中国伦理指引。"),
-      reason: words("China’s ethics guidance prohibits this use. The edit could be inherited by future generations.", "中国伦理指引禁止这种用途。编辑造成的改变可能传给后代。")
+  function selectView(id, value) {
+    for (const panel of $(id).children) {
+      const current = panel.dataset.view === value;
+      panel.inert = !current;
+      panel.setAttribute("aria-hidden", String(!current));
     }
-  ];
-  const ethicsLabels = {
-    progress: ethicsCases.map((_, i) => words(`Case ${i + 1} of ${ethicsCases.length}`, `第 ${i + 1} 张，共 ${ethicsCases.length} 张`)),
-    yes: words("That fits.", "判断得有道理。"),
-    retry: words("Consider this clue, then try again.", "先看看这条线索，再试一次。"),
-    finished: words("★ All cases reviewed", "★ 所有案例已审议"),
-    summary: words("You weighed safety, consent, and access. Which question mattered most in each case?", "你考虑了安全、知情同意和能否用得上。每个案例里，哪个问题最重要？")
-  };
-  let ethicsIndex = 0;
-  let ethicsAnswer = null;
-  const ethicsReplies = ethicsCases.map(card => ({
-    yes: words(`${ethicsLabels.yes.en} ${card.reason.en}`, ethicsLabels.yes.zh + card.reason.zh),
-    retry: words(`${ethicsLabels.retry.en} ${card.clue.en}`, ethicsLabels.retry.zh + card.clue.zh)
-  }));
-  function renderEthics() {
-    const card = ethicsCases[ethicsIndex];
-    const complete = !card;
-    const solved = !complete && ethicsAnswer === card.answer;
-    setText("ethics-progress", complete ? ethicsLabels.finished : ethicsLabels.progress[ethicsIndex]);
-    setText("ethics-case", card?.title || ethicsLabels.summary);
-    setText("ethics-prompt", card?.prompt);
-    $("ethics-prompt").hidden = complete;
-    $("ethics-choices").hidden = complete;
-    $("ethics-seal").dataset.state = complete ? "complete" : String(ethicsIndex);
-    $("ethics-seal").dataset.solved = String(solved);
-    selectButton("ethics-choices", "ethics", ethicsAnswer);
-    setText("ethics-feedback", !complete && ethicsAnswer ? ethicsReplies[ethicsIndex][solved ? "yes" : "retry"] : null);
-    $("ethics-next").hidden = !solved;
   }
-  followButtons("ethics-choices", "ethics", answer => {
-    ethicsAnswer = answer;
-    renderEthics();
+
+  function renderCase() {
+    $("case-exhibit").dataset.caseScene = caseKey;
+    $("case-exhibit").dataset.revealed = String(caseEdited);
+    setText("case-caption", caseCaptions[caseKey][Number(caseEdited)]);
+    selectButton("case-choices", "case", caseKey);
+    selectButton("case-compare", "edited", String(caseEdited));
+    selectView("case-notes", caseKey);
+  }
+
+  function renderEthics() {
+    $("impact-chart").dataset.impact = ethicsKey;
+    selectButton("ethics-choices", "ethics", ethicsKey);
+    selectView("ethics-notes", ethicsKey);
+  }
+
+  followButtons("case-choices", "case", key => {
+    caseKey = key;
+    renderCase();
   });
-  $("ethics-next").addEventListener("click", () => {
-    ethicsIndex++;
-    ethicsAnswer = null;
-    renderEthics();
-    $("ethics-case").focus();
+  followButtons("case-compare", "edited", value => {
+    caseEdited = value === "true";
+    renderCase();
   });
-  $("ethics-reset").addEventListener("click", () => {
-    ethicsIndex = 0;
-    ethicsAnswer = null;
+  followButtons("ethics-choices", "ethics", key => {
+    ethicsKey = key;
     renderEthics();
-    $("ethics-case").focus();
   });
 
   const images = [
@@ -506,12 +356,12 @@
       kind: words("Molecular structure model", "分子结构模型"),
       alt: words("Orange guide RNA and gold DNA run through the large white Cas9 structure.", "橙色向导 RNA 和金色 DNA 穿过白色的 Cas9 蛋白质。"),
       credit: "Thomas Splettstoesser",
-      note: words("Resized by Wikimedia Commons", "由维基共享资源缩放"),
+      note: pair("Resized by Wikimedia Commons", "由维基共享资源缩放"),
       page: "https://commons.wikimedia.org/wiki/File:Cas9_5AXW_plain.png"
     }
   ];
   const photoOpen = words("Enlarge image", "放大图片");
-  const photoSource = words("Wikimedia Commons", "维基共享资源");
+  const photoSource = pair("Wikimedia Commons", "维基共享资源");
   const description = words("Find a target, compare DNA repairs, and explore real uses of gene editing.", "寻找目标，比较 DNA 修复结果，再探索基因编辑的真实应用。");
   const voiceLabel = words("Read-aloud voice", "朗读声音");
   const curriculumLabel = words("Biology enrichment · DNA, heredity, and biotechnology", "生物学拓展 · DNA、遗传与生物技术");
@@ -574,10 +424,10 @@
         host.innerHTML = `<div class="specimen-view">
           <h3></h3>
           <figure class="specimen-figure">
-          <button class="specimen-preview" type="button"><img alt="" loading="lazy"><span aria-hidden="true">＋</span></button>
+            <button class="specimen-preview" type="button"><img alt="" loading="lazy"><span aria-hidden="true">＋</span></button>
             <figcaption></figcaption>
           </figure>
-          <p class="image-credit"></p>
+          <p class="image-credit" data-noread></p>
         </div>`;
         const preview = host.querySelector("button");
         const img = host.querySelector("img");
@@ -626,7 +476,7 @@
     },
     {
       q: pair("Which tool can write a short patch without cutting both DNA strands?", "哪种工具能写入一小段 DNA，同时不切断双链？"),
-      options: [pair("Prime editing", "引导编辑"), pair("A base editor that swaps one letter", "只更换单个字母的碱基编辑器"), pair("The two-strand cut in the first game", "第一个游戏里的双链切割")],
+      options: [pair("Prime editing", "引导编辑"), pair("A base editor that swaps one letter", "只更换单个字母的碱基编辑器"), pair("The two-strand cut in the scanner model", "扫描模型里的双链切割")],
       answer: 0,
       explain: pair("Prime editing can add, remove, or replace short stretches without making a two-strand cut.", "引导编辑能增加、删去或替换一小段。这个过程无需造成 DNA 双链断裂。")
     },
@@ -659,7 +509,12 @@
   );
   const staticRows = () => {
     const selector = "[data-zh], [data-zh-html]";
-    const staticLabels = [...document.querySelectorAll(selector)].map(staticLabel);
+    const staticLabels = [...document.querySelectorAll(selector)]
+      .filter(el => !el.closest("[data-noread]"))
+      .map(staticLabel);
+    for (const el of document.querySelectorAll("[data-aria-en]")) {
+      staticLabels.push(pair(el.dataset.ariaEn, el.dataset.ariaZh));
+    }
     for (const block of document.querySelectorAll(".gene-timeline li, .diagram-key")) {
       const labels = [...block.querySelectorAll(selector)].map(staticLabel);
       staticLabels.push(pair(labels.map(label => label.en).join(" "), labels.map(label => label.zh).join(" ")));
@@ -675,10 +530,6 @@
   Lab.UI.wrong = pair("Here’s the match: ", "来看看正确答案：");
   Lab.readAll(() => [...rows([...strings, ...counts, ...scores, Lab.UI.right, Lab.UI.nextQ, Lab.UI.again, Lab.UI.theme]),
     ...staticRows(), ...images.flatMap(image => rows([
-      pair(image.credit, image.credit),
-      pair("CC BY-SA 4.0", "CC BY-SA 4.0"),
-      pair(`${image.credit} · CC BY-SA 4.0 · ${photoSource.en}${image.note ? " · " + image.note.en : ""}`,
-        `${image.credit} · CC BY-SA 4.0 · ${photoSource.zh}${image.note ? " · " + image.note.zh : ""}`),
       pair(`${photoOpen.en} · ${image.kind.en}`, `${photoOpen.zh} · ${image.kind.zh}`)
     ]))]);
   if (Lab.collectAll) Lab.registerPool(rows(quiz.flatMap(item => {
@@ -687,7 +538,6 @@
       pair(Lab.UI.wrong.en + correct.en, Lab.UI.wrong.zh + correct.zh)];
   })));
 
-  drawHelix();
   const quizHost = $("quiz");
   Lab.quiz(quizHost, quiz, { count: quiz.length });
   const quizText = quizHost.querySelector(".qtext");
@@ -719,6 +569,7 @@
     }
     const footerNote = document.querySelector(".lab-footer > p");
     if (footerNote) footerNote.textContent = Lab.L(curriculumLabel);
+    renderHero();
     renderHunt();
     renderBlood();
     renderTool();

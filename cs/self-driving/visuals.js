@@ -201,8 +201,11 @@ window.DriveViews = (() => {
   cloudBox(-2.7,.42,13.3,1.75,.12,.15,.12,3);cloudBox(-2.25,.75,13.3,.55,1.25,.38,.14,3);
   for (const x of [-2.65,-1.1]) for (let a=0;a<6.28;a+=.25) scan.push([x+Math.cos(a)*.34,.36+Math.sin(a)*.34,13.3,3]);
 
-  function lidar(ctx, condition, angle) {
-    ctx.fillStyle=gradient(ctx,0,H,'#0b1b32','#153d47');ctx.fillRect(0,0,W,H);
+  function lidar(ctx, condition, angle, sweep) {
+    ctx.fillStyle=gradient(ctx,0,H,'#0a142c','#0a2b33');ctx.fillRect(0,0,W,H);
+    const halo=ctx.createRadialGradient(384,260,10,384,260,352);
+    halo.addColorStop(0,'#2d737c57');halo.addColorStop(1,'#2d737c00');
+    ctx.fillStyle=halo;ctx.fillRect(0,0,W,H);
     const a=angle*Math.PI/180, sin=Math.sin(a), cos=Math.cos(a);
     const project = (x,y,z) => {
       const px=x*cos+(z-17)*sin, pz=-x*sin+(z-17)*cos;
@@ -211,12 +214,23 @@ window.DriveViews = (() => {
     };
     for (let x=-16;x<=16;x+=4) line(ctx,[project(x,0,1),project(x,0,40)],'#5bc2ba33',1);
     for (let z=1;z<=40;z+=4) line(ctx,[project(-16,0,z),project(16,0,z)],'#5bc2ba33',1);
-    const tones=['#4d9d9a','#75c8be','#a2ecd3','#ffce87'];
+    for (const edge of [-2.5,2.5]) {
+      line(ctx,[project(edge,0,2),project(edge,0,38)],'#85edce5e',1.6);
+    }
+    const tones=['#4d9d9a','#7bc1e5','#adf5db','#ffdc97'];
+    const nextScan=sweep==null ? -80 : 2+38*sweep;
+    if (sweep!=null) {
+      polygon(ctx,[project(-16,0,nextScan-3),project(16,0,nextScan-3),
+        project(16,0,nextScan),project(-16,0,nextScan)],'#76ffdc23');
+      line(ctx,[project(-16,0,nextScan),project(16,0,nextScan)],'#93ebd97d',1.5);
+    }
     scan.forEach(([x,y,z,tone],i) => {
       if (condition==='fog' && (i%5===0 || (z>22 && i%4!==0))) return;
       const [sx,sy,depth]=project(x,y,z);
-      const size=tone>=2?2.8:1.2+18/depth;
-      ctx.globalAlpha=tone===0?.55:.91;ctx.fillStyle=tones[tone];ctx.fillRect(sx,sy,size,size);
+      const pulse=Math.max(0,1-Math.abs(z-nextScan)/3);
+      const size=(tone>=2?3.5:1.4+20/depth)+pulse*1.5;
+      ctx.globalAlpha=tone===0?.5+pulse*.5:.83+pulse*.17;
+      ctx.fillStyle=tones[tone];ctx.fillRect(sx,sy,size,size);
     });
     ctx.globalAlpha=1;
     const base=project(0,0,2);

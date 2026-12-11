@@ -5,7 +5,7 @@
   const translations = new Map();
   const pair = (en, zh) => {
     const text = {en, zh};
-    translations.set(en + '\n' + zh, text);
+    if (Lab.collectAll) translations.set(en + '\n' + zh, text);
     return text;
   };
   const paint = (id, text) => {
@@ -23,20 +23,8 @@
   });
   const readText = el => {
     const clone = el.cloneNode(true);
-    clone.querySelectorAll('rt,rp,.py,[aria-hidden="true"]').forEach(item => item.remove());
+    clone.querySelectorAll('rt,rp,.py,[aria-hidden="true"],[data-noread]').forEach(item => item.remove());
     return clone.textContent.replace(/\s+/g, ' ').trim();
-  };
-  const current = (id, items) => {
-    const host = $(id);
-    const value = items.map(Lab.L).join(Lab.lang === 'zh' ? '' : ' ');
-    if (host.textContent === value) return;
-    host.textContent = '';
-    items.forEach((item, index) => {
-      if (index && Lab.lang !== 'zh') host.append(' ');
-      const line = document.createElement('p');
-      line.textContent = Lab.L(item);
-      host.append(line);
-    });
   };
   const sharedCopy = {
     footer: pair('Enrichment · Electricity, energy and chemical energy', '课外拓展 · 电能与能源、化学能与电能'),
@@ -64,142 +52,88 @@
     document.querySelector('.lab-vpanel')?.remove();
   }
 
-  // Circuit cutaway and thermal model.
-  const cellLabels = {
-    idle:[pair('Left side', '左边'), pair('Divider', '隔层'), pair('Right side', '右边'),
-      pair('Look inside. The phone is dark and the dots are still.', '往里看。手机屏幕黑着，圆点也没有动。')],
-    tested:[pair('Negative −', '负极 −'), pair('Separator', '隔膜'), pair('Positive +', '正极 +'),
-      pair('Follow the circles and squares along their separate paths.', '看圆点和方块各走哪条路。')]
-  };
+  // The same two paths run in reverse when the charger takes over.
   const cellNotes = {
-    chosen: pair('Ready to test your guess?', '准备好验证你的猜想了吗？'),
-    positive: pair('You called it! Ions head right. Electrons take the outside path through the phone.',
-      '猜对了！锂离子移向正极，电子沿外电路经过手机。'),
-    negative: pair('A surprise: the dots go right! The squares go through the phone and light it up.',
-      '看圆点，它们移向正极。方块代表电子，它们经过手机，让屏幕亮起来。'),
-    charge: pair('Both flows reverse. The charger sends electrons toward the negative side. The battery stores chemical energy.',
-      '两条路上的移动方向都反过来了。充电器推动电子移向负极，电池以化学能的形式储存能量。'),
-    again: pair('The phone lights up again. The ions switch back toward the positive side.',
-      '手机又亮了。锂离子再次转向正极。'),
-    run: pair('Power the phone', '点亮手机'),
-    chargeButton: pair('Plug in and watch', '插上充电器看看'),
-    pause: pair('Pause motion', '暂停动画'),
-    resume: pair('Resume motion', '继续动画')
+    discharge: pair('Ions head to the positive electrode. Electrons power the phone along the outer circuit.',
+      '锂离子移向正极。电子沿外电路移动，给手机供电。'),
+    charge: pair('Both streams reverse. The charger moves electrons back toward the negative electrode.',
+      '两条路上的粒子都掉头了。充电器让电子移向负极。')
   };
-  let guess = '';
-  let flow = 'idle';
-  let hasCharged = false;
-  let motionPaused = false;
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let flow = 'discharge';
   function renderCell() {
-    const tested = flow !== 'idle';
     $('cellVisual').dataset.flow = flow;
-    $('cellVisual').dataset.guess = guess;
-    $('cellVisual').dataset.paused = String(motionPaused);
-    ['leftCellLabel', 'middleCellLabel', 'rightCellLabel', 'cellCaption'].forEach((id, i) => {
-      paint(id, cellLabels[tested ? 'tested' : 'idle'][i]);
-    });
-    paint('cellMotion', motionPaused ? cellNotes.resume : cellNotes.pause);
-    show('cellMotion', tested && !reducedMotion.matches);
-    renderPress('cellGuesses', guess);
-    show('cellGuesses', !tested);
-    show('cellPrompt', !tested);
-    show('cellKey', tested);
-    show('cellActions', Boolean(guess));
-    show('cellRun', Boolean(guess));
-    paint('cellRun', flow === 'discharge' ? cellNotes.chargeButton : cellNotes.run);
-    show('cellFeedback', Boolean(guess));
-    show('cellDetail', tested);
-    show('thermal', hasCharged);
-    paint('cellFeedback', cellNotes[flow === 'idle' ? 'chosen' : flow === 'charge' ? 'charge' : hasCharged ? 'again' : guess]);
+    renderPress('cellModes', flow);
+    paint('cellFeedback', cellNotes[flow]);
   }
-  reducedMotion.addEventListener('change', renderCell);
-  const heatNote = {
-    hotter: pair('You called it! The unrestricted cell gets hotter.', '猜对了！没有限速的电池更热。'),
-    same: pair('Check the two bars. The speed limit keeps one cell cooler.', '比较两条温度条。限速让其中一块电池更凉。'),
-    cold: pair('The battery manager slows charging in the cold. Charging too fast can damage a cold cell.',
-      '电池管理系统在低温下会限速。太冷时充得过快，可能损伤电芯。'),
-    warm: pair('Faster charging makes more heat here. The battery manager cuts the flow of charge to limit heating.',
-      '在这个模型里，充得越快，发热越多。电池管理系统限制电流，减轻发热。'),
-    normal: pair('At this setting the model can use the requested speed. Turn it up to compare.',
-      '这个设定下，模型允许按设定速度充电。调高速度比一比。')
+  choose('cellModes', value => { flow = value; renderCell(); });
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const motionCopy = {
+    pause: pair('Pause motion', '暂停动画'),
+    resume: pair('Resume motion', '继续动画'),
+    off: pair('Motion is off', '动画已关闭')
   };
-  let heatGuess = '';
-  let heatTested = false;
-  let heatChanged = false;
+  function motionControl(buttonId, stageId) {
+    const stage = $(stageId);
+    let paused = false;
+    const update = () => {
+      stage.dataset.paused = String(paused || reducedMotion.matches);
+      $(buttonId).disabled = reducedMotion.matches;
+      paint(buttonId, motionCopy[reducedMotion.matches ? 'off' : paused ? 'resume' : 'pause']);
+    };
+    on(buttonId, () => { paused = !paused; update(); });
+    reducedMotion.addEventListener('change', update);
+    Lab.onLang(update);
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => stage.classList.toggle('offscreen', !entry.isIntersecting));
+      observer.observe(stage);
+    }
+  }
+  motionControl('cellMotion', 'cellVisual');
+  motionControl('gridMotion', 'cityScene');
+
+  const heatNote = {
+    cold: pair('The battery manager slows charging in the cold. Charging too fast can damage a cold cell.',
+      '电池管理系统在低温下会限速。电芯太冷时充得过快，可能受损。'),
+    warm: pair('The battery manager reduces the charging current. The cell heats up less.',
+      '电池管理系统减小充电电流，电芯就没那么热。'),
+    normal: pair('The manager allows this charging speed. Raise the speed or warm the air to see it intervene.',
+      '管理系统允许按这个速度充电。调快速度或升高气温，看看它什么时候限速。')
+  };
+  const airText = air => pair(`${air} °C`, `${air} °C`);
+  const rateText = speed => pair(`${speed}×`, `${speed} 倍`);
   function thermalModel(air, requested) {
-    // A toy resistance model: temperature rise scales with the square of current.
+    // Simplified comparison at fixed resistance. Temperature rise scales with current squared.
     const allowed = air <= 5 ? 1 : Math.min(requested, Math.floor(Math.sqrt((44 - air) / 2)));
     const projected = air + 2 * requested ** 2;
     const actual = air + 2 * allowed ** 2;
     return {
       projected, actual,
-      request: pair(`${projected} °C`, `${projected} °C`),
+      request: airText(projected),
       managed: pair(`${actual} °C at ${allowed}×`, `${actual} °C，速度 ${allowed} 倍`),
-      reading: heatNote[air <= 5 && allowed < requested ? 'cold' : allowed < requested ? 'warm' : 'normal']
+      reading: heatNote[allowed === requested ? 'normal' : air <= 5 ? 'cold' : 'warm']
     };
   }
   function renderThermal() {
     const air = Number($('ambient').value), rate = Number($('rate').value);
     const {actual, projected, request, managed, reading} = thermalModel(air, rate);
-    renderPress('heatChoices', heatGuess);
-    show('heatPrediction', !heatTested);
-    show('heatRun', Boolean(heatGuess));
-    show('heatExperiment', heatTested);
-    show('heatGuessResult', heatTested && !heatChanged);
-    if (heatGuess) paint('heatGuessResult', heatNote[heatGuess]);
-    paint('ambientValue', pair(`${air} °C`, `${air} °C`));
-    paint('rateValue', pair(`${rate}×`, `${rate} 倍`));
-    $('ambient').setAttribute('aria-valuetext', readText($('ambientValue')));
-    $('rate').setAttribute('aria-valuetext', readText($('rateValue')));
+    paint('ambientValue', airText(air));
+    paint('rateValue', rateText(rate));
+    $('ambient').setAttribute('aria-valuetext', Lab.L(airText(air)));
+    $('rate').setAttribute('aria-valuetext', Lab.L(rateText(rate)));
     paint('heatRequested', request);
     paint('heatManaged', managed);
     paint('thermalResult', reading);
     $('thermalRequestedFill').style.width = `${projected / 75 * 100}%`;
     $('thermalManagedFill').style.width = `${actual / 75 * 100}%`;
   }
-  choose('cellGuesses', value => { guess = value; renderCell(); });
-  on('cellRun', () => {
-    flow = flow === 'discharge' ? 'charge' : 'discharge';
-    hasCharged ||= flow === 'charge';
-    renderCell();
-  });
-  on('cellMotion', () => { motionPaused = !motionPaused; renderCell(); });
-  choose('heatChoices', value => { heatGuess = value; renderThermal(); });
-  on('heatRun', () => {
-    $('rate').value = 4;
-    heatTested = true;
-    renderThermal();
-    $('rate').focus();
-  });
-  function resetHeat() {
-    heatGuess = '';
-    heatTested = false;
-    heatChanged = false;
-    $('airOptions').open = false;
-    $('ambient').value = 20;
-    $('rate').value = 1;
-    renderThermal();
-  }
   on('resetHeat', () => {
-    resetHeat();
-    choiceButtons('heatChoices')[0].focus();
-  });
-  on('resetCell', () => {
-    guess = '';
-    flow = 'idle';
-    hasCharged = false;
-    motionPaused = false;
-    $('thermal').open = false;
-    renderCell();
-    resetHeat();
-  });
-  ['ambient', 'rate'].forEach(id => $(id).addEventListener('input', () => {
-    heatChanged = true;
+    for (const id of ['ambient', 'rate']) $(id).value = $(id).defaultValue;
     renderThermal();
-  }));
+  });
+  ['ambient', 'rate'].forEach(id => $(id).addEventListener('input', renderThermal));
 
-  // Representative devices and a constant-power, half-hour charging model.
+  // Representative devices and an ideal constant-power charge from empty.
   const devices = {
     phone: {
       name: pair('Google Pixel 9', '谷歌 Pixel 9'),
@@ -211,12 +145,12 @@
       powers:{low:5, high:20}
     },
     bike: {
-      name: pair('Electra e-bike · Bosch PowerTube 500', 'Electra 电动自行车 · 博世 PowerTube 500'),
+      name: pair('E-bike · Bosch PowerTube 500', '电动自行车 · 博世 PowerTube 500'),
       size: pair('0.50 kWh', '0.50 千瓦时'), wh:500,
-      range: pair('Up to 130 km (81 mi)', '最远约 130 千米'),
+      range: pair('Varies by route', '随路线而变'),
       charge: pair('~4.5 hours to full', '约 4.5 小时充满'),
-      note: pair('Trek’s range estimate depends on riding conditions and the level of motor assistance.',
-        '实际骑行距离会随路况和助力大小而变。这里用的是 Trek 的估算。'),
+      note: pair('Bosch lists 4.5 hours with its 4 A charger. Range depends on hills and motor assistance.',
+        '博世的 4 安充电器约用 4.5 小时充满。续航会随坡度和助力大小变化。'),
       powers:{low:50, high:100}
     },
     car: {
@@ -230,205 +164,130 @@
     }
   };
   let device = 'phone';
-  let powerGuess = '';
-  let garageRuns = 0;
-  const garageText = {
-    ready: pair('Ready to test your guess?', '准备好验证你的猜想了吗？'),
-    run: pair('Charge for 30 minutes', '模拟充电 30 分钟'),
-    compare: pair('Run the other charger', '试试另一种充电功率'),
-    empty: pair('Ready', '待测试'),
-    high: pair('You called it! Higher power moves more energy in the same time.', '猜对了！同样的时间里，功率越大，传递的能量越多。'),
-    low: pair('Look at the longer bar. Higher power moves more energy in the same time.',
-      '看看更长的进度条。同样的时间里，功率越大，传递的能量越多。'),
-    again: pair('Run a new comparison', '再比一次'),
-    phoneComparison: pair('A full phone battery stores about as much as a 10 W lamp uses in two hours.',
-      '一块充满的手机电池，储能接近 10 瓦小灯亮两小时的用电量。'),
-    bikeComparison: pair('This bike battery stores about as much energy as 28 of those phone batteries.',
-      '这块电动自行车电池的储能，大约相当于 28 块这种手机电池。'),
-    carComparison: pair('This car battery stores about as much energy as 155 of those bike batteries.',
-      '这块汽车电池的储能，大约相当于 155 块这种电动自行车电池。')
+  const garageComparisons = {
+    phone: pair('A 10 W lamp uses about this much energy in two hours.', '10 瓦的小灯亮两小时，耗电量和它差不多。'),
+    bike: pair('This bike battery stores about as much energy as 28 of those phone batteries.', '这块电动自行车电池约能存下 28 块这种手机电池的能量。'),
+    car: pair('This car battery stores about as much energy as 155 of those bike batteries.', '这块汽车电池约能存下 155 块这种自行车电池的能量。')
   };
   function powerLabel(watts) {
     return watts >= 1000 ? pair(`${watts / 1000} kW`, `${watts / 1000} 千瓦`) : pair(`${watts} W`, `${watts} 瓦`);
   }
-  function garageResult(model, setting) {
-    const watts = model.powers[setting];
-    const wh = watts * .5;
-    const percent = Math.round(100 * wh / model.wh);
-    const pretty = wh >= 1000 ? wh / 1000 : wh;
-    const label = powerLabel(watts);
+  function garageResult(model, setting, minutes) {
+    const energy = Math.min(model.wh, model.powers[setting] * minutes / 60);
+    const fraction = energy / model.wh;
+    const percent = Math.round(100 * fraction);
+    const isKWh = model.wh >= 1000;
+    const amount = +(isKWh ? energy / 1000 : energy).toFixed(2);
     return {
-      percent,
-      text: pair(`${label.en}: ${pretty} ${wh >= 1000 ? 'kWh' : 'Wh'} in 30 minutes.`,
-        `${label.zh}：30 分钟充入 ${pretty} ${wh >= 1000 ? '千瓦时' : '瓦时'}。`)
+      fraction,
+      percent: pair(`${percent}%`, `${percent}%`),
+      energy: isKWh ? pair(`${amount} kWh`, `${amount} 千瓦时`) : pair(`${amount} Wh`, `${amount} 瓦时`)
     };
   }
+  const timeText = minutes => pair(`${minutes} min`, `${minutes} 分钟`);
   function renderGarage() {
     const model = devices[device];
-    $('garageStage').dataset.device = device;
-    $('garageStage').dataset.guess = powerGuess;
+    const minutes = Number($('garageTime').value);
+    const stage = $('garageStage');
+    stage.dataset.device = device;
     renderPress('deviceChoices', device);
-    renderPress('powerChoices', powerGuess);
-    show('powerChoices', garageRuns === 0);
-    show('garagePrompt', garageRuns === 0);
-    show('garageWatts', garageRuns === 0);
-    show('garageRun', Boolean(powerGuess));
-    paint('garageRun', garageRuns === 0 ? garageText.run :
-      garageRuns === 1 ? garageText.compare : garageText.again);
+    paint('garageTimeValue', timeText(minutes));
+    $('garageTime').setAttribute('aria-valuetext', Lab.L(timeText(minutes)));
     paint('garageModel', model.name);
     paint('deviceEnergy', model.size);
     paint('deviceRange', model.range);
     paint('deviceCharge', model.charge);
     paint('deviceNote', model.note);
-    paint('deviceComparison', garageText[`${device}Comparison`]);
-    choiceButtons('powerChoices').forEach(button => { paintPower(button, model.powers[button.value]); });
-    for (const setting of ['low', 'high']) {
-      const result = garageResult(model, setting);
-      const tested = garageRuns === 2 || (garageRuns === 1 && powerGuess === setting);
+    paint('deviceComparison', garageComparisons[device]);
+    const low = garageResult(model, 'low', minutes);
+    const high = garageResult(model, 'high', minutes);
+    for (const [setting, result] of [['low', low], ['high', high]]) {
       paint(`${setting}Label`, powerLabel(model.powers[setting]));
-      paint(`${setting}Percent`, tested ? percentLabel(result.percent) : garageText.empty);
-      $(`${setting}Fill`).style.width = `${tested ? result.percent : 0}%`;
+      paint(`${setting}Percent`, result.percent);
+      paint(`${setting}Energy`, result.energy);
+      $(`${setting}Fill`).style.width = `${result.fraction * 100}%`;
     }
-    const lastCharger = garageRuns === 2 ? (powerGuess === 'high' ? 'low' : 'high') : powerGuess;
-    const chargeShown = garageRuns ? garageResult(model, lastCharger).percent : 0;
-    $('garageStage').style.setProperty('--phone-charge', chargeShown / 100);
-    $('garageStage').style.setProperty('--charge-percent', chargeShown);
-    show('garageFeedback', Boolean(powerGuess));
-    if (garageRuns === 0) current('garageFeedback', [garageText.ready]);
-    if (garageRuns === 1) current('garageFeedback', [garageResult(model, powerGuess).text]);
-    if (garageRuns === 2) {
-      const other = powerGuess === 'high' ? 'low' : 'high';
-      current('garageFeedback', [garageResult(model, other).text, garageText[powerGuess]]);
-    }
+    stage.style.setProperty('--phone-charge', high.fraction);
+    stage.style.setProperty('--charge-percent', high.fraction * 100);
   }
-  function percentLabel(percent) {
-    return pair(`${percent}%`, `${percent}%`);
-  }
-  function paintPower(button, watts) {
-    const value = Lab.L(powerLabel(watts));
-    if (button.textContent !== value) button.textContent = value;
-  }
-  function resetGarage() {
-    powerGuess = '';
-    garageRuns = 0;
-    renderGarage();
-  }
-  choose('deviceChoices', value => { device = value; resetGarage(); });
-  choose('powerChoices', value => { powerGuess = value; renderGarage(); });
-  on('garageRun', () => {
-    if (garageRuns === 2) {
-      resetGarage();
-      choiceButtons('powerChoices')[0].focus();
-      return;
-    }
-    garageRuns += 1;
+  choose('deviceChoices', value => { device = value; renderGarage(); });
+  $('garageTime').addEventListener('input', renderGarage);
+  on('garageReset', () => {
+    device = 'phone';
+    $('garageTime').value = $('garageTime').defaultValue;
     renderGarage();
   });
-  on('garageReset', resetGarage);
 
   const materials = {
     lfp:{
       name:pair('Lithium iron phosphate (LFP)', '磷酸铁锂（LFP）'),
       status:pair('Common in electric cars and grid batteries. China leads LFP production.', '广泛用于电动汽车和电网储能。中国是磷酸铁锂电池的主要生产国。'),
       win:pair('The positive electrode uses lithium iron phosphate. That material needs no nickel or cobalt.', '正极材料是磷酸铁锂，不需要镍或钴。'),
-      cost:pair('For the same weight, it typically stores less energy than NMC.', '重量相同时，磷酸铁锂电池通常比三元锂电池储能少。'),
-      fit:pair('Good fit! LFP usually costs less than NMC and can cover the bus’s short route.', '这个选择很合适！磷酸铁锂通常比三元锂便宜，也能满足校车的短途需求。')
+      cost:pair('For the same weight, it typically stores less energy than NMC.', '重量相同时，磷酸铁锂电池通常比三元锂电池储能少。')
     },
     nmc:{
       name:pair('Lithium nickel manganese cobalt oxide (NMC)', '镍锰钴酸锂（NMC，三元锂的一种）'),
       status:pair('Established in electric vehicles.', '已广泛用于电动汽车。'),
       win:pair('It typically stores more energy than LFP at the same weight. That helps on longer trips.', '同样重的电芯通常比磷酸铁锂存得更多，有利于长途行驶。'),
-      cost:pair('Its positive electrode uses nickel, manganese, and cobalt. NMC packs usually cost more than LFP.', '正极含镍、锰和钴。电池组通常比磷酸铁锂贵。'),
-      fit:pair('Useful for long range. Try a lower-cost battery for this short bus route.', '长途行驶用得上这个优势。校车跑短途，可以再找一种成本更低的电池。')
+      cost:pair('Its positive electrode uses nickel, manganese, and cobalt. NMC packs usually cost more than LFP.', '正极含镍、锰和钴。电池组通常比磷酸铁锂贵。')
     },
     na:{
       name:pair('Sodium-ion', '钠离子电池'),
-      status:pair('China introduced a sodium-ion car in late 2023. Production was expanding in 2026.', '中国于 2023 年底推出了钠离子电动汽车。到 2026 年，生产规模正在扩大。'),
+      status:pair('Early electric cars in China have used sodium-ion cells.', '在中国，已有早期电动汽车采用钠离子电芯。'),
       win:pair('Uses sodium ions instead of lithium ions. Some designs work well in the cold.', '用钠离子搬运电荷。一些型号在低温下表现不错。'),
-      cost:pair('Typically stores less energy per kilogram than LFP. Supply chains are still developing.', '每千克储能通常低于磷酸铁锂，供应链还在发展。'),
-      fit:pair('Promising for short routes. For a widely available option, look for an established chemistry.', '有望用于短途车辆。要选供应充足的方案，可以看看已普及的电池。')
+      cost:pair('Typically stores less energy per kilogram than LFP. Supply chains are still developing.', '每千克储能通常低于磷酸铁锂，供应链还在发展。')
     },
     solid:{
       name:pair('All-solid-state', '全固态电池'),
-      status:pair('Carmakers have tested prototypes. In 2026, large-scale production was still unproven.', '已有车企测试原型。截至 2026 年，大规模生产仍有待验证。'),
+      status:pair('Carmakers have tested early versions. Mass production is still a challenge.', '已有车企测试早期样品。大规模生产仍有难度。'),
       win:pair('A solid material carries ions. Some designs could store more energy for their weight.', '用固态材料传导离子。一些方案有望在同样的重量下存下更多能量。'),
-      cost:pair('Manufacturing at large scale is hard. The expected benefits still need real-world testing.', '大规模生产有难度，预期优势仍需实际验证。'),
-      fit:pair('Worth testing for the future. The bus needs an option it can use today.', '值得继续研发。这辆校车现在就需要有成熟的电池可用。')
+      cost:pair('Manufacturing at large scale is hard. The expected benefits still need real-world testing.', '大规模生产有难度，预期优势仍需实际验证。')
     }
   };
-  const chemStart = pair('The battery fits under the bus floor.', '电池装在校车地板下方。');
-  const chemArt = pair('The highlighted strip shows the chosen battery beneath the bus.', '校车下方亮起的长条代表选中的电池。');
-  let chemistry = '';
-  let extraChemistry = '';
+  let chemistry = 'lfp';
   function renderChem() {
     const card = materials[chemistry];
-    const extra = materials[extraChemistry];
     $('chemVisual').dataset.chem = chemistry;
     renderPress('chemChoices', chemistry);
-    renderPress('chemExtras', extraChemistry);
-    paint('chemLabel', card ? chemArt : chemStart);
-    show('chemReveal', Boolean(card));
-    show('chemMore', Boolean(card));
-    show('extraReveal', Boolean(extra));
-    if (card) {
-      paint('chemName', card.name);
-      paint('chemStatus', card.status);
-      paint('chemStrength', card.win);
-      paint('chemTrade', card.cost);
-      paint('chemMatch', card.fit);
-    }
-    if (extra) {
-      $('extraReveal').dataset.chem = extraChemistry;
-      paint('extraName', extra.name);
-      paint('extraMatch', extra.fit);
-      paint('extraStatus', extra.status);
-      paint('extraStrength', extra.win);
-      paint('extraTrade', extra.cost);
-    }
+    paint('chemName', card.name);
+    paint('chemStatus', card.status);
+    paint('chemStrength', card.win);
+    paint('chemTrade', card.cost);
   }
   choose('chemChoices', value => { chemistry = value; renderChem(); });
-  choose('chemExtras', value => { extraChemistry = value; renderChem(); });
-  on('chemReset', () => {
-    chemistry = '';
-    extraChemistry = '';
-    $('chemMore').open = false;
-    $('chemFacts').open = false;
-    renderChem();
-  });
-
 
   // Four equal-duration shifts. Each result is an energy balance in MWh.
   const shifts = [
-    {name:pair('Sunny morning', '晴朗的早晨'), time:'06–12', orb:[0,0], base:[5,1,3], hard:[7,1,3]},
-    {name:pair('Windy afternoon', '多风的下午'), time:'12–18', orb:[270,-29], base:[1,5,3], hard:[1,7,3]},
-    {name:pair('Breezy evening', '微风中的傍晚'), time:'18–24', orb:[413,8], base:[0,1,4], hard:[0,1,5]},
-    {name:pair('Still night', '无风的深夜'), time:'00–06', orb:[294,-35], base:[0,0,3], hard:[0,0,4]}
+    {name:pair('Sunny morning', '晴朗的早晨'), orb:[0,0], base:[5,1,3], hard:[7,1,3]},
+    {name:pair('Windy afternoon', '多风的下午'), orb:[270,-29], base:[1,5,3], hard:[1,7,3]},
+    {name:pair('Breezy evening', '微风中的傍晚'), orb:[413,8], base:[0,1,4], hard:[0,1,5]},
+    {name:pair('Still night', '无风的深夜'), orb:[294,-35], base:[0,0,3], hard:[0,0,4]}
   ];
   const gridText = {
-    base:pair('Play the ideal day', '体验无损耗模式'),
-    hard:pair('Play the day with losses', '体验有损耗模式'),
-    final:pair('Sunrise again', '又见日出'),
-    star:pair('You earned a star! No outages and no unused generation.', '获得一颗星！全天没有停电，也没有剩余电量被闲置。'),
+    base:pair('Switch to the ideal day', '切换到无损耗模式'),
+    hard:pair('Play a day with losses', '试试有损耗的一天'),
+    final:pair('Day complete', '一天结束'),
+    star:pair('The city stayed lit and used all its available energy.', '全城一直有电，可用电量也都用上了。'),
     missed:pair('Try storing daytime surplus, then releasing it in the dark.', '试试白天存下多余的电，天黑后再用。'),
-    excess:pair('All shifts stayed lit. Next, see if you can use the spare generation.', '全城一直有电。再试试用上所有富余的发电量。'),
-    store:pair('There’s extra electricity. What will you do with it?', '发的电还有富余。你打算怎么用？'),
-    even:pair('There’s just enough electricity for the city. Keep some battery energy for later?', '发的电刚好够用。要把电池里的电留到以后吗？'),
-    use:pair('The city needs more energy. Can the battery help?', '小城需要更多电。电池能帮上忙吗？'),
+    excess:pair('All shifts stayed lit. Try saving more of the spare generation.', '全城一直有电。下次试着多存一些余电。'),
+    store:pair('Store spare energy for later. Tap or drag a battery action to try it.', '把余电留到晚上。点按电池操作，或拖到电池框里。'),
+    even:pair('Generation meets the city’s needs. Leave the battery idle to save its energy.', '发电量刚好够用。让电池待机，可以把能量留到以后。'),
+    use:pair('Try releasing stored energy to keep the lights on.', '试着给电池放电，让小城继续亮着。'),
     lit:pair('The city has enough energy for this shift.', '这个时段供电充足。'),
     dark:pair('Some lights will go out. Check your battery and sources.', '有些灯会熄灭。看看电池和发电来源。'),
-    save:pair('The battery saves surplus for after dark.', '电池存下了余电，天黑后还能用。'),
-    release:pair('Stored energy is keeping the lights on.', '之前存下的电让小城继续亮着。'),
-    spill:pair('Some generation goes unused. Could you save it?', '还有电没用上。能把它存起来吗？'),
-    preview:pair('Plan preview', '方案预览'),
+    save:pair('Surplus energy is flowing into the battery.', '余电正在存入电池。'),
+    release:pair('The battery is sending energy to the city.', '电池正在给小城供电。'),
+    spill:pair('Some generation goes unused in this plan.', '按这个方案，有些发电量用不上。'),
+    preview:pair('Shift preview', '时段预览'),
     finished:pair('Day total', '全天合计'),
-    resetPreview:pair('Restart the day to test a different plan.', '重来一天，试试另一套方案。'),
+    resetPreview:pair('Restart to try another plan for the city.', '从早晨重来，给小城试试另一套供电方案。'),
     on:pair('Connected', '已接入'),
     off:pair('Disconnected', '已断开')
   };
   let hardMode = false;
   let round = 0;
   let stored = 0;
-  let gridAction = '';
+  let gridAction = 'store';
   let sources = {solar:true, wind:true};
   let history = [];
   function project(sun, wind, demand, charge, capacity, efficiency, useSun, useWind, action) {
@@ -447,32 +306,21 @@
   const roundEnergy = value => Number(value.toFixed(2));
   const gridNumber = value => roundEnergy(value).toString();
   const amount = value => pair(`${gridNumber(value)} MWh`, `${gridNumber(value)} 兆瓦时`);
-  const gridSupply = (available, demand) => pair(`Supply: ${available} MWh. City needs ${demand} MWh.`,
+  const gridSupply = (available, demand) => pair(`Generation: ${available} MWh. City needs ${demand} MWh.`,
     `已接入的电源可供 ${available} 兆瓦时。小城需要 ${demand} 兆瓦时。`);
   function gridCharge(charge, capacity, preview = false) {
     return preview ?
       pair(`After this shift: ${gridNumber(charge)} of ${capacity} MWh.`, `时段结束时，电池存有 ${gridNumber(charge)} 兆瓦时，上限 ${capacity} 兆瓦时。`) :
       pair(`Battery: ${gridNumber(charge)} of ${capacity} MWh.`, `电池已存 ${gridNumber(charge)} 兆瓦时，上限 ${capacity} 兆瓦时。`);
   }
-  function gridMetrics(result, withHeat) {
-    return [
-      pair(`Shortfall: ${gridNumber(result.gap)} MWh.`, `缺电 ${gridNumber(result.gap)} 兆瓦时。`),
-      pair(`Unused generation: ${gridNumber(result.unused)} MWh.`, `未利用的发电量：${gridNumber(result.unused)} 兆瓦时。`),
-      ...(withHeat ? [pair(`Heat loss: ${gridNumber(result.heat)} MWh.`, `发热损耗 ${gridNumber(result.heat)} 兆瓦时。`)] : [])
-    ];
+  function gridMetrics(result) {
+    return [amount(result.gap), amount(result.unused), amount(result.heat)];
   }
   function gridTurn() {
     const shift = shifts[round];
     return shift[hardMode ? 'hard' : 'base'];
   }
-  function buildTour() {
-    shifts.forEach(shift => {
-      const box = document.createElement('li');
-      box.textContent = Lab.L(pair(shift.time, shift.time));
-      $('gridTour').append(box);
-    });
-  }
-  function setCityView(shownRound, demand, gap, solarOn, windOn) {
+  function setCityView(shownRound, demand, gap, solarOn, windOn, action) {
     const scene = $('cityScene');
     scene.dataset.sky = shownRound;
     const [x,y] = shifts[shownRound].orb;
@@ -480,11 +328,12 @@
     scene.style.setProperty('--orb-y', `${y}px`);
     scene.dataset.solar = String(solarOn);
     scene.dataset.wind = String(windOn);
+    scene.dataset.action = action;
     [...scene.querySelectorAll('.window')].forEach((window, index, list) => {
       window.classList.toggle('lit', index < Math.round(list.length * (1 - gap / demand)));
     });
     [...$('gridTour').children].forEach((box, index) => {
-      if (index === round) box.setAttribute('aria-current', 'step');
+      if (index === shownRound) box.setAttribute('aria-current', 'step');
       else box.removeAttribute('aria-current');
     });
   }
@@ -492,52 +341,49 @@
     const done = round === shifts.length;
     const capacity = hardMode ? 8 : 6;
     const efficiency = hardMode ? .8 : 1;
-    show('gridWork', !done);
-    show('gridRun', !done && Boolean(gridAction));
-    show('gridReport', done || Boolean(gridAction));
-    show('gridBadge', false);
+    $('gridWork').disabled = done;
+    $('gridSolar').disabled = done;
+    $('gridWind').disabled = done;
+    $('gridRun').disabled = done;
     paint('gridMode', hardMode ? gridText.base : gridText.hard);
-    if (done) {
-      const total = history.reduce((sum, turn) => ({
-        gap:sum.gap + turn.gap, unused:sum.unused + turn.unused, heat:sum.heat + turn.heat
-      }), {gap:0, unused:0, heat:0});
-      paint('gridTitle', gridText.final);
-      paint('gridPrompt', gridText.resetPreview);
-      paint('gridFeedbackLabel', gridText.finished);
-      show('gridBadge', !total.gap && !total.unused);
-      current('gridFeedback', [...gridMetrics(total, hardMode), total.gap ? gridText.missed : total.unused ? gridText.excess : gridText.star]);
-      setCityView(0, 1, 0, true, true);
-      return;
-    }
-    const [sun, wind, demand] = gridTurn();
-    const result = project(sun, wind, demand, stored, capacity, efficiency, sources.solar, sources.wind, gridAction);
+    paint('gridFeedbackLabel', done ? gridText.finished : gridText.preview);
+
+    const [sun, wind, demand] = done ? shifts.at(-1)[hardMode ? 'hard' : 'base'] : gridTurn();
     const available = (sources.solar ? sun : 0) + (sources.wind ? wind : 0);
     const canStore = available > demand;
-    paint('gridTitle', shifts[round].name);
-    current('gridPrompt', [canStore ? gridText.store : available < demand ? gridText.use : gridText.even, gridSupply(available, demand)]);
+    const result = done ? history.at(-1) :
+      project(sun, wind, demand, stored, capacity, efficiency, sources.solar, sources.wind, gridAction);
+
+    paint('gridTitle', done ? gridText.final : shifts[round].name);
+    paint('gridPrompt', done ? gridText.resetPreview : available < demand ? gridText.use : canStore ? gridText.store : gridText.even);
+    paint('gridSupply', gridSupply(available, demand));
     paint('gridSolarNumber', amount(sun));
     paint('gridWindNumber', amount(wind));
     $('gridSolar').setAttribute('aria-pressed', String(sources.solar));
     $('gridWind').setAttribute('aria-pressed', String(sources.wind));
     paint('solarStatus', sources.solar ? gridText.on : gridText.off);
     paint('windStatus', sources.wind ? gridText.on : gridText.off);
-    paint('gridStorage', gridCharge(result.charge, capacity, Boolean(gridAction)));
+    paint('gridStorage', gridCharge(result.charge, capacity, !done));
     $('gridBattery').style.width = `${result.charge / capacity * 100}%`;
-    const showBoth = $('gridSources').open;
-    choiceButtons('gridActions').forEach(button => {
-      button.hidden = !showBoth && button.value !== gridAction && button.value === (canStore ? 'use' : 'store');
-    });
     renderPress('gridActions', gridAction);
-    paint('gridFeedbackLabel', gridText.preview);
-    const outcome = result.gap ? gridText.dark : result.charge > stored ? gridText.save :
-      result.charge < stored ? gridText.release : result.unused ? gridText.spill : gridText.lit;
-    current('gridFeedback', [outcome, ...gridMetrics(result, hardMode)]);
-    setCityView(round, demand, result.gap, sun > 0 && sources.solar, wind > 0 && sources.wind);
+
+    const total = done ? history.reduce((sum, turn) => ({
+      gap:sum.gap + turn.gap, unused:sum.unused + turn.unused, heat:sum.heat + turn.heat
+    }), {gap:0, unused:0, heat:0}) : result;
+    const previousCharge = done ? history.at(-2).charge : stored;
+    const action = result.charge > previousCharge ? 'store' : result.charge < previousCharge ? 'use' : 'idle';
+    const outcome = done ? (total.gap ? gridText.missed : total.unused ? gridText.excess : gridText.star) :
+      result.gap ? gridText.dark : action === 'store' ? gridText.save :
+      action === 'use' ? gridText.release : result.unused ? gridText.spill : gridText.lit;
+    show('gridBadge', done && !total.gap && !total.unused);
+    paint('gridOutcome', outcome);
+    gridMetrics(total).forEach((metric, index) => paint(['gridGap', 'gridUnused', 'gridHeat'][index], metric));
+    setCityView(done ? shifts.length - 1 : round, demand, result.gap, sun > 0 && sources.solar, wind > 0 && sources.wind, action);
   }
   function resetGrid() {
     round = 0;
     stored = 0;
-    gridAction = '';
+    gridAction = 'store';
     sources = {solar:true, wind:true};
     history = [];
     $('gridSources').open = false;
@@ -547,18 +393,19 @@
     const [sun, wind, demand] = gridTurn();
     const result = project(sun, wind, demand, stored, hardMode ? 8 : 6, hardMode ? .8 : 1, sources.solar, sources.wind, gridAction);
     stored = result.charge;
-    history.push({...result, demand});
+    history.push(result);
     round += 1;
-    gridAction = '';
-    sources = {solar:true, wind:true};
+    if (round < shifts.length) {
+      gridAction = 'idle';
+      sources = {solar:true, wind:true};
+    }
     renderGrid();
-    if (round === shifts.length) $('gridReset').focus();
-    else choiceButtons('gridActions').find(button => !button.hidden).focus();
+    (round === shifts.length ? $('gridReset') : $('gridActions').querySelector('[value="idle"]')).focus({preventScroll:true});
   });
   function selectGridBlock(block, fromDrop) {
+    if ($('gridWork').disabled) return;
     if (Object.hasOwn(sources, block)) {
       sources[block] = fromDrop || !sources[block];
-      gridAction ||= 'idle';
     }
     else gridAction = block;
     renderGrid();
@@ -582,68 +429,62 @@
     const value = event.dataTransfer.getData('application/x-lab-battery');
     if (dragBlocks.some(([button, block]) => block === value && button.getClientRects().length)) selectGridBlock(value, true);
   });
-  $('gridSources').addEventListener('toggle', renderGrid);
   on('gridReset', resetGrid);
   on('gridMode', () => {
     hardMode = !hardMode;
     resetGrid();
     choiceButtons('gridActions')[0].focus();
   });
-  buildTour();
 
-  const loopNotes = [
-    pair('That route stops here. Batteries can start fires in recycling trucks. Try the electronics drop-off.',
-      '试试电子废物回收点。电池混进普通回收，可能在运输或分拣时引发火灾。'),
-    pair('Good route! Take the whole phone to a drop-off that accepts it. A specialist handles the battery.',
-      '这条路选对了！把旧手机整个交给接收它的正规回收点。由专业人员处理电池。'),
-    pair('Recyclers can recover lithium and other materials. What they recover depends on the battery and process.',
-      '回收厂可以提取锂等材料。能回收哪些材料，取决于电池种类和工艺。'),
-    pair('You earned a star! Recovered materials can go into new cells and reduce the need for mining.',
-      '获得一颗星！部分回收材料可以做成新电芯，减少对新开采原料的需求。')
+  const loopStops = [
+    {name:pair('Old phone', '旧手机'), note:pair('The phone is finished with its first job. Its battery still contains useful materials.',
+      '旧手机完成了第一份工作。电池里还有可利用的材料。')},
+    {name:pair('Drop-off', '专门回收点'), note:pair('Take the whole phone to a collection point that accepts electronics.',
+      '把整部手机交给接收电子废物的回收点。')},
+    {name:pair('Recover materials', '回收材料'), note:pair('A recycler separates valuable materials from the old battery.',
+      '回收厂从废旧电池里分离出有用材料。')},
+    {name:pair('New cell', '新电芯'), note:pair('Recovered materials can go into another cell. You’ve completed the loop!',
+      '回收材料可以用来做新电芯。你已经走完一圈了！')}
   ];
-  const loopNext = [
-    pair('Recover materials', '回收材料'),
-    pair('Build a new cell', '做成新电芯')
-  ];
-  let loopStep = 0;
-  let route = '';
   function renderLoop() {
-    renderPress('routeChoices', route);
-    show('routeChoices', loopStep === 0);
-    show('loopPrompt', loopStep === 0);
-    show('loopReport', Boolean(route));
-    show('loopBadge', loopStep === 3);
-    show('safePhone', Boolean(route));
-    show('loopNext', loopStep === 1 || loopStep === 2);
-    if (route) paint('loopFeedback', loopNotes[loopStep]);
-    if (loopStep === 1 || loopStep === 2) paint('loopNext', loopNext[loopStep - 1]);
-    $('loopTrack').dataset.route = route;
-    $('loopTrack').style.setProperty('--token-stop', `${12.5 + loopStep * 25}%`);
-    [...$('loopTrack').children].forEach((stop, index) => {
-      stop.classList.toggle('arrived', index <= loopStep);
-      stop.classList.toggle('current', index === loopStep);
-      if (index === loopStep) stop.setAttribute('aria-current', 'step');
-      else stop.removeAttribute('aria-current');
+    const slider = $('loopStep');
+    const step = Number(slider.value);
+    const stop = loopStops[step];
+    paint('loopValue', stop.name);
+    paint('loopFeedback', stop.note);
+    slider.setAttribute('aria-valuetext', Lab.L(stop.name));
+    $('loopNext').disabled = step === loopStops.length - 1;
+    show('loopBadge', step === loopStops.length - 1);
+    $('loopTrack').style.setProperty('--token-stop', `${12.5 + step * 25}%`);
+    [...$('loopTrack').children].forEach((item, index) => {
+      item.classList.toggle('arrived', index <= step);
+      item.classList.toggle('current', index === step);
+      if (index === step) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
     });
   }
-  choose('routeChoices', value => {
-    route = value;
-    loopStep = value === 'point' ? 1 : 0;
-    renderLoop();
-    if (loopStep === 1) $('loopNext').focus();
-  });
+  $('loopStep').addEventListener('input', renderLoop);
   on('loopNext', () => {
-    loopStep += 1;
+    $('loopStep').stepUp();
     renderLoop();
-    if (loopStep === 3) $('loopReset').focus();
+    if ($('loopNext').disabled) $('loopReset').focus({preventScroll:true});
   });
   on('loopReset', () => {
-    route = '';
-    loopStep = 0;
-    $('safePhone').open = false;
+    $('loopStep').value = 0;
     renderLoop();
   });
 
+  const photoNotes = {
+    pack: pair('The orange case holds the battery pack under the floor.', '橙色外壳里是电池组，装在地板下方。'),
+    seats: pair('The passenger seats sit above the pack.', '乘客座椅位于电池组上方。')
+  };
+  let photoSpot = 'pack';
+  function renderPhoto() {
+    $('leafPhoto').dataset.spot = photoSpot;
+    renderPress('photoChoices', photoSpot);
+    paint('photoNote', photoNotes[photoSpot]);
+  }
+  choose('photoChoices', value => { photoSpot = value; renderPhoto(); });
 
   const question = (q, options, explain) => ({q, options, answer:0, explain});
   const quiz = [
@@ -730,13 +571,15 @@
   }
 
   // Panels read separate lines so their clips can be collected across every state.
+  const lessonText = 'h2,h3,p,figcaption,summary,label,output,button:not(.speak),dt,dd,.science-notes a';
   const panels = {
-    cell:['#cell h2','#cellPrompt','#cellGuesses button','.cell-labels span','.route-key span span','#cell figcaption','#cellRun','#cellFeedback','#cellDetail p','#cellMotion','#resetCell','#thermal > summary'],
-    thermal:['#thermal :is(summary,label,output,.heat-readout span,.heat-readout strong,p,button:not(.speak))'],
-    garage:['#garage :is(h2,figcaption,p,summary,.garage-bar strong,.garage-bar span,.garage-stats span,.garage-stats strong)','#garagePlay :is(button:not(.speak))','#garageOptions :is(a,button)'],
-    chem:['#chemistry :is(h2,h3,p,figcaption,summary,dt,dd,button:not(.speak))'],
-    grid:['#city :is(h2,h3,p,figcaption,summary,#gridFeedbackLabel,.grid-numbers span,.grid-numbers strong,#gridTour li,button:not(.speak),.grid-source small)'],
-    loop:['#recycle :is(h2,p,button:not(.speak),summary)','#loopTrack li span:nth-child(2)'],
+    cell:[`#cell :is(${lessonText},.cell-labels span,.route-key span span)`],
+    thermal:[`#thermal :is(${lessonText},.heat-readout span,.heat-readout strong)`],
+    garage:[`#garage :is(${lessonText},.garage-bar strong,.garage-bar span,.garage-stats span,.garage-stats strong)`],
+    chem:[`#chemistry :is(${lessonText},.energy-peek a)`],
+    grid:[`#city :is(${lessonText},#gridFeedbackLabel,.grid-numbers span,.grid-numbers strong,.city-tour li,.diagram-key li,.grid-source small)`],
+    loop:[`#recycle :is(${lessonText},#loopTrack li span:nth-child(2))`],
+    media:[`#field-view :is(${lessonText},.media-copy > a,.media-copy > small)`],
     quiz:['#quiz :is(.qtext > *, .opt,.feedback,.explain,.qnext)']
   };
   const speechCopy = {
@@ -762,7 +605,7 @@
     readingButton = button;
     button.textContent = Lab.L(speechCopy.stop);
     const lines = [...document.querySelectorAll(panels[button.dataset.sayPanel].join(','))]
-      .filter(el => el.getClientRects().length)
+      .filter(el => el.getClientRects().length && !el.closest('[data-noread]'))
       .map(readText)
       .filter(Boolean);
     const lang = Lab.lang;
@@ -786,21 +629,24 @@
   });
 
   function collectVariants() {
-    // Record the complete shuffled quiz bank and every fixed panel state.
+    // Collect values from every position of each model’s controls.
+    document.querySelectorAll('#gridTour li').forEach(item => pair(item.textContent, item.textContent));
     for (let air = 0; air <= 40; air += 5) {
-      pair(`${air} °C`, `${air} °C`);
+      airText(air);
       for (let speed = 1; speed <= 4; speed += 1) {
-        pair(`${speed}×`, `${speed} 倍`);
+        rateText(speed);
         thermalModel(air, speed);
       }
     }
-    Object.values(devices).forEach(model => {
-      Object.entries(model.powers).forEach(([setting, watts]) => {
-        powerLabel(watts);
-        const {percent} = garageResult(model, setting);
-        percentLabel(percent);
-      });
-    });
+    for (let minutes = 0; minutes <= 60; minutes += 5) {
+      timeText(minutes);
+      for (const model of Object.values(devices)) {
+        for (const setting of ['low', 'high']) {
+          powerLabel(model.powers[setting]);
+          garageResult(model, setting, minutes);
+        }
+      }
+    }
     // Enumerate the grid’s reachable states, including the totals after the last shift.
     for (const isHard of [false, true]) {
       const capacity = isHard ? 8 : 6;
@@ -818,8 +664,8 @@
             const result = project(sun, wind, demand, state.charge, capacity, efficiency, solar, breeze, action);
             gridCharge(result.charge, capacity, true);
             const total = {charge:result.charge, gap:state.gap + result.gap, unused:state.unused + result.unused, heat:state.heat + result.heat};
-            gridMetrics(result, isHard);
-            gridMetrics(total, isHard);
+            gridMetrics(result);
+            gridMetrics(total);
             next.set(Object.values(total).map(gridNumber).join(','), total);
           }
         }
@@ -839,6 +685,7 @@
       '.energy-page [data-zh]', '.battery-hero [data-zh]', '.battery-hero [data-zh-html]',
       '.battery-skip', '.lab-nav [data-zh]', '.lab-footer [data-zh]'
     ].join(',')).forEach(el => {
+      if (el.closest('[data-noread]')) return;
       const zh = el.dataset.zh ?? el.dataset.zhHtml.replace(/<[^>]+>/g, ' ');
       const en = el.dataset.en ?? el.dataset.enHtml?.replace(/<[^>]+>/g, ' ') ?? readText(el);
       pair(en.replace(/\s+/g, ' ').trim(), zh.replace(/\s+/g, ' ').trim());
@@ -848,6 +695,7 @@
     holder.hidden = true;
     document.body.append(holder);
     blocks.forEach(block => {
+      if (block.closest('[data-noread]')) return;
       const copy = block.cloneNode(true);
       holder.append(copy);
       const localize = lang => {
@@ -891,6 +739,7 @@
       renderChem();
       renderGrid();
       renderLoop();
+      renderPhoto();
       renderQuizA11y();
     });
     if (Lab.collectAll) {
@@ -900,4 +749,3 @@
     }
   });
 })();
-

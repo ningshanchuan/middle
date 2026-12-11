@@ -8,20 +8,27 @@
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const text = {
-    ready: bi("The booster helped lift the rocket. It’s about one soccer field up.", "助推器刚刚把火箭送上天。它的高度大约相当于一个足球场的长度。"),
-    picked: bi("The dashed line marks your choice. Try it and watch the gap below the booster.", "虚线标出了你选的高度。试飞时看看助推器离平台还有多远。"),
+    ready: bi("Start from a gentle landing. Try changing one setting at a time.", "从能平稳着陆的设置开始。每次只改一项。"),
+    pauseDemo: bi("Pause demo", "暂停演示"),
+    playDemo: bi("Play demo", "播放演示"),
+    watchDemo: bi("Watch demo", "观看演示"),
+    showDemoLanding: bi("Show touchdown", "查看接地"),
+    showDemoIgnition: bi("Show ignition", "查看点火"),
+    exampleReplay: bi("Showing the opening demonstration.", "正在回放开场演示。"),
+    yourReplay: bi("Showing your latest flight.", "正在回放你刚飞完的一次。"),
+    previousReplay: bi("Solid: latest flight. Dashed: previous flight at this site.", "实线是本次飞行。虚线是同一地点的上次飞行。"),
     flying: bi("Watch for the flame at your chosen height.", "留意助推器飞到你选的高度时亮起的尾焰。"),
     manual: bi("Try the fins as the booster falls. The engine can steer once it fires.", "下落时可以用栅格舵转向。点火后，喷管也能转向。"),
     paused: bi("Flight paused. You can adjust the controls and continue.", "飞行已暂停。你可以先调整操控，再继续。"),
     stepped: bi("Check the picture after each step. Advance when you’re ready.", "每前进一步，看看画面有什么变化。准备好就继续。"),
     landed: bi("★ Soft landing! Your booster made it.", "★ 软着陆！你的助推器稳稳落地了。"),
-    landedWhy: bi("The engine slowed your booster just in time. Can you spot that moment in replay?", "发动机及时让助推器慢了下来。你能在回放里找出那一刻吗？"),
+    landedWhy: bi("Scrub the replay to see how the booster slowed before touching down.", "拖动回放滑块，看看助推器接地前怎样减速。"),
     fast: bi("The booster reached the ground too fast.", "助推器接地时还太快。"),
-    fastWhy: bi("Give it more room to slow down. Try the next higher mark.", "多留一点减速距离。试试上面一档点火高度。"),
+    fastWhy: bi("Give it more room to slow down. Move the ignition line a little higher.", "多留一点减速距离。试试把点火高度调高一点。"),
     drift: bi("The booster slowed down but missed the landing zone.", "助推器慢下来了，但偏离了着陆区。"),
     driftWhy: bi("Watch the center line. Try nudging the fins against the drift early.", "留意中央虚线。试试早点用栅格舵抵消偏移。"),
     upward: bi("The booster slowed to a stop while still in the air.", "助推器还在空中，就已经停了下来。"),
-    upwardWhy: bi("It started rising again. Try the next lower mark or ease off the throttle.", "助推器又开始上升了。试试下面一档点火高度，或把推力调小。"),
+    upwardWhy: bi("It started rising again. Lower the ignition line or ease off the throttle.", "助推器又开始上升了。试试降低点火高度，或把推力调小。"),
     empty: bi("The propellant ran out before touchdown.", "着陆前，推进剂用完了。"),
     emptyWhy: bi("Try a lower ignition mark. A shorter burn can leave enough propellant to land.", "试试低一些的点火高度。少烧一会儿，推进剂也许就够用。"),
     hover: bi("The booster was still above the pad when this run ended.", "这次试飞结束时，助推器还在平台上方。"),
@@ -41,13 +48,8 @@
     nextStep: bi("Advance one second", "前进一秒"),
     showResult: bi("Show the landing", "查看着陆结果"),
     padHint: bi("Start on solid ground with no breeze.", "先在无风的陆地着陆台上试试。"),
-    shipHint: bi("Wind pushes right. What happens if you set the fins one notch left?", "风把火箭推向右边。把栅格舵向左调一档，会发生什么？"),
-    leanHint: bi("Same wind, a smaller propellant supply. Which mark leaves enough to land?", "风一样大，推进剂却更少。在哪个高度点火才够用？"),
-    chooseTiming: bi("Pick an ignition height above to start.", "先在上面选一个点火高度。"),
-    photoYes: bi("★ You spotted it!", "★ 找到了！"),
-    photoNo: bi("Look again.", "再仔细看看。"),
-    timelineYes: bi("★ Found it! The same booster flew again in 2017. That’s a reflight.", "★ 找到了！同一枚助推器在 2017 年再次飞行，这就叫复飞。"),
-    timelineClue: bi("The 2016 sea landing was a recovery. Look for a later flight of that booster.", "2016 年的海上着陆是回收。再找找那枚助推器后来哪年飞过。"),
+    shipHint: bi("Wind pushes right. Start with the fins one notch left.", "风向右推。先把栅格舵向左调一档。"),
+    leanHint: bi("The wind is the same. Lower the ignition line to try a shorter burn.", "风一样大。降低点火高度，试试缩短点火时间。"),
     center: bi("Centered", "居中"),
     left: bi("left", "向左"),
     right: bi("right", "向右"),
@@ -55,12 +57,6 @@
     oneRide: bi("One ride costs the same either way. Try two or more rides.", "只滑一次，两种方案花费一样。试试滑两次或更多。"),
     cheaper: bi("Reusing the board lowers the average cost.", "重复使用滑板，平均每次更便宜。"),
     dearer: bi("With these repairs, reuse costs more per ride.", "按这个检修费算，重复使用反而更贵。"),
-    costReady: bi("Pick a price, then send the board down the track.", "猜个价格，再让滑板滑出去。"),
-    costPicked: bi("Guess saved. Try four rides to check it.", "猜好了。试滑四次，看看猜得准不准。"),
-    costYes: bi("★ You got it! Four rides share the $120 cost.", "★ 猜对啦！四次滑行分摊 120 美元。"),
-    costNo: bi("Here’s the surprise: four rides share the $120 cost. Each comes to $30.", "发现区别了吗？四次滑行分摊 120 美元，平均每次 30 美元。"),
-    replayYes: bi("★ Exactly. The line bends at ignition. Speed takes time to change.", "★ 没错！点火时曲线转弯。速度需要时间才会变化。"),
-    replayNo: bi("Watch the bend. The line turns when the engine starts, but the speed changes gradually.", "看看曲线转弯的地方。点火时曲线转弯，速度本身逐渐变化。"),
     replayFall: bi("The engine is off. The booster is falling.", "发动机未点火，助推器正在下落。"),
     replayBrake: bi("The engine is pushing up while the booster is still moving down.", "发动机向上推，助推器此时还在向下运动。"),
     replayRise: bi("The booster is rising. The downward speed is negative.", "助推器正在上升，所以下降速度显示为负数。"),
@@ -73,18 +69,17 @@
   };
 
   const modes = {
-    pad:  { fuel: 145, x: 0, vx: 0, wind: 0, tolerance: 10, early: 85, middle: 60, late: 26 },
-    ship: { fuel: 105, x: -7, vx: 2, wind: .55, tolerance: 5, early: 85, middle: 57, late: 26 },
-    lean: { fuel: 33, x: -7, vx: 2, wind: .55, tolerance: 5, early: 85, middle: 51.5, late: 26 }
+    pad:  { fuel: 145, x: 0, vx: 0, wind: 0, tolerance: 10, ignition: 60 },
+    ship: { fuel: 105, x: -7, vx: 2, wind: .55, tolerance: 5, ignition: 57 },
+    lean: { fuel: 33, x: -7, vx: 2, wind: .55, tolerance: 5, ignition: 51.5 }
   };
   const DT = 1 / 120;
-  const model = { mode: "pad", timing: "", phase: "ready", outcome: null, previous: null, replayGuess: "" };
+  const defaultThrottle = 80;
+  const model = { mode: "pad", phase: "ready", outcome: null, samples: [] };
   const lastFlights = new Map();
-  let frame = 0;
-  let lastTime = 0;
-  let accumulator = 0;
-  let current;
   const renderedText = new WeakMap();
+  let current, replay;
+  let frame = 0, lastTime = 0, accumulator = 0;
 
   const setting = id => +$(id).value;
   const put = (id, entry) => {
@@ -93,25 +88,30 @@
     renderedText.set(node, value);
     node.textContent = value;
   };
-  const unit = (n, en, zh) => `${n}${Lab.lang === "zh" ? zh : (en === "°" ? "" : " ") + en}`;
-  const signedSide = (n, en, zh) => {
-    if (!n) return L(text.center);
-    const direction = L(n < 0 ? text.left : text.right);
-    return Lab.lang === "zh" ? direction + unit(Math.abs(n), en, zh) : unit(Math.abs(n), en, zh) + " " + direction;
+  const unit = (n, en, zh, lang = Lab.lang) => n + (lang === "zh" ? zh : (en === "°" ? "" : " ") + en);
+  const signedSide = (n, en, zh, lang = Lab.lang) => {
+    if (!n) return text.center[lang];
+    const direction = text[n < 0 ? "left" : "right"][lang];
+    const amount = unit(Math.abs(n), en, zh, lang);
+    return lang === "zh" ? direction + amount : amount + " " + direction;
   };
 
-  function makeFlight() {
-    const { x, vx, fuel } = modes[model.mode];
-    return { t: 0, h: 112, x, vx, vy: -16, fuel, lit: false, force: 0, gimbal: setting("rr-gimbal"), fins: setting("rr-fins") };
+  function makeFlight(site, controls) {
+    const { x, vx, fuel } = modes[site];
+    const { gimbal, fins } = controls;
+    return { t: 0, h: 112, x, vx, vy: -16, fuel, lit: false, force: 0, gimbal, fins };
   }
 
-  function tick(p, dt) {
-    const mode = modes[model.mode];
-    if (p.h <= mode[model.timing]) p.lit = true;
-    p.gimbal = setting("rr-gimbal");
-    p.fins = setting("rr-fins");
+  function playerControls() {
+    return { ignition: setting("rr-ignition"), throttle: setting("rr-throttle"), gimbal: setting("rr-gimbal"), fins: setting("rr-fins") };
+  }
+
+  function tick(p, dt, mode, controls) {
+    if (p.h <= controls.ignition) p.lit = true;
+    p.gimbal = controls.gimbal;
+    p.fins = controls.fins;
     const angle = p.gimbal * Math.PI / 180;
-    const requested = p.lit ? 23500 * setting("rr-throttle") / 100 : 0;
+    const requested = p.lit ? 23500 * controls.throttle / 100 : 0;
     const thrust = Math.min(requested, p.fuel * 1800 / dt);
     const mass = 1000 + p.fuel;
     const drag = -4 * p.vy * Math.abs(p.vy);
@@ -133,111 +133,152 @@
     return null;
   }
 
+  const exampleControls = { ignition: modes.pad.ignition, throttle: defaultThrottle, gimbal: 0, fins: 0 };
+  const exampleSamples = [];
+  const examplePoint = makeFlight("pad", exampleControls);
+  let exampleOutcome;
+  do {
+    exampleSamples.push({ ...examplePoint });
+    exampleOutcome = tick(examplePoint, DT, modes.pad, exampleControls);
+  } while (!exampleOutcome);
+  exampleSamples.push({ ...examplePoint });
+  const example = { site: "pad", ignition: exampleControls.ignition, samples: exampleSamples, outcome: exampleOutcome };
+  const firstFlame = exampleSamples.findIndex(p => p.force > 0);
+  const demo = { index: Math.max(0, firstFlame - 55), playing: false, visible: false, owned: true, started: false,
+    last: null, position: 0, frame: 0 };
+
+  function drawHero() {
+    const point = demo.owned ? exampleSamples[demo.index] : current;
+    const atEnd = demo.index === exampleSamples.length - 1;
+    const site = demo.owned ? example.site : model.mode;
+    const outcome = demo.owned ? (atEnd ? example.outcome : null) : model.outcome;
+    const ignition = demo.owned ? example.ignition : setting("rr-ignition");
+    renderTelemetry(point, site, outcome);
+    drawFlight(point, $("rr-flight"), site, ignition, outcome);
+  }
+
+  function setDemoButton() {
+    const atEnd = demo.index === exampleSamples.length - 1;
+    const label = reducedMotion.matches ? (demo.owned && atEnd ? "showDemoIgnition" : "showDemoLanding") :
+      demo.playing ? "pauseDemo" : atEnd || !demo.owned ? "watchDemo" : "playDemo";
+    put("rr-demo", text[label]);
+  }
+
+  function pauseDemo() {
+    cancelAnimationFrame(demo.frame);
+    demo.last = null;
+    demo.playing = false;
+    setDemoButton();
+  }
+
+  function animateDemo(time) {
+    if (!demo.playing || !demo.visible) return;
+    if (demo.last !== null) demo.position += Math.min(.05, (time - demo.last) / 1000) / DT;
+    demo.last = time;
+    demo.index = Math.min(exampleSamples.length - 1, Math.floor(demo.position));
+    drawHero();
+    if (demo.index === exampleSamples.length - 1) pauseDemo();
+    else demo.frame = requestAnimationFrame(animateDemo);
+  }
+
+  function playDemo() {
+    const showIgnition = demo.owned && demo.index === exampleSamples.length - 1;
+    demo.started = true;
+    demo.owned = true;
+    demo.playing = !reducedMotion.matches;
+    if (!demo.position || demo.index === exampleSamples.length - 1) demo.position = Math.max(0, firstFlame - 55);
+    demo.index = reducedMotion.matches ? (showIgnition ? firstFlame : exampleSamples.length - 1) : Math.floor(demo.position);
+    demo.last = null;
+    setDemoButton();
+    drawHero();
+    if (demo.playing) demo.frame = requestAnimationFrame(animateDemo);
+  }
+
+  function takeControls() {
+    demo.owned = false;
+    demo.started = true;
+    pauseDemo();
+  }
+
   const stepByStep = () => reducedMotion.matches && model.mode !== "pad";
 
   function renderStatus() {
-    const stage = { ready: model.timing ? "picked" : "ready", running: model.mode === "pad" ? "flying" : "manual",
+    const stage = { ready: "ready", running: model.mode === "pad" ? "flying" : "manual",
       paused: stepByStep() ? "stepped" : "paused", finished: model.outcome }[model.phase];
     put("rr-status", text[stage]);
     put("rr-why", model.outcome ? text[model.outcome + "Why"] : "");
     const active = model.phase === "running" || model.phase === "paused";
     const label = stepByStep() && active ? "nextStep" : reducedMotion.matches && !stepByStep() ? "showResult" :
       { ready: "tryLanding", running: "pause", paused: "resume", finished: "tryAgain" }[model.phase];
-    put("rr-run-label", text[label]);
+    put("rr-run", text[label]);
     put("rr-steer-run", text[label]);
-    put("rr-steer-feedback", !model.timing ? text.chooseTiming : model.outcome ? text[model.outcome + "Why"] : "");
-    $("rr-run").disabled = $("rr-steer-run").disabled = !model.timing;
-    $("rr-mode").disabled = active;
-    $("rr-replay-link").hidden = model.phase !== "finished";
-    all("[data-timing]").forEach(button => {
-      button.disabled = active;
-      button.setAttribute("aria-pressed", String(button.dataset.timing === model.timing));
-    });
+    $("rr-mode").disabled = $("rr-ignition").disabled = active;
+    $("rr-demo").disabled = active;
   }
 
   function renderControls() {
-    const mode = modes[model.mode];
-    for (const key of ["early", "middle", "late"]) put("rr-" + key, unit(mode[key], "m", " 米"));
-    put("rr-location", model.mode === "pad" ? text.pad : text.ship);
+    const { ignition, throttle, gimbal, fins } = playerControls();
     put("rr-mission-hint", text[model.mode + "Hint"]);
     $("rr-steer").hidden = model.mode === "pad";
-    put("rr-throttle-value", setting("rr-throttle") + "%");
-    put("rr-gimbal-value", signedSide(setting("rr-gimbal"), "°", "°"));
-    put("rr-fins-value", signedSide(setting("rr-fins"), "notch" + (Math.abs(setting("rr-fins")) > 1 ? "es" : ""), " 档"));
-    $("rr-throttle").setAttribute("aria-valuetext", $("rr-throttle-value").textContent);
-    $("rr-gimbal").setAttribute("aria-valuetext", $("rr-gimbal-value").textContent);
-    $("rr-fins").setAttribute("aria-valuetext", $("rr-fins-value").textContent);
+    const values = {
+      ignition: unit(ignition, "m", " 米"),
+      throttle: throttle + "%",
+      gimbal: signedSide(gimbal, "°", "°"),
+      fins: signedSide(fins, Math.abs(fins) > 1 ? "notches" : "notch", " 档")
+    };
+    for (const [key, value] of Object.entries(values)) {
+      put("rr-" + key + "-value", value);
+      $("rr-" + key).setAttribute("aria-valuetext", value);
+    }
   }
 
-  function renderGuess(activity, answer) {
-    all(`[data-${activity}-guess]`).forEach(button => {
-      button.setAttribute("aria-pressed", String(button.getAttribute(`data-${activity}-guess`) === answer));
-    });
-  }
-
-  function renderTelemetry(p) {
+  function renderTelemetry(p, site, outcome) {
+    put("rr-location", site === "pad" ? text.pad : text.ship);
     put("rr-alt", unit(Math.round(p.h), "m", " 米"));
     put("rr-speed", unit(Math.round(-p.vy), "m/s", " 米/秒"));
-    const percent = Math.round(p.fuel / modes[model.mode].fuel * 100);
+    const percent = Math.round(p.fuel / modes[site].fuel * 100);
     put("rr-fuel", percent + "%");
     $("rr-gauge").value = percent;
-    put("rr-offset", signedSide(Math.round(p.x), "m", " 米"));
-    const phase = model.phase === "finished" ? model.outcome === "landed" ? "touchdown" : "retry" :
+    const phase = outcome ? outcome === "landed" ? "touchdown" : "retry" :
       !p.t ? "standby" : !p.fuel ? "noFuel" : p.force ? "brake" : "coast";
     put("rr-phase", text[phase]);
-    if (model.mode !== "pad") {
+    put("rr-offset", signedSide(Math.round(p.x), "m", " 米"));
+    if (site !== "pad") {
       const marker = $("rr-steer").querySelector(".rr-alignment-track");
-      marker.style.setProperty("--offset", clamp(p.x / (4 * modes[model.mode].tolerance), -.46, .46) * 100 + "%");
-      put("rr-steer-progress", model.outcome ? text[model.outcome] : L(text[phase]) + " · " + $("rr-alt").textContent);
+      marker.style.setProperty("--offset", clamp(p.x / (4 * modes[site].tolerance), -.46, .46) * 100 + "%");
     }
   }
 
-  function selectTiming(key) {
-    if (model.phase === "finished") {
-      prepareFlight(key);
-      return;
-    }
-    model.timing = key;
-    renderStatus();
-    drawFlight();
-  }
-
-  function prepareFlight(timing = "") {
+  function prepareFlight() {
     cancelAnimationFrame(frame);
     model.phase = "ready";
     model.outcome = null;
-    model.timing = timing;
-    current = makeFlight();
-    $("rr-replay").hidden = true;
+    current = makeFlight(model.mode, playerControls());
     renderControls();
     renderStatus();
-    renderTelemetry(current);
-    drawFlight();
+    drawHero();
   }
 
   function resetSettings() {
-    $("rr-throttle").value = 80;
+    $("rr-ignition").value = modes[model.mode].ignition;
+    $("rr-throttle").value = defaultThrottle;
     $("rr-gimbal").value = 0;
     $("rr-fins").value = 0;
   }
 
-  function sampleFlight() {
-    model.samples.push({ ...current });
-  }
-
   function advance(duration) {
     const steps = Math.round(duration / DT);
+    const controls = playerControls();
     for (let i = 0; i < steps; i++) {
       const wasLit = current.lit;
-      const outcome = tick(current, DT);
-      if (outcome || wasLit !== current.lit || current.t - model.samples.at(-1).t >= .075) sampleFlight();
+      const outcome = tick(current, DT, modes[model.mode], controls);
+      if (outcome || wasLit !== current.lit || current.t - model.samples.at(-1).t >= .075) model.samples.push({ ...current });
       if (outcome) {
         finish(outcome);
         return;
       }
     }
-    renderTelemetry(current);
-    drawFlight();
+    drawHero();
   }
 
   function animate(time) {
@@ -251,7 +292,7 @@
   }
 
   function run() {
-    if (!model.timing) return;
+    takeControls();
     if (model.phase === "running") {
       cancelAnimationFrame(frame);
       model.phase = "paused";
@@ -259,10 +300,10 @@
       return;
     }
     if (model.phase === "ready" || model.phase === "finished") {
-      current = makeFlight();
+      current = makeFlight(model.mode, playerControls());
       model.samples = [{ ...current }];
       model.outcome = null;
-      $("rr-replay").hidden = true;
+      drawHero();
     }
     model.phase = reducedMotion.matches ? "paused" : "running";
     renderStatus();
@@ -277,28 +318,26 @@
   function finish(outcome) {
     model.outcome = outcome;
     model.phase = "finished";
-    model.previous = lastFlights.get(model.mode);
+    setReplay({ site: model.mode, ignition: setting("rr-ignition"), samples: model.samples, outcome,
+      previous: lastFlights.get(model.mode) });
     lastFlights.set(model.mode, model.samples);
-    $("rr-more").hidden = false;
-    $("rr-replay").hidden = false;
-    $("rr-previous").hidden = !model.previous;
-    model.replayGuess = "";
-    $("rr-scrub").max = Math.ceil(current.t * 10);
-    const ignition = model.samples.find(p => p.force > 0);
-    $("rr-scrub").value = ignition ? Math.ceil(ignition.t * 10) : 0;
-    renderGuess("replay", "");
-    $("rr-replay-data").hidden = true;
-    $("rr-deeper").hidden = true;
-    drawFlight(ignition || current, $("rr-replay-flight"));
     renderStatus();
-    renderTelemetry(current);
-    drawFlight();
+    drawHero();
+  }
+
+  function setReplay(flight) {
+    replay = flight;
+    const last = replay.samples.at(-1);
+    const ignition = replay.samples.find(p => p.force > 0);
+    $("rr-scrub").max = Math.ceil(last.t * 10);
+    $("rr-scrub").value = ignition ? Math.ceil(ignition.t * 10) : 0;
+    renderReplay();
   }
 
   function renderReplay() {
-    const last = model.samples.at(-1);
+    const last = replay.samples.at(-1);
     const timeAt = Math.min(setting("rr-scrub") / 10, last.t);
-    const p = model.samples.reduce((nearest, next) => Math.abs(next.t - timeAt) < Math.abs(nearest.t - timeAt) ? next : nearest);
+    const p = replay.samples.reduce((nearest, next) => Math.abs(next.t - timeAt) < Math.abs(nearest.t - timeAt) ? next : nearest);
     drawCharts(p);
     const time = unit(timeAt.toFixed(1), "s", " 秒") + " / " + unit(last.t.toFixed(1), "s", " 秒");
     put("rr-time", time);
@@ -306,9 +345,10 @@
     put("rr-plot-alt", unit(p.h.toFixed(1), "m", " 米"));
     put("rr-plot-speed", unit((-p.vy).toFixed(1), "m/s", " 米/秒"));
     put("rr-plot-force", unit(p.force.toFixed(1), "kN", " 千牛"));
-    drawFlight(p, $("rr-replay-flight"));
+    drawFlight(p, $("rr-replay-flight"), replay.site, replay.ignition, p === last ? replay.outcome : null);
     put("rr-replay-point", p === last ? text.replayEnd : p.vy > 0 ? text.replayRise : !p.fuel ? text.replayEmpty :
       p.force ? text.replayBrake : text.replayFall);
+    put("rr-previous", text[replay === example ? "exampleReplay" : replay.previous ? "previousReplay" : "yourReplay"]);
   }
 
   function canvasSize(canvas) {
@@ -462,11 +502,11 @@
     ctx.restore();
   }
 
-  function drawFlight(p = current, canvas = $("rr-flight")) {
+  function drawFlight(p, canvas, site, ignition, outcome) {
     const size = canvasSize(canvas);
     if (!size || !p) return;
     const { ctx, width: w, height: h, dpr } = size;
-    const sea = model.mode !== "pad";
+    const sea = site !== "pad";
     const deck = h * .83, cx = w * .5;
     const scaleX = Math.min(w / 115, 5.3);
     const isReplay = canvas.id === "rr-replay-flight";
@@ -477,7 +517,7 @@
     ctx.setLineDash([4, 7]);
     line(ctx, "#a4d9d5", 1, [cx, isReplay ? 12 : 49], [cx, deck]);
     ctx.setLineDash([]);
-    const half = modes[model.mode].tolerance * scaleX;
+    const half = modes[site].tolerance * scaleX;
     if (sea) {
       poly(ctx, "#172c3d", [[cx - half - 24, deck + 3], [cx + half + 24, deck + 3], [cx + half + 13, deck + 24], [cx - half - 14, deck + 24]]);
       poly(ctx, "#729aaa", [[cx - half - 24, deck + 3], [cx + half + 24, deck + 3], [cx + half + 20, deck + 9], [cx - half - 20, deck + 9]]);
@@ -491,17 +531,20 @@
       glow(ctx, x, deck, 16, 11, "rgba(104,248,198,.72)");
       oval(ctx, "#c8ffdb", x, deck, 2.8, 2.5);
     }
-    if (model.timing) {
-      const mark = deck - modes[model.mode][model.timing] * scaleY;
-      ctx.setLineDash([3, 5]);
-      line(ctx, "#ffca99", 1.3, [cx + 23, mark], [w - 16, mark]);
-      ctx.setLineDash([]);
+    const mark = deck - ignition * scaleY;
+    ctx.setLineDash([3, 5]);
+    line(ctx, "#ffca99", 1.3, [cx + 23, mark], [w - 16, mark]);
+    ctx.setLineDash([]);
+    if (!isReplay && !demo.owned && model.phase === "ready") {
+      const guide = 12 + setting("rr-throttle") * .35;
+      line(ctx, "#ffe0b7", 2, [w - 24, mark + guide], [w - 24, mark], [w - 29, mark + 6]);
+      line(ctx, "#ffe0b7", 2, [w - 24, mark], [w - 19, mark + 6]);
     }
     if (p.force && p.h < 20 && p.h > .1) glow(ctx, rocketX, deck + 3, 46 - p.h, 12, "rgba(255,166,93,.5)");
-    if (model.outcome === "landed" && (!isReplay || p === model.samples.at(-1))) {
+    if (outcome === "landed") {
       glow(ctx, rocketX, deck + 3, 62, 20, "rgba(104,248,198,.55)");
     }
-    drawRocket(ctx, rocketX, rocketY, p, isReplay ? .8 : w < 460 ? .9 : 1.1);
+    drawRocket(ctx, rocketX, rocketY, p, isReplay ? .8 : w < 460 ? .94 : 1.38);
   }
 
   const traces = [
@@ -511,12 +554,12 @@
   ];
 
   function drawCharts(point) {
-    const data = model.samples;
-    const lastT = Math.max(data.at(-1).t, model.previous?.at(-1).t ?? 0);
+    const data = replay.samples;
+    const lastT = Math.max(data.at(-1).t, replay.previous?.at(-1).t ?? 0);
     const ignition = data.find(p => p.force > 0);
     const isDark = getComputedStyle($("rr-replay")).colorScheme === "dark";
     for (const { id, value, low: baseLow, high: baseHigh, unit: verticalUnit, color, light } of traces) {
-      const readings = [...data, ...(model.previous || [])].map(value);
+      const readings = [...data, ...(replay.previous || [])].map(value);
       const low = Math.min(baseLow, Math.floor(Math.min(...readings)));
       const high = Math.max(baseHigh, Math.ceil(Math.max(...readings)));
       const zeroLabel = unit(0, "s", " 秒");
@@ -548,7 +591,7 @@
         ctx.setLineDash(dashed ? [4, 4] : []);
         line(ctx, dashed ? ink : curve, dashed ? 1.4 : 2, ...points.map(p => [toX(p.t), toY(value(p))]));
       };
-      if (model.previous) plot(model.previous, true);
+      if (replay.previous) plot(replay.previous, true);
       plot(data, false);
       if (ignition) {
         const x = toX(ignition.t), y = toY(value(ignition));
@@ -565,7 +608,7 @@
   const links = {
     falcon: "https://www.spacex.com/mission/",
     falconLand: "https://science.nasa.gov/image-article/apod-2015-december-28-falcon-9-first-stage-landing/",
-    newShepard: "https://ntrs.nasa.gov/api/citations/20170000838/downloads/20170000838.pdf#page=6",
+    newShepard: "https://www.blueorigin.com/news/launch-land-repeat",
     starship: "https://www.spacex.com/launches/starship-flight-5",
     nasa: "https://www.nasa.gov/space-shuttle-recordation/srb/",
     hop: "https://www.news.cn/20240911/88c2646ff66c4b759cadc05c5c4367ba/c.html",
@@ -573,7 +616,7 @@
     attemptZh: "https://www.news.cn/20251203/fe748a0f8232418b85905ce9cbe1b3e2/c.html",
     net: "https://english.news.cn/20260710/b4a934ab25284ea799ea3548b392c735/c.html",
     netZh: "https://www.news.cn/politics/20260710/1a2fac984d9a468aa9a71cdcce236eba/c.html",
-    zhuque: "https://english.news.cn/20260819/328279e310354f758346271b2e83103c/c.html",
+    zhuque: "https://english.scio.gov.cn/m/chinavoices/2026-08/19/content_118654353.html",
     zhuqueZh: "https://www.news.cn/politics/20260819/1a901f63eb2c43fd9793eaf6849bce47/c.html",
     zhuqueFilm: "https://www.youtube.com/watch?v=4rNYXzpi9sY",
     zhuqueFilmZh: "https://tv.cctv.com/2026/08/19/VIDEJUS6AuuaQOWYLmj1OQNL260819.shtml"
@@ -583,10 +626,8 @@
   const methods = [
     {
       name: bi("Touch down on land", "在陆地上着陆"),
-      spot: bi("What holds the booster upright?", "什么让助推器稳稳站着？"),
-      options: [bi("Landing legs", "着陆腿"), bi("Tower arms", "塔架机械臂")],
-      answer: 0,
-      clue: bi("The long struts at the base are its landing legs.", "底部伸出的长支架就是着陆腿。"),
+      feature: bi("Landing legs", "着陆腿"),
+      clue: bi("Look for the long legs at the base. They spread out to support the booster.", "看看底部伸出的长支架。它们向外张开，托住助推器。"),
       body: bi("Falcon 9’s first stage returned to Cape Canaveral in December 2015.", "2015 年 12 月，猎鹰 9 号一级返回卡纳维拉尔角着陆。"),
       trade: bi("A land pad holds still. Turning back toward the coast can use extra propellant.", "陆地平台稳稳不动。掉头飞回海岸，可能要多耗推进剂。"),
       photo: "pad.jpg", width: 1512, height: 2016,
@@ -595,14 +636,12 @@
       credit: bi("SpaceX Photos / Wikimedia Commons.", "图片：SpaceX Photos／维基共享资源。"),
       file: "Falcon_9_Flight_20_OG2_first_stage_post-landing_(23273082823).jpg", license: cc0,
       source: links.falconLand, sourceName: bi("NASA’s land landing record", "NASA 陆地着陆记录"),
-      video: "ANv5UfZsvZQ", videoLabel: bi("▶ Watch the land return · SpaceX", "▶ 看陆地着陆 · SpaceX")
+      video: "ANv5UfZsvZQ", videoLabel: bi("Watch the land return", "观看陆地着陆")
     },
     {
       name: bi("Aim for a ship", "瞄准海上平台"),
-      spot: bi("Where is this booster about to touch down?", "这枚助推器接下来会落到哪里？"),
-      options: [bi("On a pier", "码头上"), bi("On a floating deck", "海上的甲板上")],
-      answer: 1,
-      clue: bi("The wide deck is a floating landing pad.", "宽宽的甲板就是漂浮在海上的着陆台。"),
+      feature: bi("Floating deck", "海上甲板"),
+      clue: bi("Look for the landing circle on the wide, floating deck.", "看看宽阔的甲板上标出的着陆圆圈。"),
       body: bi("Falcon 9 first landed on a drone ship in April 2016.", "2016 年 4 月，猎鹰 9 号首次降落在无人回收平台上。"),
       trade: bi("A ship can wait farther along the flight path. Waves can move the deck.", "回收船可以在航线前方等待。海浪会让甲板晃动。"),
       photo: "ship.jpg", width: 2000, height: 3000,
@@ -611,14 +650,12 @@
       credit: bi("SpaceX Photos / Wikimedia Commons.", "图片：SpaceX Photos／维基共享资源。"),
       file: "CRS-8_first_stage_landing_(26326603741).jpg", license: cc0,
       source: links.falcon, sourceName: bi("SpaceX’s CRS-8 landing record", "SpaceX CRS-8 着陆记录"),
-      video: "sYmQQn_ZSys", videoLabel: bi("▶ Watch the deck landing · SpaceX", "▶ 看海上平台着陆 · SpaceX")
+      video: "sYmQQn_ZSys", videoLabel: bi("Watch the deck landing", "观看海上平台着陆")
     },
     {
       name: bi("Catch it with a tower", "用塔架接住助推器"),
-      spot: bi("What reaches out to catch the booster?", "什么东西伸出来接住助推器？"),
-      options: [bi("Tower arms", "塔架机械臂"), bi("A net", "一张网")],
-      answer: 0,
-      clue: bi("Two arms wait below the rocket. They catch the booster near its top.", "两只机械臂在火箭下方等待，接住时会托住助推器靠近顶部的位置。"),
+      feature: bi("Tower arms", "塔架机械臂"),
+      clue: bi("Follow the two arms. They caught the booster near its top.", "顺着两只机械臂看。接住时，它们托住助推器靠近顶部的位置。"),
       body: bi("On October 13, 2024, a tower caught the Starship system’s Super Heavy booster.", "2024 年 10 月 13 日，塔架接住了星舰系统的「超重型」助推器。"),
       trade: bi("The tower supports the booster. The rocket must line up with the arms.", "塔架托住助推器。火箭必须对准机械臂。"),
       photo: "tower.jpg", width: 2648, height: 3684,
@@ -628,14 +665,12 @@
       file: "Starship_Booster_Return_on_Final_Approach_(54063904149).jpg",
       license: ["https://creativecommons.org/licenses/by/2.0/", bi("CC BY 2.0", "CC BY 2.0 署名许可")],
       source: links.starship, sourceName: bi("SpaceX flight test 5", "SpaceX 第五次试飞"),
-      video: "hI9HQfCAw64", videoLabel: bi("▶ Watch the tower catch · SpaceX", "▶ 看塔架捕获 · SpaceX")
+      video: "hI9HQfCAw64", videoLabel: bi("Watch the tower catch", "观看塔架捕获")
     },
     {
       name: bi("Parachute into the sea", "撑开降落伞，落入海中"),
-      spot: bi("What slows this booster as it falls toward the sea?", "什么让这枚助推器在落海前减速？"),
-      options: [bi("A rocket engine", "火箭发动机"), bi("Parachutes", "降落伞")],
-      answer: 1,
-      clue: bi("Three large parachutes share the load.", "三顶大降落伞一起托住助推器。"),
+      feature: bi("Three parachutes", "三顶降落伞"),
+      clue: bi("Look for three canopies. The open parachutes slow the descent together.", "找找三顶白色伞面。张开的降落伞一起给助推器减速。"),
       body: bi("NASA’s Space Shuttle boosters descended on parachutes. Ships towed them back for refurbishment.", "NASA 的航天飞机助推器靠降落伞减速入海。回收船把它们拖回陆地检修。"),
       trade: bi("Parachutes use drag to slow the fall. Seawater adds cleanup and inspection.", "降落伞靠空气阻力减速。泡过海水的部件需要清洗和检查。"),
       photo: "splashdown.jpg", width: 1220, height: 752,
@@ -647,16 +682,59 @@
     }
   ];
   let selectedMethod = 0;
-  let photoGuess = "";
 
-  function photoClue(item, guess, lang) {
-    const intro = +guess === item.answer ? text.photoYes : text.photoNo;
-    return intro[lang] + (lang === "zh" ? "" : " ") + item.clue[lang];
+  function element(tag, entry, className) {
+    const node = document.createElement(tag);
+    if (entry) node.textContent = L(entry);
+    if (className) node.className = className;
+    return node;
+  }
+
+  function link(href, label, className) {
+    const node = element("a", label, className);
+    node.href = href;
+    return node;
+  }
+
+  function videoLink(href, label, credit) {
+    const group = element("div", null, "rr-media");
+    const watch = link(href, label, "btn ghost");
+    watch.target = "_blank";
+    watch.rel = "noopener noreferrer";
+    const byline = element("span", credit, "rr-small");
+    byline.setAttribute("data-noread", "");
+    group.append(watch, byline);
+    return group;
+  }
+
+  function showPanel(host, index) {
+    [...host.children].forEach((panel, i) => {
+      const active = i === index;
+      panel.inert = !active;
+      panel.setAttribute("aria-hidden", String(!active));
+    });
+  }
+
+  function buildMethods() {
+    const symbols = ["rr-pad", "rr-ship", "rr-tower", "rr-chute"];
+    const cards = methods.map((item, index) => {
+      const card = element("article", null, "rr-method-description");
+      const feature = element("figure", null, "rr-feature");
+      const symbol = element("span", null, "rr-symbol " + symbols[index]);
+      symbol.setAttribute("aria-hidden", "true");
+      feature.append(symbol, element("figcaption", item.feature));
+      card.append(element("h3", item.name), feature, element("p", item.clue),
+        element("p", item.body), element("p", item.trade));
+      if (item.video) card.append(videoLink("https://www.youtube.com/watch?v=" + item.video, item.videoLabel, "SpaceX"));
+      card.append(link(item.source, item.sourceName));
+      return card;
+    });
+    $("rr-method-panel").replaceChildren(...cards);
   }
 
   function renderMethod() {
     const item = methods[selectedMethod];
-    all("[data-method]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.method === selectedMethod)));
+    all("[data-method]").forEach(button => button.setAttribute("aria-pressed", String(+button.dataset.method === selectedMethod)));
     const img = $("rr-method-image");
     const path = "reusable-rockets/" + item.photo;
     if (img.getAttribute("src") !== path) {
@@ -666,23 +744,11 @@
     }
     img.alt = L(item.alt);
     put("rr-photo-caption", item.caption);
-    const addLink = (id, href, label) => {
-      $(id).href = href;
-      put(id, label);
-    };
-    addLink("rr-credit", commons + item.file, item.credit);
-    addLink("rr-license", ...item.license);
-    put("rr-method-name", item.name);
-    put("rr-method-spot", item.spot);
-    item.options.forEach((option, index) => put("rr-photo-option-" + index, option));
-    renderGuess("photo", photoGuess);
-    $("rr-method-reveal").hidden = photoGuess === "";
-    put("rr-method-clue", photoGuess === "" ? "" : photoClue(item, photoGuess, Lab.lang));
-    put("rr-method-body", item.body);
-    put("rr-method-trade", item.trade);
-    addLink("rr-method-source", item.source, item.sourceName);
-    $("rr-film").hidden = !item.video;
-    if (item.video) addLink("rr-film", "https://www.youtube.com/watch?v=" + item.video, item.videoLabel);
+    $("rr-credit").href = commons + item.file;
+    $("rr-license").href = item.license[0];
+    put("rr-credit", item.credit);
+    put("rr-license", item.license[1]);
+    showPanel($("rr-method-panel"), selectedMethod);
   }
 
   const events = [
@@ -697,7 +763,7 @@
     [2017, "reflown", bi("United States · A landed Falcon 9 flies again", "美国 · 回收的猎鹰 9 号助推器复飞"),
       bi("On March 30, the same booster launched the SES-10 satellite and landed again.", "3 月 30 日，同一枚助推器参与发射 SES-10 卫星，并再次着陆。"), links.falcon],
     [2024, "test", bi("China · Zhuque-3 test vehicle returns", "中国 · 朱雀三号试验箭返回"),
-      bi("On September 11, a test rocket flew about 10 km high, then landed vertically. That’s around a jetliner’s cruising altitude.", "9 月 11 日，试验箭飞到约 10 公里高处，随后垂直着陆。这个高度和客机巡航时差不多。"), links.hop],
+      bi("On September 11, LandSpace’s test rocket climbed about 10 km, then landed vertically.", "9 月 11 日，蓝箭航天的试验箭飞到约 10 公里高处，随后垂直着陆。"), links.hop],
     [2024, "recovered", bi("United States · Super Heavy caught by a tower", "美国 · 塔架接住「超重型」助推器"),
       bi("On October 13, a tower caught the booster during Starship’s fifth test.", "10 月 13 日，星舰第五次试飞中，塔架接住了返回的助推器。"), links.starship],
     [2025, "attempt", bi("China · Zhuque-3 reaches orbit", "中国 · 朱雀三号飞向轨道"),
@@ -708,47 +774,40 @@
       bi("On August 19, the Y2 booster landed on legs. Its upper stage put a satellite in orbit.", "8 月 19 日，朱雀三号遥二一子级靠着陆腿平稳落地，二子级把卫星送入轨道。"), links.zhuque, links.zhuqueZh, links.zhuqueFilm]
   ];
   const eventSource = bi("Mission record", "任务报道");
-  const zhuqueFilm = bi("▶ Watch Zhuque-3 return · CCTV (Chinese)", "▶ 看朱雀三号返回 · 央视《焦点访谈》");
+  const zhuqueFilm = bi("Watch Zhuque-3 return (in Chinese)", "观看朱雀三号返回");
+  const zhuqueCredit = bi("CCTV", "央视《焦点访谈》");
   const eventTypes = {
     test: bi("Test landing", "试验着陆"), recovered: bi("Recovered", "回收成功"),
     reflown: bi("Flew again", "成功复飞"), attempt: bi("Recovery attempt", "尝试回收")
   };
-  let selectedYear = 2024;
-  let exploredTimeline = false;
+  const years = [...new Set(events.map(([year]) => year))];
+  const yearLabel = (year, lang = Lab.lang) => String(year) + (lang === "zh" ? " 年" : "");
 
-  function renderTimeline() {
-    all("[data-year]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.year === selectedYear)));
-    put("rr-timeline-answer", !exploredTimeline ? "" : selectedYear === 2017 ? text.timelineYes : text.timelineClue);
-    const cards = events.filter(([year]) => year === selectedYear).map(([, type, title, description, url, zhUrl, video]) => {
-      const article = document.createElement("article");
-      article.className = "rr-event";
-      const heading = document.createElement("h3");
-      heading.textContent = L(title);
-      const badge = document.createElement("p");
-      badge.className = "rr-event-type";
-      badge.textContent = L(eventTypes[type]);
-      const p = document.createElement("p");
-      p.textContent = L(description);
-      const a = document.createElement("a");
-      a.href = Lab.lang === "zh" && zhUrl ? zhUrl : url;
-      a.textContent = L(eventSource);
-      article.append(badge, heading, p, a);
-      if (video) {
-        const watch = document.createElement("a");
-        watch.className = "btn ghost";
-        watch.href = Lab.lang === "zh" ? links.zhuqueFilmZh : video;
-        watch.target = "_blank";
-        watch.rel = "noopener noreferrer";
-        watch.textContent = L(zhuqueFilm);
-        article.append(watch);
+  function buildTimeline() {
+    $("rr-years").replaceChildren(...years.map(year => element("span", yearLabel(year))));
+    const panels = years.map(year => {
+      const panel = element("div", null, "rr-event-panel");
+      for (const [, type, title, description, url, zhUrl, video] of events.filter(([date]) => date === year)) {
+        const article = element("article", null, "rr-event");
+        article.append(element("p", eventTypes[type], "rr-event-type"), element("h3", title),
+          element("p", description), link(Lab.lang === "zh" && zhUrl ? zhUrl : url, eventSource));
+        if (video) article.append(videoLink(Lab.lang === "zh" ? links.zhuqueFilmZh : video, zhuqueFilm, zhuqueCredit));
+        panel.append(article);
       }
-      return article;
+      return panel;
     });
-    $("rr-events").replaceChildren(...cards);
+    $("rr-events").replaceChildren(...panels);
   }
 
-  let costGuess = "";
-  let costTested = false;
+  function renderTimeline() {
+    const index = setting("rr-year");
+    const label = yearLabel(years[index]);
+    put("rr-year-value", label);
+    $("rr-year").setAttribute("aria-valuetext", label);
+    [...$("rr-years").children].forEach((tick, i) => tick.classList.toggle("rr-current", i === index));
+    showPanel($("rr-events"), index);
+  }
+
   const buildPrice = 120;
   const averageCost = (rides, service) => (buildPrice + (rides - 1) * service) / rides;
   const money = (n, lang = Lab.lang) => {
@@ -759,13 +818,6 @@
   function renderCost() {
     const rides = setting("rr-uses"), service = setting("rr-service");
     const reuse = averageCost(rides, service);
-    renderGuess("cost", costGuess);
-    $("rr-cost-test").disabled = !costGuess;
-    $("rr-cost-test").hidden = costTested;
-    $("rr-cost-guess").hidden = costTested;
-    for (const id of ["reset", "controls", "bars", "note"]) $("rr-cost-" + id).hidden = !costTested;
-    put("rr-cost-answer", text[costTested ? (costGuess === "30" ? "costYes" : "costNo") : costGuess ? "costPicked" : "costReady"]);
-    $("rr-cost-result").hidden = !costTested;
     document.querySelector(".rr-track").style.setProperty("--trip", (rides - 1) / 7);
     put("rr-uses-value", unit(rides, rides === 1 ? "ride" : "rides", " 次"));
     put("rr-service-value", money(service));
@@ -774,8 +826,8 @@
     $("rr-uses").setAttribute("aria-valuetext", $("rr-uses-value").textContent);
     $("rr-service").setAttribute("aria-valuetext", $("rr-service-value").textContent);
     const scale = 160;
-    $("rr-new-bar").style.width = (buildPrice / scale * 100) + "%";
-    $("rr-reuse-bar").style.width = (reuse / scale * 100) + "%";
+    $("rr-new-bar").style.setProperty("--portion", buildPrice / scale);
+    $("rr-reuse-bar").style.setProperty("--portion", reuse / scale);
     put("rr-cost-result", text[rides === 1 ? "oneRide" : reuse === buildPrice ? "sameCost" : reuse < buildPrice ? "cheaper" : "dearer"]);
   }
 
@@ -818,28 +870,14 @@
       const zh = el.dataset.zh || el.dataset.zhHtml.replace(/<[^>]+>/g, "");
       return bi(el.textContent.trim(), zh);
     });
-    const photoCaptions = methods.map(({ caption, credit, license: [, license] }) => bi(
-      `${caption.en} ${credit.en} ${license.en}`, `${caption.zh} ${credit.zh} ${license.zh}`
-    ));
     const panelTexts = [
       ...Object.values(text), eventSource, zhuqueFilm, ...Object.values(eventTypes),
-      ...photoCaptions,
       ...events.flatMap(([, , title, description]) => [title, description]),
       ...methods.flatMap(item => [
-        item.name, item.spot, item.clue, item.body, item.trade, item.caption, item.alt, item.credit,
-        item.license[1], item.sourceName, item.videoLabel, ...item.options,
-        ...item.options.map((_, k) => bi(photoClue(item, k, "en"), photoClue(item, k, "zh")))
+        item.name, item.feature, item.clue, item.body, item.trade, item.caption, item.alt, item.sourceName, item.videoLabel
       ].filter(Boolean))
     ];
-    const years = [...new Set(events.map(([year]) => year))].map(year => bi(String(year), year + " 年"));
-    const heights = [...new Set(Object.values(modes).flatMap(({ early, middle, late }) => [early, middle, late]))]
-      .map(height => bi(height + " m", height + " 米"));
-    const timingLabels = ["early", "middle", "late"].flatMap(key => {
-      const label = document.querySelector(`[data-timing="${key}"] [data-zh]`);
-      return Object.values(modes).map(mode => bi(
-        `${label.textContent} ${mode[key]} m`, `${label.dataset.zh} ${mode[key]} 米`
-      ));
-    });
+    const yearTexts = years.map(year => bi(yearLabel(year, "en"), yearLabel(year, "zh")));
     const values = [];
     for (let rides = 1; rides <= 8; rides++) {
       values.push(bi(`${rides} ${rides === 1 ? "ride" : "rides"}`, `${rides} 次`));
@@ -849,6 +887,7 @@
         if (rides === 1) values.push(bi(money(repair, "en"), money(repair, "zh")));
       }
     }
+    for (let height = 26; height <= 85; height += .5) values.push(bi(height + " m", height + " 米"));
     for (let throttle = 45; throttle <= 100; throttle++) values.push(bi(`${throttle}%`, `${throttle}%`));
     for (const [limit, en, zh] of [[3, "notch", " 档"], [10, "°", "°"]]) {
       for (let n = 1; n <= limit; n++) {
@@ -865,16 +904,17 @@
       if (n) progressText.push(fill(Lab.UI.q, n, "{n}"));
       progressText.push(fill(Lab.UI.done, n, "{s}"));
     }
-    const staticRows = [...new Map(speechRows([...staticTexts, ...panelTexts, ...years, ...heights, ...timingLabels, ...values, ...progressText])
+    const staticRows = [...new Map(speechRows([...staticTexts, ...panelTexts, ...yearTexts, ...values, ...progressText])
       .map(row => [row.join("\n"), row])).values()];
     const visibleControls = ".rr-main :is(legend,summary,label,output,.rr-axis,a,button,option), #rr-quiz :is(.feedback,.qtext [data-noread])";
     Lab.readAll(() => [
       ...staticRows,
       ...Lab.blockTexts(document.querySelector(".rr-hero")),
       ...Lab.blockTexts(document.querySelector(".rr-main")),
-      ...all(visibleControls).filter(node => node.getClientRects().length).map(node => {
+      ...all(visibleControls).filter(node => !node.closest("[data-noread], [inert]") &&
+        node.getClientRects().length && getComputedStyle(node).visibility === "visible").map(node => {
         const copy = node.cloneNode(true);
-        copy.querySelectorAll("rt,rp,.py").forEach(el => el.remove());
+        copy.querySelectorAll("rt,rp,.py,[data-noread]").forEach(el => el.remove());
         const content = copy.innerText || [...copy.childNodes].map(child => child.textContent.trim()).join(" ");
         return [content.replace(/\s+/g, " ").trim(), Lab.lang];
       })
@@ -905,113 +945,110 @@
     }
     if (event.target.closest(".qnext")) quizHost.querySelector(".qtext").focus();
   });
-  for (const year of new Set(events.map(([year]) => year))) {
-    const button = document.createElement("button");
-    button.className = "rr-pick";
-    button.type = "button";
-    button.dataset.year = year;
-    button.addEventListener("click", () => { selectedYear = year; exploredTimeline = true; renderTimeline(); });
-    $("rr-years").append(button);
-  }
-  all("[data-timing]").forEach(button => button.addEventListener("click", () => selectTiming(button.dataset.timing)));
   all("[data-method]").forEach(button => button.addEventListener("click", () => {
-    if (selectedMethod === +button.dataset.method) return;
     selectedMethod = +button.dataset.method;
-    photoGuess = "";
-    $("rr-method-reveal").open = false;
     renderMethod();
   }));
-  all("[data-photo-guess]").forEach(button => button.addEventListener("click", () => {
-    photoGuess = button.dataset.photoGuess;
-    renderMethod();
-  }));
+  $("rr-year").addEventListener("input", renderTimeline);
   $("rr-run").addEventListener("click", run);
   $("rr-steer-run").addEventListener("click", run);
+  $("rr-demo").addEventListener("click", () => {
+    if (demo.playing) pauseDemo();
+    else playDemo();
+  });
   $("rr-reset").addEventListener("click", () => {
+    takeControls();
     model.mode = $("rr-mode").value = "pad";
     resetSettings();
     lastFlights.clear();
-    $("rr-more").open = false;
     $("rr-sea").open = false;
     $("rr-engine-steering").open = false;
     prepareFlight();
+    setReplay(example);
   });
   $("rr-replay-link").addEventListener("click", event => {
     event.preventDefault();
     $("rr-replay").scrollIntoView();
     $("rr-replay-title").focus({ preventScroll: true });
   });
-  $("rr-back").addEventListener("click", event => {
-    event.preventDefault();
-    $("rr-landing-title").scrollIntoView();
-    $("rr-run").focus({ preventScroll: true });
-  });
   $("rr-mode").addEventListener("change", () => {
+    takeControls();
     model.mode = $("rr-mode").value;
     resetSettings();
     $("rr-engine-steering").open = false;
-    prepareFlight("middle");
+    prepareFlight();
   });
-  for (const key of ["throttle", "gimbal", "fins"]) {
+  for (const key of ["ignition", "throttle", "gimbal", "fins"]) {
     $("rr-" + key).addEventListener("input", () => {
+      takeControls();
+      if (model.phase === "finished") prepareFlight();
       renderControls();
       if (model.phase === "ready" || model.phase === "paused") {
         current.gimbal = setting("rr-gimbal");
         current.fins = setting("rr-fins");
-        drawFlight();
+        drawHero();
       }
     });
   }
-  all("[data-replay-guess]").forEach(button => button.addEventListener("click", () => {
-    model.replayGuess = button.dataset.replayGuess;
-    renderGuess("replay", model.replayGuess);
-    $("rr-replay-data").hidden = false;
-    $("rr-deeper").hidden = false;
-    put("rr-replay-answer", text[model.replayGuess === "rate" ? "replayYes" : "replayNo"]);
-    renderReplay();
-  }));
   $("rr-scrub").addEventListener("input", renderReplay);
-  $("rr-instruments").addEventListener("toggle", () => { if (model.phase === "finished" && model.replayGuess) renderReplay(); });
-  all("[data-cost-guess]").forEach(button => button.addEventListener("click", () => {
-    costGuess = button.dataset.costGuess;
-    renderCost();
-  }));
-  $("rr-cost-test").addEventListener("click", () => {
-    costTested = true;
-    $("rr-uses").value = 4;
-    renderCost();
-    $("rr-uses").focus({ preventScroll: true });
-  });
+  $("rr-instruments").addEventListener("toggle", renderReplay);
   $("rr-cost-reset").addEventListener("click", () => {
-    costGuess = "";
-    costTested = false;
-    $("rr-uses").value = 1;
+    $("rr-uses").value = 4;
     $("rr-service").value = 0;
-    $("rr-service-card").open = false;
     renderCost();
-    document.querySelector("[data-cost-guess]").focus();
   });
   $("rr-uses").addEventListener("input", renderCost);
   $("rr-service").addEventListener("input", renderCost);
+
   reducedMotion.addEventListener("change", () => {
+    pauseDemo();
     if (model.phase === "running") {
       cancelAnimationFrame(frame);
       model.phase = "paused";
     }
     renderStatus();
+    drawHero();
   });
+  const demoVisibility = new IntersectionObserver(([entry]) => {
+    demo.visible = entry.isIntersecting;
+    if (!demo.visible) {
+      cancelAnimationFrame(demo.frame);
+      demo.last = null;
+    } else if (!demo.started && !reducedMotion.matches) {
+      playDemo();
+    } else if (demo.playing) {
+      demo.frame = requestAnimationFrame(animateDemo);
+    }
+  }, { threshold: .15 });
+  demoVisibility.observe($("rr-flight"));
   const resize = new ResizeObserver(() => {
-    drawFlight();
-    if (model.phase !== "finished") return;
-    if (model.replayGuess) renderReplay();
-    else drawFlight(model.samples.find(p => p.force > 0) || current, $("rr-replay-flight"));
+    drawHero();
+    renderReplay();
   });
   for (const id of ["flight", "replay-flight", "chart-alt", "chart-speed", "chart-force"]) resize.observe($("rr-" + id));
-  const theme = new MutationObserver(() => {
-    if (model.phase === "finished" && model.replayGuess) renderReplay();
-  });
-  theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  new MutationObserver(renderReplay).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderReplay);
+
+  if (reducedMotion.matches) demo.index = firstFlame;
   prepareFlight();
+  setReplay(example);
+  // Keep the shared read-aloud overlay anchored without moving its layout box.
+  const watchVoice = new MutationObserver(records => {
+    const button = records.flatMap(record => [...record.addedNodes]).find(node => node.classList?.contains("lab-hsay"));
+    if (!button) return;
+    const positionVoice = () => {
+      if (!button.style.left || !button.style.top) return;
+      const x = Math.min(parseFloat(button.style.left), window.scrollX + window.innerWidth - 48) + "px";
+      const y = button.style.top;
+      if (button.style.getPropertyValue("--rr-voice-x") !== x) button.style.setProperty("--rr-voice-x", x);
+      if (button.style.getPropertyValue("--rr-voice-y") !== y) button.style.setProperty("--rr-voice-y", y);
+    };
+    new MutationObserver(positionVoice).observe(button, { attributeFilter: ["style"] });
+    positionVoice();
+    watchVoice.disconnect();
+  });
+  watchVoice.observe(document.body, { childList: true });
+
   Lab.ready(() => {
     if (Lab.topic) return;
     const topic = Lab.subject?.all?.find(item => item.id === document.body.dataset.topic);
@@ -1045,17 +1082,16 @@
       el.dataset.labelEn ??= el.getAttribute("aria-label");
       el.setAttribute("aria-label", Lab.lang === "zh" ? el.dataset.labelZh : el.dataset.labelEn);
     });
-    all("[data-year]").forEach(b => { b.textContent = b.dataset.year + (Lab.lang === "zh" ? " 年" : ""); });
+    setDemoButton();
     renderControls();
     renderStatus();
+    buildMethods();
     renderMethod();
+    buildTimeline();
     renderTimeline();
     renderCost();
     renderQuizFeedback();
-    if (model.phase === "finished" && model.replayGuess) {
-      put("rr-replay-answer", text[model.replayGuess === "rate" ? "replayYes" : "replayNo"]);
-      renderReplay();
-    }
-    renderTelemetry(current);
+    renderReplay();
+    drawHero();
   });
 })();

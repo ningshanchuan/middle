@@ -103,20 +103,26 @@ window.ClimateArt = (() => {
 
   function city(ctx, progress, seconds, still, highlighted) {
     const active = id => progress[id] > 0;
-    ctx.fillStyle = gradient(ctx,0,0,0,440,['#a1d7da','#e7efce','#64b8b5']); ctx.fillRect(0,0,720,440);
-    const sun = ctx.createRadialGradient(566,83,15,566,83,69);
-    sun.addColorStop(0,'#fff5bfbb'); sun.addColorStop(1,'#fff5bf00');
-    oval(ctx,566,83,69,69,sun); oval(ctx,566,83,34,34,'#ffedaa');
+    ctx.fillStyle = gradient(ctx,0,0,300,265,['#78b4c7','#cbe0c8','#f9ddaa']); ctx.fillRect(0,0,720,440);
+    const sun = ctx.createRadialGradient(566,83,22,566,83,106);
+    sun.addColorStop(0,'#fff3bddd'); sun.addColorStop(1,'#fff5bf00');
+    oval(ctx,566,83,106,106,sun); oval(ctx,566,83,38,38,'#fff0ac');
     cloud(ctx,180+(still ? 0 : Math.sin(seconds*.14)*9),58,.94,.7);
     cloud(ctx,496,43,.67,.72); cloud(ctx,645,90,.68,.62);
     path(ctx,[[0,156],[65,108],[110,132],[182,84],[226,129],[301,110],[385,164],[473,123],[516,145],[577,113],[640,126],[720,107],[720,295],[0,295]],'#7cb3a6');
     path(ctx,[[0,174],[58,150],[105,165],[164,126],[226,171],[270,146],[343,183],[404,143],[453,161],[501,137],[548,160],[607,135],[674,158],[720,134],[720,286],[0,286]],'#6ba895');
     path(ctx,[[0,227],[83,192],[146,210],[211,177],[281,268],[0,312]],'#80b491');
     path(ctx,[[720,201],[657,173],[619,188],[575,164],[477,224],[720,302]],'#83b790');
-    ctx.fillStyle = gradient(ctx,0,219,10,440,['#76bdb7','#358e98']); ctx.fillRect(0,223,720,217);
+    ctx.fillStyle = gradient(ctx,0,219,32,440,['#76bdb7','#286978']); ctx.fillRect(0,223,720,217);
     for (let i = 0; i < 58; i++) {
-      const x = (i * 151) % 730, y = 230 + (i * 67) % 210;
+      const sway = still ? 0 : Math.sin(seconds*.62+i)*7;
+      const x = (i * 151) % 730 + sway, y = 230 + (i * 67) % 210;
       path(ctx,[[x,y],[x+8+(i%9)*3,y]],null,i%5 ? '#caf4dd4b' : '#f7e3ac93',i%5 ? 1 : 2);
+    }
+    for (let i=0; i<20; i++) {
+      const x = 574 + Math.sin(i*3.9)*(12+i*4), y = 224+i*8;
+      const length = (8+i*1.3)*(still ? .8 : .8+.2*Math.sin(seconds*1.2+i));
+      path(ctx,[[x-length,y],[x+length,y]],null,i%3 ? '#f5daa658' : '#ffefaa87',2);
     }
     oval(ctx,360,299,310,117,'#21687547');
     block(ctx,0,0,10,10,-14,14,['#c0d69c','#517f82','#7c9f85']);
@@ -207,7 +213,7 @@ window.ClimateArt = (() => {
     path(ctx,[[x,y],[x-12*Math.cos(angle-.46),y-12*Math.sin(angle-.46)],[x-12*Math.cos(angle+.46),y-12*Math.sin(angle+.46)]],color);
   }
 
-  function heat(ctx, high, seconds, still) {
+  function heat(ctx, level, seconds, still) {
     ctx.fillStyle = gradient(ctx,0,0,0,282,['#112a43','#1e5263','#7caa94']); ctx.fillRect(0,0,480,282);
     for (let i=0;i<34;i++) oval(ctx,(i*61+8)%480,(i*41+5)%118,1.1,1.1,'#d3f3ea77');
     ctx.fillStyle = gradient(ctx,0,79,0,207,['#71dad400','#71dad44a','#71dad400']); ctx.fillRect(0,79,480,128);
@@ -217,14 +223,14 @@ window.ClimateArt = (() => {
     path(ctx,[[0,244],[78,222],[132,238],[195,222],[258,241],[315,222],[370,239],[429,224],[480,234],[480,282],[0,282]],'#234e52');
     arrow(ctx,[[87,84],[123,145],[160,215]],'#ffdd8b',3);
     arrow(ctx,[[105,75],[146,139],[190,202]],'#ffdd8b',3);
-    const gasDots = high ? 13 : 5;
+    const gasDots = 5 + level * 4;
     for (let i=0;i<gasDots;i++) {
       const x=27+(i*83)%417, y=109+(i*31)%51;
       oval(ctx,x,y,4.7,4.7,'#a9ddd0cc');
       oval(ctx,x-6,y+2,2.9,2.9,'#ffd1a9cc'); oval(ctx,x+6,y-2,2.9,2.9,'#ffd1a9cc');
     }
     for (let i=0;i<4;i++) {
-      const absorbed = i === 0 || (high && i < 3);
+      const absorbed = i <= level;
       const x0 = 220+i*54;
       const wave = (x,y,dx,dy) => Array.from({length:49},(_,j) => {
         const t=j/48;
@@ -325,10 +331,10 @@ window.ClimateArt = (() => {
 
   function timeline(ctx, values, index, color, baseline) {
     ctx.clearRect(0,0,480,155);
-    const point=(value,i) => [16+i*22.4,139-value*1.22];
+    const point=(value,i) => [16+i*22.4,139-value*1.02];
     const points=values.map(point);
     path(ctx,[point(0,0),point(0,20)],null,baseline+'75');
-    path(ctx,[point(50,0),point(50,20)],null,baseline+'75');
+    path(ctx,[point(60,0),point(60,20)],null,baseline+'75');
     path(ctx,[[16,142],...points,[464,142]],baseline+'35');
     ctx.save(); ctx.setLineDash([7,6]);
     path(ctx,[point(100,0),point(100,20)],null,baseline,2);
