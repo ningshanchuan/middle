@@ -434,7 +434,8 @@ window.LAB_CATALOG = [
    {id:'africa-americas-before-1500', std:'统编九上（新版）· 古代非洲与美洲', en:'Africa and the Americas Before 1500', zh:'古代非洲与美洲文明', d:{en:'Mali and Songhai, Great Zimbabwe, the Maya, Aztec and Inca.',zh:'马里与桑海、大津巴布韦、玛雅、阿兹特克与印加。'}},
    {id:'russian-revolution-ussr', std:'统编九下 第三单元 · SSWH17', en:'The Russian Revolution & the Soviet Union', zh:'俄国十月革命与苏联的建设', d:{en:'1917, Lenin, the New Economic Policy, the Soviet model, and its lessons.',zh:'1917年十月革命、列宁、新经济政策、斯大林模式及其经验教训。'}},
    {id:'japan-postwar-reconstruction', std:'统编九下 第二次世界大战后的世界变化：日本经济发展', en:'Japan Rebuilds After World War II', zh:'二战后日本的重建', d:{en:'Place surrender, occupation and recovery markers in order; explain the role of the u.s.-led occupation and japanese institutions.',zh:'二战后日本的重建'}},
-   {id:'medieval-japan', std:'统编九上 第10课 古代日本：大化改新与幕府统治', en:'From Nara’s Grid to Kamakura’s Government', zh:'从平城京到镰仓：古代日本制度的变化', d:{en:'Place Asuka, Nara, Heian and Kamakura on a timeline; identify an example of borrowed state practice.',zh:'从平城京到镰仓：古代日本制度的变化'}}
+   {id:'medieval-japan', std:'统编九上 第10课 古代日本：大化改新与幕府统治', en:'From Nara’s Grid to Kamakura’s Government', zh:'从平城京到镰仓：古代日本制度的变化', d:{en:'Place Asuka, Nara, Heian and Kamakura on a timeline; identify an example of borrowed state practice.',zh:'从平城京到镰仓：古代日本制度的变化'}},
+   {id:'kenya-nigeria-independence', std:'统编世界历史 九下 战后亚非拉的新发展 · 民族独立个案', en:'Two Paths to Independence', zh:'肯尼亚与尼日利亚：两条独立之路', d:{en:'Place Kenya and Nigeria on an Africa map; arrange dated events in each timeline.',zh:'肯尼亚与尼日利亚：两条独立之路'}}
  ]},
  { id:'economics', icon:'💰', color:'#15803d', en:'Economics & Personal Finance', zh:'经济与个人理财',
    blurb:{en:'Choices, markets, trade and money skills (Georgia SS6E / SS7E).',zh:'选择、市场、贸易与理财技能（佐治亚州 SS6E / SS7E）。'},
