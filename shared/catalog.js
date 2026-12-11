@@ -54,7 +54,9 @@ window.LAB_CATALOG = [
    {id:'root-tip-growth', std:'人教七下 第三单元 植株的生长：根尖结构与功能', en:'Watch a Root Grow From the Tip', zh:'根怎样向前长：根尖的四个区域', d:{en:'Locate the root cap and three growth zones; explain how cell division adds cells.',zh:'根怎样向前长：根尖的四个区域'}},
    {id:'plant-group-structures', std:'人教七上 第二单元 第一章 植物的类群', en:'From Spores to Seeds', zh:'从孢子到种子：比较植物的类群', d:{en:'Compare an algal example with a moss and a fern; locate vascular tissue in a fern.',zh:'从孢子到种子：比较植物的类群'}},
    {id:'animal-locomotion', std:'人教八上 人体生命活动的调节：神经、肌肉与骨骼协同的应用拓展', en:'Make an Elbow Move', zh:'肘是怎样动起来的：肌肉、骨与关节', d:{en:'Identify bones, joint, muscles and tendons; model flexion and extension.',zh:'肘是怎样动起来的：肌肉、骨与关节'}},
-   {id:'disturbance-recovery-plots', std:'人教八上 第五单元 生态系统和生态安全：群落恢复的证据', en:'Watch Two Habitats Recover', zh:'同一次扰动，两处生境怎样恢复', d:{en:'Distinguish disturbance from recovery; compare plots at a common time since disturbance.',zh:'同一次扰动，两处生境怎样恢复'}}
+   {id:'disturbance-recovery-plots', std:'人教八上 第五单元 生态系统和生态安全：群落恢复的证据', en:'Watch Two Habitats Recover', zh:'同一次扰动，两处生境怎样恢复', d:{en:'Distinguish disturbance from recovery; compare plots at a common time since disturbance.',zh:'同一次扰动，两处生境怎样恢复'}},
+   {id:'human-prenatal-development', std:'人教七下 第四单元 第一章 人的生殖和发育', en:'From One Cell to a Developing Baby', zh:'从一个细胞到胎儿：出生前的发育', d:{en:'Put fertilization, implantation and major stages in sequence; distinguish a zygote, embryo and fetus.',zh:'从一个细胞到胎儿：出生前的发育'}},
+   {id:'plant-propagation-cuttings', std:'人教八下 第六单元 第一章 生物的生殖：植物的无性生殖', en:'Watch a Cutting Grow Its Own Roots', zh:'扦插的茎怎样长出新根', d:{en:'Identify a node and an adventitious root; distinguish rooting from seed germination.',zh:'扦插的茎怎样长出新根'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -188,7 +190,8 @@ window.LAB_CATALOG = [
    {id:'spectacular-chemistry', std:'Enrichment · 课外拓展（联系：九上 化学变化、催化剂、溶液与结晶）', en:'Spectacular Chemistry: Light, Colour and Growing Crystals', zh:'奇妙的化学：发光、变色与长晶体', d:{en:'Explain chemiluminescence: energy released as light instead of heat (glow sticks, luminol, fireflies); see a catalyst speed up a reaction without being used up (the "elephant toothpaste" decomposition of hydrogen peroxide).',zh:'奇妙的化学：发光、变色与长晶体'}},
    {id:'molecule-design-ai', std:'Enrichment · 课外拓展（化学 分子与原子、物质的性质；信息科技 人工智能）', en:'Designing New Molecules with AI: Medicines and Materials', zh:'AI设计新分子：新药与新材料', d:{en:'Build molecules from atoms and bonds and see how shape gives properties; understand why the space of possible molecules is astronomically large.',zh:'AI设计新分子：新药与新材料'}},
    {id:'heat-of-dissolving', std:'人教九下 第九单元 溶液及其应用：溶解时的吸热或放热', en:'Why Dissolving Can Cool or Warm Water', zh:'溶解为什么会使水变冷或变热', d:{en:'Compare a warming and a cooling dissolution; explain why temperature change is evidence of energy transfer.',zh:'溶解为什么会使水变冷或变热'}},
-   {id:'solution-dilution-mass-balance', std:'人教九下 第九单元 溶质质量分数及其计算：稀释与混合应用', en:'Track the Solute Through Mixing and Dilution', zh:'稀释与混合：跟踪溶质质量', d:{en:'Read mass percent as dissolved solute mass per solution mass; calculate solute mass in a stock sample.',zh:'稀释与混合：跟踪溶质质量'}}
+   {id:'solution-dilution-mass-balance', std:'人教九下 第九单元 溶质质量分数及其计算：稀释与混合应用', en:'Track the Solute Through Mixing and Dilution', zh:'稀释与混合：跟踪溶质质量', d:{en:'Read mass percent as dissolved solute mass per solution mass; calculate solute mass in a stock sample.',zh:'稀释与混合：跟踪溶质质量'}},
+   {id:'household-neutralization-evidence', std:'人教九下 第十单元 常见的酸、碱、盐：检验与中和反应', en:'Identify a Mystery Sample With Evidence', zh:'用实验现象辨别模拟未知样品', d:{en:'Compare an unknown with a reference and blank; record what color or bubbles can establish.',zh:'用实验现象辨别模拟未知样品'}}
  ]},
  { id:'math', icon:'📐', color:'#3b6fd6', en:'Math', zh:'数学',
    blurb:{en:'Animated, intuition-first explanations of every middle-school math topic (Georgia K-12 Mathematics Standards, 2021).',zh:'用动画讲清每个初中数学知识点背后的“为什么”。'},
@@ -306,7 +309,8 @@ window.LAB_CATALOG = [
    {id:'megaprojects', std:'地理 八上 第四章 / 八下', deep:true, en:'Mega-Projects: Bridges, Railways & Pipelines', zh:'超级工程：大桥、铁路与管道', d:{en:'Drive the Hong Kong–Zhuhai–Macao Bridge, keep the Qinghai–Tibet Railway frozen, pipe gas east.',zh:'驶过港珠澳大桥、让青藏铁路的冻土不融化、把天然气输往东部。'}},
    {id:'taiwan-hkm', std:'地理 八下 第七章', deep:true, en:'Taiwan Province, Hong Kong & Macao', zh:'台湾省与香港、澳门', d:{en:'Mountains, ports and cities of Taiwan Province and the two special administrative regions.',zh:'台湾省以及两个特别行政区的山地、港口与城市。'}},
    {id:'seas-islands', std:'地理 八上 第一章', deep:true, en:'China’s Seas & Islands', zh:'中国的海洋与岛屿', d:{en:'The four seas, the South China Sea Islands and ocean resources — navigate the coast.',zh:'四大海域、南海诸岛与海洋资源——沿海岸线航行。'}},
-   {id:'beijing-capital', std:'地理 八下 第六章', deep:true, en:'Beijing: The Capital & Its Central Axis', zh:'北京：祖国的首都与中轴线', d:{en:'Walk the 7.8 km Central Axis, explore hutongs and see how a capital city works.',zh:'走完 7.8 千米中轴线、逛胡同四合院，了解首都的城市职能。'}}
+   {id:'beijing-capital', std:'地理 八下 第六章', deep:true, en:'Beijing: The Capital & Its Central Axis', zh:'北京：祖国的首都与中轴线', d:{en:'Walk the 7.8 km Central Axis, explore hutongs and see how a capital city works.',zh:'走完 7.8 千米中轴线、逛胡同四合院，了解首都的城市职能。'}},
+   {id:'yellow-river-sediment', std:'人教八上 跨学科主题学习：探究束水攻沙原理', en:'Watch a Narrower Channel Move Sand', zh:'束水攻沙：河道宽度怎样影响输沙', d:{en:'Identify channel width, depth and discharge; compare two cross-sections with the same input flow.',zh:'束水攻沙：河道宽度怎样影响输沙'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -487,7 +491,8 @@ window.LAB_CATALOG = [
    {id:'yw-wenyan-9', std:'语文 · 统编九年级 文言文', en:'Grade 9 Classical Prose', zh:'九年级文言文', d:{en:'《岳阳楼记》, 《醉翁亭记》, 《出师表》 and more.',zh:'《岳阳楼记》《醉翁亭记》《出师表》等。'}},
    {id:'yw-modern-classics', std:'语文 · 统编7–9 现代文名篇', en:'Modern Classics (Lu Xun, Zhu Ziqing …)', zh:'现代文名篇（鲁迅、朱自清等）', d:{en:'Public-domain modern classics in full; guides for the rest.',zh:'已进入公有领域的现代名篇全文；其余篇目附导读。'}},
    {id:'yw-news-workshop', std:'统编八上 第一单元 活动·探究：新闻阅读、采访、写作', en:'Publish a Short News Story', zh:'把现场写成一则消息', d:{en:'Identify time, place, people, action, cause and method in a report; distinguish an observation from a reported claim.',zh:'把现场写成一则消息'}},
-   {id:'yw-speech-studio', std:'统编八下 第四单元 活动·探究：学习、撰写与演讲', en:'Write and Deliver a Short Speech', zh:'写一篇说给人听的演讲稿', d:{en:'State a purpose for a defined audience; arrange a hook, main point and supporting example.',zh:'写一篇说给人听的演讲稿'}}
+   {id:'yw-speech-studio', std:'统编八下 第四单元 活动·探究：学习、撰写与演讲', en:'Write and Deliver a Short Speech', zh:'写一篇说给人听的演讲稿', d:{en:'State a purpose for a defined audience; arrange a hook, main point and supporting example.',zh:'写一篇说给人听的演讲稿'}},
+   {id:'yw-source-based-biography', std:'统编语文 八上 第二单元 回忆与传记：学写传记', en:'Build a Biography From Dated Evidence', zh:'用有日期的证据写一篇小传', d:{en:'Distinguish biography, memoir and a timeline; select facts from several records.',zh:'用有日期的证据写一篇小传'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
