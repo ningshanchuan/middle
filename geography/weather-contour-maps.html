@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read Weather Between the Lines · 读懂等温线和等降水量线</title>
+  <meta name="description" content="Follow a glowing isotherm, draw a weather contour from station readings, and explore Hurricane Ian’s rainfall. 拖动探针看等温线，用测站数据画线，读懂飓风伊恩的降水量图。">
+  <link rel="canonical" href="https://shanchuan.org/middle/geography/weather-contour-maps.html">
+  <link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/geography/weather-contour-maps.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/geography/weather-contour-maps.html?lang=zh">
+  <link rel="alternate" hreflang="x-default" href="https://shanchuan.org/middle/geography/weather-contour-maps.html">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/lab.css">
+  <link rel="stylesheet" href="weather-contour-maps/lesson.css">
+  <script src="../shared/catalog.js"></script>
+  <script>
+    // Let the direct lesson URL use the shared navigation during pre-publication review.
+    (() => {
+      const geography = window.LAB_CATALOG.find(subject => subject.id === 'geography');
+      if (geography?.soon.some(topic => topic.id === 'weather-contour-maps')) {
+        geography.topics = geography.all.filter(topic => !topic.soon || topic.id === 'weather-contour-maps');
+      }
+    })();
+  </script>
+  <script src="../shared/lab.js"></script>
+</head>
+<body data-subject="geography" data-topic="weather-contour-maps" class="wx-page">
+<div id="lab-nav"></div>
+<main class="wx-lesson">
+  <section class="wrap" id="temperature" data-nav="Temperature map" data-nav-zh="气温图">
+    <header class="hero wx-hero">
+      <h1 data-zh-html="读懂<em>等温线和等降水量线</em>">Read Weather <em>Between the Lines</em></h1>
+    </header>
+    <div class="wx-studio card">
+      <div class="wx-bar">
+        <div>
+          <h2 data-zh="冷暖交界">Where warm air meets cold air</h2>
+          <p data-zh="模拟气温（°C） · 当地时间 14:00">Simulated air temperature (°C) · 2:00 p.m. local time</p>
+        </div>
+      </div>
+      <div class="wx-workspace">
+        <figure class="wx-map">
+          <div class="wx-map-stage" data-fs>
+            <canvas id="wx-map" tabindex="0" aria-describedby="wx-map-caption wx-help"></canvas>
+          </div>
+          <figcaption id="wx-map-caption" data-zh="看离散的测站读数汇成一条条等温线。点击或拖动白色探针，也可聚焦地图后按方向键。">Watch scattered station readings become lines of equal temperature. Tap or drag the white probe, or focus the map and use the arrow keys.</figcaption>
+        </figure>
+        <div class="wx-panel">
+          <div class="wx-reading">
+            <div><span data-zh="估计气温">Estimated temperature</span><strong id="wx-value">20.0 °C</strong></div>
+            <div><span data-zh="等温线范围">Contour range</span><strong id="wx-bracket"></strong></div>
+          </div>
+          <p id="wx-help" class="wx-guide"></p>
+          <div class="wx-options" id="wx-routes" role="group" aria-describedby="wx-help">
+            <button type="button" class="wx-btn" data-route="free" aria-pressed="true" data-zh="自由移动">Free probe</button>
+            <button type="button" class="wx-btn" data-route="along" aria-pressed="false" data-zh="沿 20 °C 线">Along 20 °C</button>
+            <button type="button" class="wx-btn" data-route="across" aria-pressed="false" data-zh="横穿冷暖交界">Across the boundary</button>
+          </div>
+          <div class="wx-range" id="wx-travel-control" hidden>
+            <label for="wx-travel" data-zh="沿路线移动探针">Move along the route</label>
+            <output for="wx-travel" id="wx-progress" aria-live="off">35%</output>
+            <input type="range" id="wx-travel" min="0" max="100" value="35" aria-describedby="wx-help">
+          </div>
+          <div class="wx-range">
+            <label for="wx-interval" data-zh="等温距">Contour interval</label>
+            <output for="wx-interval" id="wx-step" aria-live="off">4 °C</output>
+            <input type="range" id="wx-interval" min="0" max="2" value="1">
+          </div>
+          <div class="wx-options">
+            <label class="wx-check"><input id="wx-stations" type="checkbox"> <span data-zh="测站读数">Station readings</span></label>
+            <button type="button" class="wx-btn" id="wx-replay" data-zh="重播成图">Replay the reveal</button>
+            <button type="button" class="wx-btn" id="wx-read" data-zh="朗读估计气温">Read the probe estimate</button>
+          </div>
+          <div class="wx-legend">
+            <span><i class="wx-key-dot" aria-hidden="true"></i><span data-zh="测站">Station</span></span>
+            <span><i class="wx-key-line" aria-hidden="true"></i><span data-zh="等温线">Isotherm</span></span>
+            <span><i class="wx-key-arrow" aria-hidden="true">➝</i><span data-zh="升温最快方向">Steepest warming</span></span>
+          </div>
+          <div class="wx-sr" id="wx-probe-status" role="status"></div>
+        </div>
+      </div>
+      <details class="wx-station-grid" id="wx-station-grid" hidden>
+        <summary data-zh="查看测站读数表">View the table of station readings</summary>
+        <div id="wx-station-table"></div>
+      </details>
+    </div>
+    <div class="wx-notes">
+      <article class="wx-note card">
+        <h3 data-zh="读线上的数字">Read the number on the line</h3>
+        <p data-zh-html="亮线上的各处都是 20 °C。<b>等温线</b>连接气温相同的位置。这里的气温都对应同一时刻。">Every point on the bright line is 20 °C. An <b>isotherm</b> connects places with equal temperatures. Here the map shows one moment.</p>
+        <p data-zh-html="相邻两条线的温差叫<b>等温距</b>。在 16 °C 和 20 °C 两线之间，气温通常介于两者之间。缩小等温距会多画几条线。测站读数仍然相同。">The <b>contour interval</b> is the difference between neighboring line values. Between the 16 °C and 20 °C lines, expect a value in that range. A smaller interval draws more lines from the same readings.</p>
+      </article>
+      <article class="wx-note card">
+        <h3 data-zh="再看线有多密">Then look at the spacing</h3>
+        <figure class="wx-spacing">
+          <div class="wx-distance" style="--gap:25%"><span>16 °C</span><span>20 °C</span><span data-zh="20 千米">20 km</span></div>
+          <div class="wx-distance" style="--gap:100%"><span>16 °C</span><span>20 °C</span><span data-zh="80 千米">80 km</span></div>
+          <figcaption data-zh="同样相差 4 °C，两组线却离得不一样远。">Both pairs span 4 °C. The lines in the first pair are closer together.</figcaption>
+        </figure>
+        <p data-zh="第一组每 10 千米平均升温 2 °C。第二组每 10 千米平均升温 0.5 °C。预报员会留意线条密集的区域，寻找冷暖空气的交界。">The first pair averages 2 °C of warming per 10 km. The second averages 0.5 °C. Forecasters look for tight bands to spot boundaries between air masses.</p>
+      </article>
+    </div>
+    <details class="wx-deeper card">
+      <summary data-zh="深入一点 · 最快升温的方向">Go deeper · The steepest warming direction</summary>
+      <p data-zh-html="气温随距离变化的大小和方向可用<b>气温梯度</b>表示。箭头指向升温最快的方向。在等温线平滑处，箭头与等温线垂直。比较线距时，要用同一比例尺和等温距。">The <b>temperature gradient</b> describes how quickly and in which direction temperature increases over distance. The arrow points toward the steepest warming. It meets a smooth isotherm at right angles. Compare spacing at the same map scale and contour interval.</p>
+      <p data-zh="1817 年，亚历山大·冯·洪堡绘出了早期的等温线图。他用线条比较相距很远的地方的平均气温。">In 1817, Alexander von Humboldt published an early map with isotherms. His lines compared average temperatures across faraway places.</p>
+      <p><a href="https://www.noaa.gov/jetstream/surface-temperature-map" data-zh="NOAA JetStream · 地面气温绘图练习">NOAA JetStream · Surface temperature map exercise</a></p>
+      <p><a href="https://blogs.loc.gov/maps/2018/04/the-first-isothermic-world-maps/" data-zh="美国国会图书馆 · 早期等温线图">Library of Congress · Early isotherm maps</a></p>
+    </details>
+  </section>
+
+  <section class="wrap" id="draw" data-nav="Draw a line" data-nav-zh="动手画线">
+    <div class="wx-sketch card">
+      <div class="wx-sketch-main">
+        <h2 data-zh="两颗图钉带动一条线">Two pins move a line</h2>
+        <figure>
+          <div class="wx-paper" id="wx-paper">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M30 24H62 M12 76H88" class="wx-paper-edge"/>
+              <path id="wx-trace" d="M41 24L58 65" class="wx-trace"/>
+              <path id="wx-trace-dash" d="M58 65L61 76" class="wx-trace-dash"/>
+              <path id="wx-reference" d="M46 24L69 76" class="wx-reference"/>
+            </svg>
+            <span class="wx-paper-number" style="--x:30%;--y:24%">16 °C</span>
+            <span class="wx-paper-number" style="--x:62%;--y:24%">24 °C</span>
+            <span class="wx-paper-number" style="--x:12%;--y:76%">14 °C</span>
+            <span class="wx-paper-number" style="--x:88%;--y:76%">22 °C</span>
+            <span class="wx-paper-pin" id="wx-pin-top" aria-hidden="true"></span>
+            <span class="wx-paper-pin" id="wx-pin-bottom" aria-hidden="true"></span>
+            <span class="wx-uncertainty" id="wx-uncertainty-label" data-zh="虚线 · 附近测站较少">Dashes · fewer readings nearby</span>
+          </div>
+          <figcaption data-zh="上方两站相距 40 千米，下方相距 95 千米。金色虚点线是 20 °C 的参考线。">The top stations are 40 km apart. The bottom pair is 95 km apart. The dotted line shows an example at 20 °C.</figcaption>
+        </figure>
+      </div>
+      <div class="wx-sketch-controls">
+        <p data-zh="直接拖动图钉，也可用下方滑块。试着把两颗图钉移到不同位置，再叠加参考线比较。">Drag either pin, or use the sliders. Try different positions, then overlay the example to compare.</p>
+        <div class="wx-range">
+          <label for="wx-top" data-zh="上方图钉">Top pin</label>
+          <output for="wx-top" id="wx-top-value" aria-live="off">18.7 °C</output>
+          <input id="wx-top" type="range" min="0" max="100" value="34">
+        </div>
+        <div class="wx-range">
+          <label for="wx-bottom" data-zh="下方图钉">Bottom pin</label>
+          <output for="wx-bottom" id="wx-bottom-value" aria-live="off">19.2 °C</output>
+          <input id="wx-bottom" type="range" min="0" max="100" value="65">
+        </div>
+        <div class="wx-options">
+          <label class="wx-check"><input id="wx-uncertainty" type="checkbox" checked aria-controls="wx-uncertainty-label"> <span data-zh="标出不确定的一段">Mark the uncertain stretch</span></label>
+          <label class="wx-check"><input id="wx-example" type="checkbox" checked aria-controls="wx-reference"> <span data-zh="显示 20 °C 参考线">Show the 20 °C example</span></label>
+        </div>
+        <div class="wx-sr" id="wx-sketch-status" role="status"></div>
+      </div>
+    </div>
+    <article class="wx-note card wx-full-note">
+      <h3 data-zh="在读数之间做估计">Estimate between readings</h3>
+      <p data-zh-html="根据已知读数估计中间位置的数值，叫<b>插值</b>。这个例子假设两站之间的气温均匀变化。">Estimating a value between known readings is called <b>interpolation</b>. This example assumes that temperature changes steadily between stations.</p>
+        <p data-zh="上方两站分别是 16 °C 和 24 °C。20 °C 正好在中点，离左站 20 千米。下方两站相差 8 °C。从 14 °C 到 20 °C 要升高 6 °C。用 6 ÷ 8 得到四分之三。">The top pair goes from 16 °C to 24 °C. Find 20 °C halfway, 20 km from the cooler station. The bottom pair spans 8 °C. To reach 20 °C from 14 °C, go 6 ÷ 8 of the way. That’s three quarters.</p>
+      <p data-zh="山谷和湖边的气温有时变化很快。测站越少，越难看出这些局部变化。天气制图时，可以结合卫星、雷达等资料。">Real temperatures can shift quickly near a valley or lake. Sparse observations can hide those local changes. Weather maps can draw on other sources, such as satellite or radar data.</p>
+    </article>
+    <details class="wx-deeper card">
+      <summary data-zh="深入一点 · 从两站扩展到整张图">Go deeper · From two stations to a map</summary>
+      <p data-zh="气温图把相邻测站连成小三角形。每个三角形内，制图程序根据三个顶点的读数做估计。随后把相同估计值的位置连成线。">The temperature map groups nearby stations into triangles. Within each triangle, it estimates temperature using the three corner readings. Then it joins points with the same estimated temperature.</p>
+    </details>
+  </section>
+
+  <section class="wrap" id="rain" data-nav="Ian’s rainfall" data-nav-zh="伊恩降水图">
+    <div class="wx-rain card">
+      <div class="wx-rain-title">
+        <h2 data-zh="飓风伊恩留下的雨带">The rain Hurricane Ian left behind</h2>
+        <p class="wx-date" data-zh="累计降水量 · 2022 年 9 月 25 日至 10 月 1 日">Storm-total rainfall · September 25–October 1, 2022</p>
+      </div>
+      <figure class="wx-rain-visual" id="wx-rain-visual" tabindex="-1">
+        <div class="wx-rain-map">
+          <img id="wx-rain-image" src="weather-contour-maps/ian-totals.jpg" width="490" height="640" loading="lazy" alt="NOAA map detail showing bands of Hurricane Ian rainfall across Florida">
+          <div id="wx-band-overlay" aria-hidden="true" hidden></div>
+          <div id="wx-band-peak" aria-hidden="true" hidden></div>
+          <span class="wx-florida" data-zh="佛罗里达州">Florida</span>
+          <div id="wx-gauge-pins"></div>
+        </div>
+        <figcaption class="wx-credit">
+          <span data-zh="黑色曲线带有箭头，标出风暴中心的路径。">The curved black line with arrows traces the storm’s center.</span>
+          <span data-zh="制图：戴维·罗斯，美国国家海洋和大气管理局天气预报中心。美国公有领域。">Map by David Roth, NOAA Weather Prediction Center. U.S. public domain.</span>
+          <a href="https://commons.wikimedia.org/wiki/File:Hurricane_Ian_Maximum_Rainfall_Map.jpg" data-zh="查看完整降水图">View the full rainfall map</a>
+        </figcaption>
+      </figure>
+      <div class="wx-rain-info">
+        <div class="wx-options wx-rain-options">
+          <label class="wx-check"><input type="checkbox" id="wx-gauges" checked aria-controls="wx-gauge-pins wx-gauge-table"> <span data-zh="显示雨量站">Show rain gauges</span></label>
+          <div class="wx-options" id="wx-units" role="group">
+            <button class="wx-btn" type="button" data-unit="in" aria-pressed="true" data-zh="英寸">Inches</button>
+            <button class="wx-btn" type="button" data-unit="mm" aria-pressed="false" data-zh="毫米">Millimeters</button>
+          </div>
+        </div>
+        <div id="wx-gauge-table">
+          <p class="wx-guide" data-zh="试着比较 A 和 D 两站。可点地图标记，也可用下方按钮。地图标出的大致位置供参考。">Compare gauges A and D. Select markers on the map or use the buttons below. Map locations are approximate.</p>
+          <div id="wx-gauge-list" class="wx-gauge-list" role="group"></div>
+          <p id="wx-gauge-detail" class="wx-gauge-detail" aria-live="polite"></p>
+          <p class="wx-guide" data-zh="测站的统计时段可能与地图标注的时段略有不同。">Gauge reports can cover slightly different periods from the map.</p>
+        </div>
+        <div class="wx-rain-key">
+          <h3 data-zh="降水量色带">Rainfall bands</h3>
+          <p class="wx-guide" data-zh="选择范围可用条纹标出雨带。最高一档会圈出格罗夫城附近的雨量站。再次选择可取消标记。">Select a range to stripe its band. The highest range circles the gauge near Grove City. Select again to clear.</p>
+          <ul class="wx-bands" id="wx-bands"></ul>
+          <a class="wx-map-return" href="#wx-rain-visual" data-zh="在地图上查看选中的雨带 ↑">See the selected range on the map ↑</a>
+          <p data-zh-html="地图上的<b>等降水量线</b>连接同一时段内累计降水量相同的位置。色带的边界就画在这些线上。3 到 5 英寸差 2 英寸。10 到 15 英寸却差 5 英寸。">A <b>precipitation contour</b> connects places with the same total over the mapped period. The bands meet at those lines. The legend steps up 2 inches from 3 to 5. From 10 to 15, it steps up 5 inches.</p>
+          <p data-zh="地图用白色留出低于 1 英寸（25.4 毫米）的区域。最高色带从 25 英寸起。格罗夫城附近的最高实测值是 26.95 英寸。">The map leaves rainfall below 1 inch (25.4 mm) unshaded. The highest band starts at 25 inches. The highest gauge reading was 26.95 inches near Grove City.</p>
+        </div>
+        <div class="wx-source-links">
+          <a href="https://www.wpc.ncep.noaa.gov/tropical/rain/ian2022.html" data-zh="NOAA · 伊恩降水图集">NOAA · Ian rainfall maps</a>
+          <a href="https://www.weather.gov/mlb/ian_rainfall_totals" data-zh="美国国家气象局 · 佛州中东部雨量读数">NWS · East-central Florida gauge readings</a>
+          <a href="https://www.nhc.noaa.gov/data/tcr/AL092022_Ian.pdf#page=54" data-zh="美国国家飓风中心 · 伊恩报告图 14">NHC · Ian report, Figure 14</a>
+        </div>
+      </div>
+    </div>
+    <div class="wx-notes">
+      <article class="wx-note card">
+        <h3 data-zh="先看日期，再看颜色">Read the date before the colors</h3>
+        <p data-zh="气温图显示某一时刻的冷暖。伊恩降水图把几天的雨量加在一起。第一天降雨 30 毫米。第二天又下了 20 毫米。两天累计就是 50 毫米。">The temperature map shows one moment. Ian’s map adds rain over several days. Say 30 mm falls on the first day and 20 mm the next. The two-day total is 50 mm.</p>
+        <p data-zh="累计降水图帮助预报员回顾暴雨落区。要了解当前的洪水风险，请查看当地预警。遇到积水路段，要绕行，切勿涉水。">Rainfall totals help forecasters review where the heaviest rain fell. For current flood risk, check local warnings. Turn back at flooded roads and paths.</p>
+        <p class="wx-source-links"><a href="https://www.weather.gov/safety/flood-during" data-zh="美国国家气象局 · 洪水避险">NWS · Flood safety</a></p>
+        <p class="wx-source-links"><a href="../earth/weather.html" data-lab-link data-zh="天气系统">Weather systems</a><a href="climate-regions.html" data-lab-link data-zh="气候类型">Climate regions</a><a href="landforms.html" data-lab-link data-zh="地形等高线">Elevation contours</a></p>
+      </article>
+      <article class="wx-note card">
+        <h3 data-zh="地图背后的观测员">The observers behind the map</h3>
+        <p data-zh="罗斯用 9,133 个地点的雨量数据绘成了伊恩降水图。廖捷等人则整理了中国 219 个测站的资料。资料覆盖 1991 至 2020 年，可用于研究长期气候。">Roth’s Ian analysis used data from 9,133 sites. In China, Jie Liao and colleagues compiled records from 219 stations. Their 1991–2020 dataset helps scientists study long-term climate patterns.</p>
+        <p class="wx-source-links"><a id="wx-climate-source" href="https://geodoi.ac.cn/WebEn/geodoi.aspx?Id=3187" data-zh="中国 219 个测站的气候资料">Climate records from 219 Chinese stations</a></p>
+        <figure class="wx-photo">
+          <img id="wx-ian-photo" src="weather-contour-maps/ian-from-orbit.jpg" width="1279" height="718" loading="lazy" alt="Hurricane Ian’s white cloud bands curl around its eye below the space station">
+          <figcaption data-zh="2022 年 9 月 28 日，国际空间站拍下了接近佛罗里达州的伊恩。图中可见云带环绕风眼。">Ian nears Florida on September 28, 2022. Cloud bands curl around the eye in this International Space Station photo.</figcaption>
+          <a href="https://www.nasa.gov/image-article/hurricane-ian-approaches-west-coast-of-florida/" data-zh="照片来源：NASA · ISS067-E-382116">Photo by NASA · ISS067-E-382116</a>
+        </figure>
+      </article>
+    </div>
+    <details class="wx-deeper card">
+      <summary data-zh="深入一点 · 其他天气地图">Go deeper · More ways to map weather</summary>
+      <p data-zh="天气图也可以用等值线表示气压。英国气象局的视频演示了如何读懂这样的天气形势图。">Weather charts also use lines of equal air pressure. In this video, a Met Office forecaster walks through a chart.</p>
+      <p class="wx-source-links"><a href="https://www.youtube.com/watch?v=RVBhb1cahNM" data-zh="英国气象局 · 怎样读天气形势图（英语视频）">Met Office · How to read a synoptic weather chart (English video)</a></p>
+    </details>
+  </section>
+
+  <section class="wrap" id="quiz" data-nav="Quiz" data-nav-zh="测验">
+    <div class="wx-quiz card">
+      <h2 data-zh="天气地图小测验">Weather map quiz</h2>
+      <p data-zh="想回顾一下？这里有八道题和逐题解析。">Try eight questions if you’d like to review. Each answer comes with an explanation.</p>
+      <div id="wx-quiz"></div>
+    </div>
+  </section>
+</main>
+<div id="lab-footer"></div>
+<script src="weather-contour-maps/map.js"></script>
+<script src="weather-contour-maps/lesson.js"></script>
+</body>
+</html>
