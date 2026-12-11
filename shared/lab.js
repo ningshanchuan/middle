@@ -21,6 +21,9 @@
     if (base && !window.LabPlaces){ const s = document.createElement('script'); s.src = base + 'placenames.js'; document.head.appendChild(s); }
     // 📍 place links + lesson maps (places.js decides itself whether the page needs them: body[data-subject] or .lab-atlas)
     if (base && !window.LabGaz){ const s = document.createElement('script'); s.src = base + 'places.js'; document.head.appendChild(s); }
+    // web fonts: most pages link Fredoka + Nunito in <head>; add the same stylesheet where a page lacks it,
+    // so English text never falls back to a CJK font (which draws ’ “ ” full-width). Script-inserted: never blocks rendering.
+    if (!document.querySelector('link[href*="fonts.googleapis.com"][href*="Nunito"]')){ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap'; document.head.appendChild(l); }
   } catch(e){}
   const $ = Lab.$ = (s, r=document) => r.querySelector(s);
   const $$ = Lab.$$ = (s, r=document) => Array.from(r.querySelectorAll(s));
