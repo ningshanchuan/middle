@@ -272,7 +272,8 @@ window.LAB_CATALOG = [
    {id:'rounding-measurement', std:'人教七上 第二章 有理数的运算：近似数', en:'How Many Digits Should You Keep?', zh:'近似数：该保留几位', d:{en:'Locate a reading between adjacent rounded values; round at a named place value.',zh:'近似数：该保留几位'}},
    {id:'rational-irrational-operations', std:'人教七下 实数 · 八下 二次根式运算的推理应用', en:'When Do Irrational Numbers Make a Rational Result?', zh:'哪些无理数运算会得到有理数', d:{en:'Classify exact results; explain why rational numbers are closed under addition and multiplication.',zh:'哪些无理数运算会得到有理数'}},
    {id:'compare-growth-models', std:'人教九上 二次函数及数据分析的应用拓展', en:'Three Curves, One Messy Data Set', zh:'同一组有波动的数据，怎样选模型', d:{en:'Distinguish constant difference, second difference and multiplier; compare plausible functions on a shared domain.',zh:'同一组有波动的数据，怎样选模型'}},
-   {id:'fraction-decimal-workbench', std:'人教七上 第2章 有理数的运算；分数与小数的运算和估算', en:'One Recipe, Two Ways to Measure', zh:'同一份配方，分数和小数都能算', d:{en:'Read fraction and decimal marks on one scale; convert between familiar terminating decimals and fractions.',zh:'同一份配方，分数和小数都能算'}}
+   {id:'fraction-decimal-workbench', std:'人教七上 第2章 有理数的运算；分数与小数的运算和估算', en:'One Recipe, Two Ways to Measure', zh:'同一份配方，分数和小数都能算', d:{en:'Read fraction and decimal marks on one scale; convert between familiar terminating decimals and fractions.',zh:'同一份配方，分数和小数都能算'}},
+   {id:'recursive-explicit-patterns', std:'人教七上 第3章 代数式：用字母表示规律；一次与指数关系的衔接', en:'Grow the Pattern or Jump to Step 100', zh:'逐步长大，还是一步找到第100项', d:{en:'Define the first term and the step index; build a fixed-addition pattern tile by tile.',zh:'逐步长大，还是一步找到第100项'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
@@ -375,7 +376,10 @@ window.LAB_CATALOG = [
    {id:'thematic-map-overlays', std:'人教七上 第二章 地图：地图的选择与使用 · 校园空间跨学科活动的迁移', en:'Layer Maps to Choose a Site', zh:'叠加专题地图，怎样选地点', d:{en:'Read the legend and scale of each layer; place layers on a common map.',zh:'叠加专题地图，怎样选地点'}},
    {id:'weather-contour-maps', std:'人教七上 第四章 天气与气候：气温、降水的分布', en:'Read Weather Between the Lines', zh:'读懂等温线和等降水量线', d:{en:'Read units and contour intervals; identify equal-value lines across a station map.',zh:'读懂等温线和等降水量线'}},
    {id:'us-agricultural-belts', std:'人教七下 第十章 美国：农业地区专业化', en:'Why Crops Cluster Across the United States', zh:'美国农业带为什么集中分布', d:{en:'Locate major corn, wheat and cotton concentrations; read harvested area and a shared legend.',zh:'美国农业带为什么集中分布'}},
-   {id:'african-cultural-evidence', std:'人教地理 七上 居民与文化；七下 撒哈拉以南非洲及区域文化应用', en:'Two African Places, Many Cultural Clues', zh:'从两个地方读懂非洲文化的多样性', d:{en:'Distinguish an ethnic identity from a religious affiliation; locate asante and swahili examples in west and east africa.',zh:'从两个地方读懂非洲文化的多样性'}}
+   {id:'african-cultural-evidence', std:'人教地理 七上 居民与文化；七下 撒哈拉以南非洲及区域文化应用', en:'Two African Places, Many Cultural Clues', zh:'从两个地方读懂非洲文化的多样性', d:{en:'Distinguish an ethnic identity from a religious affiliation; locate asante and swahili examples in west and east africa.',zh:'从两个地方读懂非洲文化的多样性'}},
+   {id:'australian-fauna-isolation', std:'人教地理 七下 第9章 澳大利亚：独特的自然环境与生物', en:'Why Australian Animals Live Where They Do', zh:'澳大利亚的动物为什么住在这些地方', d:{en:'Locate Australia and its major habitat zones; read recorded occurrences for three native animals.',zh:'澳大利亚的动物为什么住在这些地方'}},
+   {id:'europe-dairy-land-use', std:'人教地理 七下 第9章 欧洲西部：海洋性气候与畜牧业', en:'Follow Milk From Pasture to Market', zh:'追踪西欧牧场的牛奶怎样到市场', d:{en:'Read annual rainfall and temperature for a pasture district; explain how growing conditions can support grass production.',zh:'追踪西欧牧场的牛奶怎样到市场'}},
+   {id:'lake-basin-types', std:'人教地理 八上 地形、气候、河流与湖泊：湖盆及流域', en:'Three Lakes, Three Ways to Make a Basin', zh:'三座湖，三种湖盆成因', d:{en:'Read a lake’s shape from a map and a profile; compare volcanic, tectonic and glacial origins.',zh:'三座湖，三种湖盆成因'}}
  ]},
  { id:'ela', icon:'📖', color:'#7a4cc2', en:'English Language Arts', zh:'英语语言艺术',
    blurb:{en:'Reading stories and nonfiction, writing arguments and narratives, grammar, vocabulary and media literacy (Georgia ELA, grades 6–8).',zh:'阅读文学与非虚构文本，写议论文和记叙文，语法、词汇与媒介素养（佐治亚州 ELA，6–8 年级）。'},
@@ -506,7 +510,8 @@ window.LAB_CATALOG = [
    {id:'yw-speech-studio', std:'统编八下 第四单元 活动·探究：学习、撰写与演讲', en:'Write and Deliver a Short Speech', zh:'写一篇说给人听的演讲稿', d:{en:'State a purpose for a defined audience; arrange a hook, main point and supporting example.',zh:'写一篇说给人听的演讲稿'}},
    {id:'yw-source-based-biography', std:'统编语文 八上 第二单元 回忆与传记：学写传记', en:'Build a Biography From Dated Evidence', zh:'用有日期的证据写一篇小传', d:{en:'Distinguish biography, memoir and a timeline; select facts from several records.',zh:'用有日期的证据写一篇小传'}},
    {id:'yw-reading-response', std:'统编语文 八下 第三单元 写作：学写读后感', en:'Write From One Line You Kept Thinking About', zh:'抓住一句话，写出自己的读后感', d:{en:'Distinguish a reading response from a plot summary; choose a short textual detail that matters.',zh:'抓住一句话，写出自己的读后感'}},
-   {id:'yw-travelogue-route', std:'统编语文 八下 第五单元 写作：学写游记', en:'Write a Journey One View at a Time', zh:'沿着路线换视角：学写游记', d:{en:'Select meaningful stops from a journey; move the viewpoint between near and far details.',zh:'沿着路线换视角：学写游记'}}
+   {id:'yw-travelogue-route', std:'统编语文 八下 第五单元 写作：学写游记', en:'Write a Journey One View at a Time', zh:'沿着路线换视角：学写游记', d:{en:'Select meaningful stops from a journey; move the viewpoint between near and far details.',zh:'沿着路线换视角：学写游记'}},
+   {id:'yw-paragraph-cohesion', std:'统编语文 八上 第四单元 写作：语言要连贯', en:'Give Each Paragraph a Handoff', zh:'让上下段接得自然', d:{en:'Identify the work each paragraph does; track old and new information across a join.',zh:'让上下段接得自然'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
