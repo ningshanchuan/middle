@@ -239,7 +239,8 @@ window.LAB_CATALOG = [
    {id:'surface-area-gas-rate', std:'人教九上 碳和碳的氧化物：二氧化碳实验与反应速率的变量控制', en:'Same Mass, Different Bubble Speed', zh:'质量相同，冒泡快慢不同', d:{en:'Hold reactant masses and temperature constant; compare exposed area at fixed solid mass.',zh:'质量相同，冒泡快慢不同'}},
    {id:'precipitate-ion-ledger', std:'人教九下 盐和化肥：复分解与沉淀；净离子表示为拓展', en:'The Ions That Stay in the Water', zh:'哪些离子还留在水里', d:{en:'Read the ions initially present; distinguish dissolved ions and solid product.',zh:'哪些离子还留在水里'}},
    {id:'filter-rinse-recovery', std:'人教九下 第十单元《常见的酸、碱、盐》，粗盐提纯实验的回收率延伸', en:'Recover the Salt Left in the Filter', zh:'回收滤渣间留下的食盐溶液', d:{en:'Identify the solid residue and desired filtrate; recognize the solution retained between residue grains.',zh:'回收滤渣间留下的食盐溶液'}},
-   {id:'oxide-acid-excess-evidence', std:'人教九下 常见酸的化学性质，酸与金属氧化物的反应', en:'Black Grains in a Blue Solution', zh:'黑色粉末留下时，蓝色从哪里来', d:{en:'Compare an oxide in water and in acid; read the color of the liquid separately from the solid.',zh:'黑色粉末留下时，蓝色从哪里来'}}
+   {id:'oxide-acid-excess-evidence', std:'人教九下 常见酸的化学性质，酸与金属氧化物的反应', en:'Black Grains in a Blue Solution', zh:'黑色粉末留下时，蓝色从哪里来', d:{en:'Compare an oxide in water and in acid; read the color of the liquid separately from the solid.',zh:'黑色粉末留下时，蓝色从哪里来'}},
+   {id:'hydroxide-colour-controls', std:'人教化学九下 常见的酸和碱，学生必做实验中碱与盐的作用', en:'One Base, Three Salt Solutions', zh:'同一种碱遇到三种盐', d:{en:'Distinguish starting solution colour from a solid; keep the anion and base fixed.',zh:'同一种碱遇到三种盐'}}
  ]},
  { id:'math', icon:'📐', color:'#3b6fd6', en:'Math', zh:'数学',
    blurb:{en:'Animated, intuition-first explanations of every middle-school math topic (Georgia K-12 Mathematics Standards, 2021).',zh:'用动画讲清每个初中数学知识点背后的“为什么”。'},
@@ -404,7 +405,8 @@ window.LAB_CATALOG = [
    {id:'palace-crates-photo-chronology', std:'统编历史八上 中华民族的抗日战争，历史图像取证', en:'Following Museum Crates Through Photographs', zh:'从三张木箱照片追踪故宫文物南迁', d:{en:'Place the 1933 removal in context; distinguish transfer batches from destinations.',zh:'从三张木箱照片追踪故宫文物南迁'}},
    {id:'highland-barley-sowing-windows', std:'人教地理八下 青藏地区的自然特征与农业', en:'Two Valleys and a Barley Calendar', zh:'两处河谷，青稞何时下种', d:{en:'Locate a valley floor in an oblique view; compare two named production zones.',zh:'两处河谷，青稞何时下种'}},
    {id:'parcel-volume-per-person', std:'统编历史八下 社会生活的变化；统计图表解读', en:'What a Parcel Count Can Tell Us', zh:'快递多了，能从统计图读出什么', d:{en:'Identify a consistent service series; separate express items from all postal deliveries.',zh:'快递多了，能从统计图读出什么'}},
-   {id:'lychee-cold-chain-handoffs', std:'人教地理八上 交通运输与农业', en:'A Lychee’s Journey from Orchard to Shelf', zh:'荔枝从果园到货架，时间花在哪里', d:{en:'Locate the orchard and receiving market; separate first-mile transport from long-haul transport.',zh:'荔枝从果园到货架，时间花在哪里'}}
+   {id:'lychee-cold-chain-handoffs', std:'人教地理八上 交通运输与农业', en:'A Lychee’s Journey from Orchard to Shelf', zh:'荔枝从果园到货架，时间花在哪里', d:{en:'Locate the orchard and receiving market; separate first-mile transport from long-haul transport.',zh:'荔枝从果园到货架，时间花在哪里'}},
+   {id:'qin-two-measure-inscriptions', std:'统编中国历史七上 战国时期的社会变革与秦统一中国', en:'Two Dates on One Measuring Cup', zh:'一件方升为何有两段年代', d:{en:'Locate the early inscription on the vessel; read the museum’s date for the capacity standard.',zh:'一件方升为何有两段年代'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -668,7 +670,10 @@ window.LAB_CATALOG = [
    {id:'yw-dive-report-time', std:'统编语文八上 新闻阅读《“飞天”凌空——跳水姑娘吕伟夺魁记》', en:'How a Sports Feature Slows a Dive', zh:'把《“飞天”凌空》的一跳读慢', d:{en:'Distinguish event duration from reading time; order the movement verbs.',zh:'把《“飞天”凌空》的一跳读慢'}},
    {id:'yw-curie-quoted-memory', std:'统编语文八上 回忆与传记《美丽的颜色》', en:'Whose Memory Lights the Shed', zh:'《美丽的颜色》里有几种声音', d:{en:'Identify the biographer; locate a first-person recollection.',zh:'《美丽的颜色》里有几种声音'}},
    {id:'yw-tang-absent-figures', std:'统编语文九上 整本书阅读《唐诗三百首》', en:'Finding People in Three Tang Landscapes', zh:'在《唐诗三百首》里循声寻人', d:{en:'Navigate a form-based contents list; read 鹿柴、江雪 and 寻隐者不遇 in full.',zh:'在《唐诗三百首》里循声寻人'}},
-   {id:'yw-fable-expansion-fidelity', std:'统编语文九下 学习扩写（已出版旧版），回用七上《蚊子和狮子》', en:'Expand a Fable Without Changing Its Ending', zh:'给《蚊子和狮子》添一小段', d:{en:'Extract fixed events from a source; choose a plausible narrative gap.',zh:'给《蚊子和狮子》添一小段'}}
+   {id:'yw-fable-expansion-fidelity', std:'统编语文九下 学习扩写（已出版旧版），回用七上《蚊子和狮子》', en:'Expand a Fable Without Changing Its Ending', zh:'给《蚊子和狮子》添一小段', d:{en:'Extract fixed events from a source; choose a plausible narrative gap.',zh:'给《蚊子和狮子》添一小段'}},
+   {id:'yw-mencius-three-arguments', std:'统编语文八上《孟子》三章，阅读综合实践', en:'Three Ways Mencius Reaches a Conclusion', zh:'《孟子》三章，结论从哪里来', d:{en:'Identify the opening ranking in 得道多助，失道寡助; connect the two cases to different comparisons.',zh:'《孟子》三章，结论从哪里来'}},
+   {id:'yw-asimov-two-questions', std:'统编语文八下《阿西莫夫短文两篇》与说明的顺序', en:'Two Dinosaur Stories, Two Different Questions', zh:'读阿西莫夫，恐龙线索通向哪两个问题', d:{en:'Separate distribution from extinction; trace the antarctic fossil announcement.',zh:'读阿西莫夫，恐龙线索通向哪两个问题'}},
+   {id:'yw-lyric-distance-drafts', std:'统编语文七下 写作·学习抒情，联系《土地的誓言》', en:'Three Ways to Miss a Place', zh:'同一个旧院子，写出三种思念', d:{en:'Mark a direct statement of emotion; trace repeated sensory details.',zh:'同一个旧院子，写出三种思念'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
