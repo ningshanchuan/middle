@@ -111,7 +111,8 @@ window.LAB_CATALOG = [
    {id:'glacial-trace-maps', std:'义务教育地理 七上 陆地地形与海陆变迁；地貌与环境演变拓展', en:'Find the Ice That Left the Land', zh:'看岩石线索，找消失的冰川', d:{en:'Recognize glacial striations in a photograph; compare groove orientation with mapped ice-flow indicators.',zh:'看岩石线索，找消失的冰川'}},
    {id:'reservoir-sediment-budget', std:'人教八上 地理 第二章 河流；跨学科实践 输沙与河流地貌', en:'Follow Sand Stored Behind a Dam', zh:'追踪水库拦下并释放的泥沙', d:{en:'Identify the river, reservoir and river mouth; explain why slowed water can deposit sediment.',zh:'追踪水库拦下并释放的泥沙'}},
    {id:'varved-lake-records', std:'人教七上 地理 天气和气候；地貌和古环境记录的拓展', en:'Count the Years in a Stripe of Mud', zh:'在湖底泥层里数年份', d:{en:'Recognize a paired layer in a photographed lake core; match deposits to seasonal processes in the studied lake.',zh:'在湖底泥层里数年份'}},
-   {id:'interlake-pollen-evidence', std:'人教七下 人地关系、气候证据拓展；长白山对比案例', en:'Two Lakes Remember the Forest', zh:'两座湖留下的森林记忆', d:{en:'Relate fossil pollen to nearby vegetation; read a pollen percentage and its age band.',zh:'两座湖留下的森林记忆'}}
+   {id:'interlake-pollen-evidence', std:'人教七下 人地关系、气候证据拓展；长白山对比案例', en:'Two Lakes Remember the Forest', zh:'两座湖留下的森林记忆', d:{en:'Relate fossil pollen to nearby vegetation; read a pollen percentage and its age band.',zh:'两座湖留下的森林记忆'}},
+   {id:'seismic-station-triangulation', std:'人教七上 地理 地形变化与板块运动；物理 波的传播测量应用', en:'Three Stations Locate One Earthquake', zh:'三个地震台怎样定位一次地震', d:{en:'Identify first P and S arrivals; relate the arrival-time difference to distance.',zh:'三个地震台怎样定位一次地震'}}
  ]},
  { id:'astronomy', icon:'🪐', color:'#5b5bd6', en:'Astronomy', zh:'天文',
    blurb:{en:'The solar system, stars, galaxies, Moon phases, eclipses and seasons.',zh:'太阳系、恒星、星系、月相、日月食与四季。'},
@@ -194,7 +195,8 @@ window.LAB_CATALOG = [
    {id:'spring-layout-stiffness', std:'人教八下 力：弹力和弹簧测力计；组合弹簧拓展', en:'Same Springs, Different Stretch', zh:'同样两根弹簧，不同的伸长', d:{en:'Read extension relative to the unloaded length; measure the force per unit extension of one spring.',zh:'同样两根弹簧，不同的伸长'}},
    {id:'sliding-friction-fair-test', std:'人教八下 运动和力：滑动摩擦力；2022物理课标4.2.2学生必做实验', en:'The Sled That Pulls Back', zh:'拖动木块，测出滑动摩擦力', d:{en:'Separate the starting peak from the sliding plateau; identify steady speed from equal time marks.',zh:'拖动木块，测出滑动摩擦力'}},
    {id:'reflection-coplanarity-lab', std:'人教八上 光现象：光的反射；2022物理课标4.2.6学生必做实验', en:'The Ray That Vanishes from the Screen', zh:'从光屏上消失的反射光', d:{en:'Locate the incident point and its normal; measure both angles from the normal.',zh:'从光屏上消失的反射光'}},
-   {id:'calorimeter-cup-correction', std:'人教九上 内能与比热容：混合实验、热平衡和量热器修正拓展', en:'The Cup Takes Some of the Heat', zh:'杯子也分走了一些热量', d:{en:'Identify the initial temperature of the cup; follow energy into water and cup.',zh:'杯子也分走了一些热量'}}
+   {id:'calorimeter-cup-correction', std:'人教九上 内能与比热容：混合实验、热平衡和量热器修正拓展', en:'The Cup Takes Some of the Heat', zh:'杯子也分走了一些热量', d:{en:'Identify the initial temperature of the cup; follow energy into water and cup.',zh:'杯子也分走了一些热量'}},
+   {id:'battery-voltage-under-load', std:'人教九上 电压、电阻和欧姆定律：电源非理想特性拓展', en:'A Battery’s Voltage Dips Under Load', zh:'一接用电器，电池电压就下降', d:{en:'Distinguish open-circuit voltage from terminal voltage; read the same source under two loads.',zh:'一接用电器，电池电压就下降'}}
  ]},
  { id:'chemistry', icon:'⚗️', color:'#c23b7a', en:'Chemistry', zh:'化学',
    blurb:{en:'Atoms, the periodic table, states of matter and chemical reactions.',zh:'原子、元素周期表、物质状态与化学反应。'},
@@ -376,7 +378,8 @@ window.LAB_CATALOG = [
    {id:'song-urban-everyday', std:'统编中国历史 七下 辽宋夏金元时期：宋代城市经济与社会生活', en:'Walk a Song Marketplace Through Two Sources', zh:'用两份史料走进宋代市集', d:{en:'Locate the Northern Song capital in time and place; identify work and exchange clues in a period image.',zh:'用两份史料走进宋代市集'}},
    {id:'placename-map-evidence', std:'人教八下 地理 跨学科主题学习：认识地名的由来和演变', en:'Read Two Names on Maps of the Same City', zh:'在两幅旧地图上辨认同一座城', d:{en:'Find two persistent landmarks on separate maps; read date, publisher and title from the catalog records.',zh:'在两幅旧地图上辨认同一座城'}},
    {id:'ming-qing-silk-workshop', std:'统编中国历史 七下 明清时期经济的发展；手工业和史料实证', en:'From Silk Thread to a Qing Textile', zh:'从丝线到清代织物', d:{en:'Identify a silk-making stage through tools visible in a dated image; explain the difference between reeling and weaving.',zh:'从丝线到清代织物'}},
-   {id:'festival-historical-records', std:'统编七下 宋元时期的都市和文化；明清物质文化延伸', en:'Two Cities Under a Mid-Autumn Moon', zh:'两座城的中秋月', d:{en:'Place two urban records and one later object in time; identify a practice each source supports.',zh:'两座城的中秋月'}}
+   {id:'festival-historical-records', std:'统编七下 宋元时期的都市和文化；明清物质文化延伸', en:'Two Cities Under a Mid-Autumn Moon', zh:'两座城的中秋月', d:{en:'Place two urban records and one later object in time; identify a practice each source supports.',zh:'两座城的中秋月'}},
+   {id:'han-postal-slip-records', std:'统编七上 秦汉时期：丝绸之路与中外交流；出土文书证据拓展', en:'A Letter on the Han Relay Road', zh:'沿着汉简追踪一封驿路书信', d:{en:'Identify a wooden slip as a record; read a supplied modern-language gloss.',zh:'沿着汉简追踪一封驿路书信'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -537,7 +540,8 @@ window.LAB_CATALOG = [
    {id:'kenya-nigeria-independence', std:'统编世界历史 九下 战后亚非拉的新发展 · 民族独立个案', en:'Two Paths to Independence', zh:'肯尼亚与尼日利亚：两条独立之路', d:{en:'Place Kenya and Nigeria on an Africa map; arrange dated events in each timeline.',zh:'肯尼亚与尼日利亚：两条独立之路'}},
    {id:'medieval-university-towns', std:'统编世界历史 九上 中古时期的欧洲：城市和大学的兴起', en:'How a Medieval Town Became a University Town', zh:'中世纪的城市怎样长出一所大学', d:{en:'Locate medieval Bologna on a trade and travel map; explain why students and teachers gathered.',zh:'中世纪的城市怎样长出一所大学'}},
    {id:'salt-march-sources', std:'统编世界历史 九下 亚非拉民族民主运动：印度的非暴力不合作运动；册次以在用目录为据', en:'Follow the Salt March Through Two Records', zh:'沿着地图和档案读懂食盐进军', d:{en:'Locate the route from Sabarmati to Dandi; explain the everyday significance of salt.',zh:'沿着地图和档案读懂食盐进军'}},
-   {id:'charkha-hand-spinning-records', std:'统编九下 殖民地人民的反抗斗争：印度非暴力不合作运动史料拓展', en:'A Spinning Wheel in a Cloth Workshop', zh:'从一架纺车读懂手工纺织', d:{en:'Identify the wheel’s parts from an artifact; trace fiber to thread to cloth.',zh:'从一架纺车读懂手工纺织'}}
+   {id:'charkha-hand-spinning-records', std:'统编九下 殖民地人民的反抗斗争：印度非暴力不合作运动史料拓展', en:'A Spinning Wheel in a Cloth Workshop', zh:'从一架纺车读懂手工纺织', d:{en:'Identify the wheel’s parts from an artifact; trace fiber to thread to cloth.',zh:'从一架纺车读懂手工纺织'}},
+   {id:'first-domestication-evidence', std:'统编九上 古代亚非文明；农业与早期定居的考古证据拓展', en:'What One Broken Wheat Ear Can Tell Us', zh:'一截断穗能告诉我们什么', d:{en:'Distinguish a grain from the part that held it; compare wild and domesticated break patterns.',zh:'一截断穗能告诉我们什么'}}
  ]},
  { id:'economics', icon:'💰', color:'#15803d', en:'Economics & Personal Finance', zh:'经济与个人理财',
    blurb:{en:'Choices, markets, trade and money skills (Georgia SS6E / SS7E).',zh:'选择、市场、贸易与理财技能（佐治亚州 SS6E / SS7E）。'},
@@ -716,7 +720,8 @@ window.LAB_CATALOG = [
    {id:'motion-dance', std:'Enrichment · 课外拓展（艺术 舞蹈；信息科技 人工智能应用）', en:'Motion Capture Dance: Your Body Is the Controller', zh:'动作捕捉舞蹈：用身体来控制', d:{en:'Understand how motion capture turns body movement into data (joints and skeletons) for films, games and sports; dance with a skeleton avatar that copies your moves (camera optional).',zh:'动作捕捉舞蹈：用身体来控制'}},
    {id:'ai-short-drama', std:'Enrichment · 课外拓展（艺术 影视：编剧、分镜与剪辑；信息科技 人工智能与媒体素养）', en:'Make an AI Short Drama: From Hook to Final Cut', zh:'AI短剧工作坊：从开头钩子到成片', d:{en:'Plan a one-minute vertical short drama with a 3-second hook, rising tension and a cliffhanger; turn a script into a storyboard with shot types (close-up, wide, over-the-shoulder).',zh:'AI短剧工作坊：从开头钩子到成片'}},
    {id:'exhibition-label-studio', std:'义务教育艺术 美术：策划小型展览、展示与评述', en:'Write the Labels That Guide an Exhibition', zh:'给三件展品写一条参观路线', d:{en:'Select an exhibition theme that connects three objects; organize objects into a route with a purpose.',zh:'给三件展品写一条参观路线'}},
-   {id:'frame-by-frame-motion', std:'艺术 第四学段 影视与数字媒体：动画表现与创作', en:'Make a Drawing Take a Step', zh:'让一幅画迈出一步', d:{en:'Distinguish successive drawings from separate camera shots; use key poses to establish a clear movement.',zh:'让一幅画迈出一步'}}
+   {id:'frame-by-frame-motion', std:'艺术 第四学段 影视与数字媒体：动画表现与创作', en:'Make a Drawing Take a Step', zh:'让一幅画迈出一步', d:{en:'Distinguish successive drawings from separate camera shots; use key poses to establish a clear movement.',zh:'让一幅画迈出一步'}},
+   {id:'audio-description-storyboards', std:'义务教育艺术 第四学段 影视（含数字媒体艺术）：分镜、创作与无障碍表达拓展', en:'Tell What the Camera Shows', zh:'把镜头里的动作说出来', d:{en:'Identify story-critical visual information; describe an action with precise language.',zh:'把镜头里的动作说出来'}}
  ]}
 ];
 /* Topics flagged soon:1 are not built yet: the hub shows them as greyed "coming soon" cards,
