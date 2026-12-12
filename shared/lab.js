@@ -47,7 +47,8 @@
     q:{en:'Question {n} of {t}',zh:'第 {n} 题 / 共 {t} 题'}, right:{en:'✅ Correct!',zh:'✅ 答对了！'}, wrong:{en:'❌ Not quite. Answer: ',zh:'❌ 不对，正确答案：'},
     nextQ:{en:'Next question ▶',zh:'下一题 ▶'}, done:{en:'🎉 Finished! You got {s} of {t} right.',zh:'🎉 完成！你答对了 {s} / {t} 题。'}, again:{en:'Play again ↺',zh:'再来一轮 ↺'},
     sortGood:{en:'✅ Correct!',zh:'✅ 正确！'}, sortBad:{en:'❌ Try again!',zh:'❌ 再想想！'}, sortDone:{en:'🎉 All sorted! Mistakes: {m}',zh:'🎉 全部分对了！出错次数：{m}'}, reset:{en:'Play again',zh:'再玩一次'},
-    theme:{en:'Toggle dark mode',zh:'切换深色模式'}, listen:{en:'🔊 Read aloud',zh:'🔊 朗读'}, need3d:{en:'⚠️ The 3D scene needs an internet connection to load.',zh:'⚠️ 3D 场景需要联网才能加载。'},
+    theme:{en:'Toggle dark mode',zh:'切换深色模式'}, voice:{en:'Read-aloud voice',zh:'朗读声音'},
+    listen:{en:'🔊 Read aloud',zh:'🔊 朗读'}, need3d:{en:'⚠️ The 3D scene needs an internet connection to load.',zh:'⚠️ 3D 场景需要联网才能加载。'},
     basic:{en:'🙂 Basic',zh:'🙂 基础'}, adv:{en:'🚀 Advanced',zh:'🚀 进阶'}, advTip:{en:'Advanced: more controls, real numbers and the science behind it',zh:'进阶：更多可调参数、真实数据和背后的原理'}
   };
   Lab.UI = UI;
@@ -80,11 +81,24 @@
   /* ---------- catalog helpers ---------- */
   const cat = window.LAB_CATALOG || [];
   Lab.subject = null; Lab.topic = null;
+  // Compare WCAG contrast against each catalog fill (#rrggbb) in linear sRGB.
+  function brandInk(hex){
+    const [r,g,b] = hex.slice(1).match(/../g).map(pair => {
+      const c = parseInt(pair, 16) / 255;
+      return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+    });
+    const l = .2126*r + .7152*g + .0722*b;
+    return (l + .05) / .05 >= 1.05 / (l + .05) ? '#000' : '#fff';
+  }
   function findTopic(){
     const sid = document.body.dataset.subject, tid = document.body.dataset.topic;
     Lab.subject = cat.find(s => s.id === sid) || null;
     if (Lab.subject) Lab.topic = Lab.subject.topics.find(t => t.id === tid) || null;
-    if (Lab.subject) document.documentElement.style.setProperty('--brand', Lab.subject.color);
+    if (Lab.subject){
+      const style = document.documentElement.style;
+      style.setProperty('--brand', Lab.subject.color);
+      style.setProperty('--subject-ink', brandInk(Lab.subject.color));
+    }
     if (Lab.subject && Lab.topic){ try { const k = Lab.subject.id + '/' + Lab.topic.id, a = JSON.parse(store.get('labSeen') || '[]'); if (!a.includes(k)){ a.push(k); store.set('labSeen', JSON.stringify(a)); } } catch(e){} }   // hub shows ✓ on visited lessons
   }
   const withLang = href => href + (href.includes('?') ? '&' : '?') + 'lang=' + Lab.lang;
@@ -99,8 +113,8 @@
       ${S ? `<div class="crumb">/ <a href="../index.html#${S.id}" data-lab-link>${S.icon} <span data-zh="${S.zh}">${S.en}</span></a>${T ? `<span class="t">/ <span data-zh="${T.zh}">${T.en}</span></span>` : ''}</div>` : ''}
       <div class="links">${navLinks}</div>
       <div class="seg lab-lang ${navLinks ? '' : 'spacer'}"><button data-lang="en">EN</button><button data-lang="zh">中文</button></div>
-      <button class="icon-btn lab-voice" title="Read-aloud voice / 朗读声音" aria-label="Read-aloud voice">🔊</button>
-      <button class="icon-btn lab-theme" title="${UI.theme.en}" aria-label="${UI.theme.en}">🌓</button>
+      <button class="icon-btn lab-voice">🔊</button>
+      <button class="icon-btn lab-theme">🌓</button>
     </div></nav>`;
     $$('.lab-lang button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
     const vb = $('.lab-voice'); if (vb){ vb.onclick = () => Lab.voicePanel(); if (!window.speechSynthesis && !REC_LANGS.includes(Lab.lang)) vb.hidden = true; }
@@ -133,7 +147,15 @@
   Lab.applyLang = () => {
     document.documentElement.lang = Lab.lang === 'zh' ? 'zh-CN' : 'en';
     applyStatic();
-    $$('.lab-lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === Lab.lang));
+    $$('.lab-lang button').forEach(b => {
+      const active = b.dataset.lang === Lab.lang;
+      b.classList.toggle('on', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    for (const name of ['theme', 'voice']){
+      const b = $('.lab-nav .lab-' + name);
+      if (b){ b.title = Lab.L(UI[name]); b.setAttribute('aria-label', b.title); }
+    }
     if (Lab.topic) document.title = (Lab.lang === 'zh' ? Lab.topic.zh : Lab.topic.en) + ' · ' + Lab.L(UI.home);
     // search engines: each language version is its own canonical page (same file, ?lang=zh for Chinese); hreflang is in the static <head>
     try { if (/(^|\.)shanchuan\.org$/.test(location.hostname)){ let c = document.querySelector('link[rel=canonical]');
@@ -143,7 +165,15 @@
     langFns.forEach(fn => { try { fn(Lab.lang); } catch(e){ cbErr(e); } });
   };
   Lab.translate = applyStatic;  // call on dynamically inserted markup that uses data-zh
-  function setLang(l){ Lab.lang = l; store.set('labLang', l); Lab.stopSpeech(); loadRec(l); Lab.applyLang(); }
+  function setLang(l){
+    Lab.lang = l; store.set('labLang', l);
+    if (/^https?:$/.test(location.protocol)){
+      const url = new URL(location.href);
+      url.searchParams.set('lang', l);
+      try { history.replaceState(history.state, '', url); } catch(e){} // restricted frames can deny history updates
+    }
+    Lab.stopSpeech(); loadRec(l); Lab.applyLang();
+  }
   Lab.setLang = setLang;
 
   /* ---------- speech ---------- */
@@ -176,7 +206,7 @@
   Lab.voiceFor = lang => { const saved = store.get('labVoice_' + lang), vs = Lab.voices(lang);
     return (saved && (vs.find(v => vId(v) === saved) || vs.find(v => v.name === saved && vScore(v, lang) >= vScore(vs[0], lang) - 1))) || vs[0] || null; };
   Lab.speakRate = () => +(store.get('labRate') || 1);
-  /* Pre-recorded read-aloud (Qwen3-TTS, voice Serena), made on the TTS PC and served from the audio repos named in
+  /* Pre-recorded read-aloud (MOSS, voice Serena), made on the TTS PC and served from the audio repos named in
      shared/audio-sources.js (see tools/readaloud/HANDOFF.md). The lesson subject/topic (= this page's path) has
        <repo url><subject>/<topic>/manifest.js  ->  LabAudioManifest({lesson, voice, en:'<key> …', zh:'<key> …'})
        <repo url><subject>/<topic>/<lang>/<key>.mp3
@@ -204,15 +234,29 @@
   const rec = { state: '', waits: [], buckets: [] };
   window.LabAudioManifest = m => {
     if (!m) return;
-    // a lesson id can have several buckets (edge: one repo per language, bucket.lang): a manifest fills its own one
-    const b = rec.buckets.find(x => x.id === m.lesson && (!x.lang || m[x.lang] != null)); if (!b) return;
-    REC_LANGS.forEach(l => { if (m[l] != null && (!b.lang || b.lang === l)) b.keys[l] = new Set(String(m[l] || '').split(/\s+/).filter(Boolean)); });
+    const b = rec.buckets.find(x => x.id === m.lesson); if (!b) return;
+    REC_LANGS.forEach(l => { if (m[l] != null) b.keys[l] = new Set(String(m[l] || '').split(/\s+/).filter(Boolean)); });
   };
   const addScript = (src, done) => {
     const s = document.createElement('script'); s.src = src; s.async = true;
     s.onload = s.onerror = () => done();
     (document.head || document.documentElement).appendChild(s);
   };
+  async function loadManifest(bucket){
+    const src = bucket.base + 'manifest.js';
+    if (src.startsWith('file:') || !window.fetch) return new Promise(done => addScript(src, done));
+    // The recording host allows CORS. Treat an absent manifest as an empty bucket,
+    // without injecting a failing script or executing the remote response.
+    try {
+      const response = await fetch(src);
+      if (!response.ok) return;
+      const match = (await response.text()).match(/LabAudioManifest\(\s*(\{[\s\S]*\})\s*\);?\s*$/);
+      if (match){
+        const data = JSON.parse(match[1]);
+        if (data.lesson === bucket.id) window.LabAudioManifest(data);
+      }
+    } catch(e){} // offline or incomplete publication
+  }
   function loadRec(){   // loads audio-sources.js (if the page has not), then this lesson's and the shared manifest, once
     if (rec.state) return rec;
     rec.state = 'loading';
@@ -222,14 +266,7 @@
       const repoUrl = id => S.repos[id === '_shared' ? S.shared : (S.subjects[id.split('/')[0]] || S.fallback)];
       const ids = [Lab.lessonId, '_shared'].filter(Boolean);
       rec.buckets = ids.map(id => ({ id, base: (repoUrl(id) || '') + id + '/', keys: {} })).filter(b => /^https?:|^file:/.test(b.base));
-      // stand-in recordings (Microsoft Edge voice) of the on-demand clips: after every Serena bucket, so Serena wins
-      const group = id => id === '_shared' ? S.shared : (S.subjects[id.split('/')[0]] || S.fallback);
-      Object.entries(S.edge || {}).forEach(([l, v]) => ids.forEach(id => {
-        const url = typeof v === 'string' ? v : (v || {})[group(id)];   // one Edge repo per language and subject group
-        if (/^https?:/.test(url || '')) rec.buckets.push({ id: 'edge:' + id, lang: l, base: url, manifest: url + id + '/manifest.js', keys: {} });
-      }));
-      let left = rec.buckets.length; if (!left) return finish();
-      rec.buckets.forEach(b => addScript(b.manifest || b.base + 'manifest.js', () => { if (--left === 0) finish(); }));
+      Promise.all(rec.buckets.map(loadManifest)).then(finish);
     };
     if (window.LAB_AUDIO_SOURCES || !siteBase) go(); else addScript(siteBase + 'shared/audio-sources.js', go);
     return rec;
@@ -869,7 +906,7 @@
     function mark(){
       const q = st.list[st.i], ok = st.picked === q.answer;
       $$('.opt', op).forEach(b => { const k = +b.dataset.k; b.disabled = true; if (k === q.answer) b.classList.add('right'); else if (k === st.picked) b.classList.add('wrong'); });
-      fb.textContent = ok ? Lab.L(UI.right) : Lab.L(UI.wrong) + Lab.L(q.options[q.answer]); fb.style.color = ok ? 'var(--good)' : 'var(--bad)';
+      fb.textContent = ok ? Lab.L(UI.right) : Lab.L(UI.wrong) + Lab.L(q.options[q.answer]); fb.style.color = ok ? 'var(--good-ink)' : 'var(--bad-ink)';
       ex.textContent = q.explain ? Lab.L(q.explain) : ''; nx.style.display = ''; nx.textContent = Lab.L(UI.nextQ);
     }
     nx.onclick = () => { if (st.i >= st.list.length) return start(); st.i++; st.i >= st.list.length ? render() : load(); };
@@ -931,33 +968,63 @@
 
   /* ---------- sort game ----------
      cfg: {bins:[{id, en, zh}], items:[{en, zh, bin, color}]} */
+  let sortId = 0;
   Lab.sort = (el, cfg) => {
-    let sel = null, mistakes = 0;
-    function start(){
-      sel = null; mistakes = 0;
-      el.innerHTML = `<div class="pool"></div><div class="bins">${cfg.bins.map(b => `<div class="bin" data-bin="${b.id}"><h4 data-zh="${b.zh}">${b.en}</h4></div>`).join('')}</div><div class="result" style="margin-top:10px"></div><button class="btn ghost sreset" data-zh="${UI.reset.zh}">${UI.reset.en}</button>`;
-      $('.pool', el).innerHTML = Lab.shuffle(cfg.items.map((it, i) => ({...it, i}))).map(it => `<span class="chip" draggable="true" data-i="${it.i}"><span data-zh="${it.zh}">${it.en}</span></span>`)  /* no colour dots: colours often matched bins and gave answers away */.join('');
+    const prefix = 'lab-sort-' + (++sortId) + '-';
+    let sel = null, dragging = false, mistakes = 0;
+    function select(chip, drag = false){
+      sel = chip; dragging = drag;
       $$('.pool .chip', el).forEach(c => {
-        c.onclick = () => { sel = sel === c ? null : c; $$('.pool .chip', el).forEach(x => x.classList.toggle('sel', x === sel)); ready(!!sel); };
-        c.ondragstart = e => { e.dataTransfer.setData('text/plain', c.dataset.i); ready(true); };
-        c.ondragend = () => ready(!!sel);
+        c.classList.toggle('sel', c === sel);
+        c.setAttribute('aria-pressed', String(c === sel));
+      });
+      $$('.bin', el).forEach(b => b.classList.toggle('ready', !!sel));
+    }
+    function start(){
+      select(null); mistakes = 0;
+      const bins = cfg.bins.map((b,i) => `<div class="bin" data-bin="${b.id}">
+        <h4 id="${prefix+i}" data-zh="${b.zh}">${b.en}</h4>
+        <button type="button" class="lab-place" aria-labelledby="${prefix+i}"></button></div>`);
+      el.innerHTML = `<div class="pool"></div><div class="bins">${bins.join('')}</div>
+        <div class="result" role="status" style="margin-top:10px"></div>
+        <button type="button" class="btn ghost sreset" data-zh="${UI.reset.zh}">${UI.reset.en}</button>`;
+      $('.pool', el).innerHTML = Lab.shuffle(cfg.items.map((it, i) => ({...it, i}))).map(it =>
+        `<button type="button" class="chip" draggable="true" aria-pressed="false" data-i="${it.i}"><span data-zh="${it.zh}">${it.en}</span></button>`).join('');
+      $$('.pool .chip', el).forEach(c => {
+        c.onclick = () => select(sel === c ? null : c);
+        c.ondragstart = e => { e.dataTransfer.setData('text/plain', c.dataset.i); select(c, true); };
+        c.ondragend = () => { if (dragging && sel === c) select(null); };
       });
       $$('.bin', el).forEach(b => {
-        b.ondragover = e => e.preventDefault();
-        b.ondrop = e => { e.preventDefault(); drop(b, e.dataTransfer.getData('text/plain')); };
-        b.onclick = () => sel && drop(b, sel.dataset.i);
+        b.ondragover = e => { if (dragging) e.preventDefault(); };
+        b.ondrop = e => { e.preventDefault(); if (dragging) drop(b); };
+        b.onclick = e => {
+          if (!sel) return;
+          const chip = sel;
+          drop(b);
+          // Lesson-specific keyboard handlers on the bin manage their own focus.
+          if (e.detail === 0 && e.target.matches('.lab-place')){
+            (chip.disabled ? $('.pool .chip', el) || $('.sreset', el) : chip).focus();
+          }
+        };
       });
-      $('.sreset', el).onclick = start;
+      $('.sreset', el).onclick = () => { start(); $('.pool .chip', el)?.focus(); };
       applyStatic(el);
     }
-    const ready = on => $$('.bin', el).forEach(b => b.classList.toggle('ready', on));
-    function drop(bin, i){
-      const chip = $(`.pool .chip[data-i="${i}"]`, el); if (!chip) return;
-      const it = cfg.items[+i], res = $('.result', el); chip.classList.remove('sel', 'badc');
-      if (it.bin === bin.dataset.bin){ chip.classList.add('good'); chip.draggable = false; chip.onclick = null; bin.appendChild(chip); res.textContent = Lab.L(UI.sortGood) + ' ' + Lab.L(it); res.className = 'result good'; }
-      else { mistakes++; void chip.offsetWidth; chip.classList.add('badc'); res.textContent = Lab.L(UI.sortBad) + ' ' + Lab.L(it); res.className = 'result bad'; }
-      sel = null; ready(false);
-      if (!$('.pool .chip', el)){ res.textContent = fmt(UI.sortDone, {m:mistakes}); res.className = 'result good'; }
+    function drop(bin){
+      const chip = sel, it = cfg.items[+chip.dataset.i], res = $('.result', el);
+      select(null);
+      chip.classList.remove('badc');
+      if (it.bin === bin.dataset.bin){
+        chip.classList.add('good'); chip.draggable = false; chip.disabled = true;
+        chip.onclick = chip.ondragstart = chip.ondragend = null;
+        bin.appendChild(chip);
+        res.textContent = $('.pool .chip', el) ? Lab.L(UI.sortGood) + ' ' + Lab.L(it) : fmt(UI.sortDone, {m:mistakes});
+        res.className = 'result good';
+      } else {
+        mistakes++; void chip.offsetWidth; chip.classList.add('badc');
+        res.textContent = Lab.L(UI.sortBad) + ' ' + Lab.L(it); res.className = 'result bad';
+      }
     }
     start();
     return { restart:start };
