@@ -411,7 +411,8 @@ window.LAB_CATALOG = [
    {id:'hugou-slope-runoff-plots', std:'人教地理八下 黄土高原，联系八上 环境保护与发展', en:'One Hillside, Four Kinds of Cover', zh:'黄土坡面上，流走的水和土', d:{en:'Match plots by projected area and slope; compare four land covers.',zh:'黄土坡面上，流走的水和土'}},
    {id:'water-resource-overlap', std:'人教地理八上 中国的自然资源·水资源', en:'Counting Water That Appears Twice', zh:'地表水和地下水，哪部分算了两次', d:{en:'Trace groundwater entering a stream; identify the overlap in two resource categories.',zh:'地表水和地下水，哪部分算了两次'}},
    {id:'cishan-pit-layers', std:'统编中国历史七上 原始农业与史前社会', en:'Reading the Layers of a Millet Pit', zh:'磁山窖穴里，谷壳留下了什么', d:{en:'Distinguish a pit from its contents; locate a sample in a layer.',zh:'磁山窖穴里，谷壳留下了什么'}},
-   {id:'dasheng-mill-paper-trail', std:'统编中国历史八上 近代化的早期探索，延伸至清末民族工业与史料阅读', en:'What a Mill’s Paperwork Can Prove', zh:'从股票存根到运煤凭证，追踪大生纱厂', d:{en:'Distinguish a share from its stub; identify a coal transport document.',zh:'从股票存根到运煤凭证，追踪大生纱厂'}}
+   {id:'dasheng-mill-paper-trail', std:'统编中国历史八上 近代化的早期探索，延伸至清末民族工业与史料阅读', en:'What a Mill’s Paperwork Can Prove', zh:'从股票存根到运煤凭证，追踪大生纱厂', d:{en:'Distinguish a share from its stub; identify a coal transport document.',zh:'从股票存根到运煤凭证，追踪大生纱厂'}},
+   {id:'seasonal-pasture-photo-calendar', std:'人教地理八下 西北地区的自然特征与农业', en:'A Year Between Pastures', zh:'从牧场老照片读四季转场', d:{en:'Link seasonal forage access to movement; read a winter settlement caption.',zh:'从牧场老照片读四季转场'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -481,7 +482,8 @@ window.LAB_CATALOG = [
    {id:'african-water-access-networks', std:'人教七下 非洲区域探究与水资源；人地关系', en:'How Water Reaches a Village', zh:'水怎样到达村庄？', d:{en:'Separate the presence of water from reliable access; trace a source-to-tap route.',zh:'水怎样到达村庄？'}},
    {id:'sahel-restoration-evidence', std:'人教七下 非洲区域探究；干旱区环境变化与治理', en:'When Greener Land Tells Two Stories', zh:'土地变绿，背后可能有两种原因', d:{en:'Locate the Sahel as a semiarid belt; compare vegetation observations in the same season.',zh:'土地变绿，背后可能有两种原因'}},
    {id:'congo-river-market-access', std:'人教七下 非洲区域地理；河流、聚落与交通', en:'A Market Journey on the Congo River', zh:'沿刚果河赶集', d:{en:'Locate the Congo River and the Democratic Republic of the Congo; read a settlement and river overlay.',zh:'沿刚果河赶集'}},
-   {id:'forest-soil-recovery-evidence', std:'人教七下 撒哈拉以南非洲：人地关系、土地利用与环境证据', en:'What Returns Beneath the Cocoa Trees', zh:'可可树下，哪些土壤特征在恢复', d:{en:'Locate the humid cocoa belt; compare canopy and soil observations.',zh:'可可树下，哪些土壤特征在恢复'}}
+   {id:'forest-soil-recovery-evidence', std:'人教七下 撒哈拉以南非洲：人地关系、土地利用与环境证据', en:'What Returns Beneath the Cocoa Trees', zh:'可可树下，哪些土壤特征在恢复', d:{en:'Locate the humid cocoa belt; compare canopy and soil observations.',zh:'可可树下，哪些土壤特征在恢复'}},
+   {id:'malawi-learning-space-recovery', std:'人教地理七下 非洲，联系自然环境与生活，公共服务资料阅读，只对接服务可达性，治理成因另需证据', en:'When a Building Has Two Jobs', zh:'风灾过后，一处空间有两种需要', d:{en:'Read an affected-site caption; separate damaged space from temporary shelter use.',zh:'风灾过后，一处空间有两种需要'}}
  ]},
  { id:'ela', icon:'📖', color:'#7a4cc2', en:'English Language Arts', zh:'英语语言艺术',
    blurb:{en:'Reading stories and nonfiction, writing arguments and narratives, grammar, vocabulary and media literacy (Georgia ELA, grades 6–8).',zh:'阅读文学与非虚构文本，写议论文和记叙文，语法、词汇与媒介素养（佐治亚州 ELA，6–8 年级）。'},
@@ -692,7 +694,9 @@ window.LAB_CATALOG = [
    {id:'yw-hearing-both-sides', std:'统编语文八下 专题学习活动·以和为贵，负责任地表达与口语交际', en:'A Label Both Voices Can Accept', zh:'以和为贵，一句展签的三稿', d:{en:'Distinguish a retold story from a documented event; identify two legitimate editorial needs.',zh:'以和为贵，一句展签的三稿'}},
    {id:'yw-shangshan-unspoken-verbs', std:'统编语文九上 课外古诗词诵读《商山早行》，对读七上《天净沙·秋思》', en:'The Verbs a Translator Adds at Dawn', zh:'《商山早行》与《天净沙·秋思》，译文多了哪些动作', d:{en:'Segment the noun groups; distinguish an audible trace from a visible one.',zh:'《商山早行》与《天净沙·秋思》，译文多了哪些动作'}},
    {id:'yw-disguise-verbs', std:'统编语文七上《小圣施威降大圣》，古典白话小说的想象与细读', en:'How a Disguise Gives Itself Away', zh:'《小圣施威降大圣》，破绽藏在哪个动作里', d:{en:'Order two transformations; distinguish narrator knowledge from a character’s view.',zh:'《小圣施威降大圣》，破绽藏在哪个动作里'}},
-   {id:'yw-landscape-art-and-intent', std:'统编语文九下已出版版《山水画的意境》，文艺评论与论据', en:'How a Painted Shrimp Supports an Argument', zh:'《山水画的意境》为什么谈画虾', d:{en:'Distinguish 意境 from 意匠; locate the claim about sustained observation.',zh:'《山水画的意境》为什么谈画虾'}}
+   {id:'yw-landscape-art-and-intent', std:'统编语文九下已出版版《山水画的意境》，文艺评论与论据', en:'How a Painted Shrimp Supports an Argument', zh:'《山水画的意境》为什么谈画虾', d:{en:'Distinguish 意境 from 意匠; locate the claim about sustained observation.',zh:'《山水画的意境》为什么谈画虾'}},
+   {id:'yw-gorge-sound-perspective', std:'统编语文九下已出版版《溜索》，小说视角与环境描写', en:'The Roar That Never Stopped', zh:'《溜索》里忽远忽近的江声', d:{en:'Separate sound source and perceived distance; trace the opening doubt.',zh:'《溜索》里忽远忽近的江声'}},
+   {id:'yw-braided-narrative-outline', std:'统编语文九下已出版版 写作·布局谋篇，回看《孔乙己》', en:'Two Threads, One Ending', zh:'布局谋篇，让两条线在结尾交会', d:{en:'Identify a recurring time marker; separate two chronological strands.',zh:'布局谋篇，让两条线在结尾交会'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
