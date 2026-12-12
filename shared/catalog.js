@@ -70,7 +70,8 @@ window.LAB_CATALOG = [
    {id:'selection-evidence-comparison', std:'人教八下 遗传和变异、生物的进化：选择与可遗传性状', en:'Two Paths to Earlier Flowers', zh:'花开得更早的两条路径', d:{en:'Define time to first flower; describe the breeder’s explicit selection criterion.',zh:'花开得更早的两条路径'}},
    {id:'moth-predation-field-evidence', std:'人教八下 生物的进化：自然选择的证据和实验比较', en:'The Moths on the Branches', zh:'树枝上的飞蛾留下了什么证据', d:{en:'Distinguish the released groups; compare rates using appropriate denominators.',zh:'树枝上的飞蛾留下了什么证据'}},
    {id:'habitat-evidence-capstone', std:'人教八上 生态系统和生态安全；人教七上 生物的类群；跨学科实践', en:'Two Habitats, One Defensible Survey', zh:'两处生境，一份有证据的调查报告', d:{en:'Define a matched observation unit; identify records using observable traits.',zh:'两处生境，一份有证据的调查报告'}},
-   {id:'independent-evolution-evidence', std:'生物学2022课标 生物的进化，化石和分子证据', en:'Two Clues to a Whale’s Family Tree', zh:'用两种证据读鲸类的亲缘树', d:{en:'Read a branching diagram from its nodes; compare a fossil anatomical feature across two specimens.',zh:'用两种证据读鲸类的亲缘树'}}
+   {id:'independent-evolution-evidence', std:'生物学2022课标 生物的进化，化石和分子证据', en:'Two Clues to a Whale’s Family Tree', zh:'用两种证据读鲸类的亲缘树', d:{en:'Read a branching diagram from its nodes; compare a fossil anatomical feature across two specimens.',zh:'用两种证据读鲸类的亲缘树'}},
+   {id:'dog-hair-growth-portfolio', std:'人教生物学 七上 细胞与生物体的结构层次，八年级 遗传与变异', en:'How a Coat Grows from a Follicle to a Family Trait', zh:'犬毛为何有长短，从毛囊追到家系', d:{en:'Locate living cells at the hair root; place a follicle in skin tissue and an organ system.',zh:'犬毛为何有长短，从毛囊追到家系'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -330,7 +331,8 @@ window.LAB_CATALOG = [
    {id:'outlier-boxplot-choices', std:'人教八下 数据的分析：平均数、中位数；四分位与箱线图为拓展', en:'The Dot That Pulls the Mean', zh:'一个数据点怎样拉动平均数', d:{en:'Read a five-number summary; trace the effect of an extreme observation.',zh:'一个数据点怎样拉动平均数'}},
    {id:'truncated-vessel-volume-gauge', std:'人教九上 相似三角形；圆锥体积与组合体拓展', en:'Mark Equal Volumes on a Tapered Vessel', zh:'给圆台容器画出等体积刻度', d:{en:'Reconstruct the virtual cone tip from similar triangles; distinguish actual depth from height measured from the tip.',zh:'给圆台容器画出等体积刻度'}},
    {id:'transport-design-capstone', std:'人教七下 二元一次方程组；八上 勾股定理；八下 数据的分析与综合实践', en:'A Better Walk to the Bus', zh:'设计一条更好走的公交接驳路线', d:{en:'Define a realistic route decision; estimate segment lengths on a scale map.',zh:'设计一条更好走的公交接驳路线'}},
-   {id:'paired-change-data', std:'人教八下 数据的分析：平均数、中位数与数据解释；成对测量应用', en:'Keep Each Before With Its After', zh:'把每一组的前后数据连起来', d:{en:'Recognize paired measurements; preserve the connection between readings.',zh:'把每一组的前后数据连起来'}}
+   {id:'paired-change-data', std:'人教八下 数据的分析：平均数、中位数与数据解释；成对测量应用', en:'Keep Each Before With Its After', zh:'把每一组的前后数据连起来', d:{en:'Recognize paired measurements; preserve the connection between readings.',zh:'把每一组的前后数据连起来'}},
+   {id:'planet-diameter-rounding-bands', std:'人教数学 七上 科学记数法与近似数，八年级 幂的运算', en:'When Rounded Planet Sizes Tie', zh:'行星直径写成科学记数法，还能分清大小吗', d:{en:'Identify equatorial diameters in one unit; normalize a decimal coefficient.',zh:'行星直径写成科学记数法，还能分清大小吗'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
@@ -394,7 +396,8 @@ window.LAB_CATALOG = [
    {id:'tang-sancai-object-evidence', std:'统编中国历史七下 U1 第7课 隋唐时期的科技与文化', en:'Read a Tang Figurine Through Its Glaze', zh:'从釉痕读唐三彩俑', d:{en:'Locate both objects in Tang chronology; distinguish fired body from glazed surface.',zh:'从釉痕读唐三彩俑'}},
    {id:'tiangong-oil-press-woodcuts', std:'统编中国历史七下 U3 第21课 明清时期的科技与文化', en:'Read a Ming Oil Press From Its Woodcut', zh:'从《天工开物·膏液》的木刻图读懂榨油', d:{en:'Place Song Yingxing’s book in late Ming history; distinguish preparation, compression and collection.',zh:'从《天工开物·膏液》的木刻图读懂榨油'}},
    {id:'changchun-truck-assembly-records', std:'统编中国历史八下 工业化起步线索，1953–1957年“一五”时期', en:'From the First Truck to Regular Production', zh:'从首批解放牌卡车到定型生产', d:{en:'Locate Changchun in the Northeast industrial region; distinguish site opening, pilot assembly and accepted production.',zh:'从首批解放牌卡车到定型生产'}},
-   {id:'qingtian-rice-fish-field', std:'人教地理八上 农业，八下 南方地区的自然特征与农业', en:'Two Harvests in a Qingtian Paddy', zh:'青田一块田里的稻和鱼', d:{en:'Locate Qingtian in Zhejiang; connect a flooded field to local land use.',zh:'青田一块田里的稻和鱼'}}
+   {id:'qingtian-rice-fish-field', std:'人教地理八上 农业，八下 南方地区的自然特征与农业', en:'Two Harvests in a Qingtian Paddy', zh:'青田一块田里的稻和鱼', d:{en:'Locate Qingtian in Zhejiang; connect a flooded field to local land use.',zh:'青田一块田里的稻和鱼'}},
+   {id:'song-cargo-dating-clues', std:'统编历史七下 辽宋夏金元时期的对外交流', en:'Dating a Cargo of Song Ceramics', zh:'从一船瓷器读南宋海贸', d:{en:'Recognize a cargo context; separate excavation from voyage dates.',zh:'从一船瓷器读南宋海贸'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -643,7 +646,9 @@ window.LAB_CATALOG = [
    {id:'yw-digital-photo-source-trail', std:'九上 综合性学习：我们的数字时代', en:'Trace an Image to the Caption It Came With', zh:'把流传的图片追到原始图注', d:{en:'Read producer, date and place metadata; distinguish captured date from upload date.',zh:'把流传的图片追到原始图注'}},
    {id:'yw-thought-action-feedback', std:'统编语文九上 议论文《想和做》与论证要合理', en:'How an Example Changes an Argument', zh:'读《想和做》，让例子推动论证', d:{en:'Distinguish 空想 from 死做; locate the concession about hard work.',zh:'读《想和做》，让例子推动论证'}},
    {id:'yw-sun-quan-changing-address', std:'统编语文七下 写出人物特点与《孙权劝学》', en:'Who Is Speaking to Whom in Sun Quan’s Story', zh:'《孙权劝学》里，谁在对谁说话', d:{en:'Recover omitted speakers; map 卿、孤、大兄 to each conversation.',zh:'《孙权劝学》里，谁在对谁说话'}},
-   {id:'yw-rock-paragraph-hinges', std:'统编语文八下 科学说明文《时间的脚印》与说明的顺序', en:'How Rocks Become a Written Record', zh:'《时间的脚印》怎样从成岩写到读史', d:{en:'Read the title as a metaphor; separate rock formation from interpreting traces.',zh:'《时间的脚印》怎样从成岩写到读史'}}
+   {id:'yw-rock-paragraph-hinges', std:'统编语文八下 科学说明文《时间的脚印》与说明的顺序', en:'How Rocks Become a Written Record', zh:'《时间的脚印》怎样从成岩写到读史', d:{en:'Read the title as a metaphor; separate rock formation from interpreting traces.',zh:'《时间的脚印》怎样从成岩写到读史'}},
+   {id:'yw-fan-three-reversals', std:'统编语文七上 整本书阅读《西游记》，精读与跳读', en:'Three Attempts to Borrow the Fan', zh:'《西游记》三调芭蕉扇，真扇到了谁手里', d:{en:'Skim three chapter headings; locate the first false success.',zh:'《西游记》三调芭蕉扇，真扇到了谁手里'}},
+   {id:'yw-untitled-absent-voice', std:'统编语文九上 课外古诗词诵读《无题》（李商隐）', en:'Two Voices Behind an Untitled Poem', zh:'《无题》里的清晨和深夜属于谁', d:{en:'Follow the four couplets; explain 但、应 and 探看 in context.',zh:'《无题》里的清晨和深夜属于谁'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
