@@ -540,7 +540,7 @@ const App = { sel:{ t:'r', k:'pied' }, layers:{ reg:1, fall:1, riv:1, feat:1, ci
 
 /* ================= Mission 2: Fall Line city builder ================= */
 (function(){
-  const S = { riv:'sav', u:20, boat:null, best:{}, raf:0 }, FALL = 56;
+  const S = { riv:'sav', u:20, site:null, boat:null, best:{}, raf:0 }, FALL = 56;
   const cv = Lab.$('#riverCv'), box = Lab.$('#riverBox'), g = cv.getContext('2d');
   const ground = u => u <= 55 ? 6 + u * .75 : u <= 58 ? 47 + (u - 55) * 13 : u <= 84 ? 86 + (u - 58) * 1.3 + 7 * Math.sin((u - 58) * .55) : 120 + (u - 84) * 7;
   function scores(u){
@@ -576,27 +576,36 @@ const App = { sel:{ t:'r', k:'pied' }, layers:{ reg:1, fall:1, riv:1, feat:1, ci
     Lab.$('#scoreBox').innerHTML = item(s.ships, o('ships can reach','船能到达')) + item(s.power, o('water power','水力')) + item(s.reach, o('reach inland farms','通达内陆农场')) + item(s.dry, o('dry, healthy ground','干燥健康的地势')) +
       `<div class="counter" style="grid-column:1/-1"><b>${s.tot}/100</b><span>${L(o('site score','城址总分'))}</span></div>`;
   }
-  function found(){
-    const L = Lab.L, s = scores(S.u), R = RIVERS[S.riv], el = Lab.$('#cityMsg');
-    S.best[S.riv] = Math.max(S.best[S.riv] || 0, s.tot);
+  function siteMessage(s){
+    const L = Lab.L, R = RIVERS[S.riv], el = Lab.$('#cityMsg');
     let t = s.tot >= 90 ? fmtL(o('🏆 {s}/100 — you picked the Fall Line, just like the real city of {c}. {m}','🏆 {s}/100——你选中了瀑布线，和真实的{c}一样！{m}'), { s:s.tot, c:L(R.city), m:L(R.more) })
-      : S.u > FALL + 2 ? fmtL(o('{s}/100 — too far upriver: boats can’t get past the rapids, so your goods must go by wagon.','{s}/100——太靠上游了：船过不了急流，货物只能用马车运。'), { s:s.tot })
+      : s.ships === 0 && s.power >= 70 ? fmtL(o('{s}/100 — strong mill power, but boats stop downstream at the rapids.','{s}/100——水力强，但船只能到下游的急流处。'), { s:s.tot })
+      : s.ships === 0 ? fmtL(o('{s}/100 — too far upriver: boats can’t get past the rapids, so your goods must go by wagon.','{s}/100——太靠上游了：船过不了急流，货物只能用马车运。'), { s:s.tot })
       : S.u < 10 ? fmtL(o('{s}/100 — on the coast you get an ocean port (that’s how Savannah grew!), but no water power and swampy ground. For an inland city, go upriver.','{s}/100——在海岸可以建海港（萨凡纳就是这样发展的！），但没有水力，地势低湿。想建内陆城市，就往上游走。'), { s:s.tot })
+      : s.power > 0 ? fmtL(o('{s}/100 — boats reach you. Go a little farther upriver for more mill power.','{s}/100——船能到。再往上游走一点，水力会更强。'), { s:s.tot })
       : fmtL(o('{s}/100 — boats reach you, but there’s no falling water to turn mill wheels. Keep going upriver until the boats must stop.','{s}/100——船能到，但没有落差推动水车。继续往上游走，直到船不得不停下的地方。'), { s:s.tot });
     el.textContent = t; el.className = 'result ' + (s.tot >= 90 ? 'good' : 'bad');
+  }
+  function found(){
+    const s = scores(S.u);
+    S.best[S.riv] = Math.max(S.best[S.riv] || 0, s.tot);
+    S.site = s; siteMessage(s);
     const n = Object.values(S.best).filter(v => v >= 90).length; Missions.star('m2', n >= 3 ? 3 : n >= 1 ? 2 : 1);
   }
   function boat(){ cancelAnimationFrame(S.raf); S.boat = 0; const t0 = performance.now();
     const step = now => { S.boat = Math.min(FALL - .5, (now - t0) / 3500 * FALL); draw(); if (S.boat < FALL - .5) S.raf = requestAnimationFrame(step);
-      else { const el = Lab.$('#cityMsg'); el.textContent = Lab.L(o('⛵ The boat stops at the rapids — the Fall Line is the end of the line for river travel.','⛵ 船在急流前停了下来——瀑布线就是内河航运的终点。')); el.className = 'result'; } };
+      else { S.site = null; const el = Lab.$('#cityMsg'); el.textContent = Lab.L(o('⛵ The boat stops at the rapids — the Fall Line is the end of the line for river travel.','⛵ 船在急流前停了下来——瀑布线就是内河航运的终点。')); el.className = 'result'; } };
     S.raf = requestAnimationFrame(step); }
-  const setU = u => { S.u = Math.max(0, Math.min(100, Math.round(u))); panel(); draw(); };
+  const setU = u => { S.u = Math.max(0, Math.min(100, Math.round(u))); S.site = null; Lab.$('#cityMsg').textContent = ''; panel(); draw(); };
   cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(); setU((e.clientX - r.left - 16) / (r.width - 32) * 100); });
   Lab.$('#pos').oninput = e => setU(+e.target.value);
-  Lab.$$('#rivSeg button').forEach(b => b.onclick = () => { S.riv = b.dataset.r; Lab.$$('#rivSeg button').forEach(x => x.classList.toggle('on', x === b)); S.boat = null; S.u = 20; Lab.$('#cityMsg').textContent = ''; panel(); draw(); });
+  Lab.$$('#rivSeg button').forEach(b => b.onclick = () => { S.riv = b.dataset.r; Lab.$$('#rivSeg button').forEach(x => x.classList.toggle('on', x === b)); S.boat = null; S.site = null; S.u = 20; Lab.$('#cityMsg').textContent = ''; panel(); draw(); });
   Lab.$('#boatBtn').onclick = boat; Lab.$('#foundBtn').onclick = found;
   new ResizeObserver(() => requestAnimationFrame(draw)).observe(box); addEventListener('labtheme', () => requestAnimationFrame(draw));
-  Lab.onLang(() => { panel(); draw(); });
+  Lab.onLang(() => {
+    panel(); draw();
+    if (S.site) siteMessage(S.site);
+  });
 })();
 
 /* ================= Mission 3: Geo-Quest ================= */

@@ -319,6 +319,9 @@ const SD = { m:'lemon', dS:0, sS:0, p:1, ceil:false, sel:'eq', usedD:false, used
   const Qd = p => Math.max(0, SD.dS + (M().dp - p) / M().ds), Qs = p => Math.max(0, SD.sS + (p - M().sp) / M().ss);
   const eqQ = () => (M().dp - M().sp + M().ds * SD.dS + M().ss * SD.sS) / (M().ds + M().ss), eqP = () => Sp(eqQ());
   const price = () => SD.ceil ? Math.min(SD.p, M().ceil) : SD.p;
+  const inBand = gap => Math.abs(gap) <= M().qm * .015;
+  const balanced = gap => Math.abs(gap) <= 1e-9;
+  const binding = () => SD.ceil && M().ceil < eqP();
   const sx = q => pad.l + q / M().qm * (geo.W - pad.l - pad.r), sy = p => geo.H - pad.b - p / M().pm * (geo.H - pad.t - pad.b);
   const wx = x => (x - pad.l) / (geo.W - pad.l - pad.r) * M().qm, wy = y => (geo.H - pad.b - y) / (geo.H - pad.t - pad.b) * M().pm;
   function lineSeg(f, ghost){ const g = geo.g, pts = []; for (let i = 0; i <= 120; i++){ const q = M().qm * i / 120, p = f(q); if (p >= 0 && p <= M().pm) pts.push([sx(q), sy(p)]); } g.beginPath(); pts.forEach((t, i) => i ? g.lineTo(t[0], t[1]) : g.moveTo(t[0], t[1])); g.stroke(); return pts; }
@@ -346,8 +349,8 @@ const SD = { m:'lemon', dS:0, sS:0, p:1, ceil:false, sel:'eq', usedD:false, used
     const p = price(), qd = Qd(p), qs = Qs(p);
     g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); g.moveTo(sx(0), sy(p)); g.lineTo(sx(m.qm), sy(p)); g.stroke();
     g.fillStyle = ink; g.font = '800 12.5px Nunito, sans-serif'; g.textAlign = 'left'; g.fillText(L(o('price','价格')) + ' ' + m.fmt(p), sx(0) + 6, sy(p) - 7);
-    const gap = qd - qs, tol = m.qm * .015;
-    if (Math.abs(gap) > tol){ const a = Math.min(qd, qs), b = Math.min(m.qm, Math.max(qd, qs)), col = gap > 0 ? css('--bad') : '#7a6bd1';
+    const gap = qd - qs;
+    if (!inBand(gap)){ const a = Math.min(qd, qs), b = Math.min(m.qm, Math.max(qd, qs)), col = gap > 0 ? css('--bad') : '#7a6bd1';
       g.strokeStyle = col; g.lineWidth = 9; g.globalAlpha = .55; g.beginPath(); g.moveTo(sx(a), sy(p)); g.lineTo(sx(b), sy(p)); g.stroke(); g.globalAlpha = 1;
       g.fillStyle = col; g.font = '800 13px Nunito, sans-serif'; g.textAlign = 'center'; const lab = (gap > 0 ? L(o('Shortage','短缺')) : L(o('Surplus','过剩'))) + ' ' + Math.round(Math.abs(gap));
       g.fillText(lab, Math.max(sx(0) + 50, Math.min(W - 60, (sx(a) + sx(b)) / 2)), sy(p) + (gap > 0 ? 22 : -14)); }
@@ -355,32 +358,56 @@ const SD = { m:'lemon', dS:0, sS:0, p:1, ceil:false, sel:'eq', usedD:false, used
     read(p, qd, qs, qe, pe);
   }
   function read(p, qd, qs, qe, pe){
-    const L = Lab.L, m = M(), gap = qd - qs, tol = m.qm * .015;
-    const cells = [ [m.fmt(p), o('price','价格')], [Math.round(qd), o('quantity demanded','需求量')], [Math.round(qs), o('quantity supplied','供给量')],
-      [Math.abs(gap) <= tol ? '0' : Math.round(Math.abs(gap)), Math.abs(gap) <= tol ? o('balanced','平衡') : gap > 0 ? o('shortage','短缺') : o('surplus','过剩')], [m.fmt(pe) + ' · ' + Math.round(qe), o('equilibrium price · qty','均衡价格 · 数量')] ];
+    const L = Lab.L, m = M(), gap = qd - qs, equal = balanced(gap);
+    const close = !equal && inBand(gap), near = close && !binding();
+    const amount = equal ? '0' : close ? (gap > 0 ? '+' : '') + Number(gap.toPrecision(4)) : Math.round(Math.abs(gap));
+    const quantity = q => equal ? Math.round(qe) : close ? Number(q.toFixed(3)) : Math.round(q);
+    const label = near ? o('Near equilibrium','接近均衡') : equal ? o('balanced','平衡') : gap > 0 ? o('shortage','短缺') : o('surplus','过剩');
+    const cells = [ [m.fmt(p), o('price','价格')], [quantity(qd), o('quantity demanded','需求量')], [quantity(qs), o('quantity supplied','供给量')],
+      [amount, label], [m.fmt(pe) + ' · ' + Math.round(qe), o('equilibrium price · qty','均衡价格 · 数量')] ];
     Lab.$('#mkRead').innerHTML = cells.map(([v, n]) => `<div class="counter"><b>${v}</b><span>${L(n)}</span></div>`).join('');
-    let t; if (Math.abs(gap) <= tol) t = o('✔ Equilibrium! Buyers want exactly what sellers offer — no shortage, no surplus.','✔ 均衡！买方想买的正好等于卖方提供的——没有短缺，也没有过剩。');
-    else if (gap > 0) t = SD.ceil && SD.p > m.ceil ? o('Price ceiling: the price can’t rise to clear the market, so the shortage stays.','价格上限：价格不能上涨来让市场出清，所以短缺一直存在。') : o('Price below equilibrium → shortage. Buyers bid the price up.','价格低于均衡 → 短缺。买方会把价格抬高。');
+    let t; if (equal) t = o('✔ Equilibrium! Buyers want exactly what sellers offer — no shortage, no surplus.','✔ 均衡！买方想买的正好等于卖方提供的——没有短缺，也没有过剩。');
+    else if (near) t = label;
+    else if (gap > 0) t = binding() && p === m.ceil ? o('Price ceiling: the price can’t rise to clear the market, so the shortage stays.','价格上限：价格不能上涨来让市场出清，所以短缺一直存在。') : o('Price below equilibrium → shortage. Buyers bid the price up.','价格低于均衡 → 短缺。买方会把价格抬高。');
     else t = o('Price above equilibrium → surplus. Sellers cut the price to sell.','价格高于均衡 → 过剩。卖方会降价促销。');
     Lab.$('#mkPill').textContent = L(t);
-    if (SD.ceil && gap > tol){ const resale = Math.min(m.dp + m.ds * SD.dS, Dp(qs)); Lab.$('#mkMsg').className = 'result bad';
+    if (binding() && p === m.ceil && gap > 0 && !inBand(gap)){ const resale = Math.min(m.dp + m.ds * SD.dS, Dp(qs)); Lab.$('#mkMsg').className = 'result bad';
       Lab.$('#mkMsg').textContent = fmtL(o('With only {qs} available, the last buyer would pay about {r} — that’s why resellers ask {x}× the capped price.','只有 {qs} 可卖时，最后一位买家愿意付约 {r}——所以倒卖者能要到限价的 {x} 倍。'), { qs:Math.round(qs), r:m.fmt(resale), x:(resale / m.ceil).toFixed(1) });
-      if (SD.m !== 'lemon') SD.s3 = true; }
-    stars1(p, pe);
+      if (!SD.drag && SD.m !== 'lemon') SD.s3 = true; }
+    else if (SD.ceil) Lab.$('#mkMsg').textContent = '';
+    if (!SD.drag) stars1(equal);
   }
-  function stars1(p, pe){ if (!SD.ceil && Math.abs(p - pe) <= M().pm * .02 && (SD.dS || SD.sS || SD.moved)) SD.s1 = true; Missions.star('m1', SD.s1 + (SD.usedD && SD.usedS) + SD.s3); }
+  function stars1(equal){ if (!SD.ceil && equal && (SD.dS || SD.sS || SD.moved)) SD.s1 = true; Missions.star('m1', SD.s1 + (SD.usedD && SD.usedS) + SD.s3); }
   function distTo(f, x, y){ const a = [sx(0), sy(f(0))], b = [sx(M().qm), sy(f(M().qm))], dx = b[0] - a[0], dy = b[1] - a[1]; return Math.abs(dy * x - dx * y + b[0] * a[1] - b[1] * a[0]) / Math.hypot(dx, dy); }
-  cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  cv.addEventListener('pointerdown', e => {
+    if (SD.drag) return;
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     const dd = distTo(Dp, x, y), ds = distTo(Sp, x, y), py = Math.abs(y - sy(price()));
     SD.drag = (dd < 16 && dd <= ds && dd <= py) ? { k:'D', q0:wx(x), s0:SD.dS } : (ds < 16 && ds <= py) ? { k:'S', q0:wx(x), s0:SD.sS } : { k:'P' };
+    const { p, dS, sS, usedD, usedS, moved, sel } = SD;
+    SD.drag.id = e.pointerId;
+    SD.drag.start = { p, dS, sS, usedD, usedS, moved, sel };
     cv.setPointerCapture(e.pointerId); move(e); });
-  function move(e){ if (!SD.drag) return; const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, lim = M().qm * .45;
+  function move(e){ if (SD.drag?.id !== e.pointerId) return; const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, lim = M().qm * .45;
     if (SD.drag.k === 'D'){ SD.dS = Math.max(-lim, Math.min(lim, SD.drag.s0 + wx(x) - SD.drag.q0)); SD.usedD = true; SD.sel = 'dshift'; }
     else if (SD.drag.k === 'S'){ SD.sS = Math.max(-lim, Math.min(lim, SD.drag.s0 + wx(x) - SD.drag.q0)); SD.usedS = true; SD.sel = 'sshift'; }
     else { SD.p = Math.max(0, Math.min(M().pm, wy(y))); SD.moved = true; }
     requestAnimationFrame(draw); }
   cv.addEventListener('pointermove', move);
-  cv.addEventListener('pointerup', () => { if (SD.drag && SD.drag.k !== 'P') info(); SD.drag = null; });
+  function endDrag(e){
+    const drag = SD.drag;
+    if (drag?.id !== e.pointerId) return;
+    SD.drag = null;
+    if (e.type !== 'pointerup') Object.assign(SD, drag.start);
+    else {
+      const p = price();
+      const target = eqP();
+      if (!binding() && target >= 0 && target <= M().pm && inBand(Qd(p) - Qs(p))) SD.p = target;
+      if (drag.k !== 'P') info();
+    }
+    draw();
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(type, endDrag);
   function events(){
     const L = Lab.L, m = M();
     Lab.$('#mkEv').innerHTML = m.ev.map((e, i) => `<button class="tbtn" data-i="${i}">${e[0]} ${L(e[1])}</button>`).join('') +

@@ -295,17 +295,48 @@ function predictOverlay(ov, p, done){   // p = {q, opts:[{en,zh}], ans, why}; do
     const go = ov.querySelector('[data-go]'); if (go) go.onclick = () => { ov.hidden = true; ov.innerHTML = ''; ov._redraw = null; done(); }; };
   ov._redraw = draw; draw();
 }
-function lineGraph(cv, vals, opt){   // opt: {min, max, zones:[[from, to, color, label]], title, col, unit}
+function lineGraph(cv, vals, opt, time){   // opt: {min, max, zones:[[from, to, color, label]], title, col, unit}
   const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); if (!r.width) return;
   if (cv.width !== Math.round(r.width * d)){ cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }
-  const g = cv.getContext('2d'), w = r.width, h = r.height, x0 = 40, x1 = w - 10, y0 = h - 14, y1 = 22, ink2 = css('--ink-2');
-  const Y = v => y0 - (y0 - y1) * (clamp(v, opt.min, opt.max) - opt.min) / (opt.max - opt.min), X = i => x0 + (x1 - x0) * i / 119;
+  const g = cv.getContext('2d'), w = r.width, h = r.height, x0 = 40, x1 = w - 10, y0 = h - 18, y1 = 22, ink2 = css('--ink-2');
+  const Y = v => y0 - (y0 - y1) * (clamp(v, opt.min, opt.max) - opt.min) / (opt.max - opt.min), X = i => x0 + (x1 - x0) * (i + 1) / 120;
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
   (opt.zones || []).forEach(([a, b, col, lab]) => { g.fillStyle = col; g.fillRect(x0, Y(b), x1 - x0, Y(a) - Y(b)); g.fillStyle = ink2; g.font = '700 10.5px Nunito, sans-serif'; g.textAlign = 'right'; g.fillText(Lab.L(lab), x1 - 4, Y(b) + 11); });
   g.strokeStyle = ink2; g.globalAlpha = .4; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0, y0); g.lineTo(x1, y0); g.stroke(); g.globalAlpha = 1;
-  g.fillStyle = ink2; g.font = '700 11.5px Nunito, sans-serif'; g.textAlign = 'left'; g.fillText(Lab.L(opt.title), x0 + 4, 13);
+  g.fillStyle = ink2; g.font = '700 11.5px Nunito, sans-serif'; g.textAlign = 'left'; g.fillText(Lab.L(opt.title), x0 + 4, 13, x1 - x0 - 4);
+  const start = Math.max(0, time - 60);
+  g.fillText(start, x0, h - 3);
+  g.textAlign = 'center'; g.fillText(Lab.L(o('Model time (s)','模拟时间（秒）')), (x0 + x1) / 2, h - 3);
+  g.textAlign = 'right'; g.fillText(start + 60, x1, h - 3);
   g.textAlign = 'right'; g.fillText(opt.max + opt.unit, x0 - 4, y1 + 4); g.fillText(opt.min + opt.unit, x0 - 4, y0 + 3);
   const seg = vals.slice(-120); g.strokeStyle = opt.col; g.lineWidth = 2.5; g.beginPath(); seg.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke();
+}
+// Split a frame at each sample time so both experiments use the same model clock.
+function modelTrace(S, cv, opt, advance, value){
+  let next = .5, visible = false;
+  function repaint(){ if (visible) lineGraph(cv, S.hist, opt, next - .5); }
+  new IntersectionObserver(entries => {
+    visible = entries[entries.length - 1].isIntersecting;
+    repaint();
+  }).observe(cv);
+  new ResizeObserver(repaint).observe(cv);
+  Lab.onLang(repaint); addEventListener('labtheme', repaint);
+  function reset(){
+    S.t = 0; S.hist.length = 0; next = .5; repaint();
+  }
+  function step(dt){
+    if (S.paused || dt <= 0) return;
+    const end = S.t + dt;
+    while (next <= end + 1e-9){
+      advance(next - S.t);
+      S.t = next; next += .5;
+      S.hist.push(value());
+      if (S.hist.length > 120) S.hist.shift();
+      repaint();
+    }
+    if (end > S.t){ advance(end - S.t); S.t = end; }
+  }
+  return { step, reset };
 }
 const OM = (function(){   // missions with stars (plant + blood cells)
   const done = {}, flags = {};
@@ -326,7 +357,8 @@ const OM = (function(){   // missions with stars (plant + blood cells)
   }
   const flashText = ids => flash && performance.now() < flash.until && (!ids || ids.includes(flash.id)) ? Lab.L(o('⭐ Mission complete: ','⭐ 任务完成：')) + Lab.L(MIS.find(m => m.id === flash.id).t) : null;
   Lab.onLang(render);
-  return { done, flags, win, render, flashText };
+  function clearPlantFlash(){ if (flash && flash.id !== 'rbc') flash = null; }
+  return { done, flags, win, render, flashText, clearPlantFlash };
 })();
 
 /* ================= PLANT LAB ================= */
@@ -347,20 +379,40 @@ const STATES = {
 const PL = window.PL = (function(){
   const cv = Lab.$('#pCv'), host = Lab.$('#pBox'), g = cv.getContext('2d'), H = 420;
   const S = { w:.8, s:0, c:.96, hot:false, flow:0, drops:[], rain:0, t:0, state:'turgid', salts:[], paused:false, hist:[] };
-  let W = 640, vis = true, last = performance.now();
+  let W = 640, vis = false, last = performance.now();
   const psiSoil = () => -0.05 - 1.5 * Math.pow(1 - S.w, 2) - 1.2 * S.s / (0.3 + 0.7 * S.w);
   const psiS = c => -0.8 / c, psiP = c => Math.max(0, 0.75 * (c - .55) / .45), psiCell = c => psiS(c) + psiP(c);
-  function reset(){ Object.assign(S, { w:.8, s:0, c:.96, hot:false, flow:0, drops:[], rain:0 }); }
-  function water(){ S.w = Math.min(1, S.w + .45); S.s *= .5; S.rain = 1.4; }
+  const trace = modelTrace(S, Lab.$('#pGraph'), { min:30, max:100, unit:'%', col:'#1c7ed6', title:o('Water in the cells over the last minute','过去一分钟细胞里的水'),
+      zones:[[80, 100, 'rgba(47,158,68,.12)', o('turgid','饱满')], [55, 80, 'rgba(245,159,0,.12)', o('wilting','萎蔫')], [30, 55, 'rgba(224,71,91,.12)', o('plasmolysis','质壁分离')]] }, advance, () => S.c * 100);
+  const step = trace.step;
+  let wilted = false, watered = false, plasmolysed = false;
+  const state = () => S.c >= .8 ? 'turgid' : (S.c < .55 ? 'plasmo' : 'flaccid');
+  const flow = () => .16 * (psiSoil() - psiCell(S.c)) - (S.hot ? .006 : 0);
+  function reset(){
+    Object.assign(S, { w:.8, s:0, c:.96, hot:false, drops:[], rain:0 });
+    S.state = state(); S.flow = flow();
+    wilted = watered = plasmolysed = false;
+    OM.clearPlantFlash(); trace.reset();
+  }
+  function water(){
+    if (wilted) watered = true;
+    S.w = Math.min(1, S.w + .45); S.s *= .5; S.rain = 1.4;
+  }
   function salt(){ S.s = Math.min(1.2, S.s + .35); }
-  function step(dt){
-    S.t += dt;
+  function advance(dt){
     const cmin = S.s > .3 ? .35 : .58;
-    S.flow = .16 * (psiSoil() - psiCell(S.c)) - (S.hot ? .006 : 0);
+    S.flow = flow();
     S.c = clamp(S.c + S.flow * dt, cmin, 1);
     if (S.hot) S.w = Math.max(0, S.w - .022 * dt);
     if (S.rain > 0) S.rain -= dt;
-    S.state = S.c >= .8 ? 'turgid' : (S.c < .55 ? 'plasmo' : 'flaccid');
+    S.state = state();
+    if (S.state === 'flaccid' && S.s <= .3){ wilted = true; OM.win('wilt'); }
+    if (S.state === 'plasmo'){ plasmolysed = true; OM.win('plasmo'); }
+    if (S.state === 'turgid'){
+      if (wilted && watered) OM.win('save');
+      if (plasmolysed) OM.win('flush');
+      wilted = watered = plasmolysed = false;
+    }
     // water molecules crossing the membrane (both ways; more in the direction of the net flow)
     const rate = 6 + Math.abs(S.flow) * 160;
     if (Math.random() < rate * dt) S.drops.push({ k:Math.random(), inward:Math.random() < .5 + clamp(S.flow * 6, -.45, .45), t:0 });
@@ -455,7 +507,7 @@ const PL = window.PL = (function(){
     g.fillText(Lab.L(o('Peace lily','白掌（和平百合）')), 14, H - 14);
   }
   new IntersectionObserver(es => es.forEach(e => vis = e.isIntersecting)).observe(host);
-  (function loop(){ requestAnimationFrame(loop); const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; if (!vis) return; W = fitCanvas(cv, host, H); if (!S.paused) step(dt); draw(); })();
+  (function loop(){ requestAnimationFrame(loop); const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; if (!vis || document.hidden) return; W = fitCanvas(cv, host, H); if (!S.paused) step(dt); draw(); })();
   return { S, reset, water, salt, step, psiSoil, psiCell, psiS, psiP, fast:sec => { for (let i = 0; i < sec * 30; i++) step(1 / 30); } };
 })();
 (function(){
@@ -504,16 +556,8 @@ const PL = window.PL = (function(){
   hotBtn.onclick = () => { if (S.hot){ S.hot = false; ui(); } else ask('hot', () => { S.hot = true; ui(); }); };
   Lab.$('#pReset').onclick = () => { PL.reset(); ui(); info(); };
   Lab.$('#pSay').onclick = () => Lab.speak(Lab.$('#pMsg').textContent.replace(/^[^\w一-鿿]+/, '') + ' ' + Lab.L(STATES[S.state].facts)[2]);
-  let k2 = 0, was = {};
-  setInterval(() => { if (!S.paused){ k2++; if (k2 % 2 === 0){ S.hist.push(S.c * 100); if (S.hist.length > 120) S.hist.shift(); } }
-    // missions
-    if (S.state === 'flaccid' && S.s <= .3) { OM.win('wilt'); was.wilt = true; }
-    if (was.wilt && S.state === 'turgid') OM.win('save');
-    if (S.state === 'plasmo'){ OM.win('plasmo'); was.plasmo = true; }
-    if (was.plasmo && S.state === 'turgid') OM.win('flush');
+  setInterval(() => {
     ui(); const f = OM.flashText(['wilt','save','plasmo','flush']); if (f){ const m = Lab.$('#pMsg'); m.textContent = f; m.className = 'result good'; }
-    lineGraph(Lab.$('#pGraph'), S.hist, { min:30, max:100, unit:'%', col:'#1c7ed6', title:o('Water in the cells over the last minute','过去一分钟细胞里的水'),
-      zones:[[80, 100, 'rgba(47,158,68,.12)', o('turgid','饱满')], [55, 80, 'rgba(245,159,0,.12)', o('wilting','萎蔫')], [30, 55, 'rgba(224,71,91,.12)', o('plasmolysis','质壁分离')]] });
     if (shown !== S.state) info(); }, 250);
   Lab.onLang(() => { ui(); info(); const ov = Lab.$('#pPred'); if (!ov.hidden && ov._redraw) ov._redraw(); });
   Lab.onMode(ui);
@@ -524,11 +568,13 @@ const PL = window.PL = (function(){
 const RB = window.RB = (function(){
   const cv = Lab.$('#rCv'), host = Lab.$('#rBox'), g = cv.getContext('2d'), H = 380;
   const S = { out:.9, inn:.9, V:1, burst:false, bt:0, drops:[], t:0, myst:null, hold:0, won:false, dV:0, salts:[], paused:false, hist:[] };
-  let W = 600, vis = true, last = performance.now();
+  let W = 600, vis = false, last = performance.now();
   const Vstar = () => clamp(S.inn / Math.max(S.out, .02), .45, 2.6);
+  const trace = modelTrace(S, Lab.$('#rGraph'), { min:40, max:200, unit:'%', col:'#e5484d', title:o('Cell volume over the last minute (175% = bursts)','过去一分钟的细胞体积（175% 时胀破）'),
+      zones:[[175, 200, 'rgba(224,71,91,.14)', o('burst','胀破')], [95, 105, 'rgba(47,158,68,.16)', o('normal','正常')], [40, 80, 'rgba(244,180,0,.14)', o('shriveled','皱缩')]] }, advance, () => S.burst ? 200 : S.V * 100);
+  const step = trace.step;
   function fresh(){ S.V = 1; S.burst = false; S.bt = 0; S.drops = []; }
-  function step(dt){
-    S.t += dt;
+  function advance(dt){
     if (!S.burst){ S.dV = .9 * (Vstar() - S.V); S.V += S.dV * dt; if (S.V > 1.75){ S.burst = true; S.bt = 0; } }
     else { S.bt += dt; S.dV = 0; }
     const rate = S.burst ? 0 : 5 + Math.abs(S.dV) * 60;
@@ -574,7 +620,7 @@ const RB = window.RB = (function(){
     g.fillText(Lab.L(o('red blood cell (magnified about 10,000×) · blue = water · orange = salt','红细胞（放大约一万倍）· 蓝点 = 水 · 橙点 = 盐')), W / 2, H - 8);
   }
   new IntersectionObserver(es => es.forEach(e => vis = e.isIntersecting)).observe(host);
-  (function loop(){ requestAnimationFrame(loop); const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; if (!vis) return; W = fitCanvas(cv, host, H); if (!S.paused) step(dt); draw(); })();
+  (function loop(){ requestAnimationFrame(loop); const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; if (!vis || document.hidden) return; W = fitCanvas(cv, host, H); if (!S.paused) step(dt); draw(); })();
   return { S, fresh, Vstar, fast:sec => { for (let i = 0; i < sec * 30; i++) step(1 / 30); } };
 })();
 (function(){
@@ -592,13 +638,11 @@ const RB = window.RB = (function(){
   Lab.$$('#rPre .preset').forEach(b => b.onclick = () => { const v = b.dataset.v; if (rAsked[v]) return setOut(v); rAsked[v] = true; S.paused = true;
     predictOverlay(Lab.$('#rPred'), RPRED[v], () => { S.paused = false; if (S.burst) RB.fresh(); setOut(v); }); });
   Lab.$('#rSay').onclick = () => Lab.speak(Lab.$('#rMsg').textContent.replace(/^[^\w一-鿿]+/, ''));
-  let rk = 0; const seenR = {};
-  setInterval(() => { if (S.paused) return; rk++;
-    if (rk % 2 === 0){ S.hist.push(S.burst ? 200 : S.V * 100); if (S.hist.length > 120) S.hist.shift(); }
+  const seenR = {};
+  setInterval(() => { if (S.paused) return;
     if (S.burst) seenR.burst = true; if (!S.burst && S.V < .8) seenR.shr = true; if (!S.burst && S.myst == null && Math.abs(S.inn - .9) < .05 && Math.abs(S.out - .9) < .05 && Math.abs(S.V - 1) < .03) seenR.ok = true;
     if (seenR.burst && seenR.shr && seenR.ok) OM.win('rbc');
-    lineGraph(Lab.$('#rGraph'), S.hist, { min:40, max:200, unit:'%', col:'#e5484d', title:o('Cell volume over the last minute (175% = bursts)','过去一分钟的细胞体积（175% 时胀破）'),
-      zones:[[175, 200, 'rgba(224,71,91,.14)', o('burst','胀破')], [95, 105, 'rgba(47,158,68,.16)', o('normal','正常')], [40, 80, 'rgba(244,180,0,.14)', o('shriveled','皱缩')]] }); }, 250);
+  }, 250);
   out.oninput = () => setOut(out.value);
   inn.oninput = () => { S.inn = +(+inn.value).toFixed(1); S.myst = null; ui(); };
   Lab.$('#rNew').onclick = () => { RB.fresh(); ui(); };

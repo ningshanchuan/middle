@@ -437,7 +437,7 @@ function eqTex(mn, md, bn, bd){               // y = (mn/md)x + (bn/bd), colour-
   const G = MathAnim.scene('#gStage', { x:[-6, 6], y:[-4.5, 4.5] });
   G.axes({ x:[-5.8, 5.8], y:[-4.3, 4.3], step:1, grid:true });
   const SLOPES = [[1,1],[2,1],[3,1],[1,2],[1,3],[2,3],[3,2],[-1,1],[-2,1],[-3,1],[-1,2],[-1,3],[-2,3],[-3,2],[0,1]];
-  let T = null, pts = [[-3, -2], [2, 1]], drag = -1, score = 0, solved = false, hint = false;
+  let T = null, pts = [[-3, -2], [2, 1]], drag = null, score = 0, solved = false, hint = false;
   const onT = p => p[1] * T.d === T.b * T.d + T.n * p[0];
   const lattice = t => { let c = 0; for (let x = -5; x <= 5; x++){ if ((t.n * x) % t.d === 0){ const y = t.b + t.n * x / t.d; if (Math.abs(y) <= 4) c++; } } return c; };
   function newTarget(){
@@ -458,18 +458,31 @@ function eqTex(mn, md, bn, bd){               // y = (mn/md)x + (bn/bd), colour-
     ctx.font = `800 ${Math.max(12, S.px(.34))}px Nunito, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (dx){ ctx.fillStyle = RUN; ctx.fillText(fmt(dx), S.sx((p[0] + q[0]) / 2), S.sy(p[1] + (dy > 0 ? -.35 : .35))); }
     if (dy){ ctx.fillStyle = RISE; ctx.textAlign = dx >= 0 ? 'left' : 'right'; ctx.fillText(fmt(dy), S.sx(q[0] + (dx >= 0 ? .15 : -.15)), S.sy((p[1] + q[1]) / 2)); }
-    pts.forEach((pt, i) => { ctx.beginPath(); ctx.arc(S.sx(pt[0]), S.sy(pt[1]), drag === i ? 11 : 9, 0, 7); ctx.fillStyle = C.white; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = i ? C.purple : C.teal; ctx.stroke();
+    pts.forEach((pt, i) => { ctx.beginPath(); ctx.arc(S.sx(pt[0]), S.sy(pt[1]), drag?.index === i ? 11 : 9, 0, 7); ctx.fillStyle = C.white; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = i ? C.purple : C.teal; ctx.stroke();
       ctx.fillStyle = C.white; ctx.textAlign = 'center'; ctx.fillText(`(${fmt(pt[0])}, ${fmt(pt[1])})`, S.sx(pt[0]), S.sy(pt[1] + .5)); });
   });
   const cv = G.cv, toWorld = e => { const r = cv.getBoundingClientRect(); return [G.wx(e.clientX - r.left), G.wy(e.clientY - r.top)]; };
   cv.style.touchAction = 'none'; cv.style.cursor = 'grab';
-  cv.addEventListener('pointerdown', e => { const [x, y] = toWorld(e); drag = pts.findIndex(p => Math.hypot(p[0] - x, p[1] - y) < .8); if (drag >= 0) cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointermove', e => {
-    if (drag < 0) return; const [x, y] = toWorld(e), np = [Math.max(-5, Math.min(5, Math.round(x))), Math.max(-4, Math.min(4, Math.round(y)))], other = pts[1 - drag];
-    if (np[0] === other[0] && np[1] === other[1]) return;
-    if (np[0] !== pts[drag][0] || np[1] !== pts[drag][1]){ pts[drag] = np; update(); }
+  cv.addEventListener('pointerdown', e => {
+    if (drag) return;
+    const [x, y] = toWorld(e), index = pts.findIndex(p => Math.hypot(p[0] - x, p[1] - y) < .8);
+    if (index < 0) return;
+    cv.setPointerCapture(e.pointerId);
+    drag = { id:e.pointerId, index, start:pts[index] };
   });
-  cv.addEventListener('pointerup', () => { drag = -1; });
+  cv.addEventListener('pointermove', e => {
+    if (drag?.id !== e.pointerId) return;
+    const [x, y] = toWorld(e), np = [Math.max(-5, Math.min(5, Math.round(x))), Math.max(-4, Math.min(4, Math.round(y)))], other = pts[1 - drag.index];
+    if (np[0] === other[0] && np[1] === other[1]) return;
+    if (np[0] !== pts[drag.index][0] || np[1] !== pts[drag.index][1]){ pts[drag.index] = np; update(); }
+  });
+  function endDrag(e){
+    if (drag?.id !== e.pointerId) return;
+    if (e.type !== 'pointerup') pts[drag.index] = drag.start;
+    drag = null;
+    update();
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(type, endDrag);
   function update(){
     const [p, q] = pts, dx = q[0] - p[0], dy = q[1] - p[1];
     Lab.$('#gSlope').innerHTML = MathAnim.tex(dx === 0
@@ -477,7 +490,7 @@ function eqTex(mn, md, bn, bd){               // y = (mn/md)x + (bn/bd), colour-
       : `m = \\frac{\\textcolor{#e0761b}{${q[1]} - (${p[1]})}}{\\textcolor{#4f9e3f}{${q[0]} - (${p[0]})}} = \\frac{\\textcolor{#e0761b}{${dy}}}{\\textcolor{#4f9e3f}{${dx}}}${dx > 0 && gcd(dy, dx) === 1 ? '' : ` = \\textcolor{#d49a1c}{${fracTex(dy, dx)}}`}`);
     Lab.$('#gEq').innerHTML = MathAnim.tex(dx === 0 ? `x = ${p[0]}` : eqTex(dy, dx, p[1] * dx - dy * p[0], dx));
     const msg = Lab.$('#gMsg'), both = onT(p) && onT(q);
-    if (both){ if (!solved){ solved = true; score++; Lab.$('#gScore').textContent = score; } msg.textContent = Lab.L(o2('🎉 Matched! Press “New line” for another.', '🎉 配对成功！点击“换一条直线”继续。')); msg.className = 'result good'; }
+    if (both){ if (!drag && !solved){ solved = true; score++; Lab.$('#gScore').textContent = score; } msg.textContent = Lab.L(o2('🎉 Matched! Press “New line” for another.', '🎉 配对成功！点击“换一条直线”继续。')); msg.className = 'result good'; }
     else if (dx !== 0 && dy * T.d === T.n * dx){ msg.textContent = Lab.L(o2('Same slope — your line is parallel. Now shift it to the right intercept.', '斜率对了——两线平行。再把它平移到正确的截距。')); msg.className = 'result'; }
     else if (onT(p) || onT(q)){ msg.textContent = Lab.L(o2('One point is on the target. Move the other one.', '有一个点已经在目标线上了，再移动另一个点。')); msg.className = 'result'; }
     else { msg.textContent = ''; msg.className = 'result'; }

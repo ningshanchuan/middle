@@ -344,14 +344,32 @@ function resetRun(){
 }
 function stepCar(c, h){
   if (c.done) return;
-  const x0 = c.x, v0 = c.v;
-  let v1 = v0 + c.a * h, hh = h;
-  if (!App.reverse && v0 > 0 && v1 <= 0){ hh = v0 / -c.a; v1 = 0; }           // brakes: stop exactly at v = 0
-  const dx = v0 * hh + .5 * c.a * hh * hh;
-  c.x = x0 + dx; c.v = v1; c.dist += Math.abs(dx);
-  if (c.x >= TRACK){ const f = (TRACK - x0) / (dx || 1); c.x = TRACK; c.done = true; c.aNow = 0; c.status = {type:'finish', t:App.t + f * h}; return; }
-  if (c.x <= 0 && c.v < 0){ c.x = 0; c.v = 0; c.done = true; c.aNow = 0; c.status = {type:'back', t:App.t + h}; return; }
-  if (hh < h){ c.done = true; c.aNow = 0; c.status = {type:'stop', t:App.t + hh, x:c.x}; }
+  const a = c.a, turn = a < 0 && c.v > 0 ? -c.v / a : Infinity;
+  // Split at a reversal so each segment can hit only one boundary.
+  function advance(dt, offset){
+    const x = c.x, v = c.v, end = x + (v + .5 * a * dt) * dt;
+    const forward = v > 0 || (v === 0 && a > 0), boundary = forward ? TRACK : 0;
+    const hit = forward ? end >= TRACK - 1e-9 : end <= 1e-9;
+    if (hit){
+      // Rationalized quadratic root avoids cancellation near the line.
+      const dx = boundary - x, speed2 = v * v + 2 * a * dx;
+      // A stop exactly on the line has a double root, sensitive to roundoff.
+      const speed = speed2 < 1e-9 ? 0 : Math.sqrt(speed2);
+      const tau = dx === 0 ? 0 : a === 0 ? dx / v : 2 * Math.abs(dx) / (Math.abs(v) + speed);
+      dt = Math.min(dt, tau);
+      c.done = true; c.aNow = 0;
+      c.status = {type:forward ? 'finish' : 'back', t:App.t + offset + dt};
+    }
+    c.x = hit ? boundary : end;
+    c.v = v + a * dt;
+    c.dist += Math.abs(c.x - x);
+  }
+  advance(Math.min(h, turn), 0);
+  if (c.done || turn > h) return;
+  c.v = 0;
+  if (!App.reverse){
+    c.done = true; c.aNow = 0; c.status = {type:'stop', t:App.t + turn, x:c.x};
+  } else if (turn < h) advance(h - turn, turn);
 }
 function stepAll(h){
   const before = CARS[0].x - CARS[1].x;
