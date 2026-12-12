@@ -389,7 +389,10 @@ window.LAB_CATALOG = [
    {id:'jingzhang-switchback-archive', std:'统编中国历史八上 U2 近代化线索；人教地理八上 第四章交通运输', en:'The Railway That Changed Ends on a Hill', zh:'从青龙桥老照片读懂京张折返线', d:{en:'Place the line and 1909 opening in sequence; read a dated station photograph.',zh:'从青龙桥老照片读懂京张折返线'}},
    {id:'poyang-lake-seasonal-storage', std:'人教地理八上 第二章第三节 河流与湖泊，第五章防灾减灾', en:'Read Poyang’s Moving Shoreline', zh:'读懂鄱阳湖不断变化的岸线', d:{en:'Find the connection at Hukou; compare same-footprint satellite dates.',zh:'读懂鄱阳湖不断变化的岸线'}},
    {id:'yungang-cave-carving-evidence', std:'统编中国历史七上 U4 第20课 三国两晋南北朝时期的科技与文化', en:'Read the Cliff Around a Yungang Buddha', zh:'从云冈第20窟的岩壁读出营造线索', d:{en:'Locate Yungang near Northern Wei Pingcheng; distinguish cliff carving from a freestanding sculpture.',zh:'从云冈第20窟的岩壁读出营造线索'}},
-   {id:'bayan-obo-ore-to-material', std:'人教地理八上 第三章第三节 矿产资源，第四章工业', en:'What One Mine’s Map Can Tell Us', zh:'从一张矿区图读懂白云鄂博的资源', d:{en:'Locate Bayan Obo in Inner Mongolia; separate a deposit, ore, a usable mineral and a product.',zh:'从一张矿区图读懂白云鄂博的资源'}}
+   {id:'bayan-obo-ore-to-material', std:'人教地理八上 第三章第三节 矿产资源，第四章工业', en:'What One Mine’s Map Can Tell Us', zh:'从一张矿区图读懂白云鄂博的资源', d:{en:'Locate Bayan Obo in Inner Mongolia; separate a deposit, ore, a usable mineral and a product.',zh:'从一张矿区图读懂白云鄂博的资源'}},
+   {id:'tang-sancai-object-evidence', std:'统编中国历史七下 U1 第7课 隋唐时期的科技与文化', en:'Read a Tang Figurine Through Its Glaze', zh:'从釉痕读唐三彩俑', d:{en:'Locate both objects in Tang chronology; distinguish fired body from glazed surface.',zh:'从釉痕读唐三彩俑'}},
+   {id:'tiangong-oil-press-woodcuts', std:'统编中国历史七下 U3 第21课 明清时期的科技与文化', en:'Read a Ming Oil Press From Its Woodcut', zh:'从《天工开物·膏液》的木刻图读懂榨油', d:{en:'Place Song Yingxing’s book in late Ming history; distinguish preparation, compression and collection.',zh:'从《天工开物·膏液》的木刻图读懂榨油'}},
+   {id:'changchun-truck-assembly-records', std:'统编中国历史八下 工业化起步线索，1953–1957年“一五”时期', en:'From the First Truck to Regular Production', zh:'从首批解放牌卡车到定型生产', d:{en:'Locate Changchun in the Northeast industrial region; distinguish site opening, pilot assembly and accepted production.',zh:'从首批解放牌卡车到定型生产'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -633,7 +636,9 @@ window.LAB_CATALOG = [
    {id:'yw-fuchun-landscape-verbs', std:'八上 U3 山水文，《与朱元思书》', en:'Make the Fuchun Mountains Move', zh:'让《与朱元思书》的山峦动起来', d:{en:'Read the complete short text by sense group; explain 缥碧、负势、轩邈、息心 and 忘反 in context.',zh:'让《与朱元思书》的山峦动起来'}},
    {id:'yw-concise-observations', std:'七下 U5 写作：语言要简明', en:'Shorten the Description Without Losing the Clue', zh:'把观察文字写简明，留下关键线索', d:{en:'Identify what the reader must learn; locate repetition with no new function.',zh:'把观察文字写简明，留下关键线索'}},
    {id:'yw-huanxisha-parallel-phrasing', std:'九上 U6 后课外古诗词诵读，《浣溪沙（漠漠轻寒上小楼）》', en:'Read the Petals and Rain in Parallel', zh:'让飞花和丝雨在朗读里相照', d:{en:'Read both stanzas in the textbook text; explain 漠漠、无赖、穷秋 and 画屏.',zh:'让飞花和丝雨在朗读里相照'}},
-   {id:'yw-microfiction-planted-detail', std:'九上 U4 写作：学写小小说', en:'Plant a Detail That Changes the Ending', zh:'给小小说埋下一条翻转结尾的线索', d:{en:'Plan one brief event with a single turn; distinguish suggestive detail from an explicit spoiler.',zh:'给小小说埋下一条翻转结尾的线索'}}
+   {id:'yw-microfiction-planted-detail', std:'九上 U4 写作：学写小小说', en:'Plant a Detail That Changes the Ending', zh:'给小小说埋下一条翻转结尾的线索', d:{en:'Plan one brief event with a single turn; distinguish suggestive detail from an explicit spoiler.',zh:'给小小说埋下一条翻转结尾的线索'}},
+   {id:'yw-canal-heritage-record', std:'八上 U5 专题学习活动：身边的文化遗产', en:'Give One Canal Photograph a Verifiable Caption', zh:'给一张运河照片写可核实的遗产说明', d:{en:'Read a collection record’s caption and credit; identify the documented object or place.',zh:'给一张运河照片写可核实的遗产说明'}},
+   {id:'yw-digital-photo-source-trail', std:'九上 综合性学习：我们的数字时代', en:'Trace an Image to the Caption It Came With', zh:'把流传的图片追到原始图注', d:{en:'Read producer, date and place metadata; distinguish captured date from upload date.',zh:'把流传的图片追到原始图注'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
