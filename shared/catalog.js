@@ -400,7 +400,9 @@ window.LAB_CATALOG = [
    {id:'song-cargo-dating-clues', std:'统编历史七下 辽宋夏金元时期的对外交流', en:'Dating a Cargo of Song Ceramics', zh:'从一船瓷器读南宋海贸', d:{en:'Recognize a cargo context; separate excavation from voyage dates.',zh:'从一船瓷器读南宋海贸'}},
    {id:'census-age-share-shifts', std:'人教地理八上 从世界看中国·人口', en:'Two Censuses on One Hundred Squares', zh:'同一百格里的两次人口普查', d:{en:'Identify the common census scope; read three disjoint age bands.',zh:'同一百格里的两次人口普查'}},
    {id:'zhou-yu-ding-commission', std:'统编历史七上 夏商周时期的科技与文化，读出土文物', en:'Reading a Commission Inside the Great Yu Ding', zh:'大盂鼎内壁留下的一次任命', d:{en:'Distinguish cast text from vessel decoration; locate the patron and recipient.',zh:'大盂鼎内壁留下的一次任命'}},
-   {id:'bohai-coastal-grid-change', std:'人教地理八上 海洋资源与环境保护', en:'Reading Two Decades of Coastal Grids', zh:'渤海岸边的方格怎样变了', d:{en:'Read a false-colour key; align two dated shore views.',zh:'渤海岸边的方格怎样变了'}}
+   {id:'bohai-coastal-grid-change', std:'人教地理八上 海洋资源与环境保护', en:'Reading Two Decades of Coastal Grids', zh:'渤海岸边的方格怎样变了', d:{en:'Read a false-colour key; align two dated shore views.',zh:'渤海岸边的方格怎样变了'}},
+   {id:'palace-crates-photo-chronology', std:'统编历史八上 中华民族的抗日战争，历史图像取证', en:'Following Museum Crates Through Photographs', zh:'从三张木箱照片追踪故宫文物南迁', d:{en:'Place the 1933 removal in context; distinguish transfer batches from destinations.',zh:'从三张木箱照片追踪故宫文物南迁'}},
+   {id:'highland-barley-sowing-windows', std:'人教地理八下 青藏地区的自然特征与农业', en:'Two Valleys and a Barley Calendar', zh:'两处河谷，青稞何时下种', d:{en:'Locate a valley floor in an oblique view; compare two named production zones.',zh:'两处河谷，青稞何时下种'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -658,7 +660,10 @@ window.LAB_CATALOG = [
    {id:'yw-emperor-private-public', std:'统编语文七上 想象与寓言《皇帝的新装》', en:'Private Thoughts and Public Praise', zh:'《皇帝的新装》里的心声和说出口的话', d:{en:'Track what the reader knows first; distinguish inward thought from reported speech.',zh:'《皇帝的新装》里的心声和说出口的话'}},
    {id:'yw-reeds-collar-time', std:'统编语文八下 《诗经》二首与课外古诗词诵读《子衿》', en:'Two Ways to Stretch a Moment in the Book of Songs', zh:'《蒹葭》和《子衿》怎样把等待写长', d:{en:'Align corresponding stanza positions; gloss 晞、跻、右、嗣音 and 挑达.',zh:'《蒹葭》和《子衿》怎样把等待写长'}},
    {id:'yw-select-scenes-purpose', std:'统编语文七下 写作《怎样选材》，回读《驿路梨花》', en:'One Hut, Two Different Stories', zh:'同一间小屋，两种选材', d:{en:'Define the focus of a short narrative; inventory usable details in the source.',zh:'同一间小屋，两种选材'}},
-   {id:'yw-fabre-nest-notebook', std:'统编语文八上 名著导读《昆虫记》，科普作品的阅读', en:'Reopen Fabre’s Notebook on the Mason Bee', zh:'读《昆虫记》，跟着法布尔重看蜂巢', d:{en:'Locate related sections across an edition; extract a baseline nest description.',zh:'读《昆虫记》，跟着法布尔重看蜂巢'}}
+   {id:'yw-fabre-nest-notebook', std:'统编语文八上 名著导读《昆虫记》，科普作品的阅读', en:'Reopen Fabre’s Notebook on the Mason Bee', zh:'读《昆虫记》，跟着法布尔重看蜂巢', d:{en:'Locate related sections across an edition; extract a baseline nest description.',zh:'读《昆虫记》，跟着法布尔重看蜂巢'}},
+   {id:'yw-homecoming-unanswered-questions', std:'统编语文九下 诗词曲五首《十五从军征》，对读七下课外诵读《逢入京使》', en:'A Question That Comes Home Twice', zh:'《十五从军征》里，两声“阿谁”隔了多远', d:{en:'Track speaker and addressee at each turn; gloss 始、旅、舂 and 阿谁.',zh:'《十五从军征》里，两声“阿谁”隔了多远'}},
+   {id:'yw-bamboo-speech-audience', std:'统编语文八下 活动探究·学习演讲词《应有格物致知精神》', en:'How a Bamboo Story Reaches an Audience', zh:'从“格竹”到亲身经历，演讲怎样说服听众', d:{en:'Locate the audience cue; distinguish the cited anecdote from autobiography.',zh:'从“格竹”到亲身经历，演讲怎样说服听众'}},
+   {id:'yw-dive-report-time', std:'统编语文八上 新闻阅读《“飞天”凌空——跳水姑娘吕伟夺魁记》', en:'How a Sports Feature Slows a Dive', zh:'把《“飞天”凌空》的一跳读慢', d:{en:'Distinguish event duration from reading time; order the movement verbs.',zh:'把《“飞天”凌空》的一跳读慢'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
