@@ -406,7 +406,8 @@ window.LAB_CATALOG = [
    {id:'highland-barley-sowing-windows', std:'人教地理八下 青藏地区的自然特征与农业', en:'Two Valleys and a Barley Calendar', zh:'两处河谷，青稞何时下种', d:{en:'Locate a valley floor in an oblique view; compare two named production zones.',zh:'两处河谷，青稞何时下种'}},
    {id:'parcel-volume-per-person', std:'统编历史八下 社会生活的变化；统计图表解读', en:'What a Parcel Count Can Tell Us', zh:'快递多了，能从统计图读出什么', d:{en:'Identify a consistent service series; separate express items from all postal deliveries.',zh:'快递多了，能从统计图读出什么'}},
    {id:'lychee-cold-chain-handoffs', std:'人教地理八上 交通运输与农业', en:'A Lychee’s Journey from Orchard to Shelf', zh:'荔枝从果园到货架，时间花在哪里', d:{en:'Locate the orchard and receiving market; separate first-mile transport from long-haul transport.',zh:'荔枝从果园到货架，时间花在哪里'}},
-   {id:'qin-two-measure-inscriptions', std:'统编中国历史七上 战国时期的社会变革与秦统一中国', en:'Two Dates on One Measuring Cup', zh:'一件方升为何有两段年代', d:{en:'Locate the early inscription on the vessel; read the museum’s date for the capacity standard.',zh:'一件方升为何有两段年代'}}
+   {id:'qin-two-measure-inscriptions', std:'统编中国历史七上 战国时期的社会变革与秦统一中国', en:'Two Dates on One Measuring Cup', zh:'一件方升为何有两段年代', d:{en:'Locate the early inscription on the vessel; read the museum’s date for the capacity standard.',zh:'一件方升为何有两段年代'}},
+   {id:'qinling-january-stations', std:'人教地理八上 气候与八下 中国的地理差异', en:'January on Both Sides of the Qinling Mountains', zh:'秦岭两麓，一月气温怎样跨过零度', d:{en:'Locate the two foothill groups; keep the 1971–2022 interval fixed.',zh:'秦岭两麓，一月气温怎样跨过零度'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -600,7 +601,8 @@ window.LAB_CATALOG = [
    {id:'australia-export-specialization', std:'人教七下 澳大利亚：资源、农业、产业分布与贸易', en:'Two Australian Exports, Two Routes to Market', zh:'两种澳大利亚出口品，两条出海路线', d:{en:'Locate a major iron-ore production region and a wheat production belt; distinguish an export value from a physical quantity.',zh:'两种澳大利亚出口品，两条出海路线'}},
    {id:'credit-offer-comparison', std:'人教初中数学 百分数、有理数运算、统计表；生活理财应用', en:'Two Loans, One Purchase', zh:'同一件商品，两种分期方案', d:{en:'Identify the common principal; distinguish payment size from total cost.',zh:'同一件商品，两种分期方案'}},
    {id:'africa-mixed-economies-evidence', std:'人教七下 地理：撒哈拉以南非洲的经济；产业与公共服务比较拓展', en:'Three Grids, Different Providers', zh:'三国电网，同一种服务的不同提供者', d:{en:'Distinguish generation from transmission; classify documented provider ownership.',zh:'三国电网，同一种服务的不同提供者'}},
-   {id:'asia-service-financing-shares', std:'跨学科 地理七下 亚洲区域比较与统计图阅读', en:'Who Funds a Hundred Units of Health Spending', zh:'同样一百格，印度和日本的服务资金从哪里来', d:{en:'Use a common year and denominator; separate domestic government and private sources.',zh:'同样一百格，印度和日本的服务资金从哪里来'}}
+   {id:'asia-service-financing-shares', std:'跨学科 地理七下 亚洲区域比较与统计图阅读', en:'Who Funds a Hundred Units of Health Spending', zh:'同样一百格，印度和日本的服务资金从哪里来', d:{en:'Use a common year and denominator; separate domestic government and private sources.',zh:'同样一百格，印度和日本的服务资金从哪里来'}},
+   {id:'tea-export-mix', std:'人教地理七下 印度，联系八上 农业与产业分工', en:'Two Tea Baskets in World Trade', zh:'中印茶叶出口，换个分母再比较', d:{en:'Fix reporter, year and destination; read the two hs product groups for packs over 3 kg.',zh:'中印茶叶出口，换个分母再比较'}}
  ]},
  { id:'yuwen', icon:'🖌️', color:'#9f1239', en:'Chinese Language Arts (语文)', zh:'初中语文',
    blurb:{en:'Mainland China’s middle-school Chinese (统编版 七—九年级): characters, classical poems and prose, reading and writing.',zh:'依据统编版初中语文（七—九年级）：汉字、古诗词、文言文、现代文阅读与写作。'},
@@ -673,7 +675,10 @@ window.LAB_CATALOG = [
    {id:'yw-fable-expansion-fidelity', std:'统编语文九下 学习扩写（已出版旧版），回用七上《蚊子和狮子》', en:'Expand a Fable Without Changing Its Ending', zh:'给《蚊子和狮子》添一小段', d:{en:'Extract fixed events from a source; choose a plausible narrative gap.',zh:'给《蚊子和狮子》添一小段'}},
    {id:'yw-mencius-three-arguments', std:'统编语文八上《孟子》三章，阅读综合实践', en:'Three Ways Mencius Reaches a Conclusion', zh:'《孟子》三章，结论从哪里来', d:{en:'Identify the opening ranking in 得道多助，失道寡助; connect the two cases to different comparisons.',zh:'《孟子》三章，结论从哪里来'}},
    {id:'yw-asimov-two-questions', std:'统编语文八下《阿西莫夫短文两篇》与说明的顺序', en:'Two Dinosaur Stories, Two Different Questions', zh:'读阿西莫夫，恐龙线索通向哪两个问题', d:{en:'Separate distribution from extinction; trace the antarctic fossil announcement.',zh:'读阿西莫夫，恐龙线索通向哪两个问题'}},
-   {id:'yw-lyric-distance-drafts', std:'统编语文七下 写作·学习抒情，联系《土地的誓言》', en:'Three Ways to Miss a Place', zh:'同一个旧院子，写出三种思念', d:{en:'Mark a direct statement of emotion; trace repeated sensory details.',zh:'同一个旧院子，写出三种思念'}}
+   {id:'yw-lyric-distance-drafts', std:'统编语文七下 写作·学习抒情，联系《土地的誓言》', en:'Three Ways to Miss a Place', zh:'同一个旧院子，写出三种思念', d:{en:'Mark a direct statement of emotion; trace repeated sensory details.',zh:'同一个旧院子，写出三种思念'}},
+   {id:'yw-qi-conditional-dialogue', std:'统编语文七上《寓言四则》之《杞人忧天》', en:'What If the Stars Did Fall?', zh:'《杞人忧天》里的追问和退一步说', d:{en:'Untangle the two people who worry; read 亡 as absence and 若 as the listener in 若屈伸呼吸.',zh:'《杞人忧天》里的追问和退一步说'}},
+   {id:'yw-scholars-reversing-fortunes', std:'统编语文九下已出版版 名著导读《儒林外史》与讽刺作品的阅读', en:'Two Scholars and a Suddenly Crowded Door', zh:'《儒林外史》里，谁忽然成了熟人', d:{en:'Follow Zhou Jin from village tutor to examiner; locate fan jin’s earlier encounter with him.',zh:'《儒林外史》里，谁忽然成了熟人'}},
+   {id:'yw-scroll-description-scale', std:'统编语文八上《梦回繁华》与说明事物要抓住特征', en:'Where the Description Slows Down', zh:'读《梦回繁华》，在桥头放慢脚步', d:{en:'Locate the opening, river and streets; resolve the bridge references.',zh:'读《梦回繁华》，在桥头放慢脚步'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
