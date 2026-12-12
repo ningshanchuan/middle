@@ -322,7 +322,8 @@ window.LAB_CATALOG = [
    {id:'graph-intersection-precision', std:'人教七下 二元一次方程组的解法；八下 一次函数与方程组', en:'A Crossing Hidden Between Grid Lines', zh:'藏在方格线之间的交点', d:{en:'Distinguish a visual estimate from an exact solution; bracket a crossing.',zh:'藏在方格线之间的交点'}},
    {id:'outlier-boxplot-choices', std:'人教八下 数据的分析：平均数、中位数；四分位与箱线图为拓展', en:'The Dot That Pulls the Mean', zh:'一个数据点怎样拉动平均数', d:{en:'Read a five-number summary; trace the effect of an extreme observation.',zh:'一个数据点怎样拉动平均数'}},
    {id:'truncated-vessel-volume-gauge', std:'人教九上 相似三角形；圆锥体积与组合体拓展', en:'Mark Equal Volumes on a Tapered Vessel', zh:'给圆台容器画出等体积刻度', d:{en:'Reconstruct the virtual cone tip from similar triangles; distinguish actual depth from height measured from the tip.',zh:'给圆台容器画出等体积刻度'}},
-   {id:'transport-design-capstone', std:'人教七下 二元一次方程组；八上 勾股定理；八下 数据的分析与综合实践', en:'A Better Walk to the Bus', zh:'设计一条更好走的公交接驳路线', d:{en:'Define a realistic route decision; estimate segment lengths on a scale map.',zh:'设计一条更好走的公交接驳路线'}}
+   {id:'transport-design-capstone', std:'人教七下 二元一次方程组；八上 勾股定理；八下 数据的分析与综合实践', en:'A Better Walk to the Bus', zh:'设计一条更好走的公交接驳路线', d:{en:'Define a realistic route decision; estimate segment lengths on a scale map.',zh:'设计一条更好走的公交接驳路线'}},
+   {id:'paired-change-data', std:'人教八下 数据的分析：平均数、中位数与数据解释；成对测量应用', en:'Keep Each Before With Its After', zh:'把每一组的前后数据连起来', d:{en:'Recognize paired measurements; preserve the connection between readings.',zh:'把每一组的前后数据连起来'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
@@ -443,7 +444,8 @@ window.LAB_CATALOG = [
    {id:'us-population-manufacturing', std:'人教七下 第十章 美国：人口分布与工业地区', en:'Where Do U.S. Residents and Factory Jobs Cluster?', zh:'美国人口和制造业岗位集中在哪里', d:{en:'Read a population measure and a manufacturing employment measure; match geographic units and years across layers.',zh:'美国人口和制造业岗位集中在哪里'}},
    {id:'african-water-access-networks', std:'人教七下 非洲区域探究与水资源；人地关系', en:'How Water Reaches a Village', zh:'水怎样到达村庄？', d:{en:'Separate the presence of water from reliable access; trace a source-to-tap route.',zh:'水怎样到达村庄？'}},
    {id:'sahel-restoration-evidence', std:'人教七下 非洲区域探究；干旱区环境变化与治理', en:'When Greener Land Tells Two Stories', zh:'土地变绿，背后可能有两种原因', d:{en:'Locate the Sahel as a semiarid belt; compare vegetation observations in the same season.',zh:'土地变绿，背后可能有两种原因'}},
-   {id:'congo-river-market-access', std:'人教七下 非洲区域地理；河流、聚落与交通', en:'A Market Journey on the Congo River', zh:'沿刚果河赶集', d:{en:'Locate the Congo River and the Democratic Republic of the Congo; read a settlement and river overlay.',zh:'沿刚果河赶集'}}
+   {id:'congo-river-market-access', std:'人教七下 非洲区域地理；河流、聚落与交通', en:'A Market Journey on the Congo River', zh:'沿刚果河赶集', d:{en:'Locate the Congo River and the Democratic Republic of the Congo; read a settlement and river overlay.',zh:'沿刚果河赶集'}},
+   {id:'forest-soil-recovery-evidence', std:'人教七下 撒哈拉以南非洲：人地关系、土地利用与环境证据', en:'What Returns Beneath the Cocoa Trees', zh:'可可树下，哪些土壤特征在恢复', d:{en:'Locate the humid cocoa belt; compare canopy and soil observations.',zh:'可可树下，哪些土壤特征在恢复'}}
  ]},
  { id:'ela', icon:'📖', color:'#7a4cc2', en:'English Language Arts', zh:'英语语言艺术',
    blurb:{en:'Reading stories and nonfiction, writing arguments and narratives, grammar, vocabulary and media literacy (Georgia ELA, grades 6–8).',zh:'阅读文学与非虚构文本，写议论文和记叙文，语法、词汇与媒介素养（佐治亚州 ELA，6–8 年级）。'},
@@ -533,7 +535,8 @@ window.LAB_CATALOG = [
    {id:'medieval-japan', std:'统编九上 第10课 古代日本：大化改新与幕府统治', en:'From Nara’s Grid to Kamakura’s Government', zh:'从平城京到镰仓：古代日本制度的变化', d:{en:'Place Asuka, Nara, Heian and Kamakura on a timeline; identify an example of borrowed state practice.',zh:'从平城京到镰仓：古代日本制度的变化'}},
    {id:'kenya-nigeria-independence', std:'统编世界历史 九下 战后亚非拉的新发展 · 民族独立个案', en:'Two Paths to Independence', zh:'肯尼亚与尼日利亚：两条独立之路', d:{en:'Place Kenya and Nigeria on an Africa map; arrange dated events in each timeline.',zh:'肯尼亚与尼日利亚：两条独立之路'}},
    {id:'medieval-university-towns', std:'统编世界历史 九上 中古时期的欧洲：城市和大学的兴起', en:'How a Medieval Town Became a University Town', zh:'中世纪的城市怎样长出一所大学', d:{en:'Locate medieval Bologna on a trade and travel map; explain why students and teachers gathered.',zh:'中世纪的城市怎样长出一所大学'}},
-   {id:'salt-march-sources', std:'统编世界历史 九下 亚非拉民族民主运动：印度的非暴力不合作运动；册次以在用目录为据', en:'Follow the Salt March Through Two Records', zh:'沿着地图和档案读懂食盐进军', d:{en:'Locate the route from Sabarmati to Dandi; explain the everyday significance of salt.',zh:'沿着地图和档案读懂食盐进军'}}
+   {id:'salt-march-sources', std:'统编世界历史 九下 亚非拉民族民主运动：印度的非暴力不合作运动；册次以在用目录为据', en:'Follow the Salt March Through Two Records', zh:'沿着地图和档案读懂食盐进军', d:{en:'Locate the route from Sabarmati to Dandi; explain the everyday significance of salt.',zh:'沿着地图和档案读懂食盐进军'}},
+   {id:'charkha-hand-spinning-records', std:'统编九下 殖民地人民的反抗斗争：印度非暴力不合作运动史料拓展', en:'A Spinning Wheel in a Cloth Workshop', zh:'从一架纺车读懂手工纺织', d:{en:'Identify the wheel’s parts from an artifact; trace fiber to thread to cloth.',zh:'从一架纺车读懂手工纺织'}}
  ]},
  { id:'economics', icon:'💰', color:'#15803d', en:'Economics & Personal Finance', zh:'经济与个人理财',
    blurb:{en:'Choices, markets, trade and money skills (Georgia SS6E / SS7E).',zh:'选择、市场、贸易与理财技能（佐治亚州 SS6E / SS7E）。'},
@@ -560,7 +563,9 @@ window.LAB_CATALOG = [
    {id:'canada-trade-data', std:'义务教育地理：区域资源、工业与贸易联系；加拿大拓展案例', en:'Read Canada’s Exports by Sector', zh:'按行业读加拿大商品出口', d:{en:'Match energy, forest products and vehicles to consistent series; read annual export value and its currency units.',zh:'按行业读加拿大商品出口'}},
    {id:'africa-growth-measurements', std:'人教七下 世界区域与人地关系；发展指标迁移', en:'Three Economies, Three Ways to Read Growth', zh:'用三种指标读懂三个非洲经济体', d:{en:'Distinguish total output from output per person; read literacy or schooling as human-capital evidence with its date.',zh:'用三种指标读懂三个非洲经济体'}},
    {id:'payday-budget-calendar', std:'生活劳动与综合实践迁移：有限收入与收支安排', en:'When the Paycheck Arrives on Friday', zh:'如果周五才领到收入', d:{en:'Distinguish total income from the timing of income; place bills, spending and savings on a calendar.',zh:'如果周五才领到收入'}},
-   {id:'australia-export-specialization', std:'人教七下 澳大利亚：资源、农业、产业分布与贸易', en:'Two Australian Exports, Two Routes to Market', zh:'两种澳大利亚出口品，两条出海路线', d:{en:'Locate a major iron-ore production region and a wheat production belt; distinguish an export value from a physical quantity.',zh:'两种澳大利亚出口品，两条出海路线'}}
+   {id:'australia-export-specialization', std:'人教七下 澳大利亚：资源、农业、产业分布与贸易', en:'Two Australian Exports, Two Routes to Market', zh:'两种澳大利亚出口品，两条出海路线', d:{en:'Locate a major iron-ore production region and a wheat production belt; distinguish an export value from a physical quantity.',zh:'两种澳大利亚出口品，两条出海路线'}},
+   {id:'credit-offer-comparison', std:'人教初中数学 百分数、有理数运算、统计表；生活理财应用', en:'Two Loans, One Purchase', zh:'同一件商品，两种分期方案', d:{en:'Identify the common principal; distinguish payment size from total cost.',zh:'同一件商品，两种分期方案'}},
+   {id:'africa-mixed-economies-evidence', std:'人教七下 地理：撒哈拉以南非洲的经济；产业与公共服务比较拓展', en:'Three Grids, Different Providers', zh:'三国电网，同一种服务的不同提供者', d:{en:'Distinguish generation from transmission; classify documented provider ownership.',zh:'三国电网，同一种服务的不同提供者'}}
  ]},
  { id:'yuwen', icon:'🖌️', color:'#9f1239', en:'Chinese Language Arts (语文)', zh:'初中语文',
    blurb:{en:'Mainland China’s middle-school Chinese (统编版 七—九年级): characters, classical poems and prose, reading and writing.',zh:'依据统编版初中语文（七—九年级）：汉字、古诗词、文言文、现代文阅读与写作。'},
