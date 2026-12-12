@@ -187,7 +187,9 @@ window.LAB_CATALOG = [
    {id:'cart-stopping-time', std:'人教八下 第8、11章 运动和力、功和机械能：受力与速度变化的应用', en:'Give a Moving Cart More Time to Stop', zh:'让同一辆小车停得更柔和', d:{en:'Read the same starting speed and mass in two trials; compare short and long stopping intervals.',zh:'让同一辆小车停得更柔和'}},
    {id:'steelyard-calibration', std:'人教八下 第12章 §12.2 跨学科实践 制作简易杆秤', en:'Turn a Sliding Weight Into a Scale', zh:'给一杆秤刻上能称重的刻度', d:{en:'Identify pivot, load hook and sliding counterweight; zero the scale with the empty hook.',zh:'给一杆秤刻上能称重的刻度'}},
    {id:'circuit-open-fault-evidence', std:'人教九年级 第15–17章 电流、电压、电阻：用虚拟电表解释断路', en:'Find the Open Path in a Dark Circuit', zh:'灯不亮，断点藏在哪里', d:{en:'Read a known-good branch before testing a fault; distinguish an open path from a weak simulated source.',zh:'灯不亮，断点藏在哪里'}},
-   {id:'spring-layout-stiffness', std:'人教八下 力：弹力和弹簧测力计；组合弹簧拓展', en:'Same Springs, Different Stretch', zh:'同样两根弹簧，不同的伸长', d:{en:'Read extension relative to the unloaded length; measure the force per unit extension of one spring.',zh:'同样两根弹簧，不同的伸长'}}
+   {id:'spring-layout-stiffness', std:'人教八下 力：弹力和弹簧测力计；组合弹簧拓展', en:'Same Springs, Different Stretch', zh:'同样两根弹簧，不同的伸长', d:{en:'Read extension relative to the unloaded length; measure the force per unit extension of one spring.',zh:'同样两根弹簧，不同的伸长'}},
+   {id:'sliding-friction-fair-test', std:'人教八下 运动和力：滑动摩擦力；2022物理课标4.2.2学生必做实验', en:'The Sled That Pulls Back', zh:'拖动木块，测出滑动摩擦力', d:{en:'Separate the starting peak from the sliding plateau; identify steady speed from equal time marks.',zh:'拖动木块，测出滑动摩擦力'}},
+   {id:'reflection-coplanarity-lab', std:'人教八上 光现象：光的反射；2022物理课标4.2.6学生必做实验', en:'The Ray That Vanishes from the Screen', zh:'从光屏上消失的反射光', d:{en:'Locate the incident point and its normal; measure both angles from the normal.',zh:'从光屏上消失的反射光'}}
  ]},
  { id:'chemistry', icon:'⚗️', color:'#c23b7a', en:'Chemistry', zh:'化学',
    blurb:{en:'Atoms, the periodic table, states of matter and chemical reactions.',zh:'原子、元素周期表、物质状态与化学反应。'},
@@ -222,7 +224,8 @@ window.LAB_CATALOG = [
    {id:'dissolved-ion-conductivity', std:'人教九上 第3、4单元 离子与水；九下 第9单元 溶液性质的应用', en:'Clear Liquids That Carry Different Currents', zh:'同样清澈，导电能力却不同', d:{en:'Distinguish dissolved molecules from dissolved ions; identify what moves in the liquid and in the wires.',zh:'同样清澈，导电能力却不同'}},
    {id:'ink-chromatography-evidence', std:'人教九上 第1、4单元 科学探究、混合物分离；纸色谱为拓展', en:'Open Up the Colors Inside Black Ink', zh:'把黑墨水里的颜色分开看', d:{en:'Label the origin, dye bands and solvent front; explain that dyes spend different amounts of time moving with the solvent.',zh:'把黑墨水里的颜色分开看'}},
    {id:'local-air-particle-data', std:'人教九上 第2单元 空气和氧气：空气质量监测的跨学科实践', en:'Follow a Day of Fine-Particle Readings', zh:'追踪一天里的细颗粒物读数', d:{en:'Explain what the size category PM2.5 includes; read concentration and units separately from aqi.',zh:'追踪一天里的细颗粒物读数'}},
-   {id:'limiting-reagent-particle-ledger', std:'人教九上 化学方程式：定量反应与质量守恒；双反应物进阶应用', en:'Which Ingredient Runs Out First?', zh:'哪种反应物先用完？', d:{en:'Read the mole or particle ratio represented by coefficients; find complete reaction groups.',zh:'哪种反应物先用完？'}}
+   {id:'limiting-reagent-particle-ledger', std:'人教九上 化学方程式：定量反应与质量守恒；双反应物进阶应用', en:'Which Ingredient Runs Out First?', zh:'哪种反应物先用完？', d:{en:'Read the mole or particle ratio represented by coefficients; find complete reaction groups.',zh:'哪种反应物先用完？'}},
+   {id:'salt-solution-target-mass-lab', std:'人教九下 溶液：一定溶质质量分数的氯化钠溶液的配制；2022化学课标附录4学生必做实验', en:'A Label That Says Exactly Five Percent', zh:'配出一瓶标明百分之五的盐水', d:{en:'Interpret a mass-percent label; calculate solute and water from target total mass.',zh:'配出一瓶标明百分之五的盐水'}}
  ]},
  { id:'math', icon:'📐', color:'#3b6fd6', en:'Math', zh:'数学',
    blurb:{en:'Animated, intuition-first explanations of every middle-school math topic (Georgia K-12 Mathematics Standards, 2021).',zh:'用动画讲清每个初中数学知识点背后的“为什么”。'},
@@ -309,7 +312,9 @@ window.LAB_CATALOG = [
    {id:'scientific-scale-unit-conversion', std:'人教七上 有理数的乘方与科学记数法；面积、体积单位应用', en:'A Million Squares in One Square Meter', zh:'一平方米里有一百万个小方格', d:{en:'Relate a metric prefix to a power of ten; distinguish edge scale from area scale.',zh:'一平方米里有一百万个小方格'}},
    {id:'box-surface-shortest-path', std:'人教八上 勾股定理；几何体展开图的综合应用', en:'The Shortest Walk Around a Box', zh:'沿着盒子的表面走，哪条路最短？', d:{en:'Distinguish paths along faces from a space diagonal; unfold two adjacent faces without changing path length.',zh:'沿着盒子的表面走，哪条路最短？'}},
    {id:'integer-system-feasibility', std:'人教七下 二元一次方程组：数量约束与应用', en:'The Intersection Between Two Dots', zh:'交点落在两个整点之间', d:{en:'Model two exact constraints with linear equations; identify the intersection with rational coordinates.',zh:'交点落在两个整点之间'}},
-   {id:'equal-capacity-dimensions', std:'人教八上立方根与实数；圆柱、圆锥和球的体积应用拓展', en:'Different Shapes, Exactly the Same Capacity', zh:'不同的容器，相同的容量', d:{en:'Relate the radius and volume of a sphere; use a cube root to recover a physical radius.',zh:'不同的容器，相同的容量'}}
+   {id:'equal-capacity-dimensions', std:'人教八上立方根与实数；圆柱、圆锥和球的体积应用拓展', en:'Different Shapes, Exactly the Same Capacity', zh:'不同的容器，相同的容量', d:{en:'Relate the radius and volume of a sphere; use a cube root to recover a physical radius.',zh:'不同的容器，相同的容量'}},
+   {id:'graph-intersection-precision', std:'人教七下 二元一次方程组的解法；八下 一次函数与方程组', en:'A Crossing Hidden Between Grid Lines', zh:'藏在方格线之间的交点', d:{en:'Distinguish a visual estimate from an exact solution; bracket a crossing.',zh:'藏在方格线之间的交点'}},
+   {id:'outlier-boxplot-choices', std:'人教八下 数据的分析：平均数、中位数；四分位与箱线图为拓展', en:'The Dot That Pulls the Mean', zh:'一个数据点怎样拉动平均数', d:{en:'Read a five-number summary; trace the effect of an extreme observation.',zh:'一个数据点怎样拉动平均数'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
