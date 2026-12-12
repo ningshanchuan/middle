@@ -407,7 +407,8 @@ window.LAB_CATALOG = [
    {id:'parcel-volume-per-person', std:'统编历史八下 社会生活的变化；统计图表解读', en:'What a Parcel Count Can Tell Us', zh:'快递多了，能从统计图读出什么', d:{en:'Identify a consistent service series; separate express items from all postal deliveries.',zh:'快递多了，能从统计图读出什么'}},
    {id:'lychee-cold-chain-handoffs', std:'人教地理八上 交通运输与农业', en:'A Lychee’s Journey from Orchard to Shelf', zh:'荔枝从果园到货架，时间花在哪里', d:{en:'Locate the orchard and receiving market; separate first-mile transport from long-haul transport.',zh:'荔枝从果园到货架，时间花在哪里'}},
    {id:'qin-two-measure-inscriptions', std:'统编中国历史七上 战国时期的社会变革与秦统一中国', en:'Two Dates on One Measuring Cup', zh:'一件方升为何有两段年代', d:{en:'Locate the early inscription on the vessel; read the museum’s date for the capacity standard.',zh:'一件方升为何有两段年代'}},
-   {id:'qinling-january-stations', std:'人教地理八上 气候与八下 中国的地理差异', en:'January on Both Sides of the Qinling Mountains', zh:'秦岭两麓，一月气温怎样跨过零度', d:{en:'Locate the two foothill groups; keep the 1971–2022 interval fixed.',zh:'秦岭两麓，一月气温怎样跨过零度'}}
+   {id:'qinling-january-stations', std:'人教地理八上 气候与八下 中国的地理差异', en:'January on Both Sides of the Qinling Mountains', zh:'秦岭两麓，一月气温怎样跨过零度', d:{en:'Locate the two foothill groups; keep the 1971–2022 interval fixed.',zh:'秦岭两麓，一月气温怎样跨过零度'}},
+   {id:'hugou-slope-runoff-plots', std:'人教地理八下 黄土高原，联系八上 环境保护与发展', en:'One Hillside, Four Kinds of Cover', zh:'黄土坡面上，流走的水和土', d:{en:'Match plots by projected area and slope; compare four land covers.',zh:'黄土坡面上，流走的水和土'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -512,7 +513,8 @@ window.LAB_CATALOG = [
    {id:'literary-period-style-evidence', std:'统编语文 第四学段 文学阅读与创意表达：跨文本比较迁移', en:'Three Sonnets, Three Ways to See', zh:'三首十四行诗，三种看世界的方式', d:{en:'Identify the shared genre and period; mark each poem’s structural turn.',zh:'三首十四行诗，三种看世界的方式'}},
    {id:'ellipsis-quotation-editing', std:'统编语文 第四学段 实用性阅读与交流：引用与省略号比较迁移', en:'The Three Dots That Change a Quote', zh:'三个点怎样改变引文的意思', d:{en:'Recognize an ellipsis in a quotation; distinguish omission from trailing speech.',zh:'三个点怎样改变引文的意思'}},
    {id:'long-text-discussion-thread', std:'语文2022课标 整本书阅读与交流，讨论和证据表达可迁移', en:'Change Your Mind Across Three Chapters', zh:'跨三章追踪并修正一个读法', d:{en:'State an initial inference and confidence; cite a short passage with chapter location.',zh:'跨三章追踪并修正一个读法'}},
-   {id:'parallel-correlative-pairs', std:'跨语种写作迁移，八上 语言要连贯，检查并列成分', en:'Where Do the Paired Words Belong?', zh:'成对连词把哪两部分连在一起', d:{en:'Recognize three correlative pairs; identify the phrase each half introduces.',zh:'成对连词把哪两部分连在一起'}}
+   {id:'parallel-correlative-pairs', std:'跨语种写作迁移，八上 语言要连贯，检查并列成分', en:'Where Do the Paired Words Belong?', zh:'成对连词把哪两部分连在一起', d:{en:'Recognize three correlative pairs; identify the phrase each half introduces.',zh:'成对连词把哪两部分连在一起'}},
+   {id:'compound-modifier-captions', std:'英语写作迁移，联系统编语文七下语言要简明，双语图注消歧', en:'A Hyphen Changes the Picture', zh:'一条连字符，改变画面里的分组', d:{en:'Find the head noun; group a compound before the noun.',zh:'一条连字符，改变画面里的分组'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},
@@ -678,7 +680,10 @@ window.LAB_CATALOG = [
    {id:'yw-lyric-distance-drafts', std:'统编语文七下 写作·学习抒情，联系《土地的誓言》', en:'Three Ways to Miss a Place', zh:'同一个旧院子，写出三种思念', d:{en:'Mark a direct statement of emotion; trace repeated sensory details.',zh:'同一个旧院子，写出三种思念'}},
    {id:'yw-qi-conditional-dialogue', std:'统编语文七上《寓言四则》之《杞人忧天》', en:'What If the Stars Did Fall?', zh:'《杞人忧天》里的追问和退一步说', d:{en:'Untangle the two people who worry; read 亡 as absence and 若 as the listener in 若屈伸呼吸.',zh:'《杞人忧天》里的追问和退一步说'}},
    {id:'yw-scholars-reversing-fortunes', std:'统编语文九下已出版版 名著导读《儒林外史》与讽刺作品的阅读', en:'Two Scholars and a Suddenly Crowded Door', zh:'《儒林外史》里，谁忽然成了熟人', d:{en:'Follow Zhou Jin from village tutor to examiner; locate fan jin’s earlier encounter with him.',zh:'《儒林外史》里，谁忽然成了熟人'}},
-   {id:'yw-scroll-description-scale', std:'统编语文八上《梦回繁华》与说明事物要抓住特征', en:'Where the Description Slows Down', zh:'读《梦回繁华》，在桥头放慢脚步', d:{en:'Locate the opening, river and streets; resolve the bridge references.',zh:'读《梦回繁华》，在桥头放慢脚步'}}
+   {id:'yw-scroll-description-scale', std:'统编语文八上《梦回繁华》与说明事物要抓住特征', en:'Where the Description Slows Down', zh:'读《梦回繁华》，在桥头放慢脚步', d:{en:'Locate the opening, river and streets; resolve the bridge references.',zh:'读《梦回繁华》，在桥头放慢脚步'}},
+   {id:'yw-zouji-question-syntax', std:'统编语文九下《邹忌讽齐王纳谏》，史传对话与语境翻译', en:'Three Questions Before the Mirror', zh:'《邹忌讽齐王纳谏》三问怎样变句式', d:{en:'Identify the two terms of comparison; parse 孰与 and 与…孰.',zh:'《邹忌讽齐王纳谏》三问怎样变句式'}},
+   {id:'yw-autumn-interrupted-speech', std:'统编语文七上《秋天的怀念》，亲情散文的朗读与细节', en:'The Sentence Mother Stops Saying', zh:'《秋天的怀念》里突然停下的话', d:{en:'Sequence the mother’s movements; locate the trigger for her sudden pause.',zh:'《秋天的怀念》里突然停下的话'}},
+   {id:'yw-pavel-help-notebook', std:'统编语文八下 名著导读《钢铁是怎样炼成的》，摘抄与笔记', en:'What the Worn Boot Leaves Out', zh:'《钢铁是怎样炼成的》从破靴读到失稿', d:{en:'Identify the edition and translator; locate the broken boot on the road project.',zh:'《钢铁是怎样炼成的》从破靴读到失稿'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
