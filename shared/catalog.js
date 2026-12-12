@@ -399,7 +399,8 @@ window.LAB_CATALOG = [
    {id:'qingtian-rice-fish-field', std:'人教地理八上 农业，八下 南方地区的自然特征与农业', en:'Two Harvests in a Qingtian Paddy', zh:'青田一块田里的稻和鱼', d:{en:'Locate Qingtian in Zhejiang; connect a flooded field to local land use.',zh:'青田一块田里的稻和鱼'}},
    {id:'song-cargo-dating-clues', std:'统编历史七下 辽宋夏金元时期的对外交流', en:'Dating a Cargo of Song Ceramics', zh:'从一船瓷器读南宋海贸', d:{en:'Recognize a cargo context; separate excavation from voyage dates.',zh:'从一船瓷器读南宋海贸'}},
    {id:'census-age-share-shifts', std:'人教地理八上 从世界看中国·人口', en:'Two Censuses on One Hundred Squares', zh:'同一百格里的两次人口普查', d:{en:'Identify the common census scope; read three disjoint age bands.',zh:'同一百格里的两次人口普查'}},
-   {id:'zhou-yu-ding-commission', std:'统编历史七上 夏商周时期的科技与文化，读出土文物', en:'Reading a Commission Inside the Great Yu Ding', zh:'大盂鼎内壁留下的一次任命', d:{en:'Distinguish cast text from vessel decoration; locate the patron and recipient.',zh:'大盂鼎内壁留下的一次任命'}}
+   {id:'zhou-yu-ding-commission', std:'统编历史七上 夏商周时期的科技与文化，读出土文物', en:'Reading a Commission Inside the Great Yu Ding', zh:'大盂鼎内壁留下的一次任命', d:{en:'Distinguish cast text from vessel decoration; locate the patron and recipient.',zh:'大盂鼎内壁留下的一次任命'}},
+   {id:'bohai-coastal-grid-change', std:'人教地理八上 海洋资源与环境保护', en:'Reading Two Decades of Coastal Grids', zh:'渤海岸边的方格怎样变了', d:{en:'Read a false-colour key; align two dated shore views.',zh:'渤海岸边的方格怎样变了'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -592,7 +593,8 @@ window.LAB_CATALOG = [
    {id:'payday-budget-calendar', std:'生活劳动与综合实践迁移：有限收入与收支安排', en:'When the Paycheck Arrives on Friday', zh:'如果周五才领到收入', d:{en:'Distinguish total income from the timing of income; place bills, spending and savings on a calendar.',zh:'如果周五才领到收入'}},
    {id:'australia-export-specialization', std:'人教七下 澳大利亚：资源、农业、产业分布与贸易', en:'Two Australian Exports, Two Routes to Market', zh:'两种澳大利亚出口品，两条出海路线', d:{en:'Locate a major iron-ore production region and a wheat production belt; distinguish an export value from a physical quantity.',zh:'两种澳大利亚出口品，两条出海路线'}},
    {id:'credit-offer-comparison', std:'人教初中数学 百分数、有理数运算、统计表；生活理财应用', en:'Two Loans, One Purchase', zh:'同一件商品，两种分期方案', d:{en:'Identify the common principal; distinguish payment size from total cost.',zh:'同一件商品，两种分期方案'}},
-   {id:'africa-mixed-economies-evidence', std:'人教七下 地理：撒哈拉以南非洲的经济；产业与公共服务比较拓展', en:'Three Grids, Different Providers', zh:'三国电网，同一种服务的不同提供者', d:{en:'Distinguish generation from transmission; classify documented provider ownership.',zh:'三国电网，同一种服务的不同提供者'}}
+   {id:'africa-mixed-economies-evidence', std:'人教七下 地理：撒哈拉以南非洲的经济；产业与公共服务比较拓展', en:'Three Grids, Different Providers', zh:'三国电网，同一种服务的不同提供者', d:{en:'Distinguish generation from transmission; classify documented provider ownership.',zh:'三国电网，同一种服务的不同提供者'}},
+   {id:'asia-service-financing-shares', std:'跨学科 地理七下 亚洲区域比较与统计图阅读', en:'Who Funds a Hundred Units of Health Spending', zh:'同样一百格，印度和日本的服务资金从哪里来', d:{en:'Use a common year and denominator; separate domestic government and private sources.',zh:'同样一百格，印度和日本的服务资金从哪里来'}}
  ]},
  { id:'yuwen', icon:'🖌️', color:'#9f1239', en:'Chinese Language Arts (语文)', zh:'初中语文',
    blurb:{en:'Mainland China’s middle-school Chinese (统编版 七—九年级): characters, classical poems and prose, reading and writing.',zh:'依据统编版初中语文（七—九年级）：汉字、古诗词、文言文、现代文阅读与写作。'},
@@ -653,7 +655,10 @@ window.LAB_CATALOG = [
    {id:'yw-fan-three-reversals', std:'统编语文七上 整本书阅读《西游记》，精读与跳读', en:'Three Attempts to Borrow the Fan', zh:'《西游记》三调芭蕉扇，真扇到了谁手里', d:{en:'Skim three chapter headings; locate the first false success.',zh:'《西游记》三调芭蕉扇，真扇到了谁手里'}},
    {id:'yw-untitled-absent-voice', std:'统编语文九上 课外古诗词诵读《无题》（李商隐）', en:'Two Voices Behind an Untitled Poem', zh:'《无题》里的清晨和深夜属于谁', d:{en:'Follow the four couplets; explain 但、应 and 探看 in context.',zh:'《无题》里的清晨和深夜属于谁'}},
    {id:'yw-horse-grammar-voices', std:'统编语文八下 古代说理《马说》', en:'Who Does What in Han Yu’s Horse Essay', zh:'《马说》里，谁在做动作', d:{en:'Read 食 as shí or sì by syntax; distinguish the noun and verb uses of 策.',zh:'《马说》里，谁在做动作'}},
-   {id:'yw-emperor-private-public', std:'统编语文七上 想象与寓言《皇帝的新装》', en:'Private Thoughts and Public Praise', zh:'《皇帝的新装》里的心声和说出口的话', d:{en:'Track what the reader knows first; distinguish inward thought from reported speech.',zh:'《皇帝的新装》里的心声和说出口的话'}}
+   {id:'yw-emperor-private-public', std:'统编语文七上 想象与寓言《皇帝的新装》', en:'Private Thoughts and Public Praise', zh:'《皇帝的新装》里的心声和说出口的话', d:{en:'Track what the reader knows first; distinguish inward thought from reported speech.',zh:'《皇帝的新装》里的心声和说出口的话'}},
+   {id:'yw-reeds-collar-time', std:'统编语文八下 《诗经》二首与课外古诗词诵读《子衿》', en:'Two Ways to Stretch a Moment in the Book of Songs', zh:'《蒹葭》和《子衿》怎样把等待写长', d:{en:'Align corresponding stanza positions; gloss 晞、跻、右、嗣音 and 挑达.',zh:'《蒹葭》和《子衿》怎样把等待写长'}},
+   {id:'yw-select-scenes-purpose', std:'统编语文七下 写作《怎样选材》，回读《驿路梨花》', en:'One Hut, Two Different Stories', zh:'同一间小屋，两种选材', d:{en:'Define the focus of a short narrative; inventory usable details in the source.',zh:'同一间小屋，两种选材'}},
+   {id:'yw-fabre-nest-notebook', std:'统编语文八上 名著导读《昆虫记》，科普作品的阅读', en:'Reopen Fabre’s Notebook on the Mason Bee', zh:'读《昆虫记》，跟着法布尔重看蜂巢', d:{en:'Locate related sections across an edition; extract a baseline nest description.',zh:'读《昆虫记》，跟着法布尔重看蜂巢'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
