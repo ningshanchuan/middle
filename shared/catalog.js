@@ -67,7 +67,9 @@ window.LAB_CATALOG = [
    {id:'whale-fossil-trait-timeline', std:'人教八下 生物的进化：化石证据和生物演化', en:'The Fossils Between Land and Sea', zh:'从陆地到海洋：古鲸化石的证据', d:{en:'Place selected fossil specimens in broad age ranges; compare a few preserved traits across time.',zh:'从陆地到海洋：古鲸化石的证据'}},
    {id:'kingdom-model-revisions', std:'人教七上 多种多样的生物与分类；历史模型拓展', en:'When a Mushroom Changed Groups', zh:'蘑菇为什么换了类群？', d:{en:'Identify the historical criteria for grouping familiar organisms; locate the fungus problem in a two-kingdom model.',zh:'蘑菇为什么换了类群？'}},
    {id:'meadow-carbon-energy-budget', std:'人教八上 生态系统：物质循环和能量流动', en:'One Meadow, Two Ledgers', zh:'同一片草地，两本账', d:{en:'Follow carbon from air into a producer and across a food chain; track carbon through waste and decomposition.',zh:'同一片草地，两本账'}},
-   {id:'selection-evidence-comparison', std:'人教八下 遗传和变异、生物的进化：选择与可遗传性状', en:'Two Paths to Earlier Flowers', zh:'花开得更早的两条路径', d:{en:'Define time to first flower; describe the breeder’s explicit selection criterion.',zh:'花开得更早的两条路径'}}
+   {id:'selection-evidence-comparison', std:'人教八下 遗传和变异、生物的进化：选择与可遗传性状', en:'Two Paths to Earlier Flowers', zh:'花开得更早的两条路径', d:{en:'Define time to first flower; describe the breeder’s explicit selection criterion.',zh:'花开得更早的两条路径'}},
+   {id:'moth-predation-field-evidence', std:'人教八下 生物的进化：自然选择的证据和实验比较', en:'The Moths on the Branches', zh:'树枝上的飞蛾留下了什么证据', d:{en:'Distinguish the released groups; compare rates using appropriate denominators.',zh:'树枝上的飞蛾留下了什么证据'}},
+   {id:'habitat-evidence-capstone', std:'人教八上 生态系统和生态安全；人教七上 生物的类群；跨学科实践', en:'Two Habitats, One Defensible Survey', zh:'两处生境，一份有证据的调查报告', d:{en:'Define a matched observation unit; identify records using observable traits.',zh:'两处生境，一份有证据的调查报告'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -319,7 +321,8 @@ window.LAB_CATALOG = [
    {id:'equal-capacity-dimensions', std:'人教八上立方根与实数；圆柱、圆锥和球的体积应用拓展', en:'Different Shapes, Exactly the Same Capacity', zh:'不同的容器，相同的容量', d:{en:'Relate the radius and volume of a sphere; use a cube root to recover a physical radius.',zh:'不同的容器，相同的容量'}},
    {id:'graph-intersection-precision', std:'人教七下 二元一次方程组的解法；八下 一次函数与方程组', en:'A Crossing Hidden Between Grid Lines', zh:'藏在方格线之间的交点', d:{en:'Distinguish a visual estimate from an exact solution; bracket a crossing.',zh:'藏在方格线之间的交点'}},
    {id:'outlier-boxplot-choices', std:'人教八下 数据的分析：平均数、中位数；四分位与箱线图为拓展', en:'The Dot That Pulls the Mean', zh:'一个数据点怎样拉动平均数', d:{en:'Read a five-number summary; trace the effect of an extreme observation.',zh:'一个数据点怎样拉动平均数'}},
-   {id:'truncated-vessel-volume-gauge', std:'人教九上 相似三角形；圆锥体积与组合体拓展', en:'Mark Equal Volumes on a Tapered Vessel', zh:'给圆台容器画出等体积刻度', d:{en:'Reconstruct the virtual cone tip from similar triangles; distinguish actual depth from height measured from the tip.',zh:'给圆台容器画出等体积刻度'}}
+   {id:'truncated-vessel-volume-gauge', std:'人教九上 相似三角形；圆锥体积与组合体拓展', en:'Mark Equal Volumes on a Tapered Vessel', zh:'给圆台容器画出等体积刻度', d:{en:'Reconstruct the virtual cone tip from similar triangles; distinguish actual depth from height measured from the tip.',zh:'给圆台容器画出等体积刻度'}},
+   {id:'transport-design-capstone', std:'人教七下 二元一次方程组；八上 勾股定理；八下 数据的分析与综合实践', en:'A Better Walk to the Bus', zh:'设计一条更好走的公交接驳路线', d:{en:'Define a realistic route decision; estimate segment lengths on a scale map.',zh:'设计一条更好走的公交接驳路线'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
@@ -471,7 +474,9 @@ window.LAB_CATALOG = [
    {id:'historical-fiction-evidence', std:'统编语文 第四学段 文学阅读与跨媒介证据比较迁移', en:'One Morning, Two Kinds of Story', zh:'同一个清晨，两种讲述', d:{en:'Identify a verified setting detail; distinguish fictional invention from documented observation.',zh:'同一个清晨，两种讲述'}},
    {id:'multimodal-production-sequence', std:'统编语文 第四学段 实用性阅读与交流；跨媒介表达迁移', en:'Build a Two-Minute Museum Guide', zh:'制作一份两分钟博物馆导览', d:{en:'Define a specific visitor and purpose; select a compact fact set from labeled sources.',zh:'制作一份两分钟博物馆导览'}},
    {id:'punctuating-essential-details', std:'语文第四学段 标点与语义比较迁移；按 GA ELA 教学', en:'One Pair of Commas Changes the Crowd', zh:'一对逗号，改变了说的是谁', d:{en:'Identify the group described by a noun phrase; contrast a restricting clause with a supplementary detail.',zh:'一对逗号，改变了说的是谁'}},
-   {id:'myth-adaptation-voice', std:'统编语文 文学阅读与创意表达；跨体裁比较迁移', en:'Eurydice Tells Her Side', zh:'欧律狄刻自己讲这个故事', d:{en:'Identify the pivotal event shared by two retellings; compare narrative focus before and after a change in speaker.',zh:'欧律狄刻自己讲这个故事'}}
+   {id:'myth-adaptation-voice', std:'统编语文 文学阅读与创意表达；跨体裁比较迁移', en:'Eurydice Tells Her Side', zh:'欧律狄刻自己讲这个故事', d:{en:'Identify the pivotal event shared by two retellings; compare narrative focus before and after a change in speaker.',zh:'欧律狄刻自己讲这个故事'}},
+   {id:'literary-period-style-evidence', std:'统编语文 第四学段 文学阅读与创意表达：跨文本比较迁移', en:'Three Sonnets, Three Ways to See', zh:'三首十四行诗，三种看世界的方式', d:{en:'Identify the shared genre and period; mark each poem’s structural turn.',zh:'三首十四行诗，三种看世界的方式'}},
+   {id:'ellipsis-quotation-editing', std:'统编语文 第四学段 实用性阅读与交流：引用与省略号比较迁移', en:'The Three Dots That Change a Quote', zh:'三个点怎样改变引文的意思', d:{en:'Recognize an ellipsis in a quotation; distinguish omission from trailing speech.',zh:'三个点怎样改变引文的意思'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},

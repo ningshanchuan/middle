@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Better Walk to the Bus · 设计一条更好走的公交接驳路线 | Genius Classroom 天才课堂</title>
+<meta name="description" content="Design, measure and compare two walking routes to the bus. 改画步行路线，用勾股定理、方程组和观察数据选出公交接驳方案。">
+<link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/math/transport-design-capstone.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/math/transport-design-capstone.html?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://shanchuan.org/middle/math/transport-design-capstone.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A Better Walk to the Bus · 设计一条更好走的公交接驳路线">
+<meta property="og:description" content="Move a waypoint, watch two budgets change, and make a case for a walking route.">
+<meta property="og:url" content="https://shanchuan.org/middle/math/transport-design-capstone.html">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="transport-design-capstone/route.css">
+<script src="../shared/catalog.js"></script>
+<script src="../shared/lab.js"></script>
+</head>
+<body data-subject="math" data-topic="transport-design-capstone">
+<div id="lab-nav"></div>
+<header class="hero wrap route-hero">
+  <span class="route-kicker" data-zh="数学 · 综合实践" data-read-label>Math · Design capstone</span>
+  <h1 data-zh="设计一条更好走的公交接驳路线">A Better Walk to the Bus</h1>
+  <p class="lead" data-zh="两个人绕过池塘，走向同一个公交站。拖动白色圆点，就能现场改道。">Two walkers circle a pond to reach one bus stop. Drag a white marker to redraw their walk.</p>
+</header>
+<main>
+<section class="wrap route-section" id="map" data-nav="Route map" data-nav-zh="路线地图">
+  <div class="atlas">
+    <figure class="map-figure">
+      <div class="route-map" id="map-stage" data-nofs>
+        <canvas id="route-map" aria-hidden="true"></canvas>
+        <span class="map-place" id="map-gate" data-zh="入口" data-read-label>Gate</span>
+        <span class="map-place" id="map-stop" data-zh="公交站" data-read-label>Bus stop</span>
+        <span class="map-place map-pond" id="map-pond" data-zh="池塘" data-read-label>Pond</span>
+        <div id="waypoint-layer"></div>
+      </div>
+      <div class="map-playback">
+        <button class="route-button icon-text" id="motion" type="button"><span aria-hidden="true" id="motion-icon">Ⅱ</span> <span id="motion-label"></span></button>
+        <label class="walk-scrub" for="walk-progress">
+          <span id="walk-label" data-zh="步行回放" data-read-label>Walk replay</span>
+          <input id="walk-progress" type="range" min="0" max="100" value="0" aria-labelledby="walk-label">
+          <output id="walk-value" data-noread aria-hidden="true"></output>
+        </label>
+      </div>
+      <figcaption data-zh="每格代表 10 米。A 线是实线，B 线是虚线。两人走得一样快，留意他们到站的先后顺序。">Each square is 10 m. A is solid and B is dashed. Both walkers move at the same speed. Watch the order in which they reach the stop.</figcaption>
+    </figure>
+    <div class="map-tools">
+      <h2 class="map-heading" data-zh="在地图上改路线">Draw the walk</h2>
+      <div class="route-legends">
+        <div class="legend-line route-a"><span class="line-swatch"></span><span data-zh="A · 广场路线" data-read-label>A · Plaza walk</span><output id="length-a" data-noread></output></div>
+        <div class="legend-line route-b"><span class="line-swatch"></span><span data-zh="B · 花园路线" data-read-label>B · Garden walk</span><output id="length-b" data-noread></output></div>
+      </div>
+      <p class="route-hint" id="move-hint" data-zh="拖动 A 线上的白点，或选中后用箭头移动。路线点会吸附到上方的格线交点。">Drag a white marker on A, or select it and use the arrows. Waypoints snap to grid intersections above the pond.</p>
+      <div class="point-tools">
+        <label for="waypoint-select" data-zh="路线点（按行走顺序）" data-read-label>Waypoint in walking order</label>
+        <select id="waypoint-select"></select>
+        <div class="arrow-row" role="group" id="nudge-group">
+          <button class="route-button" data-move="-1,0" type="button">←</button>
+          <button class="route-button" data-move="0,-1" type="button">↑</button>
+          <button class="route-button" data-move="0,1" type="button">↓</button>
+          <button class="route-button" data-move="1,0" type="button">→</button>
+        </div>
+        <div class="tool-row">
+          <button class="route-button" id="add-point" type="button" data-zh="在此点后添加" data-read-label>Add after point</button>
+          <button class="route-button" id="remove-point" type="button" data-zh="移除该点" data-read-label>Remove point</button>
+          <button class="route-button" id="reset-map" type="button" data-zh="重置路线" data-read-label>Reset path</button>
+        </div>
+        <p class="route-hint" id="edit-hint" role="status"></p>
+      </div>
+      <div class="segment-slip">
+        <p id="segment-hint" class="route-hint"></p>
+        <dl>
+          <div><dt data-zh="横向" data-read-label>Across</dt><dd id="run" data-noread></dd></div>
+          <div><dt data-zh="纵向" data-read-label>Vertical</dt><dd id="rise" data-noread></dd></div>
+          <div><dt data-zh="路段长" data-read-label>Segment</dt><dd id="hypotenuse" data-noread></dd></div>
+        </dl>
+        <p id="triangle-formula" class="route-formula" data-noread></p>
+        <button class="route-button read-button" id="read-map" type="button" data-zh="朗读地图数据" data-read-label>Read map values</button>
+      </div>
+    </div>
+  </div>
+  <div class="story-strip">
+    <article class="route-note">
+      <h3 data-zh="先量一段">Measure one segment</h3>
+      <figure class="triangle-example">
+        <div class="triangle-diagram" aria-hidden="true">
+          <span class="triangle-leg-x" data-zh="40 米" data-read-label>40 m</span>
+          <span class="triangle-leg-y" data-zh="30 米" data-read-label>30 m</span>
+          <span class="triangle-diagonal" data-zh="50 米" data-read-label>50 m</span>
+        </div>
+        <figcaption data-zh="A 线原方案的第一段。两条直角边长 40 米和 30 米，直角对面的斜边长 50 米。">Route A’s first segment. The legs are 40 m and 30 m. The 50 m hypotenuse lies opposite the right angle.</figcaption>
+      </figure>
+      <p data-zh="比例尺把格数换成距离。横向 4 格就是 40 米，纵向 3 格就是 30 米。">The map scale turns squares into distances. Four across is 40 m. Three up is 30 m.</p>
+      <p class="worked-formula" data-zh="勾股定理：√(40² ＋ 30²) ＝ 50 米">Pythagorean theorem · √(40² + 30²) = 50 m</p>
+    </article>
+    <article class="route-note">
+      <h3 data-zh="再把各段相加">Add the segments</h3>
+      <p data-zh="路线点是途中依次经过的点。A 线原方案共走 50 ＋ 40 ＋ 50 ＝ 140 米。">A waypoint is a place you pass along the walk. The original route A covers 50 + 40 + 50 = 140 m.</p>
+      <p data-zh="入口到车站直线距离是 120 米，但这条直线穿过池塘。规划步道时，要把实际走过的各段相加。">The direct line is 120 m, through the pond. Path planners add the lengths of the segments people can actually walk.</p>
+    </article>
+  </div>
+  <details class="route-detail">
+    <summary data-zh="深入一步：古人怎样测量难以到达的地方" data-read-label>Go deeper · Measuring what you can’t reach</summary>
+    <p data-zh="刘徽在《海岛算经》中用相似直角三角形（重差术）计算海岛的高度和距离；他在《九章算术注》中用出入相补法证明了勾股定理。欧几里得在《几何原本》中用正方形的面积证明了同一定理。">In his Sea Island Mathematical Manual, Liu Hui used similar right triangles to find an island’s height and distance. In his commentary on the Nine Chapters, he justified the gougu (Pythagorean) rule by rearranging squares. Euclid proved the same rule in the Elements using the areas of squares.</p>
+    <ul class="source-links">
+      <li><a href="https://mathshistory.st-andrews.ac.uk/Biographies/Liu_Hui/" target="_blank" rel="noopener" data-zh="圣安德鲁斯大学：刘徽与测量问题">University of St Andrews · Liu Hui and surveying</a></li>
+      <li><a href="https://mathcs.clarku.edu/~djoyce/elements/bookI/propI47.html" target="_blank" rel="noopener" data-zh="克拉克大学：《几何原本》第一卷命题 47">Clark University · Elements, book I, proposition 47</a></li>
+    </ul>
+  </details>
+</section>
+
+<section class="wrap route-section" id="budgets" data-nav="Budgets" data-nav-zh="路线预算">
+  <div class="section-intro">
+    <h2 data-zh="两条预算线的交点">Two lines cross</h2>
+    <p data-zh="A 线开工费较低，B 线月养护费较低。看菱形怎样随开工费移动。">A starts cheaper. B costs less to maintain each month. Slide B’s setup cost and watch the diamond move.</p>
+  </div>
+  <div class="budget-grid">
+    <figure class="budget-figure" data-nofs>
+      <div class="graph-top">
+        <span data-zh="累计费用（预算单位）" data-read-label>Total cost (credits)</span>
+        <span class="graph-key" data-zh="◇ 费用相等" data-read-label>◇ Equal cost</span>
+      </div>
+      <div class="graph-legend">
+        <span class="route-a"><i class="line-swatch" aria-hidden="true"></i><span data-zh="A · 广场路线" data-read-label>A · Plaza walk</span></span>
+        <span class="route-b"><i class="line-swatch" aria-hidden="true"></i><span data-zh="B · 花园路线" data-read-label>B · Garden walk</span></span>
+      </div>
+      <canvas id="budget-graph" aria-hidden="true"></canvas>
+      <p class="graph-axis" data-zh="开工后的时间（月）" data-read-label>Months since setup</p>
+      <figcaption data-zh="竖直虚线是所选月份。横向点线是预算上限。把交点和预算上限比一比。">The dashed cursor marks your month. The dotted horizontal line marks the cap. Compare the diamond with the cap.</figcaption>
+    </figure>
+    <div class="budget-tools">
+      <div class="slider-block">
+        <label for="setup-b"><span data-zh="B 线开工费" data-read-label>B setup cost</span><output id="setup-value" data-noread></output></label>
+        <input id="setup-b" type="range" min="32" max="80" step="2" value="50">
+      </div>
+      <div class="slider-block">
+        <label for="cap"><span data-zh="预算上限" data-read-label>Budget cap</span><output id="cap-value" data-noread></output></label>
+        <input id="cap" type="range" min="60" max="160" step="5" value="100">
+      </div>
+      <div class="slider-block">
+        <label for="month"><span data-zh="比较月份" data-read-label>Compare at month</span><output id="month-value" data-noread></output></label>
+        <input id="month" type="range" min="0" max="12" step="0.5" value="4">
+      </div>
+      <button class="route-button detour-toggle" id="detour" type="button" aria-pressed="false">
+        <span class="detour-dot" aria-hidden="true"></span><span data-zh="试试花园临时绕行" data-read-label>Try the garden detour</span>
+      </button>
+      <p class="route-hint" data-zh="花园小路有一段施工。打开绕行，B 线多走 40 米。留意交点和地图上的变化。">A stretch of the garden path is under repair. Switch on the detour to add 40 m. Watch the graph and map change.</p>
+    </div>
+    <div class="budget-sheet">
+      <div class="cost-legend">
+        <span data-zh="实色：一次开工费" data-read-label>Solid · Setup once</span>
+        <span data-zh="斜纹：累计养护费" data-read-label>Striped · Upkeep so far</span>
+        <span data-zh="竖线：预算上限" data-read-label>Marker · Budget cap</span>
+      </div>
+      <div class="cost-row route-a">
+        <div class="cost-label"><b data-zh="A · 广场路线" data-read-label>A · Plaza walk</b><span id="equation-a" data-noread></span></div>
+        <div class="cost-bar" aria-hidden="true"><i></i><i></i></div>
+        <p id="total-a" data-noread></p>
+      </div>
+      <div class="cost-row route-b">
+        <div class="cost-label"><b data-zh="B · 花园路线" data-read-label>B · Garden walk</b><span id="equation-b" data-noread></span></div>
+        <div class="cost-bar" aria-hidden="true"><i></i><i></i></div>
+        <p id="total-b" data-noread></p>
+      </div>
+      <div class="intersection">
+        <div><h3 data-zh="费用相等的交点">Equal-cost point</h3><p id="intersection-text" data-noread></p></div>
+        <button class="route-button read-button" type="button" id="read-budget" data-zh="朗读预算数据" data-read-label>Read budget values</button>
+      </div>
+      <p id="month-comparison" class="month-comparison"></p>
+      <p class="route-hint" data-zh="≈ 表示显示的是近似值。比较费用时仍用未四舍五入的数。">The ≈ sign marks a rounded display. The model compares costs before rounding.</p>
+    </div>
+  </div>
+  <div class="story-strip">
+    <article class="route-note">
+      <h3 data-zh="从路程到费用">From meters to money</h3>
+      <p data-zh="模型用虚构的预算单位。设开工后过了 x 个月，累计费用为 y。">The model uses fictional budget credits. Let x be months since setup and y be total cost.</p>
+      <p data-zh="第 0 个月的费用就是一次性开工费，也就是纵截距。斜率表示每月增加多少养护费。">The month-zero cost is the one-time setup fee, or vertical intercept. The slope shows how much upkeep adds each month.</p>
+      <p data-zh="每月的养护费按路程算。A 线每 10 米花 1 个单位，B 线每 20 米花 1 个单位。">Monthly upkeep depends on length. A costs 1 credit per 10 m each month. B costs 1 per 20 m.</p>
+    </article>
+    <article class="route-note">
+      <h3 data-zh="读出交点，再代入检验">Read and check the crossing</h3>
+      <p data-zh="从原图估读，交点约为 (5, 90)。联立两个方程可以求出精确值。交点处的累计费用相等。">Read an estimate from the original graph: about (5, 90). Solve the system of two equations for the exact point. Both costs are equal there.</p>
+      <p class="worked-formula" data-zh="20 ＋ 14x ＝ 50 ＋ 8x → 6x ＝ 30 → x ＝ 5" data-read-label>20 + 14x = 50 + 8x → 6x = 30 → x = 5</p>
+      <p data-zh="把 x＝5 分别代入两个式子。A：20＋14×5＝90。B：50＋8×5＝90。">Substitute x = 5 into both expressions. A is 20 + 14 × 5 = 90. B is 50 + 8 × 5 = 90.</p>
+      <p data-zh="预算上限是最多能花的钱。上限为 100 时，任选一条路线都还剩 10 个单位。">The budget cap is the most you can spend. With a cap of 100, either route leaves 10 credits.</p>
+      <p data-zh="第 5 个月前，A 线更便宜。第 5 个月后，月养护费较低的 B 线更便宜。">Before month 5, A costs less. After month 5, B’s lower upkeep makes it cheaper.</p>
+    </article>
+  </div>
+  <details class="route-detail">
+    <summary data-zh="深入一步：用消元法，并检验绕行方案" data-read-label>Go deeper · Elimination and the detour</summary>
+    <p data-zh="把起始方程改写成 y − 14x ＝ 20 和 y − 8x ＝ 50。用第二式减第一式，y 消去，得到 6x ＝ 30。">Rearrange to y − 14x = 20 and y − 8x = 50. Subtract the first from the second. The y terms cancel, leaving 6x = 30.</p>
+    <p data-zh="若只启用绕行，B 线变为 200 米，每月花 10 个单位。于是 20 ＋ 14x ＝ 50 ＋ 10x，得到 x ＝ 7.5、y ＝ 125。两条线仍然相交，但此时两种方案都超过 100 的预算上限。">With only the detour on, B is 200 m and costs 10 credits per month. Now 20 + 14x = 50 + 10x. The lines meet at (7.5, 125). Both exceed the 100-credit cap there.</p>
+  </details>
+</section>
+
+<section class="wrap route-section" id="evidence" data-nav="Design card" data-nav-zh="方案卡">
+  <div class="section-intro">
+    <h2 data-zh="把观察带到方案卡上">The notes beside the map</h2>
+    <p data-zh="两级台阶、三次等灯、三张长椅，这些也是地图上的信息。选两条模拟观察贴到方案卡上。">Two steps, three signal waits and three benches add a new layer to the map. Pin two sample observations to your card.</p>
+  </div>
+  <div class="evidence-grid" id="observation-tray"></div>
+  <div class="design-board">
+    <figure class="mini-figure" data-nofs>
+      <canvas id="design-map" aria-hidden="true"></canvas>
+      <figcaption data-zh="缩略图用粗线突出你选的路线。">The thicker path is your proposed route.</figcaption>
+    </figure>
+    <div class="design-form">
+      <h3 data-zh="我的公交接驳方案">My walk to the bus</h3>
+      <div class="route-choices" id="route-choices" role="group">
+        <button class="route-button route-a" type="button" data-route="0" aria-pressed="false" data-zh="A · 广场路线" data-read-label>A · Plaza walk</button>
+        <button class="route-button route-b" type="button" data-route="1" aria-pressed="true" data-zh="B · 花园路线" data-read-label>B · Garden walk</button>
+      </div>
+      <p id="design-numbers" data-noread></p>
+      <button class="route-button read-button" id="read-design" type="button" data-zh="朗读方案数据" data-read-label>Read design values</button>
+      <h4 data-zh="已选记录">Pinned observations</h4>
+      <ol class="pinned-list" id="pins" aria-live="polite"></ol>
+      <p class="route-hint" data-zh="再次点选可取消。选第三条时，会换下最早选的一条。">Select a pinned note again to remove it. A third note replaces the oldest pin.</p>
+      <label for="case-note" data-zh="写下选择的理由和一项取舍" data-read-label>Give a reason and name one trade-off</label>
+      <p class="route-hint" id="draft-guide" data-zh="理由里写上所选月份的费用，并引用一条有数字的观察。">Use the cost at your chosen month and at least one observation with a number.</p>
+      <textarea id="case-note" rows="3" maxlength="500" aria-describedby="draft-guide"></textarea>
+      <p id="design-status" class="design-status" role="status"></p>
+    </div>
+  </div>
+  <div class="story-strip">
+    <article class="route-note">
+      <h3 data-zh="用数据说清取舍">Make the trade-off clear</h3>
+      <p data-zh="取舍是为了一个好处而接受另一项代价。原方案第 4 个月，B 线花 82 个单位，低于上限 100。">A trade-off means accepting a drawback to gain a benefit. At month 4, the original B costs 82 credits, under the cap of 100.</p>
+      <p data-zh="花园入口没有台阶，方便想避开台阶的人。取舍是多走 20 米。">The garden entrance has zero steps. That helps someone who wants to avoid steps. The trade-off is walking 20 m farther.</p>
+    </article>
+    <article class="route-note">
+      <h3 data-zh="说明模型的局限">Say what the model leaves out</h3>
+      <p data-zh="三次等灯分别是 18、22 和 20 秒，平均是 20 秒。这只代表这三次观察。">The three waits of 18, 22 and 20 seconds average 20 seconds. That average describes this sample of three waits.</p>
+      <p data-zh="实地规划时，还要查看坡度和路面，并在不同时段记录过街等待时间。">Planners also check slopes and surfaces. They observe crossing waits at different times of day.</p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap route-section" id="street" data-nav="Real streets" data-nav-zh="真实街道">
+  <div class="street-grid">
+    <figure class="street-photo">
+      <img src="transport-design-capstone/guangzhou-brt.jpg" width="960" height="596" alt="" loading="lazy">
+      <figcaption>
+        <p data-zh="广州棠东站附近，快速公交车行驶在路中央的专用道上。远处的天桥跨过了整条路。">Near Tangdong Station in Guangzhou, rapid buses use center lanes. A footbridge spans the road in the distance.</p>
+        <small><span data-zh="2015 年照片，已缩小" data-read-label>2015 photo, resized</span> · <a href="https://commons.wikimedia.org/wiki/File:Guangzhou_BRT_Corridor.jpg" target="_blank" rel="noopener" data-zh="Minseong Kim／维基共享资源" data-read-label>Minseong Kim / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" data-read-label>CC BY-SA 4.0</a></small>
+      </figcaption>
+    </figure>
+    <div class="street-story">
+      <h2 data-zh="车站之外，还有步行的路">The walk before the ride</h2>
+      <p data-zh="规划车站时，也要考虑乘客怎么走到站台。美国联邦公路管理局建议在行人最容易直达的位置设置安全的过街设施。">Planners look at how riders reach the platform. U.S. Federal Highway Administration guidance favors putting safe crossings where people can reach them directly.</p>
+      <p data-zh="在视频里找找路缘坡道和带凸点的警示铺面。坡道让人不必跨上路缘。凸点提醒行人前方有路口或道路边缘。">Look for curb ramps and raised warning bumps in the video. Ramps let people roll up from the street. Raised bumps help people detect the street edge.</p>
+      <p data-zh="实地观察时，请和可信赖的成年人同行。在人行道上记录，按行人信号走人行横道，过街前留意来车。">Observe real streets with a trusted adult. Take notes from the sidewalk. Use marked crossings, follow the walk signal and check for traffic.</p>
+      <a class="route-button video-link" href="https://www.youtube.com/watch?v=fjvQyf5CSY4" target="_blank" rel="noopener"><span aria-hidden="true">▶</span><span data-zh="观看视频：无障碍步行设计（美国联邦公路管理局，英语）" data-read-label>Video · Pedestrian accessible design (FHWA, English)</span></a>
+      <ul class="source-links">
+        <li><a href="https://highways.dot.gov/safety/pedestrian-bicyclist/pedestrian-safety-guide-transit-agencies/chapter-4-actions-increase" target="_blank" rel="noopener" data-zh="美国联邦公路管理局：公交接驳步行指南，第 4 章">FHWA · Pedestrian access to transit, chapter 4</a></li>
+        <li><a href="https://highways.fhwa.dot.gov/sites/fhwa.dot.gov/files/26pedestrian.pdf#page=1" target="_blank" rel="noopener" data-zh="视频配套文字和配图（英语）">Video companion text and illustrations (English)</a></li>
+        <li><a href="https://www.nhtsa.gov/road-safety/pedestrian-safety" target="_blank" rel="noopener" data-zh="美国国家公路交通安全管理局 · 步行安全">NHTSA · Walking safety</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="wrap route-section" id="quiz-section" data-nav="Quiz" data-nav-zh="测验">
+  <div class="section-intro">
+    <h2 data-zh="测验：从地图到方案">Quiz · From map to decision</h2>
+    <p data-zh="用起始方案的数据复盘，再把方法用到新情境中。">Revisit the starting design, then apply the same ideas to a new case.</p>
+  </div>
+  <div id="route-quiz"></div>
+  <div class="route-related">
+    <h3 data-zh="继续探索">Keep exploring</h3>
+    <div class="related-links">
+      <a data-lab-link href="pythagorean.html" data-zh="勾股定理" data-read-label>Pythagorean theorem</a>
+      <a data-lab-link href="systems.html" data-zh="二元一次方程组" data-read-label>Systems of linear equations</a>
+      <a data-lab-link href="../projects/field-inquiry.html" data-zh="实地调查" data-read-label>Field inquiry</a>
+    </div>
+    <p class="route-hint" data-zh="人教版初中数学：二元一次方程组、勾股定理、一次函数、数据的分析。美国佐治亚州八年级数学：8.FGR.7.1–7.4、8.GSR.8.3、8.MP.4。">PEP middle-school math covers linear systems, the Pythagorean theorem, linear functions and data analysis. Georgia Grade 8 math standards include 8.FGR.7.1–7.4, 8.GSR.8.3 and 8.MP.4.</p>
+  </div>
+</section>
+</main>
+<div id="lab-footer"></div>
+<script src="transport-design-capstone/route.js"></script>
+</body>
+</html>
