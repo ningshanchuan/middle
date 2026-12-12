@@ -236,7 +236,8 @@ window.LAB_CATALOG = [
    {id:'limiting-reagent-particle-ledger', std:'人教九上 化学方程式：定量反应与质量守恒；双反应物进阶应用', en:'Which Ingredient Runs Out First?', zh:'哪种反应物先用完？', d:{en:'Read the mole or particle ratio represented by coefficients; find complete reaction groups.',zh:'哪种反应物先用完？'}},
    {id:'salt-solution-target-mass-lab', std:'人教九下 溶液：一定溶质质量分数的氯化钠溶液的配制；2022化学课标附录4学生必做实验', en:'A Label That Says Exactly Five Percent', zh:'配出一瓶标明百分之五的盐水', d:{en:'Interpret a mass-percent label; calculate solute and water from target total mass.',zh:'配出一瓶标明百分之五的盐水'}},
    {id:'surface-area-gas-rate', std:'人教九上 碳和碳的氧化物：二氧化碳实验与反应速率的变量控制', en:'Same Mass, Different Bubble Speed', zh:'质量相同，冒泡快慢不同', d:{en:'Hold reactant masses and temperature constant; compare exposed area at fixed solid mass.',zh:'质量相同，冒泡快慢不同'}},
-   {id:'precipitate-ion-ledger', std:'人教九下 盐和化肥：复分解与沉淀；净离子表示为拓展', en:'The Ions That Stay in the Water', zh:'哪些离子还留在水里', d:{en:'Read the ions initially present; distinguish dissolved ions and solid product.',zh:'哪些离子还留在水里'}}
+   {id:'precipitate-ion-ledger', std:'人教九下 盐和化肥：复分解与沉淀；净离子表示为拓展', en:'The Ions That Stay in the Water', zh:'哪些离子还留在水里', d:{en:'Read the ions initially present; distinguish dissolved ions and solid product.',zh:'哪些离子还留在水里'}},
+   {id:'filter-rinse-recovery', std:'人教九下 第十单元《常见的酸、碱、盐》，粗盐提纯实验的回收率延伸', en:'Recover the Salt Left in the Filter', zh:'回收滤渣间留下的食盐溶液', d:{en:'Identify the solid residue and desired filtrate; recognize the solution retained between residue grains.',zh:'回收滤渣间留下的食盐溶液'}}
  ]},
  { id:'math', icon:'📐', color:'#3b6fd6', en:'Math', zh:'数学',
    blurb:{en:'Animated, intuition-first explanations of every middle-school math topic (Georgia K-12 Mathematics Standards, 2021).',zh:'用动画讲清每个初中数学知识点背后的“为什么”。'},
@@ -385,7 +386,8 @@ window.LAB_CATALOG = [
    {id:'northeast-black-soil-transect', std:'人教地理八下 东北三省；八上 土地资源', en:'Follow Rain Down a Black-Soil Field', zh:'追踪东北黑土农田里的雨水', d:{en:'Locate the Northeast black-soil belt; identify a gully in two dated images.',zh:'追踪东北黑土农田里的雨水'}},
    {id:'sanjiangyuan-headwater-divides', std:'人教地理八下 第十章第二节 三江源地区', en:'Three Rivers Leave One High Plateau', zh:'在青藏高原找出三江源的分水岭', d:{en:'Locate three major river headwaters; delineate a drainage divide from contours.',zh:'在青藏高原找出三江源的分水岭'}},
    {id:'tarim-oasis-water-paths', std:'人教地理八下 第九章第二节 塔里木盆地', en:'Follow Water to the Edge of the Taklamakan', zh:'追踪塔里木盆地边缘的绿洲水路', d:{en:'Locate the Tarim Basin and basin rim; recognize mountain relief and low arid interior.',zh:'追踪塔里木盆地边缘的绿洲水路'}},
-   {id:'jingzhang-switchback-archive', std:'统编中国历史八上 U2 近代化线索；人教地理八上 第四章交通运输', en:'The Railway That Changed Ends on a Hill', zh:'从青龙桥老照片读懂京张折返线', d:{en:'Place the line and 1909 opening in sequence; read a dated station photograph.',zh:'从青龙桥老照片读懂京张折返线'}}
+   {id:'jingzhang-switchback-archive', std:'统编中国历史八上 U2 近代化线索；人教地理八上 第四章交通运输', en:'The Railway That Changed Ends on a Hill', zh:'从青龙桥老照片读懂京张折返线', d:{en:'Place the line and 1909 opening in sequence; read a dated station photograph.',zh:'从青龙桥老照片读懂京张折返线'}},
+   {id:'poyang-lake-seasonal-storage', std:'人教地理八上 第二章第三节 河流与湖泊，第五章防灾减灾', en:'Read Poyang’s Moving Shoreline', zh:'读懂鄱阳湖不断变化的岸线', d:{en:'Find the connection at Hukou; compare same-footprint satellite dates.',zh:'读懂鄱阳湖不断变化的岸线'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -623,7 +625,10 @@ window.LAB_CATALOG = [
    {id:'yw-jane-eyre-voice-across-chapters', std:'九上 U4 整本书阅读，《简·爱》', en:'Follow Jane’s Voice Through Three Rooms', zh:'在三个场景里听出简·爱的声音', d:{en:'Locate three scenes in the complete novel; separate narrated speech from remembered thought.',zh:'在三个场景里听出简·爱的声音'}},
    {id:'yw-west-lake-narrator-distance', std:'九上 U3 山水文，《湖心亭看雪》', en:'Who Is Alone on the Snowy Lake?', zh:'雪夜西湖里的“独”与“痴”', d:{en:'Read the full short textbook text by phrase; explain 更定、毳衣、沆砀 and 芥.',zh:'雪夜西湖里的“独”与“痴”'}},
    {id:'yw-dawn-blossoms-double-time', std:'七上 U3 整本书阅读，《朝花夕拾》', en:'Read a Childhood Memory in Two Times', zh:'在《朝花夕拾》里分清记忆与回望', d:{en:'Locate three essays in the collection; distinguish childhood event from adult recollection.',zh:'在《朝花夕拾》里分清记忆与回望'}},
-   {id:'yw-eyes-delayed-reveal', std:'七下 U6 活动·探究，科幻阅读《带上她的眼睛》', en:'Reread the Clues Through Her Eyes', zh:'揭晓之后，重读《带上她的眼睛》', d:{en:'Explain the literal and figurative roles of the glasses; restrict first-pass claims to what the narrator knows.',zh:'揭晓之后，重读《带上她的眼睛》'}}
+   {id:'yw-eyes-delayed-reveal', std:'七下 U6 活动·探究，科幻阅读《带上她的眼睛》', en:'Reread the Clues Through Her Eyes', zh:'揭晓之后，重读《带上她的眼睛》', d:{en:'Explain the literal and figurative roles of the glasses; restrict first-pass claims to what the narrator knows.',zh:'揭晓之后，重读《带上她的眼睛》'}},
+   {id:'yw-kunming-rain-associations', std:'八上 U4 散文，《昆明的雨》', en:'How Rain Ties an Essay Together', zh:'一场雨怎样串起《昆明的雨》', d:{en:'Locate the framing image and closing return; identify transitions that seem loose locally.',zh:'一场雨怎样串起《昆明的雨》'}},
+   {id:'yw-fuchun-landscape-verbs', std:'八上 U3 山水文，《与朱元思书》', en:'Make the Fuchun Mountains Move', zh:'让《与朱元思书》的山峦动起来', d:{en:'Read the complete short text by sense group; explain 缥碧、负势、轩邈、息心 and 忘反 in context.',zh:'让《与朱元思书》的山峦动起来'}},
+   {id:'yw-concise-observations', std:'七下 U5 写作：语言要简明', en:'Shorten the Description Without Losing the Clue', zh:'把观察文字写简明，留下关键线索', d:{en:'Identify what the reader must learn; locate repetition with no new function.',zh:'把观察文字写简明，留下关键线索'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
