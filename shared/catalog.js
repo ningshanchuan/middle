@@ -387,7 +387,9 @@ window.LAB_CATALOG = [
    {id:'sanjiangyuan-headwater-divides', std:'人教地理八下 第十章第二节 三江源地区', en:'Three Rivers Leave One High Plateau', zh:'在青藏高原找出三江源的分水岭', d:{en:'Locate three major river headwaters; delineate a drainage divide from contours.',zh:'在青藏高原找出三江源的分水岭'}},
    {id:'tarim-oasis-water-paths', std:'人教地理八下 第九章第二节 塔里木盆地', en:'Follow Water to the Edge of the Taklamakan', zh:'追踪塔里木盆地边缘的绿洲水路', d:{en:'Locate the Tarim Basin and basin rim; recognize mountain relief and low arid interior.',zh:'追踪塔里木盆地边缘的绿洲水路'}},
    {id:'jingzhang-switchback-archive', std:'统编中国历史八上 U2 近代化线索；人教地理八上 第四章交通运输', en:'The Railway That Changed Ends on a Hill', zh:'从青龙桥老照片读懂京张折返线', d:{en:'Place the line and 1909 opening in sequence; read a dated station photograph.',zh:'从青龙桥老照片读懂京张折返线'}},
-   {id:'poyang-lake-seasonal-storage', std:'人教地理八上 第二章第三节 河流与湖泊，第五章防灾减灾', en:'Read Poyang’s Moving Shoreline', zh:'读懂鄱阳湖不断变化的岸线', d:{en:'Find the connection at Hukou; compare same-footprint satellite dates.',zh:'读懂鄱阳湖不断变化的岸线'}}
+   {id:'poyang-lake-seasonal-storage', std:'人教地理八上 第二章第三节 河流与湖泊，第五章防灾减灾', en:'Read Poyang’s Moving Shoreline', zh:'读懂鄱阳湖不断变化的岸线', d:{en:'Find the connection at Hukou; compare same-footprint satellite dates.',zh:'读懂鄱阳湖不断变化的岸线'}},
+   {id:'yungang-cave-carving-evidence', std:'统编中国历史七上 U4 第20课 三国两晋南北朝时期的科技与文化', en:'Read the Cliff Around a Yungang Buddha', zh:'从云冈第20窟的岩壁读出营造线索', d:{en:'Locate Yungang near Northern Wei Pingcheng; distinguish cliff carving from a freestanding sculpture.',zh:'从云冈第20窟的岩壁读出营造线索'}},
+   {id:'bayan-obo-ore-to-material', std:'人教地理八上 第三章第三节 矿产资源，第四章工业', en:'What One Mine’s Map Can Tell Us', zh:'从一张矿区图读懂白云鄂博的资源', d:{en:'Locate Bayan Obo in Inner Mongolia; separate a deposit, ore, a usable mineral and a product.',zh:'从一张矿区图读懂白云鄂博的资源'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -490,7 +492,8 @@ window.LAB_CATALOG = [
    {id:'punctuating-essential-details', std:'语文第四学段 标点与语义比较迁移；按 GA ELA 教学', en:'One Pair of Commas Changes the Crowd', zh:'一对逗号，改变了说的是谁', d:{en:'Identify the group described by a noun phrase; contrast a restricting clause with a supplementary detail.',zh:'一对逗号，改变了说的是谁'}},
    {id:'myth-adaptation-voice', std:'统编语文 文学阅读与创意表达；跨体裁比较迁移', en:'Eurydice Tells Her Side', zh:'欧律狄刻自己讲这个故事', d:{en:'Identify the pivotal event shared by two retellings; compare narrative focus before and after a change in speaker.',zh:'欧律狄刻自己讲这个故事'}},
    {id:'literary-period-style-evidence', std:'统编语文 第四学段 文学阅读与创意表达：跨文本比较迁移', en:'Three Sonnets, Three Ways to See', zh:'三首十四行诗，三种看世界的方式', d:{en:'Identify the shared genre and period; mark each poem’s structural turn.',zh:'三首十四行诗，三种看世界的方式'}},
-   {id:'ellipsis-quotation-editing', std:'统编语文 第四学段 实用性阅读与交流：引用与省略号比较迁移', en:'The Three Dots That Change a Quote', zh:'三个点怎样改变引文的意思', d:{en:'Recognize an ellipsis in a quotation; distinguish omission from trailing speech.',zh:'三个点怎样改变引文的意思'}}
+   {id:'ellipsis-quotation-editing', std:'统编语文 第四学段 实用性阅读与交流：引用与省略号比较迁移', en:'The Three Dots That Change a Quote', zh:'三个点怎样改变引文的意思', d:{en:'Recognize an ellipsis in a quotation; distinguish omission from trailing speech.',zh:'三个点怎样改变引文的意思'}},
+   {id:'long-text-discussion-thread', std:'语文2022课标 整本书阅读与交流，讨论和证据表达可迁移', en:'Change Your Mind Across Three Chapters', zh:'跨三章追踪并修正一个读法', d:{en:'State an initial inference and confidence; cite a short passage with chapter location.',zh:'跨三章追踪并修正一个读法'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},
@@ -628,7 +631,9 @@ window.LAB_CATALOG = [
    {id:'yw-eyes-delayed-reveal', std:'七下 U6 活动·探究，科幻阅读《带上她的眼睛》', en:'Reread the Clues Through Her Eyes', zh:'揭晓之后，重读《带上她的眼睛》', d:{en:'Explain the literal and figurative roles of the glasses; restrict first-pass claims to what the narrator knows.',zh:'揭晓之后，重读《带上她的眼睛》'}},
    {id:'yw-kunming-rain-associations', std:'八上 U4 散文，《昆明的雨》', en:'How Rain Ties an Essay Together', zh:'一场雨怎样串起《昆明的雨》', d:{en:'Locate the framing image and closing return; identify transitions that seem loose locally.',zh:'一场雨怎样串起《昆明的雨》'}},
    {id:'yw-fuchun-landscape-verbs', std:'八上 U3 山水文，《与朱元思书》', en:'Make the Fuchun Mountains Move', zh:'让《与朱元思书》的山峦动起来', d:{en:'Read the complete short text by sense group; explain 缥碧、负势、轩邈、息心 and 忘反 in context.',zh:'让《与朱元思书》的山峦动起来'}},
-   {id:'yw-concise-observations', std:'七下 U5 写作：语言要简明', en:'Shorten the Description Without Losing the Clue', zh:'把观察文字写简明，留下关键线索', d:{en:'Identify what the reader must learn; locate repetition with no new function.',zh:'把观察文字写简明，留下关键线索'}}
+   {id:'yw-concise-observations', std:'七下 U5 写作：语言要简明', en:'Shorten the Description Without Losing the Clue', zh:'把观察文字写简明，留下关键线索', d:{en:'Identify what the reader must learn; locate repetition with no new function.',zh:'把观察文字写简明，留下关键线索'}},
+   {id:'yw-huanxisha-parallel-phrasing', std:'九上 U6 后课外古诗词诵读，《浣溪沙（漠漠轻寒上小楼）》', en:'Read the Petals and Rain in Parallel', zh:'让飞花和丝雨在朗读里相照', d:{en:'Read both stanzas in the textbook text; explain 漠漠、无赖、穷秋 and 画屏.',zh:'让飞花和丝雨在朗读里相照'}},
+   {id:'yw-microfiction-planted-detail', std:'九上 U4 写作：学写小小说', en:'Plant a Detail That Changes the Ending', zh:'给小小说埋下一条翻转结尾的线索', d:{en:'Plan one brief event with a single turn; distinguish suggestive detail from an explicit spoiler.',zh:'给小小说埋下一条翻转结尾的线索'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
