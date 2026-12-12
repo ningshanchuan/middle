@@ -77,9 +77,9 @@ try {
   [void]$sb.AppendLine('<?xml version="1.0" encoding="UTF-8"?>')
   [void]$sb.AppendLine('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">')
   $add = { param($loc, $last)
-    foreach ($v in @($loc, "$loc?lang=zh")) {
+    foreach ($v in @($loc, "${loc}?lang=zh")) {
       [void]$sb.AppendLine("  <url><loc>$(& $esc $v)</loc>$(if ($last) { "<lastmod>$last</lastmod>" })")
-      [void]$sb.AppendLine("    <xhtml:link rel=""alternate"" hreflang=""en"" href=""$(& $esc $loc)""/><xhtml:link rel=""alternate"" hreflang=""zh-Hans"" href=""$(& $esc "$loc?lang=zh")""/><xhtml:link rel=""alternate"" hreflang=""x-default"" href=""$(& $esc $loc)""/></url>") } }
+      [void]$sb.AppendLine("    <xhtml:link rel=""alternate"" hreflang=""en"" href=""$(& $esc $loc)""/><xhtml:link rel=""alternate"" hreflang=""zh-Hans"" href=""$(& $esc "${loc}?lang=zh")""/><xhtml:link rel=""alternate"" hreflang=""x-default"" href=""$(& $esc $loc)""/></url>") } }
   & $add $base (git log -1 --format=%cs -- index.html)
   foreach ($p in $pages) { & $add "$base$p.html" (git log -1 --format=%cs -- "$p.html") }
   [void]$sb.AppendLine('</urlset>')
