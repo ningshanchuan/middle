@@ -21,13 +21,14 @@ let context;
 try {
   context = Lab3D.stage(stage, {
     THREE, OrbitControls: ZUpOrbitControls, camera: home.toArray(), fov: 40,
-    lights: false, near: 0.025, far: 110, minDistance: 1.25, maxDistance: 32, pan: false
+    renderOnDemand: true, lights: false, near: 0.025, far: 110, minDistance: 1.25, maxDistance: 32, pan: false
   });
 } catch {
   // The working canvas is already active if WebGL creation fails.
 }
 
 if (context && app) activate(context);
+else app?.use3d(null,true);
 
 function activate(ctx) {
   const { scene, camera, renderer, controls } = ctx, canvas = renderer.domElement;
@@ -209,6 +210,8 @@ function activate(ctx) {
     });
   }
   const original = bodies(1), copy = bodies(0.37);
+  const nudge = new THREE.ArrowHelper(vertical, new THREE.Vector3(), 1, '#fff7ac');
+  scene.add(nudge);
 
   const selection = new THREE.Sprite(new THREE.SpriteMaterial({
     map: markerTexture(), color: '#e4f4ff', transparent: true, depthWrite: false, opacity: 0.8
@@ -351,6 +354,19 @@ function activate(ctx) {
   }
   const view = {
     canvas,
+    zoom(factor) {
+      const offset = camera.position.clone().sub(controls.target);
+      offset.setLength(THREE.MathUtils.clamp(offset.length()/factor,controls.minDistance,controls.maxDistance));
+      camera.position.copy(controls.target).add(offset);
+      controls.update();
+    },
+    turn(key) {
+      const axis = key==='a' || key==='d' ? vertical : new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
+      camera.position.applyAxisAngle(axis, key==='a' || key==='w' ? 0.12 : -0.12);
+      controls.update();
+    },
+    active(value) { ctx.paused = !value; },
+    show(value) { canvas.hidden = !value; if (!value) label.hidden = true; },
     home() { setPose(home); },
     edge() {
       setPose(new THREE.Vector3(camera.position.distanceTo(controls.target), 0, 0));
@@ -379,12 +395,16 @@ function activate(ctx) {
   let lost = false;
   app.use3d(view);
   app.setupDrag(canvas, view);
+  // Do not consume ordinary page scrolling over the 3D canvas.
+  canvas.addEventListener('wheel',e=>{
+    if (!e.shiftKey && !e.ctrlKey) e.stopImmediatePropagation();
+  },true);
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     lost = true;
     canvas.hidden = true;
     label.hidden = true;
-    app.use3d(null);
+    app.use3d(null,true);
   });
   canvas.addEventListener('webglcontextrestored', () => {
     lost = false;
@@ -449,6 +469,13 @@ function activate(ctx) {
       positions.setXYZ(0, -x, -y, 0);
       positions.setXYZ(1, x, y, 0);
       positions.needsUpdate = true;
+    }
+    nudge.visible = !!data.vector;
+    if (data.vector) {
+      nudge.position.fromArray(data.vector[0]);
+      direction.fromArray(data.vector[1]).sub(nudge.position);
+      nudge.setLength(Math.max(0.1,direction.length()),0.05,0.04);
+      if (direction.lengthSq()) nudge.setDirection(direction.normalize());
     }
     selection.visible = !!data.handles;
     if (data.handles) selection.position.copy(original[data.selected].position);

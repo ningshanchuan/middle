@@ -28,12 +28,12 @@
 <header class="hero wrap" id="threeHero">
   <span class="eyebrow" data-zh="天文 · 课外拓展">Astronomy · Enrichment</span>
   <h1 data-zh-html="三体问题：<em>秩序与混沌</em>">The Three-Body Problem: <em>Order &amp; Chaos</em></h1>
-  <p class="lead" data-zh="三颗星可以在空间中交错盘绕。轻轻挪动其中一颗，看看轨道是否还会重复。">Three stars can trace a braid in space. Nudge one of them and see whether the pattern repeats.</p>
+  <p class="lead" data-zh="三颗星，一条路。拖动一颗星，看看下一颗到达路口的是谁。">Three stars share one track. Drag a star and watch who reaches the crossing next.</p>
 </header>
 
 <main>
 <section class="wrap" id="orbit-lab" data-nav="Orbit lab" data-nav-zh="轨道实验">
-  <div class="three-lab card">
+  <div class="three-lab card" data-fs>
     <div class="orbit-band">
       <div>
         <h2 id="orbitName"></h2>
@@ -48,10 +48,11 @@
     <div class="observatory">
       <div class="orbit-display">
         <div class="orbit-viewport" data-lab-scroll-stage>
-          <div id="orbitStage">
+          <div id="orbitStage" tabindex="0" role="group" aria-labelledby="orbitName" aria-describedby="keyHelp">
             <canvas id="orbitFallback" role="img"></canvas>
           </div>
           <div class="viewport-top">
+            <button type="button" class="three-control" id="switchView" aria-pressed="false" data-zh="立体视角">3D</button>
             <span class="render-mode" id="renderMode"></span>
             <div class="camera-tools">
               <button type="button" class="three-control" id="cameraFit" data-zh="容纳天体">Fit bodies</button>
@@ -61,43 +62,54 @@
           </div>
           <div class="collision-flash" id="collisionFlash" aria-hidden="true"></div>
           <div class="viewport-bottom">
-            <div class="body-key" id="bodyKey"></div>
+            <span class="nudge-chip" data-read-live><span id="nudgeLabel"></span> <output id="lastNudge">0</output></span>
             <p id="viewHelp"></p>
           </div>
         </div>
 
+        <div class="quick">
+          <button class="three-control" id="compactPlay"></button>
+          <div class="body-key" id="bodyKey"></div>
+          <button class="three-control" id="replay" data-zh="重播预设">Replay preset</button>
+          <button class="three-control" id="reverse" aria-pressed="false" data-zh="倒放时间">Reverse time</button>
+        </div>
+        <p id="keyHelp" data-zh="选一颗星，用方向键微调。Home 或 End 恢复预设。按住 Shift 滚动可缩放。Shift 加方向键改变速度。加减键缩放。立体视角下用 W A S D 旋转。">Select a star. Nudge with arrow keys. Home or End restores the preset. Shift-scroll to zoom. Shift and arrows change velocity. Use + or − to zoom. In 3D, use W A S D to turn.</p>
         <dl class="orbit-metrics" aria-live="off">
           <div>
             <dt data-zh="模拟时间">Model time</dt>
-            <dd><output id="orbitClock" data-noread>0.00</output></dd>
+            <dd data-read-live><output id="orbitClock" data-read-live>0.00</output></dd>
           </div>
           <div>
             <dt data-zh="总能量">Total energy</dt>
-            <dd><output id="orbitEnergy" data-noread></output></dd>
-            <dd class="metric-detail"><span id="energyDriftLabel"></span> <output id="orbitEnergyDrift" data-noread></output></dd>
+            <dd data-read-live><output id="orbitEnergy" data-read-live></output></dd>
+            <dd class="metric-detail" data-read-live><span id="energyDriftLabel"></span> <output id="orbitEnergyDrift" data-read-live></output></dd>
           </div>
           <div>
             <dt data-zh="总动量的大小">Total momentum magnitude</dt>
-            <dd><output id="orbitMomentum" data-noread></output></dd>
-            <dd class="metric-detail"><span data-zh="矢量变化量">Vector drift</span> <output id="orbitMomentumDrift" data-noread></output></dd>
+            <dd data-read-live><output id="orbitMomentum" data-read-live></output></dd>
+            <dd class="metric-detail" data-read-live><span data-zh="矢量变化量">Vector drift</span> <output id="orbitMomentumDrift" data-read-live></output></dd>
+          </div>
+          <div>
+            <dt data-zh="质心 (x, y, z)">Center of mass (x, y, z)</dt>
+            <dd data-read-live><output id="barycenter" data-read-live></output></dd>
           </div>
         </dl>
         <div class="collision-report" id="collisionReport" hidden>
-          <p class="collision-status" role="status"><strong id="collisionEvent"></strong>
-            <span id="collisionTimeLine" data-pending><span data-zh="模拟时间">Model time</span> <output id="collisionTime" data-noread></output></span>
+          <p data-read-live class="collision-status" role="status"><strong id="collisionEvent"></strong>
+            <span id="collisionTimeLine" data-pending><span data-zh="模拟时间">Model time</span> <output id="collisionTime" data-read-live></output></span>
           </p>
           <dl class="collision-energies">
-            <div><dt data-zh="合并前的机械能">Mechanical energy before</dt><dd><output id="collisionBefore" data-noread>—</output></dd></div>
-            <div><dt data-zh="合并后的机械能">Mechanical energy after</dt><dd><output id="collisionAfter" data-noread>—</output></dd></div>
-            <div><dt data-zh="转化为热的动能">Kinetic energy turned into heat</dt><dd><output id="collisionHeat" data-noread>—</output></dd></div>
+            <div><dt data-zh="合并前的机械能">Mechanical energy before</dt><dd data-read-live><output id="collisionBefore" data-read-live>—</output></dd></div>
+            <div><dt data-zh="合并后的机械能">Mechanical energy after</dt><dd data-read-live><output id="collisionAfter" data-read-live>—</output></dd></div>
+            <div><dt data-zh="转化为热的动能">Kinetic energy turned into heat</dt><dd data-read-live><output id="collisionHeat" data-read-live>—</output></dd></div>
           </dl>
           <p id="collisionEnergyText" data-zh="总动量守恒。部分动能转化为热，机械能会改变。">Total momentum is conserved. Some kinetic energy becomes heat, and mechanical energy changes.</p>
           <p id="collisionBaseline" data-zh="每次合并后，能量和动量的偏差都以合并后的数值为基准。">After each merge, drift is measured from the new energy and momentum.</p>
         </div>
         <figure class="elements-figure" id="elementsPanel" hidden>
-          <figcaption>
-            <span class="element-e"><span data-zh="偏心率 e">Eccentricity e</span> <output id="innerE" data-noread></output></span>
-            <span class="element-i"><span data-zh="轨道夹角 i">Mutual inclination i</span> <output id="innerI" data-noread></output></span>
+          <figcaption data-read-live>
+            <span class="element-e"><span data-zh="偏心率 e">Eccentricity e</span> <output id="innerE" data-read-live></output></span>
+            <span class="element-i"><span data-zh="轨道夹角 i">Mutual inclination i</span> <output id="innerI" data-read-live></output></span>
           </figcaption>
           <canvas id="elementsChart" role="img"></canvas>
         </figure>
@@ -111,17 +123,20 @@
           <button type="button" class="three-control" id="orbitReset" data-zh="重置">Reset</button>
         </div>
         <label class="orbit-range">
-          <span data-zh="速度">Speed</span><output for="orbitRate" id="rateText" data-noread>1×</output>
+          <span data-zh="播放速度（可慢放）">Speed / slow motion</span><output for="orbitRate" id="rateText" data-read-live>1×</output>
           <input id="orbitRate" type="range" min="0" max="4" value="2" step="1">
         </label>
         <label class="orbit-range">
-          <span data-zh="轨迹长度">Trail length</span><output for="orbitTrail" id="trailText" data-noread>75%</output>
+          <span data-zh="轨迹长度">Trail length</span><output for="orbitTrail" id="trailText" data-read-live>75%</output>
           <input id="orbitTrail" type="range" min="0" max="100" value="75" step="5">
         </label>
-        <label class="orbit-range" id="glowControl" hidden>
-          <span data-zh="光晕">Glow</span><output for="orbitGlow" id="glowText" data-noread>40%</output>
+        <label class="orbit-range" id="glowControl">
+          <span data-zh="光晕">Glow</span><output for="orbitGlow" id="glowText" data-read-live>40%</output>
           <input id="orbitGlow" type="range" min="0" max="100" value="40" step="5">
         </label>
+        <label class="orbit-select"><span data-zh="相机跟随">Track with camera</span>
+          <select id="follow"><option value="" data-zh="整个系统">Whole system</option>
+          <option value="0" data-zh="1 号天体">Body 1</option><option value="1" data-zh="2 号天体">Body 2</option><option value="2" data-zh="3 号天体">Body 3</option></select></label>
         <div class="orbit-switches">
           <label><input id="orbitCom" type="checkbox" checked> <span data-zh="质心参考系">Center-of-mass frame</span></label>
           <label><input id="orbitCollision" type="checkbox"> <span data-zh="碰撞模式">Collision mode</span></label>
@@ -132,7 +147,7 @@
         <p class="frame-note" id="depthNote" data-zh="短线连接天体与参考平面。平面上方的轨迹偏暖，下方偏冷。" hidden>Drop lines connect bodies to the reference plane. Trails are warmer above it and cooler below.</p>
         <p class="frame-note" id="frameNote"></p>
         <p class="frame-note" id="collisionModeNote" data-zh="两颗星表面相碰时会合并。切换模式会从保存的起点重新开始。碰撞模式只运行一组天体。" hidden>When two surfaces meet, the bodies merge. Changing modes restarts from the saved start. Collision mode uses one simulation.</p>
-        <p class="frame-note" id="lunarReadout" hidden><span data-zh="升交点黄经">Ascending node longitude</span> <output id="lunarNode" data-noread></output></p>
+        <p class="frame-note" id="lunarReadout" data-read-live hidden><span data-zh="升交点黄经">Ascending node longitude</span> <output id="lunarNode" data-read-live></output></p>
         <details class="orbit-editor" id="orbitEditor">
           <summary data-zh="编辑初始条件">Edit starting conditions</summary>
           <p data-zh="拖动天体或速度箭头，可以从当前画面开始新模拟。滑块调整已保存的起点。改变 z 或 vz 可以让天体离开参考平面。">Drag a body or a velocity arrow to start a new run from the current view. The sliders edit the saved start. Change z or vz to send a body out of the reference plane.</p>
@@ -140,10 +155,15 @@
           <div id="bodyFields" class="body-fields"></div>
           <button type="button" class="three-control" id="restorePreset" data-zh="恢复预设初始条件">Restore preset start</button>
         </details>
+        <button class="three-control orbit-listen" id="shareStart" data-zh="将起点保存到网址">Save start in URL</button>
+        <div id="shareLink" hidden><label><span data-zh="复制网址即可分享起点">Copy this URL to share your start</span><input readonly id="savedLink"></label></div>
+        <p class="frame-note" data-zh="合并不可逆。想倒放时间，请先关闭碰撞模式。">Mergers cannot run backward. Turn off collisions to reverse time.</p>
         <button type="button" class="three-control orbit-listen" id="labListen" data-zh="朗读当前轨道说明">Read orbit description aloud</button>
       </aside>
     </div>
 
+    <button type="button" class="three-control" id="readMetrics" data-zh="朗读当前数值">Read current values</button>
+    <p id="softening" class="frame-note" data-read-live><span data-zh="引力软化长度（模型单位）">Gravity softening length in model units</span> <output id="epsValue" data-read-live></output></p>
     <div class="experiment-dock">
       <div class="experiment-choices">
         <button type="button" class="three-control" id="orbitCompare" aria-pressed="false" data-zh="蝴蝶模式">Butterfly mode</button>
@@ -160,17 +180,17 @@
               <span data-zh="比较哪条轨道">Orbit to test</span><select id="stabilityPreset"></select>
             </label>
             <label class="orbit-range">
-              <span data-zh="起点偏移量">Starting nudge</span><output for="orbitNudge" id="nudgeValue" data-noread></output>
+              <span data-zh="起点偏移量">Starting nudge</span><output for="orbitNudge" id="nudgeValue" data-read-live></output>
               <input id="orbitNudge" type="range" min="-6" max="-1" value="-3" step=".25">
             </label>
             <p class="frame-note" id="stabilityNote"></p>
-            <p id="shapeReadout" hidden><span data-zh="偏移后最长边与最短边之比">Nudged longest ÷ shortest side</span> <output id="shapeValue" data-noread></output></p>
+            <p data-read-live id="shapeReadout" hidden><span data-zh="偏移后最长边与最短边之比">Nudged longest ÷ shortest side</span> <output id="shapeValue" data-read-live></output></p>
           </div>
         </div>
         <figure class="gap-figure">
-          <figcaption>
+          <figcaption data-read-live>
             <span data-zh="最大间距（对数刻度）">Largest gap (log scale)</span>
-            <output id="gapValue" data-noread></output>
+            <output id="gapValue" data-read-live></output>
           </figcaption>
           <div class="gap-plot"><canvas id="gapChart" role="img"></canvas></div>
           <p class="chart-caption" data-zh="横轴为模拟时间。纵轴每升一格，间距变为原来的 10 倍。持续向上且近似笔直的一段，表示间距近似按指数增长。">Time runs across the graph. Each step up multiplies the gap by 10. A rising, nearly straight stretch shows approximately exponential growth.</p>
@@ -178,23 +198,128 @@
       </div>
     </div>
   </div>
+  <div class="exhibit-note card">
+    <div class="sketch" aria-hidden="true"><span>● ─ r ─ ● <b>F</b></span><span>● ── 2r ── ● <b>F/4</b></span></div>
+    <div><h3 data-zh="同一个路口，三个到达时刻">One crossing, three arrivals</h3>
+    <p id="crossing" data-zh="每颗星跑一圈约需 6.33 个时间单位。相隔约 2.11 个单位，下一颗才沿同一路线跟上。引力是物体间的吸引力。引力与距离的平方成反比。距离翻倍，吸引力只剩四分之一。">Each star takes about 6.33 model time units per lap. The next star follows the same route 2.11 units later. Gravity pulls masses together. Its strength varies as 1/r², where r is distance. Double r and the pull falls to one quarter.</p>
+    <p id="balance" data-zh="质心是整个系统的平衡点。天文学家靠恒星绕质心的摆动寻找行星。动量等于质量乘速度，也有方向。动能与引力势能之和是机械能。只有内部引力时，总动量和机械能守恒。守恒就是总量不变。">The center of mass is the balance point. Astronomers find planets by watching stars wobble around it. Momentum is mass times velocity, including direction. Kinetic energy plus gravitational potential energy is mechanical energy. With only internal gravity, total momentum and mechanical energy are conserved. Their totals stay constant.</p>
+    <a href="https://spaceplace.nasa.gov/barycenter/en/" data-zh="NASA · 质心与行星">NASA · Finding planets</a>
+    <button class="btn ghost say" id="danceListen" data-zh="朗读轨道原理">Read about the dance</button></div>
+  </div>
+  <details class="three-box card three-lower"><summary data-zh="开放挑战 · 让它维持更久">Open challenge · Make it last</summary>
+    <p data-zh="打开编辑器，把第三颗星挪远。改变它的侧向速度，让它围绕内侧双星运行。试着让双星多转几圈。保存网址，让朋友接着改。">Open the editor and move the third star farther away. Change its sideways speed until it circles the pair. Try keeping the pair together for several laps. Share your URL so a friend can try another change.</p>
+    <button id="challenge" class="btn" data-zh="从等质量三角形开始">Start with the equal triangle</button>
+  </details>
   <div class="lab-mode"></div>
   <details class="adv adv-box three-lower">
     <summary data-zh="模型如何计算，又如何检查误差？">How does the model calculate motion and check its error?</summary>
-    <p id="stepText" data-zh="距离、质量和时间都用无量纲模型单位，令引力常数 G = 1。模型将每一对天体间的引力相加，用自适应的龙格–库塔法（RK45）计算运动。天体靠得很近时，计算会缩短步长。一个极小的软化尺度限制了重合时的引力。编辑起点后，模型会增大这个尺度，以便模拟非常近的交会。">Distance, mass and time use nondimensional model units with G = 1. The model adds each pair’s gravitational pull and uses adaptive Runge–Kutta (RK45) to calculate motion. It takes smaller steps when bodies pass close together. A tiny softening length keeps the force finite at overlap. Editing the start increases this length so very close encounters can still be simulated.</p>
+    <p id="stepText" data-zh="距离、质量和时间都用模型单位。引力常数 G 取 1。模型累加每对天体的引力。RK45 比较两种精度的结果。误差过大就缩短步长重算。天体靠近时也会缩短步长。引力软化可避免重合时引力无限大。预设软化长度为十亿分之一。编辑后为 0.001，日地月模型为百万分之一。碰撞模式只在十亿分之一以内限制引力。">Distance, mass and time use model units with G = 1. The model adds each pair’s pull. RK45 compares two estimates and retries smaller steps when they disagree. Close passes also shorten steps. Softening limits gravity at overlap. Its length is 10⁻⁹ for presets. Edits use 0.001, or 10⁻⁶ for Sun–Earth–Moon. Collision mode limits gravity only inside 10⁻⁹.</p>
     <p id="conservationText" data-zh="总能量包含所有天体的动能和各对天体之间的引力势能。模拟显示惯性参考系中的总能量和总动量。能量偏差为初始能量的相对变化，初始能量接近零时显示绝对变化。动量偏差是动量矢量变化量的大小。每次修改起点都会重新设定比较基准。">Total energy includes all bodies’ kinetic energy and every pair’s gravitational potential energy. The readings use the inertial frame. Energy drift is relative to the starting energy, or absolute if it starts near zero. Momentum drift is the size of the change in the momentum vector. Editing the start sets a new baseline.</p>
-    <p id="collisionModel" data-zh="默认半径与质量的立方根成正比。开启碰撞模式后，模型会沿每个积分步检查两颗星的表面是否接触，并定位接触时刻。新天体位于两者原来的共同质心，体积等于原来两颗星的体积之和。合并后，表中只计算天体的运动和它们之间的引力势能。">The default radius grows with the cube root of mass. In collision mode the model checks for contact throughout each integration step. The new body starts at the pair’s center of mass and has their combined volume. After the merge, the table counts the bodies’ motion and the gravitational potential energy between the remaining bodies.</p>
+    <p id="collisionModel" data-zh="默认半径与质量的立方根成正比。碰撞模式会在每一步内检查两星是否接触。模型还会找出接触的时刻。新天体位于两者原来的共同质心，体积等于原来两颗星的体积之和。合并后，表中只计算天体的运动和它们之间的引力势能。">The default radius grows with the cube root of mass. In collision mode the model checks for contact throughout each integration step. The new body starts at the pair’s center of mass and has their combined volume. After merging, the table counts motion and gravitational potential energy for the remaining bodies.</p>
     <button class="btn ghost say" id="formulaListen" type="button" data-zh="朗读模型说明">Read model explanation aloud</button>
   </details>
 </section>
 
+<section class="wrap" id="twins" data-nav="Twins" data-nav-zh="双生宇宙">
+  <div class="sec-head"><h2 data-zh="双生宇宙 · 让百万分之一现形">Twin universes · See a millionth grow</h2></div>
+  <div class="three-lab card exhibit" data-fs>
+    <div class="rail">
+      <button class="three-control" data-system="burrau" data-zh="勾股三体">Burrau 3–4–5</button>
+      <button class="three-control" data-system="eight" data-zh="8 字形">Figure eight</button>
+      <button class="three-control" data-system="nested" data-zh="双星与远星">Pair + distant star</button>
+    </div>
+    <div class="duet">
+      <figure>
+        <figcaption><strong class="original" data-zh="● 原始宇宙">● Original</strong>　<strong class="copy" data-zh="◇ 微调后的宇宙">◇ Nudged copy</strong></figcaption>
+        <canvas id="twinSky" role="img" aria-labelledby="twinGuide"></canvas>
+      </figure>
+      <figure>
+        <figcaption data-read-live><span data-zh="最大间距 ÷ 初始跨度">Largest gap ÷ starting width</span> <output id="separation"></output></figcaption>
+        <div class="logGraph">
+          <div class="logAxis" aria-hidden="true"><span>10²</span><span>10⁰</span><span>10⁻²</span><span>10⁻⁴</span><span>10⁻⁶</span><span>10⁻⁸</span><span>10⁻¹⁰</span></div>
+          <div class="plotArea"><canvas id="twinLog" role="img" aria-labelledby="logGuide"></canvas>
+            <div class="timeAxis" aria-hidden="true"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span></div>
+          </div>
+        </div>
+        <p data-read-live><span data-zh="模拟时间">Model time</span> <output id="twinTime"></output>　<span data-zh="首次达到 1%">First 1% gap</span> <output id="horizon"></output></p>
+      </figure>
+    </div>
+    <div class="rail">
+      <button class="three-control" id="twinPlay"></button>
+      <button class="three-control" id="twinReset" data-zh="重播">Replay</button>
+      <label class="orbit-range"><span data-zh="移动 3 号星的距离占初始跨度的比例">Shift of star 3 as a fraction of width</span><output data-read-live id="twinDelta"></output>
+        <input type="range" id="twinShift" min="-9" max="-3" value="-6"></label>
+    </div>
+    <p id="twinGuide" data-zh="两组星都按同一条引力定律运动。初始跨度是最远两颗星的距离。只把副本中的 3 号星向右移。模型取 G = 1，软化长度为十亿分之一。">Both sets follow the same gravity law. Width is the initial distance between the farthest stars. Only the copy’s third star moves right at the start. Model units use G = 1 and softening of 10⁻⁹.</p>
+  </div>
+  <div class="exhibit-note card">
+    <div class="sketch" aria-hidden="true"><span>10⁻⁶ ↗ 10⁻⁵ ↗ 10⁻⁴</span><b>× 100</b></div>
+    <div><h3 data-zh="两条路从哪里分开">Where the paths split</h3>
+      <p id="logGuide" data-zh="对数图每上升一小格，间距就变成十倍。上升两格就是一百倍。近似直线上升，表示间距近似按指数增长。试试勾股三体，再换成 8 字形。">Each grid step up the logarithmic graph means ten times the gap. Two steps mean a hundredfold increase. A nearly straight climb means roughly exponential growth. Compare Burrau’s close passes with the figure eight.</p>
+      <p id="limitGuide" data-zh="混沌是指规律确定，微小差异却能迅速放大。如果只容许 1% 的误差，虚线就是界限。第一次越线的时刻，是这次比较的可预测时限。越过这一刻，两组起点在这个精度下已给出不同的答案。天文学家用更多观测来缩小小行星轨道的不确定范围。">Chaos means tiny differences can grow rapidly under fixed rules. Suppose a gap of 1% matters. The first crossing of the dashed line marks our predictability horizon. Beyond it, these starts already give different answers at that precision. More observations help astronomers narrow down possible asteroid paths.</p>
+      <a href="https://cneos.jpl.nasa.gov/sentry/faq.html" data-zh="NASA · 预测小行星轨道">NASA · Predicting asteroid paths</a>
+      <button class="btn ghost say" id="twinListen" data-zh="朗读双生宇宙">Read about twins</button>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="lagrange" data-nav="Earth–Moon" data-nav-zh="地月引力">
+  <div class="sec-head"><h2 data-zh="在月球背后架一座桥">A bridge behind the Moon</h2></div>
+  <div class="three-lab card exhibit" data-fs>
+    <div class="rail" id="landings">
+      <button class="three-control" data-point="0">L1</button><button class="three-control" data-point="1">L2</button><button class="three-control" data-point="2">L3</button><button class="three-control" data-point="3">L4</button><button class="three-control" data-point="4">L5</button>
+      <button class="three-control" id="probePlay"></button>
+    </div>
+    <div class="duet map">
+      <div id="field"><canvas id="probeSky" tabindex="0" role="img" aria-labelledby="probeGuide"></canvas>
+        <span data-zh="地球">Earth</span><span data-zh="月球">Moon</span><span>L1</span><span>L2</span><span>L3</span><span>L4</span><span>L5</span>
+      </div>
+      <div class="notes">
+        <h3 data-zh="把探测器放到平衡点旁">Drop a probe near a balance point</h3>
+        <p id="probeGuide" data-zh="跟着月球一起转，地球和月球就像停住了。拉格朗日点是探测器也能保持静止的位置。选一个点，从右侧 0.002 个地月距离处静止释放。也可点图投放，或用方向键移动起点。">Rotate with the Moon and both worlds look still. A Lagrange point is where a probe can also stay still in this view. Choose a point to release it from rest 0.002 Earth–Moon distances to the right. Tap the map or use arrow keys to move the launch site.</p>
+        <p id="probeModel" data-zh="限制性模型中，探测器不影响地月运动。地月间距为 1，转一圈用时 2π。曲线连接有效势相同的位置。有效势把引力和旋转的影响合在一起。">In this restricted model, the probe cannot move either world. Their distance is 1 and a turn takes 2π time units. Contours join points of equal effective potential. This combines gravity with the effect of rotation.</p>
+        <p data-read-live><span data-zh="距所选点">Distance from</span> <output id="probeGap"></output></p>
+        <p data-read-live><span data-zh="月球绕行圈数">Lunar turns</span> <output id="probeTurns"></output></p>
+        <p id="pointHint" data-zh="金色菱形标出所选点。亮点是探测器。天体图标已放大。">The gold diamond marks your point. The bright dot is the probe. World symbols are enlarged.</p>
+        <p id="probeStop" hidden data-zh="已到地图边界或天体附近。再选一个起点。">At the map edge or near a world. Choose another start.</p>
+      </div>
+    </div>
+  </div>
+  <div class="exhibit-note card">
+    <div class="sketch relay" aria-hidden="true">
+      <svg viewBox="0 0 280 100" fill="none" stroke-width="2">
+        <circle cx="25" cy="72" r="18" fill="#5abafa"/><circle cx="183" cy="72" r="12" fill="#bbc7dc"/>
+        <path d="M43 72H252" stroke="#a1bad0" stroke-dasharray="3 5"/>
+        <ellipse cx="237" cy="60" rx="24" ry="39" stroke="#b899ff"/>
+        <path d="M25 72L237 21 195 72" stroke="#ffcf80"/><circle cx="237" cy="21" r="5" fill="#ffcf80"/>
+      </svg>
+      <span data-zh="地球 ↔ 鹊桥 ↔ 月背（示意图）">Earth ↔ Queqiao ↔ far side (sketch)</span>
+    </div>
+    <div>
+      <h3 data-zh="绕开月球的遮挡">A signal around the Moon</h3>
+      <p id="probeResult" data-zh="这里的 L1、L2、L3 像马鞍，略有偏移就会滑开。L4 和 L5 附近的小偏移能保持很小。它们位于等势图的“山顶”，侧向偏转让探测器在附近绕圈。旋转视角下，运动的探测器看起来会偏转。这是科里奥利效应，来自视角的转动，并不是额外的引力。把地月距离当作 1，L2 在月球外约 0.17 处。">L1, L2 and L3 are saddles here. A slight offset can grow. Near L4 and L5, small offsets can stay small. They sit on hilltops of this map; the sideways curving keeps the probe circling nearby. In this rotating view the moving probe seems to curve sideways. This Coriolis effect comes from the turning view, not from an extra pull. L2 lies about 0.17 Earth–Moon distances beyond the Moon.</p>
+      <p id="relayText" data-zh="地球看不到月背的嫦娥四号着陆器。2018 年发射的鹊桥为它中继信号。鹊桥沿地月 L2 附近的晕轨道飞行。晕轨道是绕平衡点的立体环路。这样信号就能绕开月球。">The Moon blocks Earth’s view of the Chang’e 4 lander. Queqiao launched in 2018 to relay its signals. It has flown a halo orbit around Earth–Moon L2. A halo orbit loops around a balance point in three dimensions. This let the relay see past the Moon.</p>
+      <div class="three-links"><a href="https://www.cnsa.gov.cn/n6758823/n6758838/c6801903/content.html" data-zh="国家航天局 · 鹊桥">CNSA · Queqiao</a><a href="https://www.cnsa.gov.cn/n6758823/n6758844/n6760026/n6760032/c6804701/content.html" data-zh="国家航天局 · 探月工程概览">CNSA · Lunar program overview</a></div>
+      <p id="relayTwo" data-zh="2024 年发射的鹊桥二号绕月球飞行。它为嫦娥六号在月背着陆提供通信中继。它沿环月大椭圆冻结轨道运行，而不是在 L2 附近。">Queqiao 2 launched in 2024 and entered lunar orbit. It relayed communications for Chang’e 6 during its far-side landing. It circles the Moon on a long, stable elliptical orbit instead of a halo orbit near L2.</p>
+      <div class="three-links"><a href="https://english.news.cn/20240325/edbf239ca39d48d2bdeabc975106e79e/c.html" data-zh="新华社 · 鹊桥二号">Xinhua · Queqiao 2</a><a href="https://english.news.cn/20240602/383622b8827d4921bbf76156579fb09f/c.html" data-zh="新华社 · 月背着陆">Xinhua · Landing</a></div>
+      <p id="lucyText" data-zh="韦布望远镜绕日地 L2 飞行。美国航天局的露西号正飞往木星特洛伊小行星，2027 年将首次飞掠其中一颗。两群小行星分别在木星前后约 60° 处，靠近 L4 和 L5。">Webb orbits Sun–Earth L2. NASA’s Lucy spacecraft is on its way to the Trojans and will fly past its first one in 2027. They gather near L4 and L5, about 60° ahead of and behind Jupiter.</p>
+      <div class="three-links"><a href="https://science.nasa.gov/resource/what-is-a-lagrange-point/" data-zh="NASA · 五个平衡点">NASA · Five points</a><a href="https://science.nasa.gov/asset/webb/webbs-orbit-at-sun-earth-lagrange-point-2-l2/" data-zh="NASA · 韦布">NASA · Webb</a><a href="https://www.nasa.gov/missions/nasas-lucy-in-the-sky-with-asteroids/" data-zh="NASA · 露西号">NASA · Lucy</a></div>
+      <button class="btn ghost say" id="probeListen" data-zh="朗读地月实验">Read about the relay</button>
+    </div>
+  </div>
+</section>
+
 <section class="wrap" id="orbit-gallery" data-nav="Orbit gallery" data-nav-zh="轨道图鉴">
-  <div class="sec-head"><h2 data-zh="轨道图鉴">Orbit gallery</h2></div>
+  <div class="sec-head"><h2 data-zh="轨道图鉴">Orbit gallery</h2><p data-zh="悬停或按 Tab 键预览。选中一张卡片，在上方实验。">Hover or tab to preview. Choose a card to try it in the lab.</p></div>
   <div id="orbitGallery" class="orbit-gallery"></div>
+  <div class="exhibit-note card">
+    <div class="sketch" aria-hidden="true"><span>● →　●　→　◉</span><b>2 × 3 + 1 × 0 = 3 × 2</b></div>
+    <p data-zh="选勾股三体碰撞实验，观察两星合并。再看一个例子。质量为 2 的星以速度 3 撞上静止的星。静止的星质量为 1。合并后总动量仍为 6。新星的速度是 6 除以 3，等于 2。星团里的合并可能形成蓝离散星。">Choose Burrau with collisions to see two stars merge. For another example, let mass 2 hit stationary mass 1 at speed 3. Momentum stays at 6. Divide by the combined mass of 3 to get speed 2. Real mergers can produce blue stragglers in star clusters.</p>
+  </div>
   <details class="card three-box three-lower source-note" id="orbitSources">
     <summary data-zh="资料来源与初始条件">Sources and starting conditions</summary>
     <p data-zh="8 字形轨道使用西莫发表的数值。2013 年发现的轨道使用舒瓦科夫后来提供的高精度数值。有限位数的起点和计算误差会使模拟在长时间后逐渐偏离原来的轨道。">The figure eight uses Simó’s published values. The 2013 orbits use higher-precision values later supplied by Šuvakov. Rounded starts and numerical error can make a run drift away from its original pattern over time.</p>
-    <ul class="source-list">
+    <ul class="source-list" data-noread>
       <li><a href="https://doi.org/10.1007/s11433-026-3056-8" data-zh="李晓明与廖世俊（2026）：立体周期轨道研究">Li and Liao (2026), spatial periodic orbits</a> · <a href="https://arxiv.org/html/2508.08568v1#A1" data-zh="预印本表 S2 和 S4 的初始条件">Starting conditions in preprint Tables S2 and S4</a></li>
       <li><a href="https://arxiv.org/abs/1107.2414" data-zh="瑙兹等：层级三体系统的长期演化">Naoz et al., secular dynamics in hierarchical triples</a> · <a href="https://eclipse.gsfc.nasa.gov/help/moonorbit.html" data-zh="NASA：月球的轨道倾角与交点进动">NASA, lunar inclination and nodal precession</a></li>
       <li><a href="https://doi.org/10.1103/PhysRevLett.70.3675" data-zh="摩尔（1993）：8 字形的数值发现">Moore (1993), numerical discovery</a> · <a href="https://annals.math.princeton.edu/articles/12364" data-zh="尚西内与蒙哥马利（2000）：证明与图 1 的初始值">Chenciner and Montgomery (2000), proof and Fig. 1</a></li>
@@ -206,13 +331,14 @@
   </details>
 </section>
 
-<section class="wrap" id="orbit-rules" data-nav="The science" data-nav-zh="科学原理">
-  <div class="sec-head"><h2 data-zh="从规则运动到混沌">From regular motion to chaos</h2></div>
+<section class="wrap" id="orbit-rules" data-nav="Science" data-nav-zh="科学原理">
+  <div class="sec-head"><h2 data-zh="给三角形轻轻一推">Nudge a triangle</h2></div>
+  <div class="sketch"><span data-zh="等边 △　最长边 ÷ 最短边 = 1">Equilateral △　Longest ÷ shortest side = 1</span></div>
   <div class="three-grid">
     <article class="three-box card">
       <h3 data-zh="第三颗星改变了什么？">What changes with a third star?</h3>
-      <p id="binaryText" data-zh="在理想情况下，两颗相互束缚且不相撞的恒星各沿椭圆绕共同质心运行。加入第三颗星后，每颗星同时被另外两颗星拉动，三对引力随位置一起改变。庞加莱的研究揭示了这种相互影响可以产生很复杂的运动。任意起点都能代入的简单通用公式并不存在，所以这里用小步计算来追踪运动。">Two isolated, bound stars in noncolliding orbits trace ellipses around their common center of mass. Add a third star and every star feels two changing pulls. Henri Poincaré showed how complicated this coupled motion can get. There is no simple general formula for arbitrary starting conditions, so we calculate the motion in small steps.</p>
-      <p class="three-links"><a href="gravity-orbits.html" data-lab-link data-zh="引力与轨道">Gravity &amp; Orbits</a><a href="https://henripoincarepapers.univ-nantes.fr/bibliohp/ajax.php?bibkey=hp1890am" data-zh="庞加莱的论文">Poincaré’s paper</a></p>
+      <p id="binaryText" data-zh="设两颗星相互束缚，彼此不会相撞。它们各沿椭圆绕共同质心运行。加上第三颗星，每颗星都受到两股拉力。三对引力随位置一起改变。庞加莱的研究揭示了这种相互影响可以产生很复杂的运动。没有适合所有起点的简单公式。我们用小步计算来追踪运动。">Two isolated, bound stars in noncolliding orbits trace ellipses around their common center of mass. Add a third star and every star feels two changing pulls. Henri Poincaré showed how complicated this coupled motion can get. No simple formula works for all starts. We calculate the motion in small steps.</p>
+      <p class="three-links" data-noread><a href="gravity-orbits.html" data-lab-link data-zh="引力与轨道">Gravity &amp; Orbits</a><a href="https://henripoincarepapers.univ-nantes.fr/bibliohp/ajax.php?bibkey=hp1890am" data-zh="庞加莱的论文">Poincaré’s paper</a></p>
     </article>
     <article class="three-box card">
       <h3 data-zh="小小的偏移，能变得多大？">How much can a tiny nudge grow?</h3>
@@ -221,61 +347,264 @@
     </article>
     <article class="three-box card">
       <h3 data-zh="三角形能保持多久？">How long does the triangle hold?</h3>
-      <p id="stabilityText" data-zh="用相同的偏移量试试两种拉格朗日三角形。观察其中一颗星远重于另外两颗时，最长边和最短边是否仍接近等长。改成三个等质量天体，再观察形状如何改变。也可以给 8 字形轨道同样的偏移，看看三颗星是否继续沿着相近的路径运行。">Use the same nudge on both Lagrange triangles. When one body is much heavier, watch whether the longest and shortest sides stay close in length. Switch to equal masses and look for a change in shape. Try the same nudge on the figure eight and watch whether the three bodies keep tracing a similar path.</p>
+      <p id="stabilityText" data-zh="用相同的偏移量试试两种拉格朗日三角形。先让一颗星远重于另两颗。看看最长边和最短边是否仍接近等长。改成三个等质量天体，再观察形状如何改变。给 8 字形轨道同样的偏移。看看三颗星是否继续沿相近的路径运行。">Use the same nudge on both Lagrange triangles. When one body is much heavier, watch whether the longest and shortest sides stay close in length. Switch to equal masses and look for a change in shape. Try the same nudge on the figure eight. Watch whether the three stars follow similar paths.</p>
       <button class="btn ghost" id="tryStability" type="button" data-zh="打开三角形稳定性实验 ↑">Try the triangle stability lab ↑</button>
     </article>
   </div>
+  <details class="three-box card three-lower">
+    <summary data-zh="深入阅读 · 从庞加莱到立体编舞">Further reading · From Poincaré to spatial dances</summary>
+    <p data-zh="庞加莱在 1889 年获得奥斯卡二世国王奖。他发现证明有误，修正后在 1890 年发表。修正揭示了混沌的可能。到 1912 年，孙德曼已证明了一种无穷级数解。它能逐项逼近几乎所有起点的解，但计算太慢。">Poincaré won King Oscar II’s prize in 1889. He spotted an error and published a corrected paper in 1890. His correction revealed the possibility of chaos. By 1912, Sundman had proved an infinite series solution for almost all starts. Adding terms approaches the answer too slowly for practical use.</p>
+    <a href="https://www.mittag-leffler.se/about-us/history/prize-competition/" data-zh="米塔格－莱弗勒研究所 · 获奖史">Institut Mittag-Leffler · Prize history</a>
+    <p data-zh="李晓明与廖世俊报告了 10059 条新的立体周期轨道。图鉴中的两条立体轨道来自这项研究。">Li and Liao reported 10,059 new periodic orbits in three dimensions. Try two of them in the gallery.</p>
+    <a href="https://arxiv.org/abs/2508.08568" data-zh="研究摘要">Study abstract</a>
+  </details>
   <button id="orbitListen" class="btn ghost three-lower say" type="button" data-zh="朗读科学原理">Read the science aloud</button>
 </section>
 
-<section class="wrap" id="real-world" data-nav="Beyond the model" data-nav-zh="模型之外">
-  <div class="sec-head"><h2 data-zh="从真实星空到科幻世界">From real skies to science fiction</h2></div>
+<section class="wrap" id="real-world" data-nav="Real stars" data-nav-zh="真实恒星">
+  <div class="sec-head"><h2 data-zh="双星身旁，还有一颗星">A third star beyond the pair</h2></div>
+  <div class="three-lab card exhibit" data-fs>
+    <div class="rail"><button class="three-control" id="triplePlay"></button><button class="three-control" id="tripleReset" data-zh="重播">Replay</button>
+      <label class="orbit-range"><span data-zh="起点处外轨道半径 ÷ 双星间距">Outer radius ÷ pair spacing at launch</span>
+        <output id="ratioValue" data-read-live></output><input id="ratio" type="range" min="1.5" max="12" step="0.1" value="6"></label>
+    </div>
+    <div class="duet">
+      <canvas id="tripleSky" role="img" aria-labelledby="tripleGuide"></canvas>
+      <div class="notes">
+        <h3 data-zh="把远星拉近">Bring the third star closer</h3>
+        <p id="tripleGuide" data-zh="两颗星紧紧相伴，第三颗绕双星质心运行。这叫层级三体。试试把距离比从 6 调到 1.5。图中三颗星等质量，起始速度按圆轨道估算。这是简化模型，真实恒星的比例另见下文。">Two stars form a close pair. A third circles their balance point. This is a hierarchical triple. Slide from 6 to 1.5. This model uses equal masses and circular starting speeds. Real stars have different scales.</p>
+        <p data-read-live><span data-zh="内侧两星间距">Inner spacing</span> <output id="spacing"></output></p>
+        <p data-read-live><span data-zh="第三颗星到双星质心的距离">Distance to pair center</span> <output id="outer"></output></p>
+        <p data-zh="模型单位 · G = 1，软化长度为十亿分之一。">Model units · G = 1, softening 10⁻⁹.</p>
+      </div>
+    </div>
+  </div>
+  <div class="exhibit-note card">
+    <div class="sketch" aria-hidden="true"><span>●─1─● · · · · · · ◇</span><b>r × 6　→　F ÷ 36</b></div>
+    <div>
+      <h3 data-zh="隔得远，拉得轻">A gentler tug at a distance</h3>
+      <p id="hierarchyText" data-zh="距离变成六倍，同样的星只剩三十六分之一的拉力。远星对双星的拉力又很相近。双星的相对运动受到的影响就更小。这样的系统能维持几十亿年。三颗相近质量的星挤在一起时，近距离交会常使一颗星逃逸。它带走能量，剩下的两颗结合得更紧。">At six times the distance, the same star pulls only one thirty-sixth as hard. A distant star pulls both companions almost equally. That barely changes their motion relative to each other. Such systems can last billions of years. When similar stars crowd together, close encounters often fling one out. It carries away energy and leaves a tighter pair.</p>
+      <div class="three-links"><a href="https://arxiv.org/abs/2108.04272" data-zh="三体的长期演化">Triple evolution</a><a href="https://www.nature.com/articles/nature11662" data-zh="逃逸与双星">Ejections and binaries</a></div>
+    </div>
+  </div>
   <div class="three-grid three-grid-two">
     <article class="three-box card">
       <h3 data-zh="离我们最近的三颗星">Our nearest triple star</h3>
-      <p id="alphaText" data-zh="半人马座 α 星是离太阳系最近的恒星系统。A 星和 B 星组成一对双星，比邻星在更远处绕这对双星运行。三颗星也能组成这样层次分明的系统。">Alpha Centauri is the nearest star system to ours. Alpha Centauri A and B form a close pair, and Proxima Centauri orbits much farther away. A triple can have this nested arrangement.</p>
+      <p id="alphaText" data-zh="半人马座 α 星是离我们最近的恒星系统。A、B 两星约 80 年绕转一圈。比邻星的轨道周期估计约 55 万年。它绕一圈，双星就能转约 6900 圈。">Alpha Centauri is our nearest star system. Stars A and B orbit each other in about 80 years. Proxima’s estimated period is about 550,000 years. That gives the pair roughly 6,900 laps per outer orbit.</p>
+      <a href="https://www.eso.org/public/news/eso0307/" data-zh="欧洲南方天文台 · 双星周期">ESO · Binary period</a>
       <details>
         <summary data-zh="看哈勃拍摄的双星照片">See the pair through Hubble</summary>
         <figure class="alpha-photo">
           <img id="alphaImage" src="https://cdn.esahubble.org/archives/images/large/potw1635a.jpg" alt="Hubble image of Alpha Centauri A and B" loading="lazy" width="1026" height="670">
-          <figcaption data-zh="半人马座 α 星 A（左）和 B（右）。比邻星在画面之外。图片来自 ESA／哈勃与 NASA，采用 CC BY 4.0 许可。">Alpha Centauri A (left) and B (right). Proxima is outside the frame. Credit ESA/Hubble &amp; NASA, CC BY 4.0.</figcaption>
+          <figcaption data-noread data-zh="半人马座 α 星 A（左）和 B（右）。比邻星在画面之外。图片来自 ESA／哈勃与 NASA，采用 CC BY 4.0 许可。">Alpha Centauri A (left) and B (right). Proxima is outside the frame. Credit ESA/Hubble &amp; NASA, CC BY 4.0.</figcaption>
+        <a data-noread href="https://esahubble.org/copyright/">ESA/Hubble · CC BY 4.0</a>
         </figure>
       </details>
-      <p class="three-links"><a href="https://esahubble.org/images/potw1635a/" data-zh="哈勃观测原图">Hubble observation</a><a href="https://arxiv.org/abs/1611.03495" data-zh="比邻星的轨道研究">Research on Proxima’s orbit</a></p>
+      <p class="three-links" data-noread><a href="https://esahubble.org/images/potw1635a/" data-zh="哈勃观测原图">Hubble observation</a><a href="https://arxiv.org/abs/1611.03495" data-zh="比邻星的轨道研究">Research on Proxima’s orbit</a></p>
     </article>
     <article class="three-box card">
-      <h3 data-zh="如果天空中有三个太阳？">What if the sky had three suns?</h3>
-      <p id="novelText" data-zh-html="刘慈欣的科幻小说《三体》描写了一个拥有三个太阳的世界。三颗恒星的运动不稳定，行星有时经历相对有规律的时期，有时则遭遇难以预测的昼夜与冷暖。这部小说获得了 2015 年雨果奖最佳长篇小说奖。">Liu Cixin’s science-fiction novel <i>The Three-Body Problem</i> imagines a world with three suns. Their unstable motion gives the planet stretches of regular conditions as well as times of unpredictable daylight and temperature. The novel won the 2015 Hugo Award for Best Novel.</p>
-      <p class="three-links"><a href="https://blogs.nature.com/blog/the-three-body-problem-and-beyond-a-qa-with-liu-cixin/" data-zh="刘慈欣访谈">Interview with Liu Cixin</a><a href="https://www.thehugoawards.org/hugo-history/2015-hugo-awards/" data-zh="2015 年雨果奖">2015 Hugo Awards</a></p>
+      <h3 data-zh="小说与真实星空">Fiction and the real sky</h3>
+      <p id="novelText" data-zh-html="刘慈欣的《三体》获 2015 年雨果奖最佳长篇小说奖。真实的半人马座 α 星有内外两层轨道。它没有小说中那种混乱的运动。">Liu Cixin’s <i>The Three-Body Problem</i> won the 2015 Hugo Award for Best Novel. Real Alpha Centauri has nested orbits. It lacks the fictional system’s chaotic motion.</p>
+      <p class="three-links" data-noread><a href="https://blogs.nature.com/blog/the-three-body-problem-and-beyond-a-qa-with-liu-cixin/" data-zh="刘慈欣访谈">Interview with Liu Cixin</a><a href="https://www.thehugoawards.org/hugo-history/2015-hugo-awards/" data-zh="2015 年雨果奖">2015 Hugo Awards</a></p>
       <button class="btn ghost say" id="realListen" type="button" data-zh="朗读真实星空与科幻">Read the real-world and fiction notes aloud</button>
     </article>
     <article class="three-box card">
       <h3 data-zh="恒星相撞时会怎样？">What happens when stars collide?</h3>
-      <p id="stellarCollision" data-zh="在稠密的星团中，恒星有时会相撞并合并。有些合并会产生质量更大、温度更高的恒星，在周围的老恒星中显得更蓝、更年轻。天文学家把这类恒星叫作蓝离散星。">In dense star clusters, stars sometimes collide and merge. Some mergers produce a more massive, hotter star that looks bluer and younger than its old neighbors. Astronomers call such stars blue stragglers.</p>
-      <p class="three-links"><a href="https://science.nasa.gov/asset/hubble/too-close-for-comfort/" data-zh="NASA 哈勃望远镜：星团中的蓝离散星">NASA Hubble · Blue stragglers in a star cluster</a></p>
+      <p id="stellarCollision" data-zh="在稠密的星团中，恒星有时会相撞并合并。有些合并会产生质量更大、温度更高的恒星。它们比周围的老恒星显得更蓝、更年轻。天文学家把这类恒星叫作蓝离散星。">In dense star clusters, stars sometimes collide and merge. Some mergers produce a more massive, hotter star that looks bluer and younger than its old neighbors. Astronomers call such stars blue stragglers.</p>
+      <p class="three-links" data-noread><a href="https://science.nasa.gov/asset/hubble/too-close-for-comfort/" data-zh="NASA 哈勃望远镜：星团中的蓝离散星">NASA Hubble · Blue stragglers in a star cluster</a></p>
     </article>
   </div>
 </section>
 
 <section class="wrap" id="check" data-nav="Quiz" data-nav-zh="测验">
-  <div class="sec-head"><h2 data-zh="检查你的理解">Check your understanding</h2></div>
-  <div class="three-box card game">
-    <h3 data-zh="综合测验（10 题）">Final quiz · 10 questions</h3>
-    <div id="orbitQuiz"></div>
-  </div>
+  <div class="sec-head"><h2 data-zh="选做 · 检查你的理解">Optional check</h2></div>
   <details class="teacher three-lower">
     <summary data-zh="教学参考">Teaching notes</summary>
     <p data-zh="先画出一条周期轨道，再用相同的偏移量试试两种拉格朗日三角形。请学生分别描述轨道是否保持原有形状、对应天体的间距如何变化。短时间内的表现只能说明这段时间里发生了什么。">Start with a periodic orbit, then try the same nudge on both Lagrange triangles. Ask students to describe separately how the shape and the gaps between matching bodies change. A short run tells us what happened over that observed time.</p>
   </details>
+  <div class="three-box card game">
+    <h3 data-zh="综合测验（10 题）">Final quiz · 10 questions</h3>
+    <div id="orbitQuiz"></div>
+  </div>
 </section>
 </main>
 <div id="lab-footer"></div>
+
+<!-- Bilingual strings for dynamic controls, gallery, narration and the final quiz. -->
+<template id="orbitCopy">
+    <span data-copy="spatialName" data-zh="立体辫状轨道">Spatial braid</span>
+    <span data-copy="spatialStory" data-zh="三颗星在空间中交错盘绕，然后回到各自的初始位置与速度。这是李晓明和廖世俊发现的 O₃(1.0) 轨道。">Three stars braid around one another in space. Each returns to its starting position and velocity. This is Li and Liao’s orbit O₃(1.0).</span>
+    <span data-copy="kozaiName" data-zh="冯·蔡佩尔–利多夫–古在循环">Von Zeipel–Lidov–Kozai cycles</span>
+    <span data-copy="kozaiStory" data-zh="远处的第三颗星牵引着倾斜的内侧双星。转过许多圈后，内轨道变得更扁长。两条轨道平面之间的夹角通常会减小。之后两种变化又会反转。请观察下方的 e 和 i。">A distant star tugs on a tilted inner pair. The inner path stretches over many orbits. The angle between the orbits usually shrinks. Then the pattern reverses. Watch e and i below.</span>
+    <span data-copy="inclinedName" data-zh="倾斜轨道上的混沌">Inclined chaos</span>
+    <span data-copy="inclinedStory" data-zh="三个天体从带有侧向速度的起点出发，以不同角度穿过参考平面。开启蝴蝶模式，观察微小偏移如何在交会中被放大。">Three bodies start with a sideways push and cross the reference plane at different angles. Enable Butterfly mode to see a tiny offset grow through their encounters.</span>
+    <span data-copy="moonName" data-zh="太阳、地球与月球">Sun–Earth–Moon</span>
+    <span data-copy="moonStory" data-zh="月球轨道起初与黄道面夹角为 5.145°。跟随地球并选择侧视，可以看到月球穿过黄道面。两个交点的连线在太阳引力作用下缓慢转动。在真实的月球轨道上，转一圈约需 18.6 年。">The Moon’s orbit starts tilted 5.145° to the ecliptic. Follow Earth and pick Edge-on to see the Moon cross the plane. The line joining the crossings turns under the Sun’s pull. In nature, one turn takes about 18.6 years.</span>
+    <span data-copy="choreographyName" data-zh="立体编舞轨道">Spatial choreography</span>
+    <span data-copy="choreographyStory" data-zh="三颗星在空间中轮流沿同一条闭合曲线运行。这是李晓明和廖世俊研究中的 O₂₃₁(1.0) 轨道。">All three stars take turns tracing one closed curve through space. This is orbit O₂₃₁(1.0) from Li and Liao’s study.</span>
+    <span data-copy="eightName" data-zh="8 字形编舞轨道">Figure-eight choreography</span>
+    <span data-copy="eightStory" data-zh="三颗等质量的星轮流沿同一个 8 字形运行。摩尔于 1993 年发现它，2000 年这一解得到证明。">Three equal masses take turns on one figure eight. Moore found it in 1993. The proof came in 2000.</span>
+    <span data-copy="butterflyName" data-zh="蝴蝶 I">Butterfly I</span>
+    <span data-copy="butterflyStory" data-zh="三颗星近距离交会，轨迹如蝶翼。这是舒瓦科夫与德米特拉希诺维奇在 2013 年发现的轨道之一。">Close passes fold three paths into the wings of one of Šuvakov and Dmitrašinović’s 2013 orbits.</span>
+    <span data-copy="mothName" data-zh="飞蛾 III">Moth III</span>
+    <span data-copy="mothStory" data-zh="三颗星穿过多个环圈后，回到出发时的位置和速度。">The stars weave through several loops before returning to their starting positions and velocities.</span>
+    <span data-copy="yinName" data-zh="阴阳 I">Yin-yang I</span>
+    <span data-copy="yinStory" data-zh="三颗星等重，轨迹弯成相互盘绕的两瓣。这条轨道发现于 2013 年。">Two curling lobes wind past one another in this 2013 equal-mass orbit.</span>
+    <span data-copy="triangleName" data-zh="拉格朗日三角形">Lagrange triangle</span>
+    <span data-copy="triangleStory" data-zh="等边三角形整体旋转。当一个天体比另两个重得多时，轻轻挪动一颗星，三角形仍可接近等边。">An equilateral triangle rotates and can stay nearly equilateral after a small nudge when one body dominates.</span>
+    <span data-copy="eulerName" data-zh="欧拉共线轨道">Euler’s collinear orbit</span>
+    <span data-copy="eulerStory" data-zh="精确起步时，三个天体在同一条直线上旋转。小小的扰动就可能破坏这种排列。">Three bodies stay on one rotating line in this exact arrangement, which is unstable to small disturbances.</span>
+    <span data-copy="trojan4Name" data-zh="木星特洛伊小行星 · L4">Jupiter Trojan · L4</span>
+    <span data-copy="trojan4Story" data-zh="小行星与木星一起绕太阳运行。它在木星前方 60° 的 L4 点附近摆动。">A tiny asteroid rocks around a point 60° ahead of Jupiter as both orbit the Sun.</span>
+    <span data-copy="trojan5Name" data-zh="木星特洛伊小行星 · L5">Jupiter Trojan · L5</span>
+    <span data-copy="trojan5Story" data-zh="另一群特洛伊小行星在 L5 点附近摆动。它们落后木星约 60°。">Another group of Trojans rocks around a point 60° behind Jupiter.</span>
+    <span data-copy="burrauName" data-zh="勾股三体逃逸">Pythagorean escape</span>
+    <span data-copy="burrauStory" data-zh="三颗星从勾股三角形的顶点静止出发。多次交会后，一颗逃离，另两颗成为双星。">Three bodies start at rest in a 3–4–5 triangle. After many encounters, one escapes and two stay paired.</span>
+    <span data-copy="burrauCollisionName" data-zh="勾股三体 3–4–5 碰撞实验">Burrau 3–4–5 with collisions</span>
+    <span data-copy="burrauCollisionStory" data-zh="从勃劳的三个静止天体出发，赋予它们可见的半径。第一次近距离交会现在会导致合并。观察剩下的两颗星再次靠近，并比较每次合并前后的能量读数。">Start with Burrau’s three resting stars and give them sizes you can see. The first close pass now ends in a merger. Watch the remaining pair approach again and compare the energy readings each time.</span>
+    <span data-copy="equalTriangleName" data-zh="等质量三角形">Equal-mass triangle</span>
+    <span data-copy="equalTriangleStory" data-zh="三个等质量天体可以保持等边三角形旋转。小小的初始偏移会放大，使三角形变形。">Three equal masses can rotate as a perfect triangle, but a small nudge grows and distorts it.</span>
+    <span data-copy="play" data-zh="播放">Play</span>
+    <span data-copy="pause" data-zh="暂停">Pause</span>
+    <span data-copy="webgl" data-zh="3D 视图">3D view</span>
+    <span data-copy="flat" data-zh="2D 视图">2D view</span>
+    <span data-copy="edit" data-zh="拖动天体或箭头尖端即可编辑。">Drag a body or an arrow tip to edit.</span>
+    <span data-copy="orbit" data-zh="拖动旋转。按住 Shift 滚动或双指缩放。">Drag to rotate. Shift-scroll or pinch to zoom.</span>
+    <span data-copy="editOrbit" data-zh="拖动天体或箭头尖端编辑，在空白处拖动旋转。">Drag bodies or arrow tips to edit. Drag empty space to rotate.</span>
+    <span data-copy="flatZoom" data-zh="拖动一颗星，改变它的轨迹。">Drag a star to bend its path.</span>
+    <span data-copy="no3d" data-zh="立体视图不可用，已切回平面视图">3D unavailable · 2D fallback</span>
+    <span data-copy="position" data-zh="位置改变量">Position shift</span>
+    <span data-copy="velocity" data-zh="速度改变量">Velocity shift</span>
+    <span data-copy="visual" data-zh="不同颜色的天体及其运行轨迹">Colored bodies and their orbital trails</span>
+    <span data-copy="waiting" data-zh="等待天体接触">Waiting for contact</span>
+    <span data-copy="merged" data-zh="碰撞了！天体已合并！">Collision — merged!</span>
+    <span data-copy="remnant" data-zh="合并后的天体">Merged body</span>
+    <span data-copy="editAfterMerge" data-zh="滑块调整已保存的初始条件。">The sliders edit the saved starting conditions.</span>
+    <span data-copy="plot" data-zh="对应天体最大间距随模拟时间变化的对数图">Logarithmic graph of the largest separation between matching bodies versus model time</span>
+    <span data-copy="relativeDrift" data-zh="相对偏差">Relative drift</span>
+    <span data-copy="absoluteDrift" data-zh="绝对偏差">Absolute drift</span>
+    <span data-copy="earthView" data-zh="跟随地球">Follow Earth</span>
+    <span data-copy="jupiterView" data-zh="跟随木星旋转">Rotate with Jupiter</span>
+    <span data-copy="earthFrame" data-zh="地球特写。金色线段标出月球轨道的交点连线。太阳在画面之外。">Earth close-up. The gold line marks the lunar nodes. The Sun is outside the view.</span>
+    <span data-copy="jupiterFrame" data-zh="旋转视图中，木星始终处于同一方向。小行星在 L4 或 L5 附近摆动。">Rotating view · Jupiter stays in the same direction as the asteroid moves around L4 or L5.</span>
+    <span data-copy="butterfly" data-zh="半透明的对照组只移动 3 号天体的起点。沿 x 轴正方向移动百万分之一个距离单位。">The faint copy starts with body 3 shifted by 0.000001 distance units along the positive x direction.</span>
+    <span data-copy="stability" data-zh="半透明的对照模拟将 3 号天体的初始位置沿 y 轴正方向移动。用相同的偏移量比较各条轨道。">The faint copy starts with body 3 nudged in the positive y direction. Use the same nudge in each test.</span>
+    <span data-copy="stable" data-zh="其中一个天体的质量是另外每个天体的 100 倍。观察边长比是否接近 1。">One body has 100 times the mass of each companion. Look for a side ratio near 1.</span>
+    <span data-copy="unstable" data-zh="三个天体质量相同。观察三角形变形时，边长比是否增大。">All three masses are equal. Look for the side ratio to grow as the triangle changes shape.</span>
+    <span data-copy="eight" data-zh="除了间距，也要观察轨迹。即使轨迹相似，运行快慢略有差异也会拉开对应天体的距离。">Watch the paths as well as the gap. A change in timing can separate the copies even when both follow similar paths.</span>
+    <span data-copy="edited" data-zh="已编辑初始条件">Edited starting conditions</span>
+    <span data-copy="editedStability" data-zh="本次模拟使用编辑过的起点。恢复预设即可测试原始轨道的稳定性。">This run uses edited initial conditions. Restore the preset to test its original stability.</span>
+    <span data-copy="close" data-zh="一次极近的交会达到了数值分辨率的极限。请调整初始条件后继续。">An extremely close pass reached the numerical resolution limit. Edit the starting conditions to continue.</span>
+    <span data-copy="escape" data-zh="一个天体正在远离一对仍相互束缚的天体。">One body is receding from a bound pair.</span>
+    <span data-copy="photo" data-zh="哈勃拍摄的半人马座 α 星 A 和 B">Hubble image of Alpha Centauri A and B</span>
+    <span data-copy="bodyGroup" data-zh="选择要编辑的天体">Body to edit</span>
+    <span data-copy="time" data-zh="模拟时间">Model time</span>
+    <span data-copy="elementsPlot" data-zh="内轨道偏心率和两轨道夹角随模拟时间的变化">Inner eccentricity and mutual inclination over model time</span>
+    <span data-copy="mass" data-zh="质量">Mass</span>
+    <span data-copy="positionx" data-zh="位置 x">Position x</span>
+    <span data-copy="positiony" data-zh="位置 y">Position y</span>
+    <span data-copy="positionz" data-zh="位置 z">Position z</span>
+    <span data-copy="velocityx" data-zh="速度 x">Velocity x</span>
+    <span data-copy="velocityy" data-zh="速度 y">Velocity y</span>
+    <span data-copy="velocityz" data-zh="速度 z">Velocity z</span>
+    <span data-copy="radius" data-zh="半径">Radius</span>
+    <span data-copy="body1" data-zh="1 号天体">Body 1</span>
+    <span data-copy="body2" data-zh="2 号天体">Body 2</span>
+    <span data-copy="body3" data-zh="3 号天体">Body 3</span>
+    <span data-copy="sun" data-zh="太阳">Sun</span>
+    <span data-copy="earth" data-zh="地球">Earth</span>
+    <span data-copy="moon" data-zh="月球">Moon</span>
+    <span data-copy="jupiter" data-zh="木星">Jupiter</span>
+    <span data-copy="asteroid" data-zh="小行星">Asteroid</span>
+    <span data-copy="l4" data-zh="L4">L4</span>
+    <span data-copy="l5" data-zh="L5">L5</span>
+    <div data-answer="0">
+      <span data-zh="两颗星的间距变为两倍，引力变为原来的多少？">Two stars move twice as far apart. How strong is their gravitational pull now?</span>
+      <span data-zh="四分之一">One quarter as strong</span>
+      <span data-zh="二分之一">One half as strong</span>
+      <span data-zh="引力变成两倍">Twice as strong</span>
+      <span data-zh="大小相同">Just as strong</span>
+      <span data-zh="牛顿引力的大小与距离的平方成反比。距离加倍，引力变为四分之一。">Newtonian gravity weakens with the square of distance. Doubling distance divides the pull by four.</span>
+    </div>
+    <div data-answer="1">
+      <span data-zh="三体系统只受内部引力作用。哪些量保持不变？">What stays constant in an isolated three-body model when the bodies only interact through gravity?</span>
+      <span data-zh="每个天体的速率">Every body’s speed</span>
+      <span data-zh="总能量与总动量">Total energy and total momentum</span>
+      <span data-zh="任意两个天体之间的距离">Every separation</span>
+      <span data-zh="每个天体的动能">Each body’s kinetic energy</span>
+      <span data-zh="引力会在系统内部重新分配能量和动量。系统的总能量和总动量守恒。">Gravity exchanges energy and momentum within the system while the totals are conserved.</span>
+    </div>
+    <div data-answer="2">
+      <span data-zh="在 8 字形编舞轨道中，三个天体怎样运动？">What do the three bodies do in the figure-eight choreography?</span>
+      <span data-zh="分别沿三个不同的圆运行">They make three separate circles</span>
+      <span data-zh="保持等边三角形">They keep an equilateral triangle</span>
+      <span data-zh="轮流沿同一条轨道运行">They take turns along the same path</span>
+      <span data-zh="一次交会后就有一颗逃离">One escapes after a single pass</span>
+      <span data-zh="它们沿同一条曲线运行，在不同的时刻经过交叉点。">They share one curve and pass through its crossing at different times.</span>
+    </div>
+    <div data-answer="3">
+      <span data-zh="周期轨道中的哪些量必须重复？">What must repeat for an orbit to be periodic?</span>
+      <span data-zh="每个天体的颜色">The color of each body</span>
+      <span data-zh="观察角度">The camera angle</span>
+      <span data-zh="只有最快天体的位置">Only the fastest body’s position</span>
+      <span data-zh="所有天体的位置和速度">All bodies’ positions and velocities</span>
+      <span data-zh="当完整的状态重复时，同样的引力方程会让系统再次经历同一个周期。">When the complete state repeats, the same gravity equations can carry it through another cycle.</span>
+    </div>
+    <div data-answer="0">
+      <span data-zh="为什么蝴蝶模式中的两次模拟可能走出很不一样的轨道？">Why can the two butterfly runs follow very different paths?</span>
+      <span data-zh="起点的微小差别可以逐渐放大">A tiny difference in their starts can grow</span>
+      <span data-zh="对照模拟的引力较弱">The copy uses weaker gravity</span>
+      <span data-zh="其中一次模拟的时间倒流">The clock runs backward in one copy</span>
+      <span data-zh="观察角度改变了引力">The viewing angle changes the forces</span>
+      <span data-zh="混沌系统能放大起点的微小差别，即使两次模拟遵循完全相同的规律。">A chaotic system can amplify tiny differences even though both runs follow the same laws.</span>
+    </div>
+    <div data-answer="1">
+      <span data-zh="间距从百万分之一增到万分之一，扩大到原来的多少倍？">The gap rises from one millionth to one ten-thousandth. How many times larger is it?</span>
+      <span data-zh="十倍">Ten times</span>
+      <span data-zh="一百倍">One hundred times</span>
+      <span data-zh="一千倍">One thousand times</span>
+      <span data-zh="两倍">Two times</span>
+      <span data-zh="在对数刻度上，它跨过两格，每升一格，间距变为原来的十倍。">That is two decades on the log scale. Each decade multiplies the gap by ten.</span>
+    </div>
+    <div data-answer="2">
+      <span data-zh="轻轻挪动一个天体后，哪种圆形拉格朗日轨道仍能接近原来的三角形？">Which circular Lagrange triangle can stay close to its original shape after a small nudge?</span>
+      <span data-zh="三个天体质量相同的三角形">The triangle with three equal masses</span>
+      <span data-zh="任何等边三角形">Any triangle with three equal sides</span>
+      <span data-zh="一颗天体远重于另外两颗的三角形">The triangle with one much heavier body</span>
+      <span data-zh="只有静止的三角形">Only a triangle that is standing still</span>
+      <span data-zh="一个天体足够重时，微小扰动可以保持很小。三个天体等质量的三角形不稳定。">A sufficiently dominant mass allows small disturbances to stay small. The equal-mass triangle is unstable.</span>
+    </div>
+    <div data-answer="3">
+      <span data-zh="木星的两群特洛伊小行星在哪里运行？">Where do Jupiter’s Trojan groups travel?</span>
+      <span data-zh="木星中心">At the center of Jupiter</span>
+      <span data-zh="绕月球运行">Around the Moon</span>
+      <span data-zh="太阳背对木星的一侧">On the far side of the Sun from Jupiter</span>
+      <span data-zh="木星前方和后方各 60° 的点附近">Near points 60° ahead of and behind Jupiter</span>
+      <span data-zh="两群小行星都绕太阳运行。前面一群在 L4 附近，后面一群在 L5 附近。">Both groups orbit the Sun. One leads near L4 and the other trails near L5.</span>
+    </div>
+    <div data-answer="1">
+      <span data-zh="在这个模型中，两颗星相撞合并。哪个量在合并前后保持不变？">Two stars merge in this model. Which quantity stays the same through the merge?</span>
+      <span data-zh="两颗星的速率之和">The sum of their speeds</span>
+      <span data-zh="两颗星的总线动量">Their total linear momentum</span>
+      <span data-zh="两颗星的总动能">Their total kinetic energy</span>
+      <span data-zh="恒星的数量">The number of stars</span>
+      <span data-zh="合并后的恒星带有原来两颗星动量的矢量和。">The merged star carries the vector sum of both stars’ momenta.</span>
+    </div>
+    <div data-answer="0">
+      <span data-zh="两颗星相撞合并时，它们相对运动的动能去了哪里？">What happens to the kinetic energy of the stars’ motion toward one another when they merge?</span>
+      <span data-zh="转化为热等形式的内能">It becomes internal energy such as heat</span>
+      <span data-zh="全都变成新恒星整体运动的动能">It all becomes motion of the new star</span>
+      <span data-zh="变成额外的动量">It becomes extra momentum</span>
+      <span data-zh="变成原来的两倍">It doubles</span>
+      <span data-zh="两颗星相碰后作为一个整体运动。在模型中，它们相对运动的动能转化为热。">The two stars move together after contact. In the model, the kinetic energy of their relative motion becomes heat.</span>
+    </div>
+</template>
 
 <script src="three-body/physics.js"></script>
 <script src="three-body/lesson.js"></script>
 <script src="three-body/view-2d.js"></script>
 <script src="three-body/sandbox.js"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
-<script type="module" src="three-body/view-3d.js"></script>
+<script src="three-body/exhibits.js"></script>
 </body>
 </html>

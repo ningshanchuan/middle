@@ -246,7 +246,10 @@ window.ThreeBodyPhysics = (() => {
     return firstContact(left, radius, lo, mid) ?? firstContact(right, radius, mid, hi);
   }
 
-  function integrator(masses, eps, radii) {
+  // The timeline always advances. A negative direction integrates physical
+  // time backwards without flipping the velocities used for diagnostics.
+  function integrator(masses, eps, radii, direction = 1) {
+    if (radii && direction < 0) throw new Error('Mergers are irreversible');
     if (radii) masses = masses.slice();
     const active = radii ? [true, true, true] : null;
     if (radii) radii = radii.slice();
@@ -350,7 +353,7 @@ window.ThreeBodyPhysics = (() => {
           for (const s of runs) h = Math.min(h, closeStep(s, masses, eps2, active));
           if (!(h > 0) || time + h === time) break;
           let error = 0;
-          for (let i = 0; i < runs.length; i++) error = Math.max(error, estimate(runs[i], h, candidates[i]));
+          for (let i = 0; i < runs.length; i++) error = Math.max(error, estimate(runs[i], direction * h, candidates[i]));
           if (!Number.isFinite(error)) break;
           if (error <= 1) {
             const hit = active && contact(runs[0], candidates[0], h);
@@ -447,5 +450,45 @@ window.ThreeBodyPhysics = (() => {
     }
   }
 
-  return { SOFTENING, preset, center, integrator, totals, gap, triangleDistortion, innerElements, interpolate };
+  function diameter(s) {
+    return Math.max(...bodyPairs.map(([i,j]) => Math.hypot(...relative(s,i,j,0))));
+  }
+
+  // Two initially circular Jacobi orbits. The outer velocity is relative
+  // to the inner barycentre. All three bodies subsequently interact.
+  function hierarchy(ratio) {
+    const masses = [1, 1, 1], v = Math.sqrt(0.5);
+    const s = barycentric(state([[-0.5,0,0], [0.5,0,0], [ratio,0,0]],
+      [[0,-v,0], [0,v,0], [0,Math.sqrt(3 / ratio),0]]), masses);
+    return {s, masses, eps: SOFTENING};
+  }
+
+  // Circular restricted Earth–Moon problem. Separation, total GM and
+  // rotation rate are all 1. The probe has zero mass. State: x,y,dx,dy.
+  const mu = 4902.800118 / (398600.435507 + 4902.800118);
+  function potential(x, y) {
+    return -(x*x + y*y)/2 - (1-mu)/Math.hypot(x+mu,y) - mu/Math.hypot(x+mu-1,y);
+  }
+  function field([x,y,u,v]) {
+    const a = (1-mu) / Math.hypot(x+mu,y)**3, b = mu / Math.hypot(x+mu-1,y)**3;
+    return [u,v,x+2*v-(x+mu)*a-(x+mu-1)*b,y-2*u-y*(a+b)];
+  }
+  function root(lo, hi) {
+    for (let i=0; i<60; i++) {
+      const mid = (lo+hi)/2;
+      if (field([mid,0,0,0])[2] > 0) hi = mid;
+      else lo = mid;
+    }
+    return [lo,0];
+  }
+  const points = [root(-mu,1-mu),root(1-mu,2),root(-2,-mu),
+    [0.5-mu,Math.sqrt(0.75)], [0.5-mu,-Math.sqrt(0.75)]];
+  function probeStep(s, h) {
+    const step = (k,f) => s.map((x,i) => x+h*f*k[i]);
+    const a = field(s), b = field(step(a,0.5)), c = field(step(b,0.5)), d = field(step(c,1));
+    return s.map((x,i) => x+h*(a[i]+2*b[i]+2*c[i]+d[i])/6);
+  }
+  const lunar = {mu, potential, points, probeStep};
+  return { SOFTENING, preset, center, integrator, totals, gap, triangleDistortion, innerElements, interpolate,
+    diameter, hierarchy, lunar };
 })();

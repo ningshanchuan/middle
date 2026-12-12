@@ -17,6 +17,12 @@ window.ThreeBodyFlat = (() => {
       g.fillRect(0, 0, 48, 48);
       return sprite;
     });
+    const pads = Array.from({length:6},()=>{
+      const pad = document.createElement('span');
+      pad.className = 'orbit-pad'; pad.hidden = true;
+      canvas.after(pad);
+      return pad;
+    });
     let zoom = 1;
     let size = null;
     new ResizeObserver(() => { size = canvasSize(canvas, ctx); invalidate(); }).observe(canvas);
@@ -26,7 +32,7 @@ window.ThreeBodyFlat = (() => {
       return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
     };
     const changeZoom = ratio => { zoom = Math.max(0.32, Math.min(6, zoom * ratio)); invalidate(); };
-    canvas.addEventListener('wheel', e => { e.preventDefault(); changeZoom(Math.exp(-e.deltaY * 0.001)); }, { passive: false });
+    canvas.addEventListener('wheel', e => { if (!e.shiftKey && !e.ctrlKey) return; e.preventDefault(); changeZoom(Math.exp(-e.deltaY * 0.001)); }, { passive: false });
     canvas.addEventListener('pointerdown', e => {
       if (e.pointerType !== 'touch') return;
       pointers.set(e.pointerId, e);
@@ -44,7 +50,7 @@ window.ThreeBodyFlat = (() => {
 
     function transform() {
       const [w, h] = size ?? [1, 1];
-      return { x: w * 0.5, y: h * 0.49, scale: Math.min(w, h * 1.22) * 0.266 * zoom };
+      return { x: w * 0.5, y: h * 0.49, scale: Math.min(w, h * 1.64) * 0.282 * zoom };
     }
 
     function project([x, y]) {
@@ -57,9 +63,15 @@ window.ThreeBodyFlat = (() => {
       background.width = w; background.height = h;
       let seed = 73219;
       const random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296);
-      for (let i = 0; i < 170; i++) {
+      for (const [cx,cy,color] of [[0.2,0.3,'#6d5feb'],[0.75,0.72,'#0bb6d8'],[0.86,0.2,'#ba62be']]) {
+        const a = w*cx,b = h*cy,r = w*0.5;
+        const haze = sky.createRadialGradient(a,b,0,a,b,r);
+        haze.addColorStop(0,color+'24'); haze.addColorStop(1,color+'00');
+        sky.fillStyle = haze; sky.fillRect(0,0,w,h);
+      }
+      for (let i = 0; i < Math.max(200,w*h/1150); i++) {
         const x = random() * w, y = random() * h, brightness = random();
-        sky.fillStyle = brightness > 0.92 ? '#c4cfff' : '#7186ae';
+        sky.fillStyle = brightness > 0.92 ? '#f5ecce' : '#879fd1';
         sky.globalAlpha = 0.23 + brightness * 0.46;
         sky.fillRect(x, y, brightness > 0.92 ? 1.55 : 1, brightness > 0.92 ? 1.55 : 1);
       }
@@ -70,6 +82,14 @@ window.ThreeBodyFlat = (() => {
       const [w, h] = size, p = transform();
       const x = value => p.x + value * p.scale, y = value => p.y - value * p.scale;
       const at = (point, start) => start ? ctx.moveTo(x(point[0]), y(point[1])) : ctx.lineTo(x(point[0]), y(point[1]));
+      if (navigator.maxTouchPoints) pads.forEach((pad,i)=>{
+        const point = i<3 ? (data.active[i] && data.points[i]) : data.handles?.[i-3].tip;
+        pad.hidden = !point;
+        if (point) {
+          const [px,py] = project(point);
+          pad.style.transform = 'translate('+(px-22)+'px,'+(py-22)+'px)';
+        }
+      });
       ctx.clearRect(0, 0, w, h);
       starfield(w, h);
       ctx.drawImage(background, 0, 0);
@@ -91,13 +111,15 @@ window.ThreeBodyFlat = (() => {
         const age = faded ? 0 : data.trailAges[body];
         if (!length || age >= data.trailCount) return;
         ctx.strokeStyle = ctx.shadowColor = colors[body];
-        ctx.lineWidth = faded ? 1 : 1.6;
-        ctx.shadowBlur = faded ? 0 : 6;
-        for (let band = 0; band < 4; band++) {
-          const first = Math.floor(band * length / 4), last = Math.floor((band + 1) * length / 4);
+        ctx.lineWidth = faded ? 1 : 2.6;
+        ctx.lineCap = 'round';
+        ctx.shadowBlur = 0;
+        const bands = 18;
+        for (let band = 0; band < bands; band++) {
+          const first = Math.floor(band * length / bands), last = Math.floor((band + 1) * length / bands);
           if (last === first) continue;
           const remaining = Math.max(0, 1 - (length - (first + last) / 2 + data.trailPhase + age) / Math.max(1, data.trailCount - 1));
-          ctx.globalAlpha = (faded ? 0.3 : 0.82) * remaining ** 2;
+          ctx.globalAlpha = (faded ? 0.3 : 0.98) * remaining ** 1.5;
           ctx.beginPath();
           for (let i = first; i <= last; i++) {
             if (i === length) { if (faded || data.active[body]) at(bodies[body]); break; }
@@ -106,6 +128,10 @@ window.ThreeBodyFlat = (() => {
             if (i === first) ctx.moveTo(px, py); else ctx.lineTo(px, py);
           }
           ctx.stroke();
+          if (!faded && data.glow) {
+            ctx.globalAlpha *= 0.22*data.glow;
+            ctx.lineWidth = 8; ctx.stroke(); ctx.lineWidth = 2.6;
+          }
         }
         ctx.globalAlpha = 1;
         ctx.shadowBlur = 0;
@@ -130,28 +156,46 @@ window.ThreeBodyFlat = (() => {
         ctx.strokeStyle = ctx.fillStyle = '#d2dff7';
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 2 * Math.PI); ctx.stroke();
-        ctx.font = '800 12px Nunito, sans-serif';
+        ctx.font = '800 14px Nunito, sans-serif';
         ctx.fillText(data.landmarkName, cx + 8, cy + 15);
       }
       const drawBodies = (bodies, faded) => bodies.forEach(([u, v], i) => {
         if (!data.active[i]) return;
         const cx = x(u), cy = y(v), physical = data.physicalRadii?.[i] * p.scale;
-        const glow = data.physicalRadii ? physical + 8 : (faded ? 12 : 19) * data.radii[i];
+        const glow = data.physicalRadii ? physical + 8 : (faded ? 14 : 21+data.glow*31) * data.radii[i];
         if (cx < -glow || cy < -glow || cx > w + glow || cy > h + glow) return;
         ctx.globalAlpha = faded ? 0.42 : 1;
         ctx.drawImage(sprites[i], cx - glow, cy - glow, 2 * glow, 2 * glow);
+        if (!faded && !data.physicalRadii) {
+          ctx.fillStyle = '#fffcef';
+          ctx.beginPath(); ctx.arc(cx,cy,4.5*data.radii[i],0,2*Math.PI); ctx.fill();
+          ctx.font = '800 14px Nunito, sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(String(i+1),cx+13,cy-12);
+        }
         if (physical > 0) {
           ctx.fillStyle = colors[i];
           ctx.beginPath(); ctx.arc(cx, cy, physical, 0, 2 * Math.PI); ctx.fill();
         }
-        if (faded || (data.handles && data.selected === i)) {
+        if (faded || data.selected === i) {
           ctx.strokeStyle = colors[i]; ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.arc(cx, cy, faded ? 8 : Math.max(10, (physical || 0) + 3), 0, 2 * Math.PI); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, faded ? 8 : Math.max(14, (physical || 0) + 3), 0, 2 * Math.PI); ctx.stroke();
         }
         ctx.globalAlpha = 1;
       });
       if (data.ghost) drawBodies(data.ghost, true);
       drawBodies(data.points, false);
+      if (data.vector) {
+        const [[a,b],[u,v]] = data.vector.map(project);
+        const angle = Math.atan2(v-b,u-a);
+        ctx.save(); ctx.translate(a,b); ctx.rotate(angle);
+        const r = Math.max(14,Math.hypot(u-a,v-b));
+        ctx.strokeStyle = '#fff7ac'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0,0,4,0,Math.PI*2);
+        ctx.moveTo(0,0); ctx.lineTo(r,0);
+        ctx.moveTo(r-7,-5); ctx.lineTo(r,0); ctx.lineTo(r-7,5); ctx.stroke();
+        ctx.restore();
+      }
       if (data.handles) data.handles.forEach(({ tip, atRest }, i) => {
         const [bx, by] = project(data.points[i]), [tx, ty] = project(tip);
         const a = Math.atan2(ty - by, tx - bx);
@@ -171,7 +215,7 @@ window.ThreeBodyFlat = (() => {
     }
 
     return {
-      draw, project,
+      draw, project, zoom:changeZoom,
       home() { zoom = 1; invalidate(); },
       dragPlane(_point, event) {
         const { clientX, clientY } = event, { scale } = transform();
