@@ -196,7 +196,8 @@ window.LAB_CATALOG = [
    {id:'sliding-friction-fair-test', std:'人教八下 运动和力：滑动摩擦力；2022物理课标4.2.2学生必做实验', en:'The Sled That Pulls Back', zh:'拖动木块，测出滑动摩擦力', d:{en:'Separate the starting peak from the sliding plateau; identify steady speed from equal time marks.',zh:'拖动木块，测出滑动摩擦力'}},
    {id:'reflection-coplanarity-lab', std:'人教八上 光现象：光的反射；2022物理课标4.2.6学生必做实验', en:'The Ray That Vanishes from the Screen', zh:'从光屏上消失的反射光', d:{en:'Locate the incident point and its normal; measure both angles from the normal.',zh:'从光屏上消失的反射光'}},
    {id:'calorimeter-cup-correction', std:'人教九上 内能与比热容：混合实验、热平衡和量热器修正拓展', en:'The Cup Takes Some of the Heat', zh:'杯子也分走了一些热量', d:{en:'Identify the initial temperature of the cup; follow energy into water and cup.',zh:'杯子也分走了一些热量'}},
-   {id:'battery-voltage-under-load', std:'人教九上 电压、电阻和欧姆定律：电源非理想特性拓展', en:'A Battery’s Voltage Dips Under Load', zh:'一接用电器，电池电压就下降', d:{en:'Distinguish open-circuit voltage from terminal voltage; read the same source under two loads.',zh:'一接用电器，电池电压就下降'}}
+   {id:'battery-voltage-under-load', std:'人教九上 电压、电阻和欧姆定律：电源非理想特性拓展', en:'A Battery’s Voltage Dips Under Load', zh:'一接用电器，电池电压就下降', d:{en:'Distinguish open-circuit voltage from terminal voltage; read the same source under two loads.',zh:'一接用电器，电池电压就下降'}},
+   {id:'solenoid-compass-map', std:'人教九年级 电与磁；2022物理课标 学生必做实验 探究通电螺线管外部磁场的方向', en:'Draw a Coil’s Field From Compass Readings', zh:'用磁针观测画出螺线管磁场', d:{en:'Zero the background orientation; log the north end of the compass at fixed positions.',zh:'用磁针观测画出螺线管磁场'}}
  ]},
  { id:'chemistry', icon:'⚗️', color:'#c23b7a', en:'Chemistry', zh:'化学',
    blurb:{en:'Atoms, the periodic table, states of matter and chemical reactions.',zh:'原子、元素周期表、物质状态与化学反应。'},
@@ -379,7 +380,8 @@ window.LAB_CATALOG = [
    {id:'placename-map-evidence', std:'人教八下 地理 跨学科主题学习：认识地名的由来和演变', en:'Read Two Names on Maps of the Same City', zh:'在两幅旧地图上辨认同一座城', d:{en:'Find two persistent landmarks on separate maps; read date, publisher and title from the catalog records.',zh:'在两幅旧地图上辨认同一座城'}},
    {id:'ming-qing-silk-workshop', std:'统编中国历史 七下 明清时期经济的发展；手工业和史料实证', en:'From Silk Thread to a Qing Textile', zh:'从丝线到清代织物', d:{en:'Identify a silk-making stage through tools visible in a dated image; explain the difference between reeling and weaving.',zh:'从丝线到清代织物'}},
    {id:'festival-historical-records', std:'统编七下 宋元时期的都市和文化；明清物质文化延伸', en:'Two Cities Under a Mid-Autumn Moon', zh:'两座城的中秋月', d:{en:'Place two urban records and one later object in time; identify a practice each source supports.',zh:'两座城的中秋月'}},
-   {id:'han-postal-slip-records', std:'统编七上 秦汉时期：丝绸之路与中外交流；出土文书证据拓展', en:'A Letter on the Han Relay Road', zh:'沿着汉简追踪一封驿路书信', d:{en:'Identify a wooden slip as a record; read a supplied modern-language gloss.',zh:'沿着汉简追踪一封驿路书信'}}
+   {id:'han-postal-slip-records', std:'统编七上 秦汉时期：丝绸之路与中外交流；出土文书证据拓展', en:'A Letter on the Han Relay Road', zh:'沿着汉简追踪一封驿路书信', d:{en:'Identify a wooden slip as a record; read a supplied modern-language gloss.',zh:'沿着汉简追踪一封驿路书信'}},
+   {id:'northeast-black-soil-transect', std:'人教地理八下 东北三省；八上 土地资源', en:'Follow Rain Down a Black-Soil Field', zh:'追踪东北黑土农田里的雨水', d:{en:'Locate the Northeast black-soil belt; identify a gully in two dated images.',zh:'追踪东北黑土农田里的雨水'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -608,7 +610,10 @@ window.LAB_CATALOG = [
    {id:'yw-whole-text-revision', std:'统编语文 第四学段 表达与交流：修改自己的作文', en:'Revise the Whole Story', zh:'把整篇文章改得更清楚', d:{en:'State the draft’s purpose in one sentence; mark where each paragraph serves that purpose.',zh:'把整篇文章改得更清楚'}},
    {id:'yw-classics-common-reading-map', std:'统编八下 名著导读《经典常谈》；选择性阅读和整本书阅读', en:'Open Three Doors Into Classics', zh:'从三扇门走进《经典常谈》', d:{en:'Recognize Zhu Ziqing’s purpose and the book’s structure; follow a question across three chapters.',zh:'从三扇门走进《经典常谈》'}},
    {id:'yw-modern-poem-revision', std:'统编九上 第一单元 诗歌活动探究：尝试创作诗歌', en:'Move the Line Break, Change the Image', zh:'移动换行，让诗里的画面变一变', d:{en:'Read a modern Chinese poem aloud; relate line breaks to breath and emphasis.',zh:'移动换行，让诗里的画面变一变'}},
-   {id:'yw-reading-plan-reflection', std:'统编七上 专题学习活动 少年正是读书时；第四学段 整本书阅读', en:'Give Your Reading Plan a Second Draft', zh:'给自己的阅读计划改一稿', d:{en:'Set a purpose for a reading period; estimate a manageable reading block.',zh:'给自己的阅读计划改一稿'}}
+   {id:'yw-reading-plan-reflection', std:'统编七上 专题学习活动 少年正是读书时；第四学段 整本书阅读', en:'Give Your Reading Plan a Second Draft', zh:'给自己的阅读计划改一稿', d:{en:'Set a purpose for a reading period; estimate a manageable reading block.',zh:'给自己的阅读计划改一稿'}},
+   {id:'yw-phenology-explanation', std:'八下 U2 科学说明文，《大自然的语言》', en:'How Spring Becomes Evidence', zh:'春天怎样成为证据', d:{en:'Distinguish an observation from its interpretation; explain 物候 and 物候学.',zh:'春天怎样成为证据'}},
+   {id:'yw-doubt-evidence-chain', std:'九上 U5 议论文，《怀疑与学问》', en:'Try the Claim Before You Pass It On', zh:'先核证，再作判断', d:{en:'Distinguish doubt from dismissal; locate the main claim.',zh:'先核证，再作判断'}},
+   {id:'yw-well-rumor-relay', std:'七上 U6 寓言四则，《穿井得一人》', en:'How a Well Gained a Person', zh:'一口井怎样“得一人”', d:{en:'Read the full textbook text in sense groups; gloss 穿、溉汲、国人 and two uses of 闻.',zh:'一口井怎样“得一人”'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
