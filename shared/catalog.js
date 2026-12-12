@@ -69,7 +69,8 @@ window.LAB_CATALOG = [
    {id:'meadow-carbon-energy-budget', std:'人教八上 生态系统：物质循环和能量流动', en:'One Meadow, Two Ledgers', zh:'同一片草地，两本账', d:{en:'Follow carbon from air into a producer and across a food chain; track carbon through waste and decomposition.',zh:'同一片草地，两本账'}},
    {id:'selection-evidence-comparison', std:'人教八下 遗传和变异、生物的进化：选择与可遗传性状', en:'Two Paths to Earlier Flowers', zh:'花开得更早的两条路径', d:{en:'Define time to first flower; describe the breeder’s explicit selection criterion.',zh:'花开得更早的两条路径'}},
    {id:'moth-predation-field-evidence', std:'人教八下 生物的进化：自然选择的证据和实验比较', en:'The Moths on the Branches', zh:'树枝上的飞蛾留下了什么证据', d:{en:'Distinguish the released groups; compare rates using appropriate denominators.',zh:'树枝上的飞蛾留下了什么证据'}},
-   {id:'habitat-evidence-capstone', std:'人教八上 生态系统和生态安全；人教七上 生物的类群；跨学科实践', en:'Two Habitats, One Defensible Survey', zh:'两处生境，一份有证据的调查报告', d:{en:'Define a matched observation unit; identify records using observable traits.',zh:'两处生境，一份有证据的调查报告'}}
+   {id:'habitat-evidence-capstone', std:'人教八上 生态系统和生态安全；人教七上 生物的类群；跨学科实践', en:'Two Habitats, One Defensible Survey', zh:'两处生境，一份有证据的调查报告', d:{en:'Define a matched observation unit; identify records using observable traits.',zh:'两处生境，一份有证据的调查报告'}},
+   {id:'independent-evolution-evidence', std:'生物学2022课标 生物的进化，化石和分子证据', en:'Two Clues to a Whale’s Family Tree', zh:'用两种证据读鲸类的亲缘树', d:{en:'Read a branching diagram from its nodes; compare a fossil anatomical feature across two specimens.',zh:'用两种证据读鲸类的亲缘树'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -381,7 +382,8 @@ window.LAB_CATALOG = [
    {id:'ming-qing-silk-workshop', std:'统编中国历史 七下 明清时期经济的发展；手工业和史料实证', en:'From Silk Thread to a Qing Textile', zh:'从丝线到清代织物', d:{en:'Identify a silk-making stage through tools visible in a dated image; explain the difference between reeling and weaving.',zh:'从丝线到清代织物'}},
    {id:'festival-historical-records', std:'统编七下 宋元时期的都市和文化；明清物质文化延伸', en:'Two Cities Under a Mid-Autumn Moon', zh:'两座城的中秋月', d:{en:'Place two urban records and one later object in time; identify a practice each source supports.',zh:'两座城的中秋月'}},
    {id:'han-postal-slip-records', std:'统编七上 秦汉时期：丝绸之路与中外交流；出土文书证据拓展', en:'A Letter on the Han Relay Road', zh:'沿着汉简追踪一封驿路书信', d:{en:'Identify a wooden slip as a record; read a supplied modern-language gloss.',zh:'沿着汉简追踪一封驿路书信'}},
-   {id:'northeast-black-soil-transect', std:'人教地理八下 东北三省；八上 土地资源', en:'Follow Rain Down a Black-Soil Field', zh:'追踪东北黑土农田里的雨水', d:{en:'Locate the Northeast black-soil belt; identify a gully in two dated images.',zh:'追踪东北黑土农田里的雨水'}}
+   {id:'northeast-black-soil-transect', std:'人教地理八下 东北三省；八上 土地资源', en:'Follow Rain Down a Black-Soil Field', zh:'追踪东北黑土农田里的雨水', d:{en:'Locate the Northeast black-soil belt; identify a gully in two dated images.',zh:'追踪东北黑土农田里的雨水'}},
+   {id:'sanjiangyuan-headwater-divides', std:'人教地理八下 第十章第二节 三江源地区', en:'Three Rivers Leave One High Plateau', zh:'在青藏高原找出三江源的分水岭', d:{en:'Locate three major river headwaters; delineate a drainage divide from contours.',zh:'在青藏高原找出三江源的分水岭'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -613,7 +615,10 @@ window.LAB_CATALOG = [
    {id:'yw-reading-plan-reflection', std:'统编七上 专题学习活动 少年正是读书时；第四学段 整本书阅读', en:'Give Your Reading Plan a Second Draft', zh:'给自己的阅读计划改一稿', d:{en:'Set a purpose for a reading period; estimate a manageable reading block.',zh:'给自己的阅读计划改一稿'}},
    {id:'yw-phenology-explanation', std:'八下 U2 科学说明文，《大自然的语言》', en:'How Spring Becomes Evidence', zh:'春天怎样成为证据', d:{en:'Distinguish an observation from its interpretation; explain 物候 and 物候学.',zh:'春天怎样成为证据'}},
    {id:'yw-doubt-evidence-chain', std:'九上 U5 议论文，《怀疑与学问》', en:'Try the Claim Before You Pass It On', zh:'先核证，再作判断', d:{en:'Distinguish doubt from dismissal; locate the main claim.',zh:'先核证，再作判断'}},
-   {id:'yw-well-rumor-relay', std:'七上 U6 寓言四则，《穿井得一人》', en:'How a Well Gained a Person', zh:'一口井怎样“得一人”', d:{en:'Read the full textbook text in sense groups; gloss 穿、溉汲、国人 and two uses of 闻.',zh:'一口井怎样“得一人”'}}
+   {id:'yw-well-rumor-relay', std:'七上 U6 寓言四则，《穿井得一人》', en:'How a Well Gained a Person', zh:'一口井怎样“得一人”', d:{en:'Read the full textbook text in sense groups; gloss 穿、溉汲、国人 and two uses of 闻.',zh:'一口井怎样“得一人”'}},
+   {id:'yw-chengtian-moonlight-reveal', std:'八上 U3 山水文，《记承天寺夜游》', en:'When Moonlight Looks Like Water', zh:'月光怎样让庭院看起来像一池水', d:{en:'Read the complete textbook text aloud by sense group; explain 户、念、相与、盖 and 耳.',zh:'月光怎样让庭院看起来像一池水'}},
+   {id:'yw-geese-observation-to-inference', std:'七上 U5 活动·探究，《大雁归来》', en:'What the Returning Geese Let Us Know', zh:'从归雁的声音读出观察与推断', d:{en:'Trace the season and place of an observation; separate observed action from interpretation.',zh:'从归雁的声音读出观察与推断'}},
+   {id:'yw-jane-eyre-voice-across-chapters', std:'九上 U4 整本书阅读，《简·爱》', en:'Follow Jane’s Voice Through Three Rooms', zh:'在三个场景里听出简·爱的声音', d:{en:'Locate three scenes in the complete novel; separate narrated speech from remembered thought.',zh:'在三个场景里听出简·爱的声音'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
