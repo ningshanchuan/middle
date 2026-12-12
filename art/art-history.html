@@ -64,6 +64,8 @@
 
 .era{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:14px}
 .era .pic{border-radius:16px;overflow:hidden;background:#0e1422;cursor:zoom-in;position:relative;min-height:300px}
+#eraPic{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:transparent;cursor:zoom-in;border-radius:inherit}
+#eraPic:focus-visible{outline:3px solid var(--focus-ink);outline-offset:-4px;box-shadow:inset 0 0 0 6px var(--surface)}
 .era .pic img{width:100%;height:100%;object-fit:contain;display:block;max-height:440px}
 .era .pic small{position:absolute;left:0;right:0;bottom:0;background:rgba(10,15,30,.78);color:#dbe4f5;font-size:11.5px;padding:5px 10px}
 .era h3{font-size:26px}
@@ -285,16 +287,19 @@ const tlC = fitCanvas(Lab.$('#tlCv'), (g, w, h) => { g.clearRect(0, 0, w, h); co
   const s = STOPS[TL.i]; g.fillStyle = css('--ink'); g.font = '800 12.5px Nunito, sans-serif'; g.textAlign = clamp(X(s.ago), 60, w - 60) === X(s.ago) ? 'center' : X(s.ago) < 60 ? 'left' : 'right'; g.fillText(L(s.n), X(s.ago), y - 16); });
 function tlUI(){ const s = STOPS[TL.i], im = IMG[s.k];
   Lab.$('#tlOut').textContent = (TL.i + 1) + '/10';
-  Lab.$('#era').innerHTML = `<div class="pic" id="eraPic"><img src="${im.src}" alt="${esc(L(im))}"><small>${esc(L(im))} · ${esc(im.credit)} · ${esc(im.license)}</small></div>
+  Lab.$('#era').innerHTML = `<div class="pic"><img src="${im.src}" alt="${esc(L(im))}"><small>${esc(L(im))} · ${esc(im.credit)} · ${esc(im.license)}</small>
+    <button type="button" id="eraPic" aria-haspopup="dialog" aria-label="${L(o('Enlarge image', '放大图片'))} · ${esc(L(im))}"></button></div>
     <div style="display:flex;flex-direction:column;gap:10px"><span class="tag">${esc(L(o('Stop', '第')))} ${TL.i + 1}${ZH() ? ' 站' : ''}</span><h3>${esc(L(s.n))}</h3><div class="date">${esc(L(s.d))}</div>
     <p style="margin:0"><b>${esc(L(o('💡 New idea: ', '💡 新想法：')))}</b>${esc(L(s.idea))}</p><div class="meanwhile"><b>${esc(L(s.china ? o('🌍 ', '🌍 ') : o('', '')))}</b>${esc(L(s.mw))}</div>
     <button class="speak" id="eraSay">${esc(L(Lab.UI.listen))}</button></div>`;
-  Lab.$('#eraPic').onclick = () => LabPhotos.open(STOPS.map(x => IMG[x.k]), TL.i);
+  Lab.$('#eraPic').onclick = e => LabPhotos.open(STOPS.map(x => IMG[x.k]), TL.i, e.currentTarget);
   Lab.$('#eraSay').onclick = () => Lab.speak(L(s.n) + '. ' + L(s.d) + '. ' + L(s.idea) + ' ' + L(s.mw));
   tlC.redraw(); const n = TL.seen.size; M.award('tl', n >= 10 ? 3 : n >= 6 ? 2 : n >= 3 ? 1 : 0); }
 Lab.$('#tlSl').oninput = e => { TL.i = +e.target.value; TL.seen.add(TL.i); tlUI(); };
 Lab.$('#tlPlay').onclick = () => { if (TL.timer){ clearInterval(TL.timer); TL.timer = 0; Lab.$('#tlPlay').textContent = '▶'; return; }
-  Lab.$('#tlPlay').textContent = '⏸'; TL.timer = setInterval(() => { TL.i = (TL.i + 1) % 10; TL.seen.add(TL.i); Lab.$('#tlSl').value = TL.i; tlUI(); if (TL.i === 9){ clearInterval(TL.timer); TL.timer = 0; Lab.$('#tlPlay').textContent = '▶'; } }, 3500); };
+  Lab.$('#tlPlay').textContent = '⏸'; TL.timer = setInterval(() => {
+    if (Lab.$('#eraPic:focus, .lp-view[open]')) return; // Keep the opener while viewing a stop.
+    TL.i = (TL.i + 1) % 10; TL.seen.add(TL.i); Lab.$('#tlSl').value = TL.i; tlUI(); if (TL.i === 9){ clearInterval(TL.timer); TL.timer = 0; Lab.$('#tlPlay').textContent = '▶'; } }, 3500); };
 Lab.onLang(tlUI);
 const DAY = [ [17000, o('Lascaux', '拉斯科')], [3375, o('Egypt', '埃及')], [2470, o('Parthenon', '帕特农')], [913, o('Thousand Li scroll', '千里江山图')], [520, o('Mona Lisa', '蒙娜丽莎')], [137, o('Starry Night', '星月夜')], [36, o('Street art', '街头艺术')] ];
 const dayC = fitCanvas(Lab.$('#dayCv'), (g, w, h) => { g.clearRect(0, 0, w, h); const pad = 16, bw = w - pad * 2, bh = Math.max(14, h * .1), y1 = h * .3, y2 = h * .74;

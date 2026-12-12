@@ -27,7 +27,7 @@
   const strip = s => String(s ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const UI = { today:T('Today: ', '今天：'), map:T('🗺️ Lesson map', '🗺️ 本课地图'), then:T('Names then', '当时的名字'), now:T('Names today', '今天的名字'),
     tip:T('Tip: tap a dotted place name anywhere in the lesson to see its map and photo.', '小提示：点课文里带虚线的地名，就能看到地图和照片。'),
-    close:T('Close', '关闭'), more:T('More photos', '更多照片'), none:T('No places from this lesson are in the place book yet.', '本课的地点还没有收进地名库。') };
+    zoom:T('Enlarge photo', '放大照片'), close:T('Close', '关闭'), more:T('More photos', '更多照片'), none:T('No places from this lesson are in the place book yet.', '本课的地点还没有收进地名库。') };
   const ICON = { capital:'⭐', battle:'⚔️', mountain:'⛰️', river:'🌊', lake:'💧', sea:'🌊', pass:'🚩', canal:'🚢', port:'⚓', building:'🏛️', site:'🏛️', cave:'🪨', park:'🌳' };
   const here = (() => { try { return new URL('.', (document.currentScript && document.currentScript.src) || location.href).href; } catch(e){ return '../shared/'; } })();
   G.STOP = ['\u7F57\u9A6C\u5C3C\u4E9A', '\u5317\u6D77\u9053', '\u5927\u90FD\u5E02', '\u8FD9\u91CC\u6D77\u62D4', '\u5F17\u96F7\u5FB7\u91CC\u514B', '\u8499\u5FB7\u91CC\u5B89', '\u5165\u6D77\u53E3', '\u51FA\u6D77\u53E3', '\u4E1C\u6D77\u5CB8', '\u897F\u6D77\u5CB8', 'Romania', 'Romanian'];   // + 入海口 出海口 东海岸 西海岸   // 罗马尼亚 北海道 大都市 这里海拔 弗雷德里克 蒙德里安
@@ -104,12 +104,18 @@
   }
 
   /* ---------- place card ---------- */
-  let card = null, cardFor = null;
-  function closeCard(){ if (card){ card.remove(); card = null; cardFor = null; } }
+  let card = null, cardFor = null, cardAnchor = null;
+  function closeCard(){
+    if (!card) return;
+    const restore = card.contains(document.activeElement);
+    card.remove(); card = null; cardFor = null;
+    if (restore && cardAnchor?.isConnected) cardAnchor.focus({preventScroll:true});
+    cardAnchor = null;
+  }
   G.open = (id, anchor) => {
     const p = G.P[id]; if (!p) return;
     if (cardFor === id && card){ closeCard(); return; }
-    closeCard(); cardFor = id;
+    closeCard(); cardFor = id; cardAnchor = anchor;
     card = document.createElement('div'); card.className = 'pl-card card'; card.setAttribute('role', 'dialog');
     const photos = (p.photos || []).filter(Boolean); let pi = 0;
     const render = () => {
@@ -121,8 +127,19 @@
         ${p.info ? `<p>${L(p.info)}</p>` : ''}
         ${window.Lab && Lab.speak ? `<button type="button" class="speak pl-say">${esc(L(Lab.UI.listen))}</button>` : ''}`;
       card.querySelector('.pl-x').onclick = closeCard;
-      card.querySelectorAll('.pl-nav button').forEach(b => b.onclick = e => { e.stopPropagation(); pi = (pi + +b.dataset.d + photos.length) % photos.length; render(); });
-      const img = card.querySelector('.pl-ph img'); if (img && window.LabPhotos) img.onclick = () => LabPhotos.open(photos, pi);
+      card.querySelectorAll('.pl-nav button').forEach(b => b.onclick = e => {
+        e.stopPropagation(); pi = (pi + +b.dataset.d + photos.length) % photos.length; render();
+        if (!e.detail) card.querySelector('[data-d="' + b.dataset.d + '"]').focus();
+      });
+      const img = card.querySelector('.pl-ph img');
+      if (img && window.LabPhotos){
+        const zoom = document.createElement('button');
+        zoom.type = 'button'; zoom.className = 'pl-zoom';
+        zoom.setAttribute('aria-haspopup', 'dialog');
+        zoom.setAttribute('aria-label', L(UI.zoom) + ' · ' + L(ph));
+        img.replaceWith(zoom); zoom.appendChild(img);
+        zoom.onclick = () => LabPhotos.open(photos, pi, zoom);
+      }
       const sb = card.querySelector('.pl-say'); if (sb) sb.onclick = () => Lab.speak(G.sayOf(p, Lab.lang));
       loadMap().then(() => { const box = card && card.querySelector('.pl-mini'); if (!box || !window.LabMap) return; const b = baseOf(p), span = p.zoom || (b === 'world' ? 22 : b === 'china' ? 9 : 7);
         LabMap.create(box, { mini:true, height:150, base:b, extent:b === 'us' && !p.zoom ? null : [[p.ll[0] - span * 1.4, p.ll[1] - span * .75], [p.ll[0] + span * 1.4, p.ll[1] + span * .75]],
@@ -141,7 +158,14 @@
     if (a){ e.preventDefault(); G.open(a.dataset.place, a); return; }
     if (card && !e.target.closest('.pl-card') && !e.target.closest('.lp-view')) closeCard();
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCard(); const a = e.target.closest && e.target.closest('.pl-link'); if (a && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); G.open(a.dataset.place, a); } });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !e.defaultPrevented && !e.target.closest?.('.lp-view')) closeCard();
+    const a = e.target.closest?.('.pl-link');
+    if (a && (e.key === 'Enter' || e.key === ' ')){
+      e.preventDefault(); G.open(a.dataset.place, a);
+      card?.querySelector('.pl-x').focus();
+    }
+  });
 
   /* ---------- lesson map ---------- */
   function found(){ const ids = []; document.querySelectorAll('.pl-link').forEach(a => { if (!ids.includes(a.dataset.place)) ids.push(a.dataset.place); }); return ids; }
@@ -186,6 +210,8 @@
 .pl-card .pl-x{position:absolute;right:8px;top:6px;width:32px;height:32px;border:0;background:transparent;font-size:24px;color:var(--ink-2);cursor:pointer}
 .pl-card .pl-mini{margin:8px 0}
 .pl-card .pl-ph{margin:0 0 6px}
+.pl-card .pl-zoom{display:block;width:100%;border:0;padding:0;border-radius:10px;background:transparent;cursor:zoom-in}
+.pl-card .pl-zoom:focus-visible{outline:3px solid var(--focus-ink,#087363);outline-offset:2px}
 .pl-card .pl-ph img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;display:block;cursor:zoom-in;background:#0e1422}
 .pl-card figcaption{font-size:13px;line-height:1.35;margin-top:4px}
 .pl-card .pl-cr{color:var(--ink-2);font-size:11px}.pl-card .pl-cr a{color:inherit}

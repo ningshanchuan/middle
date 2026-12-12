@@ -20,19 +20,22 @@
 <style>
 :root{
   --bg:#f4f7fb; --surface:#ffffff; --surface-2:#eef3f9; --ink:#14213d; --ink-2:#4a5878; --line:#d9e2ee;
-  --brand:#0f9d8a; --brand-ink:#ffffff; --accent:#ff7a59; --good:#1aa36b; --bad:#e0475b;
+  --brand:#0f9d8a; --brand-ink:#000; --accent:#ff7a59; --good:#1aa36b; --bad:#e0475b;
+  --good-ink:#14764c; --bad-ink:#b52645; --focus-ink:#087363;
   --canvas-bg-1:#e9f6f3; --canvas-bg-2:#d6e9f5; --shadow:0 10px 30px rgba(20,33,61,.08);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0d1424; --surface:#151f35; --surface-2:#1c2843; --ink:#eaf0fb; --ink-2:#a6b3cf; --line:#2a3858;
-    --brand:#2fd1b6; --brand-ink:#062a24; --accent:#ff9a7d; --good:#3ed596; --bad:#ff6b7f;
+    --brand:#2fd1b6; --accent:#ff9a7d; --good:#3ed596; --bad:#ff6b7f;
+    --good-ink:#3ed596; --bad-ink:#ff6b7f; --focus-ink:#62dfc5;
     --canvas-bg-1:#10203a; --canvas-bg-2:#0b1528; --shadow:0 10px 30px rgba(0,0,0,.35);
   }
 }
 :root[data-theme="dark"]{
   --bg:#0d1424; --surface:#151f35; --surface-2:#1c2843; --ink:#eaf0fb; --ink-2:#a6b3cf; --line:#2a3858;
-  --brand:#2fd1b6; --brand-ink:#062a24; --accent:#ff9a7d; --good:#3ed596; --bad:#ff6b7f;
+  --brand:#2fd1b6; --accent:#ff9a7d; --good:#3ed596; --bad:#ff6b7f;
+  --good-ink:#3ed596; --bad-ink:#ff6b7f; --focus-ink:#62dfc5;
   --canvas-bg-1:#10203a; --canvas-bg-2:#0b1528; --shadow:0 10px 30px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
@@ -40,6 +43,7 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:17px;line-height:1.55;overflow-x:hidden}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.15;margin:0}
 button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus-ink);outline-offset:2px;border-radius:6px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav.top .wrap{display:flex;align-items:center;gap:18px;height:58px}
@@ -140,6 +144,13 @@ td.n{color:var(--bad);font-weight:800}
 .simside p{margin:0;color:var(--ink-2)}
 .btnrow{display:flex;flex-wrap:wrap;gap:8px}
 .pbtn{border:0;background:var(--brand);color:var(--brand-ink);font-weight:800;border-radius:12px;padding:10px 16px}
+@supports (color:contrast-color(black)){
+  .seg button.on,.lab-mode button.on,.pbtn{--brand-ink:contrast-color(var(--brand))}
+}
+.pbtn:hover:not(:disabled){filter:drop-shadow(0 2px 3px rgba(0,0,0,.22))}
+.pbtn.ghost:hover:not(:disabled),.pbtn.alt:hover:not(:disabled){filter:brightness(1.06)}
+.pbtn:disabled{cursor:not-allowed;opacity:.45}
+.pbtn:disabled:where(:not(.ghost,.alt)){opacity:1;box-shadow:inset 0 0 0 2px var(--line)}
 .pbtn.alt{background:var(--accent);color:#fff}
 .pbtn.ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
 .counters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -165,8 +176,11 @@ td.n{color:var(--bad);font-weight:800}
 .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
 .feedback{min-height:26px;font-weight:700}
 .bins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.bin{border:2px dashed var(--line);border-radius:16px;padding:12px;min-height:150px;transition:border-color .15s,background .15s}
+.bin{position:relative;border:2px dashed var(--line);border-radius:16px;padding:12px;min-height:150px;transition:border-color .15s,background .15s}
 .bin h4{margin:0 0 8px;font-family:Fredoka;font-weight:600;font-size:17px}
+.bin .lab-place{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;border-radius:inherit;background:transparent;cursor:inherit}
+.bin button.chip.good:disabled{opacity:1;pointer-events:none;-webkit-text-fill-color:currentColor}
+:where(.pool,.bin) button.chip{text-align:inherit;max-width:100%;overflow-wrap:anywhere}
 .bin.ready{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 7%,transparent);cursor:pointer}
 .bin .chip{margin:3px}
 .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:44px}
@@ -232,7 +246,7 @@ html.lab-adv .basic-only{display:none !important}
 @media (width > 980px){
   .sim > .simside[data-lab-scroll-active]{position:sticky;top:71px;align-self:start;min-height:0;max-height:min(360px,calc(100dvh - 83px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ink-2) transparent}
   .sim > .simside[data-lab-scroll-active] > *{flex-shrink:0}
-  .sim > .simside[data-lab-scroll-active]:focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
+  .sim > .simside[data-lab-scroll-active]:focus-visible{outline:3px solid var(--focus-ink);outline-offset:-3px}
 }
 </style>
 <script src="../shared/fullscreen.js"></script>
@@ -379,11 +393,11 @@ html.lab-adv .basic-only{display:none !important}
       <p class="sub" data-i18n="sortSub">Drag (or tap, then tap a box) each organelle into the right group.</p>
       <div class="pool" id="pool"></div>
       <div class="bins">
-        <div class="bin" data-bin="both" id="binBoth"><h4 data-i18n="binBoth">🐾🌿 Both cells</h4></div>
-        <div class="bin" data-bin="plant" id="binPlant"><h4 data-i18n="binPlant">🌿 Plant cells only</h4></div>
+        <div class="bin" data-bin="both" id="binBoth"><h4 id="binBothLabel" data-i18n="binBoth">🐾🌿 Both cells</h4><button type="button" class="lab-place" aria-labelledby="binBothLabel"></button></div>
+        <div class="bin" data-bin="plant" id="binPlant"><h4 id="binPlantLabel" data-i18n="binPlant">🌿 Plant cells only</h4><button type="button" class="lab-place" aria-labelledby="binPlantLabel"></button></div>
       </div>
-      <div class="feedback" id="sFb" style="margin-top:10px"></div>
-      <button class="pbtn ghost" id="sReset" data-i18n="sReset">Play again</button>
+      <div class="feedback" id="sFb" role="status" style="margin-top:10px"></div>
+      <button class="pbtn ghost" type="button" id="sReset" data-i18n="sReset">Play again</button>
     </div>
   </div>
 </section>
@@ -559,7 +573,7 @@ const STR = {
   simH:'模拟实验：半透性的细胞膜',simP:'细胞膜就像漏勺：小分子能从小孔中钻过去，大分子却过不去。',simSideH:'当一回“门卫”',simSideP:'把分子放到细胞外面，看看哪些能进入细胞。',
   lgWater:'水',lgOxy:'氧气',lgBig:'大的食物分子',addSmall:'+ 小分子',addBig:'+ 大分子',memReset:'重置',cSmall:'个小分子进入细胞',cBig:'个大分子进入细胞',
   mixT:'💡 想一想：',mixMem:'细胞膜让氧气和水进来，却把大分子挡在外面，这有什么好处？（它保护了细胞，并让细胞能选择自己需要的东西。）',
-  gameH:'考考你自己',gameP:'用课上学到的记忆小窍门，赢下这两个挑战。',quizH:'🧠 线索竞猜',quizSub:'哪个细胞器符合这条线索？',qNext:'下一题 ▶',
+  gameH:'考考你自己',gameP:'用本课学到的记忆小窍门，赢下这两个挑战。',quizH:'🧠 线索竞猜',quizSub:'哪个细胞器符合这条线索？',qNext:'下一题 ▶',
   sortH:'🗂️ 细胞器分类',sortSub:'把每个细胞器拖到（或先点一下，再点方框）正确的分组里。',binBoth:'🐾🌿 两种细胞都有',binPlant:'🌿 只有植物细胞有',sReset:'再玩一次',
   footer:'3D 模型经过简化，比例并不真实。',
   both:'动物和植物细胞都有',plantOnly:'仅植物细胞',memory:'记忆小窍门',mixLabel:'⚠️ 容易混淆：',prev:'◀ 上一个',nextO:'下一个 ▶',listen:'🔊 朗读',
@@ -1007,6 +1021,7 @@ requestAnimationFrame(loop);
 const $ = s => document.querySelector(s);
 const App = window.App = { lang:'en', cell:'animal', sel:null, three:null };
 try { App.lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('labLang') || (navigator.language||'').toLowerCase().startsWith('zh') && 'zh' || 'en'; } catch(e){}
+if (App.lang !== 'zh') App.lang = 'en';
 document.querySelectorAll('[data-i18n]').forEach(el => el.dataset.en = el.textContent);
 document.querySelectorAll('[data-i18n-html]').forEach(el => el.dataset.en = el.innerHTML);
 const t = (k, v={}) => { let s = (STR[App.lang]&&STR[App.lang][k]) ?? STR.en[k] ?? k; for (const n in v) s = s.replace('{'+n+'}', v[n]); return s; };
@@ -1061,9 +1076,9 @@ function renderAdvBox(){
     if (b.classList.contains('done')) return;
     const fb = $('#ladFb');
     if (b.dataset.k === LAD.items[LAD.next]){ LAD.next++; b.classList.add('done'); b.classList.remove('no');
-      fb.textContent = LAD.next >= LAD.items.length ? ta('chDone') : ta('chGood'); fb.style.color = 'var(--good)';
+      fb.textContent = LAD.next >= LAD.items.length ? ta('chDone') : ta('chGood'); fb.style.color = 'var(--good-ink)';
       if (b.dataset.k !== 'cell') App.select(b.dataset.k); }
-    else { b.classList.add('no'); fb.textContent = ta('chBad'); fb.style.color = 'var(--bad)'; }
+    else { b.classList.add('no'); fb.textContent = ta('chBad'); fb.style.color = 'var(--bad-ink)'; }
   });
   $('#ladAgain').onclick = () => { LAD.next = 0; LAD.order = shuffle(LAD.items); renderAdvBox(); };
   updateMag();
@@ -1085,12 +1100,26 @@ function applyLang(){
   document.documentElement.lang = App.lang === 'zh' ? 'zh-CN' : 'en';
   document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = App.lang==='en' ? el.dataset.en : (STR.zh[el.dataset.i18n] ?? el.dataset.en));
   document.querySelectorAll('[data-i18n-html]').forEach(el => el.innerHTML = App.lang==='en' ? el.dataset.en : (STR.zh[el.dataset.i18nHtml] ?? el.dataset.en));
-  document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.lang===App.lang));
+  document.querySelectorAll('#langSeg button').forEach(b => {
+    const active = b.dataset.lang === App.lang;
+    b.classList.toggle('on', active);
+    b.setAttribute('aria-pressed', String(active));
+  });
+  const theme = $('#themeBtn');
+  theme.title = L({en:'Toggle dark mode', zh:'切换深色模式'});
+  theme.setAttribute('aria-label', theme.title);
+  $('nav.top .logo').href = '../index.html?lang=' + App.lang;
   renderAdvBox(); renderInfo(); renderChips(); renderCards(); renderTable(); renderQuiz(true); renderSortLabels();
   App.three && App.three.refreshLang && App.three.refreshLang();
 }
 document.querySelectorAll('#langSeg button').forEach(b => b.onclick = () => {
-  App.lang = b.dataset.lang; try{localStorage.setItem('labLang',App.lang)}catch(e){} const lg=document.querySelector('nav.top .logo'); if(lg) lg.href='../index.html?lang='+App.lang;
+  App.lang = b.dataset.lang;
+  try { localStorage.setItem('labLang', App.lang); } catch(e){}
+  if (/^https?:$/.test(location.protocol)){
+    const url = new URL(location.href);
+    url.searchParams.set('lang', App.lang);
+    try { history.replaceState(history.state, '', url); } catch(e){}
+  }
   window.speechSynthesis && speechSynthesis.cancel(); applyLang();
 });
 $('#themeBtn').onclick = () => {
@@ -1119,9 +1148,20 @@ document.querySelectorAll('#cellSeg button').forEach(b => b.onclick = () => App.
 const REC = { zh:null, en:null, base:'', a:null }, REC_ID = 'biology/cell-organelles';
 if (!window.LabAudioManifest) window.LabAudioManifest = m => { if (m && m.lesson === REC_ID) ['zh','en'].forEach(l => { REC[l] = new Set(String(m[l] || '').split(/\s+/).filter(Boolean)); }); };
 const recScript = (src, done) => { const s = document.createElement('script'); s.src = src; s.async = true; if (done) s.onload = done; document.head.appendChild(s); };
-setTimeout(() => recScript('../shared/audio-sources.js', () => {
+setTimeout(() => recScript('../shared/audio-sources.js', async () => {
   const S = window.LAB_AUDIO_SOURCES, repo = S && S.repos[S.subjects.biology || S.fallback]; if (!repo) return;
-  REC.base = repo + REC_ID + '/'; recScript(REC.base + 'manifest.js');
+  REC.base = repo + REC_ID + '/';
+  const src = REC.base + 'manifest.js';
+  if (src.startsWith('file:') || !window.fetch) return recScript(src);
+  try {
+    const response = await fetch(src);
+    if (!response.ok) return;
+    const match = (await response.text()).match(/LabAudioManifest\(\s*(\{[\s\S]*\})\s*\);?\s*$/);
+    if (match){
+      const data = JSON.parse(match[1]);
+      if (data.lesson === REC_ID) window.LabAudioManifest(data);
+    }
+  } catch(e){} // Offline or incomplete publication. Browser speech remains available.
 }), 400);
 const recKey = (t, l) => { const s = l + '|' + String(t).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); let h = 0x811c9dc5; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
 if (window.speechSynthesis){ const c0 = speechSynthesis.cancel.bind(speechSynthesis); try { speechSynthesis.cancel = () => { REC.n = (REC.n || 0) + 1; if (REC.a) REC.a.pause(); c0(); }; } catch(e){} }
@@ -1231,45 +1271,62 @@ function markOpts(pick){
   const q = Q.list[Q.i];
   document.querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.k===q.a) b.classList.add('right'); else if (b.dataset.k===pick) b.classList.add('wrong'); });
   $('#qFb').textContent = pick===q.a ? t('right') : t('wrong') + nm(q.a);
-  $('#qFb').style.color = pick===q.a ? 'var(--good)' : 'var(--bad)';
+  $('#qFb').style.color = pick===q.a ? 'var(--good-ink)' : 'var(--bad-ink)';
   $('#qNext').style.display=''; $('#qNext').textContent = t('qNext');
 }
 function answer(k){ if (Q.answered) return; Q.answered = k; if (k===Q.list[Q.i].a) Q.score++; markOpts(k); }
 $('#qNext').onclick = () => { if (Q.i >= Q.list.length) return newQuiz(); Q.i++; Q.i>=Q.list.length ? renderQuiz() : nextQ(); };
 
 /* ================= SORT GAME ================= */
-const S = { sel:null, mistakes:0 };
-function newSort(){
-  S.sel=null; S.mistakes=0; $('#sFb').textContent='';
-  document.querySelectorAll('.bin .chip').forEach(c=>c.remove());
-  $('#pool').innerHTML = shuffle(ORDER).map(k=>`<span class="chip" draggable="true" data-k="${k}"><i style="background:${ORG[k].color}"></i><span>${nm(k)}</span></span>`).join('');
+const S = { sel:null, dragging:false, mistakes:0 };
+function selectChip(chip, dragging = false){
+  S.sel = chip; S.dragging = dragging;
   document.querySelectorAll('#pool .chip').forEach(c => {
-    c.onclick = () => { S.sel = S.sel===c ? null : c; document.querySelectorAll('#pool .chip').forEach(x=>x.classList.toggle('sel', x===S.sel)); readyBins(!!S.sel); };
-    c.ondragstart = e => { e.dataTransfer.setData('text/plain', c.dataset.k); readyBins(true); };
-    c.ondragend = () => readyBins(!!S.sel);
+    c.classList.toggle('sel', c === chip);
+    c.setAttribute('aria-pressed', String(c === chip));
+  });
+  document.querySelectorAll('.bin').forEach(b => b.classList.toggle('ready', !!chip));
+}
+function newSort(){
+  selectChip(null); S.mistakes = 0; $('#sFb').textContent = '';
+  document.querySelectorAll('.bin .chip').forEach(c => c.remove());
+  $('#pool').innerHTML = shuffle(ORDER).map(k =>
+    `<button type="button" class="chip" draggable="true" aria-pressed="false" data-k="${k}"><i style="background:${ORG[k].color}"></i><span>${nm(k)}</span></button>`).join('');
+  document.querySelectorAll('#pool .chip').forEach(c => {
+    c.onclick = () => selectChip(S.sel === c ? null : c);
+    c.ondragstart = e => { e.dataTransfer.setData('text/plain', c.dataset.k); selectChip(c, true); };
+    c.ondragend = () => { if (S.dragging && S.sel === c) selectChip(null); };
   });
 }
-function readyBins(on){ document.querySelectorAll('.bin').forEach(b=>b.classList.toggle('ready',on)); }
-function dropInto(bin, k){
-  const chip = document.querySelector(`#pool .chip[data-k="${k}"]`); if (!chip) return;
-  chip.classList.remove('sel','badc');
+function dropInto(bin){
+  const chip = S.sel, k = chip.dataset.k, fb = $('#sFb');
+  selectChip(null);
+  chip.classList.remove('badc');
   if (ORG[k].where === bin.dataset.bin){
-    chip.classList.add('good'); chip.draggable=false; chip.onclick=null; bin.appendChild(chip);
-    $('#sFb').textContent = t('sortGood')+' '+nm(k); $('#sFb').style.color='var(--good)';
+    chip.classList.add('good'); chip.draggable = false; chip.disabled = true;
+    chip.onclick = chip.ondragstart = chip.ondragend = null;
+    bin.appendChild(chip);
+    fb.textContent = $('#pool .chip') ? t('sortGood') + ' ' + nm(k) : t('sortDone',{m:S.mistakes});
+    fb.style.color = 'var(--good-ink)';
   } else {
     S.mistakes++; void chip.offsetWidth; chip.classList.add('badc');
-    $('#sFb').textContent = t('sortBad')+' '+nm(k); $('#sFb').style.color='var(--bad)';
+    fb.textContent = t('sortBad') + ' ' + nm(k); fb.style.color = 'var(--bad-ink)';
   }
-  S.sel=null; readyBins(false);
-  if (!document.querySelector('#pool .chip')){ $('#sFb').textContent = t('sortDone',{m:S.mistakes}); $('#sFb').style.color='var(--good)'; }
 }
 document.querySelectorAll('.bin').forEach(b => {
-  b.ondragover = e => e.preventDefault();
-  b.ondrop = e => { e.preventDefault(); dropInto(b, e.dataTransfer.getData('text/plain')); };
-  b.onclick = () => S.sel && dropInto(b, S.sel.dataset.k);
+  b.ondragover = e => { if (S.dragging) e.preventDefault(); };
+  b.ondrop = e => { e.preventDefault(); if (S.dragging) dropInto(b); };
+  b.onclick = e => {
+    const chip = S.sel;
+    if (!chip) return;
+    dropInto(b);
+    if (e.detail === 0 && e.target.matches('.lab-place')){
+      (chip.disabled ? $('#pool .chip') || $('#sReset') : chip).focus();
+    }
+  };
 });
 function renderSortLabels(){ document.querySelectorAll('.pool .chip, .bin .chip').forEach(c => c.querySelector('span').textContent = nm(c.dataset.k)); }
-$('#sReset').onclick = newSort;
+$('#sReset').onclick = () => { newSort(); $('#pool .chip')?.focus(); };
 
 /* ================= MEMBRANE SIMULATION ================= */
 (function(){

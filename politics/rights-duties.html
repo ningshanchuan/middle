@@ -75,6 +75,10 @@ table.lab.cmp td:first-child{font-weight:800}
   table.lab.cmp th,table.lab.cmp td{padding:8px;font-size:14px}}
 /* end shared */
 /* rights tree */
+#treeLive{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#pool .chip{text-align:left;max-width:100%;overflow-wrap:anywhere}
+.gbox.ready:has(.gh:focus-visible){outline:3px solid var(--focus-ink);outline-offset:2px}
+.gbox.ready:has(.gh:focus-visible) .gh{outline:none}
 .tree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .gbox{text-align:left;display:flex;flex-direction:column;gap:6px;padding:10px}
 .gbox.wide{grid-column:1 / -1}
@@ -117,6 +121,7 @@ table.lab.cmp td:first-child{font-weight:800}
   <div class="explorer">
     <div class="dg card">
       <div class="bstat" id="bstat"></div>
+      <div id="treeLive" role="status" aria-live="polite" aria-atomic="true" data-noread></div>
       <div class="pool" id="pool"></div>
       <p class="dg-cap" data-zh="公民的基本权利">A citizen’s basic rights</p>
       <div class="tree" id="tree"></div>
@@ -283,30 +288,91 @@ function Placer(cfg){
   const P = { placed:new Set(), sel:null, miss:0, msg:null, order:Lab.shuffle(cfg.cards.map(c => c.id)) };
   const card = id => cfg.cards.find(c => c.id === id);
   P.done = () => P.placed.size === cfg.cards.length;
-  P.attempt = (id, slotEl) => {
+  const pool = $(cfg.pool), live = $('#treeLive'), board = pool.closest('.dg');
+  const chip = id => pool.querySelector(`[data-id="${id}"]`);
+  function select(id){
+    P.sel = id;
+    pool.querySelectorAll('.chip').forEach(b => {
+      const picked = b.dataset.id === id;
+      b.classList.toggle('sel', picked);
+      b.setAttribute('aria-pressed', String(picked));
+      b.tabIndex = id && !picked ? -1 : 0;
+    });
+    $$(cfg.slots).forEach(s => s.classList.toggle('ready', !!id));
+    board.querySelector('.bridge').tabIndex = id ? -1 : 0;
+    if (id){
+      const name = Lab.L(card(id).name);
+      live.textContent = Lab.L(o(`Picked up ${name}. Tab or use arrow keys to choose a box. Enter or Space to place. Escape to cancel.`,
+        `已拿起“${name}”。按 Tab 键或方向键选择方框，按回车键或空格键放下，按 Esc 键取消。`));
+    } else live.textContent = '';
+  }
+  function cancel(){
+    if (!P.sel) return;
+    select(null);
+    live.textContent = Lab.L(o('Cancelled.','已取消。'));
+  }
+  board.addEventListener('keydown', e => {
+    if (!P.sel) return;
+    if (e.key === 'Escape'){
+      e.preventDefault();
+      const picked = chip(P.sel);
+      cancel(); picked.focus();
+    } else if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key) && e.target.matches('.chip,.gh')){
+      e.preventDefault();
+      const slots = $$(cfg.slots + ' .gh'), i = slots.indexOf(e.target);
+      const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+      const first = step > 0 ? 0 : slots.length - 1;
+      slots[i < 0 ? first : (i + step + slots.length) % slots.length].focus();
+    }
+  });
+  // Normal touch taps release implicit capture after pointerup, just before click.
+  let released = null;
+  board.addEventListener('pointerdown', () => { released = null; });
+  board.addEventListener('pointerup', e => { released = e.pointerId; });
+  board.addEventListener('pointercancel', cancel);
+  board.addEventListener('lostpointercapture', e => {
+    if (released !== e.pointerId) cancel();
+    released = null;
+  });
+  P.attempt = (id, slotEl, keyboard = false) => {
     const c = card(id); if (!c || P.placed.has(id)) return;
-    P.sel = null;
-    if (c.slot === slotEl.dataset.slot){ P.placed.add(id); P.msg = { ok:true, c }; P.render(); if (cfg.onPlace) cfg.onPlace(c); }
-    else { P.miss++; P.msg = { ok:false, c }; const key = slotEl.dataset.slot; P.render(); const el = $(`${cfg.slots}[data-slot="${key}"]`); if (el) el.classList.add('bad'); }
+    const key = slotEl.dataset.slot, ok = c.slot === key;
+    P.sel = null; P.msg = { ok, c };
+    if (ok) P.placed.add(id);
+    else P.miss++;
+    if (ok && cfg.onPlace) cfg.onPlace(c);
+    P.render();
+    if (!ok) $(`${cfg.slots}[data-slot="${key}"]`).classList.add('bad');
+    const name = Lab.L(c.name), box = Lab.L(ITEMS[key].name);
+    live.textContent = Lab.L(ok ? o(`Placed ${name} in ${box}.`, `已将“${name}”放入“${box}”。`)
+      : o(`${name} does not belong in ${box}. Try again.`, `“${name}”不属于“${box}”，请再试一次。`));
+    if (keyboard) (chip(id) || pool.querySelector('.chip') || $('#' + cfg.id + 'Btn')).focus();
   };
   P.render = () => {
     cfg.draw(P);
-    $(cfg.pool).innerHTML = P.order.filter(id => !P.placed.has(id)).map(id => `<span class="chip ${P.sel === id ? 'sel' : ''}" draggable="true" data-id="${id}">${Lab.L(card(id).name)}</span>`).join('');
-    $$(cfg.pool + ' .chip').forEach(c => {
-      c.onclick = () => { P.sel = P.sel === c.dataset.id ? null : c.dataset.id; P.render(); };
-      c.ondragstart = e => e.dataTransfer.setData('text/plain', c.dataset.id);
+    pool.innerHTML = P.order.filter(id => !P.placed.has(id)).map(id =>
+      `<button type="button" class="chip" draggable="true" data-id="${id}">${Lab.L(card(id).name)}</button>`).join('');
+    select(P.sel);
+    pool.querySelectorAll('.chip').forEach(c => {
+      c.onclick = () => P.sel === c.dataset.id ? cancel() : select(c.dataset.id);
+      // Native drag keeps the card ID in the payload only. Only a drop changes the score.
+      c.ondragstart = e => { select(null); e.dataTransfer.setData('application/x-tree-card', c.dataset.id); };
     });
     $$(cfg.slots).forEach(s => {
-      s.classList.toggle('ready', !!P.sel);
       s.ondragover = e => e.preventDefault();
-      s.ondrop = e => { e.preventDefault(); P.attempt(e.dataTransfer.getData('text/plain'), s); };
-      s.onclick = () => { if (P.sel) P.attempt(P.sel, s); };
+      s.ondrop = e => { e.preventDefault(); P.attempt(e.dataTransfer.getData('application/x-tree-card'), s); };
+      s.onclick = e => { if (P.sel) P.attempt(P.sel, s, e.detail === 0); };
     });
     const m = P.msg, n = cfg.cards.length;
     $(cfg.status).innerHTML = `<span>${Lab.L(o('Placed','已放好'))} <span class="n">${P.placed.size} / ${n}</span></span><span>${Lab.L(o('Misses','放错'))} <span class="n">${P.miss}</span></span>
       <span class="msg ${m ? (m.ok ? 'good' : 'bad') : ''}">${P.done() ? Lab.L(cfg.doneMsg) : m ? (m.ok ? '✅ ' + Lab.L(m.c.name) : '❌ ' + Lab.L(o('Not there — read the clue again.','不在这里——再读读线索。'))) : ''}</span>
       <button class="btn ghost" id="${cfg.id}Btn">${Lab.L(P.done() ? o('↺ Build again','↺ 重新搭') : o('Show me','直接看答案'))}</button>`;
-    $('#' + cfg.id + 'Btn').onclick = () => { if (P.done()){ P.placed.clear(); P.miss = 0; P.msg = null; P.order = Lab.shuffle(P.order); } else cfg.cards.forEach(c => P.placed.add(c.id)); P.sel = null; P.render(); };
+    $('#' + cfg.id + 'Btn').onclick = e => {
+      if (P.done()){ P.placed.clear(); P.miss = 0; P.msg = null; P.order = Lab.shuffle(P.order); }
+      else cfg.cards.forEach(c => P.placed.add(c.id));
+      P.sel = null; P.render();
+      if (!e.detail) (pool.querySelector('.chip') || $('#' + cfg.id + 'Btn')).focus();
+    };
   };
   return P;
 }
@@ -316,7 +382,7 @@ const App = { sel:null };
 App.select = k => { App.sel = k; build.render(); renderInfo(); };
 const build = Placer({ id:'treeB', pool:'#pool', slots:'#tree .gbox', status:'#bstat', cards:CARDS,
   doneMsg:o('🎉 All sorted! Click a box title to learn more.','🎉 全部分对了！点击方框标题查看讲解。'),
-  onPlace:c => App.select(c.slot),
+  onPlace:c => { App.sel = c.slot; renderInfo(); },
   draw(P){
     const box = (k, wide) => `<div class="slot gbox ${wide ? 'wide' : ''} ${App.sel === k ? 'on' : ''}" data-slot="${k}"><button class="gh" data-k="${k}">${Lab.L(ITEMS[k].name)} ›</button><span class="clue">${Lab.L(ITEMS[k].clue)}</span>
       <div class="got">${CARDS.filter(c => c.slot === k && P.placed.has(c.id)).map(c => `<span>${Lab.L(c.name)}</span>`).join('')}</div></div>`;
