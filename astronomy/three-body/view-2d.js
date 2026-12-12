@@ -32,7 +32,7 @@ window.ThreeBodyFlat = (() => {
       return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
     };
     const changeZoom = ratio => { zoom = Math.max(0.32, Math.min(6, zoom * ratio)); invalidate(); };
-    canvas.addEventListener('wheel', e => { if (!e.shiftKey && !e.ctrlKey) return; e.preventDefault(); changeZoom(Math.exp(-e.deltaY * 0.001)); }, { passive: false });
+    canvas.addEventListener('wheel', e => { e.preventDefault(); changeZoom(Math.exp(-e.deltaY * 0.001)); }, { passive: false });
     canvas.addEventListener('pointerdown', e => {
       if (e.pointerType !== 'touch') return;
       pointers.set(e.pointerId, e);

@@ -44,8 +44,8 @@ function activate(ctx) {
   // reduced-motion screens, where the plain renderer (with the same tone mapping) keeps 60 fps.
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wantBloom = () => width >= 640 && !reduced;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const wantBloom = () => width >= 640 && !reduced.matches;
   let composer = null, bloom = null, composing = false;
   try {
     composer = new EffectComposer(renderer);
@@ -59,7 +59,11 @@ function activate(ctx) {
   // Glow slider (owner: 光晕有点大，可改小一下，再让用户设置一下). 0–100 %, default 40 %, remembered per browser.
   const glowInput = document.getElementById('orbitGlow'), glowText = document.getElementById('glowText');
   let glowLevel = 0.4;
-  try { const saved = localStorage.getItem('threeBodyGlow'); if (saved !== null && !isNaN(+saved)) glowLevel = Math.min(1, Math.max(0, +saved)); } catch {}
+  try {
+    const saved = localStorage.getItem('threeBodyGlow');
+    // R10's flat view saved percentages. The original 3D renderer saves fractions.
+    if (saved !== null && +saved >= 0 && +saved <= 100) glowLevel = +saved > 1 ? +saved / 100 : +saved;
+  } catch {}
   let haloScale = 1, haloAlpha = 1;
   const applyGlow = () => {
     if (bloom) bloom.strength = 1.1 * glowLevel + (glowLevel > 0 ? 0.15 : 0);
@@ -72,7 +76,6 @@ function activate(ctx) {
     try { localStorage.setItem('threeBodyGlow', String(glowLevel)); } catch {}
   });
   applyGlow();
-  const glowControl = document.getElementById('glowControl'); if (glowControl) glowControl.hidden = false;   // only the 3D view uses it
   const plainRender = renderer.render.bind(renderer);
   renderer.render = (s, c) => {
     if (composing || !composer || !wantBloom() || glowLevel === 0) return plainRender(s, c);
@@ -81,6 +84,7 @@ function activate(ctx) {
   };
   new ResizeObserver(([entry]) => {
     ({ width, height } = entry.contentRect);
+    if (renderer.getPixelRatio() > 1.5) renderer.setPixelRatio(1.5);
     if (composer && width > 0 && height > 0) composer.setSize(width, height);
   }).observe(stage);
 
@@ -211,6 +215,12 @@ function activate(ctx) {
   }
   const original = bodies(1), copy = bodies(0.37);
   const nudge = new THREE.ArrowHelper(vertical, new THREE.Vector3(), 1, '#fff7ac');
+  // Keep even tiny changes visible on top of the luminous star.
+  for (const part of [nudge.line, nudge.cone]) {
+    part.material.depthTest = false;
+    part.material.transparent = true;
+    part.renderOrder = 10;
+  }
   scene.add(nudge);
 
   const selection = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -335,7 +345,8 @@ function activate(ctx) {
   let dragging = false, autoStart = 0, spin = 0;
   // Opening shot: the camera glides in from far out to the home view (skipped for reduced motion).
   const introTarget = camera.position.clone();
-  let intro = !reduced;
+  let intro = !reduced.matches;
+  reduced.addEventListener('change', () => { if (reduced.matches && intro) setPose(introTarget); });
   if (intro) camera.position.copy(introTarget).multiplyScalar(2.1).applyAxisAngle(vertical, -0.5);
   controls.addEventListener('start', () => { intro = false; });
   controls.addEventListener('start', () => { dragging = true; spin = 0; });
@@ -355,12 +366,14 @@ function activate(ctx) {
   const view = {
     canvas,
     zoom(factor) {
+      intro = false;
       const offset = camera.position.clone().sub(controls.target);
       offset.setLength(THREE.MathUtils.clamp(offset.length()/factor,controls.minDistance,controls.maxDistance));
       camera.position.copy(controls.target).add(offset);
       controls.update();
     },
     turn(key) {
+      intro = false;
       const axis = key==='a' || key==='d' ? vertical : new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
       camera.position.applyAxisAngle(axis, key==='a' || key==='w' ? 0.12 : -0.12);
       controls.update();
@@ -377,6 +390,7 @@ function activate(ctx) {
       return [(temp.x + 1) * width / 2, (1 - temp.y) * height / 2];
     },
     dragPlane(point, event) {
+      intro = false;
       const p = new THREE.Vector3().fromArray(point), normal = camera.getWorldDirection(new THREE.Vector3());
       const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, p);
       const rect = canvas.getBoundingClientRect();
@@ -395,10 +409,6 @@ function activate(ctx) {
   let lost = false;
   app.use3d(view);
   app.setupDrag(canvas, view);
-  // Do not consume ordinary page scrolling over the 3D canvas.
-  canvas.addEventListener('wheel',e=>{
-    if (!e.shiftKey && !e.ctrlKey) e.stopImmediatePropagation();
-  },true);
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     lost = true;
@@ -474,7 +484,7 @@ function activate(ctx) {
     if (data.vector) {
       nudge.position.fromArray(data.vector[0]);
       direction.fromArray(data.vector[1]).sub(nudge.position);
-      nudge.setLength(Math.max(0.1,direction.length()),0.05,0.04);
+      nudge.setLength(Math.max(0.23,direction.length()),0.075,0.07);
       if (direction.lengthSq()) nudge.setDirection(direction.normalize());
     }
     selection.visible = !!data.handles;

@@ -1,20 +1,53 @@
 (() => {
   'use strict';
 
-  const P = ThreeBodyPhysics, { copy, presets } = ThreeBodyLesson;
+  const P = ThreeBodyPhysics, { L, presets } = ThreeBodyLesson;
   const el = id => document.getElementById(id);
   const colors = ['#ffc27e', '#75e8f2', '#d8a4ff'];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const stabilityPresets = ['eight', 'triangle', 'equalTriangle'];
   const fields = [
-    copy.mass, copy.positionx, copy.positiony, copy.positionz,
-    copy.velocityx, copy.velocityy, copy.velocityz, copy.radius
+    L('Mass', '质量'), L('Position x', '位置 x'), L('Position y', '位置 y'), L('Position z', '位置 z'),
+    L('Velocity x', '速度 x'), L('Velocity y', '速度 y'), L('Velocity z', '速度 z'), L('Radius', '半径')
   ];
-  const text = copy;
-  const genericNames = [copy.body1, copy.body2, copy.body3];
-  const solarNames = [copy.sun, copy.earth, copy.moon];
-  const jupiterNames = [solarNames[0], copy.jupiter, copy.asteroid];
-  const galleryKeys = ['eight', ...Object.keys(presets).filter(key => key !== 'equalTriangle' && key !== 'eight')];
+  const text = {
+    play: ThreeBodyLesson.play, pause: ThreeBodyLesson.pause,
+    no3d: L('3D unavailable · 2D fallback', '立体视图不可用，已切回平面视图'),
+    position: L('Position shift', '位置改变量'), velocity: L('Velocity shift', '速度改变量'),
+    webgl: L('3D view', '3D 视图'),
+    edit: L('Drag a body or an arrow tip to edit.', '拖动天体或箭头尖端即可编辑。'),
+    orbit: L('Drag to rotate. Scroll or pinch to zoom.', '拖动旋转，滚动或双指缩放。'),
+    editOrbit: L('Drag bodies or arrow tips to edit. Drag empty space to rotate.', '拖动天体或箭头尖端编辑，在空白处拖动旋转。'),
+    flatZoom: L('Scroll or pinch to zoom.', '滚动或双指缩放。'),
+    visual: L('Colored bodies and their orbital trails', '不同颜色的天体及其运行轨迹'),
+    waiting: L('Waiting for contact', '等待天体接触'),
+    merged: L('Collision — merged!', '碰撞了！天体已合并！'),
+    remnant: L('Merged body', '合并后的天体'),
+    editAfterMerge: L('The sliders edit the saved starting conditions.', '滑块调整已保存的初始条件。'),
+    plot: L('Logarithmic graph of the largest separation between matching bodies versus model time', '对应天体最大间距随模拟时间变化的对数图'),
+    relativeDrift: L('Relative drift', '相对偏差'), absoluteDrift: L('Absolute drift', '绝对偏差'),
+    earthView: L('Follow Earth', '跟随地球'),
+    jupiterView: L('Rotate with Jupiter', '跟随木星旋转'),
+    earthFrame: L('Earth close-up. The gold line marks the lunar nodes. The Sun is outside the view.', '地球特写。金色线段标出月球轨道的交点连线。太阳在画面之外。'),
+    jupiterFrame: L('Rotating view · Jupiter stays in the same direction as the asteroid moves around L4 or L5.', '旋转视图中，木星始终处于同一方向，小行星在 L4 或 L5 附近摆动。'),
+    butterfly: L('The faint copy starts with body 3 shifted by 0.000001 distance units along the positive x direction.', '半透明的对照模拟将 3 号天体的初始位置沿 x 轴正方向移动百万分之一个距离单位。'),
+    stability: L('The faint copy starts with body 3 nudged in the positive y direction. Use the same nudge in each test.', '半透明的对照模拟将 3 号天体的初始位置沿 y 轴正方向移动。用相同的偏移量比较各条轨道。'),
+    stable: L('One body has 100 times the mass of each companion. Look for a side ratio near 1.', '其中一个天体的质量是另外每个天体的 100 倍。观察边长比是否接近 1。'),
+    unstable: L('All three masses are equal. Look for the side ratio to grow as the triangle changes shape.', '三个天体质量相同。观察三角形变形时，边长比是否增大。'),
+    eight: L('Watch the paths as well as the gap. A change in timing can separate the copies even when both follow similar paths.', '除了间距，也要观察轨迹。即使轨迹相似，运行快慢略有差异也会拉开对应天体的距离。'),
+    edited: L('Edited starting conditions', '已编辑初始条件'),
+    editedStability: L('This run uses edited initial conditions. Restore the preset to test its original stability.', '本次模拟使用编辑过的起点。恢复预设即可测试原始轨道的稳定性。'),
+    close: L('An extremely close pass reached the numerical resolution limit. Edit the starting conditions to continue.', '一次极近的交会达到了数值分辨率的极限。请调整初始条件后继续。'),
+    escape: L('One body is receding from a bound pair.', '一个天体正在远离一对仍相互束缚的天体。'),
+    photo: L('Hubble image of Alpha Centauri A and B', '哈勃拍摄的半人马座 α 星 A 和 B'),
+    bodyGroup: L('Body to edit', '选择要编辑的天体'),
+    time: L('Model time', '模拟时间'),
+    elementsPlot: L('Inner eccentricity and mutual inclination over model time', '内轨道偏心率和两轨道夹角随模拟时间的变化')
+  };
+  const genericNames = [L('Body 1', '1 号天体'), L('Body 2', '2 号天体'), L('Body 3', '3 号天体')];
+  const solarNames = [L('Sun', '太阳'), L('Earth', '地球'), L('Moon', '月球')];
+  const jupiterNames = [solarNames[0], L('Jupiter', '木星'), L('Asteroid', '小行星')];
+  const galleryKeys = Object.keys(presets).filter(key => key !== 'equalTriangle');
   const rateChoices = [0.25, 0.5, 1, 2, 4];
   const maxTrail = 380;
   const stage = el('orbitStage'), fallback = el('orbitFallback'), editor = el('orbitEditor');
@@ -25,10 +58,10 @@
   const chartContext = chart.getContext('2d');
   const follow = el('follow');
   let direction = 1, epoch = 0, vector = null, flatFrame = 0, webglView, failed3d = false;
-  let key = 'eight', definition = presets[key], selected = 0, experiment = '';
+  let key = 'spatial', definition = presets[key], selected = 0, experiment = '';
   let start, live, ghost, solver, time, solved, nextSample, sampleEvery, baseline, presetPositions;
   let modelMasses, modelRadii, active, ancestry, frozenAngle, lastMerge, eps;
-  let span, editing = null, view3d = null, playing = !reduced.matches, modified = false, visible = true;
+  let span, editing = null, view3d = null, playing = !reduced.matches, modified = false, visible = false;
   let nextPlot, plotEvery, plotPoints, histories, comparisonHistories, reference;
   let lastRead = -Infinity, lastFallback = 0, dirty = true, status = null, blocked = false;
   let gapSize, elementsSize;
@@ -85,7 +118,7 @@
 
   const currentFrame = () => {
     const frame = frameFor(shown, modelMasses, key === 'moon' && special.checked,
-    isTrojan(key) && special.checked, com.checked, ancestry, frozenAngle);
+      isTrojan(key) && special.checked, com.checked, ancestry, frozenAngle);
     if (follow.value !== '') {
       const k = ancestry[Number(follow.value)] * 6;
       frame.origin = shown.slice(k,k+3);
@@ -162,21 +195,6 @@
     status = null;
     blocked = false;
     clearTrails();
-    // Draw an actual third of a lap behind each star even on frame one.
-    if (!turn && !ghost && !modified && !collision.checked && key==='eight' && !follow.value) {
-      const past = live.slice(), reverse = P.integrator(modelMasses,eps,null,-1);
-      histories = Array.from({length:3},trail);
-      const tail = [];
-      let t = 0;
-      for (let i=1; i<=80; i++) {
-        t = reverse.advance([past],t,i*sampleEvery);
-        tail.push(past.slice());
-      }
-      for (const state of tail.reverse()) {
-        shown.set(state); addTrails(0);
-      }
-      shown.set(live); addTrails(0);
-    }
     if (collision.checked) {
       solver.advance([live], 0, 0, 3, capture);
       sample(0);
@@ -306,6 +324,7 @@
     histories[a].add(coordinates(shown, a, currentFrame()));
     lastTrail = event.time;
     lastMerge = event;
+    vector = null;
     baseline = event.after;
     smoothDrift = filteredDrift = 0;
     filteredMomentum = Math.hypot(...baseline.p);
@@ -443,20 +462,21 @@
     };
   }
 
-  function measureNudge(initial, kind) {
+  function measureNudge(initial, kind, current = shown) {
     const k = selected*6, offset = kind === 'position' ? k : k+3;
-    const delta = slots.map(i=>shown[offset+i]-initial[offset+i]);
+    const delta = slots.map(i=>current[offset+i]-initial[offset+i]);
     const end = initial.slice();
     slots.forEach(i=>end[k+i] += delta[i]*(kind==='position' ? 1 : definition.arrowTime));
     vector = [initial,end];
     vector.kind = kind;
+    el('lastNudge').parentNode.hidden = false;
     label('nudgeLabel',text[kind]);
     setText(el('lastNudge'), (kind==='position' ? 'Δr ' : 'Δv ')+steady(Math.hypot(...delta),4));
     dirty = true;
   }
 
   stage.addEventListener('keydown',event=>{
-    if (editing) return;
+    if (editing || event.ctrlKey || event.metaKey) return;
     if (event.key==='Home' || event.key==='End') {
       event.preventDefault(); choose(key,experiment,playing); return;
     }
@@ -480,7 +500,8 @@
     shown[k+1] += (dx*s+dy*c)*step;
     measureNudge(initial,event.shiftKey ? 'velocity' : 'position');
     start.s = shown.slice();
-    editStart(); playing = resume;
+    editStart();
+    playing = resume;
     setEditorValues();
   });
 
@@ -595,6 +616,7 @@
     history.replaceState(history.state,'','#setup='+encodeURIComponent(JSON.stringify(data)));
     el('shareLink').hidden = false;
     el('savedLink').value = location.href;
+    el('savedLink').focus();
     el('savedLink').select();
   };
 
@@ -602,16 +624,15 @@
     label('orbitName', definition.name);
     label('orbitHint', definition.story);
     label('orbitPlay', playing ? text.pause : text.play);
-    label('compactPlay',playing ? text.pause : text.play);
-    el('compactPlay').disabled = blocked;
     el('orbitPlay').disabled = blocked;
     el('orbitStep').disabled = blocked;
-    label('renderMode', view3d ? text.webgl : failed3d ? text.no3d : text.flat);
-    el('switchView').setAttribute('aria-pressed',!!view3d);
+    label('renderMode', failed3d ? text.no3d : text.webgl);
+    el('glowControl').hidden = !view3d;
+    el('reverseNote').hidden = !collision.checked;
     el('reverse').disabled = collision.checked;
     el('reverse').setAttribute('aria-pressed',direction < 0);
     label('nudgeLabel',text[vector?.kind || 'position']);
-    setText(el('epsValue'),precise(eps));
+    el('lastNudge').parentNode.hidden = !vector;
     if (!vector) setText(el('lastNudge'),'0');
     if (el('savedLink').value !== location.href) el('shareLink').hidden = true;
     el('cameraEdge').hidden = el('orbitRotateRow').hidden = el('depthNote').hidden = !view3d;
@@ -840,7 +861,7 @@
   function makeEditor() {
     for (let i = 0; i < 3; i++) {
       const chip = document.createElement('button'), button = document.createElement('button');
-      chip.className = 'three-control';
+      chip.type = 'button';
       chip.onclick = () => { selected = i; vector = null; setEditorValues(); stage.focus({preventScroll:true}); };
       chip.style.setProperty('--body-color', colors[i]);
       button.style.setProperty('--body-color', colors[i]);
@@ -879,7 +900,9 @@
         } else if (i === fields.length - 1) {
           start.radii[selected] = value;
         } else {
+          const initial = start.s.slice();
           start.s[selected * 6 + i - 1] = value;
+          measureNudge(initial, i < 4 ? 'position' : 'velocity', start.s);
         }
         const display = precise(i === 0 ? start.masses[selected] : value);
         output.textContent = display;
@@ -1086,7 +1109,7 @@
     lastFallback = 0;
     cancelAnimationFrame(flatFrame);
     flatFrame = 0;
-    const awake = visible && !document.hidden;
+    const awake = visible && !document.hidden && (!!view3d || failed3d);
     if (webglView) webglView.active(awake && !!view3d);
     if (!view3d && awake) flatFrame = requestAnimationFrame(drawFallback);
   }
@@ -1105,12 +1128,12 @@
       if (start) refresh();
     },
     setupDrag,
-    canRotate: () => rotate.checked && !editor.open && visible && !document.hidden,
+    canRotate: () => rotate.checked && !editing && !editor.open && visible && !document.hidden,
     picture: () => start ? picture() : null,
     tick
   };
 
-  ThreeBodyLesson.registerNarration(Object.values(copy));
+  ThreeBodyLesson.registerNarration([...Object.values(text), ...fields, ...genericNames, ...solarNames, ...jupiterNames, L('L4', 'L4'), L('L5', 'L5')]);
   Lab.ready(() => {
     buildGallery();
     makeEditor();
@@ -1154,27 +1177,6 @@
     drawElements();
   });
 
-  const glow = el('orbitGlow');
-  try {
-    const saved = localStorage.getItem('threeBodyGlow');
-    if (saved !== null) glow.value = saved;
-  } catch {}
-  setText(el('glowText'),glow.value+'%');
-  glow.oninput = () => {
-    dirty = true;
-    setText(el('glowText'),glow.value+'%');
-    try { localStorage.setItem('threeBodyGlow',glow.value); } catch {}
-  };
-  el('switchView').onclick = async function () {
-    if (view3d) { ThreeBodySandbox.use3d(null); return; }
-    if (webglView && !failed3d) { ThreeBodySandbox.use3d(webglView); return; }
-    this.disabled = true;
-    try {
-      if (!document.createElement('canvas').getContext('webgl2')) throw Error();
-      await import('./view-3d.js');
-    } catch { ThreeBodySandbox.use3d(null,true); }
-    finally { this.disabled = false; }
-  };
   el('reverse').onclick = () => {
     if (collision.checked || editing) return;
     // Turn at an accepted step so interpolation cannot inject energy.
@@ -1184,7 +1186,6 @@
     vector = null;
     restart(true,{state:last.state.slice(), ghost:ghost && last.ghost.slice()});
   };
-  el('replay').onclick = () => choose(key,experiment,!reduced.matches);
   el('challenge').onclick = () => {
     choose('equalTriangle','',false);
     selected = 2; setEditorValues(); editor.open = true; goToLab();
@@ -1196,7 +1197,6 @@
     if (!playing) updateReadouts(performance.now());
     refresh();
   };
-  el('compactPlay').onclick = () => el('orbitPlay').click();
   // A snapshot is always live. It is never part of the recording inventory.
   el('readMetrics').onclick = () => {
     const metrics = document.querySelector('.orbit-metrics').cloneNode(true);
@@ -1210,7 +1210,7 @@
     finishStep(performance.now());
     refresh();
   };
-  el('orbitReset').onclick = () => restart();
+  el('orbitReset').onclick = () => { vector = null; restart(); };
   el('restorePreset').onclick = () => { choose(key, experiment, false, collision.checked); };
   el('cameraHome').onclick = () => { span = defaultSpan(); home(); };
   el('cameraFit').onclick = fitBodies;
@@ -1231,7 +1231,7 @@
     if (control === special && special.checked) follow.value = '';
     span = defaultSpan();
     clearTrails();
-    home();
+    if (follow.value) fitBodies(); else home();
     refresh();
     updateReadouts(performance.now());
   };
