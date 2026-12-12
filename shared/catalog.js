@@ -66,7 +66,8 @@ window.LAB_CATALOG = [
    {id:'stickleback-armor-records', std:'人教八下 生物的进化：环境、遗传变异与种群变化', en:'Fish Armor Across Three Decades', zh:'三十年间，鱼的骨甲怎样变了？', d:{en:'Recognize armor categories on illustrated fish; distinguish a sample percentage from a count.',zh:'三十年间，鱼的骨甲怎样变了？'}},
    {id:'whale-fossil-trait-timeline', std:'人教八下 生物的进化：化石证据和生物演化', en:'The Fossils Between Land and Sea', zh:'从陆地到海洋：古鲸化石的证据', d:{en:'Place selected fossil specimens in broad age ranges; compare a few preserved traits across time.',zh:'从陆地到海洋：古鲸化石的证据'}},
    {id:'kingdom-model-revisions', std:'人教七上 多种多样的生物与分类；历史模型拓展', en:'When a Mushroom Changed Groups', zh:'蘑菇为什么换了类群？', d:{en:'Identify the historical criteria for grouping familiar organisms; locate the fungus problem in a two-kingdom model.',zh:'蘑菇为什么换了类群？'}},
-   {id:'meadow-carbon-energy-budget', std:'人教八上 生态系统：物质循环和能量流动', en:'One Meadow, Two Ledgers', zh:'同一片草地，两本账', d:{en:'Follow carbon from air into a producer and across a food chain; track carbon through waste and decomposition.',zh:'同一片草地，两本账'}}
+   {id:'meadow-carbon-energy-budget', std:'人教八上 生态系统：物质循环和能量流动', en:'One Meadow, Two Ledgers', zh:'同一片草地，两本账', d:{en:'Follow carbon from air into a producer and across a food chain; track carbon through waste and decomposition.',zh:'同一片草地，两本账'}},
+   {id:'selection-evidence-comparison', std:'人教八下 遗传和变异、生物的进化：选择与可遗传性状', en:'Two Paths to Earlier Flowers', zh:'花开得更早的两条路径', d:{en:'Define time to first flower; describe the breeder’s explicit selection criterion.',zh:'花开得更早的两条路径'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -189,7 +190,8 @@ window.LAB_CATALOG = [
    {id:'circuit-open-fault-evidence', std:'人教九年级 第15–17章 电流、电压、电阻：用虚拟电表解释断路', en:'Find the Open Path in a Dark Circuit', zh:'灯不亮，断点藏在哪里', d:{en:'Read a known-good branch before testing a fault; distinguish an open path from a weak simulated source.',zh:'灯不亮，断点藏在哪里'}},
    {id:'spring-layout-stiffness', std:'人教八下 力：弹力和弹簧测力计；组合弹簧拓展', en:'Same Springs, Different Stretch', zh:'同样两根弹簧，不同的伸长', d:{en:'Read extension relative to the unloaded length; measure the force per unit extension of one spring.',zh:'同样两根弹簧，不同的伸长'}},
    {id:'sliding-friction-fair-test', std:'人教八下 运动和力：滑动摩擦力；2022物理课标4.2.2学生必做实验', en:'The Sled That Pulls Back', zh:'拖动木块，测出滑动摩擦力', d:{en:'Separate the starting peak from the sliding plateau; identify steady speed from equal time marks.',zh:'拖动木块，测出滑动摩擦力'}},
-   {id:'reflection-coplanarity-lab', std:'人教八上 光现象：光的反射；2022物理课标4.2.6学生必做实验', en:'The Ray That Vanishes from the Screen', zh:'从光屏上消失的反射光', d:{en:'Locate the incident point and its normal; measure both angles from the normal.',zh:'从光屏上消失的反射光'}}
+   {id:'reflection-coplanarity-lab', std:'人教八上 光现象：光的反射；2022物理课标4.2.6学生必做实验', en:'The Ray That Vanishes from the Screen', zh:'从光屏上消失的反射光', d:{en:'Locate the incident point and its normal; measure both angles from the normal.',zh:'从光屏上消失的反射光'}},
+   {id:'calorimeter-cup-correction', std:'人教九上 内能与比热容：混合实验、热平衡和量热器修正拓展', en:'The Cup Takes Some of the Heat', zh:'杯子也分走了一些热量', d:{en:'Identify the initial temperature of the cup; follow energy into water and cup.',zh:'杯子也分走了一些热量'}}
  ]},
  { id:'chemistry', icon:'⚗️', color:'#c23b7a', en:'Chemistry', zh:'化学',
    blurb:{en:'Atoms, the periodic table, states of matter and chemical reactions.',zh:'原子、元素周期表、物质状态与化学反应。'},
@@ -225,7 +227,9 @@ window.LAB_CATALOG = [
    {id:'ink-chromatography-evidence', std:'人教九上 第1、4单元 科学探究、混合物分离；纸色谱为拓展', en:'Open Up the Colors Inside Black Ink', zh:'把黑墨水里的颜色分开看', d:{en:'Label the origin, dye bands and solvent front; explain that dyes spend different amounts of time moving with the solvent.',zh:'把黑墨水里的颜色分开看'}},
    {id:'local-air-particle-data', std:'人教九上 第2单元 空气和氧气：空气质量监测的跨学科实践', en:'Follow a Day of Fine-Particle Readings', zh:'追踪一天里的细颗粒物读数', d:{en:'Explain what the size category PM2.5 includes; read concentration and units separately from aqi.',zh:'追踪一天里的细颗粒物读数'}},
    {id:'limiting-reagent-particle-ledger', std:'人教九上 化学方程式：定量反应与质量守恒；双反应物进阶应用', en:'Which Ingredient Runs Out First?', zh:'哪种反应物先用完？', d:{en:'Read the mole or particle ratio represented by coefficients; find complete reaction groups.',zh:'哪种反应物先用完？'}},
-   {id:'salt-solution-target-mass-lab', std:'人教九下 溶液：一定溶质质量分数的氯化钠溶液的配制；2022化学课标附录4学生必做实验', en:'A Label That Says Exactly Five Percent', zh:'配出一瓶标明百分之五的盐水', d:{en:'Interpret a mass-percent label; calculate solute and water from target total mass.',zh:'配出一瓶标明百分之五的盐水'}}
+   {id:'salt-solution-target-mass-lab', std:'人教九下 溶液：一定溶质质量分数的氯化钠溶液的配制；2022化学课标附录4学生必做实验', en:'A Label That Says Exactly Five Percent', zh:'配出一瓶标明百分之五的盐水', d:{en:'Interpret a mass-percent label; calculate solute and water from target total mass.',zh:'配出一瓶标明百分之五的盐水'}},
+   {id:'surface-area-gas-rate', std:'人教九上 碳和碳的氧化物：二氧化碳实验与反应速率的变量控制', en:'Same Mass, Different Bubble Speed', zh:'质量相同，冒泡快慢不同', d:{en:'Hold reactant masses and temperature constant; compare exposed area at fixed solid mass.',zh:'质量相同，冒泡快慢不同'}},
+   {id:'precipitate-ion-ledger', std:'人教九下 盐和化肥：复分解与沉淀；净离子表示为拓展', en:'The Ions That Stay in the Water', zh:'哪些离子还留在水里', d:{en:'Read the ions initially present; distinguish dissolved ions and solid product.',zh:'哪些离子还留在水里'}}
  ]},
  { id:'math', icon:'📐', color:'#3b6fd6', en:'Math', zh:'数学',
    blurb:{en:'Animated, intuition-first explanations of every middle-school math topic (Georgia K-12 Mathematics Standards, 2021).',zh:'用动画讲清每个初中数学知识点背后的“为什么”。'},
@@ -314,7 +318,8 @@ window.LAB_CATALOG = [
    {id:'integer-system-feasibility', std:'人教七下 二元一次方程组：数量约束与应用', en:'The Intersection Between Two Dots', zh:'交点落在两个整点之间', d:{en:'Model two exact constraints with linear equations; identify the intersection with rational coordinates.',zh:'交点落在两个整点之间'}},
    {id:'equal-capacity-dimensions', std:'人教八上立方根与实数；圆柱、圆锥和球的体积应用拓展', en:'Different Shapes, Exactly the Same Capacity', zh:'不同的容器，相同的容量', d:{en:'Relate the radius and volume of a sphere; use a cube root to recover a physical radius.',zh:'不同的容器，相同的容量'}},
    {id:'graph-intersection-precision', std:'人教七下 二元一次方程组的解法；八下 一次函数与方程组', en:'A Crossing Hidden Between Grid Lines', zh:'藏在方格线之间的交点', d:{en:'Distinguish a visual estimate from an exact solution; bracket a crossing.',zh:'藏在方格线之间的交点'}},
-   {id:'outlier-boxplot-choices', std:'人教八下 数据的分析：平均数、中位数；四分位与箱线图为拓展', en:'The Dot That Pulls the Mean', zh:'一个数据点怎样拉动平均数', d:{en:'Read a five-number summary; trace the effect of an extreme observation.',zh:'一个数据点怎样拉动平均数'}}
+   {id:'outlier-boxplot-choices', std:'人教八下 数据的分析：平均数、中位数；四分位与箱线图为拓展', en:'The Dot That Pulls the Mean', zh:'一个数据点怎样拉动平均数', d:{en:'Read a five-number summary; trace the effect of an extreme observation.',zh:'一个数据点怎样拉动平均数'}},
+   {id:'truncated-vessel-volume-gauge', std:'人教九上 相似三角形；圆锥体积与组合体拓展', en:'Mark Equal Volumes on a Tapered Vessel', zh:'给圆台容器画出等体积刻度', d:{en:'Reconstruct the virtual cone tip from similar triangles; distinguish actual depth from height measured from the tip.',zh:'给圆台容器画出等体积刻度'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
