@@ -383,7 +383,9 @@ window.LAB_CATALOG = [
    {id:'festival-historical-records', std:'统编七下 宋元时期的都市和文化；明清物质文化延伸', en:'Two Cities Under a Mid-Autumn Moon', zh:'两座城的中秋月', d:{en:'Place two urban records and one later object in time; identify a practice each source supports.',zh:'两座城的中秋月'}},
    {id:'han-postal-slip-records', std:'统编七上 秦汉时期：丝绸之路与中外交流；出土文书证据拓展', en:'A Letter on the Han Relay Road', zh:'沿着汉简追踪一封驿路书信', d:{en:'Identify a wooden slip as a record; read a supplied modern-language gloss.',zh:'沿着汉简追踪一封驿路书信'}},
    {id:'northeast-black-soil-transect', std:'人教地理八下 东北三省；八上 土地资源', en:'Follow Rain Down a Black-Soil Field', zh:'追踪东北黑土农田里的雨水', d:{en:'Locate the Northeast black-soil belt; identify a gully in two dated images.',zh:'追踪东北黑土农田里的雨水'}},
-   {id:'sanjiangyuan-headwater-divides', std:'人教地理八下 第十章第二节 三江源地区', en:'Three Rivers Leave One High Plateau', zh:'在青藏高原找出三江源的分水岭', d:{en:'Locate three major river headwaters; delineate a drainage divide from contours.',zh:'在青藏高原找出三江源的分水岭'}}
+   {id:'sanjiangyuan-headwater-divides', std:'人教地理八下 第十章第二节 三江源地区', en:'Three Rivers Leave One High Plateau', zh:'在青藏高原找出三江源的分水岭', d:{en:'Locate three major river headwaters; delineate a drainage divide from contours.',zh:'在青藏高原找出三江源的分水岭'}},
+   {id:'tarim-oasis-water-paths', std:'人教地理八下 第九章第二节 塔里木盆地', en:'Follow Water to the Edge of the Taklamakan', zh:'追踪塔里木盆地边缘的绿洲水路', d:{en:'Locate the Tarim Basin and basin rim; recognize mountain relief and low arid interior.',zh:'追踪塔里木盆地边缘的绿洲水路'}},
+   {id:'jingzhang-switchback-archive', std:'统编中国历史八上 U2 近代化线索；人教地理八上 第四章交通运输', en:'The Railway That Changed Ends on a Hill', zh:'从青龙桥老照片读懂京张折返线', d:{en:'Place the line and 1909 opening in sequence; read a dated station photograph.',zh:'从青龙桥老照片读懂京张折返线'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -618,7 +620,10 @@ window.LAB_CATALOG = [
    {id:'yw-well-rumor-relay', std:'七上 U6 寓言四则，《穿井得一人》', en:'How a Well Gained a Person', zh:'一口井怎样“得一人”', d:{en:'Read the full textbook text in sense groups; gloss 穿、溉汲、国人 and two uses of 闻.',zh:'一口井怎样“得一人”'}},
    {id:'yw-chengtian-moonlight-reveal', std:'八上 U3 山水文，《记承天寺夜游》', en:'When Moonlight Looks Like Water', zh:'月光怎样让庭院看起来像一池水', d:{en:'Read the complete textbook text aloud by sense group; explain 户、念、相与、盖 and 耳.',zh:'月光怎样让庭院看起来像一池水'}},
    {id:'yw-geese-observation-to-inference', std:'七上 U5 活动·探究，《大雁归来》', en:'What the Returning Geese Let Us Know', zh:'从归雁的声音读出观察与推断', d:{en:'Trace the season and place of an observation; separate observed action from interpretation.',zh:'从归雁的声音读出观察与推断'}},
-   {id:'yw-jane-eyre-voice-across-chapters', std:'九上 U4 整本书阅读，《简·爱》', en:'Follow Jane’s Voice Through Three Rooms', zh:'在三个场景里听出简·爱的声音', d:{en:'Locate three scenes in the complete novel; separate narrated speech from remembered thought.',zh:'在三个场景里听出简·爱的声音'}}
+   {id:'yw-jane-eyre-voice-across-chapters', std:'九上 U4 整本书阅读，《简·爱》', en:'Follow Jane’s Voice Through Three Rooms', zh:'在三个场景里听出简·爱的声音', d:{en:'Locate three scenes in the complete novel; separate narrated speech from remembered thought.',zh:'在三个场景里听出简·爱的声音'}},
+   {id:'yw-west-lake-narrator-distance', std:'九上 U3 山水文，《湖心亭看雪》', en:'Who Is Alone on the Snowy Lake?', zh:'雪夜西湖里的“独”与“痴”', d:{en:'Read the full short textbook text by phrase; explain 更定、毳衣、沆砀 and 芥.',zh:'雪夜西湖里的“独”与“痴”'}},
+   {id:'yw-dawn-blossoms-double-time', std:'七上 U3 整本书阅读，《朝花夕拾》', en:'Read a Childhood Memory in Two Times', zh:'在《朝花夕拾》里分清记忆与回望', d:{en:'Locate three essays in the collection; distinguish childhood event from adult recollection.',zh:'在《朝花夕拾》里分清记忆与回望'}},
+   {id:'yw-eyes-delayed-reveal', std:'七下 U6 活动·探究，科幻阅读《带上她的眼睛》', en:'Reread the Clues Through Her Eyes', zh:'揭晓之后，重读《带上她的眼睛》', d:{en:'Explain the literal and figurative roles of the glasses; restrict first-pass claims to what the narrator knows.',zh:'揭晓之后，重读《带上她的眼睛》'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
