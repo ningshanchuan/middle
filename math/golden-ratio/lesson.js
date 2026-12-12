@@ -665,19 +665,7 @@
     all('main [data-nav-zh]').forEach(el => copy.push(pair(el.dataset.nav, el.dataset.navZh)));
     copy.push(...Object.values(gardenMessages), ...Object.values(traceMessages), traceOff, growCopy, stopCopy,
       numberCopy('135°'), numberCopy('144°'), rabbitSeriesLabel, Lab.UI.right, Lab.UI.nextQ, Lab.UI.again);
-    for (let t = 1300; t <= 1450; t++) copy.push(turnText(t / 10), turnSpeech(t / 10));
-    for (let p = 0; p <= 100; p++) copy.push(frameCopy(p), frameSpeech(p));
-    for (let t = 180; t <= 360; t++) {
-      const small = t / 2;
-      copy.push(turnText(small), turnText(360 - small), turnSpeech(small), pizzaRatios(small));
-    }
     copy.push(rabbitCount(0), numberCopy(1), numberCopy(2), numberCopy(12), numberCopy('φ'));
-    fib.forEach((n, i) => {
-      const month = i + 1;
-      copy.push(rabbitCount(n), numberCopy(n), monthCopy(month), ratioCopy(month), rabbitSum(month), progressCopy(month, fib.length));
-      if (i < fib.length - 1 && n > iconLimit) copy.push(rabbitExtra(n - iconLimit));
-    });
-    for (let cut = 0; cut <= cutLimit; cut++) copy.push(paperFacts(cut), paperSpeech(cut), progressCopy(cut, cutLimit));
     for (const photo of Object.values(photos)) {
       copy.push(photo.alt, photo.caption, photo.name, ...photo.counts, ...photo.notes);
     }

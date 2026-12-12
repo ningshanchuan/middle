@@ -67,7 +67,7 @@
   };
   const degree = Array.from({length:13}, (_,i) => {
     const angle=i*10-60;
-    return angle===0 ? text('Straight ahead','正前方') : text(
+    return angle===0 ? text('Straight ahead','正前方') : pair(
       Math.abs(angle)+'° '+(angle<0 ? 'left' : 'right'),
       '向'+(angle<0 ? '左' : '右')+Math.abs(angle)+' 度'
     );
@@ -303,11 +303,11 @@
     pause:text('Pause replay','暂停回放'),
     replay:text('Play crossing','播放路口模拟')
   };
-  const margins=[1,2,3,4].map(n=>text(n+' m',n+' 米'));
-  const replayValues=Array.from({length:21},(_,i)=>text(i*5+'%',i*5+'%'));
+  const margins=[1,2,3,4].map(n=>pair(n+' m',n+' 米'));
+  const replayValues=Array.from({length:21},(_,i)=>pair(i*5+'%',i*5+'%'));
   const meterValues=Array.from({length:81},(_,i)=>{
     const shown=(i/10).toFixed(1);
-    return text('Closest gap: '+shown+' m','最小空隙：'+shown+' 米');
+    return pair('Closest gap: '+shown+' m','最小空隙：'+shown+' 米');
   });
   const junction=canvas('#junctionCanvas');
   const replaySlider=$('#junctionTime');

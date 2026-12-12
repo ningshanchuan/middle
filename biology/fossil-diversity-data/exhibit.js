@@ -705,7 +705,7 @@
     ...[...new Set(Object.values(ranges).flatMap(range => [0, range.richTop / 2, range.richTop, ...range.ticks]))]
       .map(n => o(String(n), String(n))),
     ...['0%', '20%', '40%', '60%', '←', '→'].map(text => o(text, text)),
-    ...bins.flatMap((_, i) => Object.values(intervalTexts(i))),
+    labels.before, labels.after, labels.first, labels.last, labels.noIntensity,
     ...samples.flatMap((_, i) => [tileLabel(i, true), tileLabel(i, false), o(String(i + 1), String(i + 1))]),
     ...Array.from({ length: samples.length + 1 }, (_, n) => [
       format(labels.tally, tally(n)), format(labels.overlay, tally(n)), format(labels.effort, { n }), o(`${n} / 6`, `${n} / 6`)

@@ -1042,16 +1042,11 @@
       ...cornerNames.map(landing),
       ...orderExamples.map(([a, b]) => comparisonCopy(a, b)),
       ...patternModes, ...patternTurns, slideCopy, patternWatching, patternBetween,
-      ...Array.from({length: 21}, (_, value) => repeats(value / 20)),
       ...[1, 2, 4, 8].flatMap(count => [copyCount(count), join(copyCount(count), patternEdit)]),
       ...motifs.flatMap(item => [item.name, item.note]),
       ...puzzlePrompts, puzzleSolved, illegalSlide,
       parityWord(true), parityWord(false), emptySlot, mediaOpen, mediaSource, videoSource, mediaRecovery,
       ...goal.filter(Boolean).flatMap(tile => [words(String(tile), String(tile)), puzzleMove(tile), tileName(tile, true), tileName(tile, false)]),
-      ...Array.from({length: 106}, (_, n) => inversionCount(n)),
-      ...Array.from({length: 109}, (_, n) => sumCount(n + 1)),
-      ...[1, 2, 3, 4].map(blankCount),
-      ...Array.from({length: 65}, (_, count) => tableProgress(count)),
       ...quiz.map(item => quizFeedback(item, false)), quizPositive, Lab.UI.again, Lab.UI.nextQ
     ];
     for (const shape of shapes) {
@@ -1059,19 +1054,9 @@
       reading.push(shape.name, shape.count, turnButton(n));
       for (const move of listMoves(n)) {
         reading.push(moveLabel(move, n), machineState(move, n));
-        if (move.turn === 0 || move.turn === 1) {
-          for (let step = 1; step <= 8; step++) reading.push(historyStep(step, move, n));
-        }
       }
-      for (let step = 0; step <= 6; step++) reading.push(scrubCopy(n, step * 60 / n));
     }
     for (const move of squareMoves) reading.push(pointText(move));
-    for (let first = 0; first < 8; first++) {
-      for (let second = 0; second < 8; second++) {
-        const outcome = product(first, second);
-        reading.push(tableCellCopy(first, second), tableCellCopy(first, second, outcome), pairCopy(first, second, outcome), pairPlan(first, second));
-      }
-    }
     const format = (copy, fields) => words(
       copy.en.replace(/\{(\w+)\}/g, (_, key) => fields[key]),
       copy.zh.replace(/\{(\w+)\}/g, (_, key) => fields[key]));

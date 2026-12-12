@@ -47,14 +47,21 @@ function ribbonFit(a,b,c,d) {
     $('chMsg').className='result '+(success?'good':'bad');
   };
 
-  // Each string is also a separate reader clip. The same generator supplies hidden cases.
+  const shortFits=['No complete strip fits.','One complete strip fits.'];
+  const flush=()=>L('The last seam is flush. No ribbon remains.','最后一道切口正好落在末端，没有余料。');
+  const divisorOne=()=>L('The divisor becomes 1.','除数变成 1。');
+  const check=()=>L('Check with multiplication.','用乘法验算。');
+  const comparisons=()=>[
+    L('One strip is longer than the ribbon. The quotient is less than one.','一段比整条彩带长，商小于 1。'),
+    L('The two lengths match. The quotient is one.','两个长度相同，商等于 1。'),
+    L('The ribbon is longer than one strip. The quotient exceeds one.','整条彩带比一段长，商大于 1。')
+  ];
   function lines(m) {
     const {T,W,q,r,den,a,b,c,d}=m;
     const A=fmt(a,b),U=fmt(c,d),Q=fmt(T,W),R=fmt(r,den),P=fmt(r,W);
-    const fit=L(q===0?'No complete strip fits.':q===1?'One complete strip fits.':q+' complete strips fit.','能剪出 '+q+' 整段。');
-    const tail=r?L('The scrap measures '+R+' m and fills '+P+' of one strip.','余下 '+R+' 米，正好是 '+P+' 段。'):L('The last seam is flush. No ribbon remains.','最后一道切口正好落在末端，没有余料。');
-    const compare=T<W?L('One strip is longer than the ribbon. The quotient is less than one.','一段比整条彩带长，商小于 1。'):
-      T===W?L('The two lengths match. The quotient is one.','两个长度相同，商等于 1。'):L('The ribbon is longer than one strip. The quotient exceeds one.','整条彩带比一段长，商大于 1。');
+    const fit=L(shortFits[q]??q+' complete strips fit.','能剪出 '+q+' 整段。');
+    const tail=r?L('The scrap measures '+R+' m and fills '+P+' of one strip.','余下 '+R+' 米，正好是 '+P+' 段。'):flush();
+    const compare=comparisons()[T<W?0:T===W?1:2];
     return {
       reading:[fit,tail],
       caption:[L('Blue shows '+A+' m of ribbon.','蓝条表示 '+A+' 米彩带。'),L('Each gold frame measures '+U+' m.','每个金框长 '+U+' 米。')],
@@ -62,7 +69,7 @@ function ribbonFit(a,b,c,d) {
       fMsg:[compare],
       fOut:[L('Your ribbon measures '+A+' m.','你的彩带长 '+A+' 米。'),L('With strips of '+U+' m,','每段长 '+U+' 米，'),L('the total fit is '+Q+'.','共计 '+Q+' 段。')],
       whyOut:[L('Multiply both lengths by '+d+'/'+c+'.','只看长度，两数都乘 '+d+'/'+c+'。'),
-        L('The divisor becomes 1.','除数变成 1。'),L('The result is '+Q+'.','结果为 '+Q+'。')]
+        divisorOne(),L('The result is '+Q+'.','结果为 '+Q+'。')]
     };
   }
   function sayNumber(value){
@@ -86,7 +93,7 @@ function ribbonFit(a,b,c,d) {
   const signed=(n,value)=>n<0?'(−'+value+')':value;
   function equations(m,x,y) {
     const A=signed(x,fmt(m.a,m.b)),U=signed(y,fmt(m.c,m.d)),Q=signed(x*y,fmt(m.T,m.W));
-    return {fFacts:[A+' ÷ '+U+' = '+Q],chkOut:[L('Check with multiplication.','用乘法验算。'),Q+' × '+U+' = '+A]};
+    return {fFacts:[A+' ÷ '+U+' = '+Q],chkOut:[check(),Q+' × '+U+' = '+A]};
   }
   function clips(id,parts){
     if(id==='common'||id==='flip'){
@@ -107,6 +114,7 @@ function ribbonFit(a,b,c,d) {
   function writeLines(obj){
     for(const [id,parts] of Object.entries(obj)){
       set(id,parts.join(L(' ','')));
+      $(id).dataset.readLive='';
       $(id).dataset.readPara=JSON.stringify(clips(id,parts));
     }
   }
@@ -445,17 +453,13 @@ function ribbonFit(a,b,c,d) {
   update();replay();
 
   Lab.readAll(()=>{
-    const texts=new Set([...formulas(),...feedback(),...challenges.map(c=>L(...c)),...Array.from({length:5},(_,i)=>measureText(i))]);
+    const texts=new Set([...formulas(),...feedback(),...challenges.map(c=>L(...c)),measureText(0)]);
     for(const p of document.querySelectorAll('main [data-zh]:is(p,h1,h2,h3,summary),#lengths summary span')){
       if(!p.classList.contains('math'))texts.add(L(p.dataset.en,p.dataset.zh));
     }
     texts.add(L('Trace the last seam to the edge.','看看最后一道切口与末端重合的地方。'));
-    const collect=obj=>Object.entries(obj).forEach(([id,parts])=>clips(id,parts).forEach(t=>texts.add(t)));
-    for(let a=1;a<=12;a++)for(let b=1;b<=8;b++)for(let c=1;c<=8;c++)for(let d=1;d<=8;d++){
-      const m=ribbonFit(a,b,c,d);
-      collect(lines(m));collect(numeric(m));
-      for(const x of [1,-1])for(const y of [1,-1])collect(equations(m,x,y));
-    }
+    for(const text of [...comparisons(),flush(),divisorOne(),check()])texts.add(text);
+    if(Lab.lang==='en')shortFits.forEach(text=>texts.add(text));
     return [...texts].map(text=>[text,Lab.lang]);
   });
 })();

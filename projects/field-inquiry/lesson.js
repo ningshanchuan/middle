@@ -545,10 +545,6 @@
     Lab.onLang(render);
   }
 
-  const modeledRows = Object.keys(sites).flatMap(key => hours.map(hour => getRow(key, hour)));
-  const rounds = ['B', 'C'].flatMap(shade => ['A', 'D'].flatMap(sun => hours.flatMap(shadeHour =>
-    hours.map(sunHour => compare({ shade, sun, shadeHour, sunHour }))
-  )));
   const reportPlotLabel = row => {
     const reading = valuesLabel(row.values);
     return text(reading.en + ' °C · Mean ' + row.mean + ' °C', reading.zh + ' ℃ · 平均 ' + row.mean + ' ℃');
@@ -557,15 +553,7 @@
     lessonTitle, breadcrumb, Lab.UI.home, ...Object.values(speechText), ...navLabels.map(([, label]) => label),
     ...hours.map(clockLabel), splitClocks, ...roundNotes, ...emptyRecords,
     ...reportFocus.map(item => item.name), ...noiseSamples.map((_, i) => noiseWindow(i + 1)), ...noiseSamples.flat().map(decibels),
-    ...Object.values(instruments).flatMap(Object.values),
-    ...modeledRows.flatMap(row => [plotLabel(row), pinLabel(row), valuesLabel(row.values), bare(row.mean), degrees(row.mean), reportPlotLabel(row)]),
-    ...rounds.flatMap(round => [
-      degrees(round.gap), savedLine(round, true), savedLine(round, false),
-      ...(round.comparable ? [
-        ...Object.values(reportCopy(round, simulationExample)),
-        ...Object.values(reportCopy(round, recordedExample))
-      ] : [])
-    ])
+    ...Object.values(instruments).flatMap(Object.values)
   ];
 
   const inventory = copy => Array.from(new Map(copy.flatMap(localized =>

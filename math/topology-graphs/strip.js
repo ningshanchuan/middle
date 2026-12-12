@@ -25,10 +25,6 @@
     pause: pair('Pause the ant', '暂停蚂蚁'),
     play: pair('Play the ant’s walk', '播放蚂蚁行走'),
   };
-  for (let i = 0; i <= 200; i++) {
-    const laps = (i / 100).toFixed(2);
-    pair(laps, laps);
-  }
 
   function point(theta, lateral, lift = 0) {
     const across = lateral * .35;

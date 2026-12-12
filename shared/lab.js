@@ -838,7 +838,8 @@
         if (ancestor && ancestor !== root) blocks.unshift(ancestor);
         if (root.matches?.(selector)) blocks.unshift(root);
         for (const el of blocks){
-          if (el.closest(NO) || !vis(el)) continue;
+          // Live readouts still use the on-demand reader, but have no recording inventory.
+          if (el.closest(NO + ',[data-read-live]') || !vis(el)) continue;
           const u = getUnits(el); if (!u) continue;
           const sty = el.closest('[data-read-style]') || (selector === PARA && el.querySelector('[data-read-style]'));
           const meta = sty ? { style: sty.dataset.readStyle, work: sty.dataset.work || undefined } : null;

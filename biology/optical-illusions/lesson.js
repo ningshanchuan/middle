@@ -462,10 +462,7 @@
     Lab.UI.right, Lab.UI.nextQ, Lab.UI.again,
     Array.from({length:quiz.length}, (_, i) => quizCounter(Lab.UI.q, 'n', i + 1)),
     Array.from({length:quiz.length + 1}, (_, i) => quizCounter(Lab.UI.done, 's', i)),
-    Array.from({length:exhibits.length}, (_, i) => progress(i)),
-    Array.from({length:105}, (_, i) => [units(i + 96), lineLog(i + 96)]),
-    Array.from({length:91}, (_, i) => units(3 * (i + 10))),
-    Array.from({length:101}, (_, i) => percent(i))];
+    Array.from({length:exhibits.length}, (_, i) => progress(i))];
   function readingRows(input) {
     if (!input || typeof input !== 'object') return [];
     if ('en' in input && 'zh' in input) return [[input.en, 'en'], [input.zh, 'zh']];

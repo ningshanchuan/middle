@@ -144,10 +144,6 @@
     $$('[data-run]').forEach(button => button.addEventListener('click', () => run(Number(button.dataset.run), true)));
     run(batchSizes[0], false);
     Lab.onLang(() => { renderRound(); renderTrials(); });
-    Lab.readAll(() => {
-      const results = trialText();
-      return speechRows([...results, join(roundHeading(trials), ...results.slice(2))]);
-    });
     Lab.registerPool(() => speechRows(doors.flatMap((_, i) => doorCaptions
       .map(label => bilingual(doorNames[i].en + ' · ' + label.en, doorNames[i].zh + ' · ' + label.zh)))));
   }
@@ -354,7 +350,6 @@
     blue: bilingual('Blue leads overall. Amber leads at both distances.', '蓝队总成绩领先。琥珀队近投和远投都领先。'),
     tie: bilingual('★ A tie overall. Amber still leads at both distances.', '★ 总成绩打平。琥珀队近投和远投依然领先。')
   };
-  const teamMixes = Array.from({ length: 9 }, (_, i) => 10 * (i + 1));
   const teamRates = (near, distance) => {
     const amberShots = distance === distances[0] ? near : 100 - near;
     return [amberShots, 100 - amberShots].map((shots, team) => {
@@ -697,24 +692,7 @@
       mediaLabels.watch, mediaLabels.fallback, ...Object.values(quizLabels),
       ...[0, 4, 8, 12, 16, 18, 23, 32, 50, 60, 64, '0%', '50%', '100%', '50/100', '70/100'].map(both)
     ];
-    for (let n = 0; n <= roomLimit; n++) states.push(both(n), birthdayBanner(n), birthdayPairs(n), birthdayChance(n));
-    for (let i = 0; i <= 64; i++) states.push(raceTime(i / 8), raceNote(i / 8));
-    for (const near of teamMixes) {
-      const totals = [0, 0];
-      states.push(both(near + '%'));
-      for (const distance of distances) {
-        teamRates(near, distance).forEach((result, team) => {
-          states.push(shotCell(result), both(result.made + '/' + result.shots));
-          totals[team] += result.made;
-        });
-      }
-      totals.forEach(total => states.push(both(total + '%')));
-    }
     Lab.readAll(() => speechRows([...staticTexts, ...states]));
-    Lab.registerPool(() => speechRows(calendar.flatMap(date => [
-      date.spoken, both(date.tile),
-      bilingual(date.spoken.en + ' · ' + birthdayMessages.mark.en, date.spoken.zh + ' · ' + birthdayMessages.mark.zh)
-    ])));
     Lab.registerPool(() => speechRows([
       ...quiz.flatMap(item => [item.q, ...item.options, item.explain, quizReview(item.options[item.answer])]),
       ...quiz.map((_, i) => quizCounter(i + 1, quiz.length)),

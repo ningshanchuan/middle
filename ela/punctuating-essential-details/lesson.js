@@ -55,8 +55,8 @@
     voiceUnavailable: pair('English browser audio is unavailable here. You can read the sentence aloud.', '这里暂时无法播放浏览器英文语音。可以自己读一遍。'),
     voiceSettings: pair('Read-aloud voice', '朗读声音'),
     curriculum: pair(
-      'Georgia Grade 7 Advanced ELA · Unit 4 Generations · K-12.L.GC.1.49 and 7.L.GC.2.a · Chinese language arts transfer, grades 7–9',
-      '佐治亚州七年级进阶英语 · 第四单元“世代” · K-12.L.GC.1.49、7.L.GC.2.a · 语文第四学段标点与语义迁移'
+      'Georgia K-12.L.GC.1.49 and 7.L.GC.2.a · Commas and meaning · Chinese language arts transfer, grades 7–9',
+      '美国佐治亚州 K-12.L.GC.1.49、7.L.GC.2.a · 逗号与句意 · 语文第四学段标点与语义迁移'
     )
   };
   const studioClause = 'which hangs overhead';

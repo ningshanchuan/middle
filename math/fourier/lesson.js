@@ -1017,13 +1017,6 @@
     const readouts = [
       pair('Tallest bar.', '最高的柱。'),
       pair('Full screen', '全屏'), pair('Exit full screen', '退出全屏'),
-      ...values(MAX_HARMONIC, n => frequencyText(BASE_HZ * (n + 1))),
-      ...values(133, n => amplitudeText((n / 100).toFixed(2))),
-      ...values(32, n => circleText(n + 1)),
-      ...values(101, progressText),
-      ...values(101, n => pair(`${n}%`, `${n}%`)),
-      ...values(361, n => pair(`${n}°`, `${n}°`)),
-      ...values(32, n => pair(String(n + 1), String(n + 1))),
       ...['-1', '0', '0.00', '4.55', '9.09', '3.86', '5.23', '-90', '-70', '-50', '-30', '1000', '2000', '3000']
         .map(value => pair(value, value)),
       ...values(quiz.length, n => questionCount(n + 1)),

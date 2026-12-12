@@ -312,11 +312,11 @@ function countryPanel(f, lon, p){
     else look = T(`On the ${pn}, at about ${Math.abs(lat).toFixed(0)}° latitude, it looks about ${fac.toFixed(1)}× bigger than the same area at the equator.`, `在${pn}上,它位于纬度约 ${Math.abs(lat).toFixed(0)}° 处,看起来比赤道上同样大的地区大约大 ${fac.toFixed(1)} 倍。`);
     return `<span class="tag pline">${T('Country','国家/地区')} · ${Lab.L(GEO.CONT[GEO.polyCont(f, big, lon)])}</span>
       <h3><span class="dot" style="background:${flat && p !== 'peters' && fac > 1.6 ? '#e5484d' : '#2fb36d'}"></span>${GEO.cname(f.name)}</h3>
-      <div class="bigstat pline">${T('True area ≈ ','真实面积 ≈ ')}${fmtArea(area)}</div>
+      <div class="bigstat pline" data-read-live>${T('True area ≈ ','真实面积 ≈ ')}${fmtArea(area)}</div>
       <ul>
-        <li>${look}</li>
-        <li>${ga >= 1 ? T(`That is about ${ga.toFixed(ga < 10 ? 1 : 0)} times the size of the state of Georgia (USA).`, `大约是美国佐治亚州面积的 ${ga.toFixed(ga < 10 ? 1 : 0)} 倍。`) : T(`That is about ${(ga * 100).toFixed(0)}% of the size of the state of Georgia (USA).`, `大约是美国佐治亚州面积的 ${(ga * 100).toFixed(0)}%。`)}</li>
-        ${f.cont !== 'africa' && af > 1.05 ? `<li>${T(`Africa is about ${af.toFixed(af < 10 ? 1 : 0)} times bigger.`, `非洲大约是它的 ${af.toFixed(af < 10 ? 1 : 0)} 倍。`)}</li>` : ''}
+        <li${flat && p !== 'peters' ? ' data-read-live' : ''}>${look}</li>
+        <li data-read-live>${ga >= 1 ? T(`That is about ${ga.toFixed(ga < 10 ? 1 : 0)} times the size of the state of Georgia (USA).`, `大约是美国佐治亚州面积的 ${ga.toFixed(ga < 10 ? 1 : 0)} 倍。`) : T(`That is about ${(ga * 100).toFixed(0)}% of the size of the state of Georgia (USA).`, `大约是美国佐治亚州面积的 ${(ga * 100).toFixed(0)}%。`)}</li>
+        ${f.cont !== 'africa' && af > 1.05 ? `<li data-read-live>${T(`Africa is about ${af.toFixed(af < 10 ? 1 : 0)} times bigger.`, `非洲大约是它的 ${af.toFixed(af < 10 ? 1 : 0)} 倍。`)}</li>` : ''}
       </ul>
       <div class="memory"><b>${T('💡 Check with a globe','💡 用地球仪核对')}</b>${T('How big a country LOOKS depends on the projection. Only the globe (and equal-area maps) show true sizes.','一个国家“看起来”多大，取决于所用的投影。只有地球仪（以及等积投影）能显示真实的大小。')}</div>
       <p class="muted" style="font-size:13px;margin:0">${T('Areas are calculated from a simplified 1:110 million outline, so they are approximate.','面积是根据简化的 1:1.1 亿轮廓计算的，只是近似值。')}</p>`;
@@ -379,9 +379,14 @@ function collectPanels(host, items, render){
 const infoHost = Lab.$('#info');
 Lab.readAll(() => collectPanels(infoHost, ORDER, (tmp, k, i) => { tmp.innerHTML = projectionPanel(k, i); }));
 Lab.readAll(() => {
-  const items = (GEO.feats || []).flatMap(f => ORDER.flatMap(k =>
-    (f.name === 'Russia' ? [30, 90] : [0]).map(lon => ({f, lon, k}))));
-  const units = collectPanels(infoHost, items, (tmp, {f, lon, k}) => { tmp.innerHTML = countryPanel(f, lon, k); });
+  // Keep names, tips and fixed projection descriptions. Area and scale vary by country.
+  const items = (GEO.feats || []).flatMap(f =>
+    (f.name === 'Russia' ? [30, 90] : [0]).map(lon => ({f, lon})));
+  if (items.length) items.push({...items[0], projection:'peters'});
+  const units = collectPanels(infoHost, items, (tmp, {f, lon, projection = 'globe'}) => {
+    tmp.innerHTML = countryPanel(f, lon, projection);
+    tmp.querySelectorAll('[data-read-live]').forEach(node => node.remove());
+  });
   return [...new Map(units.map(unit => [JSON.stringify(unit), unit])).values()];
 });
 Lab.readAll(() => collectPanels(Lab.$('#stage .lab-caption'), STORY, (tmp, step) => { tmp.textContent = Lab.L(step); }));

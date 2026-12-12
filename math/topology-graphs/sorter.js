@@ -63,7 +63,6 @@
     watch: pair('Look for the tunnel as the shape changes.', '形状在变，盯住那个能穿过去的洞。'),
   };
 
-  for (let i = 0; i <= 100; i++) pair(i + '%', i + '%');
 
   function sample(svg, path, count) {
     const curve = document.createElementNS('http://www.w3.org/2000/svg', 'path');

@@ -701,7 +701,7 @@
     }
   });
 
-  // Register every authored label and bounded readout, including unopened exhibits.
+  // Register authored labels, including unopened exhibits.
   range(3).forEach(i => {
     round(i);
     horses.forEach((_, j) => {
@@ -709,10 +709,7 @@
       raceOwners.forEach(racer => raceLine(racer, j));
     });
     trustHelp(i); rpsGuess(i); sampleCounter(i); turnLabel(i);
-    range(31).forEach(n => { sampleLabels(n, i); rpsScore(n, i); counterSummary(n, i); });
-    range(13).forEach(n => weightLabels(n, i));
   });
-  range(4).forEach(wins => range(4 - wins).forEach(losses => raceRating(wins, losses)));
   Object.values(scenes).forEach(scene => {
     [scene.name, scene.story, scene.insight, ...scene.choices].forEach(remember);
     scene.scores.forEach(([a,b], i) => {
@@ -724,27 +721,17 @@
   });
   Object.values(partners).forEach(({ name, rule }) => { remember(name); remember(rule); });
   range(4).forEach(i => { trustReport(i, true); catchLabel(i); });
-  range(10).forEach(i => trustRound(i + 1));
-  range(51).forEach(pts);
   range(3).forEach(move => range(3).forEach(bot => {
     [false, true].forEach(done => {
       reportDuel([move, bot, null], done);
       reportDuel([move, bot, (bot + 2) % 3], done);
     });
   }));
-  range(13).forEach(n => {
-    const { edge, best } = mix(n);
-    if (edge) spinnerIdeal(best, edge);
-    fish(n);
-    pondStats.forEach(label => statLabel(label, n));
-  });
   Object.values(fishing).forEach(({ name, rule }) => { remember(name); remember(rule); });
   pondNames.forEach((name, i) => {
     remember(name);
     t(`${fishing.turns.rule.en} ${turnLabel(i).en}`, `${fishing.turns.rule.zh}${turnLabel(i).zh}`);
-    range(19).forEach(n => statLabel(name, n));
   });
-  range(7).forEach(season);
   videos.forEach(video => {
     remember(video);
     t(`${playVideo.en}: ${video.en}`, `${playVideo.zh}：${video.zh}`);
@@ -760,6 +747,8 @@
   const quizFill = (label, key, n) => text(label.en.replace(key, n), label.zh.replace(key, n));
   range(quiz.length).forEach(i => remember(quizFill(quizFill(quizCounter, '{t}', quiz.length), '{n}', i + 1)));
   range(quiz.length + 1).forEach(n => remember(quizFill(quizFill(quizDone, '{t}', quiz.length), '{s}', n)));
-  Lab.readAll(() => pairs([...rows.values()]));
+  // Later moves also call t() to build live scores. Keep them out of the list.
+  const fixedRows = pairs([...rows.values()]);
+  Lab.readAll(() => fixedRows);
   if (Lab.collectAll) Lab.registerPool(pairs(quizTexts));
 })();

@@ -412,7 +412,6 @@
     ...species.flatMap(entry => [entry.name, entry.dates]), activeLabel, ...Object.values(scaleLabels),
     ...timeNotes, ...Object.values(recordNotes), ...Object.values(benchNotes), filmTitle,
     ...clues.flatMap(clue => [clue.label, clue.link, combine(prefixes[0], clue.observation), combine(prefixes[1], clue.inference)]),
-    ...Array.from({length:801}, (_, index) => ageText(index * 5)),
     Lab.UI.right, Lab.UI.nextQ, Lab.UI.again,
     ...Array.from({length:quizCount}, (_, index) => uiText('q', { n:index + 1, t:quizCount })),
     ...Array.from({length:quizCount + 1}, (_, score) => uiText('done', { s:score, t:quizCount }))

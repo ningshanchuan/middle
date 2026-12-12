@@ -2,7 +2,7 @@
 
 Site: "Genius Classroom" (天才课堂), a bilingual EN/中文 middle-school study site. The current folder is `science-lab`; it is live at https://shanchuan.org/middle/.
 - It is a supplement to school, used to preview, learn and review.
-- Readers are Chinese-American middle schoolers (US grades 6–8, Georgia standards, Fulton County) and their parents.
+- Readers are Chinese-American middle schoolers following the Georgia GSE (grades 6–8) and their parents.
 - Every lesson also covers the matching mainland-China 初中 content (人教版/统编版).
 
 **QUALITY COMES FIRST.** Accuracy, correct answers and clear teaching matter more than length or number of features. A smaller correct page beats a big page with mistakes.
@@ -71,7 +71,7 @@ Do NOT commit or push. Final answer, in English and concise:
 - At run time anything that moves on by itself must await `Lab.whenSpoken()` when its narration is on (never cut a narration), then pause about 2.5 s; with read-aloud off, pause about 1 s.
 
 ## Standards vs enrichment (user rule, 2026-11-20)
-- Topics in the standards (Georgia GSE / Fulton for grades 6–8, or China's 课程标准 / 人教·统编 textbooks for grades 7–9, including 《义务教育艺术课程标准（2022年版）》 for music, art, theater/戏曲, dance and film): enrich them.
+- Enrich topics covered by the Georgia GSE (grades 6–8) or China's 课程标准 / 人教·统编 textbooks for grades 7–9, including 《义务教育艺术课程标准（2022年版）》 for music, art, theater/戏曲, dance and film.
 - Topics that are in neither: they may be added, but must be clearly marked as enrichment — a visible badge "课外拓展 · Enrichment" in the page hero, and on any section that goes beyond the standards inside an otherwise in-standard lesson.
 - Cite only standards you can verify (name + code, e.g. a GSE code, or the textbook grade/unit); never invent codes.
 

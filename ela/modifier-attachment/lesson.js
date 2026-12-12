@@ -63,7 +63,7 @@
     both: pair('Both readings are shown together.', '两种读法已并排显示。'),
     voice: pair('Read-aloud voice', '朗读声音'),
     photoAlt: pair('In Pisa, visitors along a railing raise their hands beside a lawn.', '在比萨，几位游客沿着草坪旁的栏杆站立，举起了手。'),
-    curriculum: pair('China English Curriculum, Grades 7–9 · Georgia Grade 7 Advanced ELA 7.L.GC.2.d', '义务教育英语 7～9 年级 · 佐治亚州七年级进阶英语语言艺术 7.L.GC.2.d')
+    curriculum: pair('China English Curriculum, Grades 7–9 · Georgia 7.L.GC.2.d · Modifier placement', '义务教育英语 7～9 年级 · 美国佐治亚州 7.L.GC.2.d · 修饰语的位置')
   };
   let reading = null;
   let repair = 'subject';

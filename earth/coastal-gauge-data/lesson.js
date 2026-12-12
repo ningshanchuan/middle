@@ -433,7 +433,7 @@
     Lab.readAll(() => {
       const strings = new Set([
         playCopy(true), playCopy(false), zoneCopy(true), zoneCopy(false), rest(),
-        weatherUnits(2), weatherUnits(4), momentCopy(index),
+        weatherUnits(2), weatherUnits(4),
         ...photos.map(({alt}) => Lab.L(alt)),
         ...coastDisplay.ticks.water, ...coastDisplay.ticks.wind, ...coastDisplay.ticks.pressure
       ]);
@@ -443,35 +443,6 @@
         strings.add(node.dataset[Lab.lang]);
         const reading = Lab.readUnits(node);
         if (reading?.lang === Lab.lang) reading.parts.forEach(text => strings.add(text));
-      }
-      for (let height = Number(sensorSlider.min); height <= Number(sensorSlider.max); height += Number(sensorSlider.step)) {
-        strings.add(sensorCopy(height));
-      }
-      for (let i = 0; i <= maximum; i++) {
-        strings.add(comparison(i));
-        for (const useLocal of [false, true]) {
-          strings.add(clock(i, useLocal));
-          strings.add(pinnedCopy(i, useLocal));
-        }
-        for (const {data} of stations) {
-          strings.add(level(residual(data[i]), true));
-          strings.add(readWeather(data[i], 2));
-          strings.add(readWeather(data[i], 4));
-        }
-      }
-      for (const useLocal of [false, true]) {
-        for (const i of [0, maximum / 2]) strings.add(clock(i, useLocal).match(/\d\d:\d\d/)[0]);
-      }
-      for (let shift = Number(datumSlider.min); shift <= Number(datumSlider.max); shift += Number(datumSlider.step)) {
-        strings.add(shiftCopy(shift));
-        strings.add(reference(shift));
-        strings.add(equation(shift));
-        for (const {data} of stations) {
-          for (const [observed, predicted] of data) {
-            strings.add(level(observed - shift));
-            strings.add(level(predicted - shift));
-          }
-        }
       }
       return [...strings].map(copy => [copy, Lab.lang]);
     });

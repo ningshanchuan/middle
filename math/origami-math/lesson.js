@@ -1083,8 +1083,6 @@
   dynamicTexts.push(combined(constructionOutcome, cubeLimit));
   for (const angle of [45, 60, 75]) dynamicTexts.push(combined(angleResult(angle), trisectionLimit));
   for (let count = 0; count <= 2; count++) dynamicTexts.push(webbValue(count));
-  for (let angle = -180; angle <= 180; angle++) dynamicTexts.push(turnValue(angle));
-  for (let i = -40; i <= 40; i++) dynamicTexts.push(shiftValue(i / 10));
   for (const symbol of ['A', 'A′', 'B', 'E', 'O', 'P', 'Q', 'B′', 'E′', 'P′', 'Q′', '≈ 1.26', '1', '35°', '45°', '60°', '75°']) {
     dynamicTexts.push({ en: symbol, zh: symbol });
   }
@@ -1100,8 +1098,6 @@
   for (const kind of [vertexWords.mountain, vertexWords.valley]) {
     for (let i = 0; i < 4; i++) dynamicTexts.push(rayTitle(i, kind));
   }
-  for (let i = 0; i <= 45; i++) dynamicTexts.push(moonFolds(i), stackLabel(i), combined(moonFolds(i), stackLabel(i)));
-  for (let i = 0; i <= 100; i++) dynamicTexts.push(miuraSizes(i), percent(i));
   const quizUI = Lab.UI;
   const fill = (pair, values) => Object.fromEntries(['en', 'zh'].map(lang => [
     lang, pair[lang].replace(/\{(\w+)\}/g, (_, key) => values[key])

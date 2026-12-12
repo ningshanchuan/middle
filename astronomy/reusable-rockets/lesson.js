@@ -878,25 +878,6 @@
       ].filter(Boolean))
     ];
     const yearTexts = years.map(year => bi(yearLabel(year, "en"), yearLabel(year, "zh")));
-    const values = [];
-    for (let rides = 1; rides <= 8; rides++) {
-      values.push(bi(`${rides} ${rides === 1 ? "ride" : "rides"}`, `${rides} 次`));
-      for (let repair = 0; repair <= 160; repair += 5) {
-        const cost = averageCost(rides, repair);
-        values.push(bi(money(cost, "en"), money(cost, "zh")));
-        if (rides === 1) values.push(bi(money(repair, "en"), money(repair, "zh")));
-      }
-    }
-    for (let height = 26; height <= 85; height += .5) values.push(bi(height + " m", height + " 米"));
-    for (let throttle = 45; throttle <= 100; throttle++) values.push(bi(`${throttle}%`, `${throttle}%`));
-    for (const [limit, en, zh] of [[3, "notch", " 档"], [10, "°", "°"]]) {
-      for (let n = 1; n <= limit; n++) {
-        for (const direction of [text.left, text.right]) {
-          const amount = en === "°" ? `${n}°` : `${n} ${en}${n === 1 ? "" : "es"}`;
-          values.push(bi(`${amount} ${direction.en}`, `${direction.zh}${n}${zh}`));
-        }
-      }
-    }
     const quizCount = quiz.length;
     const fill = (entry, n, token) => bi(entry.en.replace(token, n).replace("{t}", quizCount), entry.zh.replace(token, n).replace("{t}", quizCount));
     const progressText = [Lab.UI.nextQ, Lab.UI.again];
@@ -904,9 +885,9 @@
       if (n) progressText.push(fill(Lab.UI.q, n, "{n}"));
       progressText.push(fill(Lab.UI.done, n, "{s}"));
     }
-    const staticRows = [...new Map(speechRows([...staticTexts, ...panelTexts, ...yearTexts, ...values, ...progressText])
+    const staticRows = [...new Map(speechRows([...staticTexts, ...panelTexts, ...yearTexts, ...progressText])
       .map(row => [row.join("\n"), row])).values()];
-    const visibleControls = ".rr-main :is(legend,summary,label,output,.rr-axis,a,button,option), #rr-quiz :is(.feedback,.qtext [data-noread])";
+    const visibleControls = ".rr-main :is(legend,summary,label,.rr-axis,a,button,option), #rr-quiz :is(.feedback,.qtext [data-noread])";
     Lab.readAll(() => [
       ...staticRows,
       ...Lab.blockTexts(document.querySelector(".rr-hero")),

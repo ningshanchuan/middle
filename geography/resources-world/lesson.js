@@ -699,33 +699,12 @@
   });
 
   const inBoth = make => ['en','zh'].flatMap(lang=>make(lang).map(value=>[value,lang]));
-  const years = Array.from({length:25},(_,i)=>2000+i);
-  const percentages = [...new Set(Object.values(rwEnergy).flat(2).map(pct))];
-  const energyTexts = years.flatMap(year => [
-    energyCaption(year),
-    ...fuels.map(fuel=>energyHeadline(fuel.name,year))
-  ]);
-  const energySummaries = inBoth(lang=>years.flatMap(year=>fuels.map((fuel,index)=>[
-    energyHeadline(fuel.name,year)[lang],
-    ...Object.entries(regions).map(([key,region])=>region[lang]+' '+pct(rwEnergy[key][year-2000][index]))
-  ].join(' · '))));
-  const waterUnits = Array.from({length:101},(_,value)=>unit(value));
-  const rateValues = Array.from({length:21},(_,index)=>index*5);
-  const recoveryValues = [...new Set(rateValues.flatMap(a=>rateValues.map(b=>a*b/100)))];
-  const recycleUnits = [...new Set([
-    ...recoveryValues, ...Object.values(recycleModes).flatMap(mode=>recoveryValues.map(value=>mode.demand-value))
-  ])].map(unit);
-  const numbers = [...new Set([
-    ...years, ...percentages, ...rateValues.map(pct), ...recoveryValues.map(numbered),
-    ...Array.from({length:Math.max(...Object.values(layers).map(layer=>layer.points.length),...Object.values(products).map(product=>
-      new Set(product.steps.flatMap(step=>step.points)).size))},(_,index)=>index+1)
-  ])].map(String);
   const riverOutcomes = [labels.farmFine,labels.farmLow,labels.wetLow];
   const mediaItems = [...media.photos,...media.videos];
   const fillQuiz = (template, values) =>
     Object.fromEntries(['en','zh'].map(lang=>[lang,template[lang].replace(/\{(\w+)\}/g,(_,key)=>values[key])]));
 
-  // Include exhibit states the collector cannot visit in a single pass.
+  // Include fixed exhibit text the collector cannot visit in a single pass.
   const panelTexts = [
     ...Object.values(labels),...Object.values(regions),...fuels.map(fuel=>fuel.name),
     ...Object.values(sources).map(({en,zh})=>({en,zh})),
@@ -734,16 +713,13 @@
     ...Object.values(products).flatMap(entry=>[entry.name,...entry.steps.flatMap(step=>[step.name,step.detail])]),
     ...[0,1,2].map(buildCount),...Object.values(recycleModes).flatMap(mode=>[mode.name,mode.context]),
     ...mediaItems.flatMap(item=>[item,item.detail,item.credit,item.license].filter(Boolean)),
-    ...energyTexts,...waterUnits,...recycleUnits,
     ...[Lab.UI.right,Lab.UI.nextQ,Lab.UI.again],
     ...quiz.map((_,index)=>fillQuiz(Lab.UI.q,{n:index+1,t:quiz.length})),
     ...Array.from({length:quiz.length+1},(_,score)=>fillQuiz(Lab.UI.done,{s:score,t:quiz.length}))
   ];
   Lab.readAll(()=>[
     ...rows([...panelTexts,...[...document.querySelectorAll('main [data-zh]')].map(node=>pair(node.dataset.en || node.textContent,node.dataset.zh))]),
-    ...energySummaries,
     ...inBoth(lang=>[
-      ...numbers,
       ...mediaItems.map(item=>[item.credit[lang],item.license?.[lang]].filter(Boolean).join(' · ')),
       ...[labels.damCut,labels.dryLimit].flatMap(rule=>riverOutcomes.map(outcome=>rule[lang]+' '+outcome[lang]))
     ])
@@ -752,9 +728,9 @@
     ...rows(quiz.flatMap(item=>[item.q,...item.options,item.explain])),
     ...inBoth(lang=>quiz.map(item=>Lab.UI.wrong[lang]+item.options[item.answer][lang]))
   ]);
-  Lab.readAll(()=>[mapReadParts,energyReadParts,riverReadParts,recycleReadParts].flatMap(parts=>[
-    [parts.join(Lab.lang === 'zh' ? '。' : '. '),Lab.lang],...parts.map(part=>[part,Lab.lang])
-  ]));
+  Lab.readAll(()=>[
+    [mapReadParts.join(Lab.lang === 'zh' ? '。' : '. '),Lab.lang],...mapReadParts.map(part=>[part,Lab.lang])
+  ]);
   const render = () => {
     renderBuild();
     renderMap(false);

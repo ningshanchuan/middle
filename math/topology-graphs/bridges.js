@@ -94,11 +94,7 @@
   for (const letter of letters) {
     for (const current of [false, true]) {
       keep(dotLabel(letter, null, current));
-      for (let degree = 0; degree <= 5; degree++) keep(dotLabel(letter, degree, current));
     }
-  }
-  for (let size = 1; size <= 10; size++) {
-    for (let n = 0; n <= size; n++) pair(total(n, size), total(n, size));
   }
 
   const landscape = `<rect class="water" width="400" height="280"/>

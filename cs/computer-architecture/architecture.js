@@ -2,7 +2,6 @@
   'use strict';
 
   const { $, $$, L } = Lab;
-  const rows = new Map();
   const listen = {};
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const pair = (en, zh) => ({ en:String(en), zh:String(zh) });
@@ -11,14 +10,10 @@
   const focus = selector => $(selector).focus({ preventScroll:true });
   const write = (id, text) => {
     const el = $('#' + id);
-    const value = tracked(text);
+    const value = L(text);
     // Preserve the shared pinyin markup when the words have not changed.
     if ((el.querySelector('ruby') ? Lab.mixText(el) : el.textContent) !== value) el.textContent = value;
   };
-  function tracked(text) {
-    rows.set(JSON.stringify(text), text);
-    return L(text);
-  }
   const readingRows = texts => texts.flatMap(({ en, zh }) => [[en,'en'],[zh,'zh']]);
   const staticText = el => pair((el.dataset.en ?? el.textContent).trim(),el.dataset.zh);
   const pressed = (element,value) => element.setAttribute('aria-pressed',String(value));
@@ -28,7 +23,7 @@
     slider.value = tick;
     const time = tick + ' / ' + max;
     write(key + '-value',pair(time,time));
-    slider.setAttribute('aria-valuetext',tracked(pair('Tick ' + tick + ' of ' + max,'第 ' + tick + ' 拍，共 ' + max + ' 拍')));
+    slider.setAttribute('aria-valuetext',L(pair('Tick ' + tick + ' of ' + max,'第 ' + tick + ' 拍，共 ' + max + ' 拍')));
   };
 
   const previews = new Set();
@@ -311,35 +306,35 @@
     if (cpuControlLanguage !== Lab.lang) {
       cpuControlLanguage = Lab.lang;
       $('#cpu-program').innerHTML = programs.map((program,i) =>
-        '<option value="' + i + '">' + tracked(program.name) + '</option>').join('');
+        '<option value="' + i + '">' + L(program.name) + '</option>').join('');
     }
     $('#cpu-program').value = programs.indexOf(cpu.program);
     write('cpu-preview',cpu.program === programs[0] ? cpuUI.score : cpu.program.name);
     write('cpu-output',cpuOutput(cpu));
     const lastStage = cpu.ir === null ? -1 : (cpu.stage + 2) % 3;
-    $('#cpu-stages').setAttribute('aria-label',tracked(cpuUI.stageLabel));
+    $('#cpu-stages').setAttribute('aria-label',L(cpuUI.stageLabel));
     $('#cpu-stages').innerHTML = cpuUI.steps.map((name,i) => '<li' +
-      (i === lastStage ? ' aria-current="step"' : '') + '>' + tracked(name) + '</li>').join('');
+      (i === lastStage ? ' aria-current="step"' : '') + '>' + L(name) + '</li>').join('');
     const values = [cpu.a,cpu.pc,cpu.ir === null ? '—' : bin(cpu.ir)];
-    $('#cpu-registers').innerHTML = cpuUI.labels.map((label,i) => '<div><span>' + tracked(label) +
-      '</span><b>' + tracked(pair(values[i],values[i])) + '</b></div>').join('');
+    $('#cpu-registers').innerHTML = cpuUI.labels.map((label,i) => '<div><span>' + L(label) +
+      '</span><b>' + L(pair(values[i],values[i])) + '</b></div>').join('');
     write('cpu-instruction',cpu.stage === 0 ? cpuUI.whole : cpuUI.finish);
     write('cpu-step',cpuUI.actions[cpu.stage]);
     write('cpu-status',cpu.text);
     ['cpu-step','cpu-instruction','cpu-show'].forEach(id => {
       $('#' + id).setAttribute('aria-disabled',String(cpu.halted));
     });
-    $('#cpu-source').innerHTML = '<b>' + tracked(cpuUI.compiled) + '</b> · <code>' +
-      tracked(cpu.program.code) + '</code><br>' + tracked(cpu.program.source);
-    const headings = cpuUI.words.map(word => '<th scope="col">' + tracked(word) + '</th>').join('');
+    $('#cpu-source').innerHTML = '<b>' + L(cpuUI.compiled) + '</b> · <code>' +
+      L(cpu.program.code) + '</code><br>' + L(cpu.program.source);
+    const headings = cpuUI.words.map(word => '<th scope="col">' + L(word) + '</th>').join('');
     const tableRows = Object.entries(cpu.memory).map(([address,value]) => {
       const rowClass = +address === cpu.where ? ' class="is-live" aria-current="true"' :
         +address >= 24 ? ' class="is-data"' : '';
-      const [location,word,meaning] = memoryLine(address,value).map(tracked);
+      const [location,word,meaning] = memoryLine(address,value).map(L);
       return '<tr' + rowClass + '><th scope="row">' + location + '</th><td><code>' +
         word + '</code></td><td>' + meaning + '</td></tr>';
     });
-    $('#cpu-table').innerHTML = '<table><caption>' + tracked(cpuUI.caption) + '</caption><thead><tr>' +
+    $('#cpu-table').innerHTML = '<table><caption>' + L(cpuUI.caption) + '</caption><thead><tr>' +
       headings + '</tr></thead><tbody>' + tableRows.join('') + '</tbody></table>';
     listen.cpu = [cpu.program.name,cpu.text,cpuOutput(cpu)];
   }
@@ -401,7 +396,7 @@
   };
   function renderMemory() {
     const map = $('#memory-map');
-    map.setAttribute('aria-label',tracked(memoryText.labels));
+    map.setAttribute('aria-label',L(memoryText.labels));
     if (!map.children.length) {
       map.innerHTML = waits.map((_,index) =>
         '<button type="button" class="memory-row" data-source-index="' + index + '">' +
@@ -412,8 +407,8 @@
       const wait = waits[index];
       const seconds = waitSeconds(wait);
       row.style.setProperty('--distance', (100 * Math.log10(seconds) / 9) + '%');
-      $('strong',row).textContent = tracked(wait.label);
-      $('.memory-time',row).textContent = tracked(stretched ? waitLabel(seconds) : wait.actual);
+      $('strong',row).textContent = L(wait.label);
+      $('.memory-time',row).textContent = L(stretched ? waitLabel(seconds) : wait.actual);
       pressed(row,index === memorySource);
     });
     pressed($('#memory-scale'),stretched);
@@ -455,9 +450,8 @@
   const withLabel = (label, text) => pair(label.en + ' · ' + text.en, label.zh + ' · ' + text.zh);
   function stationTile(station, active, icon) {
     const label = active ? active.label : workText.ready;
-    tracked(withLabel(station,label));
     return '<div class="work-station"' + (active ? ' style="--job-tone:' + tones[active.job] + '"' : '') +
-      '><i aria-hidden="true">' + icon + '</i><span>' + tracked(station) + '</span><b>' + tracked(label) + '</b></div>';
+      '><i aria-hidden="true">' + icon + '</i><span>' + L(station) + '</span><b>' + L(label) + '</b></div>';
   }
   function workLane(key, tick, index) {
     const mode = workModes[key];
@@ -476,9 +470,9 @@
       return stationTile(station, item && { job:item.job, label:withLabel(jobName(item.job), mode.stations[item.age - 1]) }, '◈');
     });
     const progress = timeAndDone(time,done);
-    const html = '<article class="work-lane"><h3>' + tracked(mode.names[index]) +
+    const html = '<article class="work-lane"><h3>' + L(mode.names[index]) +
       '</h3><div class="work-stations">' + stations.join('') + '</div><p>' +
-      tracked(progress) + (done === 3 ? ' <span aria-hidden="true">★</span>' : '') + '</p></article>';
+      L(progress) + (done === 3 ? ' <span aria-hidden="true">★</span>' : '') + '</p></article>';
     return { html, progress:withLabel(mode.names[index],progress) };
   }
   const join = (first, second) => pair(first.en + ' ' + second.en, first.zh + second.zh);
@@ -679,7 +673,7 @@
     Lab.onLang(localizeQuiz);
   }
   function registerReading() {
-    // Include both languages and every state reachable by stepping or scrubbing.
+    // Register the authored program and exhibit text. Tick values are read live.
     const texts = [
       ...Object.values(parts).flat(),...Object.values(boardText),...Object.values(routes).flat().map(step => step[4]),
       ...operations.map(op => op[1]),...Object.values(photos).flat(),
@@ -691,42 +685,10 @@
       ...counts(quiz.length + 1).map(score => quizResult(score,quiz.length)),
       ...Object.values(workModes).flatMap(m => [m.heading,m.intro,...m.names,...m.stations,m.running,m.result])
     ];
-    programs.forEach(program => {
-      const test = emptyCpu(program);
-      do {
-        const status = cpuStep(test);
-        const screen = cpuOutput(test);
-        texts.push(status,screen,join(status,screen));
-        texts.push(...[test.a,test.pc].map(n => pair(n,n)));
-        if (test.ir !== null) texts.push(pair(bin(test.ir),bin(test.ir)));
-        texts.push(...Object.entries(test.memory).flatMap(([address,value]) => memoryLine(address,value)));
-      } while (!test.halted);
-    });
-    [false,true].forEach(chain => {
-      const ends = chain ? [64,128] : [16,8];
-      const max = Math.max(...ends);
-      counts(max + 1).forEach(tick => {
-        const progress = ['cpu','gpu'].map((team,i) => {
-          const time = Math.min(ends[i],tick);
-          const count = paintCount(paintAmount(team,time,chain),time);
-          texts.push(count);
-          return withLabel(paintTeams[team],count);
-        });
-        texts.push(...progress,join(progress[0],progress[1]));
-      });
-    });
-    Object.keys(workModes).forEach(key => counts(10).forEach(tick => {
-      const progress = [0,1].map(i => workLane(key,tick,i).progress);
-      texts.push(...progress,join(progress[0],progress[1]));
-    }));
-    [9,16,128].forEach(max => counts(max + 1).forEach(tick => {
-      const time = tick + ' / ' + max;
-      texts.push(pair(time,time),pair('Tick ' + tick + ' of ' + max,'第 ' + tick + ' 拍，共 ' + max + ' 拍'));
-    }));
     const staticRows = $$('main [data-zh]').filter(el => !el.closest('[data-noread]')).map(staticText);
     const quizTexts = quiz.flatMap(q => [q.q,...q.options,q.explain,join(quizText.hint,q.options[q.answer])]);
     const allTexts = new Map([...texts,...staticRows].map(t => [JSON.stringify(t),t]));
-    Lab.readAll(() => readingRows([...allTexts.values(),...rows.values()]));
+    Lab.readAll(() => readingRows([...allTexts.values()]));
     if (Lab.collectAll) Lab.registerPool(() => readingRows(quizTexts));
   }
 

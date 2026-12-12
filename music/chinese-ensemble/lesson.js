@@ -998,8 +998,6 @@
       en: el.dataset.en ?? (el.dataset.enHtml ? readMarkup(el.dataset.enHtml) : el.textContent.trim()),
       zh: el.dataset.zh ?? readMarkup(el.dataset.zhHtml)
     }));
-  const percentValues = Array.from({length: 101}, (_, n) => pair(n + '%', n + '%'));
-  const tempoValues = Array.from({length: 145}, (_, n) => pair(String(n + 72), String(n + 72)));
   const numerals = hui.map((_, i) => pair(String(i + 1), String(i + 1)));
   const navText = [...document.querySelectorAll('[data-nav]')].map(el => pair(el.dataset.nav, el.dataset.navZh));
   const diagramFrequencies = [131, 262, 392].map(hz => pair('≈ ' + hz + ' Hz', '≈ ' + hz + ' Hz'));
@@ -1015,7 +1013,7 @@
     en: '🎉 Finished! You got ' + i + ' of ' + quizCount + ' right.',
     zh: '🎉 完成！你答对了 ' + i + ' / ' + quizCount + ' 题。'
   }));
-  Lab.readAll(() => cleanRows([...staticText, ...C.texts, ...percentValues, ...tempoValues, ...numerals, ...navText, ...diagramFrequencies]));
+  Lab.readAll(() => cleanRows([...staticText, ...C.texts, ...numerals, ...navText, ...diagramFrequencies]));
   if (Lab.collectAll) {
     Lab.registerPool(textRows([
       ...C.quiz.flatMap(({q, options, explain}) => [q, ...options, explain]),

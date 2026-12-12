@@ -640,21 +640,7 @@
       pair('CC BY 2.0', 'CC BY 2.0'), pair('CC BY-SA 4.0', 'CC BY-SA 4.0'),
       pair('✅ Correct!', '✅ 答对了！'), pair('Next question ▶', '下一题 ▶'), pair('Play again ↺', '再来一轮 ↺')
     ];
-    for (let year = 0; year <= 8; year++) readouts.push(modelYear(year));
-    for (let score = 34; score <= 100; score++) readouts.push(pair(String(score), String(score)));
-    for (let points = 0; points <= 6; points++) readouts.push(budgetText(points));
-    for (let money = 6; money <= 24; money++) {
-      readouts.push(riceBudget(money));
-      for (const cost of [2, 3]) readouts.push(riceResult(Math.floor(money / cost), money % cost));
-    }
     Lab.readAll(() => {
-      const chartRows = [];
-      for (let year = years[0]; year <= lastYear; year++) {
-        chartRows.push(dateText(year), pair(String(year), String(year)));
-        for (const country of countries) {
-          chartRows.push(...readout(country, year).slice(1), chartSummary(country, year));
-        }
-      }
       const localControls = $$('main label[data-zh], header label[data-zh], main button[data-zh], main summary [data-zh], header button[data-zh], .wd-film [data-zh], .wd-credit-links [data-zh]')
         .map(node => pair(node.dataset.en, node.dataset.zh)).filter(words => words.en);
       const photoDescriptions = $$('img[data-zh-alt]').map(node => pair(node.dataset.enAttribute, node.dataset.zhAlt));
@@ -663,7 +649,7 @@
       const history = $('#history');
       deeper.forEach(card => { card.open = true; });
       try {
-        const rows = [...speechRows([...readouts, ...chartRows, ...localControls, ...photoDescriptions]), ...Lab.blockTexts(history), ...Lab.blockTexts(main)];
+        const rows = [...speechRows([...readouts, ...localControls, ...photoDescriptions]), ...Lab.blockTexts(history), ...Lab.blockTexts(main)];
         return [...new Map(rows.map(row => [row[1] + '|' + row[0], row])).values()];
       } finally {
         deeper.forEach(card => { card.open = false; });

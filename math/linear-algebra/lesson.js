@@ -735,21 +735,7 @@
       staticTexts.push(pair(plain(node.dataset.enHtml ?? node.innerHTML), plain(node.dataset.zhHtml)));
     });
     const appTexts = Object.values(apps).flatMap(app => [app.goal, app.label, app.caption, app.title, app.why, app.example, app.win]);
-    const outputs = Array.from({ length: 9 }, (_, i) => aiReading(i));
-    const filterOutputs = Array.from({ length: 201 }, (_, i) => filterReading(i));
     const labels = [];
-    for (let i = 0; i <= 360; i++) labels.push(pair(`${i}°`, `${i}°`));
-    for (let i = 0; i <= 200; i++) labels.push(pair(`${i}%`, `${i}%`));
-    for (let i = -2; i <= 2; i += .5) {
-      const factor = number(i), end = coordinate([2 - i, 1 + 2 * i]);
-      labels.push(pair(`${factor}×`, `${factor}×`), pair(`Finish ${end}`, `终点 ${end}`), pair(end, end));
-    }
-    for (let i = -128; i <= 128; i++) {
-      const n = number(i / 16), signed = (i > 0 ? '+' : '') + n;
-      const sign = i < 0 ? text.flip : i > 0 ? text.keep : text.flat;
-      labels.push(pair(n, n), pair(signed, signed), pair(`${signed} ${sign.en}`, `${signed} ${sign.zh}`));
-      if (i >= 0) labels.push(pair(`${n} square units`, `${n} 平方单位`));
-    }
     const orderFinishes = ['(−2, 1)', '(−1, 2)', '(−2, 2)', '(−2, 2)'];
     [text.orderFirst, text.orderSecond, text.orderUniformFirst, text.orderUniformSecond].forEach(({ en, zh }, i) => {
       labels.push(pair(`${en} ${orderFinishes[i]}`, `${zh} ${orderFinishes[i]}`));
@@ -757,7 +743,7 @@
     for (const count of ['0 / 2', '1 / 2', '2 / 2', '0 / 1', '1 / 1', '0 / 0']) {
       labels.push(pair(`Lines found ${count}`, `找到的直线 ${count}`));
     }
-    Lab.readAll(() => reading([...staticTexts, ...Object.values(text), ...appTexts, ...outputs, ...filterOutputs, ...labels]));
+    Lab.readAll(() => reading([...staticTexts, ...Object.values(text), ...appTexts, ...labels]));
 
     if (Lab.collectAll && Lab.registerPool) {
       const quizUI = [Lab.UI.right, Lab.UI.nextQ, Lab.UI.again];

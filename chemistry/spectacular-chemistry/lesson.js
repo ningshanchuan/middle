@@ -11,7 +11,7 @@
     return pair;
   }
 
-  const numberLabels = (max, en, zh) => Array.from({ length: max + 1 }, (_, n) => text(en(n), zh(n)));
+  const numberLabels = (max, en, zh) => Array.from({ length: max + 1 }, (_, n) => ({ en: en(n), zh: zh(n) }));
   const degrees = numberLabels(42, n => n + ' °C', n => n + ' 摄氏度');
   const percent = numberLabels(100, n => n + '%', n => '百分之 ' + n);
   const seconds = numberLabels(40, n => n + ' s', n => n + ' 秒');
@@ -20,7 +20,7 @@
   const layers = numberLabels(3, n => n + (n === 1 ? ' layer' : ' layers'), n => n + ' 层');
   const zoomLabels = Array.from({ length: 9 }, (_, i) => {
     const zoom = 1 + i / 4;
-    return text(zoom + '×', zoom + ' 倍');
+    return { en: zoom + '×', zh: zoom + ' 倍' };
   });
   const brightness = numberLabels(100, n => 'Relative brightness ' + n + '%', n => '相对亮度 ' + n + '%');
   const foamCopy = [

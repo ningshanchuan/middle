@@ -845,18 +845,13 @@
   const voiceTip = o('Read-aloud voice', '朗读声音');
   o('Full screen', '全屏');
   o('Exit full screen', '退出全屏');
-  const numbers = (start, end, formatter) => Array.from({length:end - start + 1}, (_, i) => formatter(i + start));
   const numberSpeech = ['en', 'zh'].flatMap(lang => {
     const unit = (value, suffix) => `${value} ${suffix[lang]}`;
     const hz = value => unit(Math.round(value).toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-US'), hertz);
     const tones = notes.flatMap(({midi, note, key}) => [note, key, hz(pitch(midi)),
       `${note}4 ${hz(pitch(midi))}`]);
-    const cutoffs = [...numbers(0, 100, i => hz(cutoffOf(i))),
-      ...presets.map(([id]) => hz(recipe(id).cutoff))];
-    return [...tones, ...cutoffs, ...numbers(3, 130, n => unit(5 * n, milliseconds)),
-      ...numbers(4, 150, n => unit((n / 100).toFixed(2), seconds)),
-      ...numbers(0, 100, n => `${n}%`),
-      ...numbers(0, 128, n => `${recordedCount[lang]} · ${n}`)].map(value => [value, lang]);
+    const cutoffs = presets.map(([id]) => hz(recipe(id).cutoff));
+    return [...tones, ...cutoffs].map(value => [value, lang]);
   });
   const spoken = ([text, lang]) => [text.replace(/^[▶♪★●■] */u, '').trim(), lang];
   Lab.readAll(() => [...statics, ...navSpeech, ...flat(pairs), ...numberSpeech].map(spoken));
