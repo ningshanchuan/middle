@@ -412,6 +412,7 @@ window.LAB_CATALOG = [
    {id:'water-resource-overlap', std:'人教地理八上 中国的自然资源·水资源', en:'Counting Water That Appears Twice', zh:'地表水和地下水，哪部分算了两次', d:{en:'Trace groundwater entering a stream; identify the overlap in two resource categories.',zh:'地表水和地下水，哪部分算了两次'}},
    {id:'cishan-pit-layers', std:'统编中国历史七上 原始农业与史前社会', en:'Reading the Layers of a Millet Pit', zh:'磁山窖穴里，谷壳留下了什么', d:{en:'Distinguish a pit from its contents; locate a sample in a layer.',zh:'磁山窖穴里，谷壳留下了什么'}},
    {id:'dasheng-mill-paper-trail', std:'统编中国历史八上 近代化的早期探索，延伸至清末民族工业与史料阅读', en:'What a Mill’s Paperwork Can Prove', zh:'从股票存根到运煤凭证，追踪大生纱厂', d:{en:'Distinguish a share from its stub; identify a coal transport document.',zh:'从股票存根到运煤凭证，追踪大生纱厂'}},
+   {id:'zhanjiang-port-steel-location', std:'人教地理八上 工业与交通运输，湛江东海岛临港工业', en:'Why Put a Steelworks Beside a Port?', zh:'把钢厂放在港边，省下哪一段搬运', d:{en:'Locate the port and plant functions; follow imported ore to the works.',zh:'把钢厂放在港边，省下哪一段搬运'}},
    {id:'seasonal-pasture-photo-calendar', std:'人教地理八下 西北地区的自然特征与农业', en:'A Year Between Pastures', zh:'从牧场老照片读四季转场', d:{en:'Link seasonal forage access to movement; read a winter settlement caption.',zh:'从牧场老照片读四季转场'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
@@ -809,7 +810,8 @@ window.LAB_CATALOG = [
    {id:'ai-short-drama', std:'Enrichment · 课外拓展（艺术 影视：编剧、分镜与剪辑；信息科技 人工智能与媒体素养）', en:'Make an AI Short Drama: From Hook to Final Cut', zh:'AI短剧工作坊：从开头钩子到成片', d:{en:'Plan a one-minute vertical short drama with a 3-second hook, rising tension and a cliffhanger; turn a script into a storyboard with shot types (close-up, wide, over-the-shoulder).',zh:'AI短剧工作坊：从开头钩子到成片'}},
    {id:'exhibition-label-studio', std:'义务教育艺术 美术：策划小型展览、展示与评述', en:'Write the Labels That Guide an Exhibition', zh:'给三件展品写一条参观路线', d:{en:'Select an exhibition theme that connects three objects; organize objects into a route with a purpose.',zh:'给三件展品写一条参观路线'}},
    {id:'frame-by-frame-motion', std:'艺术 第四学段 影视与数字媒体：动画表现与创作', en:'Make a Drawing Take a Step', zh:'让一幅画迈出一步', d:{en:'Distinguish successive drawings from separate camera shots; use key poses to establish a clear movement.',zh:'让一幅画迈出一步'}},
-   {id:'audio-description-storyboards', std:'义务教育艺术 第四学段 影视（含数字媒体艺术）：分镜、创作与无障碍表达拓展', en:'Tell What the Camera Shows', zh:'把镜头里的动作说出来', d:{en:'Identify story-critical visual information; describe an action with precise language.',zh:'把镜头里的动作说出来'}}
+   {id:'audio-description-storyboards', std:'义务教育艺术 第四学段 影视（含数字媒体艺术）：分镜、创作与无障碍表达拓展', en:'Tell What the Camera Shows', zh:'把镜头里的动作说出来', d:{en:'Identify story-critical visual information; describe an action with precise language.',zh:'把镜头里的动作说出来'}},
+   {id:'kesi-colour-boundaries', std:'义务教育艺术第四学段 美术，传统工艺的欣赏与表现，联系明清手工业', en:'Where the Silk Shuttle Turns', zh:'缂丝花瓣的颜色怎样停在边缘', d:{en:'Recognize a continuous warp; follow a coloured weft across one region.',zh:'缂丝花瓣的颜色怎样停在边缘'}}
  ]}
 ];
 /* Topics flagged soon:1 are not built yet: the hub shows them as greyed "coming soon" cards,
