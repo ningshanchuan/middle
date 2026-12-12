@@ -410,7 +410,8 @@ window.LAB_CATALOG = [
    {id:'qinling-january-stations', std:'人教地理八上 气候与八下 中国的地理差异', en:'January on Both Sides of the Qinling Mountains', zh:'秦岭两麓，一月气温怎样跨过零度', d:{en:'Locate the two foothill groups; keep the 1971–2022 interval fixed.',zh:'秦岭两麓，一月气温怎样跨过零度'}},
    {id:'hugou-slope-runoff-plots', std:'人教地理八下 黄土高原，联系八上 环境保护与发展', en:'One Hillside, Four Kinds of Cover', zh:'黄土坡面上，流走的水和土', d:{en:'Match plots by projected area and slope; compare four land covers.',zh:'黄土坡面上，流走的水和土'}},
    {id:'water-resource-overlap', std:'人教地理八上 中国的自然资源·水资源', en:'Counting Water That Appears Twice', zh:'地表水和地下水，哪部分算了两次', d:{en:'Trace groundwater entering a stream; identify the overlap in two resource categories.',zh:'地表水和地下水，哪部分算了两次'}},
-   {id:'cishan-pit-layers', std:'统编中国历史七上 原始农业与史前社会', en:'Reading the Layers of a Millet Pit', zh:'磁山窖穴里，谷壳留下了什么', d:{en:'Distinguish a pit from its contents; locate a sample in a layer.',zh:'磁山窖穴里，谷壳留下了什么'}}
+   {id:'cishan-pit-layers', std:'统编中国历史七上 原始农业与史前社会', en:'Reading the Layers of a Millet Pit', zh:'磁山窖穴里，谷壳留下了什么', d:{en:'Distinguish a pit from its contents; locate a sample in a layer.',zh:'磁山窖穴里，谷壳留下了什么'}},
+   {id:'dasheng-mill-paper-trail', std:'统编中国历史八上 近代化的早期探索，延伸至清末民族工业与史料阅读', en:'What a Mill’s Paperwork Can Prove', zh:'从股票存根到运煤凭证，追踪大生纱厂', d:{en:'Distinguish a share from its stub; identify a coal transport document.',zh:'从股票存根到运煤凭证，追踪大生纱厂'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -688,7 +689,10 @@ window.LAB_CATALOG = [
    {id:'yw-pavel-help-notebook', std:'统编语文八下 名著导读《钢铁是怎样炼成的》，摘抄与笔记', en:'What the Worn Boot Leaves Out', zh:'《钢铁是怎样炼成的》从破靴读到失稿', d:{en:'Identify the edition and translator; locate the broken boot on the road project.',zh:'《钢铁是怎样炼成的》从破靴读到失稿'}},
    {id:'yw-summits-seen-and-imagined', std:'统编语文七下 古代诗歌五首，比较景物与情志', en:'Two Poets, Two Ways to Reach a Summit', zh:'《望岳》《登飞来峰》，谁已登高，谁在遥望', d:{en:'Identify the speaking position in each poem; gloss 会当 and 闻说.',zh:'《望岳》《登飞来峰》，谁已登高，谁在遥望'}},
    {id:'yw-reading-advice-in-context', std:'统编语文九下已出版版《短文两篇》，辨析观点和引语', en:'When Is a First Reading Enough?', zh:'《谈读书》和《不求甚解》怎样给读者提建议', d:{en:'Recover the objection addressed by 邓拓 under the name 马南邨; restore the omitted context from tao yuanming.',zh:'《谈读书》和《不求甚解》怎样给读者提建议'}},
-   {id:'yw-hearing-both-sides', std:'统编语文八下 专题学习活动·以和为贵，负责任地表达与口语交际', en:'A Label Both Voices Can Accept', zh:'以和为贵，一句展签的三稿', d:{en:'Distinguish a retold story from a documented event; identify two legitimate editorial needs.',zh:'以和为贵，一句展签的三稿'}}
+   {id:'yw-hearing-both-sides', std:'统编语文八下 专题学习活动·以和为贵，负责任地表达与口语交际', en:'A Label Both Voices Can Accept', zh:'以和为贵，一句展签的三稿', d:{en:'Distinguish a retold story from a documented event; identify two legitimate editorial needs.',zh:'以和为贵，一句展签的三稿'}},
+   {id:'yw-shangshan-unspoken-verbs', std:'统编语文九上 课外古诗词诵读《商山早行》，对读七上《天净沙·秋思》', en:'The Verbs a Translator Adds at Dawn', zh:'《商山早行》与《天净沙·秋思》，译文多了哪些动作', d:{en:'Segment the noun groups; distinguish an audible trace from a visible one.',zh:'《商山早行》与《天净沙·秋思》，译文多了哪些动作'}},
+   {id:'yw-disguise-verbs', std:'统编语文七上《小圣施威降大圣》，古典白话小说的想象与细读', en:'How a Disguise Gives Itself Away', zh:'《小圣施威降大圣》，破绽藏在哪个动作里', d:{en:'Order two transformations; distinguish narrator knowledge from a character’s view.',zh:'《小圣施威降大圣》，破绽藏在哪个动作里'}},
+   {id:'yw-landscape-art-and-intent', std:'统编语文九下已出版版《山水画的意境》，文艺评论与论据', en:'How a Painted Shrimp Supports an Argument', zh:'《山水画的意境》为什么谈画虾', d:{en:'Distinguish 意境 from 意匠; locate the claim about sustained observation.',zh:'《山水画的意境》为什么谈画虾'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
