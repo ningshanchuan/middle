@@ -106,7 +106,8 @@ window.LAB_CATALOG = [
    {id:'resource-stewardship-design', std:'义务教育地理 八上 中国的自然资源；因地制宜利用与保护资源', en:'Protect Soil, Water and Air on One Hillside', zh:'在同一片坡地上保护土、水和空气', d:{en:'Locate three pathways by which a site loses resources; distinguish runoff sediment from airborne dust.',zh:'在同一片坡地上保护土、水和空气'}},
    {id:'glacial-trace-maps', std:'义务教育地理 七上 陆地地形与海陆变迁；地貌与环境演变拓展', en:'Find the Ice That Left the Land', zh:'看岩石线索，找消失的冰川', d:{en:'Recognize glacial striations in a photograph; compare groove orientation with mapped ice-flow indicators.',zh:'看岩石线索，找消失的冰川'}},
    {id:'reservoir-sediment-budget', std:'人教八上 地理 第二章 河流；跨学科实践 输沙与河流地貌', en:'Follow Sand Stored Behind a Dam', zh:'追踪水库拦下并释放的泥沙', d:{en:'Identify the river, reservoir and river mouth; explain why slowed water can deposit sediment.',zh:'追踪水库拦下并释放的泥沙'}},
-   {id:'varved-lake-records', std:'人教七上 地理 天气和气候；地貌和古环境记录的拓展', en:'Count the Years in a Stripe of Mud', zh:'在湖底泥层里数年份', d:{en:'Recognize a paired layer in a photographed lake core; match deposits to seasonal processes in the studied lake.',zh:'在湖底泥层里数年份'}}
+   {id:'varved-lake-records', std:'人教七上 地理 天气和气候；地貌和古环境记录的拓展', en:'Count the Years in a Stripe of Mud', zh:'在湖底泥层里数年份', d:{en:'Recognize a paired layer in a photographed lake core; match deposits to seasonal processes in the studied lake.',zh:'在湖底泥层里数年份'}},
+   {id:'interlake-pollen-evidence', std:'人教七下 人地关系、气候证据拓展；长白山对比案例', en:'Two Lakes Remember the Forest', zh:'两座湖留下的森林记忆', d:{en:'Relate fossil pollen to nearby vegetation; read a pollen percentage and its age band.',zh:'两座湖留下的森林记忆'}}
  ]},
  { id:'astronomy', icon:'🪐', color:'#5b5bd6', en:'Astronomy', zh:'天文',
    blurb:{en:'The solar system, stars, galaxies, Moon phases, eclipses and seasons.',zh:'太阳系、恒星、星系、月相、日月食与四季。'},
@@ -359,7 +360,8 @@ window.LAB_CATALOG = [
    {id:'land-cover-land-use', std:'人教地理 八上 中国的自然资源：土地资源、利用类型与因地制宜', en:'What a Land Map Can Tell You', zh:'从地表覆盖图读懂土地利用', d:{en:'Distinguish observable land cover from a human use; read a regional map legend and pixel size.',zh:'从地表覆盖图读懂土地利用'}},
    {id:'song-urban-everyday', std:'统编中国历史 七下 辽宋夏金元时期：宋代城市经济与社会生活', en:'Walk a Song Marketplace Through Two Sources', zh:'用两份史料走进宋代市集', d:{en:'Locate the Northern Song capital in time and place; identify work and exchange clues in a period image.',zh:'用两份史料走进宋代市集'}},
    {id:'placename-map-evidence', std:'人教八下 地理 跨学科主题学习：认识地名的由来和演变', en:'Read Two Names on Maps of the Same City', zh:'在两幅旧地图上辨认同一座城', d:{en:'Find two persistent landmarks on separate maps; read date, publisher and title from the catalog records.',zh:'在两幅旧地图上辨认同一座城'}},
-   {id:'ming-qing-silk-workshop', std:'统编中国历史 七下 明清时期经济的发展；手工业和史料实证', en:'From Silk Thread to a Qing Textile', zh:'从丝线到清代织物', d:{en:'Identify a silk-making stage through tools visible in a dated image; explain the difference between reeling and weaving.',zh:'从丝线到清代织物'}}
+   {id:'ming-qing-silk-workshop', std:'统编中国历史 七下 明清时期经济的发展；手工业和史料实证', en:'From Silk Thread to a Qing Textile', zh:'从丝线到清代织物', d:{en:'Identify a silk-making stage through tools visible in a dated image; explain the difference between reeling and weaving.',zh:'从丝线到清代织物'}},
+   {id:'festival-historical-records', std:'统编七下 宋元时期的都市和文化；明清物质文化延伸', en:'Two Cities Under a Mid-Autumn Moon', zh:'两座城的中秋月', d:{en:'Place two urban records and one later object in time; identify a practice each source supports.',zh:'两座城的中秋月'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -476,7 +478,8 @@ window.LAB_CATALOG = [
    {id:'ga-modern', std:'SS8H12', en:'Modern Georgia', zh:'现代佐治亚州', d:{en:'Atlanta’s growth, the 1996 Olympics and Georgia’s economy today.',zh:'亚特兰大的发展、1996 年奥运会与今天的佐治亚经济。'}},
    {id:'ga-government', std:'SS8CG1–6', en:'Georgia Government & Citizenship', zh:'佐治亚州政府与公民', d:{en:'The state constitution, three branches, local government and juvenile justice.',zh:'州宪法、三权分立、地方政府与未成年人司法。'}},
    {id:'georgia-freight-network', std:'人教地理八上 中国的经济发展：交通运输（比较应用）', en:'Route a Shipment Across Georgia', zh:'一批货怎样穿过佐治亚州：公铁水空联运', d:{en:'Locate the main Georgia freight nodes on a map; match rail, road, air and port to suitable cargo.',zh:'一批货怎样穿过佐治亚州：公铁水空联运'}},
-   {id:'ga-depression-sector-records', std:'义务教育历史：史料实证；20世纪经济变化的地方比较案例', en:'Read Georgia’s Depression Across Three Records', zh:'用三份记录看佐治亚州大萧条', d:{en:'Read a census table’s coverage year and units; track an agricultural indicator at two documented dates.',zh:'用三份记录看佐治亚州大萧条'}}
+   {id:'ga-depression-sector-records', std:'义务教育历史：史料实证；20世纪经济变化的地方比较案例', en:'Read Georgia’s Depression Across Three Records', zh:'用三份记录看佐治亚州大萧条', d:{en:'Read a census table’s coverage year and units; track an agricultural indicator at two documented dates.',zh:'用三份记录看佐治亚州大萧条'}},
+   {id:'ga-watershed-source-capstone', std:'综合实践活动 第四学段 考察探究和地图资料解释迁移', en:'What a Watershed Map Can Tell Atlanta', zh:'一张流域图能告诉亚特兰大什么？', d:{en:'Locate the upper Chattahoochee and its watershed; distinguish county boundaries from drainage boundaries.',zh:'一张流域图能告诉亚特兰大什么？'}}
  ]},
  { id:'ushistory', icon:'🗽', color:'#1d4ed8', en:'U.S. History', zh:'美国历史',
    blurb:{en:'From the thirteen colonies to today: how the United States was built and changed.',zh:'从十三个殖民地到今天：美国是如何建立和变化的。'},
@@ -541,7 +544,8 @@ window.LAB_CATALOG = [
    {id:'asia-economic-indicators', std:'人教七下 亚洲区域地理：人文环境和经济差异的应用', en:'Read East and South Asia’s Growth in Numbers', zh:'用数据读懂东亚与南亚的经济增长', d:{en:'Distinguish human capital from capital goods; read real gdp per person across years.',zh:'用数据读懂东亚与南亚的经济增长'}},
    {id:'canada-trade-data', std:'义务教育地理：区域资源、工业与贸易联系；加拿大拓展案例', en:'Read Canada’s Exports by Sector', zh:'按行业读加拿大商品出口', d:{en:'Match energy, forest products and vehicles to consistent series; read annual export value and its currency units.',zh:'按行业读加拿大商品出口'}},
    {id:'africa-growth-measurements', std:'人教七下 世界区域与人地关系；发展指标迁移', en:'Three Economies, Three Ways to Read Growth', zh:'用三种指标读懂三个非洲经济体', d:{en:'Distinguish total output from output per person; read literacy or schooling as human-capital evidence with its date.',zh:'用三种指标读懂三个非洲经济体'}},
-   {id:'payday-budget-calendar', std:'生活劳动与综合实践迁移：有限收入与收支安排', en:'When the Paycheck Arrives on Friday', zh:'如果周五才领到收入', d:{en:'Distinguish total income from the timing of income; place bills, spending and savings on a calendar.',zh:'如果周五才领到收入'}}
+   {id:'payday-budget-calendar', std:'生活劳动与综合实践迁移：有限收入与收支安排', en:'When the Paycheck Arrives on Friday', zh:'如果周五才领到收入', d:{en:'Distinguish total income from the timing of income; place bills, spending and savings on a calendar.',zh:'如果周五才领到收入'}},
+   {id:'australia-export-specialization', std:'人教七下 澳大利亚：资源、农业、产业分布与贸易', en:'Two Australian Exports, Two Routes to Market', zh:'两种澳大利亚出口品，两条出海路线', d:{en:'Locate a major iron-ore production region and a wheat production belt; distinguish an export value from a physical quantity.',zh:'两种澳大利亚出口品，两条出海路线'}}
  ]},
  { id:'yuwen', icon:'🖌️', color:'#9f1239', en:'Chinese Language Arts (语文)', zh:'初中语文',
    blurb:{en:'Mainland China’s middle-school Chinese (统编版 七—九年级): characters, classical poems and prose, reading and writing.',zh:'依据统编版初中语文（七—九年级）：汉字、古诗词、文言文、现代文阅读与写作。'},
@@ -686,7 +690,8 @@ window.LAB_CATALOG = [
    {id:'choreo-studio', std:'Enrichment · 课外拓展（艺术 舞蹈：编创与表演）', en:'Choreography Studio: Make the Dancers Move', zh:'编舞工作室：让舞者动起来', d:{en:'Build a dance in eight-counts on a timeline synced to music; arrange 4-6 dancers in formations on a stage seen from above and animate transitions.',zh:'编舞工作室：让舞者动起来'}},
    {id:'motion-dance', std:'Enrichment · 课外拓展（艺术 舞蹈；信息科技 人工智能应用）', en:'Motion Capture Dance: Your Body Is the Controller', zh:'动作捕捉舞蹈：用身体来控制', d:{en:'Understand how motion capture turns body movement into data (joints and skeletons) for films, games and sports; dance with a skeleton avatar that copies your moves (camera optional).',zh:'动作捕捉舞蹈：用身体来控制'}},
    {id:'ai-short-drama', std:'Enrichment · 课外拓展（艺术 影视：编剧、分镜与剪辑；信息科技 人工智能与媒体素养）', en:'Make an AI Short Drama: From Hook to Final Cut', zh:'AI短剧工作坊：从开头钩子到成片', d:{en:'Plan a one-minute vertical short drama with a 3-second hook, rising tension and a cliffhanger; turn a script into a storyboard with shot types (close-up, wide, over-the-shoulder).',zh:'AI短剧工作坊：从开头钩子到成片'}},
-   {id:'exhibition-label-studio', std:'义务教育艺术 美术：策划小型展览、展示与评述', en:'Write the Labels That Guide an Exhibition', zh:'给三件展品写一条参观路线', d:{en:'Select an exhibition theme that connects three objects; organize objects into a route with a purpose.',zh:'给三件展品写一条参观路线'}}
+   {id:'exhibition-label-studio', std:'义务教育艺术 美术：策划小型展览、展示与评述', en:'Write the Labels That Guide an Exhibition', zh:'给三件展品写一条参观路线', d:{en:'Select an exhibition theme that connects three objects; organize objects into a route with a purpose.',zh:'给三件展品写一条参观路线'}},
+   {id:'frame-by-frame-motion', std:'艺术 第四学段 影视与数字媒体：动画表现与创作', en:'Make a Drawing Take a Step', zh:'让一幅画迈出一步', d:{en:'Distinguish successive drawings from separate camera shots; use key poses to establish a clear movement.',zh:'让一幅画迈出一步'}}
  ]}
 ];
 /* Topics flagged soon:1 are not built yet: the hub shows them as greyed "coming soon" cards,
