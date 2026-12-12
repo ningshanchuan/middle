@@ -85,7 +85,8 @@ window.LAB_CATALOG = [
    {id:'health-goal-feedback', std:'义务教育体育与健康 第四学段：健康行为与可持续的生活习惯', en:'Adjust a Walking Goal After Two Weeks', zh:'两周之后，怎样调整步行小目标', d:{en:'Write a small behavior goal that can be observed; define when and where a fictional learner can act.',zh:'两周之后，怎样调整步行小目标'}},
    {id:'health-claim-source-check', std:'义务教育 体育与健康：健康信息、预防与健康行为', en:'Follow a Tooth-Care Claim Back to Its Source', zh:'追溯一条护齿说法的来源', d:{en:'Identify the organization responsible for a health statement; check publication or review information.',zh:'追溯一条护齿说法的来源'}},
    {id:'oral-habit-planning', std:'体育与健康 水平四 健康行为与生活方式；口腔保健应用', en:'A Tiny Routine for Healthy Teeth', zh:'把护齿变成每天的小习惯', d:{en:'Identify clues in an official diagram of tooth decay; connect effective brushing and between-teeth cleaning to an everyday routine.',zh:'把护齿变成每天的小习惯'}},
-   {id:'shared-decision-listening', std:'体育与健康 水平四 心理健康与社会适应；有效沟通', en:'Find a Plan Both People Can Use', zh:'一起商量一个双方都能做到的计划', d:{en:'Distinguish a stated preference from the reason behind it; use an open question to clarify a barrier.',zh:'一起商量一个双方都能做到的计划'}}
+   {id:'shared-decision-listening', std:'体育与健康 水平四 心理健康与社会适应；有效沟通', en:'Find a Plan Both People Can Use', zh:'一起商量一个双方都能做到的计划', d:{en:'Distinguish a stated preference from the reason behind it; use an open question to clarify a barrier.',zh:'一起商量一个双方都能做到的计划'}},
+   {id:'accessibility-wellness-message', std:'义务教育体育与健康 水平四 健康行为与生活方式：健康信息传播', en:'A Wellness Message People Can Use', zh:'做一条看得懂、用得上的健康提示', d:{en:'Identify one audience and purpose; choose a verified general wellness message.',zh:'做一条看得懂、用得上的健康提示'}}
  ]},
  { id:'earth', icon:'🌋', color:'#c2622d', en:'Earth Science', zh:'地球科学',
    blurb:{en:'Earth’s layers, plates, rocks, water, weather, climate and resources.',zh:'地球圈层、板块、岩石、水、天气、气候与资源。'},
@@ -601,7 +602,9 @@ window.LAB_CATALOG = [
    {id:'yw-observation-log', std:'统编语文 七上 观察与具体表达；八上 写景与感官细节', en:'Turn Three Visits Into One Scene', zh:'从三次观察写出一个场景', d:{en:'Set a stable viewpoint for repeated observations; record time and one verifiable detail on each visit.',zh:'从三次观察写出一个场景'}},
    {id:'yw-interview-followups', std:'统编语文 八上第一单元 活动·探究：新闻采访；口语交际中的倾听和追问', en:'Ask the Follow-up That Gets a Detail', zh:'追问一句，把细节问清楚', d:{en:'Prepare a neutral opening question; notice a vague phrase in the initial answer.',zh:'追问一句，把细节问清楚'}},
    {id:'yw-whole-text-revision', std:'统编语文 第四学段 表达与交流：修改自己的作文', en:'Revise the Whole Story', zh:'把整篇文章改得更清楚', d:{en:'State the draft’s purpose in one sentence; mark where each paragraph serves that purpose.',zh:'把整篇文章改得更清楚'}},
-   {id:'yw-classics-common-reading-map', std:'统编八下 名著导读《经典常谈》；选择性阅读和整本书阅读', en:'Open Three Doors Into Classics', zh:'从三扇门走进《经典常谈》', d:{en:'Recognize Zhu Ziqing’s purpose and the book’s structure; follow a question across three chapters.',zh:'从三扇门走进《经典常谈》'}}
+   {id:'yw-classics-common-reading-map', std:'统编八下 名著导读《经典常谈》；选择性阅读和整本书阅读', en:'Open Three Doors Into Classics', zh:'从三扇门走进《经典常谈》', d:{en:'Recognize Zhu Ziqing’s purpose and the book’s structure; follow a question across three chapters.',zh:'从三扇门走进《经典常谈》'}},
+   {id:'yw-modern-poem-revision', std:'统编九上 第一单元 诗歌活动探究：尝试创作诗歌', en:'Move the Line Break, Change the Image', zh:'移动换行，让诗里的画面变一变', d:{en:'Read a modern Chinese poem aloud; relate line breaks to breath and emphasis.',zh:'移动换行，让诗里的画面变一变'}},
+   {id:'yw-reading-plan-reflection', std:'统编七上 专题学习活动 少年正是读书时；第四学段 整本书阅读', en:'Give Your Reading Plan a Second Draft', zh:'给自己的阅读计划改一稿', d:{en:'Set a purpose for a reading period; estimate a manageable reading block.',zh:'给自己的阅读计划改一稿'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
@@ -645,7 +648,8 @@ window.LAB_CATALOG = [
    {id:'semiconductor-chips', std:'Enrichment · 课外拓展（信息科技 计算机系统；物理 电路；化学 材料）', en:'How Chips Are Made: Billions of Switches on a Fingernail', zh:'芯片是怎样造出来的：指甲盖上的百亿开关', d:{en:'Explain what a transistor does (a switch controlled by voltage); follow the chip-making steps: sand to silicon, wafer, photolithography, etching, doping, layers, packaging, testing.',zh:'芯片是怎样造出来的：指甲盖上的百亿开关'}},
    {id:'self-driving', std:'Enrichment · 课外拓展（信息科技 人工智能与物联网）', en:'Self-Driving Cars: How a Car Learns to See and Decide', zh:'自动驾驶：汽车怎样看路、怎样做决定', d:{en:'Follow the sense-plan-act pipeline of an autonomous vehicle; compare sensors: cameras, radar, lidar, and how they complement each other.',zh:'自动驾驶：汽车怎样看路、怎样做决定'}},
    {id:'list-processing', std:'义务教育信息科技 第四学段 物联网实践与探索：序列数据应用', en:'Keep a Whole Day of Sensor Readings', zh:'让传感器记下一整天：列表与索引', d:{en:'Store successive simulated readings in order; distinguish a list from a single variable.',zh:'让传感器记下一整天：列表与索引'}},
-   {id:'sprite-event-prototype', std:'义务教育信息科技 第四学段：算法与程序、输入和反馈的应用', en:'Make a Sprite React to Your First Move', zh:'给角色编好第一个动作', d:{en:'Connect a key or button event to a sprite action; track one state before and after a collision.',zh:'给角色编好第一个动作'}}
+   {id:'sprite-event-prototype', std:'义务教育信息科技 第四学段：算法与程序、输入和反馈的应用', en:'Make a Sprite React to Your First Move', zh:'给角色编好第一个动作', d:{en:'Connect a key or button event to a sprite action; track one state before and after a collision.',zh:'给角色编好第一个动作'}},
+   {id:'clean-duplicate-data-records', std:'义务教育信息科技 第四学段 数据、算法与数字化应用：数据整理和核验', en:'When One Book Shows Up Three Times', zh:'一本书为什么在目录里出现了三次', d:{en:'Distinguish duplicate records from similar records; normalize a display field consistently.',zh:'一本书为什么在目录里出现了三次'}}
  ]},
  { id:'labor', icon:'🛠️', color:'#b7791f', en:'Labor Education', zh:'劳动',
    blurb:{en:'Hands-on life skills, making and service (China 劳动课程 grades 7–9; US Family & Consumer Sciences and CTE).',zh:'日常生活劳动、生产劳动与服务性劳动（劳动课程 7–9 年级；对应美国家庭与消费科学、职业技术教育）。'},
@@ -661,7 +665,8 @@ window.LAB_CATALOG = [
    {id:'accessible-library-service', std:'劳动第4学段 任务群8 现代服务业劳动（服务性劳动）', en:'Design a Better Library Service', zh:'现代服务业劳动：改进图书馆服务', d:{en:'Identify patron needs; map the return and checkout workflow.',zh:'现代服务业劳动：改进图书馆服务'}},
    {id:'volunteer-shift', std:'劳动第4学段 任务群9 公益劳动与志愿服务（服务性劳动）', en:'Run a Community Volunteer Shift', zh:'公益劳动与志愿服务：完成一次服务班次', d:{en:'Confirm the partner’s needs; assign roles and handoffs.',zh:'公益劳动与志愿服务：完成一次服务班次'}},
    {id:'how-3d-printers-work', std:'Enrichment · 课外拓展（联系：劳动 新技术体验、信息科技、三视图）', en:'How a 3D Printer Turns Code into Objects', zh:'3D打印机是怎样把代码变成实物的', d:{en:'Follow the pipeline: 3D model -> slices -> toolpaths -> G-code -> motors; slice a model and see each layer.',zh:'3D打印机是怎样把代码变成实物的'}},
-   {id:'repair-a-split-seam', std:'劳动 第四学段 日常生活劳动：维护用品、节用与安全操作；传统工艺联系', en:'Save a Bag with a Few Stitches', zh:'缝几针，修好开线的布袋', d:{en:'Identify a split seam and locate intact stitching; select a suitable repair for a simple fabric bag.',zh:'缝几针，修好开线的布袋'}}
+   {id:'repair-a-split-seam', std:'劳动 第四学段 日常生活劳动：维护用品、节用与安全操作；传统工艺联系', en:'Save a Bag with a Few Stitches', zh:'缝几针，修好开线的布袋', d:{en:'Identify a split seam and locate intact stitching; select a suitable repair for a simple fabric bag.',zh:'缝几针，修好开线的布袋'}},
+   {id:'repair-or-replace-materials', std:'义务教育劳动 第四学段 日常生活劳动、传统工艺制作与维护：物品维护、节约材料', en:'The Right Fix for a Stuck Zipper', zh:'卡住的拉链，该怎样修', d:{en:'Identify slider, teeth and stops; diagnose trapped fabric versus worn hardware.',zh:'卡住的拉链，该怎样修'}}
  ]},
  { id:'projects', icon:'🧭', color:'#2f855a', en:'Integrated Practice & Projects', zh:'综合实践活动',
    blurb:{en:'Learn how to investigate, design, serve and explore careers through real projects.',zh:'考察探究、设计制作、社会服务与职业体验：在真实项目中学方法。'},
