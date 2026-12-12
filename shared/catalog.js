@@ -397,7 +397,9 @@ window.LAB_CATALOG = [
    {id:'tiangong-oil-press-woodcuts', std:'统编中国历史七下 U3 第21课 明清时期的科技与文化', en:'Read a Ming Oil Press From Its Woodcut', zh:'从《天工开物·膏液》的木刻图读懂榨油', d:{en:'Place Song Yingxing’s book in late Ming history; distinguish preparation, compression and collection.',zh:'从《天工开物·膏液》的木刻图读懂榨油'}},
    {id:'changchun-truck-assembly-records', std:'统编中国历史八下 工业化起步线索，1953–1957年“一五”时期', en:'From the First Truck to Regular Production', zh:'从首批解放牌卡车到定型生产', d:{en:'Locate Changchun in the Northeast industrial region; distinguish site opening, pilot assembly and accepted production.',zh:'从首批解放牌卡车到定型生产'}},
    {id:'qingtian-rice-fish-field', std:'人教地理八上 农业，八下 南方地区的自然特征与农业', en:'Two Harvests in a Qingtian Paddy', zh:'青田一块田里的稻和鱼', d:{en:'Locate Qingtian in Zhejiang; connect a flooded field to local land use.',zh:'青田一块田里的稻和鱼'}},
-   {id:'song-cargo-dating-clues', std:'统编历史七下 辽宋夏金元时期的对外交流', en:'Dating a Cargo of Song Ceramics', zh:'从一船瓷器读南宋海贸', d:{en:'Recognize a cargo context; separate excavation from voyage dates.',zh:'从一船瓷器读南宋海贸'}}
+   {id:'song-cargo-dating-clues', std:'统编历史七下 辽宋夏金元时期的对外交流', en:'Dating a Cargo of Song Ceramics', zh:'从一船瓷器读南宋海贸', d:{en:'Recognize a cargo context; separate excavation from voyage dates.',zh:'从一船瓷器读南宋海贸'}},
+   {id:'census-age-share-shifts', std:'人教地理八上 从世界看中国·人口', en:'Two Censuses on One Hundred Squares', zh:'同一百格里的两次人口普查', d:{en:'Identify the common census scope; read three disjoint age bands.',zh:'同一百格里的两次人口普查'}},
+   {id:'zhou-yu-ding-commission', std:'统编历史七上 夏商周时期的科技与文化，读出土文物', en:'Reading a Commission Inside the Great Yu Ding', zh:'大盂鼎内壁留下的一次任命', d:{en:'Distinguish cast text from vessel decoration; locate the patron and recipient.',zh:'大盂鼎内壁留下的一次任命'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -501,7 +503,8 @@ window.LAB_CATALOG = [
    {id:'myth-adaptation-voice', std:'统编语文 文学阅读与创意表达；跨体裁比较迁移', en:'Eurydice Tells Her Side', zh:'欧律狄刻自己讲这个故事', d:{en:'Identify the pivotal event shared by two retellings; compare narrative focus before and after a change in speaker.',zh:'欧律狄刻自己讲这个故事'}},
    {id:'literary-period-style-evidence', std:'统编语文 第四学段 文学阅读与创意表达：跨文本比较迁移', en:'Three Sonnets, Three Ways to See', zh:'三首十四行诗，三种看世界的方式', d:{en:'Identify the shared genre and period; mark each poem’s structural turn.',zh:'三首十四行诗，三种看世界的方式'}},
    {id:'ellipsis-quotation-editing', std:'统编语文 第四学段 实用性阅读与交流：引用与省略号比较迁移', en:'The Three Dots That Change a Quote', zh:'三个点怎样改变引文的意思', d:{en:'Recognize an ellipsis in a quotation; distinguish omission from trailing speech.',zh:'三个点怎样改变引文的意思'}},
-   {id:'long-text-discussion-thread', std:'语文2022课标 整本书阅读与交流，讨论和证据表达可迁移', en:'Change Your Mind Across Three Chapters', zh:'跨三章追踪并修正一个读法', d:{en:'State an initial inference and confidence; cite a short passage with chapter location.',zh:'跨三章追踪并修正一个读法'}}
+   {id:'long-text-discussion-thread', std:'语文2022课标 整本书阅读与交流，讨论和证据表达可迁移', en:'Change Your Mind Across Three Chapters', zh:'跨三章追踪并修正一个读法', d:{en:'State an initial inference and confidence; cite a short passage with chapter location.',zh:'跨三章追踪并修正一个读法'}},
+   {id:'parallel-correlative-pairs', std:'跨语种写作迁移，八上 语言要连贯，检查并列成分', en:'Where Do the Paired Words Belong?', zh:'成对连词把哪两部分连在一起', d:{en:'Recognize three correlative pairs; identify the phrase each half introduces.',zh:'成对连词把哪两部分连在一起'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},
@@ -648,7 +651,9 @@ window.LAB_CATALOG = [
    {id:'yw-sun-quan-changing-address', std:'统编语文七下 写出人物特点与《孙权劝学》', en:'Who Is Speaking to Whom in Sun Quan’s Story', zh:'《孙权劝学》里，谁在对谁说话', d:{en:'Recover omitted speakers; map 卿、孤、大兄 to each conversation.',zh:'《孙权劝学》里，谁在对谁说话'}},
    {id:'yw-rock-paragraph-hinges', std:'统编语文八下 科学说明文《时间的脚印》与说明的顺序', en:'How Rocks Become a Written Record', zh:'《时间的脚印》怎样从成岩写到读史', d:{en:'Read the title as a metaphor; separate rock formation from interpreting traces.',zh:'《时间的脚印》怎样从成岩写到读史'}},
    {id:'yw-fan-three-reversals', std:'统编语文七上 整本书阅读《西游记》，精读与跳读', en:'Three Attempts to Borrow the Fan', zh:'《西游记》三调芭蕉扇，真扇到了谁手里', d:{en:'Skim three chapter headings; locate the first false success.',zh:'《西游记》三调芭蕉扇，真扇到了谁手里'}},
-   {id:'yw-untitled-absent-voice', std:'统编语文九上 课外古诗词诵读《无题》（李商隐）', en:'Two Voices Behind an Untitled Poem', zh:'《无题》里的清晨和深夜属于谁', d:{en:'Follow the four couplets; explain 但、应 and 探看 in context.',zh:'《无题》里的清晨和深夜属于谁'}}
+   {id:'yw-untitled-absent-voice', std:'统编语文九上 课外古诗词诵读《无题》（李商隐）', en:'Two Voices Behind an Untitled Poem', zh:'《无题》里的清晨和深夜属于谁', d:{en:'Follow the four couplets; explain 但、应 and 探看 in context.',zh:'《无题》里的清晨和深夜属于谁'}},
+   {id:'yw-horse-grammar-voices', std:'统编语文八下 古代说理《马说》', en:'Who Does What in Han Yu’s Horse Essay', zh:'《马说》里，谁在做动作', d:{en:'Read 食 as shí or sì by syntax; distinguish the noun and verb uses of 策.',zh:'《马说》里，谁在做动作'}},
+   {id:'yw-emperor-private-public', std:'统编语文七上 想象与寓言《皇帝的新装》', en:'Private Thoughts and Public Praise', zh:'《皇帝的新装》里的心声和说出口的话', d:{en:'Track what the reader knows first; distinguish inward thought from reported speech.',zh:'《皇帝的新装》里的心声和说出口的话'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
