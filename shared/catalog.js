@@ -203,7 +203,8 @@ window.LAB_CATALOG = [
    {id:'battery-voltage-under-load', std:'人教九上 电压、电阻和欧姆定律：电源非理想特性拓展', en:'Battery Voltage Drops Under Load', zh:'接上用电器后电池电压会下降', d:{en:'Distinguish open-circuit voltage from terminal voltage; read the same source under two loads.',zh:'接上用电器后电池电压会下降'}},
    {id:'solenoid-compass-map', std:'人教九年级 电与磁；2022物理课标 学生必做实验 探究通电螺线管外部磁场的方向', en:'Draw a Coil’s Field From Compass Readings', zh:'用磁针观测画出螺线管磁场', d:{en:'Zero the background orientation; log the north end of the compass at fixed positions.',zh:'用磁针观测画出螺线管磁场'}},
    {id:'cart-braking-strip-trials', std:'人教物理八下 功和机械能，探究动能大小的影响因素', en:'How Far the Cart Slides', zh:'小车滑到哪里才停', d:{en:'Read the entry speed at a gate; change mass at fixed entry speed.',zh:'小车滑到哪里才停'}},
-   {id:'sound-speed-two-sensors', std:'人教物理八上 声现象，联系速度测量', en:'Measuring Sound Speed With Two Sensors', zh:'用两个传感器测量声速', d:{en:'Identify the same pulse in two traces; measure the relevant sensor distance.',zh:'用两个传感器测量声速'}}
+   {id:'sound-speed-two-sensors', std:'人教物理八上 声现象，联系速度测量', en:'Measuring Sound Speed With Two Sensors', zh:'用两个传感器测量声速', d:{en:'Identify the same pulse in two traces; measure the relevant sensor distance.',zh:'用两个传感器测量声速'}},
+   {id:'pendulum-period-repeated-timing', std:'中国初中物理 测量时间与运动证据；周期运动拓展', en:'Measuring a Pendulum’s Period', zh:'用多次摆动测量单摆周期', d:{en:'Define one complete cycle; set a timing reference crossing.',zh:'用多次摆动测量单摆周期'}}
  ]},
  { id:'chemistry', icon:'⚗️', color:'#c23b7a', en:'Chemistry', zh:'化学',
    blurb:{en:'Atoms, the periodic table, states of matter and chemical reactions.',zh:'原子、元素周期表、物质状态与化学反应。'},
@@ -435,7 +436,8 @@ window.LAB_CATALOG = [
    {id:'daqin-rail-freight-figures', std:'人教地理八上 中国的经济发展与交通运输', en:'Reading Daqin Railway Freight Figures', zh:'大秦铁路年报里的货运量', d:{en:'Locate the rail origin and port endpoint; distinguish a railway line and its operator.',zh:'大秦铁路年报里的货运量'}},
    {id:'xishuangbanna-rubber-elevation', std:'人教地理八上 中国的经济发展与农业，联系八下南方地区', en:'Rubber Plantations Along Xishuangbanna’s Elevation Bands', zh:'西双版纳橡胶种植的海拔分布', d:{en:'Locate Xishuangbanna in Yunnan; compare three years of mapped rubber area.',zh:'西双版纳橡胶种植的海拔分布'}},
    {id:'dunhuang-star-scroll-panels', std:'统编中国历史七下 隋唐文化的延伸，联系传统天文', en:'Reading the Panels of the Dunhuang Star Atlas', zh:'敦煌星图的分幅与定位', d:{en:'Locate the polar panel and adjacent strips; follow panel order on the scroll.',zh:'敦煌星图的分幅与定位'}},
-   {id:'yellow-river-ice-jam-observations', std:'人教地理八上 中国的自然环境；八下西北地区迁移', en:'Tracking Ice Jams on the Yellow River', zh:'黄河凌汛的冰情观测', d:{en:'Locate the Ningxia–Inner Mongolia reach; follow downstream direction.',zh:'黄河凌汛的冰情观测'}}
+   {id:'yellow-river-ice-jam-observations', std:'人教地理八上 中国的自然环境；八下西北地区迁移', en:'Tracking Ice Jams on the Yellow River', zh:'黄河凌汛的冰情观测', d:{en:'Locate the Ningxia–Inner Mongolia reach; follow downstream direction.',zh:'黄河凌汛的冰情观测'}},
+   {id:'banpo-house-pit-evidence', std:'统编中国历史七上 史前时期', en:'House and Storage Evidence at Banpo', zh:'半坡遗址的房址与储藏证据', d:{en:'Locate the Banpo site near Xi’an; identify house, pit and pottery evidence.',zh:'半坡遗址的房址与储藏证据'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -760,7 +762,10 @@ window.LAB_CATALOG = [
    {id:'yw-imagination-poem-evidence', std:'统编语文九下《驱遣我们的想象》（已出版版）', en:'Evidence for a Reading in Zhu Guangqian’s Essay', zh:'《驱遣我们的想象》中的画面依据', d:{en:'Identify the critical claim about reading; match each visual element to a quoted word.',zh:'《驱遣我们的想象》中的画面依据'}},
    {id:'yw-mulan-scene-pacing', std:'统编语文七下《木兰诗》', en:'Pacing in the Ballad of Mulan', zh:'《木兰诗》各段的叙述节奏', d:{en:'Identify changes in scene; locate repeated openings.',zh:'《木兰诗》各段的叙述节奏'}},
    {id:'yw-pear-blossom-knowledge', std:'统编语文七下《驿路梨花》', en:'Clues to the Hut’s Caretakers', zh:'《驿路梨花》里谁照料小屋', d:{en:'Track each character’s first explanation; resolve a name and title in context.',zh:'《驿路梨花》里谁照料小屋'}},
-   {id:'yw-new-friend-conversation', std:'统编语文七上 综合性学习《有朋自远方来》', en:'Introducing Yourself and Asking a Follow-up', zh:'初次见面时的自我介绍与接话', d:{en:'Select a relevant detail for an introduction; identify a partner’s conversational opening.',zh:'初次见面时的自我介绍与接话'}}
+   {id:'yw-new-friend-conversation', std:'统编语文七上 综合性学习《有朋自远方来》', en:'Introducing Yourself and Asking a Follow-up', zh:'初次见面时的自我介绍与接话', d:{en:'Select a relevant detail for an introduction; identify a partner’s conversational opening.',zh:'初次见面时的自我介绍与接话'}},
+   {id:'yw-three-gorges-season-order', std:'统编语文八上《三峡》', en:'Seasonal Order in The Three Gorges', zh:'《三峡》为什么先写夏水', d:{en:'Find the geographical frame; group spring and winter scenes.',zh:'《三峡》为什么先写夏水'}},
+   {id:'yw-stroll-parallel-sentences', std:'统编语文七上《散步》', en:'Parallel Sentences in A Walk', zh:'《散步》的对称句和人物视角', d:{en:'Follow the family’s two proposed paths; locate paired clauses.',zh:'《散步》的对称句和人物视角'}},
+   {id:'yw-fu-lei-letter-responses', std:'统编语文原版八下 名著导读《傅雷家书》；旧版延伸', en:'Advice and Reassurance in Fu Lei’s Letters', zh:'《傅雷家书》里的劝勉和安慰', d:{en:'Keep sender, recipient and date together; locate the occasion for each letter.',zh:'《傅雷家书》里的劝勉和安慰'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
