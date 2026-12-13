@@ -16,122 +16,189 @@
     if (el.textContent !== value) el.textContent = value;
   };
   const show = (id, visible) => { $(id).hidden = !visible; };
+  const effects = (node, subtree = false) =>
+    node.getAnimations({ subtree }).filter(animation => animation.id === 'infinity-step');
   function animate(node, frames, duration = 330) {
-    node.getAnimations?.().forEach(animation => animation.cancel());
-    if (!motion.matches) node.animate?.(frames, { duration, easing: 'cubic-bezier(.22,.7,.28,1)' });
+    effects(node).forEach(animation => animation.cancel());
+    if (motion.matches || document.hidden || !node.closest('[data-visible]')) return;
+    node.animate(frames, { id: 'infinity-step', duration, easing: 'cubic-bezier(.22,.7,.28,1)' });
   }
 
 
+  const t = (en, zh) => L(pair(en, zh));
+  const sup = n => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+
+  // Each exhibit owns one timeout. Only an actual step paints a new frame.
+  // Pausing the timeline also suspends any in-flight Web Animations.
+  function player(id, advance, delay) {
+    const button = $('#' + id + 'Play');
+    const stage = button.closest('#successor,figure');
+    const card = stage.closest('.inf-lab') || stage;
+    let visible = false, playing = !motion.matches, timer;
+    const label = () => set('#' + id + 'Play', playing ? pair('Ⅱ Pause', 'Ⅱ 暂停') : pair('▶ Play', '▶ 播放'));
+    function sync() {
+      clearTimeout(timer);
+      const active = visible && !document.hidden && playing;
+      stage.toggleAttribute('data-visible', visible && !document.hidden);
+      effects(stage, true).forEach(a => {
+        if (active) a.play();
+        else a.pause();
+      });
+      label();
+      if (active) timer = setTimeout(() => {
+        if (visible && !document.hidden && playing) advance();
+        sync();
+      }, typeof delay === 'function' ? delay() : delay);
+    }
+    function manual() {
+      clearTimeout(timer);
+      playing = false;
+      effects(stage, true).forEach(a => a.cancel());
+      label();
+    }
+    button.onclick = () => { playing = !playing; sync(); };
+    card.addEventListener('click', e => {
+      if (e.target.closest('button') && !button.contains(e.target)) manual();
+    }, true);
+    card.addEventListener('input', manual, true);
+    card.addEventListener('focusin', e => { if (e.target.matches('input')) manual(); });
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= .15;
+      sync();
+    }, { threshold: [0, .15] }).observe(stage);
+    document.addEventListener('visibilitychange', sync);
+    motion.addEventListener('change', () => { if (motion.matches) manual(); });
+    Lab.onLang(label);
+  }
+  const hall = $('.hero-hall');
+  let hallVisible = false;
+  function lightHall() {
+    hall.style.setProperty('--light', hallVisible && !document.hidden ? 'running' : 'paused');
+  }
+  new IntersectionObserver(([entry]) => { hallVisible = entry.isIntersecting; lightHall(); }).observe(hall);
+  document.addEventListener('visibilitychange', lightHall);
+
+  const positive = input => /^\d+$/.test(input.value) && BigInt(input.value) > 0n ? BigInt(input.value) : null;
+  const invalid = pair('Enter a positive whole number.', '请输入正整数。');
+  const big = $('#bigN');
+  function successor(step = false) {
+    let n = positive(big);
+    if (!n && step) n = 1n;
+    else if (step) n++;
+    if (step) big.value = n;
+    set('#nextN', n ? '+ 1 = ' + (n + 1n) : invalid);
+  }
+  big.oninput = () => successor();
+  $('#bigNext').onclick = () => successor(true);
+  player('big', () => successor(true), 2000);
+  Lab.onLang(() => successor());
+
   const trips = [
-    pair('Everyone moves one door down. Room 1 opens for the new guest.', '原住客各往后搬一间，腾出 1 号房。'),
-    pair('Original guests take even rooms. Passengers take odd rooms.', '原住客住偶数号房，巴士乘客住奇数号房。'),
-    pair('Original guests take odd rooms. Bus 1 takes Rooms 2, 6, 10, and so on.', '原住客住奇数号房。1 号巴士住 2、6、10、……号房。')
+    pair('Guest n → Room n + 1. The newcomer takes Room 1.', '原住客 n → n + 1 号房。新客人住 1 号房。'),
+    pair('Guest n → Room 2n. Bus seat n → Room 2n − 1.', '原住客 n → 2n 号房。巴士座位 n → 2n − 1 号房。'),
+    pair('Guest n → Room 2n − 1. Bus b, seat s → Room 2ᵇ × (2s − 1).', '原住客 n → 2n − 1 号房。第 b 辆车的 s 号座 → 2ᵇ × (2s − 1) 号房。')
   ];
   const hotelCopy = {
-    inspect: pair('Select a door to see who’s inside.', '点一扇门，看看里面住着谁。'),
-    original: pair('Before the move, every guest is in their original room.', '换房前，每位客人都还住在原来的房间。'),
-    current: pair('Room {room} · From Room {seat}', '{room} 号房 · 原住在 {seat} 号房'),
+    original: pair('Every room is taken. Guest n is in Room n.', '客满。原住客 n 住在 n 号房。'),
+    current: pair('Room {room} · Original guest {seat}', '{room} 号房 · 原住客 {seat}'),
     newGuest: pair('Room 1 · The guest who just arrived', '1 号房 · 刚到的那位客人'),
-    bus: pair('Room {room} · Bus {bus}, Seat {seat}', '{room} 号房 · {bus} 号巴士的 {seat} 号座位')
+    bus: pair('Room {room} · Bus {bus}, seat {seat}', '{room} 号房 · {bus} 号巴士的 {seat} 号座位')
   };
-  const hotel = { trip: 0, room: 0, before: true, touched: false };
-  const roomNumbers = range(8, 1);
-
-  // Invert each assignment to find the single occupant for a numbered room.
+  // Invert each plan exactly, including beyond Number.MAX_SAFE_INTEGER.
   function occupant(room, trip) {
     if (trip === -1) return { bus: 0, seat: room };
-    if (trip === 0) return room === 1 ? { bus: 1, seat: 0 } : { bus: 0, seat: room - 1 };
-    if (trip === 1) return room % 2 ? { bus: 1, seat: (room + 1) / 2 } : { bus: 0, seat: room / 2 };
-    let odd = room;
-    let bus = 0;
-    while (odd % 2 === 0) { odd /= 2; bus += 1; }
-    return { bus, seat: (odd + 1) / 2 };
+    if (trip === 0) return room === 1n ? { bus: 1, seat: 0n } : { bus: 0, seat: room - 1n };
+    if (trip === 1) return room % 2n ? { bus: 1, seat: (room + 1n) / 2n } : { bus: 0, seat: room / 2n };
+    let odd = room, bus = 0;
+    while (odd % 2n === 0n) { odd /= 2n; bus++; }
+    return { bus, seat: (odd + 1n) / 2n };
   }
   function roomDescription(room, guest) {
     if (!guest.seat) return hotelCopy.newGuest;
     return fill(guest.bus ? hotelCopy.bus : hotelCopy.current, { room, ...guest });
   }
-  const rooms = roomNumbers.map(room => {
+  const roomN = $('#roomN');
+  let trip = motion.matches ? 1 : -1, start = 1n, plan = motion.matches ? 3 : 0;
+  const short = n => n > 999n ? '…' + String(n).slice(-3) : String(n);
+  const doors = range(8).map(i => {
     const door = document.createElement('button');
-    door.type = 'button';
     door.className = 'room';
-    door.innerHTML = '<span class="room-number" aria-hidden="true">' + room + '</span><span class="room-tag" aria-hidden="true"></span>';
-    door.addEventListener('click', () => {
-      hotel.touched = true;
-      hotel.room = room;
-      renderHotel();
-    });
+    door.innerHTML = '<span class="room-number"></span><span class="room-tag"></span>';
+    door.onclick = () => { roomN.value = start + BigInt(i); renderHotel(); };
     $('#rooms').append(door);
     return door;
   });
-  function renderHotel(action) {
-    const tags = rooms.map(door => $('.room-tag', door));
-    const trip = hotel.before ? -1 : hotel.trip;
-    const starts = action && !motion.matches ? new Map(tags.map((tag, i) =>
-      [action === 'replay' ? '0:' + (i + 1) : tag.dataset.guest, tag.getBoundingClientRect()]
-    )) : null;
-    roomNumbers.forEach((room, i) => {
-      const guest = occupant(room, trip);
-      rooms[i].setAttribute('aria-label', L(roomDescription(room, guest)));
-      rooms[i].setAttribute('aria-pressed', room === hotel.room);
-      tags[i].className = 'room-tag ' + (guest.bus ? 'arriving' : 'returning');
-      tags[i].textContent = guest.bus ? (guest.seat ? '✦ ' + guest.bus + '·' + guest.seat : '✦') : '● ' + guest.seat;
-      tags[i].dataset.guest = guest.bus + ':' + guest.seat;
+  function renderHotel(move = false) {
+    const room = positive(roomN);
+    if (room && (room < start || room >= start + 8n)) start = room - (room - 1n) % 8n;
+    const tags = doors.map(d => $('.room-tag', d));
+    const boxes = move ? tags.map(tag => tag.getBoundingClientRect()) : [];
+    doors.forEach((door, i) => {
+      const r = start + BigInt(i), guest = occupant(r, trip);
+      door.setAttribute('aria-label', L(roomDescription(r, guest)));
+      door.setAttribute('aria-pressed', r === room);
+      $('.room-number', door).textContent = short(r);
+      const tag = tags[i];
+      tag.className = 'room-tag ' + (guest.bus ? 'arriving' : 'returning');
+      const seat = guest.seat ? short(guest.seat) : '';
+      tag.textContent = guest.bus ? '✦' + (trip === 2 ? guest.bus + '·' : '') + seat : '● ' + seat;
+      if (move) {
+        const from = boxes[Number(guest.seat - start)];
+        const dx = from ? from.left - boxes[i].left : -200;
+        const dy = from ? from.top - boxes[i].top : 0;
+        const end = { transform: 'none', opacity: 1 };
+        animate(tag, guest.bus
+          ? [{ opacity: 0 }, { transform: 'translateY(-38px)', opacity: 0, offset: .78 }, end]
+          : [{ transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: from ? 1 : 0 }, end], 1250);
+      }
     });
-    if (starts) {
-      tags.forEach(tag => {
-        // Layout offsets stay fixed while a previous replay is still easing.
-        const from = starts.get(tag.dataset.guest);
-        tag.getAnimations().forEach(animation => animation.cancel());
-        const to = tag.getBoundingClientRect();
-        const transform = from ? 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px)' : 'translateY(10px) scale(.85)';
-        animate(tag, [{ transform, opacity: from ? .8 : .15 }, { transform: 'none', opacity: 1 }], 500);
-      });
-    }
-    set('#roomInfo', hotel.room ? roomDescription(hotel.room, occupant(hotel.room, trip)) : hotelCopy.inspect);
-    set('#hotelRule', hotel.before ? hotelCopy.original : trips[hotel.trip]);
-    $('#hotelBefore').setAttribute('aria-pressed', hotel.before);
-    $$('[data-trip]').forEach(button => button.setAttribute('aria-pressed', +button.dataset.trip === hotel.trip));
+    set('#hallTitle', t('Rooms ', '客房 ') + short(start) + '–' + short(start + 7n));
+    set('#arrivalKey', trip === 2 ? pair('Bus · seat', '车号 · 座位') : trip === 1 ? pair('Bus seat', '巴士座位') : pair('New arrival', '新客人'));
+    set('#roomInfo', room ? roomDescription(room, occupant(room, trip)) : invalid);
+    set('#hotelRule', trip < 0 ? hotelCopy.original : trips[trip]);
+    $('#hallBack').disabled = start === 1n;
+    $$('[data-trip]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.trip === trip));
   }
-  $$('[data-trip]').forEach(button => button.addEventListener('click', () => {
-    Object.assign(hotel, { trip: +button.dataset.trip, before: false, touched: true });
-    renderHotel('move');
-  }));
-  $('#hotelBefore').addEventListener('click', () => {
-    hotel.touched = true;
-    hotel.before = !hotel.before;
-    renderHotel('move');
+  const arrivals = [-1, 0, -1, 1, -1, 2];
+  player('hotel', () => {
+    plan = (plan + 1) % arrivals.length;
+    trip = arrivals[plan];
+    renderHotel(trip >= 0);
+  }, () => trip < 0 ? 2200 : 5100);
+  $$('[data-trip]').forEach(b => b.onclick = () => {
+    trip = +b.dataset.trip;
+    plan = arrivals.indexOf(trip);
+    renderHotel(trip >= 0);
   });
-  $('#hotelReplay').addEventListener('click', () => {
-    Object.assign(hotel, { before: false, touched: true });
-    renderHotel('replay');
-  });
-  if ('IntersectionObserver' in window) {
-    const preview = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      preview.disconnect();
-      if (hotel.touched) return;
-      hotel.before = false;
-      renderHotel('move');
-    }, { threshold: .4 });
-    preview.observe($('.hotel-board'));
-  }
+  $('#hotelReplay').onclick = () => {
+    if (trip < 0) { trip = arrivals[plan + 1]; plan++; }
+    renderHotel(true);
+  };
+  function lookup(n) { roomN.value = n; renderHotel(); }
+  roomN.oninput = () => renderHotel();
+  $('#hallHome').onclick = () => lookup(1n);
+  $('#hallBack').onclick = () => lookup(start - 8n);
+  $('#hallOn').onclick = () => lookup(start + 8n);
+  $('#roomPlus').onclick = () => lookup((positive(roomN) || 0n) + 1n);
+  $('#roomJump').onclick = () => lookup((positive(roomN) || 1n) * 10n);
+
 
   const lists = [
     ['18407', '32701', '95139', '76324', '08231'],
     ['27015', '01530', '48226', '80714', '63252'],
     ['10316', '12971', '63288', '47420', '19001']
   ];
-  const diagonal = { list: 0, n: 2 };
+  let rows = lists[0].slice(), added = false;
+  const diagonal = { list: 0, n: motion.matches ? 5 : 0 };
   const diagonalCopy = {
     place: pair('Decimal place {n}', '小数点后第 {n} 位'),
-    progress: pair('{n} of 5 rows crossed off', '已划掉 {n} / 5 行'),
+    progress: pair('{n} of 5 rows ruled out', '已排除 {n} / 5 行'),
     ready: pair('Start at the first digit in Row 1.', '从第 1 行的第 1 位开始。'),
-    flipped: pair('Row {row}, place {row}: {from} changes to {to}.', '第 {row} 行第 {row} 位：把 {from} 换成 {to}。'),
+    flipped: pair('Row {row}, place {row} · Change {from} to {to}.', '第 {row} 行第 {row} 位，把 {from} 换成 {to}。'),
     empty: pair('The new decimal is blank.', '新小数还没填。'),
     digitRun: pair('The new decimal starts 0.{digits}.', '新小数以 0.{digits} 开头。'),
     rowValue: pair('Row {row} starts 0.{digits}.', '第 {row} 行以 0.{digits} 开头。'),
-    rowCrossed: pair('Row {row} starts 0.{digits}. Crossed off.', '第 {row} 行以 0.{digits} 开头。该行已划掉。')
+    rowCrossed: pair('Row {row} starts 0.{digits}. Ruled out.', '第 {row} 行以 0.{digits} 开头。该行已排除。')
   };
   const flipDigit = digit => digit === '1' ? '2' : '1';
   function diagonalLine(row, list, crossed) {
@@ -141,44 +208,92 @@
     const digits = list.slice(0, n).map((row, i) => flipDigit(row[i])).join('');
     return { digits, copy: n ? fill(diagonalCopy.digitRun, { digits }) : diagonalCopy.empty };
   }
-  function diagonalStep(list, n) {
-    if (!n) return diagonalCopy.ready;
-    const from = list[n - 1][n - 1];
-    return fill(diagonalCopy.flipped, { row: n, from, to: flipDigit(from) });
-  }
-  function renderDiagonal(changed = false) {
-    const list = lists[diagonal.list];
-    const n = diagonal.n;
-    const headers = list.map((_, i) =>
-      '<th scope="col" aria-label="' + L(fill(diagonalCopy.place, { n: i + 1 })) + '">' + (i + 1) + '</th>'
-    ).join('');
-    const rows = list.map((digits, row) => {
-      const cells = Array.from(digits, (digit, col) => {
-        const state = row !== col ? '' : row < n ? 'on-diagonal matched' : row === n ? 'on-diagonal current' : 'on-diagonal';
-        return '<td class="' + state + '">' + digit + '</td>';
-      }).join('');
-      return '<tr><th scope="row" aria-label="' + L(diagonalLine(row, list, row < n)) + '">' + (row + 1) + '</th><td class="dec-prefix">0.</td>' + cells + '<td class="dec-tail">…</td></tr>';
-    }).join('');
-    $('#decimalTable').innerHTML = '<thead><tr><td></td><td></td>' + headers + '<td></td></tr></thead><tbody>' + rows + '</tbody>';
-    const result = $('#diagonalResult');
-    const value = diagonalValue(list, n);
-    result.textContent = '0.' + value.digits + '□'.repeat(list.length - n) + '…';
-    result.setAttribute('aria-label', L(value.copy));
-    set('#diagonalProgress', fill(diagonalCopy.progress, { n }));
-    set('#diagonalStep', diagonalStep(list, n));
-    if (changed) animate(result, [{ transform: 'scale(.95)' }, { transform: 'none' }], 230);
-  }
-  $('#diagonalList').addEventListener('click', () => {
-    diagonal.list = (diagonal.list + 1) % lists.length;
+  const table = $('#decimalTable');
+  table.innerHTML = '<thead><tr><td></td><td></td>' + rows.map((_, i) =>
+    '<th scope="col">' + (i + 1) + '</th>').join('') + '<td></td></tr></thead><tbody>' +
+    rows.map((_, i) => '<tr><th scope="row">' + (i + 1) + '</th><td class="dec-prefix">0.</td>' +
+      rows.map((_, j) => i === j ? '<td class="on-diagonal"><button></button></td>' : '<td></td>').join('') +
+      '<td class="dec-tail">…</td></tr>').join('') + '</tbody>';
+  $$('button', table).forEach((button, i) => button.onclick = () => {
+    rows[i] = rows[i].slice(0,i) + (rows[i][i] === '1' ? '7' : '1') + rows[i].slice(i+1);
+    added = false;
+    diagonal.n = Math.max(i+1, diagonal.n);
     renderDiagonal(true);
   });
+  function renderDiagonal(changed = false) {
+    const n = diagonal.n;
+    $$('tbody tr', table).forEach((tr, i) => {
+      tr.classList.toggle('inserted', added && !i);
+      tr.cells[0].setAttribute('aria-label', L(diagonalLine(i, rows, i < n)));
+      Array.from(rows[i]).forEach((d,j) => {
+        const cell = tr.cells[j+2];
+        if (i !== j) { cell.textContent = d; return; }
+        const btn = cell.firstChild;
+        btn.textContent = d;
+        btn.setAttribute('aria-label', t('Change digit ', '改动数字 ') + d + ' · ' + L(fill(diagonalCopy.place, {n:i+1})));
+        cell.className = 'on-diagonal ' + (i === n-1 ? 'current' : i < n ? 'matched' : '');
+      });
+    });
+    const result = $('#diagonalResult'), value = diagonalValue(rows,n);
+    result.textContent = '0.' + value.digits + '□'.repeat(rows.length-n) + '…';
+    result.setAttribute('aria-label', L(value.copy));
+    set('#diagonalProgress', fill(diagonalCopy.progress, { n }));
+    const from = n && rows[n-1][n-1];
+    set('#diagonalStep', added && (n === 1 || n === 5)
+      ? pair('The old answer is now row 1. The very first digit changes again!', '原来的答案成了第 1 行。新答案的第一位又变了！')
+      : n ? fill(diagonalCopy.flipped, {row:n,from,to:flipDigit(from)}) : diagonalCopy.ready);
+    $('#diagonalRange').value = n;
+    set('#diagonalCount',String(n));
+    if (changed) animate(result, [{ transform: 'scale(.95)' }, { transform: 'none' }]);
+  }
+  function addAnswer(auto) {
+    // Prepend, never overwrite a row. Only the five visible prefixes need storage.
+    rows = [diagonalValue(rows,5).digits, ...rows.slice(0,4)];
+    added = true;
+    diagonal.n = auto ? 1 : 5;
+    renderDiagonal(true);
+    animate($('tbody',table), [{opacity:.4,transform:'translateY(-18px)'},{opacity:1,transform:'none'}],600);
+  }
+  function swapList() {
+    diagonal.list = (diagonal.list + 1) % lists.length;
+    rows = lists[diagonal.list].slice();
+    added = false;
+    diagonal.n = 0;
+    renderDiagonal();
+  }
+  $('#diagonalList').onclick = swapList;
+  $('#diagonalAdd').onclick = () => addAnswer(false);
+  player('diagonal', () => {
+    if (diagonal.n === 5) return added ? swapList() : addAnswer(true);
+    diagonal.n++;
+    renderDiagonal(true);
+  }, () => diagonal.n === 5 || (added && diagonal.n === 1) ? 3400 : 1450);
 
-  const cut = { n: 3 };
+  function steps(id, state, render, autoMax, pace) {
+    const slider = $('#' + id + 'Range');
+    const update = n => {
+      state.n = n;
+      slider.value = n;
+      render(true);
+    };
+    slider.oninput = () => update(+slider.value);
+    $('#' + id + 'Next').onclick = () => update((state.n + 1) % (+slider.max + 1));
+    $('#' + id + 'Reset').onclick = () => update(0);
+    if (autoMax) player(id, () => update(state.n >= autoMax ? 0 : state.n + 1), pace);
+    return update;
+  }
+  steps('diagonal', diagonal, renderDiagonal);
+  const cut = { n: motion.matches ? 3 : 0 };
+
   const cutCopy = {
     step: pair('Cuts: {n}. Taken: {total} chi. Left: {part} chi.', '切了 {n} 次。已取走 {total} 尺，还剩 {part} 尺。')
   };
   const tileColors = ['#e0cffc', '#bca5ee', '#eee0fc', '#c8b4f3', '#f6d4ac'];
   function cutValues(n) {
+    if (n > 10) {
+      const part = '1/2'+sup(n);
+      return { n, part, total: '1 − ' + part };
+    }
     const denominator = 2 ** n;
     return { n, part: n ? '1/' + denominator : '1', total: n ? (denominator - 1) + '/' + denominator : '0' };
   }
@@ -198,7 +313,7 @@
     square.replaceChildren();
     stick.replaceChildren();
     let x = 0, h = 100, w = 100, used = 0;
-    for (let k = 1; k <= n; k += 1) {
+    for (let k = 1; k <= Math.min(n,20); k += 1) {
       const newest = changed && k === n;
       if (k % 2) {
         w /= 2;
@@ -216,54 +331,93 @@
     set('#cutTotal', values.total);
     set('#cutRemaining', values.part);
     set('#cutMeasures', fill(cutCopy.step, values));
-  }
-
-  const nine = { n: 2 };
-  const nineCopy = {
-    scale: pair('Whole runway', '整条跑道'),
-    close: pair('{scale}× view', '放大 {scale} 倍'),
-    gap: pair('Gap to 1: {gap}.', '离 1 还差 {gap}。')
-  };
-  function nineValues(n) {
-    return {
-      value: n ? '0.' + '9'.repeat(n) : '0',
-      gap: n ? '0.' + '0'.repeat(n - 1) + '1' : '1',
-      scale: n ? 10 ** (n - 1) : 1
-    };
-  }
-  function renderNines(changed = false) {
-    const values = nineValues(nine.n);
-    set('#nineScale', values.scale > 1 ? fill(nineCopy.close, values) : nineCopy.scale);
-    set('#nineValue', values.value);
-    set('#nineFeedback', fill(nineCopy.gap, values));
-    const runway = $('#runway');
-    runway.classList.toggle('has-nine', nine.n > 0);
-    if (changed) animate(runway, [{ transform: 'scaleX(.9)', opacity: .6 }, { transform: 'none', opacity: 1 }]);
-  }
-
-  function wireSteps(state, rangeId, countId, nextId, resetId, render) {
-    const slider = $(rangeId);
-    const next = $(nextId);
-    function update(n) {
-      state.n = n;
-      slider.value = n;
-      set(countId, String(n));
-      next.setAttribute('aria-disabled', n === +slider.max);
-      render(true);
+    set('#cutNumber', String(n));
+    $('#cutRange').value = n;
+    const atoms = n >= 29;
+    const lens = $('.stick-lens');
+    lens.classList.toggle('atoms', atoms);
+    lens.classList.toggle('beyond', n > 31);
+    if (atoms) {
+      const count = Math.max(1, 2 ** (31 - n));
+      lens.innerHTML = '<i></i>'.repeat(count);
+      lens.style.setProperty('--portion', Math.min(100, 100 * 2 ** (31-n)) + '%');
+    } else {
+      lens.innerHTML = '<i></i>';
+      if (changed && n) animate(lens.firstChild, [{transform:'scaleX(.5)'},{transform:'scaleX(1)'}], 550);
     }
-    slider.addEventListener('input', () => update(+slider.value));
-    next.addEventListener('click', () => {
-      if (state.n < +slider.max) update(state.n + 1);
-    });
-    $(resetId).addEventListener('click', () => update(0));
-    set(countId, slider.value);
-    next.setAttribute('aria-disabled', slider.value === slider.max);
+    set('#cutLens', atoms ? (n > 31 ? pair('Smaller than the atom shown', '比图中的原子还小') : pair('Atomic scale · sketch', '原子尺度 · 示意图'))
+      : t('Remainder ×', '剩余部分 ×') + (n < 14 ? String(2 ** n) : '2' + sup(n)));
+    const nm = 230000000 / 2 ** n;
+    const [size,unit] = nm >= 1e7 ? [nm/1e7,t('cm','厘米')] : nm >= 1e6 ? [nm/1e6,t('mm','毫米')] : nm >= 1e3 ? [nm/1e3,t('µm','微米')] : [nm,t('nm','纳米')];
+    const measure = '≈ ' + Number(size.toPrecision(2)) + (t('x','中') === '中' ? '' : ' ') + unit;
+    set('#cutScale', measure + ' · ' + (atoms ? t('Only the math can keep halving.', '只有数学模型还能一直对半分。')
+      : n >= 10 ? t('Below 1/1000 chi and still positive.', '小于千分之一尺，仍然大于零。') : t('The dashed line marks the next cut.', '虚线标出下一刀的位置。')));
   }
-  wireSteps(diagonal, '#diagonalRange', '#diagonalCount', '#diagonalNext', '#diagonalReset', renderDiagonal);
-  wireSteps(cut, '#cutRange', '#cutNumber', '#cutNext', '#cutReset', renderCuts);
-  wireSteps(nine, '#nineRange', '#nineCount', '#nineNext', '#nineReset', renderNines);
+  const cutTo = steps('cut', cut, renderCuts, 33, () => cut.n >= 29 || cut.n <= 4 || cut.n === 10 ? 1900 : 780);
+  $('#cutAtoms').onclick = () => cutTo(29);
 
-  const zoom = { history: [0], hunt: false };
+  // Keep exact decimal strings even in the last few stages of the chase.
+  const race = { n: motion.matches ? 2 : 0 };
+  const distance = k => k === 0 ? '0' : k === 1 ? '90' : k === 2 ? '99' : '99.' + '9'.repeat(k-2);
+  function renderRace(changed = false) {
+    const k = race.n, meet = k === 13;
+    const a = meet ? '100' : distance(k), b = meet ? '100' : distance(k+1);
+    const time = meet ? '10' : !k ? '0' : k === 1 ? '9' : '9.' + '9'.repeat(k-1);
+    const gap = meet ? '0' : !k ? '90' : k === 1 ? '9' : '0.' + '0'.repeat(k-2) + '9';
+    const m = t(' m',' 米');
+    set('#raceTime', time + t(' s',' 秒'));
+    set('#raceA',a + m);
+    set('#raceT',b + m);
+    set('#raceGap',gap + m);
+    set('#raceLeft',meet ? '0 m' : a + ' m');
+    set('#raceScale', !k || meet ? '×1' : '×10' + sup(k));
+    set('#raceCount',meet ? pair('Meeting','相遇') : String(k));
+    set('#raceNext',k >= 12 ? pair('Start again','重新开始') : pair('Next stage','下一段'));
+    $('#raceRange').value = k;
+    $('#raceRange').setAttribute('aria-valuetext',$('#raceCount').textContent);
+    $('#raceBack').disabled = !k;
+    set('#raceSay', meet ? pair('At 10 seconds both reach 100 m. The gap is zero.', '第 10 秒两者都到达 100 米处。差距为零。')
+      : !k ? pair('The tortoise starts 90 m ahead.', '乌龟领先 90 米出发。')
+      : t('Share of the race run by Achilles · ', '阿喀琉斯已跑完全程的 ') + '0.' + '9'.repeat(k));
+    for (const [id,x] of [['#runner',a],['#turtle',b]]) {
+      const el = $(id), before = el.style.left;
+      el.style.left = x + '%';
+      if (changed && k && before) animate(el,[{left:before},{left:x+'%'}],850);
+    }
+    const line = $('#raceLine');
+    line.classList.toggle('caught', meet);
+    if (changed && k && !meet) animate(line,[{transform:'scaleX(.1)',opacity:.3},{transform:'none',opacity:1}],650);
+  }
+  const raceTo = steps('race', race, renderRace);
+  $('#raceNext').onclick = () => raceTo(race.n >= 12 ? 0 : race.n + 1);
+  $('#raceBack').onclick = () => raceTo(Math.max(0, race.n-1));
+  $('#meet').onclick = () => raceTo(13);
+  player('race', () => raceTo(race.n === 13 ? 0 : race.n >= 6 ? 13 : race.n+1), () => race.n === 13 ? 4100 : 2400);
+
+  const nine = { n: motion.matches ? 3 : 0 };
+  function renderNines(changed = false) {
+    const n = nine.n, limit = n === 13;
+    $('#nineRange').value = n;
+    set('#nineCount',limit ? '∞' : String(n));
+    $('#nineRange').setAttribute('aria-valuetext',limit ? t('Limit','极限') : String(n));
+    set('#nineScale',limit ? pair('Limit · whole runway','极限 · 整条跑道') : n < 2 ? pair('Whole runway','整条跑道') : t('Previous gap ×','上一步的空隙 ×') + '10' + sup(n-1));
+    set('#nineValue',limit ? '0.999… = 1' : n ? '0.'+'9'.repeat(n) : '0');
+    set('#nineLeft',limit || n < 2 ? '0' : '0.' + '9'.repeat(n-1));
+    set('#nineNext',n >= 12 ? pair('Start again','重新开始') : pair('Add a 9','再添一个 9'));
+    const gap = limit ? '0' : n ? '0.'+'0'.repeat(n-1)+'1' : '1';
+    set('#nineFeedback',t('Gap to 1 · ','离 1 还差 ') + gap + (limit ? t(' exactly.','，恰好为零。') : ''));
+    const runway = $('#runway');
+    runway.classList.toggle('has-nine', n > 0);
+    runway.classList.toggle('complete',limit);
+    if (changed && n && !limit) animate(runway,[{transform:'scaleX(.2)',opacity:.5},{transform:'none',opacity:1}],540);
+  }
+  const nineTo = steps('nine',nine,renderNines);
+  $('#nineNext').onclick = () => nineTo(nine.n >= 12 ? 0 : nine.n + 1);
+  $('#nineLimit').onclick = () => nineTo(13);
+  player('nine', () => nineTo(nine.n === 13 ? 0 : nine.n >= 7 ? 13 : nine.n+1), () => nine.n === 13 ? 3900 : 1800);
+
+
+  const zoom = { history: [0], hunt: true };
   const zoomMax = 6;
   const huntDepth = 5;
   const target = Math.SQRT2 - 1;
@@ -289,7 +443,10 @@
     const inFrame = target >= values.left && target <= values.right;
     const marker = $('#zoomMarker');
     show('#zoomMarker', zoom.hunt && inFrame);
-    if (zoom.hunt && inFrame) marker.style.setProperty('--target-position', ((target - values.left) * values.scale * 100) + '%');
+    if (zoom.hunt && inFrame) {
+      const fraction = (target - values.left) * values.scale;
+      marker.style.setProperty('--target-position', 'calc(4px + (100% - 8px) * ' + fraction + ')');
+    }
     set('#zoomLeftValue', String(values.left));
     set('#zoomRightValue', String(values.right));
     set('#zoomMidValue', String(values.mid));
@@ -323,6 +480,66 @@
     zoom.history = [0];
     renderZoom();
   });
+
+  player('zoom', () => {
+    const v = interval(zoomLevel(),zoom.history.at(-1));
+    if (!zoom.hunt || zoomLevel() >= huntDepth || target < v.left || target > v.right) {
+      zoom.hunt = true;
+      zoom.history = [0];
+      renderZoom();
+    } else {
+      const side = +(target > v.mid);
+      zoom.history.push(zoom.history.at(-1)*2 + side);
+      renderZoom(side);
+    }
+  }, () => zoomLevel() >= huntDepth ? 3800 : 2300);
+
+  const circle = { n: motion.matches ? 1 : 0 };
+  // The dodecagon has exact area 3. Avoid rounding sin(π/6) down twice.
+  const area = n => n === 12 ? 3 : n * Math.sin(2*Math.PI/n) / 2;
+  const point = angle => [160 + 99*Math.sin(angle), 104 + 99*Math.cos(angle)].map(v => v.toFixed(4)).join(',');
+  function polygon(n) {
+    // At this drawing size a 768-gon deviates from the circle by less
+    // than .001 px. Keep the actual side angle for the highlighted chord.
+    const count = Math.min(n,768);
+    return range(count).map(i => point(2*Math.PI*i/count));
+  }
+  function bound(selector, value, rounding) {
+    const digits = (rounding(value*1e10)/1e10).toFixed(10);
+    const pi = String(Math.PI);
+    let i = 0;
+    while (i < digits.length && digits[i] === pi[i]) i++;
+    $(selector).innerHTML = '<b>' + digits.slice(0,i) + '</b>' + digits.slice(i);
+  }
+  function renderCircle() {
+    const n = 6 * 2 ** circle.n;
+    const sides = n.toLocaleString('en-US');
+    $('#circleRange').value = circle.n;
+    set('#circleCount', sides);
+    set('#sideText', sides + t(' sides',' 边'));
+    $('#circleRange').setAttribute('aria-valuetext', $('#sideText').textContent);
+    const vertices = polygon(n);
+    $('#polygon').setAttribute('points',vertices.join(' '));
+    $('#spokes').setAttribute('d', n <= 48 ? vertices.map(p=>'M160 104L'+p).join('') : '');
+    const compare = $('#compare').getAttribute('aria-pressed') === 'true';
+    $('#previous').setAttribute('points',compare ? polygon(n/2).join(' ') : '');
+    const p = point(0), q = point(2*Math.PI/n);
+    $('#chord').setAttribute('d','M'+p+'L'+q);
+    $('#guide').setAttribute('d','M12 258L'+p+'M308 258L'+q);
+    const r = 148/Math.sin(Math.PI/n);
+    $('#sliver').setAttribute('d','M12 258A'+r+' '+r+' 0 0 1 308 258Z');
+    const a = area(n);
+    bound('#low',a,Math.floor);
+    // Use the inscribed triangle as predecessor at the first frame.
+    bound('#high',2*a-area(n/2),Math.ceil);
+  }
+  steps('circle',circle,renderCircle,12, () => circle.n === 12 ? 4200 : circle.n < 3 ? 2400 : 1550);
+  $('#compare').onclick = e => {
+    const b = e.currentTarget;
+    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+    renderCircle();
+  };
+
 
   const chromeCopy = {
     footer: pair('Math enrichment · Rational and real numbers', '数学拓展 · 有理数与实数'),
@@ -407,12 +624,9 @@
     q(pair('In the many-bus plan, bus b, seat s uses room 2ᵇ × (2s − 1). Where does bus 3, seat 2 go?', '无穷多辆巴士用 2ᵇ × (2s − 1) 分配房间。3 号巴士的 2 号座位分到哪间房？'),
       pair('Room 24', '24 号房'), pair('Room 16', '16 号房'), pair('Room 18', '18 号房'), pair('Room 12', '12 号房'),
       pair('Two to the third power is 8, and 2 × 2 − 1 = 3. Multiply to get 24. Dividing 24 by 2 three times gets you back to the odd part, 3.', '2 的 3 次方是 8，2 × 2 − 1 = 3，相乘得 24。把 24 连续除以 2 三次，就得到奇数部分 3。')),
-    q(pair('Digit 4 of row 4 is 1. Which choice, 1 or 2, rules out that row?', '第 4 行小数点后第 4 位是 1。按对角线的方法，在 1 和 2 中应选哪个作为新小数的第 4 位？'),
-      pair('2, so it differs from row 4 in that spot.', '选 2。这样新小数与第 4 行在这一位不同。'),
-      pair('1, so it matches row 4 in that spot.', '选 1。这样新小数与第 4 行在这一位相同。'),
-      pair('Both digits, side by side in place 4.', '把 1 和 2 都放在第 4 位。'),
-      pair('Skip place 4 and go on to place 5.', '跳过第 4 位，直接填第 5 位。'),
-      pair('The new decimal is different from row 4 because they differ in the fourth place. Repeat this idea for every row.', '只要第 4 位不同，新小数就和第 4 行的数不同。每一行都可以用同样的方法排除。')),
+    q(pair('The first three diagonal digits are 1, 8, 1. How does the new number start?', '对角线前三位是 1、8、1。新数怎样开头？'),
+      pair('0.212…','0.212…'), pair('0.181…','0.181…'), pair('0.121…','0.121…'), pair('0.222…','0.222…'),
+      pair('Turn each 1 into 2. The 8 becomes 1, so the second row differs in its second place.', '遇到 1 写 2，遇到 8 写 1。这样新数的第二位也和第二行不同。')),
     q(pair('Which set is already uncountable?', '下面哪个集合是不可数的？'),
       pair('All real numbers strictly between 0 and 1', '大于 0、小于 1 的所有实数'),
       pair('All room numbers at Hilbert’s Hotel', '希尔伯特旅馆的所有房间号'),
@@ -422,6 +636,15 @@
     q(pair('After taking half the remaining stick three times, how much is left?', '每次取走剩余木棒的一半，取了三次后还剩多少？'),
       pair('1/8', '1/8'), pair('1/4', '1/4'), pair('7/8', '7/8'), pair('0', '0'),
       pair('The remainder goes from 1 to 1/2, then 1/4, then 1/8. The three pieces taken add up to 7/8.', '剩余长度从 1 变成 1/2，再变成 1/4、1/8。三次切下的长度之和是 7/8。')),
+    q(pair('One endless bus arrives. Who sleeps in Room 37?', '来了一辆无穷巴士。谁住进 37 号房？'),
+      pair('Passenger 19','乘客 19'),pair('Passenger 18','乘客 18'),pair('Original guest 37','原住客 37'),pair('Passenger 37','乘客 37'),
+      pair('Odd rooms go to passengers. Solve 2n − 1 = 37 by adding 1 and halving.', '奇数号房留给乘客。解 2n − 1 = 37，先加 1 再除以 2，得到 19。')),
+    q(pair('Achilles runs at 10 m/s. The tortoise starts 90 m ahead and moves at 1 m/s. When do they meet?', '阿喀琉斯每秒跑 10 米，乌龟领先 90 米，每秒爬 1 米。多久追上？'),
+      pair('10 s','10 秒'),pair('9 s','9 秒'),pair('9.9 s','9.9 秒'),pair('Never','永远追不上'),
+      pair('They close the gap at 9 m/s. It takes 90 ÷ 9 = 10 seconds.', '每秒追近 9 米。90 ÷ 9 = 10，正好 10 秒。')),
+    q(pair('A regular 24-sided polygon is inside a unit circle with its corners on the circle. What happens when we double the sides?', '半径为 1 的圆中有一个内接正 24 边形。边数加倍后，面积怎样变化？'),
+      pair('It grows but stays below π.','增大，仍小于 π。'),pair('It doubles.','变成两倍。'),pair('It reaches π exactly.','恰好等于 π。'),pair('It shrinks as the sides shorten.','边变短，面积也变小。'),
+      pair('The new triangles add area. There are still thin gaps along the circle.', '新补上的三角形增加了面积，圆边还留着细小的空隙。')),
     q(pair('Which value is exactly equal to 0.999… with the 9s repeating forever?', '如果 9 无限重复，0.999… 恰好等于哪个数？'),
       pair('1', '1'), pair('0.999', '0.999'), pair('0.99', '0.99'), pair('0.9999', '0.9999'),
       pair('Each extra 9 makes the gap one tenth as large. The limit of that gap is zero. The repeating decimal equals 1.', '每多写一个 9，空隙就缩为原来的十分之一。这个差的极限是 0。所以这个无限循环小数等于 1。')),
@@ -433,38 +656,15 @@
 
   function registerReadAloud() {
     const fixed = $$(':is(.infinity-hero, main) :is([data-zh], [data-zh-html])')
+      .filter(el => !el.closest('[data-noread],[data-read-live]'))
       .map(el => {
         const holder = document.createElement('template');
         holder.innerHTML = el.dataset.zhHtml ?? '';
         return pair(el.textContent.trim(), el.dataset.zh ?? holder.content.textContent);
       });
-    const roomStates = [-1, 0, 1, 2].flatMap(trip => roomNumbers.map(room => roomDescription(room, occupant(room, trip))));
-    const decimalStates = lists.flatMap(list => [
-      ...list.flatMap((_, i) => [diagonalLine(i, list, false), diagonalLine(i, list, true)]),
-      ...range(list.length + 1).flatMap(n => [
-        diagonalValue(list, n).copy, diagonalStep(list, n), fill(diagonalCopy.progress, { n })
-      ])
-    ]);
-    const cutStates = range(+$('#cutRange').max + 1).flatMap(n => {
-      const values = cutValues(n);
-      return [fill(cutCopy.step, values), pair(values.total, values.total), pair(values.part, values.part), pair(String(n), String(n))];
-    });
-    const nineStates = range(+$('#nineRange').max + 1).flatMap(n => {
-      const values = nineValues(n);
-      return [fill(nineCopy.gap, values), fill(nineCopy.close, values), pair(values.value, values.value)];
-    });
-    const zoomStates = range(zoomMax + 1).flatMap(level => {
-      const { scale, width } = interval(level, 0);
-      return [
-        fill(zoomCopy.level, { scale }), fill(zoomCopy.width, { width }),
-        ...range(scale).map(a => fill(zoomCopy.midpoint, interval(level, a)))
-      ];
-    });
     Lab.readAll(() => both([
-      ...fixed, ...trips, ...roomStates, hotelCopy.inspect, hotelCopy.original,
-      ...decimalStates, ...range(5, 1).map(n => fill(diagonalCopy.place, { n })),
-      ...cutStates, ...nineStates, nineCopy.scale,
-      ...zoomStates, zoomCopy.invitation, zoomCopy.left, zoomCopy.right, zoomCopy.outside, zoomCopy.win,
+      ...fixed, ...trips, hotelCopy.original,
+      zoomCopy.invitation, zoomCopy.left, zoomCopy.right, zoomCopy.outside, zoomCopy.win,
       videoTitle, chromeCopy.footer, chromeCopy.voice
     ]));
     if (Lab.collectAll) {
@@ -510,7 +710,7 @@
           return clean.textContent.trim();
         }));
         if (id === '#diagonalListen') {
-          const list = lists[diagonal.list];
+          const list = rows;
           parts.push(L(diagonalValue(list, diagonal.n).copy), ...list.map((_, i) => L(diagonalLine(i, list, i < diagonal.n))));
         }
         const session = active = { button };
@@ -540,6 +740,8 @@
     renderCuts();
     renderNines();
     renderZoom();
+    renderRace();
+    renderCircle();
     renderMedia();
   });
 
