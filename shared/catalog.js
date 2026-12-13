@@ -340,7 +340,8 @@ window.LAB_CATALOG = [
    {id:'truncated-vessel-volume-gauge', std:'人教九上 相似三角形；圆锥体积与组合体拓展', en:'Mark Equal Volumes on a Tapered Vessel', zh:'给圆台容器画出等体积刻度', d:{en:'Reconstruct the virtual cone tip from similar triangles; distinguish actual depth from height measured from the tip.',zh:'给圆台容器画出等体积刻度'}},
    {id:'transport-design-capstone', std:'人教七下 二元一次方程组；八上 勾股定理；八下 数据的分析与综合实践', en:'A Better Walk to the Bus', zh:'设计一条更好走的公交接驳路线', d:{en:'Define a realistic route decision; estimate segment lengths on a scale map.',zh:'设计一条更好走的公交接驳路线'}},
    {id:'paired-change-data', std:'人教八下 数据的分析：平均数、中位数与数据解释；成对测量应用', en:'Keep Each Before With Its After', zh:'把每一组的前后数据连起来', d:{en:'Recognize paired measurements; preserve the connection between readings.',zh:'把每一组的前后数据连起来'}},
-   {id:'planet-diameter-rounding-bands', std:'人教数学 七上 科学记数法与近似数，八年级 幂的运算', en:'How do we round planet diameters?', zh:'行星直径怎样舍入？', d:{en:'Identify equatorial diameters in one unit; normalize a decimal coefficient.',zh:'行星直径怎样舍入？'}}
+   {id:'planet-diameter-rounding-bands', std:'人教数学 七上 科学记数法与近似数，八年级 幂的运算', en:'How do we round planet diameters?', zh:'行星直径怎样舍入？', d:{en:'Identify equatorial diameters in one unit; normalize a decimal coefficient.',zh:'行星直径怎样舍入？'}},
+   {id:'screen-diagonal-fit', std:'中国初中数学 勾股定理与比例的应用', en:'Screen Diagonals and Display Openings', zh:'用屏幕对角线和宽高比核对安装空间', d:{en:'Interpret a nominal diagonal; convert aspect ratio to side proportions.',zh:'用屏幕对角线和宽高比核对安装空间'}}
  ]},
  { id:'china', icon:'🏯', color:'#c8312e', en:'China: History & Geography', zh:'中国历史与地理',
    blurb:{en:'Chinese history from early civilization to today, and the geography of China — following mainland China’s curriculum.',zh:'从中华文明起源到今天的中国历史，以及中国地理——依据中国大陆课程标准与统编教材。'},
@@ -440,7 +441,8 @@ window.LAB_CATALOG = [
    {id:'yellow-river-ice-jam-observations', std:'人教地理八上 中国的自然环境；八下西北地区迁移', en:'Tracking Ice Jams on the Yellow River', zh:'黄河凌汛的冰情观测', d:{en:'Locate the Ningxia–Inner Mongolia reach; follow downstream direction.',zh:'黄河凌汛的冰情观测'}},
    {id:'banpo-house-pit-evidence', std:'统编中国历史七上 史前时期', en:'House and Storage Evidence at Banpo', zh:'半坡遗址的房址与储藏证据', d:{en:'Locate the Banpo site near Xi’an; identify house, pit and pottery evidence.',zh:'半坡遗址的房址与储藏证据'}},
    {id:'east-route-yellow-river-crossing', std:'人教地理八上 中国的自然资源', en:'The Eastern Route’s Yellow River Crossing', zh:'南水北调东线怎样穿过黄河', d:{en:'Locate Dongping Lake and the crossing in the route; trace separate paths for the yellow river and transferred water.',zh:'南水北调东线怎样穿过黄河'}},
-   {id:'han-granary-model-evidence', std:'统编中国历史七上 秦汉时期', en:'Grain Storage in Eastern Han Tomb Models', zh:'东汉陶仓模型的储粮线索', d:{en:'Identify the object as a burial model; compare storage forms across two objects.',zh:'东汉陶仓模型的储粮线索'}}
+   {id:'han-granary-model-evidence', std:'统编中国历史七上 秦汉时期', en:'Grain Storage in Eastern Han Tomb Models', zh:'东汉陶仓模型的储粮线索', d:{en:'Identify the object as a burial model; compare storage forms across two objects.',zh:'东汉陶仓模型的储粮线索'}},
+   {id:'census-mobility-categories', std:'人教地理八上 从世界看中国；人口', en:'Residence and Migration in China’s Census', zh:'人口普查里的居住地与流动人口', d:{en:'Read the census reference date; distinguish urban and rural residence.',zh:'人口普查里的居住地与流动人口'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -770,7 +772,10 @@ window.LAB_CATALOG = [
    {id:'yw-stroll-parallel-sentences', std:'统编语文七上《散步》', en:'Parallel Sentences in A Walk', zh:'《散步》的对称句和人物视角', d:{en:'Follow the family’s two proposed paths; locate paired clauses.',zh:'《散步》的对称句和人物视角'}},
    {id:'yw-fu-lei-letter-responses', std:'统编语文原版八下 名著导读《傅雷家书》；旧版延伸', en:'Advice and Reassurance in Fu Lei’s Letters', zh:'《傅雷家书》里的劝勉和安慰', d:{en:'Keep sender, recipient and date together; locate the occasion for each letter.',zh:'《傅雷家书》里的劝勉和安慰'}},
    {id:'yw-peach-spring-who-knows', std:'统编语文八下《桃花源记》', en:'What Each Person Knows in Peach Blossom Spring', zh:'《桃花源记》里消息传给了谁', d:{en:'Identify what the fisherman sees; assign the villagers’ account to its speaker.',zh:'《桃花源记》里消息传给了谁'}},
-   {id:'yw-puliu-names-and-narrator', std:'统编语文修订九上及已出版九下《蒲柳人家》（节选）', en:'Names and Nicknames in Willow Village', zh:'《蒲柳人家》的称谓与人物描写', d:{en:'Distinguish personal name and nickname; locate the narrator’s descriptive clue.',zh:'《蒲柳人家》的称谓与人物描写'}}
+   {id:'yw-puliu-names-and-narrator', std:'统编语文修订九上及已出版九下《蒲柳人家》（节选）', en:'Names and Nicknames in Willow Village', zh:'《蒲柳人家》的称谓与人物描写', d:{en:'Distinguish personal name and nickname; locate the narrator’s descriptive clue.',zh:'《蒲柳人家》的称谓与人物描写'}},
+   {id:'yw-zuiweng-scene-syntax', std:'统编语文九上《醉翁亭记》', en:'Scene Patterns in The Old Drunkard’s Pavilion', zh:'《醉翁亭记》的句式和场景转换', d:{en:'Recognize a scene-identifying sentence; link the preceding list to its closing label.',zh:'《醉翁亭记》的句式和场景转换'}},
+   {id:'yw-tolstoy-portrait-focus', std:'统编语文修订七下《列夫·托尔斯泰》（节选）', en:'Portrait Focus in Zweig’s Leo Tolstoy', zh:'《列夫·托尔斯泰》的描写顺序', d:{en:'Outline the movement from face to eyes; distinguish physical observation from appraisal.',zh:'《列夫·托尔斯泰》的描写顺序'}},
+   {id:'yw-ai-qing-speaker-and-image', std:'统编语文原版九上 名著导读《艾青诗选》；旧版延伸', en:'Speakers and Images in Selected Poems of Ai Qing', zh:'《艾青诗选》的说话人与意象', d:{en:'Identify the speaker’s position in each poem; select a recurring image to track across readings.',zh:'《艾青诗选》的说话人与意象'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
