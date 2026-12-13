@@ -199,7 +199,8 @@ window.LAB_CATALOG = [
    {id:'reflection-coplanarity-lab', std:'人教八上 光现象：光的反射；2022物理课标4.2.6学生必做实验', en:'The Ray That Vanishes from the Screen', zh:'从光屏上消失的反射光', d:{en:'Locate the incident point and its normal; measure both angles from the normal.',zh:'从光屏上消失的反射光'}},
    {id:'calorimeter-cup-correction', std:'人教九上 内能与比热容：混合实验、热平衡和量热器修正拓展', en:'The Cup Takes Some of the Heat', zh:'杯子也分走了一些热量', d:{en:'Identify the initial temperature of the cup; follow energy into water and cup.',zh:'杯子也分走了一些热量'}},
    {id:'battery-voltage-under-load', std:'人教九上 电压、电阻和欧姆定律：电源非理想特性拓展', en:'A Battery’s Voltage Dips Under Load', zh:'一接用电器，电池电压就下降', d:{en:'Distinguish open-circuit voltage from terminal voltage; read the same source under two loads.',zh:'一接用电器，电池电压就下降'}},
-   {id:'solenoid-compass-map', std:'人教九年级 电与磁；2022物理课标 学生必做实验 探究通电螺线管外部磁场的方向', en:'Draw a Coil’s Field From Compass Readings', zh:'用磁针观测画出螺线管磁场', d:{en:'Zero the background orientation; log the north end of the compass at fixed positions.',zh:'用磁针观测画出螺线管磁场'}}
+   {id:'solenoid-compass-map', std:'人教九年级 电与磁；2022物理课标 学生必做实验 探究通电螺线管外部磁场的方向', en:'Draw a Coil’s Field From Compass Readings', zh:'用磁针观测画出螺线管磁场', d:{en:'Zero the background orientation; log the north end of the compass at fixed positions.',zh:'用磁针观测画出螺线管磁场'}},
+   {id:'cart-braking-strip-trials', std:'人教物理八下 功和机械能，探究动能大小的影响因素', en:'How Far the Cart Slides', zh:'小车滑到哪里才停', d:{en:'Read the entry speed at a gate; change mass at fixed entry speed.',zh:'小车滑到哪里才停'}}
  ]},
  { id:'chemistry', icon:'⚗️', color:'#c23b7a', en:'Chemistry', zh:'化学',
    blurb:{en:'Atoms, the periodic table, states of matter and chemical reactions.',zh:'原子、元素周期表、物质状态与化学反应。'},
@@ -413,7 +414,8 @@ window.LAB_CATALOG = [
    {id:'cishan-pit-layers', std:'统编中国历史七上 原始农业与史前社会', en:'Reading the Layers of a Millet Pit', zh:'磁山窖穴里，谷壳留下了什么', d:{en:'Distinguish a pit from its contents; locate a sample in a layer.',zh:'磁山窖穴里，谷壳留下了什么'}},
    {id:'dasheng-mill-paper-trail', std:'统编中国历史八上 近代化的早期探索，延伸至清末民族工业与史料阅读', en:'What a Mill’s Paperwork Can Prove', zh:'从股票存根到运煤凭证，追踪大生纱厂', d:{en:'Distinguish a share from its stub; identify a coal transport document.',zh:'从股票存根到运煤凭证，追踪大生纱厂'}},
    {id:'zhanjiang-port-steel-location', std:'人教地理八上 工业与交通运输，湛江东海岛临港工业', en:'Why Put a Steelworks Beside a Port?', zh:'把钢厂放在港边，省下哪一段搬运', d:{en:'Locate the port and plant functions; follow imported ore to the works.',zh:'把钢厂放在港边，省下哪一段搬运'}},
-   {id:'seasonal-pasture-photo-calendar', std:'人教地理八下 西北地区的自然特征与农业', en:'A Year Between Pastures', zh:'从牧场老照片读四季转场', d:{en:'Link seasonal forage access to movement; read a winter settlement caption.',zh:'从牧场老照片读四季转场'}}
+   {id:'seasonal-pasture-photo-calendar', std:'人教地理八下 西北地区的自然特征与农业', en:'A Year Between Pastures', zh:'从牧场老照片读四季转场', d:{en:'Link seasonal forage access to movement; read a winter settlement caption.',zh:'从牧场老照片读四季转场'}},
+   {id:'changbai-vegetation-profile', std:'人教地理八上 地形与气候，八下 北方地区的东北三省', en:'From Forest to Tundra on Changbai', zh:'沿长白山北坡读植被带', d:{en:'Locate a profile on one slope; separate rise from horizontal travel.',zh:'沿长白山北坡读植被带'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -697,7 +699,10 @@ window.LAB_CATALOG = [
    {id:'yw-disguise-verbs', std:'统编语文七上《小圣施威降大圣》，古典白话小说的想象与细读', en:'How a Disguise Gives Itself Away', zh:'《小圣施威降大圣》，破绽藏在哪个动作里', d:{en:'Order two transformations; distinguish narrator knowledge from a character’s view.',zh:'《小圣施威降大圣》，破绽藏在哪个动作里'}},
    {id:'yw-landscape-art-and-intent', std:'统编语文九下已出版版《山水画的意境》，文艺评论与论据', en:'How a Painted Shrimp Supports an Argument', zh:'《山水画的意境》为什么谈画虾', d:{en:'Distinguish 意境 from 意匠; locate the claim about sustained observation.',zh:'《山水画的意境》为什么谈画虾'}},
    {id:'yw-gorge-sound-perspective', std:'统编语文九下已出版版《溜索》，小说视角与环境描写', en:'The Roar That Never Stopped', zh:'《溜索》里忽远忽近的江声', d:{en:'Separate sound source and perceived distance; trace the opening doubt.',zh:'《溜索》里忽远忽近的江声'}},
-   {id:'yw-braided-narrative-outline', std:'统编语文九下已出版版 写作·布局谋篇，回看《孔乙己》', en:'Two Threads, One Ending', zh:'布局谋篇，让两条线在结尾交会', d:{en:'Identify a recurring time marker; separate two chronological strands.',zh:'布局谋篇，让两条线在结尾交会'}}
+   {id:'yw-braided-narrative-outline', std:'统编语文九下已出版版 写作·布局谋篇，回看《孔乙己》', en:'Two Threads, One Ending', zh:'布局谋篇，让两条线在结尾交会', d:{en:'Identify a recurring time marker; separate two chronological strands.',zh:'布局谋篇，让两条线在结尾交会'}},
+   {id:'yw-hao-river-nested-claims', std:'统编语文八下《庄子与惠子游于濠梁之上》，对话与反问', en:'Who Knows What on the Bridge?', zh:'濠梁之上，谁说谁不知道', d:{en:'Identify the first claim about the fish; assign each 我 and 子 to a speaker.',zh:'濠梁之上，谁说谁不知道'}},
+   {id:'yw-silence-two-criteria', std:'统编语文九下《无言之美》，文艺评论的比较论证', en:'What the Longer Version Loses', zh:'《无言之美》，多说几句会怎样', d:{en:'Locate the author’s two questions about a picture; separate likeness from aesthetic effect.',zh:'《无言之美》，多说几句会怎样'}},
+   {id:'yw-letter-necessary-conditions', std:'统编语文七上《诫子书》，句式翻译与劝诫语气', en:'The Logic of a Short Letter', zh:'《诫子书》里四个“无以”', d:{en:'Group the four negative clauses by purpose; gloss 无以 in context.',zh:'《诫子书》里四个“无以”'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
