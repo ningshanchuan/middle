@@ -415,7 +415,8 @@ window.LAB_CATALOG = [
    {id:'dasheng-mill-paper-trail', std:'统编中国历史八上 近代化的早期探索，延伸至清末民族工业与史料阅读', en:'What a Mill’s Paperwork Can Prove', zh:'从股票存根到运煤凭证，追踪大生纱厂', d:{en:'Distinguish a share from its stub; identify a coal transport document.',zh:'从股票存根到运煤凭证，追踪大生纱厂'}},
    {id:'zhanjiang-port-steel-location', std:'人教地理八上 工业与交通运输，湛江东海岛临港工业', en:'Why Put a Steelworks Beside a Port?', zh:'把钢厂放在港边，省下哪一段搬运', d:{en:'Locate the port and plant functions; follow imported ore to the works.',zh:'把钢厂放在港边，省下哪一段搬运'}},
    {id:'seasonal-pasture-photo-calendar', std:'人教地理八下 西北地区的自然特征与农业', en:'A Year Between Pastures', zh:'从牧场老照片读四季转场', d:{en:'Link seasonal forage access to movement; read a winter settlement caption.',zh:'从牧场老照片读四季转场'}},
-   {id:'changbai-vegetation-profile', std:'人教地理八上 地形与气候，八下 北方地区的东北三省', en:'From Forest to Tundra on Changbai', zh:'沿长白山北坡读植被带', d:{en:'Locate a profile on one slope; separate rise from horizontal travel.',zh:'沿长白山北坡读植被带'}}
+   {id:'changbai-vegetation-profile', std:'人教地理八上 地形与气候，八下 北方地区的东北三省', en:'From Forest to Tundra on Changbai', zh:'沿长白山北坡读植被带', d:{en:'Locate a profile on one slope; separate rise from horizontal travel.',zh:'沿长白山北坡读植被带'}},
+   {id:'taihu-bloom-measures', std:'人教地理八上 建设美丽中国，八下 长江三角洲地区', en:'A Lake Seen Three Ways', zh:'太湖水华，平均面积和最大面积', d:{en:'Locate lake and inflow observations separately; read a fixed march to october window.',zh:'太湖水华，平均面积和最大面积'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -522,7 +523,8 @@ window.LAB_CATALOG = [
    {id:'ellipsis-quotation-editing', std:'统编语文 第四学段 实用性阅读与交流：引用与省略号比较迁移', en:'The Three Dots That Change a Quote', zh:'三个点怎样改变引文的意思', d:{en:'Recognize an ellipsis in a quotation; distinguish omission from trailing speech.',zh:'三个点怎样改变引文的意思'}},
    {id:'long-text-discussion-thread', std:'语文2022课标 整本书阅读与交流，讨论和证据表达可迁移', en:'Change Your Mind Across Three Chapters', zh:'跨三章追踪并修正一个读法', d:{en:'State an initial inference and confidence; cite a short passage with chapter location.',zh:'跨三章追踪并修正一个读法'}},
    {id:'parallel-correlative-pairs', std:'跨语种写作迁移，八上 语言要连贯，检查并列成分', en:'Where Do the Paired Words Belong?', zh:'成对连词把哪两部分连在一起', d:{en:'Recognize three correlative pairs; identify the phrase each half introduces.',zh:'成对连词把哪两部分连在一起'}},
-   {id:'compound-modifier-captions', std:'英语写作迁移，联系统编语文七下语言要简明，双语图注消歧', en:'A Hyphen Changes the Picture', zh:'一条连字符，改变画面里的分组', d:{en:'Find the head noun; group a compound before the noun.',zh:'一条连字符，改变画面里的分组'}}
+   {id:'compound-modifier-captions', std:'英语写作迁移，联系统编语文七下语言要简明，双语图注消歧', en:'A Hyphen Changes the Picture', zh:'一条连字符，改变画面里的分组', d:{en:'Find the head noun; group a compound before the noun.',zh:'一条连字符，改变画面里的分组'}},
+   {id:'titles-within-collections', std:'义务教育语文第四学段 信息整理与作品出处，迁移至英文编辑', en:'A Poem Inside a Book and a Film', zh:'英文题名，诗篇、诗集与短片', d:{en:'Identify the work actually discussed; name the collection from the credit line.',zh:'英文题名，诗篇、诗集与短片'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},
@@ -702,7 +704,10 @@ window.LAB_CATALOG = [
    {id:'yw-braided-narrative-outline', std:'统编语文九下已出版版 写作·布局谋篇，回看《孔乙己》', en:'Two Threads, One Ending', zh:'布局谋篇，让两条线在结尾交会', d:{en:'Identify a recurring time marker; separate two chronological strands.',zh:'布局谋篇，让两条线在结尾交会'}},
    {id:'yw-hao-river-nested-claims', std:'统编语文八下《庄子与惠子游于濠梁之上》，对话与反问', en:'Who Knows What on the Bridge?', zh:'濠梁之上，谁说谁不知道', d:{en:'Identify the first claim about the fish; assign each 我 and 子 to a speaker.',zh:'濠梁之上，谁说谁不知道'}},
    {id:'yw-silence-two-criteria', std:'统编语文九下《无言之美》，文艺评论的比较论证', en:'What the Longer Version Loses', zh:'《无言之美》，多说几句会怎样', d:{en:'Locate the author’s two questions about a picture; separate likeness from aesthetic effect.',zh:'《无言之美》，多说几句会怎样'}},
-   {id:'yw-letter-necessary-conditions', std:'统编语文七上《诫子书》，句式翻译与劝诫语气', en:'The Logic of a Short Letter', zh:'《诫子书》里四个“无以”', d:{en:'Group the four negative clauses by purpose; gloss 无以 in context.',zh:'《诫子书》里四个“无以”'}}
+   {id:'yw-letter-necessary-conditions', std:'统编语文七上《诫子书》，句式翻译与劝诫语气', en:'The Logic of a Short Letter', zh:'《诫子书》里四个“无以”', d:{en:'Group the four negative clauses by purpose; gloss 无以 in context.',zh:'《诫子书》里四个“无以”'}},
+   {id:'yw-nobel-dispatch-layers', std:'统编语文八上 新闻阅读《首届诺贝尔奖颁发》', en:'Inside the First Nobel Dispatch', zh:'《首届诺贝尔奖颁发》，电讯里的三种时间', d:{en:'Read the dateline as source information; locate the event reported that day.',zh:'《首届诺贝尔奖颁发》，电讯里的三种时间'}},
+   {id:'yw-turtle-promise-echo', std:'统编语文七上 整本书阅读《西游记》，精读和跳读', en:'The Promise at the River', zh:'《西游记》两渡通天河，一句托付', d:{en:'Locate the two crossings by scene; separate the request from the promise.',zh:'《西游记》两渡通天河，一句托付'}},
+   {id:'yw-park-notice-fieldbook', std:'统编语文七下 专题学习活动 我的语文生活，记录与口头说明', en:'A Sign for Two Lawns', zh:'我的语文生活，给草坪改一块牌', d:{en:'Copy the published wording accurately; record place and date with the source.',zh:'我的语文生活，给草坪改一块牌'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
