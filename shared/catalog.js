@@ -431,7 +431,9 @@ window.LAB_CATALOG = [
    {id:'hainan-rainfall-seasonal-slopes', std:'人教地理八上 中国的自然环境，联系八下南方地区', en:'Seasonal Rainfall Across Hainan Island', zh:'海南岛不同坡向的季节降水', d:{en:'Locate a mountain transect on Hainan; distinguish rainfall totals from monthly means.',zh:'海南岛不同坡向的季节降水'}},
    {id:'qilian-glacier-outline-change', std:'人教地理八下 西北地区，联系八上自然环境', en:'Changing Outlines of a Qilian Glacier', zh:'祁连山老虎沟12号冰川的边界变化', d:{en:'Locate Laohugou Glacier No. 12; compare mapped outlines on one base.',zh:'祁连山老虎沟12号冰川的边界变化'}},
    {id:'zikawei-weather-chart-records', std:'统编中国历史八上 近代社会生活与科技的延伸', en:'Reading an 1895 Shanghai Weather Chart', zh:'徐家汇观象台的1895年天气图', d:{en:'Distinguish an observation from the finished chart; identify the chart\'s date.',zh:'徐家汇观象台的1895年天气图'}},
-   {id:'daqin-rail-freight-figures', std:'人教地理八上 中国的经济发展与交通运输', en:'Reading Daqin Railway Freight Figures', zh:'大秦铁路年报里的货运量', d:{en:'Locate the rail origin and port endpoint; distinguish a railway line and its operator.',zh:'大秦铁路年报里的货运量'}}
+   {id:'daqin-rail-freight-figures', std:'人教地理八上 中国的经济发展与交通运输', en:'Reading Daqin Railway Freight Figures', zh:'大秦铁路年报里的货运量', d:{en:'Locate the rail origin and port endpoint; distinguish a railway line and its operator.',zh:'大秦铁路年报里的货运量'}},
+   {id:'xishuangbanna-rubber-elevation', std:'人教地理八上 中国的经济发展与农业，联系八下南方地区', en:'Rubber Plantations Along Xishuangbanna’s Elevation Bands', zh:'西双版纳橡胶种植的海拔分布', d:{en:'Locate Xishuangbanna in Yunnan; compare three years of mapped rubber area.',zh:'西双版纳橡胶种植的海拔分布'}},
+   {id:'dunhuang-star-scroll-panels', std:'统编中国历史七下 隋唐文化的延伸，联系传统天文', en:'Reading the Panels of the Dunhuang Star Atlas', zh:'敦煌星图的分幅与定位', d:{en:'Locate the polar panel and adjacent strips; follow panel order on the scroll.',zh:'敦煌星图的分幅与定位'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -503,7 +505,8 @@ window.LAB_CATALOG = [
    {id:'congo-river-market-access', std:'人教七下 非洲区域地理；河流、聚落与交通', en:'A Market Journey on the Congo River', zh:'沿刚果河赶集', d:{en:'Locate the Congo River and the Democratic Republic of the Congo; read a settlement and river overlay.',zh:'沿刚果河赶集'}},
    {id:'forest-soil-recovery-evidence', std:'人教七下 撒哈拉以南非洲：人地关系、土地利用与环境证据', en:'What Returns Beneath the Cocoa Trees', zh:'可可树下，哪些土壤特征在恢复', d:{en:'Locate the humid cocoa belt; compare canopy and soil observations.',zh:'可可树下，哪些土壤特征在恢复'}},
    {id:'malawi-learning-space-recovery', std:'人教地理七下 非洲，联系自然环境与生活，公共服务资料阅读，只对接服务可达性，治理成因另需证据', en:'Shelter and Schooling after Malawi’s Cyclone', zh:'马拉维风灾后的临时安置与复课', d:{en:'Read an affected-site caption; separate damaged space from temporary shelter use.',zh:'马拉维风灾后的临时安置与复课'}},
-   {id:'punjab-smoke-sampling', std:'人教地理七下 印度的农业与环境，区域读图迁移', en:'How Satellites Observe Field Fires and Haze in Northern India', zh:'卫星怎样观测印度北部的田间火和烟霾', d:{en:'Locate Punjab and Haryana relative to the plain; trace one possible source of smoke.',zh:'印度北部，卫星两次过境之间的烟'}}
+   {id:'punjab-smoke-sampling', std:'人教地理七下 印度的农业与环境，区域读图迁移', en:'How Satellites Observe Field Fires and Haze in Northern India', zh:'卫星怎样观测印度北部的田间火和烟霾', d:{en:'Locate Punjab and Haryana relative to the plain; trace one possible source of smoke.',zh:'印度北部，卫星两次过境之间的烟'}},
+   {id:'kenya-flood-outreach-access', std:'义务教育地理 七下非洲，联系自然灾害与聚落', en:'Access to Mobile Clinics After Kenya’s Floods', zh:'肯尼亚洪水后的巡诊服务可达性', d:{en:'Read a flood and settlement map; identify a reported service disruption.',zh:'肯尼亚洪水后的巡诊服务可达性'}}
  ]},
  { id:'ela', icon:'📖', color:'#7a4cc2', en:'English Language Arts', zh:'英语语言艺术',
    blurb:{en:'Reading stories and nonfiction, writing arguments and narratives, grammar, vocabulary and media literacy (Georgia ELA, grades 6–8).',zh:'阅读文学与非虚构文本，写议论文和记叙文，语法、词汇与媒介素养（佐治亚州 ELA，6–8 年级）。'},
@@ -540,7 +543,8 @@ window.LAB_CATALOG = [
    {id:'long-text-discussion-thread', std:'语文2022课标 整本书阅读与交流，讨论和证据表达可迁移', en:'Understanding Bobbie Across Three Chapters', zh:'读三章《铁路边的孩子们》来认识鲍比', d:{en:'State an initial inference and confidence; cite a short passage with chapter location.',zh:'读三章《铁路边的孩子们》来认识鲍比'}},
    {id:'parallel-correlative-pairs', std:'跨语种写作迁移，八上 语言要连贯，检查并列成分', en:'Where Do the Paired Words Belong?', zh:'成对连词把哪两部分连在一起', d:{en:'Recognize three correlative pairs; identify the phrase each half introduces.',zh:'成对连词把哪两部分连在一起'}},
    {id:'compound-modifier-captions', std:'英语写作迁移，联系统编语文七下语言要简明，双语图注消歧', en:'Hyphens in Picture Captions', zh:'图注里的连字符', d:{en:'Find the head noun; group a compound before the noun.',zh:'图注里的连字符'}},
-   {id:'titles-within-collections', std:'义务教育语文第四学段 信息整理与作品出处，迁移至英文编辑', en:'How to write titles in an English review', zh:'英文短评里的题名怎么写', d:{en:'Identify the work actually discussed; name the collection from the credit line.',zh:'英文短评里的题名怎么写'}}
+   {id:'titles-within-collections', std:'义务教育语文第四学段 信息整理与作品出处，迁移至英文编辑', en:'How to write titles in an English review', zh:'英文短评里的题名怎么写', d:{en:'Identify the work actually discussed; name the collection from the credit line.',zh:'英文短评里的题名怎么写'}},
+   {id:'chart-alt-text-editing', std:'义务教育跨学科表达迁移，统计图阅读与说明', en:'Writing an Accessible Description of a Chart', zh:'给统计图写清楚的文字说明', d:{en:'Identify the chart\'s purpose; name its span and units.',zh:'给统计图写清楚的文字说明'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},
@@ -746,7 +750,12 @@ window.LAB_CATALOG = [
    {id:'yw-space-exploration-display', std:'统编语文七下《太空一日》，阅读与展示实践', en:'Building a Display From Spaceflight Records', zh:'用两种航天记录做一张展板', d:{en:'Separate a first-person account from a mission record; label event time and later reflection.',zh:'用两种航天记录做一张展板'}},
    {id:'yw-jiayao-analogy-steps', std:'统编语文八下《虽有嘉肴》', en:'The Analogy in Even With Fine Food', zh:'《虽有嘉肴》的类比与结论', d:{en:'Match the parallel clauses; gloss 旨 and 善 in context.',zh:'《虽有嘉肴》的类比与结论'}},
    {id:'yw-first-lou-counter-dialogue', std:'统编语文九下《天下第一楼》（节选，已出版版）', en:'Turn-Taking at the Counter in The Top Restaurant', zh:'《天下第一楼》柜台一场的接话', d:{en:'Locate the immediate issue at the counter; track who takes up each question.',zh:'《天下第一楼》柜台一场的接话'}},
-   {id:'yw-book-recommendation-trial-read', std:'统编语文七上 综合性学习《少年正是读书时》', en:'Choosing a Sample for a Book Recommendation', zh:'荐书时怎样选择试读片段', d:{en:'Ask what a listener enjoys reading; judge how much context a sample needs.',zh:'荐书时怎样选择试读片段'}}
+   {id:'yw-book-recommendation-trial-read', std:'统编语文七上 综合性学习《少年正是读书时》', en:'Choosing a Sample for a Book Recommendation', zh:'荐书时怎样选择试读片段', d:{en:'Ask what a listener enjoys reading; judge how much context a sample needs.',zh:'荐书时怎样选择试读片段'}},
+   {id:'yw-courtyard-tree-gift', std:'统编语文八上 课外古诗词诵读《庭中有奇树》', en:'The Flower Gift in A Lovely Tree in the Courtyard', zh:'《庭中有奇树》里的赠花和指代', d:{en:'Recognize the meaning of 华 in context; follow the branch through the poem.',zh:'《庭中有奇树》里的赠花和指代'}},
+   {id:'yw-water-margin-lin-reading-thread', std:'统编语文九上 原版名著导读《水浒传》', en:'Following Lin Chong Across Water Margin', zh:'《水浒传》中林冲的跨回阅读', d:{en:'Use chapter headings to follow one character; distinguish lin chong\'s locations and roles.',zh:'《水浒传》中林冲的跨回阅读'}},
+   {id:'yw-trust-source-and-response', std:'统编语文八上 综合性学习《人无信不立》', en:'Checking and Explaining a Quotation About Trust', zh:'诚信引语的核实与说明', d:{en:'Identify exact wording in two Analects passages; separate quotation and explanation.',zh:'诚信引语的核实与说明'}},
+   {id:'yw-wen-yiduo-portrait-evidence', std:'统编语文七下《说和做——记闻一多先生言行片段》', en:'Evidence in Zang Kejia’s Portrait of Wen Yiduo', zh:'《说和做》怎样用事例写闻一多', d:{en:'Identify the narrator’s portrait of scholarly work; distinguish specific actions from the narrator’s comments.',zh:'《说和做》怎样用事例写闻一多'}},
+   {id:'yw-imagination-poem-evidence', std:'统编语文九下《驱遣我们的想象》（已出版版）', en:'Evidence for a Reading in Zhu Guangqian’s Essay', zh:'《驱遣我们的想象》中的画面依据', d:{en:'Identify the critical claim about reading; match each visual element to a quoted word.',zh:'《驱遣我们的想象》中的画面依据'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
@@ -861,7 +870,8 @@ window.LAB_CATALOG = [
    {id:'frame-by-frame-motion', std:'艺术 第四学段 影视与数字媒体：动画表现与创作', en:'Make a Drawing Take a Step', zh:'让一幅画迈出一步', d:{en:'Distinguish successive drawings from separate camera shots; use key poses to establish a clear movement.',zh:'让一幅画迈出一步'}},
    {id:'audio-description-storyboards', std:'义务教育艺术 第四学段 影视（含数字媒体艺术）：分镜、创作与无障碍表达拓展', en:'Tell What the Camera Shows', zh:'把镜头里的动作说出来', d:{en:'Identify story-critical visual information; describe an action with precise language.',zh:'把镜头里的动作说出来'}},
    {id:'kesi-colour-boundaries', std:'义务教育艺术第四学段 美术，传统工艺的欣赏与表现，联系明清手工业', en:'How Do You Weave the Edge of a Kesi Petal?', zh:'缂丝花瓣的边缘是怎么织出来的？', d:{en:'Recognize a continuous warp; follow a coloured weft across one region.',zh:'缂丝花瓣的边缘是怎么织出来的？'}},
-   {id:'cloisonne-gourd-band', std:'义务教育艺术第四学段 传统工艺与装饰设计，联系明清手工业', en:'Gourd Pattern in Cloisonné Enamel', zh:'掐丝珐琅葫芦纹', d:{en:'Locate the main motif and border on the vessel; trace a wire partition.',zh:'掐丝珐琅葫芦纹'}}
+   {id:'cloisonne-gourd-band', std:'义务教育艺术第四学段 传统工艺与装饰设计，联系明清手工业', en:'Gourd Pattern in Cloisonné Enamel', zh:'掐丝珐琅葫芦纹', d:{en:'Locate the main motif and border on the vessel; trace a wire partition.',zh:'掐丝珐琅葫芦纹'}},
+   {id:'nantong-indigo-stencil-resist', std:'义务教育艺术第四学段 传统工艺与设计', en:'Stencilling Nantong Blue Printed Cloth', zh:'南通蓝印花布的镂版防染', d:{en:'Identify a stencil opening; predict where paste will block dye.',zh:'南通蓝印花布的镂版防染'}}
  ]}
 ];
 /* Topics flagged soon:1 are not built yet: the hub shows them as greyed "coming soon" cards,
