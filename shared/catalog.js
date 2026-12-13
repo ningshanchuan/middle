@@ -244,7 +244,8 @@ window.LAB_CATALOG = [
    {id:'precipitate-ion-ledger', std:'人教九下 盐和化肥：复分解与沉淀；净离子表示为拓展', en:'The Ions That Stay in the Water', zh:'哪些离子还留在水里', d:{en:'Read the ions initially present; distinguish dissolved ions and solid product.',zh:'哪些离子还留在水里'}},
    {id:'filter-rinse-recovery', std:'人教九下 第十单元《常见的酸、碱、盐》，粗盐提纯实验的回收率延伸', en:'Recover the Salt Left in the Filter', zh:'回收滤渣间留下的食盐溶液', d:{en:'Identify the solid residue and desired filtrate; recognize the solution retained between residue grains.',zh:'回收滤渣间留下的食盐溶液'}},
    {id:'oxide-acid-excess-evidence', std:'人教九下 常见酸的化学性质，酸与金属氧化物的反应', en:'Black Grains in a Blue Solution', zh:'黑色粉末留下时，蓝色从哪里来', d:{en:'Compare an oxide in water and in acid; read the color of the liquid separately from the solid.',zh:'黑色粉末留下时，蓝色从哪里来'}},
-   {id:'hydroxide-colour-controls', std:'人教化学九下 常见的酸和碱，学生必做实验中碱与盐的作用', en:'One Base, Three Salt Solutions', zh:'同一种碱遇到三种盐', d:{en:'Distinguish starting solution colour from a solid; keep the anion and base fixed.',zh:'同一种碱遇到三种盐'}}
+   {id:'hydroxide-colour-controls', std:'人教化学九下 常见的酸和碱，学生必做实验中碱与盐的作用', en:'One Base, Three Salt Solutions', zh:'同一种碱遇到三种盐', d:{en:'Distinguish starting solution colour from a solid; keep the anion and base fixed.',zh:'同一种碱遇到三种盐'}},
+   {id:'air-oxygen-iron-wool-volume', std:'人教化学九上 空气成分的测定', en:'Estimating Oxygen in Air with Iron Wool', zh:'用铁丝绒估测空气中的氧气', d:{en:'Mark initial trapped-air volume; read final volume after a stable endpoint.',zh:'用铁丝绒估测空气中的氧气'}}
  ]},
  { id:'math', icon:'📐', color:'#3b6fd6', en:'Math', zh:'数学',
    blurb:{en:'Animated, intuition-first explanations of every middle-school math topic (Georgia K-12 Mathematics Standards, 2021).',zh:'用动画讲清每个初中数学知识点背后的“为什么”。'},
@@ -433,7 +434,8 @@ window.LAB_CATALOG = [
    {id:'zikawei-weather-chart-records', std:'统编中国历史八上 近代社会生活与科技的延伸', en:'Reading an 1895 Shanghai Weather Chart', zh:'徐家汇观象台的1895年天气图', d:{en:'Distinguish an observation from the finished chart; identify the chart\'s date.',zh:'徐家汇观象台的1895年天气图'}},
    {id:'daqin-rail-freight-figures', std:'人教地理八上 中国的经济发展与交通运输', en:'Reading Daqin Railway Freight Figures', zh:'大秦铁路年报里的货运量', d:{en:'Locate the rail origin and port endpoint; distinguish a railway line and its operator.',zh:'大秦铁路年报里的货运量'}},
    {id:'xishuangbanna-rubber-elevation', std:'人教地理八上 中国的经济发展与农业，联系八下南方地区', en:'Rubber Plantations Along Xishuangbanna’s Elevation Bands', zh:'西双版纳橡胶种植的海拔分布', d:{en:'Locate Xishuangbanna in Yunnan; compare three years of mapped rubber area.',zh:'西双版纳橡胶种植的海拔分布'}},
-   {id:'dunhuang-star-scroll-panels', std:'统编中国历史七下 隋唐文化的延伸，联系传统天文', en:'Reading the Panels of the Dunhuang Star Atlas', zh:'敦煌星图的分幅与定位', d:{en:'Locate the polar panel and adjacent strips; follow panel order on the scroll.',zh:'敦煌星图的分幅与定位'}}
+   {id:'dunhuang-star-scroll-panels', std:'统编中国历史七下 隋唐文化的延伸，联系传统天文', en:'Reading the Panels of the Dunhuang Star Atlas', zh:'敦煌星图的分幅与定位', d:{en:'Locate the polar panel and adjacent strips; follow panel order on the scroll.',zh:'敦煌星图的分幅与定位'}},
+   {id:'yellow-river-ice-jam-observations', std:'人教地理八上 中国的自然环境；八下西北地区迁移', en:'Tracking Ice Jams on the Yellow River', zh:'黄河凌汛的冰情观测', d:{en:'Locate the Ningxia–Inner Mongolia reach; follow downstream direction.',zh:'黄河凌汛的冰情观测'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -755,7 +757,10 @@ window.LAB_CATALOG = [
    {id:'yw-water-margin-lin-reading-thread', std:'统编语文九上 原版名著导读《水浒传》', en:'Following Lin Chong Across Water Margin', zh:'《水浒传》中林冲的跨回阅读', d:{en:'Use chapter headings to follow one character; distinguish lin chong\'s locations and roles.',zh:'《水浒传》中林冲的跨回阅读'}},
    {id:'yw-trust-source-and-response', std:'统编语文八上 综合性学习《人无信不立》', en:'Checking and Explaining a Quotation About Trust', zh:'诚信引语的核实与说明', d:{en:'Identify exact wording in two Analects passages; separate quotation and explanation.',zh:'诚信引语的核实与说明'}},
    {id:'yw-wen-yiduo-portrait-evidence', std:'统编语文七下《说和做——记闻一多先生言行片段》', en:'Evidence in Zang Kejia’s Portrait of Wen Yiduo', zh:'《说和做》怎样用事例写闻一多', d:{en:'Identify the narrator’s portrait of scholarly work; distinguish specific actions from the narrator’s comments.',zh:'《说和做》怎样用事例写闻一多'}},
-   {id:'yw-imagination-poem-evidence', std:'统编语文九下《驱遣我们的想象》（已出版版）', en:'Evidence for a Reading in Zhu Guangqian’s Essay', zh:'《驱遣我们的想象》中的画面依据', d:{en:'Identify the critical claim about reading; match each visual element to a quoted word.',zh:'《驱遣我们的想象》中的画面依据'}}
+   {id:'yw-imagination-poem-evidence', std:'统编语文九下《驱遣我们的想象》（已出版版）', en:'Evidence for a Reading in Zhu Guangqian’s Essay', zh:'《驱遣我们的想象》中的画面依据', d:{en:'Identify the critical claim about reading; match each visual element to a quoted word.',zh:'《驱遣我们的想象》中的画面依据'}},
+   {id:'yw-mulan-scene-pacing', std:'统编语文七下《木兰诗》', en:'Pacing in the Ballad of Mulan', zh:'《木兰诗》各段的叙述节奏', d:{en:'Identify changes in scene; locate repeated openings.',zh:'《木兰诗》各段的叙述节奏'}},
+   {id:'yw-pear-blossom-knowledge', std:'统编语文七下《驿路梨花》', en:'Clues to the Hut’s Caretakers', zh:'《驿路梨花》里谁照料小屋', d:{en:'Track each character’s first explanation; resolve a name and title in context.',zh:'《驿路梨花》里谁照料小屋'}},
+   {id:'yw-new-friend-conversation', std:'统编语文七上 综合性学习《有朋自远方来》', en:'Introducing Yourself and Asking a Follow-up', zh:'初次见面时的自我介绍与接话', d:{en:'Select a relevant detail for an introduction; identify a partner’s conversational opening.',zh:'初次见面时的自我介绍与接话'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},

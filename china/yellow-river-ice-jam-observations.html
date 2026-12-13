@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tracking Ice Jams on the Yellow River · 黄河凌汛的冰情观测 | Genius Classroom 天才课堂</title>
+  <meta name="description" content="Move the thaw front on a model of the Yellow River, watch the upstream gauge, and read a satellite ice observation. 移动解冻前沿，观察上游水位，读懂黄河冰情卫星影像。">
+  <link rel="alternate" hreflang="en" href="https://shanchuan.org/middle/china/yellow-river-ice-jam-observations.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://shanchuan.org/middle/china/yellow-river-ice-jam-observations.html?lang=zh">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/lab.css">
+  <link rel="stylesheet" href="yellow-river-ice-jam-observations/ice.css">
+  <script src="../shared/catalog.js"></script>
+  <script src="../shared/pinyin.js"></script>
+  <script src="../shared/lab.js"></script>
+</head>
+<body data-subject="china" data-topic="yellow-river-ice-jam-observations">
+<div id="lab-nav"></div>
+<header class="wrap hero ice-hero">
+  <div class="ice-kicker" data-zh="中国地理 · 黄河宁蒙河段">China geography · Ningxia–Inner Mongolia reach</div>
+  <h1 data-zh-html="黄河<ruby class='ice-pinyin'>凌汛<rt>líng xùn</rt></ruby>的冰情观测">Tracking Ice Jams on the Yellow River</h1>
+  <p class="lead" data-zh="浮冰顺流漂向窄弯。清开弯道里的冰，看看上游水位怎样变化。">Ice drifts toward a narrow bend. Clear the ice and watch the upstream water level.</p>
+</header>
+
+<main class="ice-main no-places">
+  <section class="wrap" id="river-model" data-nav="River model" data-nav-zh="河流模型" aria-labelledby="model-title">
+    <div class="ice-exhibit">
+      <div class="ice-bar">
+        <div><p class="ice-kicker" data-zh="模拟河段">Simulated reach</p><h2 id="model-title" data-zh="窄弯处的流冰">Drift ice at the bend</h2></div>
+        <button id="jam-toggle" class="ice-button primary" type="button">Clear the jam</button>
+      </div>
+      <figure class="ice-scene" data-nofs>
+        <div class="ice-scene-view">
+          <canvas id="river-scene" aria-hidden="true"></canvas>
+          <span id="thaw-handle" class="ice-thaw-handle" aria-hidden="true"></span>
+          <div class="ice-map-label upstream">
+            <span data-zh="上游水位">Upstream level</span>
+            <output id="stage-value" for="block" aria-live="off" data-read-live></output>
+          </div>
+          <span class="ice-map-label narrows" data-zh="窄弯">Narrow bend</span>
+          <span class="ice-map-label downstream" data-zh="流向下游 →">Downstream →</span>
+        </div>
+        <figcaption id="river-caption" data-zh="虚线是解冻前沿，分隔开阔水面和下游的冰盖。金色水尺标出上游测站。">The dashed thaw front separates open water from ice cover farther downstream. Gold marks the upstream gauge.</figcaption>
+      </figure>
+      <div class="ice-controls">
+        <div class="ice-slider">
+          <label for="thaw"><span id="thaw-label" data-zh="解冻前沿">Thaw front</span><output id="thaw-value" for="thaw" aria-live="off" data-read-live></output></label>
+          <input id="thaw" type="range" min="25" max="100" step="1" value="68" aria-labelledby="thaw-label" aria-describedby="river-caption">
+        </div>
+        <div class="ice-slider">
+          <label for="block"><span id="block-label" data-zh="窄弯堵塞程度">Bend blockage</span><output id="block-value" for="block" aria-live="off" data-read-live></output></label>
+          <input id="block" type="range" min="0" max="90" step="5" value="55" aria-labelledby="block-label">
+        </div>
+        <p class="ice-control-hint" data-zh="向右拖动河面上的圆形标记，看看流冰能漂多远。用滑块可单独调节窄弯处的堵塞程度。">Drag the round handle right to see how far the ice can drift. Use the second slider to set the blockage at the bend.</p>
+      </div>
+      <div class="ice-transport">
+        <button class="ice-button" id="play" type="button">Pause</button>
+        <button class="ice-button" id="step" type="button" data-zh="前进 5 分钟">Step 5 min</button>
+        <button class="ice-button" id="replay" type="button" data-zh="重播本次设置">Replay settings</button>
+        <button class="ice-button" id="reset" type="button" data-zh="恢复初始设置">Reset defaults</button>
+        <p id="run-status" role="status"></p>
+      </div>
+    </div>
+
+    <p class="ice-model-note" data-zh="这是来水量固定的模型。读数采用假设的水尺零点。">The model uses steady inflow and a fictional gauge zero.</p>
+    <div class="ice-model-details">
+      <article class="ice-panel ice-trace" aria-labelledby="trace-title">
+        <div class="ice-panel-head"><h3 id="trace-title" data-zh="模拟水位曲线">Simulated water levels</h3>
+          <label class="ice-check"><input id="compare" type="checkbox" checked> <span data-zh="对照窄弯畅通时的水位">Compare with a clear bend</span></label>
+        </div>
+        <dl class="ice-metrics">
+          <div><dt data-zh="上游水位">Upstream level</dt><dd id="trace-stage" data-read-live></dd></div>
+          <div><dt data-zh="模拟时间">Model time</dt><dd id="time-value" data-read-live></dd></div>
+        </dl>
+        <button class="ice-button ice-read" id="read-gauge" type="button" data-zh="朗读当前读数">Read current readings</button>
+        <p id="voice-status" role="status"></p>
+        <figure data-nofs>
+          <div class="ice-axis" data-zh="水位（米）">Water level (m)</div>
+          <svg class="ice-chart" viewBox="0 0 360 140" aria-hidden="true">
+            <path class="ice-grid" d="M35 14H346 M35 57H346 M35 100H346 M35 14V100H346"/>
+            <g><text x="13" y="19">3</text><text x="13" y="62">2</text><text x="13" y="105">1</text>
+            <text x="35" y="124" text-anchor="middle">0</text><text x="190.5" y="124" text-anchor="middle">60</text><text x="346" y="124" text-anchor="end">120</text></g>
+            <path id="chart-fill" class="ice-chart-fill"/>
+            <path id="chart-reference" class="ice-chart-ref"/>
+            <path id="chart-line" class="ice-chart-line"/>
+            <circle id="chart-dot" class="ice-chart-dot" r="4.5"/>
+          </svg>
+          <div class="ice-axis end" data-zh="模拟时间（分钟）">Model time (min)</div>
+          <figcaption id="chart-caption" data-zh="实线记录上游水位。打开对照后，虚线显示同一时段内窄弯始终畅通时的水位。">The solid line tracks upstream level. The dashed line shows the same period with a clear bend.</figcaption>
+        </figure>
+        <details class="ice-samples">
+          <summary data-zh="最近读数">Recent readings</summary>
+          <table><thead><tr><th scope="col" data-zh="时间（分钟）">Time (min)</th><th scope="col" data-zh="水位（米）">Level (m)</th><th scope="col" data-zh="堵塞程度">Blockage</th></tr></thead><tbody id="samples" data-read-live></tbody></table>
+        </details>
+      </article>
+      <article class="ice-panel ice-process" aria-labelledby="process-title">
+        <figure class="ice-cutaway" data-nofs>
+          <div class="ice-profile-labels">
+            <span data-zh="上游水尺">Upstream gauge</span>
+            <span id="profile-bend">Ice jam at the bend</span>
+          </div>
+          <svg viewBox="0 0 360 102" aria-hidden="true">
+            <defs><pattern id="bank-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8 8 0" stroke="#81938b" stroke-opacity=".42"/></pattern></defs>
+            <path d="M0 78Q80 74 144 80T276 83L360 88V102H0Z" fill="url(#bank-hatch)"/>
+            <path id="profile-water" fill="#5eb7be"/>
+            <path id="profile-level" fill="none" stroke="#066573" stroke-width="2"/>
+            <path id="profile-jam" fill="#d9f4f3" stroke="#507d83" stroke-width="1.2"/>
+            <path d="M0 78Q80 74 144 80T276 83L360 88M72 15V77m0-53h9m-9 14h7m-7 14h9m-9 14h7" fill="none" stroke="currentColor" stroke-width="2"/>
+            <circle id="profile-gauge" cx="72" r="4" fill="#df9a32"/>
+          </svg>
+          <figcaption data-zh="河流侧视图。左侧水尺显示冰塞上游的水位。">Side view. The left gauge shows the water level upstream of the jam.</figcaption>
+        </figure>
+        <h3 id="process-title" data-zh="冰塞怎样抬高上游水位">How a jam raises water upstream</h3>
+        <p id="model-feedback" role="status"></p>
+        <p data-zh="上游是来水的一侧。碎冰在窄弯堆积，阻水的冰堆叫冰塞。来水量超过流出的水量时，上游水位就会上升。这种由冰凌阻水引起的涨水现象叫凌汛。冰塞突然松动时，积水可能涌向下游。">Upstream is where the water comes from. An ice jam is a pile of ice that blocks part of the river. When more water enters than can pass, the upstream level rises. On the Yellow River, this ice-related rise is called <i>lingxun</i>. If a jam gives way suddenly, water can surge downstream.</p>
+        <p class="ice-example" data-zh="模型从 1.00 米开始。窄弯堵住 55% 时，5 分钟后水位约为 1.29 米。1.29 − 1.00 = 0.29，水位约升高 0.29 米。">The model starts at 1.00 m. With 55% blockage, it reaches about 1.29 m after five minutes. Subtract 1.00 from 1.29 to get a rise of 0.29 m.</p>
+        <details id="model-assumptions" class="ice-samples">
+          <summary data-zh="模型的简化条件">How the model works</summary>
+          <p class="ice-note" data-zh="模型把上游看作一个蓄水区，来水量固定。窄弯越堵，稳定后的水位越高。模型水位采用假设的水尺零点，只显示上游变化。解冻前沿和堵塞程度在模型中分别控制。">The model treats the upstream reach as one pool with steady inflow. More blockage means a higher level once the water settles. The model uses a fictional gauge zero and tracks only upstream water levels. The thaw front and blockage have independent controls.</p>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap ice-section" id="reach" data-nav="River route" data-nav-zh="河段位置" aria-labelledby="reach-title">
+    <div class="ice-panel ice-route">
+      <figure data-nofs>
+        <div class="ice-route-map">
+          <svg viewBox="0 0 440 236" preserveAspectRatio="none" aria-hidden="true">
+            <defs><pattern id="route-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#b5d6d2" stroke-opacity=".17"/></pattern></defs>
+            <path fill="url(#route-grid)" d="M0 0h440v236H0z"/>
+            <path d="M-15 215Q49 224 68 183T111 120Q143 106 136 84T181 60Q220 63 238 73T293 72Q326 69 349 98T376 147Q382 163 400 183L443 209" fill="none" stroke="#497f80" stroke-width="13"/>
+            <path d="M68 183Q77 144 111 120Q143 106 136 84T181 60Q220 63 238 73T293 72Q326 69 349 98" fill="none" stroke="#abf3e4" stroke-width="7"/>
+            <path d="m125 103 10-7 1 12m65-55 12 7-13 4m127 17 12 6-12 6" fill="none" stroke="#f3fffb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="262" cy="78" r="8" fill="none" stroke="#ffcf76" stroke-width="3"/>
+            <path d="M262 89v28M44 64V23m-6 10 6-10 6 10" fill="none" stroke="#ffcf76" stroke-width="2"/>
+            <circle id="route-stop" cx="68" cy="183" r="7" fill="#fff5d7" stroke="#102e38" stroke-width="3"/>
+          </svg>
+          <span class="ice-route-label north" data-zh="北">N</span>
+          <span class="ice-route-label ningxia" data-zh="宁夏">Ningxia</span>
+          <span class="ice-route-label inner" data-zh="内蒙古">Inner Mongolia</span>
+          <span class="ice-route-label front" data-zh="乌拉特前旗">Urad Front Banner</span>
+        </div>
+        <figcaption data-zh="宁蒙河段示意图。箭头表示流向，圆圈标出卫星影像所在的大致位置。">Schematic of the Ningxia–Inner Mongolia reach. Arrows follow the flow. The circle marks the satellite image area.</figcaption>
+        <div class="ice-route-control ice-slider">
+          <label for="route-position" data-zh="沿河向下游移动">Follow the river downstream</label>
+          <input id="route-position" type="range" min="0" max="2" value="0" aria-describedby="route-detail">
+          <p id="route-detail" role="status"></p>
+        </div>
+      </figure>
+      <div class="ice-route-text">
+        <h2 id="reach-title" data-zh="黄河在宁夏北流">The Yellow River turns north in Ningxia</h2>
+        <p data-zh="黄河在宁夏转向北流，进入内蒙古后折向东。下游较冷的河段可能更早结冰，更晚解冻。上游漂来的碎冰可能卡在下游尚未解冻的河段。">The river turns north in Ningxia and bends east in Inner Mongolia. Colder stretches downstream can freeze earlier and thaw later. Ice drifting from upstream can get caught against ice cover farther down the river.</p>
+        <dl class="ice-terms">
+          <div><dt data-zh="封河">Freeze-up</dt><dd data-zh="水面逐渐被冰盖住。">Ice spreads across the river surface.</dd></div>
+          <div><dt data-zh="开河">Breakup</dt><dd data-zh="冰层融化或破裂，碎冰可能顺流而下。">The ice cover melts or breaks apart. Pieces can drift downstream.</dd></div>
+          <div><dt data-zh="流凌">Drifting ice</dt><dd data-zh="冰块在河面上随水流漂动。">Pieces of ice move with the current.</dd></div>
+        </dl>
+        <a class="ice-source" href="https://slt.nx.gov.cn/zzb/sltwj_67528/202412/W020241213600208854830.pdf#page=25" target="_blank" rel="noopener" data-zh="宁夏水利厅 · 黄河宁夏段防凌预案 ↗">Ningxia Water Resources Department · Yellow River ice flood plan ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap ice-section" id="observations" data-nav="Field records" data-nav-zh="观测记录" aria-labelledby="records-title">
+    <div class="ice-section-head"><h2 id="records-title" data-zh="黄河冰情观测记录">Yellow River ice records</h2></div>
+    <div class="ice-panel ice-archive">
+      <div class="ice-switch" role="group" aria-labelledby="records-title">
+        <button type="button" class="ice-button" id="image-view" aria-controls="satellite-record" aria-pressed="true" data-zh="2024 年卫星影像">2024 satellite image</button>
+        <button type="button" class="ice-button" id="season-view" aria-controls="season-record" aria-pressed="false" data-zh="2025–26 年度测报">2025–26 monitoring</button>
+      </div>
+      <article id="satellite-record" class="ice-record" aria-labelledby="image-title">
+        <figure data-nofs>
+          <div class="ice-sat-map">
+            <svg viewBox="0 0 440 268" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <pattern id="sat-fields" width="42" height="31" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><path fill="#384449" d="M0 0h42v31H0z"/><path fill="#47545a" d="M0 0h15v19H0zm19 0h23v11H19zM4 22h27v9H4z"/><path fill="#2c363c" d="M19 14h17v6H19z"/><path d="M0 .5h42M.5 0v31" stroke="#69747a" stroke-width=".8"/></pattern>
+              </defs>
+              <path fill="url(#sat-fields)" d="M0 0h440v268H0z"/>
+              <path d="M0 170Q54 151 94 180T176 179Q203 162 231 174T281 178Q329 170 370 211T440 259V268H0Z" fill="#28393d"/>
+              <path d="M0 151Q35 148 53 138T98 141Q124 162 156 148T206 119Q227 94 249 112T282 142Q309 157 330 150T369 178Q398 204 440 241" fill="none" stroke="#242c30" stroke-width="25"/>
+              <path d="M0 151Q35 148 53 138T98 141Q124 162 156 148T203 123M221 105Q233 99 249 112T272 134M303 153Q316 154 330 150T369 178Q398 204 440 241" fill="none" stroke="#d0dedc" stroke-width="11"/>
+              <path d="M0 113Q47 127 65 111T112 115Q145 126 183 105T241 75Q278 70 324 95T440 169" fill="none" stroke="#adbbb9" stroke-width="2"/>
+            </svg>
+            <button class="ice-pin" type="button" data-pin="cover" aria-controls="pin-details" aria-pressed="false"><span aria-hidden="true">1</span></button>
+            <button class="ice-pin" type="button" data-pin="lane" aria-controls="pin-details" aria-pressed="false"><span aria-hidden="true">2</span></button>
+            <button class="ice-pin" type="button" data-pin="levee" aria-controls="pin-details" aria-pressed="false"><span aria-hidden="true">3</span></button>
+          </div>
+          <figcaption data-zh="根据官方影像的标注绘制，未按比例绘制。原图中，白色是冰盖，黑色清沟露出水面。">Diagram based on the official image labels, with distances simplified. White marks ice cover. The dark lanes show open water.</figcaption>
+        </figure>
+        <div class="ice-record-text">
+          <p class="ice-kicker" data-zh="2024 年 12 月 23 日接收">Received December 23, 2024</p>
+          <h3 id="image-title" data-zh="乌拉特前旗的卫星影像">A satellite view of Urad Front Banner</h3>
+          <p data-zh="地面站收到水利一号传回的首幅影像。图中河段位于内蒙古巴彦淖尔市乌拉特前旗。">The ground station received Shuili-1’s first image. It shows the Yellow River at Urad Front Banner in Bayannur, Inner Mongolia.</p>
+          <a class="ice-source" href="https://slj.panjin.gov.cn/2024_12/25_08/content-501534.html" target="_blank" rel="noopener" data-zh="盘锦市水利局 · 查看卫星原图 ↗">Panjin Water Resources Bureau · Open the original image ↗</a>
+          <p data-zh="点图钉查看细节。用下方按钮把细节记到观测笔记里。">Select a pin to inspect a feature. Use the button below to add it to your notes.</p>
+          <div id="pin-details" class="ice-pin-details" role="status"><h4 id="pin-title"></h4><p id="pin-text"></p></div>
+          <button type="button" id="pin-save" class="ice-button" aria-pressed="false">Add to observation notes</button>
+          <ul class="ice-notes" id="pin-notes" aria-label="Observation notes"></ul>
+        </div>
+      </article>
+      <article id="season-record" class="ice-record ice-season" hidden aria-labelledby="season-title">
+        <div>
+          <p class="ice-kicker" data-zh="2025–26 年度">2025–26 season</p>
+          <h3 id="season-title" data-zh="黄河从流凌到开河的记录">Freeze-up and breakup on the Yellow River</h3>
+          <ol class="ice-timeline">
+            <li><b data-zh="2025 年 11 月 19 日">Nov. 19, 2025</b><span data-zh="内蒙古河段开始流凌。">Drift ice appeared in Inner Mongolia.</span></li>
+            <li><b data-zh="2025 年 12 月 4 日">Dec. 4, 2025</b><span data-zh="内蒙古河段首次封河。">The first stretch froze over in Inner Mongolia.</span></li>
+            <li><b data-zh="2026 年 3 月 14 日">Mar. 14, 2026</b><span data-zh="黄河包头段封冻河段全线开河。">The frozen Baotou reach in Inner Mongolia fully reopened.</span></li>
+          </ol>
+          <a class="ice-source" href="https://swj.baotou.gov.cn/ywdt/gzdt/202603/t20260316_829780.html" target="_blank" rel="noopener" data-zh="包头市水务局 · 年度冰情监测记录 ↗">Baotou Water Bureau · Season monitoring report ↗</a>
+          <a class="ice-source" href="https://www.mem.gov.cn/xw/gdyj/202512/t20251205_587632.shtml" target="_blank" rel="noopener" data-zh="应急管理部 · 首次封河记录 ↗">Ministry of Emergency Management · First freeze-up record ↗</a>
+        </div>
+        <div class="ice-observation-note">
+          <h4 data-zh="头道拐水文站的读数">Readings at Toudaoguai station</h4>
+          <p data-zh="2026 年 3 月 11 日，头道拐开河。当天清晨，水位计每 6 分钟传回一次读数。站长高文龙和测验组同时查看流量和上下游冰情。">On March 11, 2026, the river reopened at Toudaoguai. The gauge reported a level every six minutes that morning. Station chief Gao Wenlong’s team also checked river flow and ice conditions upstream and downstream.</p>
+          <p data-zh="流量是每秒流过河道横断面的水量。评估洪水风险时，要把附近水位的变化与当地警戒水位比较。">Flow is the volume of water passing through a cross section of the river each second. To assess flood risk, compare nearby gauge readings over time with the local warning level.</p>
+          <p data-zh="这次开河记录比上面的卫星影像晚一年多。">This breakup took place more than a year after the satellite image above.</p>
+          <a class="ice-source" href="https://lw.xinhuanet.com/20260316/0f1d4039f930420798ffb61ff9287809/c.html" target="_blank" rel="noopener" data-zh="新华社《瞭望》 · 头道拐水文站记录 ↗">Xinhua’s Outlook · Report from Toudaoguai station ↗</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap ice-section" id="other-rivers" data-nav="River ice in photos" data-nav-zh="河冰实例" aria-labelledby="photo-title">
+    <div class="ice-panel ice-route ice-photo">
+      <figure data-nofs>
+        <div class="ice-photo-view">
+          <img id="hequ-photo" src="yellow-river-ice-jam-observations/hequ-winter.jpg" alt="White river ice below the hillside at Hequ" width="960" height="720" loading="lazy">
+          <svg id="hequ-outline" viewBox="0 0 960 720" aria-hidden="true"><path d="M32 356Q175 355 299 371T554 389Q618 391 670 404"/></svg>
+        </div>
+        <figcaption id="photo-caption" data-zh="2007 年 12 月 29 日，山西河曲。浅色的冰面沿着远处的河岸弯过去。一张照片无法给出冰厚或水位。">Hequ, Shanxi, December 29, 2007. Pale ice curves past the far bank. One photo gives no ice thickness or water level.</figcaption>
+        <button class="ice-button ice-photo-toggle" id="photo-toggle" type="button" aria-pressed="false" aria-controls="hequ-outline" data-zh="标出冰面的弯曲处">Trace the curve of the ice</button>
+        <p class="ice-credit"><span data-zh="摄影：黄河山曲 · Wikimedia Commons">Photo: 黄河山曲 · Wikimedia Commons</span> · <a href="https://commons.wikimedia.org/wiki/File:Frozen_Yellow_River_-_panoramio.jpg" target="_blank" rel="noopener" data-zh="原图">Original</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></p>
+      </figure>
+      <div class="ice-route-text">
+        <h2 id="photo-title" data-zh="河曲的冬季河面">Winter ice at Hequ</h2>
+        <p data-zh="河曲位于宁蒙河段下游。远岸的弯道可以作为参照。对照同一河段的两张照片，可以看出冰盖范围是否变化。">Hequ lies downstream of the Ningxia–Inner Mongolia reach. The far bank gives you a fixed point of reference. Compare two photos of the same reach to see how the ice cover changed.</p>
+        <h3 data-zh="美国河流的冰塞">An ice jam in the United States</h3>
+        <p data-zh="2024 年 1 月，美国伊利诺伊州坎卡基河发生冰塞。威尔明顿附近水位达到严重洪水级别，当地关闭了部分道路。">In January 2024, ice jammed the Kankakee River in Illinois. Water near Wilmington reached major flood stage, and some roads closed.</p>
+        <a class="ice-source" href="https://www.weather.gov/lot/2024_January_ice_jams_flooding" target="_blank" rel="noopener" data-zh="美国国家气象局 · 2024 年坎卡基河记录 ↗">National Weather Service · 2024 Kankakee River report ↗</a>
+        <p data-zh="阿拉斯加水文学家克兰·约翰逊介绍了当地怎样用冰厚等观测数据判断开河风险。">Alaska hydrologist Crane Johnson describes how ice thickness and other observations help assess breakup risk.</p>
+        <a class="ice-button ice-video" href="https://www.youtube.com/watch?v=SQoHhF_gXeU" target="_blank" rel="noopener" data-zh="▶ 观看美国国家气象局视频（英语）">▶ Watch the National Weather Service video (English)</a>
+        <div class="ice-safety">
+          <p data-zh="开河期间要远离河滩和冰面。留意当地发布的凌汛预警。">Stay off river ice and away from riverbanks during breakup. Follow local flood alerts.</p>
+          <a class="ice-source" href="https://www.wuda.gov.cn/c/2023-02-08/16221.shtml" target="_blank" rel="noopener" data-zh="乌达区人民政府 · 开河期安全提示 ↗">Wuda District Government · River breakup safety ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap ice-section" id="check" data-nav="Quiz" data-nav-zh="测验">
+    <div class="ice-section-head"><h2 data-zh="冰情观测小测验">River ice quiz</h2></div>
+    <div class="ice-panel game quiz" id="ice-quiz"></div>
+    <aside class="ice-panel ice-outro">
+      <h3 data-zh="给影像写一句说明">Write a caption for the image</h3>
+      <p data-zh="给 2024 年卫星影像写一句说明，写明地点、接收日期和一处冰情。要评估附近的洪水风险，你会查哪一段时间的水位记录？">Caption the 2024 image with its place, the date it arrived, and one ice feature. What period of gauge readings would you request to assess flood risk nearby?</p>
+      <div class="ice-links">
+        <a data-lab-link href="climate-rivers.html" data-zh="中国的气候与河流">China’s climate and rivers</a>
+        <a data-lab-link href="disasters.html" data-zh="中国的自然灾害">Natural hazards in China</a>
+        <a data-lab-link href="yellow-river-sediment.html" data-zh="黄河泥沙">Yellow River sediment</a>
+      </div>
+      <p class="ice-note" data-zh="人教版地理八年级上册（中国的自然环境）、八年级下册（西北地区）。佐治亚州 SS7G10b。">PEP Geography, Grade 8, Volume 1 (China’s natural environment) and Volume 2 (Northwest China). Georgia SS7G10b.</p>
+    </aside>
+  </section>
+</main>
+<div id="lab-footer"></div>
+<script src="yellow-river-ice-jam-observations/ice.js"></script>
+</body>
+</html>
