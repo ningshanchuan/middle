@@ -76,9 +76,9 @@
       o('A setback can start the story. The writer still needs to show what improved afterwards.', '失败可以是故事的起点。接着写清后来有了什么好的变化。')
     ],
     [
-      o('“Too” signals an unexpected kind of happiness. The week away gives a familiar voice a new meaning.', '“也”提示一种意想不到的幸福。离家一周后，“我”重新理解了妈妈的唠叨。'),
+      o('“Too” signals an unexpected kind of happiness. After a week away, the narrator realizes they miss Mom’s nagging.', '“也”提示一种意想不到的幸福。离家一周后，“我”才发现自己会想念妈妈的唠叨。'),
       o('Birthday gifts are familiar sources of joy. Look for a surprise in what made the day matter.', '收到生日礼物是常见的快乐。可以写那天一个意想不到的幸福瞬间。'),
-      o('A list of quotations stays abstract. A lived scene gives an unexpected kind of happiness a shape.', '只列名言容易空泛。用亲身经历写出一种意想不到的幸福。')
+      o('A list of quotations is too general. Describe a time when something made you happy unexpectedly.', '只列名言容易空泛。用亲身经历写出一种意想不到的幸福。')
     ],
     [
       o('“It turns out” signals a discovery. The shy narrator steps forward and finds they can be brave too.', '“原来”提示一个新发现。胆小的“我”站出来救场，发现自己也很勇敢。'),
@@ -87,7 +87,7 @@
     ],
     [
       o('The prompt calls for a fresh view. Here, “scenery” means seeing people care for one another.', '“不一样”要求有新角度。这里把病房里相互鼓励的人比作一道“风景”。'),
-      o('Mount Huang gives the writer a real place. One unusual observation can make the familiar scene fresh.', '黄山是真实的地点。抓住一处独特的观察，才能写出“不一样”。'),
+      o('On Mount Huang, describe one thing you noticed that others might pass by.', '写黄山时，挑一处自己留意到、别人可能会忽略的景物。'),
       o('Tickets and transport fit a visitor guide. A narrative angle needs a scene and a point of view.', '门票和交通适合写旅游指南。记叙文还需要具体场景和作者的感受。')
     ]
   ];

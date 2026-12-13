@@ -211,7 +211,7 @@
     t('Jilin’s account records a successful trial batch in July. Workers could now build a whole truck. Inspectors still needed to check its quality.','据吉林省地方志记载，七月首批车试制成功。装配线能造出整车了，质量还要检查。'),
     t('Hsu dates approval for regular CA10 production to October. About three months separate the first trucks and approval.','据 Hsu 的研究，一汽十月获准正式生产 CA10。首批车下线到获准投产，相隔约三个月。')
   ];
-  const empty=t('Open slot','待放入'), prompt=t('Start with the trucks or go back to the building site.','可以先选“首批卡车下线”，也可以从建厂开始。');
+  const empty=t('Open slot','待放入'), prompt=t('Select an event card to place it under its date.','点选一张事件卡，它会放到相应的日期下。');
   const tickets = [0,1,2].map(i => $('[data-event="'+i+'"]'));
   const names = tickets.map(b => t(b.dataset.en ?? b.textContent, b.dataset.zh));
   // The shared block reader also reads a whole timeline row as one clip.
@@ -276,7 +276,7 @@
     t('October · Production approved','十月 · 获准正式投产')
   ];
   const actions = [t('Send note to inspection','送交检查'),t('Open October record','翻到十月记录'),t('Return to July','回到七月')];
-  const start=t('Send the selected issue to inspection. Watch how it affects the production decision.','把选中的问题送交检查。看看它怎样影响生产决定。');
+  const start=t('Select “Send note to inspection” to see why this problem needed attention.','点击“送交检查”，查看这项问题为什么需要处理。');
   const finish=t('Hsu dates approval for regular CA10 production to October 15, 1956. The account gives no temperature readings.','据 Hsu 记述，一汽于 1956 年 10 月 15 日获准正式生产 CA10。文中没有列出实测温度。');
   const swap = [t('Use the grille detail','改用格栅细节'),t('Use the cab detail','改用驾驶室细节')];
   let issue = 0, gate = 0, example = 0;

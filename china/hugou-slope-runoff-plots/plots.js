@@ -26,13 +26,13 @@ const words={
  dark:pair('B is muddier but carries less soil.','乙的水更浑，带走的土却更少。')
 };
 const stories=[
- [pair('Bare soil · A clear path downhill','裸地 · 水流一路向下'),pair('Plants covered less than 5% of this plot in the rainy season. Drops struck exposed soil and loosened grains. Watch the trails join at the outlet.','雨季里，植物覆盖的面积不到这块地的 5%。雨滴直接打在土上，溅起土粒。看几股水怎样汇到出口。')],
+ [pair('Bare soil · Runoff from exposed ground','裸地 · 裸露地表上的径流'),pair('Plants covered less than 5% of this plot in the rainy season. Drops struck exposed soil and loosened grains. Watch the trails join at the outlet.','雨季里，植物覆盖的面积不到这块地的 5%。雨滴直接打在土上，溅起土粒。看几股水怎样汇到出口。')],
  [pair('Farmland · Gaps between rows','农地 · 作物行间的空隙'),pair('The team grew peanuts, sweet potatoes, soybeans and corn in different years. Crops sheltered soil during growth. Harvest left gaps where rain could strike.','研究人员分年种过花生、红薯、大豆和玉米。作物生长时能遮住土壤。收获后，雨滴又能打到裸露的地面。')],
- [pair('Forest · Rain takes a detour','林地 · 雨滴绕了个弯'),pair('Apricot leaves catch rain. Fallen leaves slow water near the soil. Roots hold grains together, but exposed patches between trees can still erode.','杏树的叶子能截住部分雨水。地上的落叶让水流慢下来。树根能固土，树间裸露的地面仍可能受到冲刷。')],
+ [pair('Forest · Leaves intercept rain','林地 · 树叶截住部分雨水'),pair('Apricot leaves catch rain. Fallen leaves slow water near the soil. Roots hold grains together, but exposed patches between trees can still erode.','杏树的叶子能截住部分雨水。地上的落叶让水流慢下来。树根能固土，树间裸露的地面仍可能受到冲刷。')],
  [pair('Grass · A low, dense shelter','草地 · 贴近地面的保护层'),pair('Plants covered about 90% of the ground year-round. Stems slow the flow and roots bind soil. Very little water reached these tanks.','这里全年约有 90% 的地面被植物覆盖。草茎让水流减速，草根把土粒连在一起。流到集流池的水很少。')]
 ];
 const descriptions=[
- [pair('Water spread flat · mm','把水摊平 · 毫米'),pair('Runoff depth is the thickness of collected water spread over the footprint. Each millimeter means 100 L on one Hugou plot.','径流深就是把收集的水摊在水平投影面上的厚度。在胡沟，每个小区的径流深每增加 1 毫米，就多流出 100 升水。'),pair('Bare soil sent the most water downhill here. The grass plot barely registered.','同坡相比，裸地流出的水最多，草地的读数接近零。')],
+ [pair('Water spread flat · mm','把水摊平 · 毫米'),pair('Runoff depth is the thickness of collected water spread over the footprint. Each millimeter means 100 L on one Hugou plot.','径流深就是把收集的水摊在水平投影面上的厚度。在胡沟，每个小区的径流深每增加 1 毫米，就多流出 100 升水。'),pair('Bare soil sent the most water downhill here. The grass plot’s reading was close to zero.','同坡相比，裸地流出的水最多，草地的读数接近零。')],
  [pair('Adding storm readings · g/L','逐场累加 · 克/升'),pair('Concentration tells how many grams of dry sediment a liter carries. Two storms at 2 and 6 g/L give a sum of 8 g/L. The bars average nine yearly sums.','含沙量表示每升水含多少克干泥沙。比如两场雨分别测得每升 2 克和 6 克。相加得到每升 8 克。图中是九个年度累计值的平均数。'),pair('The yearly sum is highest on bare soil. A single bottle could give a very different reading.','裸地的年累计值最高。单独一瓶水的读数可能大不相同。')],
  [pair('Soil lost per hectare · t/ha','每公顷流失的土 · 吨/公顷'),pair('Soil loss uses the dry mass carried away per area. One metric tonne equals 1,000 kg. The paper writes t/ha as t/hm².','土壤流失量按单位面积流走的干泥沙质量计算。1 吨等于 1,000 千克。论文用 t/hm² 表示吨/公顷。'),pair('Both bare soil and farmland lost more per hectare than forest here.','在这个坡度，裸地和农地每公顷流失的土都多于林地。')]
 ];

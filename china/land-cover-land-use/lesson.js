@@ -166,7 +166,7 @@
     rain:pair('Rain gives a clue about water supply. Season, drainage, and irrigation matter too.', '降水提供了水源线索，降水季节、排水和灌溉也很重要。'),
     trees:pair('Trees could be managed for timber, shade, or wildlife habitat. Check a local record.', '这片林木可能用于生产木材、遮阴或保护野生动物的栖息地。可以查一查当地记录。'),
     grass:pair('Grass could cover a pasture, a sports field, or a meadow. Visit the site for clues.', '牧场、运动场和草甸都可能长草。实地看看才能找到更多线索。'),
-    water:pair('Water could support fishing, recreation, or storage. Its shape alone leaves those uses open.', '水体可能用于捕鱼、游憩或蓄水。仅凭水面的形状还难以判断。'),
+    water:pair('Water could support fishing, recreation, or storage. The shape of the water alone cannot tell you how people use it.', '水体可能用于捕鱼、游憩或蓄水。仅凭水面的形状还难以判断。'),
     built:pair('Roofs and pavement are signs of a built-up area. A street map could tell homes from factories.', '屋顶和路面是建成区的特征。街区图可以帮助区分住宅与工厂。'),
     reset:pair('Practice map reset.', '练习图已恢复。')
   };
@@ -478,7 +478,7 @@
     ], pair('Cropland suggests farming. Gentle ground makes it easier to work wide fields.', '耕地提示这里可能在种植作物。地势平缓，便于连片耕作。')),
     question(pair('Which clue best confirms that a steep cropland patch is used for terraced rice farming?', '哪条线索最能确认陡坡上的耕地用于梯田种稻？'), [
       pair('A grower shows rice on level steps fed by a channel.', '农户指给你看一级级稻田和供水沟渠。'), pair('The rainfall layer shows plenty of rain.', '降水图层显示这一带雨水多。'), pair('The cover legend colors all cropland pink.', '覆盖图图例把耕地标成粉色。')
-    ], pair('Level steps, a water channel, and rice plants together show the particular use.', '平整的梯田、供水沟渠和稻苗共同说明了这块地的具体用途。')),
+    ], pair('The rice plants show what grows on the level steps. The channel shows how water reaches the fields.', '稻苗说明这些平整的梯田用来种稻，沟渠说明水怎样流进田里。')),
     question(pair('What does the rainfall layer add to the land-use investigation?', '降水图层为推断土地利用提供了什么线索？'), [
       pair('A clue about local water supply', '当地水源的一条线索'), pair('The exact crop in each field', '每块田种的作物'), pair('The purpose of each building', '每栋建筑的用途')
     ], pair('Rainfall helps explain growing conditions. Water timing, drainage, and irrigation also shape those conditions.', '降水有助于解释作物的生长条件。降水季节、排水和灌溉也会影响这些条件。')),

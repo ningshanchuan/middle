@@ -39,9 +39,9 @@
   const mapWords = [pair('Full coast','海岸全景'),pair('Enlarged detail','放大局部')];
   for (const label of ['1979','2000','1','2','3','4','A','B']) pair(label,label);
   const places = [
-    [1013,577,pair('A narrow channel curls twice near the right shore. Find the S in both views. New dark blocks hug the bends in 2000.','靠右的水道连拐两个弯。两幅图里都能找到这个 S 形。到 2000 年，河弯旁多了深色方格。')],
+    [1013,577,pair('A narrow channel curls twice near the right shore. Find the S in both views. Dark rectangles appear beside the bends in 2000.','靠右的水道连拐两个弯。两幅图里都能找到这个 S 形。到 2000 年，河弯旁多了深色方格。')],
     [119,137,pair('At upper left, a blue block replaces pale ground. Look for the straight lines dividing it into smaller parts.','左上方原先是一片浅色地面，后来出现了蓝色大方块。细看里面分隔小池的直线。')],
-    [318,509,pair('Long rows already striped this bend in 1979. In 2000, dark, turquoise and almost white cells sit side by side.','1979 年，这处海岸转弯的地方已有一排排长条池。到 2000 年，深色、青绿色和近白色的小格并排出现。')]
+    [318,509,pair('Rows of long ponds were already visible at this bend in 1979. In 2000, dark, turquoise and almost white cells sit side by side.','1979 年，这处海岸转弯的地方已有一排排长条池。到 2000 年，深色、青绿色和近白色的小格并排出现。')]
   ];
   // Both NASA files span 1440 × 960. Each inset spans 144 × 108 of those pixels.
   function crop(el,x,y) {
@@ -163,7 +163,7 @@
   // A cross-section of a single batch, after zero, one and two evaporation steps.
   const loss = $('loss');
   const messages = [
-    pair('No water leaves. All three stages have the same salt percentage.','水没有蒸发，三个阶段的盐占比相同。'),
+    pair('No water evaporates. All three stages have the same salt percentage.','水没有蒸发，三个阶段的盐占比相同。'),
     pair('Pond 2 starts with less water. It loses the same fraction but fewer grams. The same 40 g of salt now makes up a larger share.','第二池流入的水少。蒸发比例相同，蒸发的克数就少。盐还是 40 克，占比却更高了。'),
     pair('Each pond halves the remaining water. A quarter of the starting water holds all 40 grams of salt.','每过一池，水量就减半。最后只剩原来四分之一的水，40 克盐都还在。')
   ];
@@ -300,7 +300,7 @@
   ];
   const checkHints=[
     pair('Look for this pond in the record. A match would support your idea.','核对记录里的池子。地点也对得上，推断就更有依据。'),
-    pair('This would test the other idea. Look for the same pond in the record.','这条记录可以检验另一种解释。别忘了核对是不是同一个池子。')
+    pair('This record could test the other explanation. Check whether it refers to the same pond.','这条记录可以检验另一种解释。核对记录里说的是不是同一个池子。')
   ];
   const swapLabels=[pair('See 1979','看 1979 年'),pair('See 2000','看 2000 年')];
   const edgeLabels=[1,2,3,4].map(n=>pair('Trace edge '+n,'描第 '+n+' 条边'));

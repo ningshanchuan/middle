@@ -18,7 +18,7 @@
     fallback:tr('Photo unavailable. This sketch follows the Nyêmo valley view. The link leads to the original.','照片暂时无法显示。这是根据尼木河谷照片绘制的示意图。下方链接可查看原图。'),
     alt:tr('Green and yellow fields stretch below brown slopes in the Nyêmo Valley.','尼木河谷褐色的山坡下，绿色和黄色的田块连成一片。'),
     grains:tr('Pale, oval grains of highland barley with lengthwise creases.','浅色的青稞米呈椭圆形，表面有纵向的沟。'),
-    both:tr('Both bands fit. The windows start in late March in Shannan and mid-April in the Lhasa Valley.','两个海拔带都包含这个高度。山南的建议播期始于三月下旬。拉萨河谷则从四月中旬开始。'),
+    both:tr('This elevation falls within both zones. The recommended sowing windows start in late March in Shannan and in mid-April in the Lhasa Valley.','两个产区都包括这个海拔。山南的建议播期从三月下旬开始，拉萨河谷从四月中旬开始。'),
     low:tr('Only the Shannan band fits. The Lhasa band starts at 3,550 m.','只符合山南沿江产区的海拔条件。拉萨河谷产区的下限是 3550 米。'),
     high:tr('Of these two entries, only the Lhasa Valley band fits. Its window starts in mid-April.','两条记录中，只有拉萨河谷的海拔带包含这个高度。建议播期从四月中旬开始。'),
     outside:tr('Above 3,900 m, neither entry fits. Other production zones have their own guidance.','超过 3900 米，两条记录都不适用。其他产区另有建议。'),

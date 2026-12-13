@@ -495,7 +495,7 @@
   const claims = [
     {
       tab:t('Work at scale','大型工程与储粮'),
-      claim:t('Dams and stored rice give two views of organized work.','水坝和稻谷从两个方面反映了有组织的劳动。'),
+      claim:t('Managing water and storing rice in one place both took coordinated work.','治水和集中储粮都需要组织人手。'),
       links:[
         t('Direct support. Several built dams point to planning and coordinated work.','直接支持。多处人工筑坝，反映出规划与协作。'),
         t('Direct support. A large rice store is another sign of organized work.','直接支持。大量稻谷集中储藏，也是有组织劳动的迹象。'),
@@ -516,12 +516,12 @@
         t('Adds context. The Met cong shows skilled carving. Its public record leaves the grave unknown.','补充背景。这件玉琮体现了工艺。公开档案未注明它出自哪座墓。')
       ],
       pair:[2,3],
-      combined:t('Grave comparisons establish the pattern. The Met object shows craftsmanship, while its burial context remains unknown.','墓葬对比说明了差别。馆藏玉琮展示了工艺，它的出土情境仍不清楚。'),
+      combined:t('Comparing graves shows differences in how many objects were buried and how finely they were made. The carvings on the Met cong show the skill of its maker. Its burial context remains unknown.','对比墓葬，可以看出随葬品的数量和制作水平有差别。馆藏玉琮上的刻纹可以用来研究制作工艺。它的出土情境仍不清楚。'),
       limit:t('Look for an excavation record or a comparison between graves to support a claim about burial treatment.','要支持关于随葬品的说法，可以找发掘记录，也可以比较多座墓。')
     },
     {
       tab:t('Carved designs','玉琮纹样'),
-      claim:t('The carvings survive. Their exact meanings remain open.','刻纹留了下来，纹样的确切含义仍待研究。'),
+      claim:t('The exact meanings of the designs carved on the cong are still unknown.','玉琮纹样的确切含义仍待研究。'),
       links:[
         t('Leaves it open. The dams give evidence about how the landscape was shaped.','仍待研究。坝址提供的是古人怎样改造地形的证据。'),
         t('Leaves it open. The rice gives evidence about food and storage.','仍待研究。稻谷提供的是粮食与储藏的证据。'),
@@ -607,7 +607,7 @@
       answer:0, explain:t('In BCE, larger numbers are earlier. 2400 BCE is between 3300 and 2300 BCE.','公元前的年份数字越大，年代越早。公元前2400年介于这两个年代之间。')
     },
     {
-      q:t('Which pair supports organized work in two different settings?','哪一组证据能说明人们在两种不同的活动中都有组织地劳动？'),
+      q:t('Which pair suggests that people at Liangzhu organized work to manage water and store food?','哪一组发现表明良渚人有组织地治水和储粮？'),
       options:[t('Dams and a large store of rice','水坝和集中储藏的大量稻谷'),t('Two photographs of one cong','同一件玉琮的两张照片'),t('Two angles of one dam photograph','同一座水坝的两个拍摄角度')],
       answer:0, explain:t('The dams show work on water management. The pit shows large-scale food storage.','水坝反映了治水工程，储藏坑反映了大规模储粮。')
     },
@@ -672,8 +672,8 @@
         button.setAttribute('aria-pressed', button.dataset.lang === Lab.lang);
       });
       document.querySelector('.lab-footer > p').textContent = Lab.L(textbook);
-      document.title = Lab.L(t('Liangzhu: Rebuild a Story From Finds | Genius Classroom',
-        '把良渚的发现放回原处 | 天才课堂'));
+      document.title = Lab.L(t('How Archaeologists Study Liangzhu | Genius Classroom',
+        '考古学家怎样研究良渚古城 | 天才课堂'));
       updatePlatform();
     });
 

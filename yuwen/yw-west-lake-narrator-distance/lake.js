@@ -16,7 +16,7 @@ const words={
  photo:B('A covered boat and its reflection on West Lake. The hills fade into haze.','西湖上的游船和倒影，远山隐入雾中。'),
  missing:B('Photo unavailable. Compare the boat and its reflection in the illustrated lake above.','照片暂时无法显示。可以回到上面的插画，比较小船和倒影。'),
  wide:B('From shore, the dark hull and roof nearly merge. Zoom in on the boat.','从岸上望去，船身和船顶几乎连成一块。试着放大游船。'),
- close:B('At three times the size, the windows separate into small rectangles. Look below for their broken reflection.','放大三倍，舱窗分成一个个小方格。再往下看，水里的倒影碎开了。')
+ close:B('At three times the size, you can see the individual rectangular windows. Look below for the gaps in their reflection.','放大三倍，可以看清一扇扇方形的舱窗。再看看下方水里断断续续的倒影。')
 };
 const views=[
  ['天与云与山与水，上下一白。',
@@ -242,30 +242,30 @@ const phrases=[
  ['大雪三日，','大雪连下了三天，','Heavy snow fell for three days.',B('Three days of snow prepare us for the silence on the lake.','“三日”写雪下得久，为后文湖上的寂静作铺垫。')],
  ['湖中人鸟声俱绝。','湖上人声、鸟声全消失了。','Voices and birdcalls fell silent across the lake.',B('俱 means “all.” 绝 means “cease.” He records an absence of sound. People can still be there.','俱，全。绝，消失。听不见人声，湖上仍可能有人。')],
  ['是日更定矣，','这天晚上八点左右，','That evening, around eight,',B('更定 (gēng dìng) marks the start of the first night watch. A watch was a division of the night.','是，这。更定（gēng dìng），指初更开始，约在晚上八时。古人把一夜分成五更。')],
- ['余拏一小舟，','我撑着一条小船，','I poled a little boat,',B('拏 (ná) means to push a boat along with a pole.','拏（ná），撑船。一个动作，视线就从湖边移到了水上。')],
+ ['余拏一小舟，','我撑着一条小船，','I poled a little boat,',B('拏 (ná) means to push a boat along with a pole.','拏（ná），撑船。')],
  ['拥毳衣炉火，','裹着皮衣，围着火炉，','wrapped in fur beside a stove,',B('毳衣 (cuì yī) is a fur coat. One verb, 拥, does two jobs. He wraps himself in fur and huddles by the stove.','毳衣（cuì yī），皮衣。“拥”管两样东西，裹着皮衣，围着火炉。')],
  ['独往湖心亭看雪。','独自去湖心亭看雪。','and went alone to Mid-Lake Pavilion to see the snow.',B('独 marks how he set out. The narrator gives no hint of an arranged meeting.','独，独自。先写独往，后写偶遇。去看雪时没约同好。')],
  ['雾凇沆砀，','冰花周围弥漫着白汽，','White mist hung around the ice crystals.',B('雾凇 (wù sōng) means rime, ice that forms when fog droplets freeze on surfaces. 沆砀 (hàng dàng) describes white vapor spreading everywhere.','雾凇（wù sōng），雾滴在枝叶等物体上冻结成的冰晶。沆砀（hàng dàng），白汽弥漫的样子。')],
- ['天与云与山与水，','天和云和山和水，','Sky and clouds and hills and water,',B('Read each 与 as “and.” The repeated beat carries the eye from sky to lake.','三个“与”都是“和”。连着读，目光从天上一直落到水面。')],
+ ['天与云与山与水，','天和云和山和水，','Sky and clouds and hills and water,',B('Each 与 means “and.” Together they join sky, clouds, hills and water in one phrase.','三个“与”都是“和”，把天、云、山、水连成一句。')],
  ['上下一白。','从上到下全白了。','all white from top to bottom.',B('一 means “entirely” here. Soon it counts single marks in the white.','这里的“一”是全。下文“一痕”的“一”才表示数量。')],
  ['湖上影子，','湖上隐约可见的影子，','Only a few shapes showed on the lake.',B('The outline of each thing begins to emerge from the white.','“影子”指隐约可见的轮廓。从满眼白色转到几点暗影。')],
  ['惟长堤一痕、','只有长堤的一道浅痕、','The long causeway was a faint streak.',B('惟 means “only.” A causeway is a raised path across water. It has dwindled to one stroke.','惟，只有。长堤在雪里只隐隐露出一道痕迹。')],
- ['湖心亭一点、','湖心亭的一个小点、','The pavilion was a dot.',B('The whole building fits into 点, a dot. The next paragraph takes us inside it.','整座亭子缩成一点。到了第二段，读者却能看到亭子里面。')],
+ ['湖心亭一点、','湖心亭的一个小点、','The pavilion was a dot.',B('From far away the pavilion looks like a dot. The next paragraph describes what is inside.','远看湖心亭像一个小点。第二段写到了亭内的情形。')],
  ['与余舟一芥、','和我那草叶般的小船、','My boat was a blade of grass.',B('芥 (jiè) means a tiny grass plant. The narrator now pictures his own boat as part of the view.','芥（jiè），小草。写“余舟”，把自己的船也放进远景。')],
  ['舟中人两三粒而已。','船上两三个米粒般的人影罢了。','The people aboard were two or three grains. That was all.',B('粒 suggests the size of grains. 而已 means “that is all.” Pause here before the voices break in.','粒，像米粒一样小。而已，罢了。稍停一下，下一段就有人声了。')],
  ['到亭上，','到了亭里，','When I reached the pavilion,',B('The omitted subject is still “I.” Now the view is close enough to pick out a mat.','省略的主语是“余”。走近后，连铺的毡子都看得见了。')],
  ['有两人铺毡对坐，','有两个人铺着毛毡，相对而坐，','two men sat facing each other on felt mats.',B('毡 (zhān) is felt, a thick wool fabric. 对 tells us which way the men face.','毡（zhān），用兽毛压成的厚片。“对”写两人面对面坐着。')],
- ['一童子烧酒炉正沸。','一个小童在温酒，炉上的酒正沸腾。','A boy was heating wine. It bubbled on the stove.',B('烧酒 describes an action here. Notice the warmth inside the dot on the snowy lake.','这里的“烧酒”是温酒。远望只有一点，走近却有沸腾的热气。')],
+ ['一童子烧酒炉正沸。','一个小童在温酒，炉上的酒正沸腾。','A boy was heating wine. It bubbled on the stove.',B('Here 烧酒 means to heat wine. 炉正沸 tells us the wine on the stove is boiling.','这里的“烧酒”是温酒。“炉正沸”写炉上的酒正在沸腾。')],
  ['见余大喜曰：','他们见了我，十分高兴地说：','They were delighted to see me and cried,',B('The two visitors are the unspoken subject of 见 and 曰. Now the narrator is the person being seen.','“见”和“曰”的主语都是亭中两人。“余”成了被看见的人。')],
  ['“湖中焉得更有此人！”','“想不到湖上还有这样的人！”','“Who knew there was another like us on the lake!”',B('焉得 expresses surprise. 更 (gèng) means “also.” 此人 points to the narrator.','焉得，哪能。更（gèng），还。此人指张岱。反问里满是意外的惊喜。')],
- ['拉余同饮。','他们拉我一起喝酒。','They pulled me over to share their wine.',B('拉 makes the welcome physical. The invitation comes before any exchange of names.','一个“拉”字写出热情。还没问姓名，先邀同饮。')],
+ ['拉余同饮。','他们拉我一起喝酒。','They pulled me over to share their wine.',B('拉 means they pulled him over to share their wine. It shows how eager they were to welcome him. Zhang Dai asks their names later.','“拉”写出两人热情地邀张岱喝酒。几人先同饮，张岱后来才问姓名。')],
  ['余强饮三大白而别。','我尽力喝了三大杯酒，便告别了。','I managed three large cups of wine and said goodbye.',B('强 (qiǎng) means to make an effort. 白 here means a wine cup. Compare the color in 一白.','强（qiǎng），尽力。白，酒杯。和“上下一白”里的颜色义不同。')],
  ['问其姓氏，','我问他们的姓氏，','I asked their surnames.',B('The subject is “I.” 其 points to the visitors.','“问”的主语是“我”。“其”指亭中两人。')],
  ['是金陵人，客此。','他们是金陵人，客居在这里。','They were from Jinling and staying here as guests.',B('Jinling is present-day Nanjing. 客 acts as a verb, to stay away from home. We never learn their names.','金陵，今南京。客，客居，在这里作动词。文章写了籍贯，却没留下姓名。')],
  ['及下船，','等到回到船上，','As I went back down to the boat,',B('及 means “when.” Picture the step down from the pavilion to the boat.','及，等到。联系行程，是从亭上下来，回到船上。')],
  ['舟子喃喃曰：','船夫低声嘀咕道：','the boatman muttered,',B('舟子 is the boatman. 喃喃 (nán nán) suggests a low voice. Compare the visitors’ delighted cry.','舟子，船夫。喃喃（nán nán），低声念叨。跟亭中人的“大喜”对照着读。')],
  ['“莫说相公痴，','“别说您痴迷，','“Don’t say you’re the only one so smitten, sir.',B('相公 was a respectful way to address a gentleman. 痴 (chī) suggests unusual devotion.','相公，旧时对士人的尊称。痴（chī），这里可理解为痴迷于赏雪。')],
- ['更有痴似相公者！”','还有跟您一样痴迷的人呢！”','There are others just as smitten as you.”',B('者 means “those who.” 似 links the strangers to the narrator. The boatman has the final word.','者，……的人。“似”把陌生人和“我”连在一起。最后说话的是舟子。')]
+ ['更有痴似相公者！”','还有跟您一样痴迷的人呢！”','There are others just as smitten as you.”',B('者 means “those who.” 似 means “like.” The boatman says the two visitors love watching snow as much as the narrator does. The boatman has the final word.','者，……的人。“似”是相像，舟子说两位客人和“我”一样爱看雪。最后说话的是舟子。')]
 ];
 const join=(a,b,k)=>phrases.slice(a,b).map(p=>p[k]).join(k===2?' ':'');
 const paragraphs=[[0,16],[16,phrases.length]];
@@ -345,9 +345,9 @@ $('stop').onclick=stopAudio;
 const moments=[
  [19,21,B('Visitors · delight','亭中人 · 大喜'),B('They see “another” snow lover. Their surprise shows how unlikely a meeting seemed.','他们看到了另一位赏雪人。一声惊叹，可见这场相遇多么出人意料。')],
  [22,25,B('Narrator · farewell','叙述者 · 道别'),B('He asks for surnames but records only a place. They share a drink before we learn where they come from.','问的是姓氏，写下的却是籍贯。三人已经同饮，读者才知道客人从哪里来。')],
- [25,29,B('Boatman · a murmur','舟子 · 喃喃'),B('The last voice belongs to the boatman. He says the two strangers are “just as” smitten as the man who set out alone.','最后开口的是舟子。一个“似”字，把独自出发的“我”和两位同好连在了一起。')]
+ [25,29,B('Boatman · a murmur','舟子 · 喃喃'),B('The last voice belongs to the boatman. He says the two strangers are “just as” smitten as the man who set out alone.','最后开口的是舟子。他用“似”来比较，说两位客人和独自出发的“我”一样爱看雪。')]
 ].map(([a,b,title,effect])=>({title,effect,line:join(a,b,0),gloss:B(join(a,b,2),join(a,b,1))}));
-const edited=B('The narrator gets the last word. We know the strangers came from Jinling. We lose the boatman’s comparison and his word 痴.','故事停在“客此”，最后说话的是叙述者。我们知道了客人来自金陵，却听不到舟子用“痴”把三人连在一起。');
+const edited=B('The narrator gets the last word. We know the strangers came from Jinling. We lose the boatman’s comparison and his word 痴.','故事停在“客此”，最后说话的是叙述者。这一版仍交代客人来自金陵，删去了舟子用“痴”来比较三人的话。');
 let cut=false,beat=2,timer=0,remaining=0,due=0;
 const timeline=[$('welcome'),$('leave'),$('aside')];
 function edit(){
@@ -425,7 +425,7 @@ Lab.onLang(()=>{
 const quiz=[
  [B('Who tells the story from beginning to end?','从头到尾，谁在讲述这段往事？'),B('The traveler who calls himself 余','自称“余”的游湖人'),B('One of the two men from Jinling','两位金陵人中的一位'),B('The boy tending the stove','照看酒炉的童子'),B('余 means “I.” The traveler quotes other people inside his own account.','“余”是“我”。亭中人和舟子的话都由“我”引出。')],
  [B('What does 更定 tell us about the trip?','“更定”交代了什么？'),B('It begins around eight in the evening.','出发时大约是晚上八点。'),B('It takes all five night watches.','行程用了整整五更。'),B('The visitors arrange a new time.','客人重新约定时间。'),B('更 (gēng) is a night watch. The same character in 更有 reads gèng and means “also.”','更定的“更”读 gēng，指夜间的计时单位。“更有”的“更”读 gèng，是“还”的意思。')],
- [B('What happens when the boat becomes 一芥?','把船写成“一芥”，有什么效果？'),B('The boat looks as small as a blade of grass.','船像一根小草，显得极小。'),B('The narrator steps onto a grassy bank.','叙述者踏上了草地。'),B('A visitor takes over the narration.','亭中人接着讲故事。'),B('The change is in imagined distance. 余舟 still means “my boat.”','“芥”是小草。目光仿佛拉远了，“余舟”依然是“我的船”。')],
+ [B('What happens when the boat becomes 一芥?','把船写成“一芥”，有什么效果？'),B('The boat looks as small as a blade of grass.','船像一根小草，显得极小。'),B('The narrator steps onto a grassy bank.','叙述者踏上了草地。'),B('A visitor takes over the narration.','亭中人接着讲故事。'),B('The narrator describes his boat as if seen from far away. 余舟 still means “my boat.”','“芥”是小草。叙述者把自己的船写得像从远处看到一样小。“余舟”依然是“我的船”。')],
  [B('Which reading of 独往 fits the whole story?','联系全文，怎样读“独往”更有依据？'),B('He set out without a friend to share the view.','出发时没有相约赏景的同伴。'),B('The boat carried exactly one person.','船上只有一个人。'),B('He refused to speak to anyone that night.','他那一夜不肯和任何人说话。'),B('The grains suggest more than one figure. The boatman later speaks. “Alone” can describe the lack of a companion who shares his passion.','“两三粒”已暗示同船有人，后来舟子还说了话。“独”可以从独自赏雪的兴致来理解。')],
  [B('Who is 此人 in the delighted greeting?','“湖中焉得更有此人”里的“此人”指谁？'),B('The arriving narrator','刚到的“我”'),B('The boy by the stove','炉边的童子'),B('The boatman on the return trip','归途中的舟子'),B('见余 means “they saw me.” The visitors now look at the person whose eyes we followed.','“见余”即看见我。刚才还在看景的“我”，成了亭中人眼里的“此人”。')],
  [B('Which details suggest a cold, hazy night?','哪两处分别写出御寒的衣物和弥漫的白汽？'),B('A fur coat and spreading mist','毳衣和沆砀'),B('A felt mat and three cups','毡和三大白'),B('The causeway and pavilion','长堤和湖心亭'),B('毳衣 means a fur coat. 沆砀 describes white mist spreading across the lake.','毳衣是皮衣，穿在身上御寒。沆砀写白汽弥漫的样子。')],

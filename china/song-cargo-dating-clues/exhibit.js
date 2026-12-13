@@ -38,27 +38,27 @@
   });
 
   const words = {
-    diagram:t('Sketch only','只看示意图'),
-    photo:t('Photo only','只看发掘照'),
-    retry:t('Reload photo','重载照片'),
-    loading:t('Loading photo','正在载入'),
-    field:t('Late 2015 · The pale line traces the surviving hull, about 21.91 m long.','2015 年底的发掘照。浅色线标出船体的大致轮廓，残长约 21.91 米。'),
-    split:t('2015 photo on the left, sketch on the right. The surviving hull measures about 21.91 m.','左边是 2015 年发掘照，右边是示意图。沿浅色线看船体轮廓，残长约 21.91 米。'),
-    percent:t('Photo','照片占比'),
-    fieldAlt:t('The exposed hull holds rows of pale ceramics and dark blocks of cargo.','船体已经显露，舱内可见成排的浅色瓷器和深色成块的货物。'),
+    diagram:t('Hull plan only','只看船体平面图'),
+    wreck:t('Wreck drawing only','只看泥中船体图'),
+    retry:t('Reload drawing','重新载入图'),
+    loading:t('Loading drawing','正在载入图'),
+    field:t('The drawing shows the hull in mud. The pale line follows its outline. About 21.91 m of the hull survived.','图中是埋在泥里的船体。浅色线标出船体轮廓，残长约 21.91 米。'),
+    split:t('The wreck drawing is on the left. The hull plan is on the right. About 21.91 m of the hull survived.','左边是泥中船体图，右边是船体平面图。船体残长约 21.91 米。'),
+    percent:t('Wreck drawing','泥中船体图占比'),
+    fieldAlt:t('Rows of pale ceramics and dark blocks of cargo sit inside the hull in the mud.','船体埋在泥里，舱内有成排的浅色瓷器和深色的成块货物。'),
     sketchAlt:t('Overhead drawing of compartments with stacks of bowls and crates.','俯视示意图中，隔板把成摞的碗和货箱分隔开。'),
     plan:t('Overhead sketch · The surviving hull measured about 21.91 m. Look for the dividers between holds.','俯视示意图。船体残长约 21.91 米。留意分隔船舱的隔板。'),
-    missing:t('The photo is unavailable. This sketch shows the hull and dividers. The surviving length was about 21.91 m.','照片未载入。示意图画出了船体和隔板。船体残长约 21.91 米。'),
+    missing:t('The wreck drawing did not load. The hull plan shows the hull and dividers. The surviving length was about 21.91 m.','泥中船体图未载入。船体平面图画出了船体和隔板。船体残长约 21.91 米。'),
     pause:t('Pause','暂停'), resume:t('Resume','继续'), replay:t('Replay','重播'),
     add:t('Add the second jar · Chunxi year ten','加上另一只罐的“淳熙十年”印文'),
     remove:t('Remove the year-ten stamp','取下“淳熙十年”印文'),
     open:t('Undetermined','尚不能确定'), coin:t('1174 or later','不早于 1174 年'), stamp:t('1183 or later','不早于 1183 年'),
-    start:t('Lift a find to begin','选一件器物开始'),
+    start:t('Choose an object to begin','选一件器物开始'),
     empty:t('Each track shows one kind of evidence. Try the square-holed coin.','每行显示一类证据。试试中间有方孔的铜钱。'),
     pottery:t('Southern Song · 1127–1279','南宋 · 1127 至 1279 年'),
     pots:t('Similar wares point to the middle or late Southern Song. Add the coin to find an earliest possible year.','同类瓷器指向南宋中晚期。加上铜钱，找出最早可能出航的年份。'),
     first:t('The coin reads Chunxi Yuanbao. The era began in 1174. An old coin could travel much later.','钱上有“淳熙元宝”四字。淳熙年号始于 1174 年。旧钱也可能多年后才上船。'),
-    repeat:t('One name, three matches here','同一个年名，图中出现三次'),
+    repeat:t('The timeline shows three Guimao years','图中有三个癸卯年'),
     repeatWhy:t('The jar’s ink reads Guimao. This year name repeats every 60 years. Add the coin to compare.','罐底的墨书中有“癸卯”二字。这个年名每六十年重复一次。加上铜钱比一比。'),
     two:t('Two Guimao years within the dynasty','南宋有两个癸卯年'),
     twoWhy:t('Both 1183 and 1243 fall inside the band. The jar could also have been kept for years.','1183 年和 1243 年都落在南宋这一段。罐子写上年份后，也可能存放了多年。'),
@@ -68,7 +68,7 @@
     bothWhy:t('The second jar says Chunxi year ten. That was 1183, a Guimao year. Neither inscription records the sinking.','另一只罐印着“淳熙十年”，正是癸卯年，即 1183 年。两件器物都没记下沉船日期。'),
     year:t('Departure year','试选出航年份'),
     intersection:t('Guimao in the Chunxi era','淳熙年间的癸卯年'),
-    intersectionWhy:t('The ink and the coin’s era overlap here. We still need evidence that pins down a single year.','墨书和铜钱的年号在这里重合。还要找一条能指向具体年份的证据。'),
+    intersectionWhy:t('This is a Guimao year within the Chunxi era. We still need evidence that points to a specific year.','这一年既是癸卯年，又在淳熙年间。还要找一条能指向具体年份的证据。'),
     beforeInk:t('An older mark would be needed','墨书得指更早的癸卯年'),
     beforeInkWhy:t('The ship could carry an older jar. The last Guimao year before 1123 was 1063, outside this chart.','船上也可能装了旧罐。1123 年之前的癸卯年是 1063 年，在图外。'),
     early:t('Too early for this object','这一年早于器物上的年代'),
@@ -82,7 +82,7 @@
     laterWhy:t('An object can stay in use for years. Its date alone cannot tell us how late the ship sailed.','器物可能一直在使用。器物上的年份无法限定最晚的出航时间。'),
     laterGuimao:t('Guimao returns 60 years later','六十年后又逢癸卯'),
     laterGWhy:t('This matches the ink too. A voyage this late would leave a long gap after the latest coin era.','这一年也与墨书吻合。不过，它离船上铜钱最晚的年号已有好几十年。'),
-    same:t('Two date clues meet here','两条纪年线索在这里重合'),
+    same:t('Both date marks match this year','两个年款都符合这一年'),
     sameWhy:t('It is both Guimao and Chunxi year ten. The ship could have sailed that year or later.','这一年既是癸卯年，也是淳熙十年。船可能当年出航，也可能更晚。'),
     stamped:t('The stamp matches this year','印文与这一年吻合'),
     stampedWhy:t('The stamped jar could now be aboard. It might also have waited before shipment.','带印文的罐子这时可能已经上船，也可能又放了一段时间。'),
@@ -95,13 +95,13 @@
     any:t('No firm limit yet','还没有明确的时间界限'),
     anyWhy:t('This year is between two Guimao years. A jar can travel years after someone writes on it.','这一年落在两个癸卯年之间。写上年份后，罐子可能过了多年才上船。'),
     pack:t('Nest the bowls','把碗套进罐里'), unpack:t('Lift the bowls out','取出小碗'),
-    inside:t('Cutaway sketch · The bowls share the jar’s footprint. Try lifting them out.','剖面示意图 · 小碗套进罐里，不另占舱底的位置。试着取出来。'),
+    inside:t('Cutaway sketch · Bowls inside the jar take up no extra space on the floor. Try lifting them out.','剖面示意图 · 小碗套进罐里，不另占舱底的位置。试着取出来。'),
     beside:t('Side by side, the bowls need extra floor space. The number of bowls here is illustrative.','并排摆放时，小碗要另占一块地方。图中的碗数只作示意。'),
     inspect:t('Zoom in','放大细看'), shrink:t('Full view','看全图'),
     failed:t('Photo unavailable. Open the original at Wikimedia Commons.','照片未能载入。可到维基共享资源查看原图。')
   };
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const field = $('#field'), frame = $('#frame');
+  const field = $('.frame .field'), frame = $('#frame');
   let loaded = field.complete && field.naturalWidth > 0;
   let failed = field.complete && !loaded;
   const wipe = $('#wipe');
@@ -135,10 +135,10 @@
     $('#share').textContent = share;
     mark($('#share'),share);
     write('viewCaption', failed ? words.missing : !loaded || !value ? words.plan : value === 100 ? words.field : words.split);
-    write('reveal', failed ? words.retry : !loaded ? words.loading : value >= 100 ? words.diagram : words.photo);
+    write('reveal', failed ? words.retry : !loaded ? words.loading : value >= 100 ? words.diagram : words.wreck);
   }
   function drawField(animate = false) {
-    frame.classList.toggle('photo', loaded);
+    frame.classList.toggle('has-field', loaded);
     wipe.hidden = $('.wipeRow').hidden = !loaded;
     $('#reveal').disabled = !loaded && !failed;
     $('#share').setAttribute('aria-live','off');
@@ -360,7 +360,7 @@
       name:'dehua',
       file:'20251011_Bluish-white_glazed_boxes_with_stamped_floral_design%2C_Dehua_Kiln_in_the_Maritime_Silk_Road_Museum_of_Guangdong.jpg',
       caption:t('Rows of bluish-white glazed boxes from the Dehua kilns.','一排排德化窑青白釉印花瓷盒。'),
-      title:t('From one box to a whole shipment','从一只瓷盒看到一批货'),
+      title:t('How are the boxes shaped alike?','这些瓷盒的外形有什么共同点？'),
       note:t('Follow one row of pale boxes. Repeated shapes suggest goods made in batches. Museum staff arranged these shelves. The display cannot show the original packing order.','沿着展柜数一排浅色瓷盒。相似的外形提示它们可能成批生产。展柜由今天的工作人员布置，不能据此还原装船顺序。')
     }
   ];
@@ -372,7 +372,7 @@
   ];
   const labels = [
     t('The inked Guimao year and the Chunxi year-ten stamp point to departure around 1183 or shortly afterward.','“癸卯”墨书和“淳熙十年”印文相互印证。船可能在 1183 年或稍后出航。'),
-    t('A porcelain jar links the cargo to the Dehua kilns in Fujian. It leaves the departure port uncertain.','一只瓷罐把这批船货与福建德化窑联系起来。出航港口仍需其他证据。')
+    t('This porcelain jar came from the Dehua kilns in Fujian. We need more evidence to identify the departure port.','这只瓷罐产自福建德化窑。要确定这艘船从哪个港口出发，还需要其他证据。')
   ];
   const museum = $('#museum');
   let photo = 0, zoomed = false, missing = false, eventIndex = 1, label = 0, nested = true;
@@ -424,7 +424,7 @@
       t('It was in the original cargo layer.','它出自原来的船货层。'),
       t('It was on a nearby beach.','它来自附近的沙滩。'),
       t('It was in a modern display case.','它摆在现代展柜里。')
-    ],0,t('A recorded position links the coin to the voyage. Objects can also arrive after a ship sinks.','记录在案的出土位置把铜钱与航程联系起来。沉船后也会有别的物件落到附近。')),
+    ],0,t('Where the coin was found helps show whether it was part of the original cargo. Objects can also land nearby after a ship sinks.','出土位置能帮助判断铜钱是不是原来的船货。沉船后也会有别的物件落到附近。')),
     q(t('What does 2015 date in the excavation record?','考古记录中的 2015 年指什么？'),[
       t('When the jar was marked','罐子写上墨书的时间'),
       t('When the hull was visible during excavation','发掘中船体显露的时间'),
@@ -459,7 +459,7 @@
       t('Song merchants shipped ceramics by sea. The destination remains uncertain.','宋代商人用海船运瓷器。目的地仍待考。'),
       t('The ship reached a known foreign port in 1183.','这艘船在 1183 年抵达了某个已知的海外港口。'),
       t('Every Song merchant ship carried the same cargo.','宋代每艘商船都运送同样的货物。')
-    ],0,t('One cargo shows maritime trade. It cannot establish the exact route or describe every ship.','这批船货能见证海上贸易。它无法确定具体航线，也不能代表所有商船。'))
+    ],0,t('This cargo shows that Song merchants shipped ceramics by sea. Goods from one ship cannot establish its route or show what other ships carried.','这批船货说明宋代商人用海船运瓷器。仅凭这一艘船的货物，无法确定航线，也不能判断其他商船都运了什么。'))
   ];
 
   const host = $('#quiz');

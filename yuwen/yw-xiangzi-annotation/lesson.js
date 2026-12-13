@@ -16,7 +16,7 @@
       ],
       inferences: [
         T('Owning a rickshaw matters enough to Xiangzi to save for years.', '祥子肯攒三年钱，可见有自己的车对他很重要。'),
-        T('For Xiangzi, buying the rickshaw feels like starting a new life.', '对祥子来说，买下新车像是开启了一段新生活。')
+        T('Giving the rickshaw a birthday suggests that Xiangzi sees buying it as a fresh start.', '给新车定生日，可见祥子把买车当作自己生活的一个新起点。')
       ],
       focus: {x: 61, y: 73, scale: 1.13},
       primary: 1
@@ -24,7 +24,7 @@
     {
       chapter: chapter(17),
       tab: T('Gets another', '再得车'),
-      title: T('Back between the shafts', '祥子又拉上了自己的车'),
+      title: T('Xiangzi pulls his own rickshaw again', '祥子又拉上了自己的车'),
       lines: [
         T('Xiangzi’s wife, Huniu, buys a used rickshaw from their neighbor Er Qiangzi.', '祥子的妻子虎妞出钱，买下邻居二强子的旧车。'),
         T('Xiangzi dislikes the black paint and pale metal fittings. He pulls the rickshaw anyway.', '祥子不喜欢车身的黑漆和白铜配件，却还是拉它出门。')
@@ -54,7 +54,7 @@
   ];
 
   const copy = {
-    pageTitle: T('Build a Reading Notebook for Rickshaw Boy', '为《骆驼祥子》做一本追踪式阅读笔记'),
+    pageTitle: T('Reading Notes for Rickshaw Boy', '《骆驼祥子》阅读笔记'),
     photoAlt: T('Rickshaw pullers stride past storefronts with passengers riding behind them.', '车夫迈步跑过店铺，乘客坐在身后的人力车上。'),
     pause: T('Pause preview', '暂停翻页'),
     play: T('Play preview', '播放预览'),
@@ -83,11 +83,11 @@
     ],
     2: [
       T('Hard work helps Xiangzi buy a rickshaw. Keeping it also depends on what happens in his life, such as a family expense.', '辛苦攒钱能让祥子买到车，可家里有急事要花钱时，他未必保得住车。'),
-      T('After the funeral, Xiangzi leaves his home. His earlier hard work gave him some control, but life can still upend his plans.', '办完丧事，祥子离开了住处。努力曾让他有机会自己做主，生活变故却仍会打乱他的打算。')
+      T('Xiangzi once saved enough to buy a rickshaw on his own. After the funeral, he has lost the rickshaw and leaves the courtyard where he lived.', '祥子曾靠自己攒钱买车。办完丧事，他没能留住车，也离开了住过的大杂院。')
     ]
   };
   const pairs = [
-    {indices: [0, 1], label: T('Chapters 1 + 17', '第1章和第17章'), claim: T('The shared birthday and Huniu’s help show how much Xiangzi values having a rickshaw of his own.', '从人和车同过生日，到接受虎妞帮忙，可见祥子多么看重有一辆自己的车。')},
+    {indices: [0, 1], label: T('Chapters 1 + 17', '第1章和第17章'), claim: T('Xiangzi chooses a shared birthday for himself and his new rickshaw. Later he accepts Huniu’s help to buy another. Both events show how much he values having his own rickshaw.', '祥子给自己和新车定了同一个生日，后来又接受虎妞的帮助买车。两件事都说明他很看重有一辆自己的车。')},
     {indices: [0, 2], label: T('Chapters 1 + 20', '第1章和第20章'), claim: T('The shared birthday and funeral sale show how easily Xiangzi can lose the independence he worked for.', '从人和车同过生日，到卖车办丧事，可见祥子辛苦挣来的独立并不牢靠。')},
     {indices: [1, 2], label: T('Chapters 17 + 20', '第17章和第20章'), claim: T('Huniu’s purchase and the funeral sale show how family circumstances shape Xiangzi’s work.', '虎妞出钱买车，祥子后来又为办丧事卖车，可见家里的变故会左右他的生计。')}
   ];
@@ -105,7 +105,7 @@
       T('Xiangzi thinks money matters more than friends.', '祥子觉得钱比朋友重要。')
     ], T('The shared birthday is a detail readers can find in Chapter 1. Its meaning takes interpretation.', '第一章写了人和车同过生日。这个细节意味着什么，则需要推断。')),
     question(T('What does the shared birthday most strongly suggest?', '人和车同过生日，最能说明什么？'), [
-      T('The rickshaw has a special place in Xiangzi’s life.', '这辆车对祥子有特殊的意义。'),
+      T('Buying his own rickshaw is a big event in Xiangzi’s life.', '买下自己的车对祥子是件大事。'),
       T('Xiangzi plans to replace the rickshaw soon.', '祥子打算很快换车。'),
       T('The seller makes Xiangzi celebrate the purchase.', '卖车人要求祥子庆祝这笔交易。')
     ], T('By giving the rickshaw a birthday, Xiangzi treats the purchase as a milestone in his own life.', '祥子特地把买车日定作生日，可见买车对他是件人生大事。')),
@@ -128,7 +128,7 @@
       T('Keep the first note. Add the later chapter and explain your revision.', '留下原批注，再记下后文章号和修订理由。'),
       T('Erase the first note. Write down the final thought by itself.', '擦掉原批注，只留下最后的想法。'),
       T('Copy a new chapter summary over the old note.', '抄一段新情节，盖住原批注。')
-    ], T('A revision trail lets readers see how a new detail changed the interpretation.', '有了修订轨迹，读者就能看出哪条新线索改变了原来的理解。')),
+    ], T('Keeping both notes shows which new detail changed your first inference.', '把修改前后的批注放在一起，读者就能看出是哪条新线索改变了原来的想法。')),
     question(T('Which claim is supported by both Chapter 1 and Chapter 20?', '第一章和第二十章合在一起，能支持哪个人物观点？'), [
       T('Xiangzi works for independence, but events can take it away.', '祥子努力争取独立，但生活变故可能让他失去它。'),
       T('Xiangzi has always disliked pulling a rickshaw.', '祥子一直不喜欢拉车。'),

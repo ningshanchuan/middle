@@ -24,7 +24,7 @@
     },
     bridge:{
       title:pair('Bridge and boats','桥与船'),
-      model:pair('Follow the boat and the people above it. The bridge brings water traffic and foot traffic together.','看看河上的船，再看看桥上的人。水路和陆路在桥边交会。'),
+      model:pair('Look for the boat by the bridge and the people crossing it.','看看桥边的船和桥上的行人。'),
       scroll:pair('People cross the arched Rainbow Bridge. Beside it, crew members work on a large boat.','行人走过拱形的虹桥，船工在桥旁的大船上忙碌。'),
       chapter:pair('Night Market at Zhou Bridge','州桥夜市'),
       passage:pair('Meng traces a street from Zhuque Gate toward Longjin Bridge. He describes the foods sold along the way.','孟元老顺着朱雀门到龙津桥一带的街道，写下沿路售卖的吃食。'),
@@ -52,14 +52,14 @@
     },
     hours:{
       title:pair('Night and morning markets','夜市与早市'),
-      model:pair('Scrub past midnight and on toward dawn. Trading hours in the model draw on two places Meng described.','把时钟拨过半夜，再拨到天亮前。模型把孟元老写到的两处市集画在了一起。'),
+      model:pair('Move the clock past midnight and then to just before dawn. The model’s market hours come from two places Meng described.','把时钟拨过半夜，再拨到天亮前。模型里的营业时段参考了孟元老写到的两处市集。'),
       scroll:pair('The scroll shows where the stalls stood. Their hours come from written evidence.','画卷画出了摊位的位置。营业时段要从文字史料中查找。'),
       chapter:pair('Night Market at Zhou Bridge','州桥夜市'),
       passage:pair('Near Zhou Bridge, Meng remembers snacks selling until the third watch, around midnight. Near Panlou, trading began in the fifth watch, before dawn.','孟元老回忆，州桥一带有小吃卖到三更，约在半夜。潘楼附近，天亮前的五更就有交易。'),
       gloss:pair('Paraphrase from two sections of volume 2. Closing and opening times refer to different places.','据卷二两节转述。卖到三更和天亮前开市，说的是两个地方。'),
       anchor:'州橋夜市',
       focus:[.23,.57],
-      caption:pair('A look at the stalls as Zhang painted them.','看看张择端笔下的桥头摊位。'),
+      caption:pair('Stalls by the Rainbow Bridge in Zhang Zeduan’s painting.','张择端画的虹桥桥头摊位。'),
       support:['memoir'],
       match:pair('Use Meng’s account for the market hours.','孟元老的回忆提供了营业时段的线索。'),
       limit:pair('Name the source and place. For example, Meng recalls snacks selling near Zhou Bridge until around midnight.','写清作者和地点。例如，孟元老回忆，州桥附近有小吃卖到三更。')
@@ -411,7 +411,7 @@
       ['The model brings details from different settings together. Its clock and layout are illustrative.','示意场景把不同地方的细节放在一起。时钟和街道布局都作了简化。']),
     question(['Which label keeps its claim about market hours within the evidence?','下面哪张展签对营业时间的说法有史料支持？'],
       ['Meng recalls snacks selling near Zhou Bridge until around midnight.','孟元老回忆，州桥附近有小吃卖到半夜前后。'],['The painting proves all stalls stayed open until midnight.','画卷证明所有摊位都开到半夜。'],['Every gate stayed open until dawn.','每座城门都开到天亮。'],
-      ['Naming the writer and the place keeps the claim as narrow as the evidence.','写清作者和地点，就把说法限定在史料能支持的范围内。']),
+      ['Meng wrote about the area near Zhou Bridge. His account gives the hours of snack stalls there.','孟元老写的是州桥附近。这段话能用来说明当地小吃摊的营业时间。']),
     question(['How can historians use a memoir written years later?','历史研究者怎样使用多年后写成的回忆录？'],
       ['Use its details while checking when and why it was written.','利用其中的细节，同时了解写作时间和缘由。'],['Assume it records every event at the moment it happened.','认定它是事件发生时的逐件记录。'],['Use its preface date as the date for every scene.','把序的日期当作每个场景发生的日期。'],
       ['Meng recalls food and street scenes. His preface also says he learned some details from others.','孟元老记下了吃食和街市。序中也说，有些细节是听别人讲的。'])

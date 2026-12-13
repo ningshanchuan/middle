@@ -31,7 +31,7 @@
     galleryPlay: pair('Play gallery', '播放版画'),
     galleryPause: pair('Pause gallery', '暂停版画'),
     film: pair('MOA Museum of Art · Hiroshige’s Tōkaidō series', 'MOA美术馆 · 歌川广重《东海道五十三次》'),
-    walkPlay: pair('▶ Walk the draft', '▶ 播放游记路线'),
+    walkPlay: pair('▶ Play the route', '▶ 播放游记路线'),
     walkPause: pair('Ⅱ Pause walk', 'Ⅱ 暂停游览'),
     walkDone: pair('Replay the walk', '重走一遍'),
     walkNext: pair('Next stop →', '下一站 →'),
@@ -41,7 +41,7 @@
     stopRead: pair('Stop reading', '停止朗读'),
     drag: pair('Reorder {stop}. Drag, or press the up or down arrow.', '调整“{stop}”的顺序。拖动把手，或按上下方向键。'),
     status: pair('Stop {number} of 3 · {stop}', '第 {number} 站，共 3 站 · {stop}'),
-    done: pair('★ Walk complete. Your three stops are on the page.', '★ 走完了，三站都写进了游记。'),
+    done: pair('Draft paragraphs for all three stops are now visible.', '三站的游记段落已显示。'),
     replace: pair('Replace the current stop with {stop}', '把当前一站换成{stop}'),
     pace: pair('{stop} · {brief} → {full} sentences', '{stop} · 从 {brief} 句到 {full} 句'),
     readUnavailable: pair('Read-aloud is unavailable in this browser.', '当前浏览器无法朗读。'),
@@ -90,7 +90,7 @@
           pair('A bright strip of water opened beneath the trees.', '树影下，一带河水亮了起来。'),
           pair('It faded as a shadow moved across it.', '一道影子移过，亮光又淡了下去。')
         ],
-        reflection: pair('The changing light made the far bank feel much less still.', '光影一变，远岸仿佛也动了起来。')
+        reflection: pair('I started to notice how the water below the trees kept getting brighter and darker.', '我这才留意到，对岸树下的水面一直在变亮、变暗。')
       }
     },
     reeds: {
@@ -663,7 +663,7 @@
       explain: pair('You could see the leaf move. The other lines express memories, wishes, or thoughts.', '叶子被风吹动是眼睛能看到的。其余句子写回忆、愿望或想法。')
     },
     {
-      q: pair('Which reflection grows from seeing a drop hit the river?', '哪句感想是从眼前的水滴生发出来的？'),
+      q: pair('Which reflection comes from seeing a drop hit the river?', '看到水滴落进河里，作者有了哪句感想？'),
       options: [pair('The ticket was cheaper than I expected.', '门票比我想的要便宜。'), pair('I wondered how long the rest of the walk would take.', '我想知道剩下的路还要走多久。'), pair('The bridge was made of wood.', '这座桥是木头做的。'), pair('A single drop made me slow down on a bridge I usually hurry across.', '平时我总匆匆过桥。这回，一滴水让我停了下来。')],
       answer: 3,
       explain: pair('The drop sparks a thought about how the writer usually moves through this place.', '眼前的水滴让作者想起自己平常匆匆走过这里的样子。')
@@ -690,7 +690,7 @@
       q: pair('Your piece focuses on changes in the river’s light. Which stop helps most?', '如果想写河面光线的变化，哪一站最值得选？'),
       options: [pair('The parking lot, where you counted cars', '停车场：数经过的汽车'), pair('A shop, where you read a receipt', '小店：看了一张购物小票'), pair('The gate, where you checked its opening hours', '大门口：看了开放时间'), pair('The lookout, where a cloud’s shadow crossed the water', '观景台：看到云影掠过河面')],
       answer: 3,
-      explain: pair('The view from the lookout shows light changing on the river. Choose stops that serve your focus.', '观景台能看到河面上光影的变化。选取的地点要能表现文章想突出的内容。')
+      explain: pair('From the lookout, you can see the light change on the river. That makes it a good stop for a piece about light on the water.', '观景台能看到河面上光影的变化。选取的地点要能表现文章想突出的内容。')
     }
   ];
 

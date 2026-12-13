@@ -89,7 +89,7 @@
   ];
   const marshNotes = [
     phrase('The marsh is on the east channel. Both drops bypass it.', '湿地在东侧河道上。两滴水都没经过湿地。'),
-    phrase('One route crosses the marsh. Water can pause there and still reach the east outlet.', '一条水路经过湿地。水可以在这里暂存，之后仍流向东出口。'),
+    phrase('One route crosses the marsh. The marsh can hold some water before it reaches the east outlet.', '一条水路经过湿地。部分水可以先在这里暂存，再由东出口流出。'),
     phrase('Both routes cross the marsh. Water can collect there before it reaches the east outlet.', '两条水路都经过湿地。水可以先在湿地暂存，再流到东出口。')
   ];
   $('contours').innerHTML = Array.from({length:9},(_,i) => {
@@ -330,7 +330,7 @@
     {
       q:pair('An empty marsh receives 100 m³ and releases 60 m³. With no other losses, how much remains?', '一片湿地起初没有积水。流入 100 立方米，流出 60 立方米。没有其他损失，还存着多少水？'),
       options:[pair('20 m³','20 立方米'),pair('60 m³','60 立方米'),pair('40 m³','40 立方米')],
-      answer:2,explain:pair('The model starts empty. Subtract 60 from 100 to get 40 m³ still waiting to leave.', '模型开始时没有积水。100 减 60 得 40，还有 40 立方米没流出去。')
+      answer:2,explain:pair('The model starts empty. Subtract 60 from 100 to find that 40 m³ remain in the marsh.', '模型开始时没有积水。100 减 60 得 40，还有 40 立方米没流出去。')
     },
     {
       q:pair('How can the two runs have different peaks but equal final volumes?', '两次模拟流出的总水量相同，峰值为什么不同？'),
@@ -376,7 +376,7 @@
     });
     Lab.onLang(() => {
       mapLabels(); runoff(); budget();
-      if (!Lab.topic) document.title = say('Three Rivers Leave One High Plateau','在青藏高原找出三江源的分水岭')+' · '+Lab.L(Lab.UI.home);
+      if (!Lab.topic) document.title = say('Sanjiangyuan Headwaters and Divides on the Qinghai–Tibet Plateau','青藏高原上的三江源与分水岭')+' · '+Lab.L(Lab.UI.home);
       $('plan').alt = Lab.L(planAlt);
       $('ice').alt = Lab.L(iceAlt);
       // Keep pronunciation guides out of accessible control names.

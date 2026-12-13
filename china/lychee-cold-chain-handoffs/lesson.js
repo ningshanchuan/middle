@@ -7,7 +7,7 @@
     stage:t('Stage','本段'), complete:t('Trip complete','全程结束'),
     cooled:t('Cooled','有保冷措施'), gap:t('Uncooled','无保冷措施'),
     yes:t('Yes','有'), no:t('No','无'),
-    room:t('The crate waits in a cold room. The clock keeps running, and so does the cooling.','果箱在冷库里排队。时钟在走，保冷也在继续。'),
+    room:t('The crate waits in a cold room. The time counts as both waiting and cooling.','果箱在冷库里排队。这段时间既算等待，也算保冷。'),
     bare:t('The truck has unloaded. Until the terminal takes over, the crate waits without cooling.','冷藏车已经卸货。货站接手前，排队的果箱没有保冷措施。'),
     cover:t('The crate stays cool in line. Moving it out would cut cooling time without changing arrival.','果箱在冷库里排队。移出冷库会减少保冷时间，上架时刻不变。'),
     open:t('Cooling stops when the truck unloads. Try moving the waiting crate into a cold room.','卸车后保冷中断了。试着让果箱在冷库里排队。'),
@@ -22,14 +22,14 @@
   const steps = [
     [t('Waiting under the trees','树下等车'),t('Picking starts the clock. The driver has yet to collect the crate.','从采摘开始计时。司机还没来接货，果箱留在树下。')],
     [t('First mile','最先一公里'),t('The first mile is the trip from the farm to the first handling site. Here a small truck heads to a packing station.','从果园到第一个处理点，叫“最先一公里”。小货车正把荔枝送往包装站。')],
-    [t('Precooling and packing','预冷和包装'),t('Workers remove heat from the fruit and pack it in a cool room. Watch the snowflake appear.','工人先给荔枝降温，再在低温环境里包装。果箱上出现了雪花标记。')],
+    [t('Precooling and packing','预冷和包装'),t('Workers remove heat from the fruit and pack it in a cool room. The snowflake on the crate marks this stage as cooled.','工人先给荔枝降温，再在低温环境里包装。果箱上的雪花表示这段时间有保冷措施。')],
     [t('Road to the airport','冷藏车去机场'),t('The refrigerated truck keeps the boxes cool on the way to the cargo terminal.','冷藏车驶向机场货站。路上，车厢里的果箱一直有冷藏。')],
     [t('Terminal queue','货站排队'),strings.bare],
     [t('Waiting for the flight','冷库等航班'),t('The airport crew has accepted the crate. It stays in cold storage until loading.','货站已经接收果箱。装机前，荔枝在冷库里等航班。')],
     [t('Air freight','航空运输'),t('Air freight means moving goods by plane. This model assumes the crate stays cool during the flight.','用飞机运货叫空运。模型假设空运途中也有保冷措施。')],
     [t('Receiving in Dubai','迪拜接货'),t('The receiving crew checks the delivery and prepares the boxes for stores in a cooled space.','迪拜的收货人员在冷藏区验货，准备把果箱分送到门店。')],
     [t('Local delivery','送往门店'),t('A refrigerated truck takes the boxes from the warehouse to the shop.','冷藏车把荔枝从仓库送到门店。')],
-    [t('On the shelf','荔枝上架'),t('The clock stops at the shelf. Compare the two plans below to see how waiting shaped the trip.','荔枝上架，计时结束。对比下面两套方案，看看等待怎样影响全程。')]
+    [t('On the shelf','荔枝上架'),t('Timing ends when the lychees reach the shelf. Compare the two plans below to see how the waits affect the total time.','荔枝上架，计时结束。对比下面两套方案，看看等待时间怎样影响总用时。')]
   ];
   const clues = [
     [t('June 4 · Gaozhou, Guangdong','6 月 4 日 · 广东高州'),
@@ -37,10 +37,10 @@
      t('The ice is evidence of cooling at loading. A photo cannot tell us how long the truck waited.','冰块说明装车时有保冷措施。照片无法告诉我们车等了多久。')],
     [t('June 20 · Dubai, United Arab Emirates','6 月 20 日 · 阿联酋迪拜'),
      t('One caption describes a warehouse worker checking the temperature of arriving boxes. Another places the fruit on a supermarket shelf.','一则图注写到仓库人员给刚到的荔枝箱测温。另一则图注标出了超市里的荔枝货架。'),
-     t('The captions do not trace one box. Subtracting June 4 from June 20 would mix separate scenes.','图注没有追踪同一箱货。拿两个拍摄日期相减，会把不同场景拼成一次行程。')],
+     t('The captions do not say that the photos show the same crate. June 4 and June 20 alone cannot tell us how long a shipment took.','图注没有说明两张照片拍的是同一箱货，单凭两个日期算不出这段行程的用时。')],
     [t('Within 48 hours · Picking to shelf','48 小时内 · 从采摘到上架'),
      t('The article reports two shipments a week, about two metric tons each. Its 48 hours cover the whole journey from Guangdong to the shelf in Dubai.','正文提到每周两批，每批约两吨。48 小时涵盖从广东采摘到迪拜上架的全程。'),
-     t('“Within” allows a shorter trip. This case shows what was possible. Each stage time on our clock is an assumption.','“48 小时内”也包括更短的行程。这是当时能做到的一个实例。模拟时钟各段的用时都是假设。')]
+     t('“Within” means the trip took no more than 48 hours from picking to shelf. The time shown for each stage in the model is an assumption.','“48 小时内”指从采摘到上架最多用 48 小时。模拟时钟各段的用时都是假设。')]
   ];
 
   const defaults = () => [
@@ -443,7 +443,7 @@
       t('Cooling can continue during a wait. The room changes conditions without changing the schedule.','等待时也可以保冷。换了等候环境，时刻表没有变。')),
     question(t('Where could cooling lapse during a handoff?','哪次交接可能出现保冷中断？'),
       t('The driver unloads before a cold room opens.','司机卸了货，冷库还没开放。'),t('The box stays in cold storage until loading.','果箱一直冷藏到装机。'),t('A refrigerated truck waits with cooling on.','冷藏车等候时一直开着制冷。'),
-      t('A gap can open between unloading and cold storage. Arranging space before unloading helps cover it.','从卸车到入库之间可能出现空当。提前安排库位有助于衔接。')),
+      t('Cooling can lapse if the crate cannot go straight into cold storage. Arranging space before unloading can shorten that wait.','卸车后如果不能马上入冷库，保冷就可能中断。提前安排库位可以缩短这段等待。')),
     question(t('What does “within 48 hours” describe in the report?','报道中的“48 小时内”指什么？'),
       t('Picking to shelf took at most 48 hours in this case.','报道中从采摘到上架最多用 48 小时。'),t('Every flight lasted 48 hours.','每次飞行都用 48 小时。'),t('Each crate had exactly 48 hours of cooling.','每箱都冷藏了整整 48 小时。'),
       t('The figure covers the whole trip. It allows shorter trips and gives no cooling log.','这个数字说的是全程。用时可以更短，也没有逐时冷藏记录。')),
@@ -452,7 +452,7 @@
       t('The captions document scenes at two places. We would need matching shipment records to trace one crate.','图注记录了两地的场景。追踪同一箱果实，需要能对应起来的运单记录。')),
     question(t('In the original plans, B takes longer but has fewer uncooled hours. What does this show?','初始方案 B 比 A 用时长，未保冷时间却更短。这说明什么？'),
       t('A longer trip can include more protected waiting.','较长的行程可以包含更多冷藏等待。'),t('Plan B always delivers fresher fruit.','方案 B 送到的荔枝一定更新鲜。'),t('The article measured every wait in Plan B.','报道实测了方案 B 的每次等待。'),
-      t('Timing and cooling answer different questions. The model cannot measure the fruit’s condition.','总用时和冷藏时间说明不同问题。模型无法测出果实的实际状态。'))
+      t('Compare the total time and the uncooled time for each plan. You would need to examine or test the fruit to judge its freshness.','对照两套方案的总用时和未保冷时间。荔枝是否新鲜，需要观察或检测果实。'))
   ];
   Lab.quiz($('#quiz'),quiz,{count:quiz.length});
   const quizTitle = $('#quiz .qtext');

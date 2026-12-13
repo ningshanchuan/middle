@@ -97,16 +97,16 @@
       explain: pair('A production ledger can record amounts by day for that workshop. The court print depicts activities and tools.', '产量账簿可以记下这间作坊每天的产量。宫廷版画描绘的是工序和工具。')
     },
     {
-      q: pair('Which conclusion uses the two historic sources within the limits of their evidence?', '哪条结论符合这两份史料能够支持的范围？'),
+      q: pair('Which conclusion do the print and the textile record support?', '版画和织片的馆藏记录能支持哪条结论？'),
       options: [pair('The Met fragment was made on the exact loom in the print.', '大都会艺术博物馆的织片就是用画中这台织机织的。'), pair('Every Qing workshop used the same loom.', '清代所有作坊都用同一种织机。'), pair('A Qing print depicts weaving, and a Qing silk tapestry fragment survives.', '清代版画描绘了织造工序，也有清代丝织实物保存至今。'), pair('The picture gives the name of the fragment’s maker.', '画里写出了这块织片的作者。')],
       answer: 2,
       explain: pair('The picture shows a process. The textile record describes an object. A link between that loom and this fragment would require more evidence.', '图像呈现一道工序，馆藏记录介绍一件文物。要把这台织机与这块织片联系起来，还需要新的证据。')
     },
     {
       q: pair('Why does it matter that the 1696 edition was commissioned by the emperor?', '为什么要留意这套 1696 年刊行的版画是奉皇帝之命绘制的？'),
-      options: [pair('It tells us whose project shaped the scenes we see.', '它让我们了解这些场景是在怎样的安排下画出来的。'), pair('It proves the fragment came from Nanjing.', '它能证明织片来自南京。'), pair('It gives the number of looms in every city.', '它给出了各地织机的数量。'), pair('It tells us the width of the Met fragment.', '它告诉我们博物馆那块织片的宽度。')],
+      options: [pair('It tells us the court had an artist depict selected scenes of work.', '这说明宫廷委托画家描绘了选定的劳动场景。'), pair('It proves the fragment came from Nanjing.', '它能证明织片来自南京。'), pair('It gives the number of looms in every city.', '它给出了各地织机的数量。'), pair('It tells us the width of the Met fragment.', '它告诉我们博物馆那块织片的宽度。')],
       answer: 0,
-      explain: pair('The court commissioned an artist to illustrate selected scenes of work. Knowing the patron helps us understand the source’s perspective.', '宫廷请画家挑选有代表性的劳动场景来描绘。了解谁委托作画，有助于理解这份史料的视角。')
+      explain: pair('The court commissioned an artist to illustrate selected scenes of work. Knowing who commissioned the book helps you ask which kinds of work it was meant to show.', '宫廷请画家挑选有代表性的劳动场景来描绘。知道是谁委托作画，读图时就可以留意绘本选了哪些工序来画。')
     }
   ];
 

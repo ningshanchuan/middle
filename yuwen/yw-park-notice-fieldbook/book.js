@@ -304,22 +304,17 @@ const scenes = [
  t('Before opening · The west lawn stretches under a pink sky. An empty lawn alone tells us little about access.', '开放前 · 晚霞下，西区大草坪一片开阔。光看草坪上没人，还判断不了能不能进。'),
  t('After opening · Look between the trunks for people walking. The caption tells us the lawn had opened. Read the notice for instructions during mowing.', '开放后 · 树干之间有人走过。图注交代了开放前后。剪草时该怎么走，还要读提示。')
 ];
-const unavailable = t('Photo unavailable. The caption and source link are below.','照片暂时无法显示，可读下方图注和原文。');
-const images = all('.photos img');
-const fallback = add($('.photos'),'p');
-let photo = 0;
-function showPhoto(index) {
-  photo = index;
-  images.forEach((img,i) => { img.hidden = index !== i || !!img.dataset.failed; });
-  all('#flip button').forEach((b,i) => press(b,i === index));
-  fallback.hidden = !images[index].dataset.failed;
-  put(fallback,unavailable);
+const sceneDrawings = all('.photos svg');
+const sceneButtons = all('#flip button');
+let activeScene = 0;
+function showScene(index) {
+  activeScene = index;
+  sceneDrawings.forEach((drawing,i) => drawing.toggleAttribute('hidden', i !== index));
+  sceneButtons.forEach((b,i) => press(b,i === index));
   put($('#scene'),scenes[index]);
 }
-images.forEach((img,i) => {
-  img.onerror = () => { img.dataset.failed = '1'; showPhoto(photo); };
-  if (img.complete && !img.naturalWidth) img.onerror();
-  all('#flip button')[i].onclick = () => showPhoto(i);
+sceneButtons.forEach((button,i) => {
+  button.onclick = () => showScene(i);
 });
 const sample = [
  t('During lawn maintenance','草坪养护期间'),
@@ -445,7 +440,7 @@ Lab.ready(() => {
     selectDay(day);
     fields.forEach(f => f.refresh());
     renderSign();
-    showPhoto(photo);
+    showScene(activeScene);
     fillDraft(drafts[Lab.lang]);
     annotateTerms();
   });

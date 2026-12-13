@@ -126,7 +126,7 @@ document.addEventListener('visibilitychange',()=>{schedule();scheduleTemple()});
 if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{inView=e.isIntersecting;schedule()}).observe($('water'));
 const parts=[
  [T('Mouth','嘴巴'),Z('大张着口，似个庙门'),T('He opened his mouth wide like a temple entrance.','他张大嘴，像一座庙门。'),T('Here 似 means “looks like.” This time it helps the disguise. The open mouth already has the right shape.','这里的“似”帮了悟空。嘴一张，外形就像庙门。')],
- [T('Teeth','牙齿'),Z('牙齿变做门扇'),T('His teeth became the door panels.','牙齿变成了两扇门。'),T('The two rows of teeth can close together, just like a pair of doors.','两排牙齿能合在一起，两扇门也能合拢。')],
+ [T('Teeth','牙齿'),Z('牙齿变做门扇'),T('His teeth became the door panels.','牙齿变成了两扇门。'),T('Teeth and doors can both shut tight. Imagine the whole entrance snapping closed.','牙齿能咬合，门扇也能合拢。想象一下，整座庙门忽然咬住了！')],
  [T('Tongue','舌头'),Z('舌头变做菩萨'),T('His tongue became the statue of the god inside.','舌头变成了菩萨像。'),T('The tongue sits inside the mouth. So the statue stands inside the entrance.','舌头在嘴里，菩萨像也就安在门里。位置正好对得上。')],
  [T('Eyes','眼睛'),Z('眼睛变做窗棂'),T('His eyes became window lattices, the wooden grids across the windows.','眼睛变成了窗户上的格子。'),T('Light comes through the lattices. The windows are where Wukong’s eyes were.','光能从窗格间透进来，窗户的位置也正好和悟空两只眼的位置相对。')],
  [T('Tail','尾巴'),Z('只有尾巴不好收拾，竖在后面，变做一根旗竿。'),T('Only the tail gave him trouble. He stuck it up behind him as a flagpole.','只有尾巴没处安放。他把它竖在身后，变成旗竿。'),T('The tail belongs behind him. That very spot will strike Erlang as odd for a pole.','尾巴本该在身后。旗竿也留在身后，偏偏让二郎觉得奇怪。')]

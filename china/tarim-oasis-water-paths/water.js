@@ -160,7 +160,7 @@
   $('.returnNote').onclick=()=>$('#fieldNote').focus({preventScroll:true});
 
   const captions=[
-    phrase('Desert poplars (Populus euphratica) in Xinjiang. One crown catches the light. A single photograph cannot tell us how deep the groundwater lies.','新疆胡杨。一树金黄的叶片迎着光。仅凭照片，无法判断地下水埋得有多深。'),
+    phrase('Desert poplars (Populus euphratica) in Xinjiang. One of the poplars has golden leaves. A single photograph cannot tell us how deep the groundwater lies.','新疆胡杨。照片中一棵胡杨的叶片呈金黄色。仅凭照片，无法判断地下水埋得有多深。'),
     phrase('Tarim River, Xayar County, March 21, 2024. Look for branching channels and dark patches along the banks. The two photos show different places.','2024 年 3 月 21 日，沙雅县的塔里木河。留意分汊的河道和岸边的深色斑块。两张照片拍摄于不同地点。')
   ];
   let photo=0;
@@ -350,7 +350,7 @@
       pair('Repeated red rectangles beside the river','河边成片排列的红色矩形'),
       pair('A single red patch on its own','一块孤立的红斑'),
       pair('Grooves across a bare ridge','裸露山脊上的沟壑'),
-      pair('Red suggests vegetation here. Regular boundaries near water add evidence of farming.','这里的红色提示有植被。靠近水源、边界规整，又增加了耕种的证据。')),
+      pair('Red suggests vegetation here. The straight edges of these red plots beside the river suggest they are fields.','这里的红色表示可能有植被。河边这些红色地块边界笔直，可能是农田。')),
     q(pair('A winding green band follows a river in August. What can we conclude?','八月图上有条绿色带沿河弯曲。可以得出什么结论？'),
       pair('Plants grow there. They could include natural forest.','那里长着植物，可能包括天然林。'),
       pair('Every plant there is a crop.','那里的植物全是庄稼。'),

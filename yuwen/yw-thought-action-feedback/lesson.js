@@ -14,15 +14,15 @@ const stories=[
   [pair('“I can picture every move.”','“每个动作，我都能想出来。”'),
    pair('I watch a swimmer’s arms and feet. From here, matching their rhythm looks easy.','我看着泳者划臂、打腿。站在岸上看，手脚配合似乎很容易。')],
   [pair('“My hands and feet lost the beat.”','“手和脚合不上拍了。”'),
-   pair('I thought I could copy the rhythm. My first attempt gives me a surprise to explain.','我原以为照着做就行。亲自一试，却发现动作乱了。这个意外值得想一想。')],
+   pair('I thought I could copy the swimmer. In the water, I couldn’t get my arms and legs to work together.','我原以为照着做就行。下水后，我的手和脚没配合好。')],
   [pair('“Maybe I missed the timing.”','“也许我漏看了节奏。”'),
    pair('I copied the shapes of the movements. Next time I’ll pay attention to timing.','我刚才只顾模仿动作的样子。也许关键在动作的先后。我有了一个可以检验的想法。')],
   [pair('“This time I kept the beat longer.”','“这次多合了几拍。”'),
-   pair('I paid attention to timing. The difference supports my idea for now. Another attempt could change my mind.','这次我留意了节奏。结果暂时支持我的猜想。再试一次，也许还会有新发现。')]
+   pair('This time I paid attention to timing and kept my arms and legs in sync for a few more beats. I can try again to see if I can keep that rhythm.','这次我留意了节奏，手脚多配合了几拍。我还可以再试，看能不能保持这个节奏。')]
 ];
 const cut=[
   [pair('“I know what to copy.”','“我知道该模仿什么了。”'),pair('My plan tells me what to try. It says nothing about learning from the result.','计划告诉我该试什么。至于怎样从结果中学习，它没有说。')],
-  [stories[1][0],pair('I still lose the beat. The result stops here because the return path is missing.','我还是没合上拍。回路断了，结果没能传回原来的想法。')],
+  [stories[1][0],pair('I still lose the beat. With the return arrow removed, the swimmer doesn’t use that result to revise the plan.','我还是没合上拍。没了返回箭头，这一步就不再根据结果调整想法。')],
   [pair('“My plan stays the same.”','“我的计划没变。”'),pair('I lost the beat, but the plan still says to copy the movements. It ignores the surprise.','虽然没合上拍，计划里仍然只有模仿动作。刚才的意外没有改变计划。')],
   [pair('“I repeat the same plan.”','“我又照原样试了一遍。”'),pair('This version gives me no new idea to check. Another try alone doesn’t explain any change.','这个版本没给我新的猜想去检验。只说又试了一次，解释不了想法怎样改变。')]
 ];
@@ -139,7 +139,7 @@ if('IntersectionObserver' in window){
 }
 
 const placements=[
-  [pair('Trial edit · The praise has no anchor','试移到第一幅 · 夸奖落了空'),
+  [pair('Trial placement · The sheet is still flat','试移到第一幅 · 纸还没折过'),
    pair('The sheet is still flat. There’s no effort at folding to praise here. The second person still gets credit just for keeping busy.','纸还没折过，称赞苦干就没了着落。读者仍可能觉得，第二个人肯干就值得夸。')],
   [pair('Hu’s placement · Effort still matters','原文位置 · 肯下功夫仍值得肯定'),
    pair('Paragraph 3 turns toward the busy worker. Hu grants the value of effort. Then he challenges the belief that effort alone deserves praise. The repeated mistake explains why.','第3段转向忙着做事的人。作者先肯定勤奋，再质疑“肯干就值得夸”的看法。看看一再歪斜的小船，就明白原因了。')],
@@ -172,7 +172,7 @@ const lines=[
     pair('光靠 … 还得 · Alone … also need','光靠……还得…… · 补上条件'),
     pair('“Alone” sets a limit. Observation still has a job. A trial supplies the missing experience.','“光靠”限定了范围。观察仍然有用。“还得”补上了另一项条件。亲自尝试，才有切身经验。')],
   [pair('Paragraph 7 · Paired clauses','第7段 · 两个分句'),'做，要靠想来指导；想，要靠做来证明。',
-    pair('Action needs guidance from thought. Thought needs to be tested by action.','想法给行动指路。行动又能检验想法是否行得通。'),
+    pair('Action needs guidance from thought. Thought needs to be tested by action.','想法能指导行动，行动又能检验想法是否行得通。'),
     pair('指导 ↔ 证明 · Guide and test','指导 ↔ 证明 · 位置互换'),
     pair('Hu swaps the two subjects. We translate 证明 as “test” here. A trial may reveal that an idea fails.','前后两句把“做”和“想”交换了位置。这里的“证明”有检验的意思。试过之后，也可能发现原来的想法行不通。')]
 ];
@@ -208,7 +208,7 @@ $('#hear').onclick=()=>{
 };
 const zooms=[
   [pair('One exposure · 2008','2008年 · 一次曝光'),pair('Trace the green lane divider past the swimmer. Follow the bright curve of water over the arm.','沿着绿色分道线看过去。手臂上方，水面弯出一道亮边。')],
-  [pair('2.5× · A thin white thread','放大 2.5 倍 · 一条细白线'),pair('Look at the pale strap and the droplets near the pink lens. Magnification enlarges the same instant.','看粉色镜片旁的浅色镜带和水珠。画面放大了，仍然是同一个瞬间。')]
+  [pair('2.5× · The goggle strap','放大 2.5 倍 · 泳镜的细带'),pair('Look at the pale strap and the droplets near the pink lens. Magnification enlarges the same instant.','看粉色镜片旁的浅色镜带和水珠。画面放大了，仍然是同一个瞬间。')]
 ];
 let zoom=0;
 function lens(index){
@@ -300,7 +300,7 @@ const quiz=[
     pair('Readers may already admire that person’s effort.','读者本来就可能赞赏这个人的勤奋。'),
     pair('Hu wants the reader to ignore the first portrait.','作者要读者忘掉第一种人。'),
     pair('The second person has found the best method.','第二种人已经找到了最佳方法。'),
-    pair('In paragraph 3, 固然 grants the value of effort. 但是 then introduces the limit of that praise.','第3段用“固然”肯定勤奋的价值。接着用“但是”指出，赞美也有条件。')),
+    pair('In paragraph 3, 固然 acknowledges the value of hard work. 但是 introduces the point that you also need to think about whether your method works.','第3段用“固然”肯定勤奋。接着用“但是”指出，光勤奋还不够，还得想想做法对不对。')),
   item(pair('Which statement covers both halves of the essay?','哪一项能统领文章前后两部分？'),
     pair('Thinking and doing must work together.','想和做必须联系起来。'),
     pair('Watching a swimmer can suggest a plan.','观察游泳的人可以得到启发。'),

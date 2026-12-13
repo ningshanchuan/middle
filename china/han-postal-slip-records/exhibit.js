@@ -54,7 +54,7 @@
   const mapText = {
     a: {
       title: pair('Slip A · Xuanquan to Yuli', '简 A · 悬泉置交给鱼离置'),
-      note: pair('Follow the arrow east. Fang handed the notices to Xi, a courier from Yuli. Open the gap to see the possible route toward Guangzhi.', '顺着箭头向东看。放把公文交给鱼离置的邮卒憙。打开广至路段，就能看到一种可能的后续走向。')
+      note: pair('The eastbound arrow marks the handoff from Fang to Xi, a courier from Yuli. Select “Inspect the Guangzhi gap” to see where the notices may have gone next.', '向东的箭头标出车夫放把公文交给鱼离置邮卒憙的这次交接。点“查看广至路段”，看公文后来可能怎么走。')
     },
     b: {
       title: pair('Slip B · Yuli to Xuanquan', '简 B · 鱼离置交给悬泉置'),
@@ -418,7 +418,7 @@
       const attribute = node.hasAttribute('data-alt-zh') ? 'alt' : 'aria-label';
       return {node, attribute, name: pair(node.getAttribute(attribute), node.dataset.altZh || node.dataset.ariaZh)};
     });
-    const title = pair('A Letter on the Han Relay Road', '沿着汉简追踪一封驿路书信');
+    const title = pair('Han Dynasty Mail in the Xuanquan Slips', '悬泉汉简里的公文交接');
     const navControls = [
       [document.querySelector('.lab-nav .lab-theme'), Lab.UI.theme],
       [document.querySelector('.lab-nav .lab-voice'), pair('Read-aloud voice', '朗读声音')]

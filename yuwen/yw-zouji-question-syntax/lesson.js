@@ -337,9 +337,9 @@ line(3,'燕、赵、韩、魏/闻之，皆朝于齐。此所谓/战胜于朝廷�
 const cues=[
  [Z('君美甚，徐公何能及君也？'),B('Listen for the opening compliment. Only his wife says 君美甚, “You’re so handsome!”','听听开头那句“君美甚”。三个人里，只有妻子先这样夸他。')],
  [Z('暮寝而思之'),B('At night, each thought ends in 也. Try marking the three reasons as you read.','夜里，邹忌的三个推想都以“也”收尾。读到“也”，就停一停。')],
- [Z('王之蔽甚矣。'),B('Follow the three echoes of 莫不. They lead to a warning about what the king cannot see.','连读三处“莫不”。邹忌一步步说到齐王为什么会受蒙蔽。')],
+ [Z('王之蔽甚矣。'),B('Read the three uses of 莫不. Which groups might hold back the truth from the king?','连读三处“莫不”，看看邹忌说哪些人可能不肯对齐王说实话。')],
  [Z('门庭若市'),B('The courtyard sounds like a market. Follow the time markers as the crowds thin out.','门口庭院一度像集市一样热闹。顺着时间词，看进谏的人怎样渐渐变少。')],
- [Z('此所谓战胜于朝廷。'),B('Trace the story from a private doubt to a change at court.','从镜前的疑心读到朝廷的变化。留意三次问答怎样引出三层类比。')]
+ [Z('此所谓战胜于朝廷。'),B('Find where Zou Ji uses each of the three reasons for the compliments in his advice to the king.','找出邹忌怎样把三个人夸他的原因一一用到劝说齐王的话里。')]
 ];
 let chapter=0,py=false,pauses=false,notes=true;
 function typeset(l){
@@ -391,7 +391,7 @@ const quiz=[
  B('我 is Zou Ji. 城北 tells us where Xu lives. His wife hears the question.','“我”是邹忌。“城北”修饰徐公。妻子是听话人。')),
  q(B('Which line asks the same thing as 吾孰与徐公美？','哪句与“吾孰与徐公美？”意思相同？'),
  B('吾与徐公孰美？','吾与徐公孰美？'),B('徐公何能及君也？','徐公何能及君也？'),B('徐公不若君之美也。','徐公不若君之美也。'),
- B('Move 孰 after the two people. The comparison stays open. The other lines already choose a winner.','把“孰”移到两人之后，仍然是在问谁美。另两句已经给出了判断。')),
+ B('Move 孰 after the two people. The sentence still asks who is more handsome. The other two give an answer.','把“孰”移到两人之后，仍然是在问谁美。另两句已经给出了判断。')),
  q(B('What does 孰 mean in 孰视之?','“孰视之”的“孰”是什么意思？'),
  B('It means “carefully.”','仔细地。'),B('It asks who looked.','问谁在看。'),B('It asks which visitor arrived.','问哪个客人来了。'),
  B('孰 modifies 视, “look.” Here it has the sense of 熟, “carefully.”','“孰”修饰“视”，同“熟”，表示仔细。')),

@@ -143,7 +143,7 @@
      pair('The five large characters name Qinglongqiao Station. A tiny date runs down the right edge. Below is an older spelling of the name.','上排五个大字从右向左读作“青龙桥车站”。右边有一行小字，记着题字时间。下方是站名的旧式拼写。'),
      pair('The sign dates to autumn 1908. The album came out in 1909. Neither gives the exact day of the photograph.','1908 年是题字的年份，1909 年是图册出版的年份。单凭这两点，无法确定拍照的日子。'),
      .578,.473,5.5,.133,.086],
-    [pair('Seven people, one moment','七个人，同一瞬间'),
+    [pair('Seven people on the platform','站台上的七个人'),
      pair('Seven people stand along the platform. Look at the person beneath the middle arch with folded arms.','七个人沿站台站开。留意中间拱门前那位双臂交叉的人。'),
      pair('We can describe a pose. Clothing and posture alone cannot tell us a person’s job or thoughts.','我们能描述一个人的姿势。只凭衣着和姿势，很难断定他的职业和想法。'),
      .586,.765,3.5,.069,.136],
@@ -155,7 +155,7 @@
      pair('Hills rise behind the station roof. Count the arches and trace the platform edge down to the rails.','站房背后是起伏的山岭。数一数拱门，再沿站台边缘找到钢轨。'),
      pair('The hills suggest why the route was difficult. A photograph alone gives no measured railway grade.','山势让我们想到修路的难处。只凭照片，无法量出铁路的坡度。'),
      .5,.5,1,0,0],
-    [pair('Autumn in six characters','六个字里的秋天'),
+    [pair('The six characters that date the sign','标明题字时间的六个字'),
      pair('Read the tiny column from top to bottom. The last two characters mean “autumn.” The year name corresponds to 1908.','从上往下读，题字是“光绪戊申秋季”。“光绪戊申”指的是 1908 年。'),
      pair('This dates the lettering. The camera could have captured it later.','这是题字的时间。拍照时，站牌可能已挂了好一阵子。'),
      .6275,.464,16,.009,.034]
@@ -284,7 +284,7 @@
   $('#clear').onclick=()=>{pins.clear();renderPins();};
   renderPins();
   Lab.onLang(()=>{
-    if (!Lab.topic) document.title=L({en:'The train that climbed tail first',zh:'青龙桥，车尾变车头'})+' · '+L(Lab.UI.home);
+    if (!Lab.topic) document.title=L({en:'How trains reversed to climb at Qinglongqiao',zh:'列车怎样在青龙桥换向上山？'})+' · '+L(Lab.UI.home);
     fixed.forEach(([el,p])=>register(el,L(p)));
     $('#noVoice').hidden=true;
     view(plan);schedule();focusPrint();timeline(date);measure(run);

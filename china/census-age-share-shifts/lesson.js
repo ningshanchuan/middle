@@ -20,7 +20,7 @@ const pt = n => number(n) + tr(' percentage points',' 个百分点');
 const count = n=>n.toLocaleString('en-US');
 const state = {band:2, first:0, date:1};
 const words = {
-  nested:pair('All three age groups fit. The striped group sits inside 60+.','三组人口合起来刚好占满百格。条纹组包含在 60 岁及以上组内。'),
+  nested:pair('The three main age groups add up to 100%. The striped 65+ group is already included in 60+.','三个年龄组的占比加起来是 100%。条纹标出的 65 岁及以上人口已经计入 60 岁及以上组。'),
   earlier:pair('This calculated share matches the 2010 report.','倒推的占比与 2010 年公报一致。'),
   progress:pair('Partway back. This is a calculation step. It tells us nothing about the years between censuses.','还在倒推中。这个计算值不代表中间某年的实际占比。'),
   later:pair('The published 2020 share is the starting point.','起点是公报中 2020 年的占比。'),
@@ -28,8 +28,8 @@ const words = {
   right:pair('Drag right to add the decrease back.','向右拖，加回下降的部分。'),
   returnRight:pair('Slide right to add the gain again.','向右拖，加回上升的部分。'),
   returnLeft:pair('Slide left to subtract the decrease again.','向左拖，再减去下降的部分。'),
-  same:pair('Ten birthdays pass within one age group. The table hides those birthdays.','过了十个生日，仍在同一年龄组里。表中看不出这十岁的变化。'),
-  switch:pair('One person crossed a boundary. The two tables give no list of who crossed it.','这个人跨过了年龄分界线。两张表没有列出换组的人。'),
+  same:pair('This person is ten years older and is still in the same age group. The table gives only the age range for the group.','这个人长了十岁，仍在原来的年龄组里。表中只列出这个组的年龄范围。'),
+  switch:pair('This person moved to a different age group. The tables do not list which people changed groups.','这个人归到了另一个年龄组。两张表没有列出哪些人换了组。'),
   sixty:pair('This person passed the 65 threshold within the 60+ group. Both rows now include them.','这个人已满 65 岁，仍属于 60 岁及以上组。现在两行都包含这个人。'),
   both:pair('This person joined the 60+ group and its 65+ subgroup. Count them only once.','这个人进入了 60 岁及以上组，也已满 65 岁。两行都有这个人，合计时只算一次。'),
   already:pair('Both years include this person in the 60+ and 65+ rows. Count them only once.','两次普查中，这个人都属于最后两行。合计时只算一次。'),

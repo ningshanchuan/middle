@@ -36,7 +36,7 @@
       ['The first photograph of the square','第一张广场照片'],
       ['The loading caption for batch 3','第三批的装车图注'],
       ['The itinerary names Shanghai after Pukou. The three photos show scenes in Beiping.','迁运说明记载了从浦口到上海的水路。这三张照片都拍于北平。']),
-    question(['A writer follows one crate through all three prints. What evidence is missing?','有人把三张照片串成一只木箱的故事。还缺什么证据？'],
+    question(['What evidence would show that the same crate appears in all three photos?','要确认三张照片里有同一只木箱，还需要什么证据？'],
       ['A matching crate number confirmed by records','能用清册核对的同一箱号'],
       ['A count of the trees by the path','小路旁树木的数量'],
       ['The name of the city where the journey began','出发城市的名字'],

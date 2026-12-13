@@ -24,7 +24,7 @@
   const archive=[
     {
       file:'square',x:.48,y:.69,
-      name:pair('Rows in the square','广场上的箱阵'),
+      name:pair('Rows of crates in the square','广场上成排的木箱'),
       view:pair('Rows of crates stand below a pale stone railing. Look for dark bands across their sides.','一排排箱子摆在白石栏杆下方。仔细看箱子侧面一道道深色的带子。'),
       cap:pair('Batch 1 · Crates gathered in the square at the Gate of Supreme Harmony before departure.','第一批古物南迁前箱件聚集于太和门广场'),
       note:pair('The caption names the square. The number of rows in view cannot tell us the total shipment size.','图注点明了广场的名字。只数画面里的这几排，算不出这一批共有多少箱。'),
@@ -234,8 +234,8 @@
     [pair('1936 · Nanjing','1936 年 · 南京'),pair('New storerooms at Chaotian Palace','朝天宫的新库房'),
      pair('Once the storerooms were ready, workers moved the collections from Shanghai to Nanjing in five batches.','库房建好后，工作人员把暂存在上海的文物分五批运往南京。'),pair('Return to Beiping in 1933','回到 1933 年的北平')]
   ];
-  const only=[pair('Three archive photographs','三张档案照片'),pair('The trail ends by the gate','画面到宫门为止'),
-    pair('We can see loaded carts. These prints show no wharf, ship or storeroom. Open the museum records to travel farther.','照片中可以看见装了箱子的排子车。三张照片都没拍到码头、轮船或库房。展开文字记录，就能接着看路线。'),pair('Open records','展开迁运记录')];
+  const only=[pair('Three archive photographs','三张档案照片'),pair('Which places do the photos show?','照片拍到了哪里？'),
+    pair('We can see loaded carts. These prints show no wharf, ship or storeroom. Open the museum records to see where the crates went next.','照片中可以看见装了箱子的排子车。三张照片都没拍到码头、轮船或库房。展开故宫的迁运记录，查看后续路线。'),pair('Open records','展开迁运记录')];
   const loaded=[stops[1][0],pair('Aboard at Pukou','在浦口装船'),
     pair('A wharf is a place to load or unload boats. The museum records this transfer at Pukou. The boat is ready for Shanghai.','码头是船只停靠、装卸货物的地方。故宫的记录说明，箱件在浦口换船。下一站是上海。'),
     pair('Sail to Shanghai','乘船去上海')];

@@ -53,7 +53,7 @@
       title:tr('Same-city items · 0 to 15 billion','全年同城快递业务量 · 0 至 150 亿件'),
       max:150,
       head:tr('840 million more same-city items','同城件多了 8.4 亿件'),
-      why:tr('The 2023 bar is longer. Yet local parcels made up a smaller share of all express items. Switch to “Same-city share” to see the reversal.','2023 年的金色条更长。同城件多了，占全部快递的比例却小了。切到“同城占比”，看看长短怎么变。'),
+      why:tr('The longer gold bar for 2023 shows a higher same-city count. Select “Same-city share” to see how the share of all express items fell.','2023 年的金色条更长，表示同城件更多。切到“同城占比”，可以看到同城件占全部快递的比例下降了。'),
       where:tr('Under Business structure, look for same-city deliveries. The counts come before the percentages.','在“业务结构”里找同城快递。先列件数，再列百分比。'),
       captions:[tr('In 2022, express services handled 12.80 billion same-city items.','2022 年，同城快递有 128.0 亿件。'),tr('In 2023, express services handled 13.64 billion same-city items.','2023 年，同城快递有 136.4 亿件。')]
     },
@@ -213,7 +213,7 @@
     tr('Diary entries · three different counts','日记原记录 · 三个人的件数都不同'),
     tr('Equal shares · everyone has four','平均分配 · 每人 4 件'),
     tr('Someone has no parcels. Pass one along from a fuller pile.','有人没有快递了。试着从别人的那一堆传一件过来。'),
-    tr('Unequal piles, same mean','分得不均，平均数不变')
+    tr('The counts differ, and the average is still 4 parcels per person.','三人的件数不同，人均仍为 4 件。')
   ];
   let counts=diary.slice();
   const family=$('#people');
@@ -307,7 +307,7 @@
     if(dest){const el=$('#quiz '+dest);el.tabIndex=-1;el.focus()}
   });
   Lab.onLang(()=>{
-    document.title=L(pair('What a Parcel Count Can Tell Us','快递多了，能从统计图读出什么'))+' · '+L(Lab.UI.home);
+    document.title=L(pair('Same-city Parcel Counts and Shares','同城快递的件数和占比'))+' · '+L(Lab.UI.home);
     $('.lab-nav .home').setAttribute('aria-label',L(Lab.UI.home));
     const subject=$('.lab-nav .crumb a');
     if(subject)subject.setAttribute('aria-label',$('span',subject).textContent);

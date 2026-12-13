@@ -56,7 +56,7 @@
  const missing=pair('With the carp removed, all three rice–fish links are on hold.','移走田鱼后，三条稻鱼联系都中断了。');
  const open=pair('The carp still has room to swim. Only the shade link has faded.','田鱼还能游动。只有遮阴这条联系中断了。');
  const noShade=pair('The gap between plants is open to sunlight.','稻丛中间敞开，阳光能照进来。');
- const stillShade=pair('Rice still casts shade on the water. Without fish, the shade cannot benefit a carp here.','稻叶依旧在水面投下影子。这里没有鱼来乘凉。');
+ const stillShade=pair('Rice leaves still shade the water. There are no fish in the model now.','稻叶仍然给水面遮阴。现在模型里没有鱼。');
  const noWeeds=pair('The taller weeds show what might grow without grazing. Other animals could still eat some.','高一些的草表示田鱼不来啃食时的可能情形。其他动物也可能吃草。');
  const noWaste=pair('The fish waste route is missing. The rice can still get nutrients from soil.','来自鱼的这条养分路径断了。稻根仍然能从土壤中吸收养分。');
  const liveCover=pair('More leaves widen the shadows. Watch them cross the carp’s back.','稻叶越密，阴影越宽。看看影子怎样掠过鱼背。');
@@ -77,7 +77,7 @@
    }
  ];
  const zoomOut=pair('Full photo','看全图'),zoomIn=pair('Zoom in','放大细节');
- const none=pair('Choose a photo to save a clue here. Tap its button again to unpin it.','选张照片，把线索贴在这里。再点一次就能取下。');
+ const none=pair('Choose a photo for this observation. Tap its button again to remove it.','给这条观察记录选一张照片。再点一次就能取下。');
  const notebookDone=pair('★ All three links have a photo.','★ 三条线索都配上了照片。');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const pond=PaddyScene($('pond')),drawing=PaddyScene($('drawing'));
@@ -243,7 +243,7 @@
     pair('They keep all sunlight out of the field.','让阳光完全照不到稻田。'),
     pair('The canopy can shade part of the fish habitat. Shaded water receives less direct sunlight.','冠层能给鱼的部分栖息地遮阴。荫下的水受到的阳光直射较少。')],
    [pair('Which pair describes two ways carp can help rice?','哪一组说的是田鱼帮助水稻的两种方式？'),
-    pair('Disturb weeds and return nutrients through waste','拱动杂草，通过排泄物归还养分'),
+    pair('Uproot some weeds and supply nutrients as waste breaks down','拱起一些杂草，排泄物分解后提供养分'),
     pair('Raise field banks and guide rain into the paddy','垒高田埂，把雨水引进田里'),
     pair('Shade the leaves and prevent all water loss','给稻叶遮阴，阻止所有水分流失'),
     pair('Feeding can reduce competition. As waste breaks down, it can release nutrients for roots.','田鱼取食能减弱竞争。排泄物分解后能释放养分，供稻根吸收。')],

@@ -32,7 +32,7 @@
     noWater: copy('Turn on water to see the cargo itinerary.', '开启航线图层，即可查看货运行程。'),
     cargoRoute: copy('Nanjing Port → Waigaoqiao, Shanghai', '南京港 → 上海外高桥港区'),
     cargoNote: copy('Downriver to the estuary, where the river meets the sea.', '顺流而下，到达江水入海的河口。'),
-    direct: copy('Direct trip in this model.', '在模型中，这段旅程可以直达。'),
+    direct: copy('No change of trains in this model.', '在模型中，这段旅程不用换车。'),
     origin: copy('Suzhou, departure city', '苏州，出发城市'),
     pinUnchanged: copy('Release over a city dot to move the destination pin.', '在城市圆点上松开，即可移动终点标记。'),
     textbook: copy('PEP grade 8 geography · Southern China and the Yangtze River Delta', '人教版八年级地理下册 · 南方地区：长江三角洲地区'),

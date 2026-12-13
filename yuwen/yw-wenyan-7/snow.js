@@ -30,7 +30,7 @@ function initSnowWindow(work, playReading, meta) {
   ];
   const evidence = {
     cast:B('撒 scatters the grains. Their brightness can suggest snow.','“撒”让盐粒散开，点点白光让人想到雪。'),
-    fluff:B('柳絮 brings a tuft of spring into a winter scene.','“柳絮”把春天的一团飞絮带到冬日。'),
+    fluff:B('Willow fluff is light and floats in the wind in spring. Xie Daoyun compares it to snowflakes.','春天的柳絮很轻，能随风飘动。谢道韫用它来比雪花。'),
     rise:B('因 means “with the help of.” In 因风起, the wind lifts the fluff.','“因”是凭借。“因风起”写柳絮借着风向上飘。')
   };
   const paths = {

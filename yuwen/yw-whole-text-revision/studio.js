@@ -22,7 +22,7 @@
     finish: {
       name: pair('Sailing again', '纸船再出发'),
       copy: pair('The boat floated past the last tile. Its white sail shone in the puddle’s reflection. Xiaoyu followed it to the edge of the courtyard.', '纸船漂过最后一块砖。水洼里映着亮亮的白帆。小雨跟着它，一直走到院子边上。'),
-      note: pair('The reflection gives the journey an ending readers can picture.', '水洼里映着白帆。这个画面给纸船的旅程收了尾。')
+      note: pair('The white sail reflected in the puddle helps readers picture the boat floating away.', '结尾写水洼里映着白帆，让读者想象纸船漂走的样子。')
     },
     shop: {
       name: pair('The shop umbrellas', '小店门口的伞'),
@@ -57,15 +57,15 @@
   const passes = {
     focus: {
       example: pair('A white sail. A trapped boat. Three umbrellas across the lane.', '一面白帆，一只被卡住的船，巷子对面还有三把伞。'),
-      title: pair('Keep the story in view', '围绕中心选材料'),
+      title: pair('Choose details that fit the story’s purpose', '围绕中心选材料'),
       tip: pair('Try setting the umbrella paragraph aside. Mark the jobs of the remaining paragraphs as you read.', '试着暂存小店门口的伞那一段。再读剩下的段落，标出每段的作用。'),
       explanation: pair('Purpose is what you want readers to understand or feel. Focus means choosing details that serve it. The white sail helps readers picture the boat’s escape. The umbrellas could suit a story about the whole street. A reverse outline lists each paragraph’s job after you write your draft.', '写作目的，是你想让读者明白什么、感受到什么。选材要围绕中心。白帆让读者看见纸船脱困的样子。那三把伞更适合写进一篇描写雨后街巷的文章。写完初稿后，再逐段概括各段的作用，就是列反向提纲。')
     },
     structure: {
       example: pair('The leaf traps the boat. The twig lifts the leaf. The boat sails on.', '湿叶子卡住船头。树枝挑开叶子。纸船继续漂向前。'),
-      title: pair('Put cause and effect in reach', '让读者看清前因后果'),
+      title: pair('Show what happened and why', '让读者看清前因后果'),
       tip: pair('Drag a paragraph by its grip, or use its up and down arrows. Try putting the rescue before the ending.', '按住把手拖动整段，也可以点上下箭头。试着把救船移到结尾前。'),
-      explanation: pair('Structure is how the parts are arranged. A coherent story makes their connections clear. Moving the rescue puts the cause before its effect. A transition links two parts. Here a sentence about the wet leaf links the problem to Xiaoyu’s search for a twig.', '结构是文章各部分的安排。前后关联清楚，文章就连贯。移好救船段，就能先写原因，再写结果。衔接把前后两部分连起来。这里用湿叶子接住前面的麻烦，再引出小雨找树枝的动作。')
+      explanation: pair('Structure is how the parts are arranged. A coherent story makes their connections clear. Moving the rescue puts the cause before its effect. A transition links two parts. Mentioning the wet leaf again shows why Xiaoyu looks for a twig.', '结构是文章各部分的安排。前后关联清楚，文章就连贯。移好救船段，就能先写原因，再写结果。衔接把前后两部分连起来。这里再提到卡住纸船的湿叶子，读者就明白小雨为什么要找树枝。')
     },
     expression: {
       example: pair('“Very gently lift up” becomes “slipped the twig under the leaf and lifted it.”', '改稿用了“把树枝探到叶子底下，轻轻一挑”。'),
@@ -77,7 +77,7 @@
 
   const ui = {
     heroDraft: pair('Four paragraphs lie loose. The boat sails away before readers see it get free.', '四个段落散开着。读者先看见船漂走，后来才看到它怎样脱困。'),
-    heroFold: pair('Three paragraphs fold into a boat. The rescue comes before the ending. One slip rests on shore.', '三个段落合成一只船。救船在前，纸船漂走在后。暂存的一段停在岸边。'),
+    heroFold: pair('Three slips fold into a boat. In the revised story, the rescue comes before the boat sails away. The umbrella paragraph stays on shore to show it was set aside.', '改稿的三个段落叠成一只船。故事先写救船，再写纸船漂走。写伞的一段留在岸边，表示暂存。'),
     heroFolding: pair('Watch the rescue move ahead of the ending. The umbrella paragraph slips onto the shore.', '留意救船段怎样移到结尾前。写伞的那段滑到了岸边。'),
     pause: pair('Pause fold', '暂停折叠'),
     resume: pair('Play fold', '播放折叠'),
@@ -87,7 +87,7 @@
     up: pair('Move paragraph up', '上移本段'),
     down: pair('Move paragraph down', '下移本段'),
     last: pair('Keep one paragraph on the page to compare.', '稿件里留一段，方便前后对照。'),
-    addBridge: pair('Add the leaf reminder', '加一句，接住“湿叶子”'),
+    addBridge: pair('Add a sentence about the wet leaf', '加一句写湿叶子的衔接'),
     removeBridge: pair('Remove the leaf reminder', '去掉这句衔接'),
     shorten: pair('Use the shorter sentence', '换成更精练的句子'),
     restoreWords: pair('Bring back the first sentence', '换回初稿的句子'),
@@ -97,13 +97,13 @@
     noChain: pair('A boat scene is off the route. Read the remaining draft for any missing event.', '有一段写纸船的情节暂存了。试读剩下的稿件，留意有没有少交代一件事。'),
     launchAfter: pair('The reminder comes before the boat gets stuck. Move the rescue after the launch to link them.', '衔接句出现时，纸船还没被卡住。把救船段移到放船段之后，两段就能接上。'),
     beside: pair('The launch is set aside. Restore it to connect the reminder to the trapped boat.', '放船段暂存了。把它放回来，衔接句才能接住前面的情节。'),
-    leafNear: pair('The launch and rescue now meet at the wet leaf. The reminder can make that link explicit.', '放船段和救船段都写到湿叶子。这句衔接能把两段扣得更紧。'),
-    leafFar: pair('The leaf reminder points back to the launch. Read the intervening paragraphs to feel the distance.', '这句衔接回扣放船段。读读两段之间的内容，体会线索隔得有多远。'),
+    leafNear: pair('The launch and rescue now meet at the wet leaf. The added sentence reminds readers that the wet leaf is still trapping the boat.', '放船段和救船段都写到湿叶子。衔接句提醒读者，湿叶子还卡着纸船。'),
+    leafFar: pair('The added sentence repeats the wet leaf from the launch. Read the paragraphs in between and see if you still remember where the boat got stuck.', '衔接句提到放船段里的湿叶子。读一读中间的段落，看看还能不能记起纸船在哪里卡住了。'),
     rescueParked: pair('Restore the rescue to see this edit in the current draft.', '把救船段放回稿件，就能在当前稿里看到这处改动。'),
     moved: pair('Paragraph moved. The story route shows the new order.', '段落已移动。故事路线显示了新的顺序。'),
     restored: pair('The paragraph is back in the draft.', '这段已经放回稿件。'),
     polishDone: pair('The shorter sentence shows where the twig goes and what Xiaoyu does next.', '改句交代了树枝伸到哪里，也写清了小雨接下来的动作。'),
-    polishStart: pair('The first sentence repeats how careful she was. Try giving one verb more work.', '初稿反复写动作很轻、很小心。试着用一个具体动词来写。'),
+    polishStart: pair('The first sentence repeats how careful she was. Try using one verb that shows the action.', '初稿反复写动作很轻、很小心。试着用一个具体动词来写。'),
     reset: pair('The first draft is back.', '已恢复初稿。'),
     applied: pair('The sample revision is on the desk.', '示例改稿已放到编辑台。'),
     reading: pair('Reading the draft aloud.', '正在试读稿件。'),
@@ -129,7 +129,7 @@
       answer: 1, explain: pair('A clear purpose helps you decide which actions and details belong.', '写清救船这件事，就有了取舍动作和细节的依据。')
     },
     {
-      q: pair('A lost-key story pauses for a full paragraph about a bakery menu. Which edit protects the focus?', '找钥匙的故事中间插了一整段面包店菜单。怎样修改能突出中心？'),
+      q: pair('A lost-key story pauses for a full paragraph about a bakery menu. Which edit keeps the story focused on the search?', '找钥匙的故事中间插了一整段面包店菜单。怎样修改能突出中心？'),
       options: [pair('Set the menu aside and reread the key search.', '先暂存菜单段，再读一遍找钥匙的经过。'), pair('Add two more pastries to the menu.', '在菜单里再加两种点心。'), pair('Correct the menu’s commas first.', '先改菜单里的逗号。')],
       answer: 0, explain: pair('Setting aside the menu lets you hear whether the search holds together on its own.', '暂存菜单段，再试读找钥匙的经过，就能看出主线是否连贯。')
     },
@@ -156,7 +156,7 @@
     {
       q: pair('Which revision note gives evidence of what changed and why it helps?', '哪一则修改说明具体写出了改动，也说清了它的作用？'),
       options: [pair('I made everything better.', '我把全文改好了。'), pair('I moved the rescue ahead of the ending so the reader sees what freed the boat.', '我把救船段移到结尾前，让读者先明白船是怎样脱困的。'), pair('The second version seems longer.', '第二稿好像更长了。')],
-      answer: 1, explain: pair('This note names the moved paragraph and explains what readers now learn in time.', '这则便签指出移了哪一段，也说明读者能及时明白什么。')
+      answer: 1, explain: pair('The note tells where the rescue paragraph moved and what readers learn before the boat sails away.', '便签说明救船段移到了哪里，也指出读者会在纸船漂走前知道它是怎样脱困的。')
     },
     {
       q: pair('You open with the boat already free to create suspense. What helps readers follow the flashback?', '你想制造悬念，开头就写纸船已经脱困。怎样让读者看懂接下来的倒叙？'),

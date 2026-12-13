@@ -33,13 +33,13 @@ const scenes = [
   t('Ore specimen · drawing','矿石标本 · 示意'),
   t('Regional sketch','区域位置示意'),
   t('Geological map','矿区地质图'),
-  t('From ore to use','从矿石到产品')
+  t('Mineral uses','矿物的用途')
 ];
 const buttons = {
   pause:t('Pause','暂停'), play:t('Play','播放'),
   source:t('See original crop','看原图局部'), sketch:t('Back to tracing','返回简图'),
-  forward:[t('Open the map','展开地图'),t('Zoom into the district','放大到矿区'),t('Trace both paths','追踪两条路线')],
-  follow:[t('Follow iron to a rail','追踪铁怎样变成钢轨'),t('Follow neodymium to a magnet','追踪钕怎样变成磁体')],
+  forward:[t('Open the map','展开地图'),t('Zoom into the district','放大到矿区'),t('See how the minerals are used','查看两种矿物的用途')],
+  follow:[t('See how iron is used to make rails','看铁怎样用来制造钢轨'),t('See how neodymium is used to make magnets','看钕怎样用来制造磁体')],
   next:t('Next stage','下一步'), other:t('Switch paths','换一条路线'),
   zoom:t('Look closer','放大细节'), wide:t('Full view','恢复全图'),
   baseline:t('See starting values','对照初始值'), restore:t('Restore my values','恢复我的设置')
@@ -51,18 +51,18 @@ const specimen = [
    t('Rare earths are a group of elements. Monazite can contain several, including neodymium. Some headphone magnets use this metal.','稀土是一组元素的统称。独居石能含有多种稀土元素，钕就是其中之一。有些耳机的磁体里就有钕。')]
 ];
 const region = [t('A dot covers a whole district','一个点代表一片矿区'),
-  t('Move to the geological map. The dot opens into separate patches of rock.','切换到矿区图。原来的一个点，展开成了一片片不同的岩石。')];
+  t('Switch to the geological map to see the types of rock in the district.','切换到矿区图，看看矿区里有哪些岩石。')];
 const cues=[t('Fe · Iron ore','Fe · 铁矿体'),t('Dolt · Dolostone','Dolt · 白云岩'),t('Fault','断层')];
 const legends = [
   [t('Fe marks iron','Fe 代表铁'),t('The pink lenses mark iron ore bodies. Each is a mass of ore in the deposit. The two larger shapes on the right are the Main and East bodies.','粉红色透镜状图形表示铁矿体。矿体是矿床中矿石集中的部分。右边两个较大的图形对应主矿体和东矿体。')],
-  [t('A wider blue band','更宽的蓝色条带'),t('The blue band marks dolostone, a rock that hosts much of the ore. It extends beyond the pink shapes. Its whole area cannot be counted as ore.','蓝色表示白云岩。许多矿体就藏在这种岩石里。蓝色比粉红色延伸得更远。不能把整片白云岩都算作矿石。')],
+  [t('A wider blue band','更宽的蓝色条带'),t('The blue band marks dolostone, a rock that contains much of the ore. It extends beyond the pink shapes. Its whole area cannot be counted as ore.','蓝色表示白云岩。许多矿体位于这种岩石中。蓝色比粉红色延伸得更远。不能把整片白云岩都算作矿石。')],
   [t('A line through rock','切过岩层的线'),t('A fault is a break where rocks have moved past each other. Follow the sloping line just west of the Main body. It crosses several colors.','断层是两侧岩石发生相对移动的破裂面。主矿体西侧有一条斜线。它穿过了几种颜色的岩层。')]
 ];
 const paths = [
   [
     [t('Mine rock containing magnetite','采出含磁铁矿的矿石'),t('Workers remove ore from the deposit. The rock still contains a mixture of minerals.','工人从矿床中采出矿石。这时，多种矿物还混在一起。')],
     [t('Collect magnetic grains','选出磁性颗粒'),t('Crushing frees grains. A magnetic separator attracts magnetite. The collected material is called concentrate because it is richer in the desired mineral.','破碎能让矿物颗粒彼此分开。磁选机吸引磁铁矿颗粒。有用矿物含量提高了，得到的物料叫精矿。')],
-    [t('From iron oxide to a rail','从铁的氧化物到钢轨'),t('Smelting removes oxygen from the iron oxide. Steelmakers adjust the carbon content of iron to make steel. Rollers shape the steel into rails.','冶炼时，铁的氧化物失去氧，得到铁。炼钢时要调节含碳量。再把钢轧制成钢轨。')]
+    [t('Smelt the ore and make steel rails','炼铁、炼钢和轧制钢轨'),t('Smelting removes oxygen from the iron oxide. Steelmakers adjust the carbon content of iron to make steel. Rollers shape the steel into rails.','冶炼时，铁的氧化物失去氧，得到铁。炼钢时要调节含碳量。再把钢轧制成钢轨。')]
   ],[
     [t('Mine rock with rare earth minerals','采出含稀土矿物的矿石'),t('This rock can contain monazite alongside magnetite. “Rare earths” names a group of elements. A grain can carry several of them.','这样的岩石里，独居石和磁铁矿可以共存。稀土是一组元素的统称。一颗矿物里就可能有好几种。')],
     [t('Concentrate, then separate','先选矿，再分离'),t('Sorting collects rare earth minerals into a concentrate. Chemical processing then separates a neodymium compound from other rare earth compounds.','选矿把稀土矿物集中到精矿中。其中含有多种稀土元素。接着用化学方法分离出钕的化合物。')],
@@ -248,7 +248,7 @@ $('#slide').addEventListener('pointerup',()=>{if(unfolding)update({});});
 const photos=[
   {
     id:'micro', x:14, y:51,
-    title:t('Three minerals in one thin slice','一张薄片，三种矿物'),
+    title:t('Three minerals in one thin slice','岩石薄片里的三种矿物'),
     text:t('Look along the dark seam. The authors marked monazite on the left and magnetite near the top. The pale block is siderite, another iron mineral.','顺着暗色细缝看。研究者在左侧标出了独居石，靠上方标出了磁铁矿。大片浅色区域是菱铁矿，也含铁。'),
     cap:t('Fig. 3a · Light through a thin slice. The red bar at lower right represents 1 mm.','图 3a · 光线穿过岩石薄片。右下角红色标尺代表 1 毫米。'),
     close:t('Fig. 3a · 2× view. Follow the red pointer to the speck of monazite inside the ring.','图 3a · 放大两倍。顺着红色指示线，找圈内的独居石。'),
@@ -275,7 +275,7 @@ const photos=[
 const minerals=[
   photos[0],
   {...photos[0],x:47,y:24,
-   title:t('A black patch in the light','透光薄片上的黑斑'),
+   title:t('Why does magnetite look black?','磁铁矿为什么看起来是黑色的？'),
    text:t('The ring now marks magnetite. Light passes through much of this slice. Magnetite blocks it, so the grain looks black.','圆圈移到了磁铁矿上。光能穿过薄片的大部分区域。磁铁矿挡住了光，所以看起来是黑色的。'),
    close:t('Fig. 3a · 2× view. The upper red pointer ends on magnetite.','图 3a · 放大两倍。上方红线指向磁铁矿。'),
    limit:t('Other minerals can block light too. We know the name from the researchers’ identification.','别的矿物也能挡光。这里的矿物名称来自研究者的鉴定。')},
@@ -407,7 +407,7 @@ $('#speakValues').onclick=()=>{
 // A slow, silent illustration. The coil and air waves share one animation clock.
 const soundText={
   play:t('Play motion','播放振动'),pause:t('Pause motion','暂停振动'),
-  still:t('With no signal, the coil rests in the center. Raise the signal to explore.','信号为零，线圈停在中央。试着调大信号。'),
+  still:t('With no signal, the coil rests in the center. Raise the signal to see the coil move.','信号为零，线圈停在中央。调大信号，看看线圈怎样移动。'),
   peak:t('Paused at maximum travel. Adjust the signal to compare the distance from the center.','停在振动的最远处。调节信号，比较线圈离中心有多远。'),
   paused:t('Motion paused. Change the signal to see the new maximum travel.','振动已暂停。调节信号，观察振动的最大幅度。'),
   moving:t('A stronger signal makes the diaphragm move farther. The rhythm stays the same.','信号越强，振膜来回移动的幅度越大。振动的快慢不变。')

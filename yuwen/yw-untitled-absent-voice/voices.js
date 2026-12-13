@@ -36,7 +36,7 @@ const labels = {
  split:B('Try I → you','先我后你'), same:B('Try you → you','两句都用你'),
  levels:[B('Blanks','留空'),B('Brackets','补主语'),B('Freer','意译')],
  hints:[
-  B('Slide right or tap a scene to put a person back into the line.','向右滑，或点一下画面，把主语放回诗句。'),
+  B('Slide right or tap a scene to add “I” or “you” to the line.','向右滑，或点一下画面，给诗句补上“我”或“你”。'),
   B('Brackets mark the missing subjects. Slide left to hide them, or right for a freer translation.','方括号标出补入的主语。向左滑可留空，向右滑看意译。'),
   B('A freer translation turns changing hair into a sign of time passing. The poem gives no age.','意译把“云鬓改”读成时光流逝的痕迹。原诗没交代年龄。')
  ]
@@ -58,16 +58,16 @@ const night = [
 const readings = [
  [B('I → I · One voice looks ahead','我 → 我 · 想象自己的夜晚'),
   B('To explain 应, imagine predicting your own feelings tonight. The lines never say that night is still ahead.','要读通“应”，可以设想“我”在预想今晚的感受。但诗里没说夜晚还没到。')],
- [B('I → you · A turn at night','我 → 你 · 夜里转向远方'),
+ [B('I → you · Guessing how the other person feels at night','我 → 你 · 猜对方夜里的感受'),
   B('I can see my own hair. I can only guess how you feel. 应 supports that turn, though no pronoun marks it.','我看得见自己的鬓发，却只能猜你的感受。“应”能提示这次转换，诗中却没有明写人称。')],
- [B('You → I · A harder turn','你 → 我 · 要多想一步'),
+ [B('You → I · Guessing how the speaker feels at night','你 → 我 · 猜自己夜里的感受'),
   B('This switches people and makes the speaker guess a personal feeling. Perhaps the speaker is picturing tonight in advance.','这里既换了人，又得解释为何要猜自己的感觉。可以设想“我”在预想今夜。')],
  [B('You → you · A whole day imagined','你 → 你 · 想象远方的一天'),
-  B('Dawn and night frame one person’s day. 应 hints at the distance. Keeping “you” twice avoids assuming a switch.','“晓”和“夜”写同一个人的一天。“应”透露出距离。两句都补“你”，就不必另猜何处换了人。')]
+  B('Dawn and night mark two times in the same person’s day. 应 shows the speaker is guessing how that person feels. Keeping “you” twice avoids assuming a switch.','“晓”和“夜”写同一个人的一天。“应”表明诗人在猜对方的感受。两句都补“你”，就不必另猜何处换了人。')]
 ];
 const omitted=[
  B('Two open spaces','两处留白'),
- B('晓 tells us when. 镜 tells us what happens. Neither word tells us who looks. The night line leaves the same gap.','“晓”写时间，“镜”写动作。谁在照镜，诗里没说。“夜吟”也留了同样的空白。')
+ B('晓 tells us when. 镜 tells us what happens. Neither word tells us who looks. The poem also leaves out who recites at night.','“晓”写时间，“镜”写动作。谁在照镜，诗里没说。诗里也没说谁在“夜吟”。')
 ];
 const sceneNames=[
  [B('Mirror · Switch to “I”','铜镜，换成我照镜'),B('Mirror · Switch to “you”','铜镜，换成你照镜')],
@@ -164,7 +164,7 @@ const route=document.querySelector('.route');
 const messenger=route.querySelector('svg');
 messenger.innerHTML=$('courier').innerHTML;
 const flight=[
- B('Imagine a message for the bird.','想象青鸟要捎去的口信。'),
+ B('Press “Send the bird” to watch it follow the path.','点“送青鸟出发”，看它沿线飞过去。'),
  B('The bird sets out in our story. The poem ends before any reply.','画里的青鸟出发了。诗写到托付就停了，没有回音。')
 ];
 let version=0, sent=false;
@@ -193,16 +193,16 @@ $('send').onclick=()=>{
 
 const poem=[
  {
-  title:B('Opening','首联'),move:B('Hard to meet, hard to part','两个“难”，两种难处'),
+  title:B('Opening','首联'),move:B('Two meanings of 难 in the first couplet','“难”在首联里的两层意思'),
   lines:['相见时难别亦难，','东风无力百花残。'],
   sound:'xiāng jiàn shí nán bié yì nán\ndōng fēng wú lì bǎi huā cán',
   words:B('亦 means “also.” The east wind is the spring wind. 残 means fading.','亦，也是。东风，春风。残，凋零。'),
   modern:'见上一面不容易，分别时又难舍难分。春风已无力，百花纷纷凋零。',
   english:'Hard to meet, and hard to part. The east wind weakens. A hundred flowers fade.',
-  why:B('The first 难 suggests rare chances to meet. The second hurts. Fading spring gives that loss a shape.','第一个“难”说相见不易。第二个“难”写分别时的痛苦。眼前的暮春景色，衬出惜别之情。')
+  why:B('The first 难 suggests rare chances to meet. The second hurts. The fading flowers in late spring add to the sadness of parting.','第一个“难”说相见不易。第二个“难”写分别时的痛苦。百花凋零的暮春景色，衬出惜别的心情。')
  },
  {
-  title:B('Second pair','颔联'),move:B('A thread and a trail of wax','丝不断，泪不干'),
+  title:B('Second pair','颔联'),move:B('How the silkworm and candle show longing','春蚕和蜡烛怎样写相思'),
   lines:['春蚕到死丝方尽，','蜡炬成灰泪始干。'],
   sound:'chūn cán dào sǐ sī fāng jìn\nlà jù chéng huī lèi shǐ gān',
   words:B('蜡炬 is a candle. Its “tears” are drops of wax. 方 and 始 both mean “only then.”','蜡炬，蜡烛。泪，烛泪，指流下的蜡油。方、始，都是“才”。'),
@@ -333,7 +333,7 @@ function noPhoto(){
 }
 $('mirrorPhoto').onerror=noPhoto;
 if($('mirrorPhoto').complete&&!$('mirrorPhoto').naturalWidth)noPhoto();
-const banner=B('Two Voices Behind an Untitled Poem','《无题》里的清晨与深夜');
+const banner=B('Who Looks in the Mirror and Who Recites in Untitled?','《无题》里谁照镜，谁吟诗？');
 Lab.onLang(()=>{
  renderWindows();letter();select(current);photo();
  document.querySelector('.lab-nav .home').setAttribute('aria-label',L(Lab.UI.home));
@@ -382,7 +382,7 @@ const quiz=[
  ],
  [
   B('What does the bluebird allusion do?','青鸟的典故起什么作用？'),
-  B('It gives the wish for contact a messenger.','让盼望联系的心愿有了传信的使者。'),
+  B('The speaker asks the legendary bird to visit the person they miss.','诗人借用青鸟的典故，托它探望思念的人。'),
   B('It tells us who owned the mirror.','交代铜镜的主人。'),
   B('It proves the journey was short.','证明路途一定很短。'),
   B('The legendary bird can cross a distance the speaker cannot. The myth supplies no travel record.','说话人难以亲往，只好托神话中的使者。典故不能证明真实路程。')

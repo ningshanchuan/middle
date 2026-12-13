@@ -51,17 +51,14 @@
     replay:pair('Replay','重播'), pause:pair('Pause','暂停'), resume:pair('Resume','继续'),
     rich:pair('Waves from a husk','谷壳的波纹'),
     richInfo:pair('Husk traces make up over half the count here. The lens shows their wavy edges.','这里的谷壳植硅体超过一半。镜中画出了边缘的波纹。'),
-    mix:pair('More than husks','谷壳之外的痕迹'),
+    mix:pair('Other plant traces are more common','其他植物痕迹较多'),
     mixInfo:pair('Other traces outnumber husk traces here. The sketch shows a grass leaf as one example.','这里其他类型的植硅体更多。镜中以禾本科植物的叶片为例。'),
     edge:pair('End of the sample series','取样区的端点'),
     edgeInfo:pair('Very few traces here come from husks. The lens shows a grass leaf as an example.','这里的谷壳痕迹很少。镜中以禾草叶片为例。'),
-    near:pair('A changing mix','成分在变化'),
+    near:pair('Less than half the traces come from husks','谷壳痕迹不到一半'),
     nearInfo:pair('Husks account for less than half the traces. Move one step deeper to see their share rise.','谷壳痕迹还不到一半。再往下一格，看看占比怎样上升。'),
     old:pair('A · Cishan husk','A · 磁山谷壳'), leaf:pair('Grass leaf · Sketch','禾草叶片 · 示意图'),
-    common:pair('B · Common millet','B · 现代黍'), foxtail:pair('H · Foxtail millet','H · 现代粟'),
-    drawn:pair('Illustrated comparison · Photos unavailable. The drawings have no scale.','显微照片暂未载入，先看对照示意图。绘图未按比例。'),
-    photo:pair('Microscope photos · Look along the bright cell edges.','显微照片 · 顺着发亮的细胞边缘看。'),
-    leafPhoto:pair('Leaf sketch beside a modern husk photo. Only the photo has a scale bar.','左边是叶片示意图。右边是现代谷壳照片，只有照片上有标尺。'),
+    common:pair('B · Common millet (η)','B · 现代黍（η）'), foxtail:pair('H · Foxtail millet (Ω)','H · 现代粟（Ω）'),
     more:pair('Show outline','叠加轮廓'), less:pair('Hide outline','隐藏轮廓'),
     compareCommon:pair('Both husks show rows of narrow bends. This resemblance supports a common millet identification.','两边谷壳上都有一排排细长的弯。这个相似点支持把它认作黍。'),
     compareFox:pair('Look at the rounded loops in foxtail millet. They pinch in at the base, unlike the long waves in A.','留意粟的圆弯，底部向内收。图 A 里的波纹更细长。'),
@@ -71,9 +68,9 @@
     storage:pair('Three husk-rich layers alternate with three mixed layers. If undisturbed, this pattern suggests grain storage (Lu et al., 2009, Fig. 4).','三层谷壳较多的堆积与三层混合物相间。若层次未被打乱，这种排列支持储粮的推断（吕厚远等，2009，图 4）。'),
     choose:pair('Try attaching the date. Its sample code stays with it.','试着加上测年记录。样品编号也会一起出现。'),
     addLayers:pair('Add the layers to connect the pit to a possible use.','加上堆积层次，看看窖穴可能有什么用途。'),
-    addHusk:pair('Add the microscope evidence to discuss the plant.','加上显微镜下的证据，再谈作物种类。'),
+    addHusk:pair('Add the microscope evidence to show which crop the husk may come from.','加上显微镜下的证据，说明谷壳可能来自哪种作物。'),
     complete:pair('Label complete. Remove one piece of evidence and see which claim loses its support.','展签完成了。三条证据都已贴上。试着取下一条，看看哪句话少了依据。'),
-    shapeOnly:pair('Only the husk comparison can restore the missing pattern. Try switching back to the husk.','要找回那排波纹，可以回到显微镜前换上谷壳。'),
+    shapeOnly:pair('Switch back to the husk in the microscope section to compare the two patterns.','在显微镜区切换到谷壳，就能对照两种谷壳的波纹。'),
     reset:pair('Reset the pit, microscope and label','重置剖面、显微镜和展签'),
     center:pair('Centered','居中')
   };
@@ -98,8 +95,8 @@
   // Reusable mineral line drawings. No per-frame drawing work.
   function waves(kind, count, scale, x, y) {
     const segment = kind==='foxtail'
-      ? 'c7 0 8 0 4 -6c-6 -13 21 -13 15 0c-4 6 -3 6 4 6'
-      : 'c6 0 4 -14 10 -14s4 14 10 14';
+      ? 'c8 0 9 -1 5 -5c-10 -10 -4 -19 10 -19s20 9 10 19c-4 4 -3 5 5 5'
+      : 'c6 0 4 -5 6 -14c1 -5 2 -8 4 -8s3 3 4 8c2 9 0 14 6 14';
     return '<path transform="translate('+x+' '+y+') scale('+scale+')" d="M0 0'+segment.repeat(count)+'"/>';
   }
   function leafRows(){
@@ -118,7 +115,7 @@
       '<g stroke="#fff2b0" stroke-width="2.8">'+rows+'</g>'+
       '<g stroke="#fffdec" stroke-width=".95" transform="translate(0 -1)">'+rows+'</g></g>';
   }
-  const drawings = Object.fromEntries(['common','foxtail','leaf'].map(k=>[k,makeField(k)]));
+  const drawings = Object.fromEntries(['common','leaf'].map(k=>[k,makeField(k)]));
   const bars = shares.map(v=>{
     const bar=document.createElement('i');
     bar.style.setProperty('--height',(v<5?3:v)+'%');
@@ -163,11 +160,17 @@
     readout('originDepth',depthText(),depthSpeech);
     readout('labelDepth',depthText(),depthSpeech);
   }
+  function scopeWaves(kind,x,y) {
+    return waves(kind,kind==='common'?6:4,.54,x,y);
+  }
   function sketch(where,kind) {
     const el=$(where+' .sketch');
     if(el.dataset.kind===kind) return;
     el.dataset.kind=kind;
-    el.innerHTML='<g transform="translate(52 37) scale(.33)">'+drawings[kind]+'</g>';
+    el.innerHTML=kind==='leaf'
+      ? '<g transform="translate(52 37) scale(.33)">'+drawings.leaf+'</g>'
+      : '<g class="huskEdges"><g class="huskContext">'+scopeWaves(kind,8,21)+
+        scopeWaves(kind,31.2,65)+'</g>'+scopeWaves(kind,19.6,43)+'</g>';
   }
   function updateOffset() {
     $('#offset').value=state.offset;
@@ -181,18 +184,12 @@
       (Lab.lang==='zh'?(dx<0?'左移':'右移'):(dx<0?'Left ':'Right '))+Math.abs(dx)+'%';
     readout('shift',label,speech,$('#offset'));
   }
-  const photos = all('.micro');
   function microscope(){
     const leaf=state.trace==='leaf', common=state.ref==='common';
-    const loaded=photos.every(im=>im.complete && im.naturalWidth);
-    $('#ancient').classList.toggle('illustrated',leaf||!loaded);
-    $('#modern').classList.toggle('illustrated',!loaded);
-    $('#modern').classList.toggle('fox',!common);
     sketch('#ancient',leaf?'leaf':'common');
     sketch('#modern',state.ref);
     put('oldCap',leaf?words.leaf:words.old);
     put('refCap',words[state.ref]);
-    put('imageStatus',!loaded?words.drawn:leaf?words.leafPhoto:words.photo);
     all('[data-trace]').forEach(b=>pressed(b,state.trace===b.dataset.trace));
     all('[data-ref]').forEach(b=>pressed(b,state.ref===b.dataset.ref));
     put('outline',state.outline?words.less:words.more);
@@ -200,7 +197,7 @@
     $('#align').disabled=!state.outline;
     $('#ancient').classList.toggle('movable',state.outline);
     // Simplified reference profiles shown at equal drawing scale on both panels.
-    const line=waves(state.ref, common ? 6 : 4, common ? .54 : .64, 19, common ? 29 : 40);
+    const line=scopeWaves(state.ref,19.6,43);
     for(const id of ['guide','modelLine']){
       $('#'+id).innerHTML=state.outline?line:'';
     }
@@ -359,10 +356,6 @@
     state.pins[key]=!state.pins[key];
     updateLabel();
   });
-  photos.forEach(im=>{im.onload=im.onerror=microscope;});
-  const sitePhoto=$('.pitPhotos img');
-  sitePhoto.onerror=()=>{$('.fieldPhoto').hidden=true;};
-  if(sitePhoto.complete && !sitePhoto.naturalWidth)sitePhoto.onerror();
   all('.crops img').forEach(im=>{
     im.onerror=()=>{im.hidden=true;};
     if(im.complete && !im.naturalWidth)im.hidden=true;
@@ -391,14 +384,14 @@
       pair('The sample’s position among the layers','样品在各层中的位置'),
       pair('The name of the pit','窖穴的编号'),
       pair('The shape of each phytolith','每个植硅体的形状'),
-      pair('Depth connects the sample to the layer above and the layer below. That context helps reveal patterns.','深度把样品和上下层联系起来。有了出土背景，才容易发现排列规律。')),
+      pair('A depth record lets you place the sample on the diagram and compare it with material from the layers above and below.','有了深度记录，就能把样品放回剖面图中的对应位置，比较上下各层的材料。')),
     question(pair('Why compare the Cishan traces with a modern husk?','为什么要把磁山的痕迹与现代谷壳对照？'),
       pair('The modern specimen comes from a known species.','现代标本的种类已知。'),
       pair('Modern and ancient plants grew in the same year.','现代作物和古代作物生长在同一年。'),
       pair('A modern husk tells us how deep the pit was.','现代谷壳能告诉我们窖穴有多深。'),
       pair('The known specimen provides a reference. Similar features can help identify the ancient material.','已知种类的标本可以作参照。相似的特征有助于判断古代材料是什么。')),
     question(pair('Which clue disappears when a leaf replaces the husk?','换成叶片后，哪条线索消失了？'),
-      pair('The distinctive waves along the husk cells','谷壳细胞边缘有特点的波纹'),
+      pair('The waves along the husk cells used to tell the two millets apart','谷壳细胞边缘用来区分黍和粟的波纹'),
       pair('Every trace of plant silica','植物留下的全部二氧化硅'),
       pair('The record of the pit’s location','窖穴所在地的记录'),
       pair('Leaves can preserve silica. They lack the specific husk edges used in this comparison.','叶片也能留下植硅体。但叶片没有这次对照用的谷壳边缘。')),
@@ -459,8 +452,8 @@
     if(!Lab.topic && $('.crumb')){
       const span=document.createElement('span');
       span.className='t';
-      span.dataset.zh='/ 磁山窖穴里，谷壳留下了什么';
-      span.textContent='/ Reading the Layers of a Millet Pit';
+      span.dataset.zh='/ 磁山窖穴里的谷壳痕迹';
+      span.textContent='/ Husk Traces in a Pit at Cishan';
       $('.crumb').append(span);
     }
     if(!motion.matches)$('#land').classList.add('intro');

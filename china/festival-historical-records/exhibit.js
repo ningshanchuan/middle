@@ -49,10 +49,10 @@
       conclusion: pair('Moon-viewing appears in both sources. The writers highlight different places and groups within their cities.', '两篇都记下了赏月。两位作者各自写到的场所和人群有所不同。')
     },
     {
-      left: pair('A city remembered', '追忆旧都'),
+      left: pair('Why Meng wrote about Bianjing', '孟元老为什么写汴京'),
       leftNote: pair('Meng hoped future readers would remember old Bianjing. Some details came from what other people told him.', '孟元老希望后人了解旧都的风俗。他笔下有些细节来自他人的讲述。'),
-      right: pair('A city described', '记录临安'),
-      rightNote: pair('Wu gives readers a picture of city life. He mentions wealthy people, shopkeepers and people with little money.', '吴自牧给读者描绘了临安的生活，笔下有富贵人家、店户，也有贫苦居民。'),
+      right: pair('Who appears in Wu’s account?', '吴自牧的书里写到了谁？'),
+      rightNote: pair('Wu describes life in Lin’an among wealthy families, shopkeepers and people with little money.', '吴自牧写到临安的富贵人家、开店的人家和贫苦居民。'),
       conclusion: pair('The intended audience is the people a writer hopes will read the book. Festival-goers are the people the chapter describes.', '预期读者是作者希望读到这本书的人。过节的人是作者记录的对象。')
     }
   ];
@@ -67,7 +67,7 @@
       scope: pair('Song cities and the Qing court', '两座宋代都城和清宫'),
       status: pair('Supported across three sources', '三份史料合起来能支持'),
       text: pair('The Song city accounts describe moon-viewing. A Qing court mold carries a Moon Palace design.', '宋代两城的记载写到赏月。清宫的一件月饼模子刻有月宫纹样。'),
-      note: pair('The Moon appears in both periods. In the books it is something to watch. On the mold it is part of a legend.', '两个时期都留下了和月亮有关的史料。书里写人们赏月，木模上刻的是传说中的月宫。')
+      note: pair('Both Song books describe people watching the moon. The Qing court mold shows the Moon Palace from legend.', '两本宋代书都写到人们赏月。清宫木模上刻的是传说中的月宫。')
     },
     {
       scope: pair('Every household', '所有人家'),

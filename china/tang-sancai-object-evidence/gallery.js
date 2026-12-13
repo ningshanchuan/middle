@@ -98,7 +98,7 @@ const objects=[
     url:'https://colbase.nich.go.jp/collection_items/kyohaku/G%E7%94%B2205?locale=en',
     intro:T('Trace the edge where amber meets cream on the hind leg.','沿后腿看，找一找琥珀色与乳白色相接的边缘。'),
     details:[
-      [.835,.545,5.2,T('Drips','流痕'),T('Several amber threads hang below a wavy edge. One reaches farther down the pale leg than its neighbors.','起伏的釉色边缘垂下几条琥珀色细线。有一条比旁边的伸得更长。')],
+      [.835,.545,5.2,T('Drips','流痕'),T('Several thin amber streaks extend below the wavy edge onto the pale leg. One is longer than the others.','从起伏的釉色边缘往下看，可以看到几条琥珀色细痕。其中一条比旁边的长。')],
       [.152,.313,5.2,T('Mane','鬃毛'),T('Curved grooves follow the neck. Light catches the raised edges. These lines describe hair in the clay.','弯弯的凹纹顺着驼颈排列。凸起的边缘映出亮光。工匠在陶胎上塑出了毛发。')],
       [.625,.31,2.35,T('Humps','双峰'),T('Two pale tips rise above the amber back. The space between them is empty. This camel carries no rider.','琥珀色的驼背上耸起两个浅色的驼峰。峰间空着，驼背上没有骑手。')]
     ]
@@ -115,7 +115,7 @@ const objects=[
     details:[
       [.641,.482,5,T('Blanket','鞍毯'),T('Repeated black strokes curve beside the boot. The Met identifies painted details here. Pigment is the material that gives paint its color.','靴子旁有一排弯曲的黑线。大都会艺术博物馆指出，这里有用颜料画出的笔触。颜料让画出的线条有了颜色。')],
       [.517,.198,3.6,T('Gesture','手势'),T('A hand is raised near the forehead. The hood frames black brows and a mustache. The gesture helps the museum identify the rider’s role.','骑手一只手举到额前。风帽下能看见黑色的眉毛和胡须。这个手势有助于研究者判断人物的角色。')],
-      [.756,.466,4.1,T('Flank','马身'),T('A broad brown patch covers the horse’s flank, the side near its hind leg. This looks different from the repeated black marks beside it.','马后腿前方的侧腹覆着一大片褐色。它和旁边反复出现的黑色短线很不一样。')]
+      [.756,.466,4.1,T('Flank','马身'),T('A broad brown patch covers the horse’s side just ahead of its hind leg. Beside it is a row of short black marks.','马后腿前方有一大片褐色，旁边是一排黑色短线。')]
     ]
   }
 ];
@@ -383,7 +383,7 @@ rotate(angle);
 
 const heightText=[
  T('The figures look equally tall because we enlarged the rider. Switch to the same scale to compare.','骑马俑的照片放大了，两件俑看起来一样高。试试按同一比例看。'),
- T('At the same approximate scale, the camel towers over the rider. Divide the recorded heights. 83 ÷ 38.1 ≈ 2.2. The camel is about 2.2 times as tall as the whole rider figure.','按大致相同的比例看，骆驼俑高出一大截。用馆藏记录的高度相除，83 ÷ 38.1 ≈ 2.2。骆驼俑约是整件骑马俑的 2.2 倍高。')
+ T('The photos are shown at about the same scale. Divide the recorded heights. 83 ÷ 38.1 ≈ 2.2. The camel is about 2.2 times as tall as the whole rider figure.','两张照片按大致相同的比例显示。用馆藏记录的高度相除，83 ÷ 38.1 ≈ 2.2。骆驼俑约是整件骑马俑的 2.2 倍高。')
 ];
 let scaled=true;
 function scale(){
@@ -498,9 +498,9 @@ const questions=[
   question(T('What does the name sancai tell us?','“三彩”这个名称告诉我们什么？'),
     T('It names a tradition of glazed pottery.','它是一类釉陶的名称。'),T('Every figure uses exactly three colors.','每件俑都恰好有三种颜色。'),T('Each object was fired exactly three times.','每件器物都恰好烧了三次。'),
     T('Sancai means three colors. Actual palettes vary, and some pieces include blue.','三彩的字面意思是三种颜色。实际釉色多样，有的还有蓝色。')),
-  question(T('What does the burial context help explain?','随葬的用途有助于解释什么？'),
+  question(T('Why might people in Tang China have placed these figures in a tomb?','唐代人为什么可能把这两件俑放进墓里？'),
     T('Families may have wanted transport for the deceased.','家人可能希望逝者也有出行的坐骑。'),T('Every Tang family owned both animals.','唐代家家都有马和骆驼。'),T('The rider’s name appears in the clay.','陶胎上写着骑手的姓名。'),
-    T('Burial choices can reveal hopes about the afterlife. They cannot count animals in living households.','随葬品可以反映人们对死后生活的期待。仅凭它们无法统计每家养了多少动物。')),
+    T('These figures may show what families wished for the deceased. Burial objects alone cannot tell us how many animals each family kept.','这些俑可能寄托了家人对逝者的愿望。仅凭随葬品，无法知道每家养了多少动物。')),
   question(T('Which source would best help trace the rider figure’s ownership?','要追查骑马俑曾由谁收藏，哪种材料最有用？'),
     T('A dated collection register listing the figure','记有这件俑和日期的收藏档案'),T('The color of the hood','风帽的颜色'),T('A sketch of the raised hand','举手姿势的速写'),
     T('Provenance concerns ownership. Costume and gestures help interpret the role shown.','查文物的流传经历要看收藏记录。服饰和手势有助于判断俑表现的角色。')),

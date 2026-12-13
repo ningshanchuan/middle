@@ -28,7 +28,7 @@
       date:pair('Taken May 2, 2007','拍摄于2007年5月2日'),
       seen:pair('Sunlight catches snow on the peaks. Look lower for green slopes and dark trees.','阳光照在峰顶的雪上。往下看，有绿色的山坡和深色的树林。'),
       limit:pair('The snow line alone cannot tell us whether a particular trail was open.','仅看山上的积雪，无法判断某条牧道是否通畅。'),
-      title:pair('Spring · The valley wakes','春季 · 河谷返青'),
+      title:pair('Spring · Grass returns to the valley','春季 · 河谷返青'),
       reason:pair('New shoots appear as the valley warms. Herders may head for spring pasture while snow still lies higher up.','河谷回暖，嫩草冒头。牧民往春牧场走时，高处可能还有积雪。')
     },{
       key:'summer', file:'Moving_the_yurt_for_summer_pastures_in_early_July_in_northwest_China.jpg', by:'Gpwitteveen', license:'by-sa/4.0',
@@ -44,7 +44,7 @@
       date:pair('Taken September 29, 2008','拍摄于2008年9月29日'),
       seen:pair('Rust-colored plants surround green trees. The photographer places this scene near Hemu.','绿色的树木旁，草木一片红褐色。摄影者注明地点在禾木附近。'),
       limit:pair('Color alone cannot tell us how much food the animals could find.','只凭颜色，无法判断牲畜能找到多少食物。'),
-      title:pair('Autumn · The return','秋季 · 逐渐下山'),
+      title:pair('Autumn · Moving downhill','秋季 · 逐渐下山'),
       reason:pair('Cold slows growth on high slopes. Families may use autumn pasture before moving to winter ground.','山上渐冷，牧草生长变慢。牧民可以先用秋牧场，再转往冬牧场。')
     },{
       key:'winter', file:'Altay_Hemu_village.jpg', by:'Pazakui', license:'by/4.0',
@@ -52,7 +52,7 @@
       date:pair('Taken December 24, 2025','拍摄于2025年12月24日'),
       seen:pair('Rows of snowy roofs lie between forested slopes. Follow the gaps between buildings.','雪盖着一排排屋顶，两侧山坡上长着树林。看看房屋之间的空隙。'),
       limit:pair('This is Hemu village. Photographer Xu Bang’s winter photo shows a different settlement on the Irtysh River.','彩照拍的是禾木村。摄影记者徐邦拍的冬季居民点在额尔齐斯河畔。两张照片拍的是不同的地方。'),
-      title:pair('Winter · Close to shelter','冬季 · 靠近住处'),
+      title:pair('Winter · Caring for livestock close to home','冬季 · 就近照料牲畜'),
       reason:pair('Deep snow can hide grass. A sheltered winter base helps people stay close to their animals.','厚雪会盖住牧草。冬季在避风处落脚，方便牧民就近照料牲畜。')
     }
   ];
@@ -105,9 +105,9 @@
   const regions=[pair('Altay','阿勒泰'),pair('Ili','伊犁')];
   const conclusions=[
     pair('In Altay, settlements supported winter work. In Ili, a flock crossed snow on its way to spring grass.','阿勒泰的居民点方便牧民冬季照料牲畜。伊犁的羊群要穿过雪地，才能到达春牧场。'),
-    pair('Altay families had winter bases. In Ili, road workers helped herds get through snow. Both homes and trails support grazing.','阿勒泰有冬季居民点。伊犁有养路工帮畜群清雪。住处和牧道都能为放牧提供便利。'),
-    pair('Summer grass supported grazing high in the Altai Mountains. In Ili, reaching spring pasture meant crossing snow.','阿尔泰山的夏草养育了羊群。伊犁的羊群去春牧场，途中还要经过雪地。'),
-    pair('The Altai Mountains offered summer forage. Work at Guozigou in Ili shows why access matters as much as grass.','阿尔泰山的夏牧场有丰美的牧草。伊犁果子沟的清雪场景提醒我们，有草还要有路。')
+    pair('Altay families had winter bases. In Ili, road workers helped herds get through snow. Nearby homes make it easier to care for livestock in winter. Clearing snow lets animals use the trail.','阿勒泰有冬季居民点。伊犁有养路工帮畜群清雪。冬季住得近，照料牲畜方便。清雪后，畜群就能通过牧道。'),
+    pair('In summer, herders could graze their animals high in the Altai Mountains. In Ili, reaching spring pasture meant crossing snow.','夏季可以在阿尔泰山的高处放牧。伊犁的羊群去春牧场，途中还要经过雪地。'),
+    pair('In summer, pastures in the Altai Mountains had plenty of grass for livestock. At Guozigou in Ili, road workers cleared snow so livestock could use the trail.','夏季，阿尔泰山的牧场有充足的草供牲畜吃。在伊犁果子沟，养路工清了雪，畜群才能走牧道。')
   ];
   const original = id=>'https://www.news.cn/local/20250924/32e8dfc946b8456cbcad0033ec55ba4a/2025092432e8dfc946b8456cbcad0033ec55ba4a_'+id+'.jpg';
   $('#tian').href=original('20250924670c13cc10de4565b054bfb3afb3bd44');
@@ -339,7 +339,7 @@
       pair('The pass stays blocked.','山口仍然封闭。'),
       pair('The open pass lets sheep through. Only the three uncovered plots offer forage in this model.','山口通了，羊群能通过。模型里只有三块地的草露在雪外。')),
     question(pair('What can the Altay and Ili records support together?','把阿勒泰和伊犁的资料放在一起，能说明什么？'),
-      pair('Both winter shelter and access to grass matter.','过冬的住处和通往草场的路都很重要。'),
+      pair('Winter settlements make livestock easier to care for, and trails let livestock reach pasture.','冬季居民点方便照料牲畜，牧道让畜群能到达牧场。'),
       pair('The same flock traveled between the two places.','同一群羊在两地之间转场。'),
       pair('The photos record a single year in order.','照片按顺序记录了同一年。'),
       pair('The records describe different places and years. No caption links the animals across both places.','这些记录涉及不同地点和年份。没有图注证明两地拍到的是同一群牲畜。')),

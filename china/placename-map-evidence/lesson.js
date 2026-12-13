@@ -25,7 +25,7 @@
   const messages = {
     intro: text('The two sheets are sliding into place.', '两张地图正在叠合。'),
     aligned: text('Both landmarks line up.', '两处地标已经对齐。'),
-    first: text('Drum Tower is aligned. Swing the palace into place.', '鼓楼已对齐。再移动紫禁城标记。'),
+    first: text('The Drum Tower pins are aligned. Move the Forbidden City pin next.', '鼓楼已对齐。再移动紫禁城标记。'),
     second: text('The palace is aligned. Bring the tower to its ring.', '紫禁城已对齐。再把鼓楼移到圆环。'),
     offset: text('The lettered pins are offset from their rings.', '字母标记已离开各自的圆环。')
   };
@@ -93,7 +93,7 @@
       q: text('Which pair helps you locate the same city on both maps?', '哪一组证据可以帮助你在两幅图上辨认同一座城？'),
       options: [text('The Drum Tower and Forbidden City', '鼓楼和紫禁城'), text('The size of the title letters', '图名字母的大小'), text('The shade of the paper', '纸张的颜色'), text('The width of the frame', '边框的宽度')],
       answer: 0,
-      explain: text('Both maps show the Drum Tower north of the Forbidden City. Their positions give us two anchors.', '两幅图都把鼓楼画在紫禁城北面。这两个地标可以用来对齐地图。')
+      explain: text('Both maps show the Drum Tower north of the Forbidden City. Use these landmarks to align the maps.', '两幅图都把鼓楼画在紫禁城北面。这两个地标可以用来对齐地图。')
     },
     {
       q: text('What can matching a second landmark help you set?', '对齐第二处地标，可以帮助调整地图的什么？'),
