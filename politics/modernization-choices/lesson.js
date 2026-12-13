@@ -275,7 +275,7 @@
       q: text('Which is one of the five features of Chinese modernization identified in the report?', '下列哪一项是报告概括的中国式现代化的五个中国特色之一？'),
       options: [text('Living in harmony with nature', '人与自然和谐共生'), text('Giving every county the same industries', '每个县发展同样的产业'), text('Replacing all bus trips with car trips', '用小汽车出行取代所有公交出行')],
       answer: 0,
-      explain: text('The report treats harmony between people and nature as one of the five features. Development includes caring for the environment.', '报告将人与自然和谐共生列为中国式现代化的五个中国特色之一。推进发展也要保护生态环境。'),
+      explain: text('The report treats harmony between people and nature as one of the five features. For example, a county can set a goal to cut carbon dioxide emissions when it plans transportation projects.', '报告将人与自然和谐共生列为中国式现代化的五个中国特色之一。例如，县里做交通规划时，可以把减少二氧化碳排放列为目标。'),
     },
     {
       q: text('Which measurement best tests whether the new elder service is reaching people across the county?', '要检验上门服务能否覆盖全县各地的独居老人，哪项指标最合适？'),
@@ -305,7 +305,7 @@
       q: text('Which claim can the Shanghai Landsat images directly support?', '比较上海的两幅 Landsat 影像，可以直接支持哪一项判断？'),
       options: [text('Every neighborhood has good access to services.', '每个社区都能便捷地获得公共服务。'), text('Fares became more affordable over time.', '后来居民更负担得起车费了。'), text('The visible built-up area spread farther outward.', '影像中的城市建成区向外扩展了。')],
       answer: 2,
-      explain: text('Landsat shows the footprint of built-up land. Service access and affordability need other evidence, such as routes, fares, and household data.', 'Landsat 影像能显示建成区的范围。判断公共服务的可达性和费用是否负担得起，还要查线路、票价和家庭情况等资料。'),
+      explain: text('Landsat images show how far built-up areas extend. Service access and affordability need other evidence, such as routes, fares, and household data.', 'Landsat 影像能显示建成区的范围。判断公共服务的可达性和费用是否负担得起，还要查线路、票价和家庭情况等资料。'),
     },
     {
       q: text('Rooftop solar generates no electricity in Year 1. What should the county consider before judging the project?', '屋顶光伏项目第 1 年的发电量为零。评价项目之前，县里应该考虑什么？'),

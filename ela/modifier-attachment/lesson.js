@@ -32,7 +32,7 @@
     },
     subject: {
       line: pair('<mark>Stepping into the gallery</mark>, Mina noticed the lantern flicker.', '走进展厅时，米娜看见灯笼闪了一下。'),
-      note: pair('Mina steps inside and notices the light. The lantern still does the flickering.', '米娜走了进去，也看见了灯光闪动。闪动的依然是灯笼。'),
+      note: pair('Mina comes right after the comma. She’s the one who steps inside and sees the lantern flicker.', '逗号后是米娜。走进展厅的是她，她看见灯笼闪了一下。'),
       visual: pair('Mina steps through the doorway toward the light.', '米娜走进门，朝灯光走去。'),
       phrase: 'Stepping into the gallery',
       target: pair('Mina · subject after the comma', '米娜 · 逗号后的主语')
@@ -285,7 +285,7 @@
     q('“The scarf on the bench is striped.” What does “on the bench” describe?',
       'The scarf on the bench is striped.（长椅上的围巾有条纹。）on the bench 修饰什么？',
       [['the scarf','the scarf（围巾）'],['the bench','the bench（长椅）'],['striped','striped（有条纹的）']], 0,
-      'The phrase tells us which scarf. The stripes describe that same scarf.', '这个短语说明是哪条围巾。句中有条纹的也是那条围巾。')
+      'The scarf is on the bench, so “on the bench” describes “the scarf.”', '长椅上的是围巾，所以 on the bench 修饰 the scarf。')
   ];
   const quiz = $('#modifier-quiz');
   Lab.quiz(quiz, questions, {count: questions.length});

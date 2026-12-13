@@ -27,7 +27,7 @@ window.ArgumentModels = (() => {
     {
       sentence:o('The beds can be an outdoor lab where classes measure growth and test growing conditions.', '种植箱可以当户外实验室，用来测量作物生长情况，比较种植条件。'),
       definition:o('Reasoning explains how the evidence supports the claim.', '推理说明论据怎样支持论点。'),
-      note:o('Growing crops gives science classes a place to run experiments. That explains why the harvest matters.', '有了正在生长的作物，科学课就有了做实验的地方。这就是这次收获的意义。')
+      note:o('The harvest shows that crops can grow in the beds, so science classes could use them for experiments.', '这次收获表明种植箱能种出作物，科学课可以用它们做实验。')
     },
     {
       sentence:o('Some people argue that building and caring for a garden would cost too much.', '有人认为，建菜园和日常照料的花费太高。'),
@@ -40,7 +40,7 @@ window.ArgumentModels = (() => {
       note:o('The price answers the cost concern. The club’s offer answers the question of who will water.', '报价回应了费用问题。园艺社的承诺说明了谁来负责浇水。')
     },
     {
-      sentence:o('A small garden can become a whole new classroom. Let’s start digging this spring.', '小小的菜园也能成为新课堂。今年春天就动手吧。'),
+      sentence:o('Our school should build a small garden this spring for science experiments.', '建议学校今年春天建一个小菜园，供科学课做实验。'),
       definition:o('A conclusion draws the argument together and can suggest a next step.', '结论收束全文，也可以提出下一步行动。'),
       note:o('The writer brings back the benefit of the garden and names a time to begin.', '作者回到菜园能带来的好处，并提出开工的时间。')
     }
@@ -89,7 +89,7 @@ window.ArgumentModels = (() => {
           claim:o('Our district should keep the current bell while it checks how a delay would affect families.', '本学区应该先保留现有时间，同时调查推迟上课会怎样影响家庭。'),
           cards:[
             card(o('Sample bus plan', '校车安排示例'),
-              o('Imagine the same bus serves two schools. The current schedule gives it 15 minutes between routes.', '假设两所学校共用一辆校车，目前两条线路间只留了 15 分钟。'),
+              o('In this example, two schools share a bus. The current schedule leaves 15 minutes between routes.', '在这份示例里，两所学校共用一辆校车，两条线路之间相隔 15 分钟。'),
               o('If routes then overlap, the district would need another bus or a different timetable.', '如果两条线路的时间发生重叠，学区就需要另派校车或重排时间。')),
             card(o('Sample practice schedule', '训练时间示例'),
               o('Suppose practice now ends at 4:30. A 55-minute delay would move the end to 5:25.', '假设训练现在 4:30 结束。若整体推迟 55 分钟，就会改到 5:25。'),

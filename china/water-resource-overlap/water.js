@@ -299,7 +299,7 @@
     question(['Of 7,807.1 groundwater units, 1,149.0 appear only in the groundwater count. How many overlap?','地下水资源量为 7,807.1 亿立方米。不重复量为 1,149.0 亿立方米。重复量是多少亿立方米？'],
       ['6,658.1','6,658.1'],['8,956.1','8,956.1'],['1,149.0','1,149.0'],
       ['Take away the part unique to groundwater. The remaining 6,658.1 also appears in the surface figure.','从地下水资源量中减去不重复量。剩下的 6,658.1 也计入了地表水资源量。']),
-    question(['Which calculation rebuilds China’s 2023 resource total in units of 100 million m³?','怎样算出 2023 年全国水资源总量？单位为亿立方米。'],
+    question(['Which calculation gives China’s 2023 water resource total in units of 100 million m³?','怎样算出 2023 年全国水资源总量？单位为亿立方米。'],
       ['24,633.5 + 1,149.0','24,633.5 + 1,149.0'],['24,633.5 + 7,807.1','24,633.5 + 7,807.1'],['24,633.5 − 1,149.0','24,633.5 − 1,149.0'],
       ['Add only the unique groundwater portion to surface water. The total is 25,782.5.','地表水资源量只加地下水的不重复量。合计为 25,782.5 亿立方米。']),
     question(['A farmer pumps well water for rice. How is this recorded?','农民抽井水灌溉水稻。这笔水怎么记？'],
@@ -310,7 +310,7 @@
       ['Each side covers the whole supply. Adding them counts each delivery twice.','两边都统计了全部供水。直接相加会把每笔水算两次。']),
     question(['What would show how much groundwater actually went to agriculture?','要知道农业实际用了多少地下水，还需要什么？'],
       ['A table matching each source to each use','按水源和用途交叉统计的表'],['Only the total for agriculture','只要农业用水总量'],['The national resource total','全国水资源总量'],
-      ['Different splits can fit the same totals. The actual link needs a record of both labels.','不同的分配方案可以得到相同的合计。要知道真实水量，记录里要同时有水源和用途。']),
+      ['Different splits can produce the same totals. To get the actual amount, we need a record of the source and use together.','不同的分配方案可以得到相同的合计。要知道真实水量，记录里要同时有水源和用途。']),
     question(['Fresh groundwater makes up about 30.1% of which total?','地下淡水约占哪一类水总量的 30.1%？'],
       ['Earth’s freshwater','全球淡水'],['All water on Earth','全球所有水'],['China’s annual water supply','中国一年的供水量'],
       ['This share compares underground freshwater with all freshwater on Earth. It excludes seawater.','这一比例比较的是地下淡水与全球淡水。海水不计入其中。'])

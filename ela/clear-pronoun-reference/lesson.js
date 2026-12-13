@@ -28,7 +28,7 @@
   const scriptNotes = {
     draft: bi('The line stays the same for both performances. Either name can fit “she.”', '两种演法用的是同一句台词。she 可以指小梅，也可以指小琳。'),
     name: bi('The name shows exactly who raises the star.', '写出名字，读者就知道是谁举起了纸星。'),
-    join: bi('One subject now carries both actions, meeting and raising.', '把“见到”和“举起”连起来，让两个动作共用一个主语。')
+    join: bi('The verbs “met” and “raised” share one subject. The same person does both.', '“见到”和“举起”共用一个主语。这两个动作都是同一个人做的。')
   };
   const nextNote = bi('The next sentence uses “it” to pick up “a paper star.”', '第二句的 it 承接上一句的 a paper star，指的是纸星。');
   const stageText = {
@@ -281,7 +281,7 @@
     focus: {
       line: bi('<mark>Michael Collins</mark> stayed in lunar orbit. <mark>He</mark> piloted the command module Columbia.',
         '<mark>迈克尔·柯林斯</mark>留在月球轨道上。<mark>他</mark>驾驶哥伦比亚号指令舱。'),
-      note: bi('The first sentence sets up Collins. “He” carries the same person into the next sentence.', '第一句先介绍柯林斯。下一句的 he 接着说的还是他。')
+      note: bi('The first sentence names only Collins. “He” refers to him in the second sentence.', '第一句只提到柯林斯。第二句的 he 指的就是他。')
     }
   };
   let crewChoice = 'collins';
@@ -403,7 +403,7 @@
         bi('Armstrong and Collins trained together. He piloted Columbia.', 'Armstrong and Collins trained together. He piloted Columbia.（阿姆斯特朗和柯林斯一起训练。他驾驶哥伦比亚号。）'),
         bi('All three astronauts trained. He piloted Columbia.', 'All three astronauts trained. He piloted Columbia.（三位航天员都参加了训练。他驾驶哥伦比亚号。）')
       ],
-      bi('Collins is the only person named in the first label. “He” carries him into the second sentence.', '第一组展签只写了柯林斯一人。第二句的 he 承接上文，指的就是柯林斯。')
+      bi('Collins is the only person named in the first label. “He” refers to Collins.', '第一组展签只写了柯林斯一人。第二句的 he 承接上文，指的就是柯林斯。')
     ),
     question(
       quizExample('The guide set the lamp beside the radio. It had a crack.', '向导把灯放在收音机旁边。它有一道裂缝。',

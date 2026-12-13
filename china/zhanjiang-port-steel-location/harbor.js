@@ -8,7 +8,7 @@
     nearby: pair('The belt reaches the mill yard. No railcar is needed.','输送带直达厂区料场，无需换装火车。'),
     rail: pair('The belt ends at kilometer 2. Load a railcar there (1), then unload at the mill (2).','输送带只到 2 千米处。在这里装车（1），到钢厂再卸车（2）。'),
     both: pair('Compare the port and inland sites. The port mill shortens both trips for this buyer.','比较港边和最远的内陆厂址。对这位客户来说，港边厂的两段路都更短。'),
-    equal: pair('The buyer is midway between the two end sites. Their delivery trips tie. The middle mill is closest.','客户正好在两端厂址的中间。两端送货一样远，中间的钢厂离客户最近。'),
+    equal: pair('The buyer is midway between the two end sites. Deliveries from either end site cover the same distance. The middle mill is closest.','客户正好在两端厂址的中间。两端送货一样远，中间的钢厂离客户最近。'),
     trade: pair('Compare the two end sites. The port mill cuts the ore trip. The inland mill cuts the delivery trip.','比较两端的厂址。港边厂运矿石更近，内陆厂送钢材更近。'),
     local: pair('The mill and buyer share a turnoff. Only the side road remains.','钢厂和客户在同一个路口，只需走支路。'),
     east: pair('The truck heads inland to reach this buyer.','客户在钢厂的内陆一侧，货车继续往内陆开。'),
@@ -274,7 +274,7 @@
     ],1,'The report names Baosteel’s raw materials terminal on Donghai Island.','《湛江日报》的报道写明了东海岛宝钢原料码头。'),
     q('What makes this iron ore bulk cargo?','这批铁矿石为什么属于散货？',[
       ['It came from another country.','它来自国外。'],['It weighs more than steel.','它比钢材重。'],['It travels loose in the ship’s holds.','它散装在船舱里。'],['It arrives by sea.','它是从海上运来的。']
-    ],2,'Bulk describes how goods travel. A ship can also carry goods packed in containers.','散货说的是装运方式。船也能运装在集装箱里的货物。'),
+    ],2,'This ore is bulk cargo because it is loose in the ship’s holds. A ship can also carry goods packed in containers.','这批矿石散装在船舱里，所以属于散货。船也能运装在集装箱里的货物。'),
     q('Which path brings ore into the model port mill?','模型中，矿石沿哪条路线进入港边钢厂？',[
       ['Ship → belt → mill yard','货船 → 输送带 → 厂区料场'],['Ship → railcar → buyer','货船 → 火车 → 客户'],['Mill → truck → warehouse','钢厂 → 货车 → 仓库'],['Container yard → ship → mill','集装箱堆场 → 货船 → 钢厂']
     ],0,'The belt connects the unloading point to the nearby yard. The truck carries finished steel away.','输送带把卸船点和附近的料场连起来。货车运走的是成品钢材。'),
@@ -292,7 +292,7 @@
     ],0,'The city feature credits Peng for the container terminal and Lang Shuchen for the steel base.','原报道注明，集装箱码头由彭镇强拍摄，钢铁基地由郎树臣拍摄。'),
     q('Which information would help compare total costs at two sites?','要比较两个厂址的总费用，哪组资料最有用？',[
       ['The number of windows in each photo','两张照片里的窗户数量'],['The time of sunset at the port','港口的日落时间'],['The warehouse roof color','仓库屋顶的颜色'],['Cargo weights, freight rates, handling fees and land prices','货物重量、运价、装卸费和地价']
-    ],3,'A shorter trip can help. How much it saves depends on the loads and prices.','缩短运距可能省钱。能省多少，还要看运量和各项价格。')
+    ],3,'A shorter trip can cost less. To work out the difference, check the cargo weights, freight rates, handling fees and land prices.','缩短运距可能省钱。要算出差多少，还得查货物重量、运价、装卸费和地价。')
   ];
 
   // Capture bilingual text before lab.js translates or adds pinyin.
@@ -334,8 +334,8 @@
     if(!Lab.topic && $('.lab-nav .crumb')){
       const crumb=document.createElement('span');
       crumb.className='t';
-      crumb.dataset.zh='/ 港边的钢厂';
-      crumb.textContent='/ From ship to steelworks';
+      crumb.dataset.zh='/ 钢厂为什么建在港边？';
+      crumb.textContent='/ Why Put a Steelworks Beside a Port?';
       $('.lab-nav .crumb').append(crumb);
     }
     const quiz=$('#quiz');
@@ -380,7 +380,7 @@
       labelPinyin();
     }
     Lab.onLang(()=>{
-      document.title=L(pair('From ship to steelworks','从矿船到港边的钢厂'))+' · '+L(ui.home);
+      document.title=L(pair('Why Put a Steelworks Beside a Port?','钢厂为什么建在港边？'))+' · '+L(ui.home);
       for(const link of $$('.lab-nav .home,.lab-nav .crumb a')){
         const label=$('span',link);
         if(label) link.setAttribute('aria-label',label.textContent);

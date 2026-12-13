@@ -261,7 +261,7 @@
   const pyTray = $('#pyTray');
   const pyNotes = $('#pyNotes');
   const pyStatus = $('#pyStatus');
-  const pyLabel = o('Event, cause, and consequence hold up the central idea.', '事件、原因和后果共同支撑中心思想。');
+  const pyLabel = o('Choose details that explain why the tank burst and how building rules changed after the flood.', '选出能说明储罐为什么破裂、洪灾后规定怎样改变的细节。');
   const emptySlot = o('Space for a detail', '这里可以放一条细节');
   let selected = -1;
   let inspected = -1;

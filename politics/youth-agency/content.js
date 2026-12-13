@@ -115,7 +115,7 @@
       t('Which message got more reactions', '哪条消息点赞更多'),
       t('The organizer’s latest dated notice for this trip', '活动负责人为这次出游发布的最新通知和日期'),
       t('Which meeting place sounds more familiar', '哪个集合地点听起来更熟悉')
-    ], 1, t('A current notice from the organizer names the event and comes from the person responsible for the plan.', '负责安排这次活动的人发布的最新通知，既能对上活动，也能说明最新安排。')),
+    ], 1, t('The organizer’s latest notice names the trip and gives the current meeting place.', '活动负责人发布的最新通知会写明是哪次出游，以及现在要在哪里集合。')),
     q(t('Which action shows independent judgment?', '哪种做法体现了独立思考？'), [
       t('Disagree immediately so nobody can influence you', '马上反对，免得被别人影响'),
       t('Agree because several friends agree', '几个朋友都同意，自己也跟着同意'),
@@ -135,12 +135,12 @@
       t('“Want to come with us? It’s okay if you don’t.”', '“想不想和我们一起去？不去也没关系。”'),
       t('“I’ll stay here if you want company.”', '“你想有人陪的话，我就留下。”'),
       t('“If you were really my friend, you’d come.”', '“你要是真把我当朋友，就跟我去。”')
-    ], 2, t('Tying friendship to saying yes tries to make saying no feel costly.', '把“答应”当成友情的条件，是想让对方因为害怕失去朋友而不敢拒绝。')),
+    ], 2, t('The speaker suggests that refusing to go would make you a bad friend.', '说这句话的人暗示，不肯一起去就不算好朋友。')),
     q(t('Which is a clear, respectful way to refuse to leave the group?', '哪句话既清楚又有礼貌地拒绝了离队？'), [
       t('“No, I’m staying with the group.”', '“我不去，我会和大家待在一起。”'),
       t('“Maybe, if enough people join.”', '“人够多的话，也许我会去。”'),
       t('“Only an idiot would go.”', '“只有傻瓜才会去。”')
-    ], 0, t('A short, calm refusal sets the boundary without insulting anyone or inviting another vote.', '简短、平静地拒绝，就能把边界说清楚，也不会侮辱他人或让别人来表决。')),
+    ], 0, t('This reply calmly says you’re staying with the group without insulting anyone.', '这句回答平静地说清楚自己会留在队伍里，也没有侮辱别人。')),
     q(t('People keep pressuring you after you say no. What is a safe next step?', '你已经拒绝了，对方还是继续施压。怎样做比较安全？'), [
       t('Keep negotiating until they agree with your decision', '一直跟他们商量，直到他们认同你的决定'),
       t('Get to a safe place if needed and tell a trusted adult promptly', '必要时先到安全的地方，尽快告诉可信任的成年人'),

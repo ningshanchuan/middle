@@ -79,8 +79,8 @@
       draft: 'The portrait was treated by conservators. They cleaned its surface.',
       instruction: bi('Start the first sentence with the conservators. Keep the second sentence in active voice, too.',
         '让修复师作第一句的主语。第二句也保留主动语态。'),
-      note: bi('Both sentences use active voice. “They” keeps the focus on the conservators.',
-        '两句都用主动语态。第二句用 They 接着讲修复师的工作。')
+      note: bi('Both sentences use active voice. “They” refers to the conservators in the first sentence.',
+        '两句都用主动语态。第二句的 They 指第一句里的修复师。')
     },
     art: {
       subject: 'This portrait',
@@ -89,8 +89,8 @@
       draft: 'Conservators treated this portrait. The headscarf looks lighter after treatment.',
       instruction: bi('Start with the portrait in passive voice. Keep the detail about the headscarf in the next sentence.',
         '用肖像作主语，把第一句改成被动句。第二句保留头巾的细节。'),
-      note: bi('The passive opening puts the portrait first. The next sentence guides visitors to a visible detail.',
-        '第一句用被动语态，从肖像说起。第二句引导观众留意看得见的变化。')
+      note: bi('The passive opening puts the portrait first. The next sentence describes the lighter headscarf.',
+        '第一句用被动语态，从肖像说起。第二句写头巾颜色变浅了。')
     }
   };
 
@@ -485,7 +485,7 @@
         'was cleaned 仍是过去时和被动语态。by 短语交代的是清洁者的身份。')
     },
     {
-      q: bi('Open a label about changes to the painting. Which line makes the painting its subject?',
+      q: bi('You are writing a label about changes to the painting. Which opening sentence uses the painting as the subject?',
         '要写一张介绍画作变化的展签，哪个开头以画作为主语？'),
       options: [bi('The team cleaned the painting.', 'The team cleaned the painting.（团队清洁了画作。）'),
         bi('The team studied the varnish.', 'The team studied the varnish.（团队研究了清漆。）'),

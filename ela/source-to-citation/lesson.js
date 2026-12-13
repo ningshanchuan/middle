@@ -26,7 +26,7 @@
       credit: T('John T. Daniels · Wikimedia Commons · Public domain', '约翰·T·丹尼尔斯 · 维基共享资源 · 公有领域'),
       alt: T('Orville Wright flies just above the sand while Wilbur runs beside the plane.', '飞机刚离开沙地，奥维尔操纵飞机，威尔伯在旁边奔跑。'),
       caption: T('Wilbur runs beside the Flyer as Orville lifts off near Kitty Hawk, North Carolina.', '在北卡罗来纳州基蒂霍克附近，奥维尔驾驶飞行者号起飞，威尔伯在旁边奔跑。'),
-      artifact: T('12 seconds. 120 feet (about 37 meters). This is the moment Orville’s flight began.', '12 秒，120 英尺（约 37 米）。照片定格了奥维尔起飞的一刻。'),
+      artifact: T('The photo shows Orville taking off. He flew 120 feet (about 37 meters) in 12 seconds.', '照片上，奥维尔刚刚起飞。他用 12 秒飞了 120 英尺（约 37 米）。'),
       record: T('Orville set up the camera. John T. Daniels released the shutter. The library preserves the glass negative.', '奥维尔架好相机，约翰·T·丹尼尔斯按下快门。玻璃底片由美国国会图书馆保存。'),
       claim: T('Wilbur runs beside the Flyer as it lifts off', '飞行者号离地时，威尔伯还在旁边奔跑'),
       follow: T('Daniels is the name to look for in Works Cited.', '在文末引用文献表中，找以 Daniels 开头的条目。'),

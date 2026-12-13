@@ -17,7 +17,7 @@ const TK = [
   { k:'medias', ico:'💥', n:o('In medias res', '从中间开始'), zh:'（语文无固定术语）',
     def:o('Latin for “in the middle of things.” The story opens with the action already underway. It may fill in earlier events later.', '拉丁语，意为“在事情进行中”。故事一开头，情节已经展开，前因可以在后文交代。'),
     ex:o('Early in Homer’s Odyssey, Odysseus is stranded on an island, years after the Trojan War. Later, he tells the story of his earlier adventures.', '荷马的《奥德赛》开篇不久便交代，特洛伊战争结束多年后，奥德修斯仍被困在一座岛上。后来，他亲口讲述了先前的历险。'),
-    eff:o('A strong hook: readers are thrown into action and keep reading to understand it.', '开头抓人：读者一下子被扔进情节里，为了弄明白而读下去。'),
+    eff:o('Readers see an event right away and can keep reading to find out how it began.', '读者一开篇就看到正在发生的事，可以接着读，弄清它的起因。'),
     mix:o('In medias res describes the opening. If the story then goes back to the beginning and tells earlier events in order, the structure can also be 倒叙.', '“从情节中间开场”说的是开头。如果接下来回到开端，按先后顺序叙述，就也可以属于倒叙。'), see:null },
   { k:'fore', ico:'🌱', n:o('Foreshadowing', '伏笔'), zh:'伏笔 · fúbǐ',
     def:o('A hint or clue early in a story about something that will happen later.', '在前文暗示后面将要发生的事情。'),
@@ -38,7 +38,7 @@ const TK = [
     def:o('Words spoken by characters. In English prose, direct speech is usually shown in quotation marks.', '人物说出来的话。在英语散文或小说里，直接引语通常放在引号内。'),
     ex:o('“I’m fine,” she said, staring at her shoes.', '“我没事。”她说，眼睛一直盯着自己的鞋。'),
     eff:o('Reveals personality and relationships, moves the plot, and speeds up the pace.', '展现性格和人物关系，推动情节，还能加快节奏。'),
-    mix:o('What a character says may not be what they feel — notice actions too.', '人物嘴上说的不一定是心里想的，还要看动作。'), see:'narrative-writing.html' },
+    mix:o('A character’s actions can tell you how they feel, even when their words suggest something else.', '人物嘴上说的不一定是心里想的，还要看动作。'), see:'narrative-writing.html' },
   { k:'char', ico:'🕵️', n:o('Characterization (STEAL)', '人物塑造（STEAL）'), zh:'外貌·语言·动作·心理·神态',
     def:o('How an author reveals a character: directly (telling) or indirectly through Speech, Thoughts, Effect on others, Actions, Looks.', '作者塑造人物的方法：直接告诉，或通过语言、心理、对他人的影响、动作、外貌间接展现。'),
     ex:o('Indirect: He counted the coins twice, then slid the biggest one back into his pocket.', '间接：他把硬币数了两遍，又把最大的那枚悄悄塞回口袋。'),
@@ -47,7 +47,7 @@ const TK = [
   { k:'pov', ico:'👁️', n:o('Point of view', '叙述视角'), zh:'第一人称、第三人称',
     def:o('The perspective a story is told from. Common choices are first person (“I”), third-person limited and third-person omniscient.', '讲故事时采用的视角。常见的有第一人称（“我”）、第三人称有限视角和第三人称全知视角。'),
     ex:o('First person: I never told anyone what I saw that night.', '第一人称：那天晚上看到的事，我从来没告诉过任何人。'),
-    eff:o('Controls what readers know — a first-person narrator can hide things, which creates suspense.', '决定读者知道多少——第一人称叙述者可以隐瞒信息，从而制造悬念。'),
+    eff:o('Point of view determines what readers know. A first-person narrator can build suspense by leaving something out.', '叙述视角决定读者知道多少。第一人称叙述者可以暂时不交代某件事，以此制造悬念。'),
     mix:o('Third person limited sees inside ONE character; omniscient sees inside many.', '第三人称有限视角只进入一个人物的内心；全知视角能进入很多人物的内心。'), see:'character-pov.html' },
   { k:'setting', ico:'🌫️', n:o('Setting & mood', '环境描写与氛围'), zh:'环境描写',
     def:o('Setting is when and where a story takes place. Describing it can create a mood, the atmosphere the reader senses.', '故事的背景包括时间和地点。环境描写能营造氛围，也就是读者从文中感受到的气氛。'),
@@ -76,7 +76,7 @@ function tkRender(){
   const href = current.see && (current.see.endsWith('.html') ? current.see : '#' + current.see);
   Lab.$('#info').innerHTML = `<h3>${esc(L(current.n))}</h3><p class="job">${esc(L(current.def))}</p><p>${esc(L(current.eff))}</p>
     <p class="mix">${esc(L(current.mix))}</p>
-    ${href ? `<a href="${href}" ${href.startsWith('#') ? '' : 'data-lab-link'}>${esc(L(o('Explore the technique', '继续探索')))}</a>` : ''}
+    ${href ? `<a href="${href}" ${href.startsWith('#') ? '' : 'data-lab-link'}>${esc(L(o('Read more about this technique', '了解这种技巧')))}</a>` : ''}
     <button class="speak" id="tkSay">${L(Lab.UI.listen)}</button><p>${esc(L(toolkitTry))}</p>`;
   Lab.translate(Lab.$('#info'));
   Lab.$('#tkSay').onclick = () => Lab.speak(toolkitSpeech(current, Lab.lang));
@@ -128,7 +128,7 @@ const ST = [
     eff:o('The memory delays the outcome. It shows how his uncle’s advice helps him regain control.', '回忆推迟了结果，也写出了叔叔的建议怎样帮他稳住船。') },
   { k:'medias', n:o('In medias res', '从中间开始'), sub:o('In medias res', 'in medias res（从中间开始）'), ord:['s3','s1','s2','s0','s4','s5','s6'],
     d:o('The danger comes first. Earlier scenes show how Ren reached this moment.', '开头就是遇险。之前发生的事随后交代。'),
-    eff:o('The action pulls readers in before they know how the race started.', '读者还不知道比赛怎样开始，就已经被卷进了情节。') },
+    eff:o('Readers see Ren struggle in the waves first. They find out how the race began in the scenes that follow.', '读者先看到阿仁在风浪中遇险，接着才读到比赛是怎么开始的。') },
   { k:'frame', n:o('Ending first', '倒叙'), sub:o('Ending first (an example of 倒叙)', '倒叙（≈ 从结局开始）'), ord:['s6','s0','s1','s2','s3','s4','s5'],
     d:o('The ribbon beside the photo opens the story. The earlier scenes then unfold in time order.', '先写照片旁的奖带，再回过头，按先后顺序讲前面的事。'),
     eff:o('Readers know Ren earned a ribbon. They read on to learn what he did to earn it.', '读者先知道阿仁得了奖带，再往下读，了解这条奖带的来历。') },
@@ -306,12 +306,12 @@ Lab.onMode(tlRender);
 const memoryRange = Lab.$('#memoryPosition');
 const memoryNotes = [
   o('The advice comes first. Readers recognize it when Ren uses it during the storm.','先交代叔叔的建议。比赛遇险时，读者认出了阿仁用的办法。'),
-  o('The advice interrupts race morning. Readers carry it with them into the race.','回忆打断了比赛当天早晨的叙述。读者带着这条建议进入比赛。'),
+  o('The memory comes during the race-morning scene. Readers know about the advice by the time the race starts.','在写比赛当天早晨时插入回忆。比赛开始前，读者就知道叔叔教过阿仁什么。'),
   o('The advice interrupts the race just after the start. The trouble is still ahead.','比赛刚开始就插入了回忆。困难还在前面。'),
   o('The advice comes at the height of danger. It explains Ren’s next move and delays the outcome.','危险最紧迫时插入回忆。它解释阿仁接下来的行动，也推迟了结果。'),
   o('Readers see Ren count first. The next scene explains where he learned it.','读者先看见阿仁数浪。下一幕才交代他从哪儿学来的。'),
   o('The memory comes after the rescue. Readers can look back on how training shaped Ren’s choice.','救援之后才写回忆。读者可以回头想想，先前的经历怎样影响了阿仁的选择。'),
-  o('The memory closes the story. Its link to the photograph gives the last scene extra meaning.','用回忆结尾。它和照片相呼应，让最后一幕有了更多含义。')
+  o('The memory comes last. It explains what the uncle in the photo taught Ren.','回忆放在最后，交代照片里的叔叔曾经教过阿仁什么。')
 ];
 function memoryRender(){
   const at = +memoryRange.value, order = ST[0].ord.slice(1);
@@ -340,10 +340,10 @@ const clueAfter = [
   o('The ending reveals the cat and kittens. The thunder makes the house feel eerie.','结局揭晓了猫和小猫。雷声让老房子显得阴森。')
 ];
 const clueWhy = [
-  o('The clean bowl suggests an unseen visitor. The cat’s return makes that early detail click.','舔干净的碗暗示有东西来过。结尾写到灰猫，前面的细节就说得通了。'),
+  o('The clean bowl suggests something has been eating from it. At the end, we learn it was the gray cat.','被舔干净的碗暗示有东西来吃过。到结尾才知道，那是灰猫。'),
   o('Small scratches suggest something moving upstairs. The ending identifies the source.','细小的抓挠声暗示楼上有东西在动。结尾交代了声音的来源。'),
   o('The torn screen gives the visitor a way in. That detail helps explain how the cat got upstairs.','破纱窗给来客留了入口。这个细节解释了猫是怎么进阁楼的。'),
-  o('The size of the tracks points to a small animal. That makes the reveal feel earned.','小小的爪印指向小动物。这样一来，结局就合乎情理了。'),
+  o('The small paw prints hint that an animal has been there. They prepare readers for the cat’s appearance.','小爪印暗示有动物来过，为后来发现灰猫作了铺垫。'),
   o('The brother mistakes mewing for a baby’s cry. The sound fits both the mystery and the reveal.','弟弟把猫叫听成了哭声。这个声音前面制造谜团，后面得到照应。'),
   o('Thunder sets the mood here. A clue goes further by pointing toward a later event.','这里的雷声用来渲染气氛。伏笔还会指向后面的情节。')
 ];
@@ -446,7 +446,7 @@ const writingModels = [
   {label:o('Model · Story continuation','示范 · 故事续写'), excerpt:o('The next morning, I heard a soft purr through the floorboards. “She’s hungry,” my brother whispered. I knelt and held out the chipped bowl. The cat’s nose brushed my fingers. My brother’s hands stopped shaking. I didn’t know then why she kept looking at the window.','第二天早上，我隔着地板听到轻轻的呼噜声。“它饿了。”弟弟小声说。我跪下，把缺了口的碗递过去。猫鼻子蹭到了我的手指。弟弟的手不抖了。那时我还不知道，它为什么总盯着窗户。'), steps:[
     [o('Viewpoint','叙述视角'),o('“I heard” keeps the original first-person narrator.','“我听到”延续了原文的第一人称。')],
     [o('Dialogue','对话'),o('The brother’s whisper shows that he is paying attention to the cat.','弟弟轻声说话，说明他在关注那只猫。')],
-    [o('Senses and action','感官与动作'),o('A purr and a touch bring the scene close. Steadier hands show the brother calming down.','呼噜声和鼻尖的触感让场景更真实。弟弟的手不抖了，说明他平静下来。')],
+    [o('Senses and action','感官与动作'),o('The purr and the cat’s nose brushing the narrator’s fingers add sound and touch. The brother’s hands stop shaking as he calms down.','猫的呼噜声和鼻尖蹭过手指的触感，让场景更具体。弟弟的手不抖了，说明他平静下来。')],
     [o('Foreshadowing','伏笔'),o('The cat’s glance sets up a later discovery at the window.','猫频频望向窗户，为后来在窗边的发现埋下伏笔。')]
   ]}
 ];
@@ -620,13 +620,13 @@ const movieCaptions = [];
         M.text(L(o('tension', '紧张感')), bx, by - H * .05, { a:'left', s:fs(H) * .9, c:M.css('--ink-2') });
         g.fillStyle = M.css('--surface-2'); g.beginPath(); g.roundRect(W * .7, H * .32, W * .2, H * .4, 14); g.fill();
         M.text(p < .92 ? '?' : '!', W * .8, H * .52, { s:H * (.14 + .02 * Math.sin(M.t * 4)), c:p < .92 ? M.css('--ink-2') : '#2f9e44' }); } },
-    { dur:9, cap:o('So for every technique, ask: what does it DO to the reader? Clear? Curious? Tense? That effect is what you explain in your answer.', '所以，遇到每一种技巧都要问：它对读者起了什么作用？清楚？好奇？紧张？答题时要解释的正是这个作用。'),
+    { dur:9, cap:o('In your answer, name the technique and explain how it affects the reader. For example, a flashback can help readers understand why a character acts.', '答题时，先说用了哪种技巧，再解释它对读者的作用。比如，插叙能帮助读者理解人物为什么这样做。'),
       draw:(g, p, W, H, M) => { M.text(L(o('Technique → effect', '技巧 → 作用')), W / 2, H * .08, { s:fs(H) * 1.15 });
         const rows = [ [o('➡️ chronological', '➡️ 顺叙'), o('clear', '清楚')], [o('⏪ flashback', '⏪ 插叙'), o('understanding', '理解人物')], [o('💥 in medias res', '💥 从中间开始'), o('hooked', '被吸引')], [o('🌱 foreshadowing', '🌱 伏笔'), o('curious', '好奇')], [o('⏳ suspense', '⏳ 悬念'), o('tense', '紧张')] ];
         rows.forEach((r, i) => { if (p < i * .16) return; const y = H * (.24 + i * .14); M.text(L(r[0]), W * .38, y, { a:'right', s:fs(H) }); M.text('→', W * .5, y, { s:fs(H) }); M.text(L(r[1]), W * .58, y, { a:'left', s:fs(H), c:M.css('--ink') }); }); } }
   ];
   movieCaptions.push(...scenes.map(scene => scene.cap));
-  LabMovie.create('#movie1', { title:o('One story, four ways to tell it', '一个故事，四种讲法'), scenes, poster:o('▶ Watch the 70-second animation', '▶ 看 70 秒动画') });
+  LabMovie.create('#movie1', { title:o('Four ways to order the same story', '一个故事的四种叙述顺序'), scenes, poster:o('▶ Watch the 70-second animation', '▶ 看 70 秒动画') });
   const canvas = Lab.$('#movie1 canvas');
   canvas.setAttribute('aria-label','Story order animation / 叙述顺序动画');
   canvas.setAttribute('aria-describedby','movieCaption');
@@ -652,7 +652,7 @@ const QUIZ = [
   { q:o('A flashback is…', '插叙（flashback）是……'), options:[o('a scene from an earlier time inserted into the present story', '插进现在故事里的一段更早时候的情节'), o('a hint about something that will happen later', '对后面情节的暗示'), o('the turning point of the story', '故事的转折点'), o('the narrator’s attitude', '叙述者的态度')], answer:0, explain:o('A flashback shows an earlier event. An inserted flashback is one way to use 插叙.', 'Flashback 回到过去，呈现先前发生的事。用回忆暂时打断主线，是插叙的一种用法。') },
   { q:o('Later, the old bridge collapses. Which earlier sentence foreshadows that event?', '后文写旧桥塌了。前面哪一句是为桥塌埋下的伏笔？'), options:[o('Nobody noticed the frayed rope holding up the old bridge.', '谁也没注意到，吊着那座旧桥的绳子已经磨破了。'), o('“Pass the salt,” Dad said.', '“把盐递给我。”爸爸说。'), o('The kitchen smelled of cinnamon.', '厨房里飘着肉桂的香味。'), o('She remembered her seventh birthday.', '她想起了自己的七岁生日。')], answer:0, explain:o('The worn rope hints that the bridge is weak and may collapse.', '磨破的绳子暗示桥已经不牢固，可能会塌。') },
   { q:o('“In medias res” means a story…', '“in medias res”指故事……'), options:[o('opens in the middle of the action', '从情节中间开场'), o('is told by an all-knowing narrator', '由全知叙述者讲述'), o('has no conflict', '没有冲突'), o('ends with a lesson', '用一个道理结尾')], answer:0, explain:o('Latin: “in the middle of things”. The writer may explain earlier events later.', '拉丁语“在事情中间”，前因可以在后文交代。') },
-  { q:o('In the flashback version of “The Island Race”, the memory of the storm comes just as Ren panics. What is the main effect?', '《绕岛赛》插叙版里，风暴的回忆恰好出现在阿仁慌乱的时候。主要作用是什么？'), options:[o('It explains how he calms down and stretches the suspense at the tensest moment.', '解释他怎样冷静下来，并在最紧张的时刻拉长悬念。'), o('It tells the reader who wins the race.', '告诉读者谁赢了比赛。'), o('It describes the setting of the bay.', '描写海湾的环境。'), o('It changes the point of view to third person.', '把叙述人称换成第三人称。')], answer:0, explain:o('Flashbacks are placed where they do the most work: here they reveal character and delay the outcome.', '插叙放在最能发挥作用的地方：这里既展现人物，又推迟了结果。') },
+  { q:o('In the flashback version of “The Island Race”, the memory of the storm comes just as Ren panics. What is the main effect?', '《绕岛赛》插叙版里，风暴的回忆恰好出现在阿仁慌乱的时候。主要作用是什么？'), options:[o('It explains how he calms down and stretches the suspense at the tensest moment.', '解释他怎样冷静下来，并在最紧张的时刻拉长悬念。'), o('It tells the reader who wins the race.', '告诉读者谁赢了比赛。'), o('It describes the setting of the bay.', '描写海湾的环境。'), o('It changes the point of view to third person.', '把叙述人称换成第三人称。')], answer:0, explain:o('The flashback shows how Ren learned to count waves and makes readers wait to see how he gets through the storm.', '插叙交代了阿仁从哪儿学会数浪。读者要接着读，才知道他怎样闯过风浪。') },
   { q:o('In 语文, 倒叙 means…', '语文里的“倒叙”是指……'), options:[o('telling the ending or a striking later moment first, then going back to the beginning', '先写结局或后面最突出的片段，再从头讲起'), o('telling every event in time order', '按时间先后讲每一件事'), o('inserting a short memory and then returning', '插进一小段回忆再回来'), o('adding a missing detail at the very end', '在最后补上一段被省略的内容')], answer:0, explain:o('Careful: 倒叙 is not the same as a flashback (插叙). The last option is 补叙.', '注意：倒叙不等于插叙（flashback）；最后一项是补叙。') },
   { q:o('The author’s or narrator’s ATTITUDE toward a subject is called…', '作者或叙述者对所写内容的“态度”叫……'), options:[o('tone', '语气'), o('mood', '氛围'), o('setting', '环境'), o('plot', '情节')], answer:0, explain:o('Tone conveys the author’s or narrator’s attitude. Mood is the atmosphere the reader senses.', '语气表现作者或叙述者的态度，氛围是读者从文中感受到的气氛。') },
   { q:o('Which word has the most NEGATIVE connotation for someone careful with money?', '形容一个花钱很小心的人，哪个词贬义最强？'), options:[o('stingy', '小气'), o('thrifty', '节俭'), o('economical', '省钱'), o('careful', '谨慎')], answer:0, explain:o('“Stingy” suggests someone is unwilling to spend or share, even when it would be reasonable to do so.', '“小气”带有贬义，暗示一个人连该花的钱也舍不得花，或不愿与人分享。') },

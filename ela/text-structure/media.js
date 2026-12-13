@@ -56,7 +56,7 @@
     ['https://www.fws.gov/locations/okefenokee-national-wildlife-refuge/about-us', o('U.S. Fish & Wildlife Service · About the swamp', '美国鱼类及野生动物管理局 · 沼泽概况'), o('The area of the swamp and how it formed.', '沼泽的面积和形成经过。')],
     ['https://pancanal.com/en/', o('Panama Canal Authority', '巴拿马运河管理局'), o('How the canal works today.', '今日运河如何运行。')],
     ['https://pancanal.com/en/american-canal-construction/', o('Panama Canal Authority · Canal construction', '巴拿马运河管理局 · 运河修建史'), o('The construction timeline and Gorgas’s campaign.', '施工时间线和戈加斯的防蚊行动。')],
-    ['https://www.readworks.org/', o('ReadWorks', 'ReadWorks 阅读平台'), o('More informational texts to explore.', '更多信息类文本。')],
+    ['https://www.readworks.org/', o('ReadWorks', 'ReadWorks 阅读平台'), o('More informational texts.', '更多信息类文本。')],
     ['https://gadoe.org/learning/english-language-arts/', o('Georgia Department of Education · ELA standards', '佐治亚州教育部 · 英语语言艺术标准'), o('Georgia’s K–12 English Language Arts standards.', '佐治亚州 K–12 英语语言艺术课程标准。')],
     ['https://v3.ykt.cbern.com.cn/65/document/030cc3fde02044ef992260b739792925/pdf.pdf#page=4', o('Grade 8 Chinese textbook · Vol. 2, Unit 2', '统编语文八年级下册 · 第二单元'), o('Explanatory texts and the order of explanation.', '事理说明文和说明顺序。')]
   ];

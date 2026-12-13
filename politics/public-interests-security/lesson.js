@@ -60,7 +60,7 @@
     },
     {
       short: text('Grain deliveries', '粮食运输'),
-      title: text('How wide is the grain disruption?', '粮食运输受影响的范围有多大？'),
+      title: text('How widespread are the disruptions to grain deliveries?', '粮食运输受影响的范围有多大？'),
       story: text('Storms interrupt major grain deliveries in several provinces. The national grain authority issues a bulletin on the supply risk.',
         '暴雨使多个省份的主要粮食运输受到影响。国家粮食主管部门发布了保供通报。'),
       message: text('The bulletin lists affected provinces, names temporary routes, and says when the next update is due.',
@@ -88,7 +88,7 @@
       },
       answer: { scope: 2, domain: 2, evidence: 0, action: 2, role: 0 },
       why: {
-        scope: text('Major supply routes across several provinces are affected. The bulletin identifies a nationwide interest in keeping grain available.', '多个省份的主要粮食运输路线受影响，保供通报涉及保障全国粮食稳定供应这一国家利益。'),
+        scope: text('Major grain routes in several provinces are affected. The bulletin is about keeping grain available nationwide, which is a national interest.', '多个省份的主要粮食运输路线受影响。保供通报说明，维持全国粮食供应是这件事涉及的国家利益。'),
         domain: text('Grain security includes keeping staple grains available when deliveries are disrupted.', '粮食安全包括在运输受阻时仍能保障口粮供应。'),
         evidence: text('A current bulletin covers multiple places. One empty shelf only shows that one shop ran out.', '最新通报涵盖多地情况。一家店的空货架只能说明这家店暂时缺货。'),
         action: text('Ordinary purchases and current updates match what the bulletin says. The bulletin gives no reason for households to stockpile.', '根据通报按需购买、关注进展即可。通报没有显示家庭需要囤积粮食。'),
@@ -256,8 +256,8 @@
         text('Who published the campaign materials and when', '宣传资料是谁在什么时候发布的'),
       ],
       answer: 3,
-      explain: text('An official source supports claims within its subject, date, and place. Check a current source responsible for the specific situation you are investigating.',
-        '官方来源也有适用的主题、时间和地点。核实具体情况时，应找主管机构发布的最新信息。'),
+      explain: text('This Beijing page confirms details about this particular campaign. Check a current source responsible for the specific situation you are investigating.',
+        '这份网页能核实北京这次宣传活动的信息。核实具体情况时，应找主管机构发布的最新信息。'),
     },
   ];
 

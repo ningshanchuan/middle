@@ -7,7 +7,7 @@
     {
       stop: pair('Before takeoff', '起飞前'),
       number: pair('1903', '1903 年'),
-      title: pair('Two kinds of preparation', '两种准备'),
+      title: pair('How were the plane and camera prepared?', '试飞前怎样准备飞机和相机？'),
       fact: pair('The Wright brothers prepared to test their Flyer near Kitty Hawk, North Carolina.', '莱特兄弟在美国北卡罗来纳州基蒂霍克附近准备试飞。'),
       nasa: {
         pick: pair('Steering and balance', '转向与平衡'),
@@ -23,8 +23,8 @@
         sentence: pair('The Library of Congress shows how Orville and John T. Daniels prepared to photograph the flight.', '美国国会图书馆介绍奥维尔和约翰·T·丹尼尔斯是怎样准备拍摄首飞的。'),
         reason: pair('The camera setup helps visitors trace how the photo was made.', '相机的摆放和使用方式，帮助访客了解照片的来历。')
       },
-      noteTitle: pair('Different details can fit together', '不同的细节可以相互补充'),
-      note: pair('One account explains how the plane was steered. The other explains how the moment was photographed. Both things can be true.', '一篇交代怎样操纵飞机，一篇交代怎样拍下起飞瞬间。这两件事可以同时成立。')
+      noteTitle: pair('Which preparations does each account describe?', '两篇资料各写了哪项准备？'),
+      note: pair('Both accounts describe the same test flight. NASA explains how the plane was steered. The Library of Congress explains how liftoff was photographed.', '两篇写的是同一次试飞。NASA 解释怎样操纵飞机，国会图书馆介绍怎样拍下起飞瞬间。')
     },
     {
       stop: pair('First flight', '首次飞行'),
@@ -45,13 +45,13 @@
         sentence: pair('The Library of Congress points out Orville at the controls and Wilbur beside the wing.', '美国国会图书馆指出，照片里奥维尔在操纵飞机，威尔伯就在机翼旁。'),
         reason: pair('Those visual clues help archive visitors read the photograph closely.', '这些画面线索帮助馆藏访客仔细读懂照片。')
       },
-      noteTitle: pair('Same numbers, different jobs', '同一组数字，两种写法'),
+      noteTitle: pair('What does each account emphasize?', '两篇资料各强调什么？'),
       note: pair('Both report 12 seconds and 120 feet. NASA says the flight “changed the world forever.” A writer’s attitude comes through in the wording, or tone. Here it sounds admiring. The Library focuses on what the camera caught.', '两篇都写了 12 秒、120 英尺。NASA 说首飞“永远改变了世界”。作者的态度会从措辞中流露出来，这就是语气。这里有赞叹之意。图书馆则聚焦镜头拍下的那一刻。')
     },
     {
       stop: pair('Four flights', '四次飞行'),
       number: pair('4 flights', '4 次飞行'),
-      title: pair('One day, four trials', '一天之内，四次试飞'),
+      title: pair('The day’s four flights', '当天的四次试飞'),
       fact: pair('The brothers made four flights that day, taking turns at the controls.', '那天兄弟俩轮流操纵飞机，共飞了四次。'),
       nasa: {
         pick: pair('The longest flight', '飞得最久的一次'),
@@ -73,14 +73,14 @@
     {
       stop: pair('Afterward', '飞行之后'),
       number: pair('1903 → 1969', '1903 → 1969'),
-      title: pair('A message home and a link to the Moon', '从报喜电报到登月纪念物'),
-      fact: pair('The plane’s flights ended that day. The story traveled much farther.', '那架飞机当天就结束了飞行，但它的故事传得更远。'),
+      title: pair('The telegram home and the Flyer pieces taken to the Moon', '发给父亲的电报和带上月球的飞机材料'),
+      fact: pair('When the flights ended that day, Orville sent his father a telegram with the news. Years later, wood and fabric from the Flyer were taken to the Moon.', '当天试飞结束后，奥维尔发电报告诉父亲试飞的消息。后来，飞机上的木料和布料被带到了月球。'),
       nasa: {
         pick: pair('A piece of the Flyer goes to the Moon', '飞机的一部分登上月球'),
-        text: pair('NASA follows the story into space. In 1969, Neil Armstrong took small pieces of wood and fabric from the Flyer to the Moon.', 'NASA 把这段历史讲到了太空。1969 年，尼尔·阿姆斯特朗把飞机上的一小块木料和一小片布料带上了月球。'),
+        text: pair('NASA notes that in 1969, Neil Armstrong took small pieces of wood and fabric from the Flyer to the Moon.', 'NASA 提到，1969 年，尼尔·阿姆斯特朗把飞机上的一小块木料和一小片布料带到了月球。'),
         focus: pair('Focus · A link between eras of flight', '侧重点 · 两个飞行时代的联系'),
         sentence: pair('NASA notes that Neil Armstrong carried pieces of the Flyer to the Moon in 1969.', 'NASA 提到，1969 年阿姆斯特朗把飞机上的木料和布料带上了月球。'),
-        reason: pair('The Moon detail links early powered flight to a later chapter in flight history.', '登月的细节把早期动力飞行与后来航天史上的一幕联系起来。')
+        reason: pair('These pieces show how the Wright brothers’ Flyer is connected to the later Apollo 11 Moon landing.', '这两样东西让读者知道，莱特兄弟的飞行器和后来登月的阿波罗 11 号有什么联系。')
       },
       library: {
         pick: pair('A telegram to their father', '发给父亲的一封电报'),
@@ -89,7 +89,7 @@
         sentence: pair('The Library of Congress follows the telegram the brothers sent to their father.', '美国国会图书馆追溯了兄弟俩发给父亲的那封电报。'),
         reason: pair('The telegram shows archive visitors how news spread and where an error entered the record.', '馆藏访客能从电报里了解消息怎样传开，错误又是从哪里进入记录的。')
       },
-      noteTitle: pair('Each writer chooses where to end', '文章在哪里收尾，也是作者的取舍'),
+      noteTitle: pair('Where does each account end?', '两篇资料分别讲到什么时候？'),
       note: pair('NASA connects the flight to the Moon. The Library’s account stays with the records from 1903. An omission is a detail a writer leaves out.', 'NASA 把首飞和登月联系起来。图书馆的文章聚焦 1903 年的记录，没有提到登月。取舍就是决定写进哪些细节、略去哪些细节。')
     }
   ];
@@ -144,7 +144,7 @@
       q: pair('Which phrase best describes NASA’s perspective?', '哪一项最能概括 NASA 的说明视角？'),
       options: [pair('How a photographer set up a camera', '摄影者怎样架好相机'), pair('A brief flight as a turning point in the history of flight', '把短短一次飞行放在整个飞行史里看作转折点'), pair('An inventory of every item in the Wright collection', '把莱特文献馆藏逐件列成清单'), pair('A set of directions for sending telegrams', '介绍发电报的步骤')],
       answer: 1,
-      explain: pair('NASA connects the flight to later aviation and spaceflight. That angle gives the shared event its wider historical meaning.', 'NASA 把首飞与后来的航空和航天联系起来。从这个角度看，首飞有了更长远的历史意义。')
+      explain: pair('NASA describes the first flight as a breakthrough in controlled, powered flight. It also notes that Armstrong later took pieces of the plane to the Moon.', 'NASA 把首飞写成可控动力飞行的突破，还提到阿姆斯特朗后来把飞机的材料带上了月球。')
     },
     {
       q: pair('Why does the Library’s account describe the camera setup?', '国会图书馆为什么介绍相机是怎样架起来的？'),

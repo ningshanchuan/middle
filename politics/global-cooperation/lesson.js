@@ -38,12 +38,12 @@
   const rounds = [
     {
       title: pair('Round 1 · Pool the resources', '第一轮：凑齐资金'),
-      brief: pair('Follow the river from the headwaters to the delta. To pass, the draft must be affordable and all four delegations must agree. Amounts are in fictional credits.', '从河源一路看向三角洲。协议要通过，既要有足够资金，也要四方一致同意。金额以模拟资金单位计算。'),
+      brief: pair('All four delegations, from the headwaters to the delta, must agree, and their pledges must cover the cost. Amounts are in fictional credits.', '从河源到三角洲，四国的代表团都要同意，出资也要够用，草案才能通过。金额以模拟资金单位计算。'),
       caps: [3, 3, 4, 2]
     },
     {
       title: pair('Round 2 · An emergency budget cut', '第二轮：预算临时缩减'),
-      brief: pair('A flood forces Plain Country to spend on bridge repairs. Its pledge limit falls from 4 to 2 credits. Your previous draft is still on the table. Keep what works and amend what no longer fits.', '一场洪水迫使平原国拨款修桥，出资上限从 4 个单位降到 2 个单位。上一轮草案仍在桌上。保留可行的条款，修改超出预算的部分。'),
+      brief: pair('A flood forces Plain Country to spend on bridge repairs. Its pledge limit falls from 4 to 2 credits. Review your previous draft and revise any clauses that no longer fit the budget.', '一场洪水迫使平原国拨款修桥，出资上限从 4 个单位降到 2 个单位。检查上一轮草案，修改不符合新预算的条款。'),
       caps: [3, 3, 2, 2]
     }
   ];
@@ -325,11 +325,11 @@
     question(pair('Which evidence best shows whether residents gained safely managed drinking water service?', '哪项证据最能说明居民是否获得了安全管理的饮用水服务？'),
       pair('The share of residents meeting the same safe-service standard before and after the project, broken down by area.', '按地区比较项目实施前后达到同一安全服务标准的居民比例。'),
       [pair('The number of times delegates met.', '代表团开会的次数。'), pair('The number of pages in the agreement.', '协议的页数。'), pair('The number of pipes purchased, regardless of how they work.', '购入的水管数量，不管使用效果如何。')],
-      pair('The share measures the intended result, and the breakdown shows whether improvement reached different communities.', '居民比例反映了想实现的结果，分地区统计还能看出改善是否惠及不同社区。')),
+      pair('Check whether the share of residents whose water service meets the standard went up. Separate figures for towns and villages show which places saw improvements.', '看达标居民的比例有没有上升，就知道供水是否改善。把城镇和村庄分开统计，还能看出哪些地方有改善。')),
     question(pair('Why might the four river countries require everyone to agree in this simulation?', '在模拟中，四个国家为什么可能采用一致同意的规则？'),
       pair('Each country must carry out part of the deal, so the rule gives each a chance to raise an unmet need.', '每个国家都要履行一部分承诺，这项规则使各方都能提出尚未得到解决的需要。'),
       [pair('It guarantees that the agreement will work in practice.', '它保证协议在现实中一定能奏效。'), pair('It makes a cost estimate unnecessary.', '有了它就不用估算费用。'), pair('It is the required rule for every United Nations decision.', '联合国所有决定都必须采用这项规则。')],
-      pair('Unanimous consent can surface concerns before commitments are made. Agencies still need to fund, carry out and monitor the agreement.', '一致同意有助于在作出承诺前发现问题。协议通过后，有关机构还要筹资、落实并监督进展。'))
+      pair('Each country can say what it still needs before agreeing to the draft. After approval, agencies still need to fund the work, carry it out, and check progress.', '每个国家都可以在同意之前说清自己有哪些需要还没得到满足。协议通过后，有关机构还要筹资、落实并监督进展。'))
   ];
 
   const quiz = $('#knowledge-check');

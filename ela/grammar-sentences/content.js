@@ -28,8 +28,8 @@ const DET = [
   { a:'splice', en:'The bus was late, we missed the first bell.', fix:'The bus was late; we missed the first bell.', why:bilingual('Two independent clauses joined only by a comma.', '两个独立分句只用逗号连接。') },
   { a:'complete', en:'We missed the first bell because the bus was late.', fix:'', why:bilingual('One independent clause + one dependent clause: a correct complex sentence.', '一个独立分句 + 一个从句：正确的复合句。') },
   { a:'fragment', en:'Running down the hallway with my backpack open.', fix:'I was running down the hallway with my backpack open.', why:bilingual('In formal writing, this group needs a subject and a finite verb.', '在正式写作中，这里需要补上主语和谓语。') },
-  { a:'runon', en:'I love tacos I could eat them every day.', fix:'I love tacos. I could eat them every day.', why:bilingual('Two complete thoughts jammed together.', '两个完整的意思挤在了一起。') },
-  { a:'splice', en:'I love tacos, I could eat them every day.', fix:'I love tacos, and I could eat them every day.', why:bilingual('A comma can’t hold two sentences together by itself.', '逗号自己连不住两个句子。') },
+  { a:'runon', en:'I love tacos I could eat them every day.', fix:'I love tacos. I could eat them every day.', why:bilingual('Two independent clauses run together without punctuation or a conjunction.', '两个独立分句直接连写，中间没用标点或连词。') },
+  { a:'splice', en:'I love tacos, I could eat them every day.', fix:'I love tacos, and I could eat them every day.', why:bilingual('A comma alone cannot join two independent clauses.', '不能只用逗号连接两个独立分句。') },
   { a:'fragment', en:'Although I studied for hours.', fix:'Although I studied for hours, the test was still hard.', why:bilingual('“Although” makes this clause dependent. Add an independent clause to finish the thought.', 'although 引导从句。加上一个独立分句，意思才完整。') },
   { a:'complete', en:'Stop!', fix:'', why:bilingual('A command: the subject “you” is understood. One word, complete sentence!', '祈使句：省略了主语 you。一个词也是完整的句子！') },
   { a:'fragment', en:'The puppy that lives next door.', fix:'The puppy that lives next door chewed my shoe.', why:bilingual('A subject with a describing clause, but no main verb for “puppy”.', '有主语和修饰它的从句，但 puppy 没有谓语动词。') }

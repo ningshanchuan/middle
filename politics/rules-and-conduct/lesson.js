@@ -11,7 +11,7 @@
   const scenes = [
     {
       tab: pair('Queue', '借阅队伍'),
-      title: pair('One line, a clear aisle', '队伍有序，过道畅通'),
+      title: pair('Where should the checkout line go?', '借书的队伍排在哪里？'),
       story: pair('Five visitors are waiting to check out books. Another reader needs to get past them.', '五位读者正在排队借书。还有一位读者要从这里经过。'),
       control: pair('Guide the checkout line', '调整借阅队伍'),
       settings: [pair('No markings', '不设标识'), pair('Desk sign', '服务台提示牌'), pair('Marked lane', '地面排队线')],
@@ -19,7 +19,7 @@
       labels: [pair('Checkout', '借阅台'), pair('Bookshelves', '书架'), pair('Walkway', '过道')],
       caption: pair('Follow the wheelchair user along the dashed walkway.', '沿虚线过道，留意使用轮椅的读者怎样通行。'),
       model: pair('Mark one place to join the line, beside the aisle. Five readers can wait in order. The sixth can pass without waiting to borrow a book.', '把排队起点标在过道旁。五位借书的读者能按顺序等候。第六位读者可以直接通过。'),
-      transfer: pair('This is social order: people know what to expect and can share a space. School lunch lines work the same way.', '这就是社会秩序：大家知道该怎么做，就能共同使用一个空间。学校食堂排队也是一样。'),
+      transfer: pair('A school cafeteria can mark its lunch line the same way so students can wait for food and others can walk past.', '学校食堂也可以标出排队的位置，让买饭的人有地方等候，其他人能从一旁走过。'),
       order: [0, 2, 1],
       options: [
         choice(pair('Serve whoever reaches the desk first.', '谁先挤到服务台，就先给谁办理。'), pair('Readers crowd the desk. Turns are unclear and the aisle stays blocked.', '读者挤到服务台前。排队的先后不清楚，过道也还是堵着。'), [0, 0, 0]),
@@ -29,7 +29,7 @@
     },
     {
       tab: pair('Study spaces', '阅读区'),
-      title: pair('One room, two kinds of work', '同一个大厅，两种学习需要'),
+      title: pair('Where can groups talk?', '小组可以在哪里讨论？'),
       story: pair('A reader opens a book. At the next table, three visitors discuss a project.', '一位读者翻开书。隔壁桌的三位读者正在讨论项目。'),
       control: pair('Set up the study rooms', '调整学习空间'),
       settings: [pair('Shared room', '共用大厅'), pair('Silent floor', '全层安静'), pair('Separate spaces', '分开使用')],
@@ -37,7 +37,7 @@
       labels: [pair('Help desk', '服务台'), pair('Reading table', '阅读桌'), pair('Side room', '小房间')],
       caption: pair('Watch the group and see how far its conversation carries.', '留意讨论小组的位置，再看声音传到了哪里。'),
       model: pair('Keep the reading table quiet. Give the three project partners the small room. Each activity now has a place.', '让阅读桌旁保持安静，再把小房间留给三位讨论者。两种学习活动就都有了合适的空间。'),
-      transfer: pair('A rule works better when the space supports it. CSUN’s library also separates quiet and collaborative study areas.', '空间安排能帮助大家遵守规则。加州州立大学北岭分校图书馆也把安静自习区与合作学习区分开。'),
+      transfer: pair('The library at California State University, Northridge, also has separate areas for quiet study and group work.', '加州州立大学北岭分校图书馆也把安静自习区与小组学习区分开。'),
       order: [1, 0, 2],
       options: [
         choice(pair('Require silence everywhere.', '全馆一律禁止交谈。'), pair('Readers get quiet. Group work and conversations with helpers need a place, too.', '阅读环境安静了。小组合作和与协助者交流的读者也需要合适的空间。'), [2, 0, 1]),
@@ -67,13 +67,13 @@
       tab: pair('Lost wallet', '失物'),
       title: pair('A wallet on a chair', '椅子上落了一个钱包'),
       story: pair('At 3 p.m., a reader finds a wallet on a chair beside the shelves.', '下午 3 点，一位读者在书架旁的椅子上发现了一个钱包。'),
-      control: pair('Set the wallet’s route', '调整钱包的去向'),
+      control: pair('What should the finder do with the wallet?', '怎么处理捡到的钱包？'),
       settings: [pair('Chair', '留在椅子上'), pair('Public post', '发到网上'), pair('Help desk', '交到服务台')],
       hint: pair('Slide the wallet between the chair and the desk.', '移动滑块，看看钱包在椅子和服务台之间的不同去向。'),
       labels: [pair('Lost and found', '失物招领'), pair('Chair by shelves', '书架旁的椅子'), pair('Public post', '公开发帖')],
       caption: pair('Watch where the wallet goes and whether staff can log it.', '留意钱包去了哪里，以及工作人员能不能登记。'),
       model: pair('Tell staff you found it by the shelves at 3 p.m. They can log it and check a claim privately.', '告诉工作人员，下午 3 点在书架旁捡到钱包。工作人员可以登记，再私下核实认领信息。'),
-      transfer: pair('Telling the truth shows integrity. Keeping card details private helps staff tell a real claim from a false one.', '如实说明体现诚信。保护证件信息，也有助于工作人员识别冒领。'),
+      transfer: pair('Tell staff exactly how you found the wallet. Keep card details private so staff can use them to spot a false claim.', '如实告诉工作人员捡到钱包的经过，把证件上的信息留给工作人员核实，免得有人冒领。'),
       order: [1, 0, 2],
       options: [
         choice(pair('Post a photo of the wallet’s contents.', '拍下钱包里的物品并发到网上。'), pair('A photo can expose personal details and help someone make a false claim.', '照片可能泄露个人信息，给别人冒领的机会。'), [0, 0, 0]),
@@ -83,7 +83,7 @@
     },
     {
       tab: pair('Dispute', '争执'),
-      title: pair('Two readers, one turn', '两位读者争同一个位置'),
+      title: pair('Whose turn is it to check out books?', '该轮到谁借书？'),
       story: pair('Two readers claim the next turn. You missed who arrived first.', '两位读者都说该轮到自己。你看见他们站在队伍旁，但没看见谁先到。'),
       control: pair('Handle the dispute', '调整争执的处理方式'),
       settings: [pair('Louder voice', '声音大者先办'), pair('Guess as fact', '把猜测当事实'), pair('Hear both sides', '听取双方说法')],
@@ -91,7 +91,7 @@
       labels: [pair('Staff desk', '服务台'), pair('Waiting area', '等候区'), pair('Checkout line', '借阅队伍')],
       caption: pair('Watch who staff hear from before deciding whose turn it is.', '留意工作人员在判断先后顺序之前听取了谁的说法。'),
       model: pair('Report who you saw and where. Say what you missed. Staff hear both visitors, then use the same rule for each.', '说清看见了谁、在哪里看见的，再说明自己没看到什么。工作人员听取双方的说法，再按同一规则处理。'),
-      transfer: pair('A fair process checks evidence before deciding. When you feel unsafe, go to a staffed area for help.', '公平的程序先核实情况，再作判断。感到不安全时，到有工作人员的地方求助。'),
+      transfer: pair('Staff check who arrived first before deciding whose turn it is. When you feel unsafe, go to a staffed area for help.', '工作人员核实谁先到，再决定该轮到谁。感到不安全时，到有工作人员的地方求助。'),
       order: [1, 2, 0],
       options: [
         choice(pair('Report what you saw. Staff hear both sides.', '如实说明亲眼所见。工作人员听取双方说法。'), pair('Staff check the facts and apply the same procedure to both visitors.', '工作人员核实情况，按同一流程对待双方。'), [2, 2, 2]),

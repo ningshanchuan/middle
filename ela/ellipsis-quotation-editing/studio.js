@@ -40,7 +40,7 @@
     readerFull: bi('What the source says', '原话的意思'), readerChanged: bi('The condition is missing', '限制条件被删去了'),
     readerSame: bi('The condition stays', '限制条件保留了'),
     readerBroken: bi('The main action is missing', '主要动作被删去了'),
-    broken: bi('Phrase 3 tells what happens. Slide the cut away from it to restore the sentence.', '第 3 段说明发生了什么。移开滑块，把这段文字放回去。'),
+    broken: bi('Phrase 3 tells what happens. Move the sliders so phrase 3 is no longer selected.', '第 3 段说明发生了什么。调整滑块，把第 3 段移出删节范围。'),
     brokenBoth: bi('The main action and the condition are missing. Narrow the cut to the background detail.', '主要动作和限制条件都被删去了。试着缩小范围，只删去背景细节。'),
     closeDots: bi('Show the shortened quote', '显示删节后的引文'), openDots: bi('Restore the words', '还原删节'),
     noSelection: bi('No cut', '未删节'), trail: bi('I thought the first flower might be blue . . .', '我还以为第一朵花会是蓝色的……'),
@@ -363,7 +363,7 @@
     {
       q: bi('Source: “The north path, beside the duck pond, is open only on weekends.” Which edit keeps the original claim?', '原文：“北边的小路（就在鸭池旁）只在周末开放。”哪段删节保留了原意？'),
       options: [bi('“The north path . . . is open only on weekends.”', '“北边的小路……只在周末开放。”'), bi('“The north path . . . is open.”', '“北边的小路……开放。”'), bi('“The north path . . . on weekends.”', '“北边的小路……周末。”'), bi('“The north path is open every day.”', '“北边的小路每天开放。”')],
-      answer: 0, explain: bi('The pond is a location detail. Keeping “only on weekends” preserves the opening schedule.', '鸭池是地点细节。保留“只在周末”，就保留了小路开放时间的限制。')
+      answer: 0, explain: bi('The pond tells readers where the path is. Keeping “only on weekends” preserves the opening schedule.', '鸭池说明小路的位置。保留“只在周末”，就保留了小路开放时间的限制。')
     },
     {
       q: bi('Source: “The club will show the film outdoors only if the sky clears.” Which words protect the original meaning?', '原文：“只有天气转晴，社团才会在户外放电影。”哪些词语交代了必须保留的限制？'),
@@ -383,7 +383,7 @@
     {
       q: bi('The source says “Six lamps worked in our one-hour indoor test.” The article quotes “Six lamps worked.” What should it add?', '原文：“有六盏灯在一小时的室内测试中正常工作。”报道只写“有六盏灯……正常工作”。应补回什么？'),
       options: [bi('The lamps worked in a one-hour indoor test.', '这是一小时的室内测试结果。'), bi('The lamps work anywhere for any length of time.', '这些灯在任何地方都可以一直使用。'), bi('The lamps never work outdoors.', '这些灯在室外都不能使用。'), bi('The lamps are new.', '这些灯是新的。')],
-      answer: 0, explain: bi('Test length and setting limit the claim. Restore them before readers assume it applies everywhere.', '测试时长和地点限定了结论的适用范围。补回这些信息，读者就不会把结果想得太宽。')
+      answer: 0, explain: bi('Restore the test length and setting so readers know the lamps worked indoors for one hour.', '补回测试时间和地点，读者才知道这些灯是在一小时的室内测试中正常工作的。')
     },
     {
       q: bi('Which sign marks an omission in a Chinese quotation?', '中文引文里，哪个符号可以标出删节？'),

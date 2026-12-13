@@ -300,7 +300,7 @@
       title:pair('2 · Offer a choice','2 · 选活动'),
       options:[
         [draft,'You can either draw a fish or folding a boat.','你可以画鱼，或者折船。',
-          pair('Try “You can folding a boat.” Hear the snag? After “can,” use the base form “fold.”','把 You can 接到后半句前，读起来就别扭了。can 后要用动词原形 fold。')],
+          pair('Read “You can folding a boat.” After “can,” use the base form “fold.”','把 You can 接到后半句前，读一读。can 后要用动词原形 fold。')],
         [pair('Pair “draw” and “fold”','并列 draw 和 fold'),sentence(captions[0]),captions[0].gloss,
           pair('“Draw” and “fold” both fit after “can.” The visitor can still make a paper boat.','draw 和 fold 都能接在 can 后。参观者仍然可以折纸船。')],
         [pair('Share “draw”','共用 draw'),sentence(captions[1]),captions[1].gloss,
@@ -323,7 +323,7 @@
     pair('Read the draft aloud. Try a different wording on each line.','读一读初稿。试着逐句换个说法。'),
     pair('Some lines still use the draft wording. Read each group with its opening.','还有句子沿用了初稿。把每组词接在共同的开头后读一遍。'),
     pair('The forms match. Compare the activities and supplies with the ticket.','形式已经平行了。再对照体验票，核对活动和材料。'),
-    pair('Ready for visitors! All three lines flow and match the ticket.','可以给参观者听了！三句话都通顺，也符合票上的说明。')
+    pair('All three sentences use parallel structure and match the ticket.','三句话都用了平行结构，也符合票上的说明。')
   ];
   const picks = [0,0,0];
   const paragraph = (indices,part) => rows.map((row,i) => row.options[indices[i]][part]).join(part===1?' ':'');

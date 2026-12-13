@@ -70,7 +70,7 @@
         pair("Online forms automatically pick people at random.", "网上报名表会自动抽签。")
       ],
       answer: 1,
-      explain: pair("Giving everyone the same form can still leave an access barrier. A paper option with the same deadline gives more people a chance to apply.", "用同一种表格仍可能造成报名障碍。提供纸质表格，使用相同的截止时间，可以让更多人有机会报名。")
+      explain: pair("With online-only sign-up, people without internet access can’t submit a form. Accepting paper forms by the same deadline lets more people apply.", "只接受网上报名时，上不了网的人就交不了表。在同一个截止时间前也收纸质表格，可以让更多人报名。")
     },
     {
       q: pair("Chen receives a place and the only way into the room is by stairs. What would let Chen use the place?", "小陈拿到了名额，活动室却只能走楼梯到达。怎样才能让小陈参加？"),
@@ -80,7 +80,7 @@
         pair("Hold another draw with the same applicants.", "让同一批申请者再抽一次签。")
       ],
       answer: 1,
-      explain: pair("The barrier is the route. Moving the event removes the stairs barrier so the offer can actually be used.", "障碍出在通道上。更换场地消除了楼梯带来的障碍，小陈才能真正使用这个名额。")
+      explain: pair("Chen already has a place. Moving the workshop to a room with a step-free route lets Chen take part.", "小陈已经有名额。把活动移到有无台阶通道的活动室，小陈就能参加。")
     },
     {
       q: pair("The group wants everyone who can apply to have the same chance at a place. Which rule fits that goal?", "组织者希望凡是能报名的人都有同样的机会获得名额。哪种规则符合这个目的？"),
@@ -130,7 +130,7 @@
         pair("Give any open place to whoever is friends with an organizer.", "把空出的名额给和负责人关系好的人。")
       ],
       answer: 0,
-      explain: pair("A fair process can still have a capacity limit. A waitlist gives a clear rule for open places, and listening helps improve the next event.", "公平的程序也会遇到名额限制。候补顺序让递补有据可依，听取大家的意见有助于改进下次活动。")
+      explain: pair("With only three places, two people have to wait. If a place opens, offer it in the announced waitlist order. Ask people what could work better next time.", "只有三个名额，就会有两人候补。有空位时按公布的顺序递补，再问问大家下次可以怎么改。")
     }
   ];
 

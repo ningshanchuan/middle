@@ -34,15 +34,15 @@
   const modelOrder = ['focus', 'fill', 'fall', 'close'];
   const evidence = {
     rim: { body: pair('A rock rim sits between the dip and the open sea.', '岩坎隔在凹处和外海之间。'),
-      note: pair('The rim detail draws attention to the barrier that traps seawater.', '岩坎这条细节，让读者留意挡住海水的那道坎。') },
+      note: pair('The rock rim shows what keeps seawater in the dip.', '岩坎挡住海水，海水才留在凹处。') },
     cover: { body: pair('At high tide, the sea can cover the rocky shore.', '高潮时，海水可以淹没这片岩岸。'),
       note: pair('The high-tide detail helps readers picture where the seawater comes from.', '高潮这条细节，能帮读者想象凹处的海水从哪儿来。') },
     dip: { body: pair('Water can remain in low spots after the tide retreats.', '潮水退去后，低洼处仍能存住水。'),
-      note: pair('The low spots connect the shape of the shore to the water left behind.', '低洼处这条细节，把岩岸的形状和留下的水联系起来。') },
+      note: pair('This detail helps explain where water stays after the tide goes out.', '这条事实说明退潮后海水留在什么地方。') },
     crabs: { body: pair('Small crabs live in some Florida Keys tidepools.', '佛罗里达群岛的一些潮池里生活着小蟹。'),
       note: pair('The crabs shift attention from how the pool forms to what lives there.', '小蟹这条细节，把关注点从潮池怎样形成转向了池中生物。') },
     moon: { body: pair('The Moon helps cause ocean tides.', '月球是引起海洋潮汐的因素之一。'),
-      note: pair('The Moon opens a bigger topic: what makes the sea rise and fall.', '月球这条细节，引出了另一个话题：海水为什么涨落。') }
+      note: pair('Save the Moon fact for an explanation of why tides rise and fall.', '把这条关于月球的事实留给解释潮汐成因的展签。') }
   };
   const glassStages = [
     { title: pair('Water vapor', '水蒸气'),
@@ -66,7 +66,7 @@
     { action: pair('Describe the change precisely', '准确写出变化'), lens: 2,
       before: pair('Amazing beads magically appear!', '神奇的水珠突然冒了出来！'),
       after: pair('When the air cools enough, some vapor condenses, or becomes liquid, on the glass.', '空气冷到一定程度时，部分水蒸气凝结，在杯壁上变成液态水滴。'),
-      clear: pair('The label names the change and defines condensation in context.', '展签写出了变化，也顺势解释了什么是凝结。'),
+      clear: pair('The label explains condensation by saying that water vapor becomes liquid.', '展签说明水蒸气变成液态水的过程叫凝结。'),
       unclear: pair('“Magically” gives the writer’s reaction. A visitor still needs to know what changed.', '“神奇”写的是感受。访客还想知道发生了什么变化。') }
   ];
   const compareCaptions = [
@@ -524,7 +524,7 @@
         pair('Air near the mirror cools enough for some water vapor to condense into droplets.', '镜面附近的空气冷却到一定程度，部分水蒸气便凝结成小水滴。'),
         pair('Foggy mirrors look mysterious.', '起雾的镜子看起来很神秘。')],
       answer: 1, explain: pair('This explains the missing step. Cooling allows water vapor to become the droplets that fog the mirror.', '这条细节补上了缺失的步骤。空气降温，水蒸气才凝结成让镜面起雾的水滴。') },
-    { q: pair('Which ending gives a foggy-mirror label a sense of closure?', '哪句结尾能让起雾镜面的展签收束得更完整？'),
+    { q: pair('Which ending returns to the reason the mirror looks foggy?', '哪句结尾再次点明了镜子起雾的原因？'),
       options: [pair('People also use mirrors to decorate rooms.', '人们也会用镜子装饰房间。'),
         pair('Water can also fall as rain.', '水也会以雨的形式落下。'),
         pair('That layer of tiny drops is what makes the mirror look foggy.', '正是这一层细小水滴，让镜面显得雾蒙蒙的。')],

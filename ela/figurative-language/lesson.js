@@ -199,7 +199,7 @@
     o('A metaphor brings the new image directly into the line.', '暗喻把借来的形象直接写进句子。'),
     o('Personification gives the subject a human action or feeling.', '拟人给非人的事物加上人的动作或感情。'),
   ];
-  const actionLink = o('A human action shapes the mood.', '人的动作给场景添上了情绪。');
+  const actionLink = o('The line suggests a feeling through a human action.', '诗句用人的动作表现一种情绪。');
   function compose(subject, image, device, lang) {
     if (device === 2) return subject.p[lang];
     const comparing = device === 0;
@@ -255,7 +255,7 @@
   });
 
   const senses = [
-    { name:o('Sight', '视觉'), line:o('Yellow leaves lit up both paths.', '金黄的叶子映亮了两条小路。'), why:o('“Yellow” gives the scene a color. “Lit up” makes the leaves seem to glow.', '“金黄”写颜色。“映亮”让树叶仿佛在发光。') },
+    { name:o('Sight', '视觉'), line:o('Yellow leaves lit up both paths.', '金黄的叶子映亮了两条小路。'), why:o('“Yellow” names the color. “Lit up” suggests the leaves are bright enough to light the paths.', '“金黄”写颜色。“映亮”写树叶亮得像是照亮了小路。') },
     { name:o('Sound', '听觉'), line:o('Dry leaves crackled under my boots.', '干叶在靴底咔嚓作响。'), why:o('“Crackled” lets us hear the leaves give way under each step.', '“咔嚓”让人听见干叶在脚下碎裂。') },
     { name:o('Touch', '触觉'), line:o('Cold air stung my cheeks.', '冷风刮得脸颊发疼。'), why:o('“Stung” gives the cold a sharp, prickling feeling.', '“发疼”写出了冷风刮在脸上的刺痛感。') },
     { name:o('Smell', '嗅觉'), line:o('The wet leaves smelled of damp earth.', '湿叶散发着潮湿的泥土气息。'), why:o('“Damp earth” recalls the smell of the ground after rain.', '“潮湿的泥土”让人想起雨后地面的气味。') },

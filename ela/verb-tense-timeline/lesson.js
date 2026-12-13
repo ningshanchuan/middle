@@ -28,7 +28,7 @@
     },
     {
       date: pair('December 17, 1903 · Afternoon', '1903年12月17日 · 下午'),
-      title: pair('News travels home', '把好消息发回家'),
+      title: pair('A telegram to their father', '给父亲的电报'),
       detail: pair('The telegram to their father reported four successful flights.', '他们发电报告诉父亲，当天一共成功飞行了四次。'),
       alt: pair('A telegram signed Orville Wright reporting four flights', '一封署名奥维尔·莱特、报告四次飞行的电报'),
       captions: [
@@ -141,7 +141,7 @@
       q: pair('“Last night, Imani opened her notebook. She sketched a kite.” What anchors the main time?', '<span lang="en">“Last night, Imani opened her notebook. She sketched a kite.”</span> 昨晚，伊玛尼打开笔记本，画了一只风筝。哪个英语词组确定了这段话的主要时间？'),
       options: [pair('Last night', 'Last night（昨晚）'), pair('Her notebook', 'Her notebook（她的笔记本）'), pair('A kite', 'A kite（一只风筝）')],
       answer: 0,
-      explain: pair('“Last night” puts both actions in the past. Opened and sketched follow that anchor.', 'last night 把两个动作都放在过去。opened 和 sketched 都与这个时间基点一致。')
+      explain: pair('“Last night” tells you when both actions happened. Opened and sketched are both in the simple past.', 'last night 说明两个动作都发生在昨晚。opened 和 sketched 都用一般过去时。')
     },
     {
       q: pair('“Ari painted the wings on Monday. On Tuesday, he flew the glider.” Which action happened first?', '<span lang="en">“Ari painted the wings on Monday. On Tuesday, he flew the glider.”</span> 阿里周一给机翼上色。周二，他放飞了滑翔机。哪个动作先发生？'),
@@ -159,7 +159,7 @@
       q: pair('“Yesterday, Jo walked to the field and sees a kite land.” Which edit keeps the main time steady?', '<span lang="en">“Yesterday, Jo walked to the field and sees a kite land.”</span> 昨天，乔走到空地，看到一只风筝落下。怎样修改英文句子才能保持叙事时态一致？'),
       options: [pair('Change sees to saw.', '把 sees 改成 saw。'), pair('Change walked to walks.', '把 walked 改成 walks。'), pair('Change sees to will see.', '把 sees 改成 will see。')],
       answer: 0,
-      explain: pair('“Yesterday” anchors the sentence. Jo saw the kite on the same past trip to the field.', 'yesterday 把句子放在过去。走到空地和看到风筝都发生在昨天。')
+      explain: pair('“Yesterday” tells you when both actions happened. Jo went to the field and saw the kite that day.', 'yesterday 说明两个动作都发生在昨天。乔昨天走到空地，也是在昨天看到风筝落下的。')
     },
     {
       q: pair('“Mei looked up and shouted, ‘The kite is falling!’” Why does “is falling” fit here?', '<span lang="en">“Mei looked up and shouted, ‘The kite is falling!’”</span> 小梅抬头喊道：“风筝在往下掉！”为什么这里用 is falling 合适？'),
@@ -191,7 +191,7 @@
       q: pair('“Lina packed the glider on Friday. She had built it a week earlier. Then she carried it to the field.” Why keep “had built”?', '<span lang="en">“Lina packed the glider on Friday. She had built it a week earlier. Then she carried it to the field.”</span> 周五，莉娜收好滑翔机。一周前，她就做好了它。随后，她带着滑翔机去了空地。为什么保留 had built？'),
       options: [pair('It puts the building after the trip to the field.', '它说明制作发生在去空地之后。'), pair('It places the building before the main past events.', '它说明制作发生在主要的过去事件之前。'), pair('It shows what Lina says in a quote.', '它表示莉娜在引语里说的话。')],
       answer: 1,
-      explain: pair('“A week earlier” and “had built” signal a flashback. Then carried brings the reader back to the main timeline.', 'a week earlier 和 had built 提示这里是插叙。随后，carried 把读者带回主要时间线。')
+      explain: pair('“A week earlier” and “had built” signal a flashback. Carried describes what Lina did next on Friday.', 'a week earlier 和 had built 提示这里是插叙。carried 接着写莉娜周五做的事。')
     }
   ];
 

@@ -6,14 +6,14 @@ const pair = (en,zh) => { const words = {en,zh}; texts.push(words); return words
 const put = (id, words) => { $(id).textContent = Lab.L(words); };
 const stages = [
   [pair('Outside · 101.9 cm tall','外壁 · 通高 101.9 厘米'),
-   pair('Light catches a pair of eyes','光落在一双兽眼上'),
+   pair('The animal face below the rim','鼎口下方的兽面纹'),
    pair('Look below the rim. A ridge divides a raised animal face. Slide inward to find writing on the other side.',
         '看鼎口下方。一道凸棱把兽面分成两半。滑动滑块，看看内壁上的字。')],
   [pair('Inside · 19 columns','内壁 · 19 行'),
    pair('Start on the right','从最右边读起'),
    pair('The frame surrounds three signs in the first column. Follow them downward. The top one, 王, has a broad base.',
         '亮框圈出了第一行里的三个字。从上往下看，最上面的“王”字，底下一横很厚。')],
-  [pair('Three signs · One speaker','三个字 · 一位说话人'),
+  [pair('Opening words · 王若曰','开头三字 · 王若曰'),
    pair('King Kang speaks to Yu','周康王对盂说话'),
    pair('The three signs now run across. They introduce a royal speech. The king gives Yu duties and reminds him to carry them out.',
         '这里把三个字横排。“王若曰”引出了王的话。康王任命盂，还叮嘱他尽职。')]
@@ -42,8 +42,8 @@ const passages = [
     key:pair('14 · Gifts','第 14 行 · 赏赐'),
     column:pair('Column 14 · Part of the gift list','第 14 行 · 赏赐清单节选'),
     line:pair('车马 · A chariot and horses','车马 · 赏给盂的车和马'),
-    gloss:pair('The king lists gifts, including a chariot and horses. These are things Yu receives. Compare the very different wording of the warning in column 18.',
-               '王列出了赏赐，其中有车和马。这是盂得到的东西。再对照第 18 行，听听王叮嘱盂时的语气。'),
+    gloss:pair('The king’s gifts to Yu include a chariot and horses. Compare the gift list with the king’s warning in column 18.',
+               '王赏给盂的东西有车和马。把赏赐清单和第 18 行中王告诫盂的话对照着读。'),
     record:pair('Column 14 lists a chariot and horses among the king’s gifts to Yu.','第 14 行写到，周王赏给盂车马。'),
     ideas:[pair('A royal appointment could come with valuable gifts.','这说明王在任命贵族时，也可能赐给他们贵重物品。'),
            pair('Listing the gifts suggests Yu wanted the king’s favor remembered.','盂把赏赐一一记下，可能想让后人记住王的恩惠。')]
@@ -66,10 +66,10 @@ const passages = [
     key:pair('19 · Memory','第 19 行 · 纪念'),
     column:pair('Column 19 · The dedication','第 19 行 · 作器之辞'),
     line:pair('用作祖南公宝鼎 · A ding for Nangong','用作祖南公宝鼎 · 为祖先南公作鼎'),
-    gloss:pair('Here the account turns to Yu’s response. He honors his ancestor Nangong by having this ding made. The same Yu who received the order now commemorates it.',
-               '这里写的是盂的回应。他请人铸鼎，纪念祖先南公。前面受命的是盂，后来用鼎记下这件事的也是盂。'),
+    gloss:pair('Here the account turns to Yu’s response. He honors his ancestor Nangong by having this ding made. The ding also records Yu’s appointment.',
+               '这里写的是盂的回应。他请人铸鼎，纪念祖先南公。鼎上也记下了盂受命的经过。'),
     record:pair('In column 19 Yu dedicates the ding to his ancestor Nangong.','第 19 行记载，盂为祖先南公作鼎。'),
-    ideas:[pair('The commission may have become part of Yu’s family memory.','这次受命的经历可能成了盂家族的共同记忆。'),
+    ideas:[pair('Yu’s family may have remembered the appointment because it was recorded on the ding.','盂把受命的事铸在鼎上，家人以后可能也会记得这件事。'),
            pair('A ritual vessel could help a family remember royal service.','一件礼器也可能帮家族记住为王室效力的经历。')]
   }
 ];

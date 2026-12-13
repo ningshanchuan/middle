@@ -40,11 +40,11 @@
 
   const ui = {
     play: b('Play scene', '播放片段'), pause: b('Pause scene', '暂停片段'), replay: b('Replay scene', '重播片段'),
-    lensIntro: b('Turn on a label to see where that kind of detail appears.', '点亮标签，看看这类细节出现在哪里。'),
+    lensIntro: b('Select a label to highlight details of that kind.', '选一个标签，标出句中对应的细节。'),
     lensIdle: b('The selected labels appear on other frames. Slide to see more.', '这两句没有所选细节。拖动滑块，看看其他片段。'),
     lensTagged: b('The marks follow your labels. Change frames to see where they appear.', '标记随标签切换。拖动滑块，看看它们还出现在哪里。'),
     pinFeedback: [
-      b('The smoke above the roofs grounds May’s scene in a real place. Her pencil is an invented detail.', '屋顶上方的烟让梅的经历有了真实的背景。她手中的铅笔是虚构的细节。'),
+      b('Both the photo and the story show smoke above the roofs. Her pencil is an invented detail.', '照片和小说里都有屋顶上方的烟。她手中的铅笔是虚构的细节。'),
       b('The camera caught people on the slope. The author imagined May standing among them.', '镜头拍下了坡道上的人群。作者想象梅也站在人群中。')
     ],
     photoAlt: b('Smoke rises behind the rooftops. People gather on a steep street.', '浓烟从屋顶后方升起。人们聚在陡坡上。'),
@@ -59,12 +59,12 @@
     [
       b('Both texts describe the fires after the 1906 San Francisco earthquake.', '两篇作品都写到 1906 年旧金山地震后的火灾。'),
       b('The story follows May as she sees smoke over the roofs. The April 19 report tracks fire spreading toward homes.', '小说写梅望见屋顶上方的烟。4 月 19 日的报道追踪火势如何蔓延到居民区。'),
-      b('May’s view makes one street feel close. The report shows the fire’s reach across the city.', '梅的视角把读者带到一条街上。报道让读者看到火灾波及的范围。')
+      b('The story describes the smoke May sees on Sacramento Street. The report describes where the fire spread across the city.', '小说写梅在萨克拉门托街上看到的烟。报道写火灾波及了城里哪些地方。')
     ],
     [
       b('Both texts show how people responded to the disaster.', '两篇作品都写到人们如何应对这场灾难。'),
       b('May wonders about her brother. The report describes people seeking shelter in Golden Gate Park and at the beach.', '梅惦记着哥哥。报道写到，有人前往金门公园和海滩避难。'),
-      b('The story brings one family’s worry into view. The report tells readers where many people went.', '小说写出了一个人对家人的牵挂。报道告诉读者，许多人去了哪里。')
+      b('The story describes May’s worry about her brother. The report explains where many people went for shelter.', '小说写梅担心哥哥。报道说明许多人去了哪里避难。')
     ],
     [
       b('Both texts describe events on April 18, 1906.', '两篇作品都写到 1906 年 4 月 18 日发生的事。'),
@@ -82,7 +82,7 @@
     {
       q: b('What does May’s thought about her brother add?', '梅想到哥哥，这处描写有什么作用？'),
       options: [b('The time the newspaper went to press', '交代报纸付印的时间'), b('A view of one person’s worry', '让读者体会一个人的牵挂'), b('Proof that her brother saw the smoke', '证明哥哥也看到了烟'), b('A map of where the fires spread', '描绘火势蔓延的路线')],
-      answer: 1, explain: b('The invented thought brings the reader close to May’s experience of the morning.', '这处虚构的心理描写，让读者更贴近梅在那个清晨的感受。')
+      answer: 1, explain: b('This imagined thought shows May worrying about her brother on the morning of the earthquake.', '这段虚构的心理描写写出了梅在地震当天清晨对哥哥的担心。')
     },
     {
       q: b('Genthe took the photo on April 18. The paper came out April 19. What do those dates tell us?', '根特的照片摄于 4 月 18 日，报纸出版于 4 月 19 日。这两个日期各说明了什么？'),
@@ -92,7 +92,7 @@
     {
       q: b('Which pair of sources helps corroborate that there were fires after the quake?', '哪两份资料能相互印证地震后发生了火灾？'),
       options: [b('Two copies of May’s fictional scene', '同一段小说的两份抄本'), b('Two translations of the same photo caption', '同一条照片说明的两个译本'), b('May’s pencil and her imagined thoughts', '梅的铅笔和她虚构的心声'), b('Genthe’s photo of the smoke and the next day’s fire report', '根特拍下浓烟的照片和次日的火灾报道')],
-      answer: 3, explain: b('A dated image and an independent report support the same general event from different angles.', '带日期的照片和独立的报道，从不同角度为同一事件提供证据。')
+      answer: 3, explain: b('The dated photo shows smoke. A separate source, the next day’s newspaper, reports the fires.', '带日期的照片里能看到烟。次日的报纸是另一份资料，上面报道了火灾。')
     },
     {
       q: b('Which comparison uses details from both texts to explain their different focuses?', '哪项比较用两篇作品的细节说明了侧重点的不同？'),

@@ -44,7 +44,7 @@
       title: text('A plan for Saturday morning', '周六上午怎么安排？'),
       other: text('Grandma', '奶奶'),
       context: text(
-        'The showcase is Saturday morning. Mei wants to help with the display and has promised to go on a family errand later.',
+        'The exhibition is Saturday morning. Mei wants to help set up and has promised to run an errand with her family later.',
         '展示活动在周六上午。小雨想去帮忙布置，也答应了家里人，晚一点要一起出门办事。'
       ),
       message: text('Please be home by eleven. We need time to catch the bus together.', '十一点前要到家啊，我们得留点时间一起去坐公交。'),
@@ -159,24 +159,24 @@
     ]),
     question(['Mei gave the wrong event time. Grandma rearranged her morning based on it. Which reply helps repair the misunderstanding?',
       '小雨说错了活动时间，奶奶照这个时间重新安排了上午的事。哪句回复有助于化解误会？'], 2,
-    ['Mei names the mistake, acknowledges its effect and gives a practical way to fix it.',
-      '小雨说明了自己错在哪里，也承认给奶奶带来的影响，并提出了具体的补救办法。'], [
+    ['Mei admits she gave the wrong time. She’ll check with the organizer and send the correct schedule so Grandma can plan her morning.',
+      '小雨承认自己说错了时间。她会向负责人核对，再把正确的安排发给奶奶，好让奶奶重新安排上午的事。'], [
       ['“That was confusing. Let’s forget it.”', '“这事太乱了，算了吧。”'],
       ['“Sorry you got upset. Just use the old schedule.”', '“让你生气了，算我错吧。还是按原来的安排来。”'],
       ['“I’m sorry I gave you the wrong time. I’ll check it with the organizer and send you the right schedule.”', '“对不起，我把时间说错了。我去找负责人核对，再把正确的安排发给你。”']
     ]),
-    question(['The team has different schedules, and one person wants to try greeting with a partner. What is the fairest first step?',
-      '组员有空的时间不同，还有人想和搭档一起试试接待。怎样迈出公平分工的第一步？'], 1,
-    ['Availability, preferences and the work that needs doing all matter. The group can use that information to assign roles and arrange support.',
-      '大家什么时候有空、想做什么、集体需要做什么，都值得考虑。弄清这些情况后，小组就能分工并安排必要的帮助。'], [
+    question(['Team members are free at different times, and one person wants to try greeting with a partner. What should the team do first to divide the work fairly?',
+      '组员有空的时间不同，还有人想和搭档一起试试接待。要公平分工，小组应该先做什么？'], 1,
+    ['Ask when people are free and what they’d like to do, then check which jobs need filling. The team can use those answers to plan the shifts and find a partner for someone who wants to try greeting.',
+      '问清大家什么时候有空、想做什么，再看哪些岗位需要人。这样小组就能排班，也能给想试试接待的人安排搭档。'], [
       ['Give the visible roles to the most experienced people.', '把需要出面的岗位都交给最有经验的人。'],
       ['Ask everyone what times and roles would work, then check which jobs need coverage.', '先问清每个人什么时间有空、适合哪些岗位，再确认哪些任务必须有人做。'],
       ['Vote on the first proposed schedule before checking who can attend.', '还没确认谁能参加，就对第一个排班方案投票。']
     ]),
     question(['The group has asked about availability but still doesn’t know which shifts the event requires. How can Mei ask for help?',
       '小组已经问过每个人有空的时间，却还不清楚活动有哪些时段必须有人值守。小雨可以怎样求助？'], 0,
-    ['A specific request shows what the group has done and gives the teacher a concrete way to help.',
-      '具体的求助说明了小组已经做过什么，也让老师知道可以在哪一步提供帮助。'], [
+    ['Mei tells the teacher that the team has listed when everyone is free. She asks the teacher which shifts need a greeter.',
+      '小雨告诉老师，小组已经列出了大家有空的时间，现在需要老师帮忙确认哪些时段要安排接待人员。'], [
       ['“We’ve listed everyone’s free times. Could you tell us which shifts need a greeter?”', '“我们已经列出了大家有空的时间。请问哪些时段需要安排接待人员？”'],
       ['“Could you give all the roles to the people who asked first?”', '“能不能把所有岗位都给最先报名的人？”'],
       ['“This is confusing. You’ll have to work it all out.”', '“这太乱了，您来替我们把所有事都安排好吧。”']

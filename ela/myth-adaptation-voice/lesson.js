@@ -40,7 +40,7 @@
       ovid: b('Orpheus leads Eurydice up a steep, dark path. The rulers set a condition. He must reach the world above before he looks back.', '俄耳甫斯带着欧律狄刻走上又陡又暗的路。冥界的统治者定下一个条件。他走到人间才能回头看她。'),
       hdCite: b('Sections III–IV · The world above, remembered', '第三至四节 · 回想人间'),
       hd: b('After falling back, Eurydice pictures flowers from the world above. She wishes she could have breathed in the scent of blue and golden crocuses.', '坠回冥界后，欧律狄刻想起了人间的花。她多想闻一闻蓝色和金色的番红花。'),
-      note: b('Ovid builds suspense with a rule. H.D. uses color to let us feel what was within reach.', '奥维德用一条禁令制造悬念。H.D.用鲜明的颜色写出人间曾经有多近。')
+      note: b('Ovid makes readers wonder whether Orpheus will obey the rule. H.D. names the blue and golden crocuses Eurydice wanted to smell again.', '奥维德让读者想知道俄耳甫斯会不会守住禁令。H.D.写欧律狄刻想再闻一闻蓝色和金色的番红花。')
     },
     {
       title: b('The look back', '回头一看'),
@@ -56,14 +56,14 @@
       ovid: b('Eurydice gives a faint farewell. Orpheus tries to cross the river again. The ferryman refuses, and Orpheus grieves on the bank.', '欧律狄刻轻声道别。俄耳甫斯想再过一次冥河，船夫却不肯载他。他留在岸边，悲伤不已。'),
       hdCite: b('Sections VI–VII · Eurydice’s closing words', '第六至七节 · 欧律狄刻最后的话'),
       hd: b('Eurydice imagines another look back. Then she names what she still has. Her thoughts and inner life belong to her, even in the dark.', '欧律狄刻设想他再次回头。接着，她说起自己仍然拥有的东西。即使身处黑暗，她的思想和内心世界依然属于自己。'),
-      note: b('Ovid follows Orpheus to the riverbank. H.D. ends with Eurydice drawing strength from her own thoughts.', '奥维德接着写俄耳甫斯来到河岸。H.D.在结尾写欧律狄刻从自己的思想中获得力量。')
+      note: b('Ovid follows Orpheus to the riverbank. H.D. ends with Eurydice saying her thoughts are still her own.', '奥维德接着写俄耳甫斯来到河岸。H.D.让欧律狄刻在结尾说，她仍保有自己的思想。')
     }
   ];
 
   const rhythms = [
     {
       name: b('One sentence', '一个长句'),
-      note: b('One sentence carries the turn and its result in a single sweep.', '一个长句把回头和它带来的变化连在一起。')
+      note: b('One sentence describes the turn and what happens right after it.', '用一个长句写出回头和紧接着发生的事。')
     },
     {
       name: b('Two sentences', '两个句子'),
@@ -102,7 +102,7 @@
       q: b('Which event do Ovid and H.D. both keep?', '奥维德和H.D.都保留了哪个情节？'),
       options: [b('Orpheus looks back and Eurydice must return.', '俄耳甫斯回头，欧律狄刻不得不返回冥界。'), b('Eurydice carries flowers through the exit.', '欧律狄刻带着花走出洞口。'), b('Eurydice stops him by calling out.', '欧律狄刻喊住了他。'), b('The ferryman brings both of them home.', '船夫把两人送回人间。')],
       answer: 0,
-      explain: b('The look back breaks the rescue in both versions. Each writer changes what that moment makes us feel.', '两篇里，营救都因回头而失败。两位作者的写法不同，这一刻带给读者的感受也不同。')
+      explain: b('In both versions, Orpheus’s glance sends Eurydice back to the underworld.', '两篇都写俄耳甫斯一回头，欧律狄刻就回到了冥界。')
     },
     {
       q: b('Who speaks directly to Orpheus in H.D.’s poem?', '在H.D.的诗里，谁直接对俄耳甫斯说话？'),
@@ -138,7 +138,7 @@
       q: b('Which writer’s note best explains a purposeful change?', '哪条创作说明最清楚地解释了改动的用意？'),
       options: [b('I added the smell of rain so readers feel how close Eurydice was to life above.', '我加上雨的气味，让读者感到欧律狄刻离人间有多近。'), b('I used three lines because there are three lines.', '我写了三行，因为一共有三行。'), b('I kept the turn because Ovid used words.', '我保留了回头，因为奥维德用了文字。'), b('I changed the scene because stories have scenes.', '我改了这个场景，因为故事都有场景。')],
       answer: 0,
-      explain: b('The note names the new detail and explains its effect on readers. That makes the choice defensible.', '这条说明点出新细节，也说清它怎样影响读者，因此这个改动有依据。')
+      explain: b('The note explains why the writer added the smell of rain: it shows how close Eurydice came to returning.', '说明写清了为什么加上雨的气味：欧律狄刻当时已经离人间很近了。')
     }
   ];
 

@@ -32,7 +32,7 @@
         o('[[Finally]], on May 24, 1883, the bridge opened.', '[[最后]]，1883 年 5 月 24 日，大桥通车。')
       ],
       map:[o('1867 · Design', '1867 年 · 设计'), o('1870 · Work begins', '1870 年 · 开工'), o('1872 · Washington falls ill', '1872 年 · 华盛顿病倒'), o('1883 · Opening', '1883 年 · 通车')],
-      why:o('Dates anchor the events. “Then” carries the reader forward, and “finally” marks the last event.', '日期标明时间。“接着”引出后续事件，“最后”标明结尾。')
+      why:o('The dates tell you when events happened. “Then” introduces a later event, and “finally” marks the last one.', '日期标明时间。“接着”引出后续事件，“最后”标明最后一件事。')
     },
     {
       name:o('Compare & contrast', '比较与对照'), goal:o('Compare ways across', '比较过河方式'),
@@ -64,7 +64,7 @@
         o('Some workers died. The illness kept chief engineer Washington Roebling away from the site.', '有些工人因此丧生。总工程师华盛顿·罗布林也因病无法到场。')
       ],
       map:[o('Air pressure drops quickly', '气压下降过快'), o('Decompression sickness', '减压病'), o('Chief engineer cannot visit', '总工程师无法到场')],
-      why:o('“As a result” links the pressure drop to the illness. The illness then affects the work.', '“结果”把气压下降与患病连起来。患病又影响了施工。')
+      why:o('“As a result” links the pressure drop to the illness. The illness kept the chief engineer away from the site.', '“结果”把气压下降和患病联系起来。总工程师因病无法到工地。')
     },
     {
       name:o('Problem & solution', '问题与解决'), goal:o('See how the work continued', '看工程如何继续'),
@@ -75,7 +75,7 @@
       clip:o('Illness kept the chief engineer off-site. Emily learned the plans and carried his instructions to the team.', '总工程师因病无法到场。艾米莉熟悉图纸，并把他的指示传给工地团队。'),
       bridge:[
         o('Illness kept chief engineer Washington Roebling away from the construction site.', '总工程师华盛顿·罗布林因病无法到工地。'),
-        o('The work still needed his decisions. That was the [[problem]].', '工程仍需要他作出决定。这就是[[难题]]。'),
+        o('The crew still needed him to make decisions, which was a [[problem]].', '工地上仍有些事需要他决定，这成了一个[[难题]]。'),
         o('[[To keep the work going]], Emily studied engineering, relayed his instructions, and answered officials’ questions.', '[[为让工程继续]]，艾米莉学习工程知识，转达他的指示，并回答官员的问题。'),
         o('The crew kept building. Emily was honored with an early crossing before the public opening.', '工人们继续施工。正式通车前，艾米莉获邀率先过桥。')
       ],

@@ -46,7 +46,7 @@
     {
       title: t('Shanghai land cover', '上海的土地覆盖变化'),
       type: t('Satellite images · Shanghai · 1984 and 2019', '卫星影像 · 上海 · 1984 年和 2019 年'),
-      detail: t('NASA Earth Observatory’s Landsat series shows a larger gray-white built-up footprint in Shanghai in 2019 than in 1984. Use this card to investigate land-use change.', 'NASA 地球观测站公布的 Landsat 影像显示，2019 年上海灰白色的建成区范围比 1984 年更大。用这张卡研究土地利用的变化。'),
+      detail: t('NASA Earth Observatory’s Landsat series shows a larger gray-white built-up footprint in Shanghai in 2019 than in 1984. Compare how far the gray-white areas extend along the Huangpu River in the two images.', 'NASA 地球观测站公布的 Landsat 影像显示，2019 年上海灰白色的建成区范围比 1984 年更大。比较两幅图中黄浦江沿岸灰白色区域的范围。'),
       links: [
         [t('Compare the two images', '对比两张卫星影像'), '#imagery'],
         [t('NASA Earth Observatory · Full Landsat series', 'NASA 地球观测站 · Landsat 完整影像序列'), nasa],
@@ -109,7 +109,7 @@
 
   const questions = [
     {
-      q: t('Which event marks the beginning of the new era in the CPC’s periodization?', '按照中国共产党的历史分期，哪次会议是新时代的起点？'),
+      q: t('Which meeting does the CPC use to mark the start of the new era?', '中国共产党以哪次会议为新时代的起点？'),
       options: [t('The 18th Party Congress in 2012', '2012 年党的十八大'), t('The 19th Party Congress in 2017', '2017 年党的十九大'), t('The 20th Party Congress in 2022', '2022 年党的二十大')],
       answer: 0,
       explain: t('The CPC dates the new era from the 18th Congress in 2012. The 19th Congress report explicitly described this historical stage in 2017.', '中国共产党把党的十八大以来的时期称为新时代。2017 年党的十九大报告明确提出了这一历史方位。'),
@@ -122,7 +122,7 @@
     },
     {
       q: t('What role does the textbook give Xi Jinping Thought on Socialism with Chinese Characteristics for a New Era?', '教材怎样阐述习近平新时代中国特色社会主义思想的地位？'),
-      options: [t('A system for classifying satellite images', '一套卫星图像分类方法'), t('A long-term guiding framework for the Party and state', '党和国家必须长期坚持的指导思想'), t('A statistical measure of living standards', '一项衡量生活水平的统计指标')],
+      options: [t('A system for classifying satellite images', '一套卫星图像分类方法'), t('Long-term guidance for the Party and state', '党和国家必须长期坚持的指导思想'), t('A statistical measure of living standards', '一项衡量生活水平的统计指标')],
       answer: 1,
       explain: t('The unit presents it as guiding thought. A census or a transport series supplies measurements for specific questions.', '教材把它作为指导思想。人口普查和交通统计则能为具体问题提供数据。'),
     },
@@ -130,7 +130,7 @@
       q: t('Which list matches the Five-Sphere Integrated Plan?', '哪一项完整列出了“五位一体”总体布局的五个方面？'),
       options: [t('Population, education, income, land, and transport', '人口、教育、收入、土地、交通'), t('Economic, political, cultural, social, and ecological development', '经济建设、政治建设、文化建设、社会建设、生态文明建设'), t('Industry, agriculture, trade, finance, and tourism', '工业、农业、贸易、金融、旅游')],
       answer: 1,
-      explain: t('The plan spans the economy, politics, culture, society, and ecological conservation. Rail length is evidence about one part of that broader picture.', '总体布局涵盖经济、政治、文化、社会和生态文明。高铁营业里程只能反映其中的一个具体方面。'),
+      explain: t('The plan spans the economy, politics, culture, society, and ecological conservation. The length of the high-speed rail network is one piece of data about economic development.', '总体布局涵盖经济、政治、文化、社会和生态文明。高铁营业里程说明高铁网有多长，是经济建设方面的一项数据。'),
     },
     {
       q: t('What does the Hongqiao legislative outreach case illustrate?', '虹桥街道基层立法联系点的案例说明了什么？'),

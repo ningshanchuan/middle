@@ -59,7 +59,7 @@
       title: pair('Ozymandias', '《奥西曼德斯》'),
       url: 'https://poets.org/poem/ozymandias',
       sceneLines: [11, 12],
-      scene: pair('Shelley’s king boasts from a pedestal. Around it, only sand and wreckage remain.', '雪莱笔下，石座上刻着国王的夸口，四周只剩黄沙和残石。'),
+      scene: pair('The king’s boast is carved on the pedestal. Around it, only sand and wreckage remain.', '雪莱笔下，石座上刻着国王的夸口，四周只剩黄沙和残石。'),
       lines: [
         gloss('The speaker meets a traveler from an ancient land.', '说话人遇见一位来自古国的旅人。'),
         gloss('The traveler describes two giant stone legs with no body above them.', '旅人说，两条巨大的石腿上方已没有身躯。'),
@@ -80,8 +80,8 @@
   ];
 
   const terms = {
-    pinImage: pair('Pin this image', '收下这个意象'),
-    pinnedImage: pair('Image pinned', '已收下意象'),
+    pinImage: pair('Pin this image', '标记这个意象'),
+    pinnedImage: pair('Image pinned', '已标记意象'),
     pinTurn: pair('Mark a turn here', '在这里标出转折'),
     pinnedTurn: pair('Turn marked', '已标出转折'),
     image: pair('Image', '意象'),
@@ -101,7 +101,7 @@
   const comparisons = [
     {
       label: pair('Two poems', '先看两首'),
-      claim: pair('A first claim · Vivid scenes capture a sense of wonder.', '初步说法 · 鲜明的画面写出惊叹。'),
+      claim: pair('First claim · In both poems, the speaker marvels at a sight.', '初步说法 · 两首诗都写到了令说话人惊叹的景象。'),
       evidence: [
         [0, pair('The sun lights up the city. The speaker pauses to take in its deep calm (lines 9–11).', '晨光照亮城市，说话人停下来体会那份深沉的宁静（第 9—11 行）。')],
         [1, pair('A new planet comes into view. That sudden discovery captures the thrill of reading (lines 9–10).', '新行星进入视野。这个突然的发现写出了初读时的惊喜（第 9—10 行）。')]
@@ -109,7 +109,7 @@
     },
     {
       label: pair('Add Shelley', '加入雪莱'),
-      claim: pair('Shelley adds a twist · The scene makes a boast sound hollow.', '雪莱带来变化 · 眼前的景象让一句夸口落了空。'),
+      claim: pair('In Shelley’s poem, the king boasts of his works. Only ruins and sand lie around the pedestal.', '加入雪莱 · 国王夸耀自己的功业，石座四周只剩残像和黄沙。'),
       evidence: [
         [2, pair('The king demands awe. The traveler then describes the wreck and empty sands (lines 11–14).', '国王夸耀自己的功业。旅人接着描述残像和空荡的沙地（第 11—14 行）。')],
         [2, pair('The desert image makes the reader question how long power lasts.', '沙漠的意象让读者思考权势究竟能维持多久。'), pair('What changes', '效果变化')]
@@ -117,10 +117,10 @@
     },
     {
       label: pair('Refined claim', '修正说法'),
-      claim: pair('A closer fit · All three use imagery to turn our attention in different directions.', '更准确的说法 · 三首诗都用意象改变读者关注的重点，效果各不相同。'),
+      claim: pair('Revised claim · Wordsworth and Keats use imagery to express wonder. Shelley uses it to create irony.', '修正后的说法 · 华兹华斯和济慈用意象写惊叹，雪莱用意象写反讽。'),
       evidence: [
-        [0, pair('Dawn light makes a busy city seem quietly alive.', '晨光让繁忙的城市显出安静的生机。')],
-        [1, pair('A planet makes reading feel like a discovery.', '一颗行星让阅读像一次发现。')],
+        [0, pair('Dawn lights up London, and the speaker marvels at how quiet the city is.', '晨光照着伦敦，说话人惊叹于城里的宁静。')],
+        [1, pair('The speaker compares the thrill of reading the translation to discovering a new planet.', '说话人把读到译作的惊喜比作发现一颗新行星。')],
         [2, pair('The empty desert makes the boast sound hollow and suggests that power fades.', '空旷的沙漠让夸口落空，也让人想到权势会消逝。')]
       ]
     }
@@ -147,10 +147,10 @@
       pair('A traveler steps off a ship.', '一位旅人从船上走下来。'),
       pair('A king praises an artist.', '一位国王称赞一位艺术家。')),
     question(pair('What does the “mighty heart” image do in Wordsworth?', '华兹华斯诗里的“强劲的心脏”有什么作用？'), 2,
-      pair('The city seems alive and at rest. The heart image helps us feel its unusual stillness.', '城市仿佛有了生命，此刻正在休息。心脏的意象让我们感到这份宁静不同寻常。'),
+      pair('The speaker pictures London as a resting heart to show how still the city is at dawn.', '说话人用一颗正在歇息的心来写清晨的伦敦有多安静。'),
       pair('It announces that a battle has begun.', '它宣告一场战斗已经开始。'),
       pair('It explains why the river is dry.', '它解释河流为何干涸。'),
-      pair('It gives the resting city a living presence.', '它让静静休息的城市有了生命感。'),
+      pair('It makes the quiet city seem alive and at rest.', '它把安静的城市写成了一个正在休息的生命。'),
       pair('It tells readers how far the hills are.', '它告诉读者山丘有多远。')),
     question(pair('Which two details create the clearest irony in Shelley?', '雪莱诗中的哪两处细节构成了最明显的反讽？'), 3,
       pair('The boast promises impressive works. The wreck and bare sands reveal how little remains.', '夸口让人期待壮观的功业，残骸和空旷的沙地却显示它们所剩无几。'),
@@ -159,7 +159,7 @@
       pair('The sculptor captures a cold expression.', '雕刻家刻出了冷酷的神情。'),
       pair('The king boasts about his works, then the poem shows the bare desert.', '国王夸耀自己的功业，紧接着诗中只见空旷沙漠。')),
     question(pair('How does Shelley help improve the first claim about wonder?', '雪莱的诗怎样帮助我们修正关于“惊叹”的初步说法？'), 1,
-      pair('The images make readers see things differently across all three poems. Their effects include calm, discovery and irony.', '三首诗的意象都改变了读者看事物的角度，带来宁静、发现或反讽等不同效果。'),
+      pair('Dawn light shows London’s stillness, and the new planet conveys the thrill of discovery. In Shelley’s poem, the ruins in the desert make the king’s boast ironic.', '晨光写出伦敦的宁静，新行星写出发现的惊喜。雪莱用沙漠里的残像和国王的夸口形成反讽。'),
       pair('All three poems celebrate the same city.', '三首诗都在赞美同一座城市。'),
       pair('Vivid scenes create different effects, including stillness, wonder and irony.', '鲜明的画面能带来不同效果，比如宁静、惊叹和反讽。'),
       pair('Every Romantic poem turns at line 12.', '每首浪漫主义诗歌都在第 12 行转折。'),

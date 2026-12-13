@@ -22,15 +22,15 @@
       why:o('This is a practical concern. Local route costs and schedules would show how large it is.', '这是实际的顾虑。要判断影响有多大，可以查看本地路线的费用和时间表。') },
     { a:'for', w:1, name:o('One student', '一名学生'),
       claim:o('“My cousin falls asleep in first period.”', '“我表姐第一节课会睡着。”'),
-      why:o('An anecdote is one person’s story. It illustrates the problem, with limited reach.', '个例是一个人的经历。它能说明有人遇到这个问题，代表的范围很小。') },
+      why:o('An anecdote is one person’s story. This example tells us only about one student who gets tired in class.', '个例说的是一个人的经历。这个例子只说明有一名学生上课会犯困。') },
     { a:'for', w:3, name:o('Doctors’ advice', '医生的建议'),
       claim:o('In 2014, the American Academy of Pediatrics urged schools to start at 8:30 or later.', '2014 年，美国儿科学会建议初中和高中在 8:30 或之后上课。'),
-      why:o('A named expert organization cites research and makes a recommendation about this exact issue.', '这个有明确名称的专业机构依据研究，给出了针对上课时间的建议。') },
+      why:o('The American Academy of Pediatrics uses research to recommend when schools should start.', '美国儿科学会根据研究提出了上课时间的建议。') },
     { a:'for', w:3, name:o('Body clock', '生物钟'),
       claim:o('Sleep timing shifts later during puberty. Many teens have trouble falling asleep before 11 p.m.', '青春期的入睡时间往往后移。许多青少年晚上 11 点前难以入睡。'),
       why:o('Sleep research helps explain why delaying the first bell could give teens more sleep.', '睡眠研究解释了为什么晚点上课可能让青少年多睡一会儿。') },
     { a:'for', w:2, name:o('Sample survey', '假设的调查'),
-      claim:o('Imagine that 70% of 200 students report feeling tired in first period.', '假设接受调查的 200 名学生中，有 70% 说第一节课会犯困。'),
+      claim:o('Suppose 70% of 200 students surveyed say they feel tired in first period.', '假设接受调查的 200 名学生中，有 70% 说第一节课会犯困。'),
       why:o('A local survey could show how common tiredness is. Students report their own feelings.', '本校调查能反映犯困是否普遍。这些数据来自学生的自我报告。') },
     { a:'out', w:0, name:o('Friday pizza', '周五的披萨'),
       claim:o('“The cafeteria serves pizza on Fridays.”', '“食堂星期五供应披萨。”'),
@@ -127,11 +127,11 @@
       line:o('In a Texas study, third through fifth graders in a garden program scored higher on a science test.', '得州一项研究中，参加菜园项目的三至五年级学生在科学测试中得分更高。'),
       why:o('A study gives the claim some support. Its participants were younger than the students in this proposal.', '研究给论点提供了部分支持。被研究的学生比这篇提案所说的中学生年龄小。') },
     { role:o('Reasoning', '推理'),
-      line:o('A garden makes science visible. Students can observe seedlings change as they test light, soil and water.', '菜园让科学看得见。学生可以改变光照、土壤和水分，再观察幼苗的变化。'),
+      line:o('Students can observe seedlings change as they test light, soil and water.', '学生可以改变光照、土壤和水分，再观察幼苗的变化。'),
       why:o('Direct observation explains one way a garden could help students learn science.', '亲眼观察解释了菜园怎样帮助学生学习科学。') },
     { role:o('Evidence', '论据'),
       line:o('Another study found that middle school students were more willing to taste vegetables after a garden program.', '另一项研究发现，中学生参加菜园项目后更愿意尝试蔬菜。'),
-      why:o('This result shows a second possible benefit. Willingness to taste and long-term eating habits are different outcomes.', '这条论据说明了另一种可能的好处。愿意尝试和长期的饮食习惯是两回事。') },
+      why:o('The study found that students were more willing to taste vegetables. That tells us little about how they ate in the long run.', '研究发现，学生更愿意尝试蔬菜。这很难说明他们长期的饮食习惯。') },
     { role:o('Counterclaim', '反方观点'),
       line:o('A garden could cost too much and take time away from class.', '菜园可能花费太多，还会占用课时。'),
       why:o('The writer voices a fair concern about money and time.', '作者先把对方对经费和课时的合理顾虑说出来。') },
@@ -140,7 +140,7 @@
       why:o('A small pilot addresses cost. A class activity addresses the concern about lost lesson time.', '小规模试种回应经费问题。把观察纳入课程，则回应课时问题。') },
     { role:o('Conclusion', '结论'),
       line:o('Start with one garden bed this term and use the results to decide whether to expand.', '这个学期先种一畦，再根据结果决定要不要扩大。'),
-      why:o('The ending brings the argument together in a specific next step.', '结尾把全文收束到一个可执行的下一步。') }
+      why:o('The writer suggests trying one bed before deciding whether to expand the garden.', '作者建议先种一畦，再决定要不要扩大菜园。') }
   ];
   const oped = $('#oped');
   oped.innerHTML = OP.map((s, i) =>
@@ -238,16 +238,16 @@
 
 
   const QUIZ = [
-    { q:o('A claim is…', '论点（claim）是……'), options:[o('the position the writer wants you to accept', '作者希望你接受的立场'), o('a fact everyone agrees on', '大家都同意的事实'), o('a list of sources', '一串来源'), o('the title', '标题')], answer:0, explain:o('It is arguable — someone could disagree.', '它是可争论的——有人可能不同意。') },
+    { q:o('A claim is…', '论点（claim）是……'), options:[o('the position the writer wants you to accept', '作者希望你接受的立场'), o('a fact everyone agrees on', '大家都同意的事实'), o('a list of sources', '一串来源'), o('the title', '标题')], answer:0, explain:o('A claim takes a position that others may disagree with.', '论点表明一种立场，别人可能有不同意见。') },
     { q:o('Which is the strongest evidence for how much sleep teens need?', '哪条论据最能说明青少年需要睡多久？'), options:[o('Sleep experts recommend 8–10 hours daily for ages 13–18.', '睡眠专家建议 13–18 岁青少年每天睡 8–10 小时。'), o('My brother is always grumpy.', '我哥哥总是脾气很差。'), o('Sleeping is fun.', '睡觉很有意思。'), o('Everyone knows teens are tired.', '大家都知道青少年很累。')], answer:0, explain:o('The recommendation comes from experts and gives a specific range.', '这项建议来自专家，而且给出了具体的时长范围。') },
-    { q:o('Reasoning in an argument…', '论证中的推理……'), options:[o('explains how the evidence supports the claim', '解释论据如何支持论点'), o('repeats the claim louder', '把论点再大声说一遍'), o('lists unrelated facts', '列出无关的事实'), o('attacks the other side', '攻击对方')], answer:0, explain:o('It’s the bridge between evidence and claim.', '它是连接论据和论点的桥梁。') },
+    { q:o('Reasoning in an argument…', '论证中的推理……'), options:[o('explains how the evidence supports the claim', '解释论据如何支持论点'), o('repeats the claim louder', '把论点再大声说一遍'), o('lists unrelated facts', '列出无关的事实'), o('attacks the other side', '攻击对方')], answer:0, explain:o('Reasoning tells readers why a fact, example or piece of data supports the claim.', '推理告诉读者，事实、例子或数据为什么能支持论点。') },
     { q:o('A counterclaim is…', '反方观点是……'), options:[o('a position or reason that challenges the claim', '与论点相对立的立场或理由'), o('the writer’s main point', '作者的主要观点'), o('a piece of irrelevant evidence', '一条无关的论据'), o('the conclusion', '结论')], answer:0, explain:o('Giving the other side a fair hearing can add credibility.', '公正地对待反方观点，能让论证更可信。') },
     { q:o('“However, we could start with donated seeds and one bed.” This line is a…', '“不过，可以先用捐赠的种子种一小畦。”这句话起到了什么作用？'), options:[o('rebuttal', '反驳'), o('claim', '论点'), o('counterclaim', '反方观点'), o('hook', '吸引读者的开场白')], answer:0, explain:o('It answers the counterclaim about cost.', '它回应了关于花费的反方观点。') },
     { q:o('“My cousin falls asleep in class” is weak evidence for a school-wide change because…', '“我表姐上课睡着”不足以支持全校调整作息，因为……'), options:[o('one student may not represent the school', '一个学生的经历很难代表全校'), o('it is false', '这件事是假的'), o('it’s about a cousin', '它说的是表姐'), o('it is too long', '句子太长了')], answer:0, explain:o('A story can illustrate a problem. A school-wide change calls for broader evidence.', '个例能说明有人遇到这个问题。全校调整需要更广泛的论据。') },
-    { q:o('“Everyone is buying it, so you should too.” This is…', '“大家都在买，所以你也该买。”这是……'), options:[o('bandwagon', '从众'), o('fair reasoning', '合理推理'), o('a rebuttal', '反驳'), o('a statistic', '统计数据')], answer:0, explain:o('Popularity isn’t proof.', '受欢迎不是证据。') },
+    { q:o('“Everyone is buying it, so you should too.” This is…', '“大家都在买，所以你也该买。”这是……'), options:[o('bandwagon', '从众'), o('fair reasoning', '合理推理'), o('a rebuttal', '反驳'), o('a statistic', '统计数据')], answer:0, explain:o('How many people buy something tells you how popular it is. To judge its quality, look at how well it works.', '购买的人数能说明它有多受欢迎。要判断质量，还得看它好不好用。') },
     { q:o('“You can’t trust her idea — she’s only in sixth grade.” This attacks…', '“她的想法不可信——她才六年级。”这攻击的是……'), options:[o('the person instead of the idea', '人，而不是观点'), o('the evidence', '论据'), o('the conclusion', '结论'), o('nothing; it’s fair', '没有攻击，很合理')], answer:0, explain:o('Ad hominem: judge the idea, not the age.', '人身攻击：要评价观点，而不是年龄。') },
-    { q:o('Evidence is RELEVANT when it…', '论据“相关”是指……'), options:[o('connects directly to the claim', '和论点直接相关'), o('is interesting', '很有趣'), o('is long', '很长'), o('comes first', '放在最前面')], answer:0, explain:o('Relevant = on topic for THIS claim.', '相关 = 和这个论点有关。') },
-    { q:o('In the Seattle study, median school-night sleep went from 6 h 50 min to…', '在西雅图的研究中，上学日夜间睡眠中位数从 6 小时 50 分钟变成了……'), options:[o('7 h 24 min', '7 小时 24 分钟'), o('9 h', '9 小时'), o('6 h', '6 小时'), o('10 h', '10 小时')], answer:0, explain:o('About 34 minutes more — still below the 8–10 hours recommended.', '多了约 34 分钟——但仍低于推荐的 8–10 小时。') },
+    { q:o('Evidence is RELEVANT when it…', '论据“相关”是指……'), options:[o('connects directly to the claim', '和论点直接相关'), o('is interesting', '很有趣'), o('is long', '很长'), o('comes first', '放在最前面')], answer:0, explain:o('Evidence is relevant if it helps you judge the claim.', '能帮助你判断论点的材料，才算相关的论据。') },
+    { q:o('In the Seattle study, median school-night sleep went from 6 h 50 min to…', '在西雅图的研究中，上学日夜间睡眠中位数从 6 小时 50 分钟变成了……'), options:[o('7 h 24 min', '7 小时 24 分钟'), o('9 h', '9 小时'), o('6 h', '6 小时'), o('10 h', '10 小时')], answer:0, explain:o('Median sleep increased by about 34 minutes. It was still below the recommended 8–10 hours.', '睡眠中位数增加了约 34 分钟，仍低于建议的 8–10 小时。') },
     { q:o('Chinese argumentative essays have 论点, 论据 and 论证. 论证 is closest to CER’s…', '议论文有论点、论据、论证。“论证”最接近 CER 中的……'), options:[o('reasoning', '推理（Reasoning）'), o('claim', '论点（Claim）'), o('evidence', '论据（Evidence）'), o('conclusion', '结论')], answer:0, explain:o('Both show how evidence supports a claim.', '两者都说明论据怎样支持论点。') },
     { q:o('Which makes a source more credible?', '什么能让来源更可信？'), options:[o('Experts, published research and clear data', '专家、发表的研究和清楚的数据'), o('Lots of exclamation marks', '很多感叹号'), o('An anonymous post', '匿名帖子'), o('A catchy title', '吸引人的标题')], answer:0, explain:o('Ask: who says so, and how do they know?', '问问：谁说的？他们怎么知道的？') }
   ];
@@ -301,10 +301,10 @@
   readPool([o('★ You completed the quiz and the sort.', '★ 已完成测验和分类练习。')]);
 
   const PHOTOS = [
-    { src:'https://upload.wikimedia.org/wikipedia/commons/4/4a/Commonsense.jpg', en:'The title page of Common Sense (1776) — one of the most widely read arguments in American history.', zh:'《常识》（1776）的扉页——美国历史上流传最广的论证文章之一。', kind:o('Pamphlet · 1776', '小册子 · 1776'), credit:'Scanned by uploader, originally by Thomas Paine.', license:'Public domain', page:'https://commons.wikimedia.org/wiki/File:Commonsense.jpg' },
+    { src:'https://upload.wikimedia.org/wikipedia/commons/4/4a/Commonsense.jpg', en:'The title page of Common Sense (1776), one of the most widely read arguments in American history.', zh:'《常识》（1776）的扉页。这是美国历史上流传最广的论证文章之一。', kind:o('Pamphlet · 1776', '小册子 · 1776'), credit:'Scanned by uploader, originally by Thomas Paine.', license:'Public domain', page:'https://commons.wikimedia.org/wiki/File:Commonsense.jpg' },
     { src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Frederick_Douglass_%28circa_1879%29.jpg/960px-Frederick_Douglass_%28circa_1879%29.jpg', en:'Frederick Douglass, about 1879. He escaped slavery and became one of the most powerful speakers and writers against it.', zh:'约 1879 年的弗雷德里克·道格拉斯。他逃离奴隶制，后来成为反对奴隶制最有力的演说家和作家之一。', kind:o('Photo', '照片'), credit:'George Kendall Warren', license:'Public domain', page:'https://commons.wikimedia.org/wiki/File:Frederick_Douglass_(circa_1879).jpg' },
-    { src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Civil_Rights_March_on_Washington%2C_D.C._%28Dr._Martin_Luther_King%2C_Jr._and_Mathew_Ahmann_in_a_crowd.%29_-_NARA_-_542015_-_Restoration.jpg/960px-Civil_Rights_March_on_Washington%2C_D.C._%28Dr._Martin_Luther_King%2C_Jr._and_Mathew_Ahmann_in_a_crowd.%29_-_NARA_-_542015_-_Restoration.jpg', en:'Dr. Martin Luther King Jr. at the 1963 March on Washington, where he gave his “I Have a Dream” speech — an argument for equal rights.', zh:'1963 年“向华盛顿进军”中的马丁·路德·金博士。他在那里发表了《我有一个梦想》演讲——一篇争取平等权利的论证。', kind:o('Photo · 1963', '照片 · 1963'), credit:'Rowland Scherman (US National Archives); restoration by Adam Cuerden', license:'Public domain', page:'https://commons.wikimedia.org/wiki/File:Civil_Rights_March_on_Washington,_D.C._(Dr._Martin_Luther_King,_Jr._and_Mathew_Ahmann_in_a_crowd.)_-_NARA_-_542015_-_Restoration.jpg' },
-    { src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Mary_Garrity_-_Ida_B._Wells-Barnett_-_Google_Art_Project_-_restoration_crop.jpg/960px-Mary_Garrity_-_Ida_B._Wells-Barnett_-_Google_Art_Project_-_restoration_crop.jpg', en:'Journalist Ida B. Wells, about 1893. She collected facts, dates and newspaper reports as evidence so readers could not dismiss her argument for justice.', zh:'约 1893 年的记者艾达·B·威尔斯。她收集事实、日期和报纸报道作为论据，让读者无法忽视她争取公正的论证。', kind:o('Photo', '照片'), credit:'Mary Garrity; restoration by Adam Cuerden', license:'Public domain', page:'https://commons.wikimedia.org/wiki/File:Mary_Garrity_-_Ida_B._Wells-Barnett_-_Google_Art_Project_-_restoration_crop.jpg' },
+    { src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Civil_Rights_March_on_Washington%2C_D.C._%28Dr._Martin_Luther_King%2C_Jr._and_Mathew_Ahmann_in_a_crowd.%29_-_NARA_-_542015_-_Restoration.jpg/960px-Civil_Rights_March_on_Washington%2C_D.C._%28Dr._Martin_Luther_King%2C_Jr._and_Mathew_Ahmann_in_a_crowd.%29_-_NARA_-_542015_-_Restoration.jpg', en:'Dr. Martin Luther King Jr. at the 1963 March on Washington. He called for equal rights in his “I Have a Dream” speech.', zh:'1963 年“向华盛顿进军”中的马丁·路德·金博士。他在《我有一个梦想》的演讲中呼吁平等权利。', kind:o('Photo · 1963', '照片 · 1963'), credit:'Rowland Scherman (US National Archives); restoration by Adam Cuerden', license:'Public domain', page:'https://commons.wikimedia.org/wiki/File:Civil_Rights_March_on_Washington,_D.C._(Dr._Martin_Luther_King,_Jr._and_Mathew_Ahmann_in_a_crowd.)_-_NARA_-_542015_-_Restoration.jpg' },
+    { src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Mary_Garrity_-_Ida_B._Wells-Barnett_-_Google_Art_Project_-_restoration_crop.jpg/960px-Mary_Garrity_-_Ida_B._Wells-Barnett_-_Google_Art_Project_-_restoration_crop.jpg', en:'Journalist Ida B. Wells, about 1893. She used facts, dates and newspaper reports to support her argument for justice.', zh:'约 1893 年的记者艾达·B·威尔斯。她收集事实、日期和报纸报道，作为争取公正的论据。', kind:o('Photo', '照片'), credit:'Mary Garrity; restoration by Adam Cuerden', license:'Public domain', page:'https://commons.wikimedia.org/wiki/File:Mary_Garrity_-_Ida_B._Wells-Barnett_-_Google_Art_Project_-_restoration_crop.jpg' },
     { type:'youtube', yt:'dItUGF8GdTw', en:'Follow a five-step example of critical thinking from TED-Ed.', zh:'跟着 TED-Ed 的例子，看看批判性思考的五个步骤（英文）。', kind:o('Video', '视频'), credit:'TED-Ed (YouTube)', license:'YouTube' },
     { type:'youtube', yt:'3klMM9BkW5o', en:'TED-Ed follows three ways speakers persuade an audience: reasons, trust and emotion.', zh:'TED-Ed 介绍演讲者说服听众的三种方式：讲道理、建立信任和打动情感（英文）。', kind:o('Video', '视频'), credit:'TED-Ed (YouTube)', license:'YouTube' }
   ];
@@ -331,11 +331,11 @@
   });
   readPool([galleryCopy.title, galleryCopy.sub, ...PHOTOS]);
   const LINKS = [
-    { u:'https://owl.purdue.edu/owl/general_writing/academic_writing/logic_in_argumentative_writing/fallacies.html', t:o('Purdue OWL: Logical fallacies', '普渡在线写作实验室：逻辑谬误'), d:o('A clear list of reasoning traps, with examples.', '一份清楚的推理陷阱清单，附例子。') },
+    { u:'https://owl.purdue.edu/owl/general_writing/academic_writing/logic_in_argumentative_writing/fallacies.html', t:o('Purdue OWL: Logical fallacies', '普渡在线写作实验室：逻辑谬误'), d:o('Examples of common fallacies in arguments.', '常见逻辑谬误的例子。') },
     { u:'https://www.archives.gov/founding-docs', t:o('National Archives: America’s Founding Documents', '美国国家档案馆：建国文献'), d:o('Read the Declaration of Independence as an argument: find its claim and evidence.', '把《独立宣言》当作论证来读：找出它的论点和论据。') },
     { u:'https://www.docsteach.org/', t:o('DocsTeach (National Archives)', 'DocsTeach（美国国家档案馆）'), d:o('Analyze real primary sources as evidence in online activities.', '在线活动中把真实的原始资料当作证据来分析。') },
     { u:'https://www.nps.gov/frdo/index.htm', t:o('Frederick Douglass National Historic Site', '弗雷德里克·道格拉斯国家历史遗址'), d:o('Visit Douglass’s Washington, D.C. home and learn about his speeches.', '参观道格拉斯在华盛顿特区的故居，了解他的演讲。') },
-    { u:'https://www.sleepfoundation.org/teens-and-sleep', t:o('Sleep Foundation: Teens and sleep', '睡眠基金会：青少年与睡眠'), d:o('More evidence for the school-start debate — check who wrote it and when.', '更多关于上课时间之争的证据——看看作者是谁、什么时候写的。') },
+    { u:'https://www.sleepfoundation.org/teens-and-sleep', t:o('Sleep Foundation: Teens and sleep', '睡眠基金会：青少年与睡眠'), d:o('Read about teens’ sleep needs. Check the author and publication date.', '读一读青少年需要睡多久，再查一下作者和发布日期。') },
     { u:'https://www.readworks.org/', t:o('ReadWorks', 'ReadWorks'), d:o('Free paired texts that argue opposite sides of an issue (free account).', '免费的正反方配对文章（需免费账号）。') }
   ];
   $('#links').innerHTML = LINKS.map(l => '<a class="linkcard" href="' + l.u + '" target="_blank" rel="noopener">' +

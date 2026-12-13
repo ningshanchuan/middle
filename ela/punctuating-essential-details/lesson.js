@@ -35,7 +35,7 @@
     all: pair('All four visitors may enter', '四位游客都可以入场')
   };
   const copy = {
-    title: pair('One Pair of Commas Changes the Crowd', '一对逗号改变入场名单'),
+    title: pair('Who Can Enter When You Add Commas?', '加上逗号后谁能入场？'),
     visitors: pair('Visitors', '游客'),
     included: pair('May enter', '可以入场'),
     excluded: pair('Outside this group', '不在入场范围内'),
@@ -68,7 +68,7 @@
   };
   const liftedZh = '这座鲸鱼模型和真鲸一样大。';
   const studioTone = {
-    comma: pair('The commas give the detail a gentle break on each side.', '一对逗号把细节轻轻隔开，读起来仍和主句很连贯。'),
+    comma: pair('The commas set off the extra detail within the sentence.', '一对逗号标出了句中补充说明的起止位置。'),
     paren: pair('Parentheses tuck the detail into a quiet aside.', '括号把细节放进一句轻声说的旁白里。'),
     dash: pair('The dashes pull attention toward the detail.', '一对破折号让中间的细节更醒目。'),
     lifted: pair('The sentence still names the same whale model and gives its size.', '剩下的主句仍然指同一座鲸鱼模型，也仍然交代了它的大小。')
@@ -90,7 +90,7 @@
   const editNotes = {
     mixed: [
       pair('The marks around the pass detail are uneven. Readers may hesitate over who can collect a kit.', '票种细节两边的标点没配对，谁能领包读起来不清楚。'),
-      pair('The marks around the price detail are uneven. Give the detail matching edges.', '价格细节两边的标点没配对。给它配成一对，读者才容易看清从哪儿插入、到哪儿结束。')
+      pair('The marks around the price detail are uneven. Use matching marks to show where it begins and ends.', '价格细节两边的标点没配对。用一对标点标出补充说明的起止位置。')
     ],
     bare: [
       pair('The notice invites the two star-pass holders.', '告示请两位持星星票的游客领取速写包。'),
@@ -412,7 +412,7 @@
       ['The comma after “guide” opens the extra clause. Add one after “well” to close it.', 'guide 后的逗号已经标出补充从句的起点。在 well 后补上一个逗号，标出终点。']),
     quizItem(['In a caption, you want a detail to feel like a quiet aside. Which marks usually fit?', '图注里的一条补充说明想写得像一句轻声旁白。哪种标点通常最合适？'],
       [['A pair of dashes', '一对破折号'], ['A pair of parentheses', '一对括号'], ['A question mark', '一个问号']], 1,
-      ['Parentheses often tuck a detail into the background. Dashes tend to draw more attention.', '括号常让细节退到背景里。破折号通常更醒目。']),
+      ['Parentheses usually give an extra detail less emphasis. Dashes tend to draw more attention.', '用括号时，补充说明通常不太醒目。破折号通常更醒目。']),
     quizItem(['“Mina’s sketch—which took all day—won a prize.” What stays true if you remove the detail?', '读 Mina’s sketch—which took all day—won a prize. 去掉破折号中的细节，仍然能读出什么？'],
       [['The prize took all day to make.', '奖品花了一整天才做好。'], ['Mina entered several sketches.', '米娜提交了好几幅速写。'], ['Mina’s sketch won a prize.', '米娜的速写得了奖。']], 2,
       ['The dashes hold an extra fact about the sketch. The main statement is that it won.', '破折号里补充说明画这幅速写花了一整天。主句仍然说明它得了奖。']),

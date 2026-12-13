@@ -28,8 +28,8 @@
       place: 3, name: pair("Market organizer", "集市组织者"),
       story: pair("This person organizes the market and also borrows books for their family.",
         "这位居民负责组织集市，平时也会到图书馆给家人借书。"),
-      limit: pair("The organizer hears where shoppers are having trouble and can pass those concerns to the bus agency.",
-        "集市组织者能听到顾客遇到的出行困难，并把这些情况转达给公交公司。")
+      limit: pair("The organizer can tell the bus agency about problems shoppers have getting around.",
+        "顾客遇到出行困难，可以告诉集市组织者，由集市组织者转告公交公司。")
     },
     {
       place: 0, name: pair("Young neighbor", "少年居民"),
@@ -143,8 +143,8 @@
   const caseText = {
     first: pair("First run: Test your plan with two riders. Both can use the stairs, but they get their news in different ways.",
       "第一次测试：两位乘客都能走台阶，但获取消息的方式不同。"),
-    second: pair("Second run: A third rider checks updates online and needs a step-free route. Revise the plan, then compare both plans for all three riders.",
-      "第二次测试：第三位乘客会上网查消息，但需要无台阶路线。调整方案，再比较两个方案对三位乘客的效果。"),
+    second: pair("Second run: The third rider needs a step-free route and checks updates online. Revise the plan, then compare both plans for all three riders.",
+      "第二次测试：第三位乘客需要无台阶路线，平时上网查消息。调整方案，再比较两个方案对三位乘客的效果。"),
     run: pair("Test the plan", "测试方案"),
     retest: pair("Test the revised plan", "测试调整后的方案"),
     funds: pair("This plan is over budget. Remove an action, then test it again.", "方案超出了预算。取消一项行动，再试一次。"),

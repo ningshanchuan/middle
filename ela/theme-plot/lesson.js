@@ -166,7 +166,7 @@
   const SCENES = [
     { name:o('A match in the frozen Yukon', '育空冰原上的一根火柴'), goal:o('Light a fire and stay warm.', '生起火来，保住体温。'), obstacle:o('Cold numbs his fingers.', '严寒冻僵了他的手指。') },
     { name:o('A sound he cannot escape', '无法摆脱的声音'), goal:o('Hide what he has done.', '隐瞒自己做过的事。'), obstacle:o('His own guilt and fear.', '内心的内疚与恐惧。') },
-    { name:o('Two runners, one finish line', '两个对手，一条终点线'), goal:o('Win the race.', '赢得赛跑。'), obstacle:o('Another runner wants to win too.', '另一位选手也想赢。') },
+    { name:o('The Hare races the Tortoise', '兔子和乌龟赛跑'), goal:o('Win the race.', '赢得赛跑。'), obstacle:o('Another runner wants to win too.', '另一位选手也想赢。') },
     { name:o('A school will not let Clara in', '医学院把克拉拉拒之门外'), goal:o('Train to become a doctor.', '学医，成为医生。'), obstacle:o('The school’s rule bars women.', '学校规定不招女生。') },
     { name:o('A broken window and a choice', '一扇打碎的窗和一个选择'), goal:o('Clear his friend’s name.', '替朋友说清真相。'), obstacle:o('He fears losing his place on the team.', '他害怕失去队里的位置。') },
     { name:o('A wall of dust', '扑面而来的沙尘墙'), goal:o('Keep the dust out of the house.', '把沙尘挡在屋外。'), obstacle:o('A dust storm engulfs the farm.', '沙尘暴吞没了农场。') },
@@ -204,8 +204,8 @@
   const TOPICS = [o('Love and generosity', '爱与慷慨'), o('Preparing for the future', '未雨绸缪'), o('Friendship and kindness', '友谊与善意'), o('Trust', '信任'), o('Disappointment', '失望')];
   const NOTES = [
     [
-      o('Della’s choice has a cost. The chain matters because of what she gives up to buy it.', '黛拉为买表链舍弃了长发。这样的付出让礼物有了分量。'),
-      o('Jim gives up his treasure too. The two choices mirror each other.', '吉姆也舍弃了自己的宝贝。两人的选择彼此呼应。'),
+      o('Della sells her long hair to pay for Jim’s watch chain. What she gives up shows how much she cares about him.', '黛拉卖掉长发给吉姆买表链。她肯为吉姆舍弃长发，可见她多在乎他。'),
+      o('Jim sells his watch to buy Della’s gift, just as Della sells her hair to buy his.', '吉姆卖表给黛拉买礼物，黛拉也卖头发给吉姆买礼物。'),
       o('Both gifts lose their use. Their choices still show how much they care for each other.', '两件礼物都用不上了。两人的选择依然能看出他们有多在乎对方。'),
       o('The narrator praises the couple’s generosity, even though the gifts cannot be used.', '两件礼物虽然用不上，叙述者却称赞了两人的慷慨。')
     ], [
@@ -214,7 +214,7 @@
       o('Winter makes the cost of putting things off clear. The Grasshopper has nothing to eat.', '冬天一到，拖延的代价就显现了：蚱蜢没东西吃。'),
       o('The Ant’s reply links the Grasshopper’s choices in summer to his trouble in winter.', '蚂蚁的回答让人看出：蚱蜢冬天挨饿，和他夏天的选择有关。')
     ], [
-      o('The opening makes their difference in size clear. The rescue will make that difference matter.', '开头就写出两者体型的差别，为后来出人意料的营救作铺垫。'),
+      o('The story shows how small the Mouse is. That makes it surprising when she rescues the much larger Lion.', '故事一开头就写老鼠有多小。后来它竟能救出比它大得多的狮子，读者才会觉得意外。'),
       o('The Lion lets the Mouse go. That act gives the Mouse a chance to return the kindness.', '狮子放走老鼠。后来，老鼠有机会回报这份善意。'),
       o('The trap makes strength alone useless. The Lion needs a different kind of help.', '光靠力气挣不开绳网。狮子需要另一种帮助。'),
       o('The tiny Mouse does what the Lion cannot. That rescue shows how much a small friend can do.', '小老鼠做到了狮子做不到的事。这场营救说明，小伙伴也能帮上大忙。')
@@ -224,7 +224,7 @@
       o('The danger becomes real. Now the boy needs the trust he has been wearing away.', '危险真的来了。牧童这时需要村民相信他，可他们的信任已渐渐消失。'),
       o('Nobody believes the boy when he tells the truth. That outcome shows what repeated lies can cost.', '牧童说了真话，却没人相信。这个结果让人看到一再撒谎的代价。')
     ], [
-      o('The Fox wants the grapes at first. That makes his last remark more revealing.', '狐狸一开始很想吃葡萄。有了这个细节，最后一句话就更耐人寻味。'),
+      o('The Fox wants the grapes at first. His claim that they’re sour comes only after he can’t reach them.', '狐狸一开始很想吃葡萄。够不着以后，他才说葡萄是酸的。'),
       o('The Fox tries hard before giving up. His effort shows how much he wanted the grapes.', '狐狸试了许多次才放弃。这个动作说明他原来多想吃到葡萄。'),
       o('The Fox puts on a proud air as he leaves. His body language hints at an excuse.', '狐狸昂着头走开，摆出一副不在乎的样子，像是在给自己找借口。'),
       o('The Fox calls the grapes sour without tasting them. The excuse helps him hide his disappointment.', '狐狸没尝过就说葡萄酸。他用这句借口掩饰自己的失望。')

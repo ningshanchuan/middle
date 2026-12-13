@@ -27,7 +27,7 @@
     {
       q: pair('Which action illustrates fair administration of justice?', '下列哪项体现了公正司法？'),
       options: [pair('A library worker posts the opening hours', '图书馆工作人员公布开放时间'), pair('A lawmaking body seeks public input', '立法机关听取公众意见'), pair('A people’s court reviews the evidence and applies the law in an administrative case', '人民法院在行政案件中审查证据、依法裁判'), pair('An agency checks an entrance', '行政机关检查通道')], answer: 2,
-      explain: pair('In this example the court is hearing a case. Lawmaking, enforcement, and day-to-day compliance belong to other actors.', '这个例子里，人民法院正在依法审理案件。征求立法意见、检查通道以及日常落实规定，分别由其他主体负责。')
+      explain: pair('In this case, the people’s court reviews the evidence and applies the law. The lawmaking body seeks public input, the agency checks the entrance, and library staff keep it clear.', '本例中，人民法院审查证据、依法裁判。立法机关征求意见，主管部门检查通道，图书馆工作人员平时负责保持通道畅通。')
     },
     {
       q: pair('Which action illustrates respect for the law by all?', '下列哪项体现了全民守法？'),
@@ -42,7 +42,7 @@
     {
       q: pair('The library was told the reasons but the agency refused to hear its response. The library did not waive its right. What should happen?', '图书馆已获知理由，但没有放弃陈述和申辩权。行政机关却拒绝听取回应。此时应当怎样处理？'),
       options: [pair('Decide now because notice was already given', '已经告知，可以立即作出决定'), pair('Hold off on deciding and hear the response', '暂缓作出决定，先听取陈述和申辩'), pair('Increase the penalty because the library objected', '因图书馆提出异议而加重处罚'), pair('Let online commenters make the decision', '让网上留言者作决定')], answer: 1,
-      explain: pair('Notice and a chance to respond serve different purposes. Under the Administrative Penalty Law, the agency generally cannot make the decision while it refuses to hear a response.', '告知与听取陈述、申辩是两项不同的程序要求。按《行政处罚法》的规定，在本题情形下，行政机关不得作出处罚决定。')
+      explain: pair('The library has not waived its right to respond. Under the Administrative Penalty Law, the agency must hear the library’s response before it can issue a penalty in this case.', '图书馆没有放弃陈述和申辩权。按《行政处罚法》，在本题情形下，行政机关要先听取图书馆的陈述和申辩，才能作出处罚决定。')
     },
     {
       q: pair('The written decision lists administrative reconsideration. Which step uses that formal remedy?', '书面处罚决定列明了行政复议。哪一步属于这一正式救济途径？'),
@@ -62,7 +62,7 @@
     {
       q: pair('Which change best illustrates evidence-informed lawmaking?', '哪种修改规定的做法最能体现科学立法？'),
       options: [pair('Rewrite the rule based on one anonymous comment alone', '只凭一条匿名留言就修改规定'), pair('Study real repair delays and hear from affected visitors and library staff', '调查实际维修情况，听取受到影响的读者和图书馆工作人员的意见'), pair('Leave every library to decide whether its entrance must be clear', '由各图书馆自行决定是否保持入口畅通'), pair('Ask inspectors to decide all future exceptions while writing a penalty', '由检查人员在作出处罚时决定今后所有例外情形')], answer: 1,
-      explain: pair('Studying several cases and consulting the people affected helps lawmakers write a workable requirement through the proper process.', '调查多个案例，听取相关人员的意见，有助于有权机关按照法定程序制定切实可行的规定。')
+      explain: pair('Lawmakers can compare access problems at several libraries during repairs and hear from readers and staff. That helps them write a rule libraries can follow during repairs, using the required legal process.', '立法机关可以调查多家图书馆在维修期间遇到的通行问题，听取读者和馆员的意见，再按法定程序制定维修期间能实行的规定。')
     }
   ];
 

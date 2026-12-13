@@ -48,7 +48,7 @@
       hint: pair("Look at what Eli does after the room becomes unavailable.", "留意排练室用不了以后，小力是怎么安排的。")
     },
     {
-      name: pair("Signs that help", "看得清的标牌"),
+      name: pair("Signs you can read easily", "看得清的标牌"),
       text: pair("A visitor says the tiny letters on the plant signs are hard to read. Lin tests larger lettering with the visitor and shares the revised signs with the garden coordinator.",
         "一位访客说标牌上的字太小，看不清。小林请访客试读大字版，再把改好的标牌交给菜园负责人。"),
       kind: "contribution",
@@ -289,8 +289,8 @@
       ["Decide you’ll never improve.", "认定自己永远也练不好。"],
       ["Skip rest and practice until you’re exhausted.", "不休息，一直练到筋疲力尽。"],
       ["Take a break and choose one part you can practice elsewhere.", "先歇一歇，再挑一段可以换个地方练习的内容。"]
-    ], "A pause can give you room to think. A smaller, realistic step keeps the larger goal within reach.",
-    "先休息片刻，可以留出思考的时间。把行动拆成做得到的一小步，更容易朝原来的目标继续努力。"),
+    ], "A pause can give you room to think. Practicing one part still helps you prepare for the next rehearsal.",
+    "先休息片刻，可以留出思考的时间。先练其中一段，也能为下次排练做准备。"),
     question("Which action best shows that Lin values the people who use the garden signs?", "哪项行动最能体现小林在为使用标牌的人着想？", 1, [
       ["Draw a sign that looks good from her seat.", "从自己的座位看过去好看就行。"],
       ["Ask a visitor to test the new lettering.", "请一位访客试读新版标牌。"],
@@ -307,14 +307,14 @@
       ["Make readable signs and raise seedlings to share.", "一个制作易读的标牌，一个培育可以分给大家的幼苗。"],
       ["Both do the same task, even if there’s no need for two people.", "即使不需要两个人，也都做同一件事。"],
       ["Pick whichever task will get the most attention.", "都选最能引人注意的任务。"]
-    ], "Different strengths can meet different community needs. Each action has value because it helps someone.",
-    "不同的长处可以回应社区的不同需要。行动的价值体现在它给别人带来了实际帮助。"),
+    ], "Lin can make signs that visitors can read easily. Jay can grow seedlings to share with people who want to plant them.",
+    "小林能把标牌上的字写清楚，方便访客阅读。阿杰能培育幼苗，分给来种植的人。"),
     question("Which is a specific goal Lin can check at the end of the week?", "哪项目标具体，而且小林能在周末检查完成情况？", 2, [
       ["Help as much as possible someday.", "以后找机会多帮忙。"],
       ["Make everyone like every garden sign.", "让每个人都喜欢所有菜园标牌。"],
       ["Ask one person to test two designs and note which is easier to read.", "请一人试读两种标牌，记下哪一种更易读。"]
-    ], "This goal names the action and what Lin will look for when she checks her progress.",
-    "这个目标说清了要做的事，也明确了小林用什么结果来检查进展。"),
+    ], "At the end of the week, Lin can check whether she asked someone to test both signs and wrote down which was easier to read.",
+    "周末，小林可以看看自己有没有请人试读两种标牌，并记下哪一种更易读。"),
     question("A garden volunteer needs to leave early to rest. What respects both the person and the group?", "一位菜园志愿者需要早点回去休息。怎么做既尊重对方，也照顾到大家的需要？", 1, [
       ["Tell them that only people who finish the most work deserve respect.", "告诉对方，只有干活最多的人才值得尊重。"],
       ["Agree on a handoff with the coordinator and give the person time to rest.", "和负责人商量怎样交接，让这位志愿者有时间休息。"],

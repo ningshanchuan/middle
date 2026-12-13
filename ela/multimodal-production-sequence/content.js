@@ -17,7 +17,7 @@
   const panels = {
     opening: {
       name: pair('Opening', '开场'),
-      tip: pair('Name the exhibit and give your visitor a place to start looking.', '说出展品是什么，再给观众一个观察的起点。')
+      tip: pair('Name the exhibit and tell visitors which part to look at first.', '说出展品是什么，再告诉观众先看哪个部位。')
     },
     evidence: {
       name: pair('Evidence', '证据'),
@@ -146,7 +146,7 @@
     thirdQuarter: pair('Third quarter', '下弦月'),
     moonDiagram: pair('Compare the bright areas. This diagram uses one common view from the Northern Hemisphere.',
       '比较各个亮面。图示采用北半球常见的一种视角。'),
-    descriptionHint: pair('The direction and shape words help build a mental picture.', '表示方向和形状的词，能帮助观众在脑中拼出画面。'),
+    descriptionHint: pair('Words for shape and position tell visitors what the object looks like and where it is.', '说明形状和位置，观众就能知道物体长什么样、在哪里。'),
     captionHint: pair('The caption gives the person looking at the photo one detail to find.', '图注给正在看图的观众指出一个值得找的细节。'),
     workingTitle: pair('Two-Minute Museum Guide', '两分钟博物馆导览'),
     audienceLabel: pair('Audience', '观众'),
@@ -171,8 +171,8 @@
       pair('List every fossil whale species.', '列出所有已知的古鲸物种。'),
       pair('Give only the photographer’s name.', '只告诉他们摄影师的名字。'),
       pair('Ask them to memorize each bone.', '请他们记住每一块骨头。')
-    ], pair('A specific goal shapes what you select. One visible feature fits both the audience and the time.',
-      '明确的目标有助于取舍。一处看得见的特征，适合这样的观众和参观时长。')),
+    ], pair('On a short first visit, it’s enough to help people find one feature, such as the front flipper.',
+      '第一次参观时，如果时间不多，导览可以只帮观众找到一个部位，比如前鳍肢。')),
     question(pair('What can a labeled diagram do better than a sentence here?', '在这份古鲸导览里，带标注的示意图更适合展示什么？'), [
       pair('Show where the flipper sits near the ribs.', '展示鳍肢和肋骨的相对位置。'),
       pair('Explain in detail how a claim was checked.', '详细说明一个说法是如何核实的。'),
@@ -185,8 +185,8 @@
       pair('It lived millions of years ago.', '它生活在几千万年前。'),
       pair('Its skeleton is suspended from the ceiling.', '它的骨架悬在天花板下。'),
       pair('Its name appears on the exhibit label.', '展牌写着它的名字。')
-    ], pair('A paddle shape gives evidence about life in water. The date and display tell us other things.',
-      '桨状前肢是适应水中生活的线索。年代和陈列方式告诉我们的是别的信息。')),
+    ], pair('The front limbs were shaped like paddles, a shape suited to moving in water.',
+      '龙王鲸的前肢形似船桨，这种形状适合在水中活动。')),
     question(pair('Which order helps someone who has never seen the exhibit?', '哪种顺序最能帮助没见过这件展品的观众？'), [
       pair('Introduce the whale, inspect the flipper, then give a takeaway.', '先介绍龙王鲸，再观察鳍肢，最后点明收获。'),
       pair('Give the takeaway, then open a new topic.', '先点明收获，再换一个新话题。'),
@@ -220,8 +220,8 @@
       pair('Remove all phase names so the page looks cleaner.', '删掉所有月相名称，让版面更简洁。'),
       pair('Replace the visual credit with a longer title.', '用更长的标题替换图片署名。'),
       pair('Move the diagram to the end and leave all the wording as it is.', '把示意图移到最后，文字照旧。')
-    ], pair('Context gives the sequence meaning. A description carries its useful details into the text-only guide.',
-      '先交代背景，观众才明白这个顺序。描述可以把图中的关键信息带进纯文本导览。'))
+    ], pair('Introduce moon phases so visitors know what the sequence shows. Describe how the lit shape changes so they can follow the sequence without the diagram.',
+      '先介绍月相，再描述亮面的形状怎样变化。这样，观众不用看图也能读懂变化的顺序。'))
   ];
 
   window.MuseumGuide = { panels, topics, gallery, text, quiz };

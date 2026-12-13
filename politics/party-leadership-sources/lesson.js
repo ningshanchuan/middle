@@ -38,7 +38,7 @@
     },
     {
       year: '2021', type: party, kind: primary,
-      title: pair('A speech 100 years later', '建党百年讲话'),
+      title: pair('Speech on the CPC’s 100th anniversary', '建党百年讲话'),
       excerpt: pair('On July 1, CPC Central Committee General Secretary Xi Jinping delivered the centenary speech.', '7 月 1 日，中共中央总书记习近平在庆祝中国共产党成立 100 周年大会上发表讲话。'),
       note: pair('A centenary marks 100 years. The speech sets out the great founding spirit. General secretary is a Party office.', '百年纪念是纪念一百周年。讲话阐述了伟大建党精神。总书记是党内职务。'),
       reference: 'https://www.beijing.gov.cn/ywdt/zyldhd/202107/t20210701_2426610.html'

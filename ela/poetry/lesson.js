@@ -156,7 +156,7 @@
     B('This work has 14 lines, with three quatrains and a final couplet that brings the poem’s idea to a close.', '全诗十四行，三个四行诗节之后以两行收束诗意。')],
     ['haiku', B('Haiku', '俳句'), B('A short poem often catching a moment in nature. In English, 5–7–5 syllables is a common teaching convention. Japanese counts sound units called morae, which differ from English syllables.',
       '俳句短小，常捕捉自然中的一瞬。英文写作练习常用三行 5—7—5 音节。日语数的是音拍（mora），与英语音节不同。'),
-    B('An old pond, a single leap, and a splash make one moment. The three lines have 5, 7, and 5 syllables. Count the middle line: A / frog / leaps / in / to / the / pond.', '古池、一跃、一声水响，合成一个瞬间。三行分别有 5、7、5 个音节。数一数中间这行：A／frog／leaps／in／to／the／pond。')],
+    B('In this poem about a frog splashing into an old pond, the three lines have 5, 7, and 5 syllables. Count the middle line: A / frog / leaps / in / to / the / pond.', '这首诗写青蛙跳进古池、溅起水响，三行分别有 5、7、5 个音节。数一数中间这行：A／frog／leaps／in／to／the／pond。')],
     ['lear', B('Limerick', '五行打油诗'), B('A playful five-line form with AABBA rhyme. Lines 3 and 4 are usually shorter.',
       '常用来写趣事的五行诗，韵式是 AABBA。第 3、4 行通常较短。'),
     B('Beard / feared / beard frame the shorter Hen / Wren pair.', 'beard／feared／beard 包住中间较短的 Hen／Wren 两行。')],
@@ -197,8 +197,8 @@
       intro:B('Listen for the shift from the woods to the road ahead.', '听听说话者的注意力怎样从树林转到前面的路。'),
       steps:[
         [B('Place the speaker', '辨认说话者'), B('A traveler pauses beside snowy woods with a horse. The clues are stopping, little horse, and miles to go.', '一位带着马的行人在雪林边停下。线索是 stopping、little horse 和 miles to go。')],
-        [B('Hear the bells and feel the snow', '听铃响，感受雪花'), B('Downy flake suggests soft snow and harness bells supply one clear sound. With “dark and deep,” the details make the woods quiet and inviting, with a hint of mystery.', 'downy flake 写出雪花的轻软，harness bells 让人仿佛听见清楚的一声铃响。加上 dark and deep，树林显得幽静、引人留恋，还带一点神秘。')],
-        [B('Follow the turn toward duty', '读出诺言带来的转折'), B('But turns the quiet observation toward promises. The rhyme deep / keep / sleep ties the appeal of the woods to the promise and the journey ahead. The repeated ending keeps the unfinished journey in our ears. One possible theme is that a moment of rest can be precious even when responsibilities call us onward.', 'But 把静静观雪转向必须遵守的诺言。deep、keep、sleep 押同一韵，把树林的吸引力、诺言和未走完的路连起来。末行的反复让未走完的路在耳中多停留一会儿。一种主旨是，即使责任催人继续前行，短暂的停留依然可贵。')]
+        [B('The bells and soft snow', '铃声和轻软的雪花'), B('Downy flake describes soft snow. The harness bells break the quiet. The words “dark and deep” describe the woods the speaker stops to watch.', 'downy flake 写出雪花的轻软，harness bells 写马具上的铃声打破了安静。dark and deep 写的是说话者停下来观看的那片幽暗深密的树林。')],
+        [B('Follow the turn toward duty', '读出诺言带来的转折'), B('At But, the speaker stops describing the woods and mentions the promises still to keep. The words deep, keep, and sleep link the woods, the promises, and the road ahead by rhyme. Repeating the last line stresses how far the speaker still has to go. One way to read the poem is that it can be worth stopping for a moment even when there’s more to do.', '读到 But，说话者从描写树林转到提起尚未履行的诺言。deep、keep、sleep 押韵，把树林、诺言和接下来的路联系起来。重复末行突出说话者还有很长的路要走。这首诗可以这样理解：即使还有事要做，也值得停下来歇一会儿。')]
       ],
       evidence:[
         [['But I have ', 'promises', ' to keep,'], 1],
@@ -208,9 +208,9 @@
     },
     {
       id:'hope',
-      intro:B('Follow the bird from its first song through the storm.', '循着小鸟的歌声，从开头读到风暴之中。'),
+      intro:B('Read what happens to the bird’s song in the storm.', '读一读诗里怎样写风暴中的鸟鸣。'),
       steps:[
-        [B('Picture the bird', '想象心中的鸟'), B('It perches and sings like a bird inside the soul. A song without words gives an abstract feeling an imagined sound.', '希望像鸟一样栖息在心灵中，并在那里歌唱。没有歌词的歌，让抽象的感受仿佛有了声音。')],
+        [B('Picture the bird', '想象心中的鸟'), B('It perches and sings like a bird inside the soul. The poem describes hope through the sound of the bird’s wordless song.', '希望像鸟一样栖息在心灵中，并在那里歌唱。诗用鸟儿没有歌词的歌声来写希望。')],
         [B('Hear the song through the gale', '在狂风中听见鸟鸣'), B('The gale is harsh, yet the song sounds sweetest in it. Words such as sweetest and warm give the speaker an appreciative tone.', '狂风猛烈，歌声却在风里最动听。sweetest 和 warm 等词流露出说话者的珍爱与感激。')],
         [B('Read the final image', '读结尾的面包屑'), B('The little bird asks for no food even in hardship. One possible theme is that hope can sustain people through difficulty without asking anything in return.', '即使在艰难时，小鸟也不索取食物。诗歌表达了这样一种想法：希望能支撑人渡过难关，又不求回报。')]
       ],
@@ -724,7 +724,7 @@
     [
       B('“Promises” turns the speaker toward responsibility.', 'promises（诺言）让说话者想起肩负的责任。'),
       B('“Miles to go” gives the reader a sense of the unfinished journey.', 'miles to go（还有路要走）写出旅程尚未结束。'),
-      B('The same words return, so the distance stays in our ears.', '同样的词再响一次，未走完的路留在耳边。')
+      B('Repeating the line emphasizes how far the speaker still has to go.', '末行重复，强调说话者还有很长的路要走。')
     ],
     [
       B('“Perches” pictures hope as a bird settling inside the soul.', 'perches（栖息）让人想象一只鸟落在心里。'),
@@ -745,7 +745,7 @@
         '<ul class="poetry-verse poetry-evidence" lang="en" data-nopy data-read-style="verse" data-work="' + escape(poem.work) +
         '" data-read-para="' + escape(JSON.stringify([excerpt.join('\n')])) + '">' + fragments + '</ul>' +
         '<p class="clue-note" aria-live="polite"></p>' + readControl(verse(poem.work, [excerpt.join('\n')])) +
-        '<p>' + tr(intro) + '</p><p class="poetry-help">' + tr(B('Tap a phrase to follow its clue.', '轻点词组，沿着线索读。')) + '</p>' +
+        '<p>' + tr(intro) + '</p><p class="poetry-help">' + tr(B('Tap a highlighted phrase to read what it tells you.', '点一下标出的词组，看看它说明了什么。')) + '</p>' +
         '<details class="poetry-fold"><summary>' + tr(B('Read the original and translation', '读原诗和译文')) + '</summary>' +
         poemMarkup(poem) + '</details><dl class="reading-steps">' + steps.map(([name, explanation]) =>
           '<dt>' + tr(name) + '</dt><dd>' + tr(explanation) + '</dd>').join('') + '</dl></article>';
@@ -766,7 +766,7 @@
     B('Wang gives us a setting sun. Rossetti introduces the invisible wind.', '王之涣从落日写起。罗塞蒂引出看不见的风。'),
     B('Listen to 流 and “I.” Both sounds will come back in line four.', '听第二行的“流”和 I。第四行会分别回到这两组韵。'),
     B('“欲” brings in a wish. “But” brings in the bending trees.', '“欲”引出愿望。But 把目光转向低头的树。'),
-    B('The tower gives a wider view. The trees show the wind. Listen for 楼 and “by.”', '登楼可以看得更远。低头的树让风有了形状。听听“楼”和 by。')
+    B('The tower gives a wider view. The bending trees show that the wind is blowing. Listen for 楼 and “by.”', '登楼可以看得更远。树枝弯下来，说明风正在吹。听听“楼”和 by。')
   ];
   const compareSlider = $('#compare-step');
   function updateComparison() {
@@ -961,7 +961,7 @@
     listen, translation, B('English study translation', '英文学习译文'),
     B('🔊 Line', '🔊 本行'), B('🔊 Hear the lines together', '🔊 连起来听'),
     B('⏹ Stop reading', '⏹ 停止朗读'), B('Your marks', '你的记号'),
-    B('Read the original and translation', '读原诗和译文'), B('Tap a phrase to follow its clue.', '轻点词组，沿着线索读。')
+    B('Read the original and translation', '读原诗和译文'), B('Tap a highlighted phrase to read what it tells you.', '点一下标出的词组，看看它说明了什么。')
   ];
   Lab.readAll(() => {
     const clips = [];

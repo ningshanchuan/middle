@@ -67,7 +67,7 @@
 
   const questions = [
     {
-      q: text("Which example shows the idea of trustworthiness being put into practice?", "哪种做法体现了对诚实守信理念的践行？"),
+      q: text("Which example shows someone keeping their word?", "哪种做法体现了诚实守信？"),
       options: [
         text("Return a borrowed book on the day you promised.", "按约定的日期归还借来的书。"),
         text("Name the author of a story you read.", "说出读过的一篇故事的作者。"),
@@ -75,7 +75,7 @@
         text("Identify the drum in a dance film.", "辨认舞蹈影片中使用的鼓。")
       ],
       answer: 0,
-      explain: text("Returning the book when you said you would turns a principle into an action others can rely on.", "按约归还借来的书，把守信的理念变成了别人可以信赖的行动。")
+      explain: text("Returning the book on the agreed day keeps the promise you made.", "按约还书，说到就做到了。")
     },
     {
       q: text("Which example most directly shows humanistic spirit through an artwork?", "哪个例子最直接体现了艺术作品中的中华人文精神？"),
@@ -86,7 +86,7 @@
         text("A dancer lists the materials used to make a drum.", "舞者列出了制作鼓所需的材料。")
       ],
       answer: 2,
-      explain: text("Art is one way to express how people understand life and what they hope for.", "艺术能表达人们对生活的理解和对美好生活的向往。")
+      explain: text("For example, the red paper-cut in the lesson combines four characters in one design to express a wish for prosperity.", "例如，上图的剪纸把四个字合成一个图案，表达了对生活富足的祝愿。")
     },
     {
       q: text("What can the cart passage in the Analects directly support?", "《论语》中关于车的比喻，可以直接支持哪种说法？"),
@@ -108,7 +108,7 @@
         text("Movements still recall farm work, and wind instruments joined the ensemble over time.", "舞步仍能让人联想到农事，伴奏中后来又加入了管乐器。")
       ],
       answer: 3,
-      explain: text("The farm-inspired gestures show continuity. The changing mix of instruments shows how a living tradition can develop.", "取自农事的动作体现了延续，伴奏乐器的变化则体现了传统在传承中不断发展。")
+      explain: text("The dance kept movements based on farm work, and musicians later added wind instruments.", "农乐舞保留了模仿农事的动作，伴奏中后来加了管乐器。")
     },
     {
       q: text("What does the Wuhan photo, together with its caption, support?", "武汉剪纸课的照片和图注能支持哪一种说法？"),
@@ -152,7 +152,7 @@
         text("Invite local makers to teach their skills and explain which designs learners can adapt and how to credit them.", "请当地艺人传授技艺，并介绍哪些纹样可以改编、怎样注明出处。")
       ],
       answer: 3,
-      explain: text("Learning from practitioners passes on skills and context. Adapting a design with permission where needed and crediting its source can bring it into daily life.", "向传承者学习，可以了解技法和文化背景。改编纹样时注明出处，需要许可的先征得同意，也能让传统融入今天的生活。")
+      explain: text("Local makers can teach learners how to cut a design and what it’s used for. Learners can use an adapted design in their own lives. They should credit the source and get permission first if required.", "向当地艺人学习，可以知道纹样怎样剪、有何用途。可以把改编的纹样用在今天的生活里。记得注明出处，需要许可的先征得同意。")
     }
   ];
 

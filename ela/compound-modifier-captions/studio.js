@@ -20,8 +20,8 @@
     inside: pair('three-foot-long ribbons. Move three outside the length.', '缎带每条长三英尺。点按把 three 移出长度词组。'),
     count: pair('Three ribbons, one foot each.', '三条缎带，每条长一英尺。'),
     length: pair('Three feet each. The exact count is unknown.', '每条长三英尺，具体条数不详。'),
-    separate: pair('The space leaves “three” free to count ribbons. Only “foot-long” describes length.', '空格把 three 留在弧线外，表示条数。只有 foot-long 描述长度。'),
-    joined: pair('The extra hyphen makes “three” part of “three-foot-long.” It now measures each ribbon.', '多加一个连字符，three 就加入了 three-foot-long。现在它表示每条缎带有多长。'),
+    separate: pair('A space separates “three” from “foot-long.” “Three” counts the ribbons, and “foot-long” gives their length.', '空格把 three 和 foot-long 分开。three 表示条数，foot-long 表示长度。'),
+    joined: pair('The extra hyphen joins “three” to “foot-long.” The whole phrase gives the length of each ribbon.', '加一个连字符，把 three 和 foot-long 连起来。整个词组表示每条缎带的长度。'),
     hide: pair('Hide the length words','隐藏表示长度的词'),
     reveal: pair('Show the length words','显示表示长度的词'),
     visible: pair('The shading marks the length. The underline marks the object.', '底色标出长度，下划线标出所说的事物。'),
@@ -292,7 +292,7 @@
         ],[
           pair('Each ribbon is three feet long.','缎带每条长三英尺。'),
           pair('These three-foot-long ribbons lie side by side.','这些缎带并排摆放，每条长三英尺。'),
-          pair('The two samples show how long each ribbon is—three feet.','两条样品展示了每条缎带的长度——三英尺。')
+          pair('Both samples are three feet long.','两条样品各长三英尺。')
         ],[
           pair('Follow each ribbon to the three-foot mark.','沿着每条缎带看过去，末端都在三英尺刻度处。'),
           pair('Trace the length of each ribbon. It spans three feet.','沿着每条缎带量一量。每条都长三英尺。'),

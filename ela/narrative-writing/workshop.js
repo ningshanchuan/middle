@@ -104,9 +104,9 @@
     o('An ordinary house becomes a battlefield. The surprise grows when we learn the fighter is a mongoose.', '普通住宅变成了战场。后来得知战士竟是一只獴，读者更意外了。'),
     o('Jack London repeats “cold and grey.” The weather will shape what the traveler can do.', '杰克·伦敦反复写“冷”和“灰”。天气会影响这个旅人的行动。'),
     o('Start on impact. The broken window gives the next line something to deal with.', '从撞击写起。窗户碎了，接下来人物就有事要处理。'),
-    o('The question sets up an ordinary kitchen and an extraordinary mess.', '这个问题把普通的厨房和一场非同寻常的混乱放到了一起。'),
+    o('The flour all over the kitchen makes readers wonder what happened.', '这个开头让读者想知道，面粉怎么会洒得满厨房都是。'),
     o('A goat eating cake is funny. The candles and tablecloth push the surprise further.', '山羊吃蛋糕已经很好笑，连蜡烛和桌布也吃，更出人意料。'),
-    o('Smell and sound locate the reader in a crowded cafeteria.', '气味和声音让读者仿佛走进了拥挤的食堂。')
+    o('The smell of burnt toast and the noise of three hundred voices help readers picture a crowded cafeteria.', '烤焦的面包味和三百个人说话的声音，让人想象出食堂里挤满了人。')
   ];
   const hookSources = [
     ['https://www.gutenberg.org/ebooks/74', '马克·吐温《汤姆·索亚历险记》（1876）'],
@@ -147,7 +147,7 @@
   storyPicks[1][0] = 0;
   const storyNotes = {
     hook: {
-      dialogue: o('A voice drops us into the scene.', '一句话把读者带进现场。'),
+      dialogue: o('Dad tells everyone to stand still as the lights go out.', '灯一灭，爸爸就叫大家别动。'),
       setting: o('The sound of rain makes the sudden silence stand out.', '雨声衬出了停电时的突然安静。'),
       question: o('The question puts the reader in the narrator’s place.', '这个问题把读者放到叙述者的位置上。'),
       action: o('The dog’s crash starts the action immediately.', '小狗撞倒东西，故事立刻动了起来。'),
@@ -165,7 +165,7 @@
     ],
     ending: {
       resolution: o('The result follows from the character’s choices.', '结果承接了人物先前的选择。'),
-      reflection: o('The narrator names what the experience meant.', '叙述者写出了这段经历的意义。'),
+      reflection: o('The narrator says what they learned from finishing the model.', '叙述者说出自己做完模型后明白了什么。'),
       twist: o('The reveal changes how we read the earlier events. A clue can prepare for it.', '反转改变了我们对前文的理解。前面可以先埋个伏笔。'),
       dream: o('The dream reveal takes away the earlier consequences unless the dream changes something afterward.', '如果梦醒后没有任何变化，前面事情的后果也就消失了。')
     }
@@ -427,8 +427,8 @@
   };
   const showReasons = [
     o('The repeated gesture suggests nerves. The microphone and sweat add sound and touch.', '反复擦手让人感觉到紧张。麦克风和汗水又添了声音和触感。'),
-    o('Smoke and crunching cereal make the mess easy to picture, smell, and hear.', '烟和踩响的麦片让厨房的乱有了画面、气味和声音。'),
-    o('The spinning chair and shouted news give Lena’s excitement an action and a sound.', '转椅和喊声让莉娜的兴奋变得看得见、听得见。')
+    o('Burnt pancakes leave smoke near the ceiling, and cereal crunches underfoot. These details show how messy the kitchen is.', '煎饼烤焦了，烟飘在天花板下。地上的麦片一踩就响。这些细节写出了厨房有多乱。'),
+    o('Lena spins in her chair and shouts down the stairs. Both actions show how excited she is.', '莉娜在椅子上转圈，又冲楼下大喊。从这两个动作可以看出她有多兴奋。')
   ];
   const emptyScene = o('Turn on a detail to see it in the scene.', '打开任意一项，看看它怎样写进场景。');
   const detailPicks = SHOWS.map(() => [0, 1]);

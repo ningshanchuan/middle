@@ -91,7 +91,7 @@ Lab.ready(() => {
     },
     {
       name: 'labels',
-      title: pair('Voices on the exhibit label', '展签由谁来写'),
+      title: pair('Who should write the exhibit label?', '展签由谁来写'),
       options: [
         pair('Use one general description for every performing group.', '给每个表演团体都用同一份通用介绍。'),
         pair('Invite performers to write or review their label. Name their group and credit any words they contribute.', '邀请表演者撰写或审阅展签。标明他们的团体名称，引用他们的话时注明出处。')
@@ -139,7 +139,7 @@ Lab.ready(() => {
       q: pair('What can you conclude after watching one documentary of the farmers’ dance?', '看过一部农乐舞纪录片后，能得出什么结论？'),
       options: [pair('Every community performs it exactly this way.', '每个社区的跳法都一模一样。'), pair('The publisher created the dance.', '影片发布方创造了农乐舞。'), pair('You can describe the movements and sounds the film records.', '可以描述影片记录的动作和声音。')],
       answer: 2,
-      explain: pair('The film is evidence of the performance it records. Compare other performances or talk with practitioners to learn about variations.', '影片为片中记录的表演提供了证据。要了解不同的版本，可以对照其他表演，或请教表演者。')
+      explain: pair('The film records the steps and sounds of one performance. Compare it with other performances or ask dancers how their versions differ.', '影片记录了一次表演的舞步和声音。要了解不同版本，可以对照其他表演，也可以问问表演者他们是怎么跳的。')
     },
     {
       q: pair('What can the 2022 Party Congress report be used as evidence for?', '2022 年的二十大报告可以用来说明什么？'),
@@ -151,7 +151,7 @@ Lab.ready(() => {
       q: pair('What is the best way to test the new signs before the open house?', '在开放日之前，怎样检验新指示牌的效果？'),
       options: [pair('Count how many colors the signs use.', '数一数指示牌用了多少种颜色。'), pair('Ask residents to find a room and read a performance time using the signs.', '请居民根据指示牌找到活动室，并读出一场演出的时间。'), pair('Ask only the people who already know the building.', '只请熟悉活动中心的人试用。')],
       answer: 1,
-      explain: pair('A realistic task shows whether visitors can get the information they need. Invite people with different language needs.', '用真实任务来试，可以看出访客能不能获得需要的信息。邀请有不同语言需求的居民参与。')
+      explain: pair('Ask residents to try the signs and see whether they can find a room and check a performance time. Invite people with different language needs.', '请居民试用指路牌，看看他们能不能找到活动室、查到演出时间。邀请有不同语言需求的居民参与。')
     },
     {
       q: pair('The volunteers want to describe a performing group’s version of a dance. Who should review the wording?', '志愿者要介绍某个团体表演的农乐舞版本，应该请谁审阅展签？'),

@@ -38,7 +38,7 @@ const sources = [
       t('Sell the drink through a Buy Now button', '通过“立即购买”按钮推销饮料'),
       t('The page makes a promise and gives no studies or data', '网页作出保证，却没给研究或数据')
     ],
-    use: t('Keep it as an example of advertising. A recent date gives no weight to an unsupported promise.', '可作为广告案例。发布时间再近，也无法让没有证据的承诺更可信。')
+    use: t('Keep it as an example of advertising. Check what evidence the company gives for its claim, even if the page is recent.', '可作为广告案例。即使网页是最近发布的，也要看公司有没有为这个说法提供证据。')
   },
   {
     label: t('Social video', '短视频'),
@@ -84,7 +84,7 @@ const headlines = [
   {
     title: t('City council votes 5–2 to add bike lanes on Main Street', '市议会以 5 比 2 通过在主街增设自行车道的提案'),
     line: t('Springfield Gazette · Dana Lee, city reporter · March 3', '《斯普林菲尔德公报》 · 本地记者达娜·李 · 3 月 3 日'),
-    note: t('A named reporter, date, and precise vote give the editor leads. Compare the numbers with the council minutes.', '署名、日期和具体票数都便于核查。编辑可以去对照市议会的会议记录。')
+    note: t('The editor can check the reporter’s name, the date, and the vote count. Compare the numbers with the council minutes.', '编辑可以核查记者署名、日期和具体票数。编辑可以去对照市议会的会议记录。')
   },
   {
     title: t('Doctors {HATE} This {One Weird Trick} to Grow 3 Inches', '医生{最讨厌}的{长高妙招}，身高增加近 8 厘米'),
@@ -137,7 +137,7 @@ const edits = [
   {
     x: .54, y: .55, wipe: 35,
     label: t('Missing shadow', '消失的人影'),
-    note: t('The person in yellow lost their shadow in the edited scene. Compare the grass under their feet.', '修改版里，黄衣服的人失去了影子。对照他脚下的草地。')
+    note: t('The edited image has no shadow for the person in yellow. Compare the grass under their feet.', '修改版里，穿黄衣服的人没有影子。对照他脚下的草地。')
   }
 ];
 
@@ -175,8 +175,8 @@ const browserPages = [
     address: t('Search · sugar and concentration', '搜索 · 糖与注意力'),
     title: t('Follow each claim to its evidence', '沿着每条说法找证据'),
     snippets: [
-      [t('The institute’s trail', '研究所的证据链'), t('The post leads back to the institute’s own press release. The release gives no link to research.', '这条消息只链接到研究所自己的新闻稿。新闻稿没有提供研究链接。')],
-      [t('The fact-checker’s trail', '核查员的证据链'), t('The fact-checker names a research review. This lets a reader find the studies and inspect their methods.', '核查员写明了综述名称。读者可以找到相关研究，查看它们用了什么方法。')]
+      [t('The institute’s source', '研究所引用的来源'), t('The post leads back to the institute’s own press release. The release gives no link to research.', '这条消息只链接到研究所自己的新闻稿。新闻稿没有提供研究链接。')],
+      [t('The fact-checker’s source', '核查员引用的来源'), t('The fact-checker names a research review. This lets a reader find the studies and inspect their methods.', '核查员写明了综述名称。读者可以找到相关研究，查看它们用了什么方法。')]
     ]
   }
 ];

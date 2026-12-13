@@ -5,7 +5,7 @@ const LAW = [
   {
     label: pair('Draft', '起草'),
     actor: pair('NPC Standing Committee', '全国人大常委会'),
-    title: pair('A draft takes shape', '草案逐步成形'),
+    title: pair('Drafting the Civil Code', '起草《民法典》'),
     text: [
       pair('The Standing Committee organised years of drafting. It is the NPC’s permanent body.', '全国人大常委会组织编纂，历时数年。它是全国人大的常设机关。'),
       pair('It published drafts for public comment. It submitted the full draft to the NPC in May 2020.', '草案多次公开征求意见。2020年5月，草案提请全国人大审议。'),
@@ -155,7 +155,7 @@ const RELATIONS = {
 const STORIES = [
   {
     name: pair('School crossing', '校门口'),
-    scene: pair('Families want safer roads outside school gates. Imagine their proposal becoming a national law.', '家长希望校门外的道路更安全。设想这项建议逐步成为全国性法律。'),
+    scene: pair('Families want safer roads outside the school gates. In this example, their proposal eventually becomes a national law.', '家长希望校门外的道路更安全。这个案例假设他们的建议最终成为全国性法律。'),
     steps: [
       { label: pair('Pass a law', '通过法律'), actor: pair('NPC or its Standing Committee', '全国人大或其常委会'), reason: pair('They exercise national legislative power. They can pass a law on road safety.', '全国人大及其常委会行使国家立法权，可以制定道路交通安全方面的法律。') },
       { label: pair('Publish it', '公布法律'), actor: pair('President of China', '国家主席'), reason: pair('The President officially publishes the law according to the decision of the NPC or its Standing Committee.', '国家主席根据全国人大及其常委会的决定正式公布法律。') },
@@ -224,7 +224,7 @@ const PHOTOS = [
 const QUIZ = [
   {q:pair('China’s highest organ of state power is…','我国的最高国家权力机关是'), options:[pair('the National People’s Congress','全国人民代表大会'),pair('the State Council','国务院'),pair('the Supreme People’s Court','最高人民法院'),pair('the CPPCC','中国人民政治协商会议')], answer:0},
   {q:pair('The NPC approves the national budget and the plan for economic and social development. Which power is it using?','全国人大审查和批准国民经济和社会发展计划、国家预算，行使的是'), options:[pair('The power to decide major matters','决定权'),pair('Legislative power','立法权'),pair('The power to appoint and remove','任免权'),pair('The power to supervise','监督权')], answer:0},
-  {q:pair('The State Council is…','国务院是'), options:[pair('the highest administrative organ of the state','最高国家行政机关'),pair('the highest organ of state power','最高国家权力机关'),pair('the highest trial organ','最高审判机关'),pair('the highest supervisory organ','最高监察机关')], answer:0, explain:pair('It is the Central People’s Government — the executive body of the NPC.','国务院即中央人民政府，是最高国家权力机关的执行机关。')},
+  {q:pair('The State Council is…','国务院是'), options:[pair('the highest administrative organ of the state','最高国家行政机关'),pair('the highest organ of state power','最高国家权力机关'),pair('the highest trial organ','最高审判机关'),pair('the highest supervisory organ','最高监察机关')], answer:0, explain:pair('It is the Central People’s Government and the executive body of the NPC.','国务院即中央人民政府，是最高国家权力机关的执行机关。')},
   {q:pair('Which organ supervises all public employees who exercise public power?','依法对所有行使公权力的公职人员进行监察的机关是'), options:[pair('The supervisory commission','监察委员会'),pair('The people’s procuratorate','人民检察院'),pair('The people’s court','人民法院'),pair('The people’s government','人民政府')], answer:0, explain:pair('Careful: 监察 (jiānchá) commissions supervise officials; 检察 (jiǎnchá) procuratorates prosecute.','注意区分“监察”与“检察”。')},
   {q:pair('People’s courts are the state’s ___; people’s procuratorates are the state’s ___.','人民法院是国家的___，人民检察院是国家的___。'), options:[pair('trial organs; legal supervision organs','审判机关；法律监督机关'),pair('legal supervision organs; trial organs','法律监督机关；审判机关'),pair('administrative organs; supervisory organs','行政机关；监察机关'),pair('organs of state power; executive organs','权力机关；执行机关')], answer:0},
   {q:pair('The President of China is chosen by…','中华人民共和国主席由（ ）产生。'), options:[pair('election by the National People’s Congress','全国人民代表大会选举'),pair('direct vote of all citizens','全体公民直接选举'),pair('appointment by the State Council','国务院任命'),pair('appointment by the Supreme People’s Court','最高人民法院任命')], answer:0},

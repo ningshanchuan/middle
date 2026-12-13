@@ -15,7 +15,7 @@ const chapters = [
     moment:t('Bobbie whispers, “How brave you are!”','鲍比低语：“你真勇敢啊！”'),
     excerpt:t('As she turned away Roberta saw her face. She never forgot it. “Oh, Mother,” she whispered all to herself as she got into bed, “how brave you are! How I love you! Fancy being brave enough to laugh when you’re feeling like THAT!”','妈妈转身时，罗伯塔看见了她的神情。她永远也忘不了。“噢，妈妈，”她钻进被窝，轻声对自己说，“你真勇敢啊！我多爱你！心里那么难受，居然还有勇气笑出来！”'),
     scene:t('Father is away. The family must move to a smaller home. Peter jokes about moving every month. Mother laughs, but Bobbie sees the effort it takes.','爸爸不在家，一家人要搬到小房子里。彼得开玩笑说，真想每月都搬家。妈妈笑了，鲍比却看出她笑得多不容易。'),
-    prompt:t('Notice who laughs and who whispers. Both details matter for a claim about Bobbie.','留意谁在笑，谁在低语。要读懂鲍比，这两个细节都很重要。'),
+    prompt:t('Check who laughs and who whispers. What does Bobbie’s whisper tell you about how she understands Mother’s laugh?','留意谁在笑，谁在低语。鲍比的低语说明她怎么看妈妈的笑？'),
     phrases:[
       {quote:line('she whispered all to herself','她轻声对自己说'),
        reason:t('Bobbie keeps her praise private. That supports the idea that she sometimes holds feelings back.','鲍比只对自己说了这番赞美。看来，她有时会把感情藏在心里。'),
@@ -34,7 +34,7 @@ const chapters = [
     moment:t('The train rushes closer. Her hands stop shaking.','火车越来越近。她的手却不抖了。'),
     excerpt:t('Her hands grew very cold and trembled so that she could hardly hold the flag. … Bobbie jumped forward and caught it up, and waved it; her hands did not tremble now.','她的双手冰凉，颤抖得几乎握不住旗子。……鲍比跳上前，捡起旗子挥动起来。她的手现在不抖了。'),
     scene:t('A landslide blocks the railway. The children wave red flags to warn a train. Bobbie imagines a crash. Her hands shake. She grabs a fallen flag and waves it. She still doubts it will work. The train stops.','塌方堵住了铁路。孩子们挥舞红旗，提醒来车。鲍比想到列车撞上土堆的情景，手直发抖。她捡起倒下的旗子挥了起来。她仍担心这没用。火车停了。'),
-    prompt:t('Follow the same pair of hands before and after the flag falls. A single word marks the change.','盯住同一双手。比较旗子倒下前后，哪个词点出了变化。'),
+    prompt:t('Compare what Bobbie’s hands do before and after the flag falls. Which word tells you when the change happens?','比较旗子倒下前后鲍比的手有什么变化。哪个词标出了变化的时刻？'),
     phrases:[
       {quote:line('trembled','颤抖'),
        reason:t('Her fear seems visible in her hands. That challenges the word “always” if we claim she always hides emotion.','从手的颤抖，我们能读出害怕。说她“总是”藏住感情，就有点说不通了。'),
@@ -71,7 +71,7 @@ const better=t('Bobbie can act while afraid. Sometimes she holds feelings back t
 const before=t('Her private whisper in Chapter 1 fits this idea. But “always” makes a claim about every scene.','第一章的低语符合这个看法。但“总是”意味着每一处都得说得通。');
 const after=t('In Chapter 6 her hands steady as she waves. She still doubts the warning will work. In Chapter 14 she cries out to Father but chooses her words for Mother. That cry made me change “always” to “sometimes.”','第六章里，她挥旗时手稳了，心里却还没底。第十四章里，她见到爸爸就喊出了声。面对妈妈，她又斟酌起用词。那声呼喊让我把“总是”改成“有时”。');
 const labels={
-  page:t('Change Your Mind Across Three Chapters','读三章，换个角度看鲍比'),
+  page:t('Understanding Bobbie Across Three Chapters','读三章《铁路边的孩子们》来认识鲍比'),
   credit:t('Oakworth Station · Steve Daniels, 2011 · Wikimedia Commons · CC BY-SA 2.0','奥克沃思站 · 史蒂夫·丹尼尔斯摄，2011 年 · 维基共享资源 · CC BY-SA 2.0'),
   alignment:t('Grade 7 ELA · Sustained discussion with evidence. Chinese language arts · Whole-book reading and discussion.','美国七年级英语 · 用证据展开持续讨论。语文 2022 年课标 · 整本书阅读与交流。'),
   pause:t('Ⅱ Pause','Ⅱ 暂停'),play:t('▶ Play','▶ 播放'),
@@ -81,9 +81,9 @@ const labels={
   try:t('Include a sample question','加入示范追问'),clear:t('Remove example','移除示范'),
   sample:t('Sample follow-up','示范追问'),missing:t('Add your starting idea in the notebook.','可在笔记中写下最初的推断。'),
   resume:t('▶ Resume','▶ 继续'),
-  next:t('Continue to','下一站'),finish:t('Compare my three stops →','对照三章笔记 →'),
+  next:t('Continue to','接着读'),finish:t('Compare my notes on the three chapters →','对照三章笔记 →'),
   confidence:t('Confidence','把握程度'),empty:t('No phrase yet','还没选引文'),
-  met:t('Phrases saved','已选引文'),done:t('All three chapters pinned','三章引文已集齐'),
+  met:t('Phrases saved','已选引文'),done:t('A phrase selected for each chapter','三章都选好了引文'),
   compare:t('Revise the example →','看看怎样修正 →'),back:t('← See the first idea','← 看最初的推断'),
   zoom:t('Find the basket · 2.5×','看花篮 · 放大 2.5 倍'),out:t('See the platform · 1×','看站台全景 · 原大'),
   near:t('At 2.5×, look just below the glass of the lamp. The flowers spill over the basket.','放大到 2.5 倍，可以看清玻璃灯下的花。'),
@@ -412,7 +412,7 @@ const questions=[
    explain:t('Name the earlier idea and bring in a new detail. Others can then check the connection.','先点明原来的看法，再带入新细节。这样别人就能判断两者的联系。')},
   {q:t('Which detail most clearly challenges “Bobbie always hides her feelings”?','哪个细节最能质疑“鲍比总是藏住感情”？'),
    options:[t('She calls out to Father on the platform.','她在站台上大声喊爸爸。'),t('She whispers to herself before the move.','搬家前她轻声自语。'),t('She tries to keep her eyes from giving away the news.','她努力不让眼神泄露消息。')],
-   explain:t('A public cry lets others hear her feelings. One exception calls for a narrower claim.','当众喊出声，旁人就能听出她的心情。有了一个例外，推断的范围就要缩小。')},
+   explain:t('People hear her joy when she calls out to Father on the platform. That moment shows why “always” is too strong.','她在站台上大声喊爸爸，旁人听得出她的喜悦。这一处就能说明“总是”不准确。')},
   {q:t('Your confidence drops from 4 to 2. What belongs in the discussion?','你对原来推断的把握从四格降到两格。讨论时该补充什么？'),
    options:[t('The later detail that made the first idea harder to defend.','后文哪个细节让原来的看法难以成立。'),t('A claim that Bobbie became half as brave.','说鲍比只剩原来一半的勇气。'),t('A rule that everyone must lower their number.','规定每个人都要降低自己的数值。')],
    explain:t('Confidence belongs to the reader. The reason for the change is what others can discuss.','数字表示读者自己的把握。大家可以讨论的是改变看法的理由。')},

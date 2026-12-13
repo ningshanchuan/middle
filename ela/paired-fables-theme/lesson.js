@@ -80,13 +80,13 @@
   const lenses = [
     {
       name:b('Returning a kindness', '怎样回报善意'),
-      theme:b('Kindness can spread when someone who receives help chooses to help in return.', '受助的人愿意伸出援手，善意就能传下去。'),
+      theme:b('Someone who gets help may choose to help in return.', '受过别人帮助的人也可能主动帮对方。'),
       close:b('The ant returns a kindness without being asked. The wolf’s refusal shows that kindness does not guarantee a return.', '蚂蚁主动报恩，狼却拒绝兑现承诺。善意可以带来善意，但并非每次都会得到回报。')
     },
     {
       name:b('Trusting a promise', '怎样看待承诺'),
       theme:b('Actions show whether someone deserves our trust.', '一个人是否值得信任，要看他怎么做。'),
-      close:b('The ant proves dependable by acting. The wolf’s refusal shows that a promise alone is a poor test of trust.', '蚂蚁用行动证明自己靠得住。狼的食言说明，只凭一句承诺，很难判断一个角色是否可信。')
+      close:b('The ant helps the dove escape. The wolf refuses to pay the reward he promised. Their actions show who can be trusted.', '蚂蚁帮鸽子脱险。狼答应给鹤报酬，后来却不肯给。看他们怎么做，就知道谁靠得住。')
     }
   ];
   const editions = [
@@ -112,7 +112,7 @@
     {
       q:b('Why does the wolf’s promise matter to the ending?', '狼先许诺，这对结尾有什么作用？'),
       options:[b('It tells the reader how the bone got stuck.', '交代骨头为什么会卡住。'), b('It sets up a reward that the wolf later refuses to give.', '先让读者期待狼给报酬，再写狼食言。'), b('It shows that the crane has already been paid.', '说明鹤已经拿到了报酬。'), b('It tells the reader where the crane lives.', '交代鹤住在哪里。')],
-      answer:1, explain:b('The promise creates an expectation. The refusal breaks it and reveals how the wolf treats the crane.', '许诺让读者有所期待。狼最后拒绝兑现，也显出了他如何对待帮过自己的鹤。')
+      answer:1, explain:b('Readers expect the crane to get the reward. When the wolf refuses to pay, his promise looks like a way to get her help.', '读者以为鹤会拿到报酬。狼拒绝兑现时，读者才看出，他许诺可能只是为了让鹤帮忙。')
     },
     {
       q:b('Which pair best supports a contrast in the characters’ responses?', '哪一组细节最能对比两个受助者的回应？'),

@@ -67,11 +67,11 @@
   ];
   const replies = [
     {
-      name:b('Focus on the grip','聚焦怎样握竹子'),
+      name:b('How pandas hold bamboo','大熊猫怎样握竹子'),
       line:b(fragments.map(part => part.line.en).join(' '), fragments.map(part => part.line.zh).join(''))
     },
     {
-      name:b('Focus on finding food','聚焦怎样找食物'),
+      name:b('How pandas find food','大熊猫怎样找食物'),
       line:b('The time estimate includes looking for food. I’d show how pandas search for food in a puzzle feeder.', '这个时间把寻找食物也算进去了。我想展示大熊猫怎样从玩具里找食物。')
     }
   ];
@@ -106,7 +106,7 @@
       question:b('Which detail about the meal will we show?', '竹子大餐里，哪一个细节最值得介绍？')
     },
     time:{
-      state:ui.first, title:b('A long day of feeding','从找食到进食，要花很长时间'),
+      state:ui.first, title:b('Time spent finding and eating food','找食物和进食用时'),
       body:b('Pandas can spend much of the day searching for food and eating.', '大熊猫一天中有不少时间在找食物和吃食物。'),
       source:b('The Zoo’s estimate covers both activities: 10 to 16 hours a day.', '动物园估计，两项活动合计每天要花十到十六小时。'),
       question:b('Which part of feeding could we show visitors?', '觅食和进食的过程中，哪个细节适合展示给观众？')
@@ -153,7 +153,7 @@
 
   const filmNotes = [
     b('A puzzle feeder is a toy with food hidden inside. The panda has to move it to get the food.', '取食玩具里藏着食物。大熊猫得动一动玩具，才能吃到里面的食物。'),
-    b('Watch for a paw pushing the feeder. The toy moves while the panda looks for a way to get food.', '留意大熊猫用前掌推动玩具。玩具动了，大熊猫也在找取出食物的办法。'),
+    b('Watch the panda push the feeder with its front paw to get at the food.', '留意大熊猫怎样用前掌推动玩具，想办法取出食物。'),
     b('As the feeder moves, food can fall out. The film shows this feeding activity at the Zoo.', '玩具动起来时，食物可能从里面掉出来。视频记录的是动物园里的取食活动。')
   ];
 
@@ -181,18 +181,18 @@
       explain:b('The closing states the exhibit focus, the source behind it, and a question that remains open.', '这句小结交代了展签主题、支撑它的资料，以及仍待观察的问题。') },
     { q:b('Which group agreement makes it easier to reach a shared decision?', '小组先约定哪件事，更容易达成共同决定？'),
       options:[b('“Whoever speaks first chooses the topic.”','“谁最先发言，谁决定主题。”'), b('“We’ll choose one detail visitors can spot. Each person gets a turn to bring evidence.”','“选一个观众能看见的细节。每个人轮流提供依据。”'), b('“Everyone has to agree before looking at the sources.”','“大家得先统一意见，再看资料。”')], answer:1,
-      explain:b('A shared goal helps compare ideas. Taking turns makes space for everyone’s evidence.', '共同目标为比较不同建议提供了标准。轮流发言让每个人都有机会带来证据。') }
+      explain:b('Use the group’s goal to compare suggestions. Take turns so everyone can present evidence.', '按小组约定的目标比较建议。轮流发言，让每个人都有机会拿出证据。') }
   ];
 
   const fit = {
-    photo:b('This photo gives the group a shared detail to look at.', '这张照片给大家提供了一个可以一起观察的细节。'),
+    photo:b('Everyone in the group can see the front paw holding bamboo in this photo.', '大家可以对照照片，看看大熊猫怎样用前掌握住竹子。'),
     grip:b('This detail explains why the front paw can grip bamboo.', '这条资料解释了前掌为什么能握住竹子。'),
     visibleGrip:b('The photo shows the grip. The Zoo guide can add an explanation.', '照片能展示抓握动作，动物园资料可以进一步解释这个动作。'),
     time:b('The range supports Noah’s point because it includes finding food and eating.', '这个时间范围同时包括觅食和进食，能支撑诺亚的话。'),
     feeder:b('The film shows how the pandas get food out of their feeders at the Zoo.', '视频展示了大熊猫在动物园里怎样从取食玩具中拿到食物。'),
     photoSearch:b('The photo shows a meal already under way. A film can show the search that comes before a bite.', '照片中，大熊猫已经在吃竹子。视频可以展示它吃到食物前怎样找食。'),
     filmGrip:b('The film shows searching at the Zoo. The paw card explains the specific grip used on bamboo.', '视频记录了动物园里的找食过程。前掌卡可以解释大熊猫怎样握竹子。'),
-    timeContext:b('The range gives context. We still need an example of how the pandas get food from a feeder.', '这个时间是背景信息。要写取食玩具，还需要大熊猫实际使用它的例子。'),
+    timeContext:b('The estimate covers time spent finding and eating food. Use the Zoo’s film for an example of how pandas get food out of a feeder.', '这个数字说明找食物和进食的用时。要举例说明大熊猫怎样从取食玩具里取出食物，可以用动物园的视频。'),
     wristSearch:b('The wrist detail explains how a panda grips bamboo. The search idea needs an example of finding food.', '腕骨资料解释的是大熊猫怎样握竹子。找食主题需要一个实际找食的例子。')
   };
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -607,7 +607,7 @@
         control.setAttribute('aria-label', control.title);
       }
       if (!Lab.topic) {
-        const title = Lab.L(b('Make a Discussion Build on Evidence', '用证据接住别人的发言'));
+        const title = Lab.L(b('Using Evidence in a Group Discussion', '小组讨论中怎样用证据'));
         document.title = `${title} · ${Lab.L(Lab.UI.home)}`;
       }
       $('#ew-panda').alt = Lab.L(ui.photoAlt);

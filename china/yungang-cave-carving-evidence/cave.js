@@ -33,16 +33,16 @@ const alt=[
 // Locations in the uncropped 3000 × 2250 front view.
 const stops=[
   {x:1310,y:808,z:2.3,
-   name:pair('Buddha','主佛'),title:pair('A face framed in stone','岩壁环抱着佛面'),
+   name:pair('Buddha','主佛'),title:pair('The main Buddha’s face','主佛的脸部'),
    seen:pair('The cheeks catch the light. Behind the long ears, small seated figures follow the curve of the head.','阳光落在脸颊上。长耳后面，一尊尊小坐佛沿着头部的弧线排列。'),
    reason:pair('Artists call this arrangement a composition. The difference in size draws the eye to the central figure first.','画面中各部分的安排叫构图。大像和小像相互映衬，让人一眼就看到主佛。'),
    detail:pair('Rows of tiny seated figures curve around a much larger head.','一排排小坐佛绕着大佛的头部排列。'),
    fact:pair('Xinhua reports that the seated Buddha is about 13.7 meters tall.','据新华网报道，主佛坐高约13.7米。'),
    claim:pair('The carvers likely used size and repetition to draw attention to the central Buddha.','工匠可能借大小对比和重复排列来突出主佛。')},
   {x:1912,y:405,z:4.9,
-   name:pair('Flying figure','飞天'),title:pair('Stone that seems to fly','石头也有了飞舞的姿态'),
+   name:pair('Flying figure','飞天'),title:pair('The flying figure above the standing Buddha','立佛上方的飞天'),
    seen:pair('A flying figure called an apsara floats above the standing Buddha. Follow the arm and the sweeping hem.','立佛上方，一位天人侧身飞舞。这样的形象叫飞天。找找伸出的手臂和飘起的衣摆。'),
-   reason:pair('The hem curls up like cloth caught in a breeze. That curve gives stone a sense of motion.','衣摆向上卷起，像是被风吹动了。工匠用一道弧线，让石头也有了动感。'),
+   reason:pair('The hem curls up like cloth caught in a breeze.','衣摆向上卷起，像是被风吹动了。'),
    detail:pair('A small figure floats beside curling flames above the standing Buddha.','立佛上方，小像在卷曲的火焰纹旁飞舞。'),
    fact:pair('Cave 20 is one of the first five caves at Yungang, usually dated to about 460–465 CE.','第20窟是云冈最早开凿的五座洞窟之一，一般认为开凿于约公元460至465年。'),
    claim:pair('Northern Wei carvers could suggest flight with the curve of a stone garment.','北魏工匠可能用石刻衣摆的曲线来表现飞翔。')},
@@ -52,10 +52,10 @@ const stops=[
    reason:pair('Carvers cut back the cliff around the Buddha. They left a block projecting forward for the figure.','工匠向崖壁深处开凿。周围的石料被凿去，中间留出的石料用来造像。'),
    detail:pair('A rough ledge projects above the curved, carved wall.','粗糙的岩层伸到弧形的雕刻面上方。'),
    fact:pair('Smarthistory describes Yungang as a group of temples cut into a cliff.','据 Smarthistory 介绍，云冈是一组依崖开凿的石窟寺。'),
-   claim:pair('The builders likely planned the hollow and the projecting sculpture together.','工匠很可能把凿出窟室和留石造像放在一起考虑。')},
+   claim:pair('The carvers likely planned which rock to remove for the chamber and which to leave for the Buddha.','工匠可能事先想好了哪里要凿空，哪里要留石造像。')},
   {x:1172,y:1810,z:3.4,
    name:pair('Hands','手部'),title:pair('Where the folds break off','衣纹中断的地方'),
-   seen:pair('Follow the sleeve down. Long ridges give way to uneven surfaces and holes around the hands.','顺着衣袖往下看。到了手部附近，长长的衣纹变成凹凸不平的石面，还能看到一些孔洞。'),
+   seen:pair('Follow the long ridges down the sleeve. Around the hands, the stone is uneven and has holes.','顺着衣袖上长长的衣纹往下看。手部附近的石面凹凸不平，还有一些孔洞。'),
    reason:pair('Some detail has been lost. A photo alone cannot tell which marks came from weather, other damage or repairs.','有些细节已经缺失。只凭照片，很难分清风雨侵蚀、破损和修补的痕迹。'),
    detail:pair('The area around the hands looks rougher than the carved folds above it.','手部附近的石面比上方的衣纹粗糙。'),
    fact:pair('Smarthistory records the loss of the outer wall of Cave 20.','Smarthistory 提到，第20窟的前壁已经坍塌。'),
@@ -349,7 +349,7 @@ const quiz=[
     ['Dates and contact make influence possible. They cannot prove direct copying of this relief.','年代和交流背景说明可能有借鉴。还不能断定工匠直接临摹了这件浮雕。']),
   q(['Which pair would best support a museum label about scale?','要写一张介绍造像大小关系的展签，哪组证据最合适？'],
     ['Small figures around the head and the reported height of 13.7 meters','佛头周围的小像和资料记载的约13.7米坐高'],['A square hole and the upload date of a photograph','一个方孔和照片上传日期'],['The color of the sky and the size of a phone screen','天空的颜色和手机屏幕大小'],
-    ['The photo shows relative sizes. A published measurement adds real-world scale.','照片显示大小对比。公布的测量数据让我们知道实际尺寸。'])
+    ['The photo shows relative sizes. The published measurement gives the Buddha’s actual height.','照片显示大小对比。公布的测量数据给出了主佛的实际高度。'])
 ];
 const host=$('quiz');
 Lab.quiz(host,quiz,{count:quiz.length,pool:quiz});

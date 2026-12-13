@@ -98,7 +98,7 @@ const MOMENTS = [
     name: o("The final shot", "最后一投"),
     secs: 5,
     storyTime: o("5 seconds", "5 秒"),
-    why: o("The shot decides the game. The longer versions let each second land.", "这一球决定胜负。写得细一些，读者就能感受到每一秒。"),
+    why: o("The shot decides the game. The longer versions describe what happens second by second.", "这一球决定胜负。详写的版本逐秒交代场上发生了什么。"),
     v: [
       "We won the game at the buzzer.",
       "With five seconds left, I caught the pass, shot and scored just as the buzzer went off.",
@@ -138,7 +138,7 @@ const MOMENTS = [
     name: o("First look at the canyon", "第一次看到大峡谷"),
     secs: 60,
     storyTime: o("about 1 minute", "约 1 分钟"),
-    why: o("A few strong details convey the scale. More detail lingers on how it felt to be there.", "几个有力的细节就能写出大峡谷的辽阔。再写细一些，就能体会当时的感受。"),
+    why: o("The thin-looking river shows how deep the canyon is. Longer versions add details like the cold railing.", "谷底的河看起来细得像一根线，让人知道峡谷有多深。详写的版本还写到冰凉的栏杆等细节。"),
     v: [
       "Then we saw the Grand Canyon.",
       "We walked to the rim and saw the Grand Canyon. It was huge.",

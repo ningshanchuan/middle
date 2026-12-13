@@ -32,7 +32,7 @@
   const names = [
     text("First run-through", "第一次试讲"),
     text("Fix the unclear part", "改进讲不清楚的地方"),
-    text("The showcase", "正式展示")
+    text("The presentation", "正式展示")
   ];
   const cost = [
     text("Save the time for later", "把这段时间留着"),
@@ -105,7 +105,7 @@
     },
     {
       scene: text(
-        "At the showcase, a visitor asks whether this is the quickest route. The team checked that the route works but hasn’t timed it against alternatives.",
+        "During the presentation, a visitor asks whether this is the quickest route. The team checked that the route works but hasn’t timed it against alternatives.",
         "正式展示时，一位来访者问这是不是最快的路线。团队确认过这条路能走通，但还没和别的路线比过用时。"
       ),
       cards: [
@@ -142,19 +142,19 @@
       ["The display board has a neat border.", "展板的边框很整齐。"],
       ["The team has more followers than another team.", "我们团队的关注人数比另一个团队多。"],
       ["I’ve decided I can’t make a mistake.", "我认定自己绝不会出错。"]
-    ], 0, "The listener’s response is evidence about this specific skill. You can be ready and still feel nervous.", "听众的表现为这项具体本领提供了证据。准备好了，也可能还有一点紧张。"),
+    ], 0, "If the listener can follow the route and repeat the turns, your directions are clear. You can be prepared and still feel nervous.", "听众能按地图走通，也能复述怎么转弯，说明你讲清楚了。准备好了，也可能还有一点紧张。"),
     question("The team has five minutes and keeps stumbling on the opening. Which practice fits best?", "团队只有五分钟，却总在开场时卡壳。怎样练最合适？", [
       ["Redesign the whole presentation.", "重新设计整个展示。"],
       ["Spend all five minutes choosing a new title.", "用这五分钟想一个新题目。"],
       ["Practice the first two lines, then ask a teammate if the start is clear.", "练开头两句，再问队友有没有听明白。"],
       ["Run through the whole talk as fast as possible.", "尽量快地把整场展示讲一遍。"]
-    ], 2, "The plan targets the trouble spot, fits the time, and includes a check you can use to adjust.", "这个办法对准了卡壳的地方，时间也够，还能根据队友的反馈继续调整。"),
+    ], 2, "Five minutes gives you time to practice the first two lines and ask a teammate whether any part of the opening is still unclear.", "五分钟够练开头两句，再问队友有没有哪一句还没讲清楚。"),
     question("Which plan breaks a confusing explanation into manageable steps?", "哪种计划把一段难懂的说明拆成了做得到的小步骤？", [
       ["Practice until everyone likes it.", "一直练到所有人都喜欢为止。"],
       ["Find the confusing turn, rewrite one line, then ask a listener to test it.", "找出容易走错的转弯处，改一句话，再请人试走。"],
       ["Write every possible detail into the opening.", "把能想到的细节都加进开场白。"],
       ["Wait until the whole map feels easy.", "等到自己觉得整张地图都好讲了再说。"]
-    ], 1, "The plan names a specific problem, proposes a small change, and tests whether it helped.", "这项计划找准了一个问题，做了一处小修改，还能检验修改有没有用。"),
+    ], 1, "After you rewrite the line, ask a listener to follow the new directions and see whether they take the right turn.", "改完那一句后，请人按新讲法试走，看看对方能不能在那个地方转对。"),
     question("Someone keeps mocking a speaker, and the speaker feels unsafe. What is a good next step?", "有人一直嘲弄展示者，展示者感到不安全。接下来怎样做比较好？", [
       ["Move away if you can do so safely and tell a trusted adult. A friend can go with you.", "能安全离开就先离开，并告诉可信任的成年人。也可以请同伴陪你去求助。"],
       ["Stay until the person apologizes.", "一直留在那里，等对方道歉。"],
@@ -166,7 +166,7 @@
       ["You can record progress only after you win.", "只有最后赢了，才能算有进步。"],
       ["Working alone always builds more skill.", "独自练习总能学到更多本领。"],
       ["You can work toward the same goal while changing your method or asking for help.", "可以继续朝同一个目标努力，同时调整方法或向别人求助。"]
-    ], 3, "Perseverance can include noticing what isn’t working, changing the approach, and getting help with the hard part.", "遇到困难时，可以找出哪里行不通，调整做法，并在难点上向别人求助。这些都能体现自强。"),
+    ], 3, "If a method isn’t working, you can change it or ask for help while continuing to work toward the same goal.", "一个办法行不通时，可以换个办法或请人帮忙，继续朝原来的目标努力。"),
     question("The team has confirmed a route works. What can it responsibly tell visitors?", "团队确认一条路线能走通。怎样向来访者介绍才稳妥？", [
       ["“It’s the fastest route because the signs look clear.”", "“标志很清楚，所以这是最快的走法。”"],
       ["“We shouldn’t tell you anything about the route.”", "“关于这条路，我们什么都不该说。”"],

@@ -70,7 +70,7 @@
     },
     {
       type: 'youtube', yt: 'E91bGT9BjYk', credit: 'TED-Ed (YouTube)', license: 'YouTube',
-      title: t('See how graph scales change a story', '看图表刻度怎样改变观感'),
+      title: t('How graph scales can make a change look larger', '图表刻度怎样让变化看起来更大'),
       en: 'Watch what the scale and axes do when a graph makes a small change look large.',
       zh: '小变化被画得很大时，看看坐标轴和刻度起了什么作用。'
     }

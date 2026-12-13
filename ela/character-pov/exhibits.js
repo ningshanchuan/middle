@@ -107,7 +107,7 @@
     {
       lines: [10, 11], method: o('T · Thoughts / L · Looks', 'T · 心理 / L · 外貌'),
       notice: o('He describes the old man’s pale eye and fixates on it.', '他描写老人淡蓝色的眼睛，心里总想着它。'),
-      infer: o('A detail of the old man’s appearance reveals the narrator’s obsession.', '老人的外貌细节，反过来写出了叙述者的执念。')
+      infer: o('The narrator keeps thinking about the old man’s eye. He can’t get it out of his mind.', '叙述者一直想着老人的眼睛，可见他放不下这个念头。')
     },
     {
       lines: [8, 9], method: o('T · Thoughts', 'T · 心理'),
@@ -221,9 +221,9 @@
   });
   const gallery = $('#gallery');
   LabPhotos.render(gallery, [PHOTOS[3], PHOTOS[4], PHOTOS[2], PHOTOS[0], PHOTOS[1], ...PHOTOS.slice(5)], {
-    title: o('A ghost on the printed page', '跃然纸上的鬼魂'),
-    sub: o('John Leech drew Marley’s chain for the first edition. Explore the illustration, the books, and the real places behind them.',
-      '约翰·利奇为初版画下了马利的锁链。看看插图、旧书和故事背后的真实地点。'),
+    title: o('John Leech’s illustration of Marley’s ghost', '约翰·利奇画的马利鬼魂'),
+    sub: o('John Leech drew Marley in chains for the first edition. You can also see its title page and a photograph of Chilkoot Pass.',
+      '约翰·利奇为初版画了戴着锁链的马利。这里还可以看到初版扉页和奇尔库特山口的照片。'),
     fold: false
   });
   function prepareGallery() {

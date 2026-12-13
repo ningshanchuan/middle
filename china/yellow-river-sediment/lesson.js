@@ -31,7 +31,7 @@
     pair('Grains at the inlet', '泥沙在进水口'),
     pair('Grains on the move', '泥沙正在移动'),
     pair('Settling in the basin', '泥沙在池中沉降'),
-    pair('Pulse complete', '本轮结束')
+    pair('This run is complete', '本轮结束')
   ];
   const depthCopy = [
     pair('B has a smaller area and a higher average speed.', 'B 的断面面积较小，平均流速较快。'),

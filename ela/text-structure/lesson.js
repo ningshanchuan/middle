@@ -32,7 +32,7 @@
     if (output) output.textContent = text;
   }
   const diagramNames = [
-    o('One subject, several details', '同一事物，多个特征'),
+    o('List the details under the subject.', '在说明对象下面列出它的特征。'),
     o('A timeline reads from first to last.', '时间线按先后读。'),
     o('In a Venn diagram, the overlap shows what both share. The outer parts show differences.', '维恩图用重叠部分表示共同点，用两侧表示不同点。'),
     o('Read from the cause through its effects.', '从原因读到后续结果。'),

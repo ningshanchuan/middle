@@ -64,7 +64,7 @@
     cc:t('Compound-complex', '并列复合句')
   };
   const models = [
-    { type:'simple', blocks:[0], why:t('One independent clause makes a simple sentence. It gives the event in one beat.', '一个独立分句构成简单句。这一句直接交代发生了什么。') },
+    { type:'simple', blocks:[0], why:t('One independent clause makes a simple sentence. This one tells you what happened.', '一个独立分句构成简单句。这一句直接交代发生了什么。') },
     { type:'compound', blocks:[0,13,10,1], why:t('Two independent clauses make a compound sentence. A comma and “so” connect the outage to what followed.', '两个独立分句构成并列句。逗号和 so 把停电和接下来发生的事连起来。') },
     { type:'complex', blocks:[5,13,1], why:t('“When” makes the opening clause dependent. A comma marks where that setup ends and the main action begins.', 'when 引出从句，交代时间。逗号标出从句的结束和主句的开始。') },
     { type:'cc', blocks:[5,13,3,13,8,2], why:t('One dependent clause sets the scene. Two independent clauses tell what Dad and the little brother did.', '一个从句交代背景。两个独立分句分别说爸爸和弟弟做了什么。') }
@@ -134,14 +134,14 @@
     return { independent, dependent, issue, type, trailingComma:/I,D(?=$|;|,c)/.test(shape) };
   }
   const guidance = {
-    empty:t('Start with a clause from the shelf below.', '先从下方选一句分句。'),
+    empty:t('Start with a clause from the choices below.', '先从下方选一个分句。'),
     fragment:t('A dependent clause needs an independent clause to complete the thought.', '给从句配上独立分句，意思才完整。'),
     opener:t('Try a comma at the end of the opening dependent clause.', '试着在句首的从句后加逗号。'),
     fused:t('Both clauses stand alone. Try joining them with a semicolon or with a comma and “so”.', '两个分句都能独立成句。试试用分号，或用逗号加 so 连接。'),
     splice:t('Try adding a coordinating conjunction after the comma, or replace the comma with a semicolon.', '试着在逗号后加并列连词，或把逗号换成分号。'),
     join:t('A coordinating conjunction joining two independent clauses usually takes a comma before it.', '并列连词连接两个独立分句时，前面一般加逗号。'),
     other:t('Try placing the joiner between complete clauses.', '试着把连接成分放在完整的分句之间。'),
-    trailing:t('A dependent clause at the end usually flows without a comma.', '从句放在句尾时，前面通常不用逗号。'),
+    trailing:t('A dependent clause at the end usually needs no comma before it.', '从句放在句尾时，前面通常不用逗号。'),
     star:t('★ All four structures built.', '★ 四种句型都搭出来了。')
   };
   const blockGroups = [
