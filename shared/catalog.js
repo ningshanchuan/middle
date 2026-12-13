@@ -202,7 +202,8 @@ window.LAB_CATALOG = [
    {id:'calorimeter-cup-correction', std:'人教九上 内能与比热容：混合实验、热平衡和量热器修正拓展', en:'The Cup Takes Some of the Heat', zh:'杯子也分走了一些热量', d:{en:'Identify the initial temperature of the cup; follow energy into water and cup.',zh:'杯子也分走了一些热量'}},
    {id:'battery-voltage-under-load', std:'人教九上 电压、电阻和欧姆定律：电源非理想特性拓展', en:'Battery Voltage Drops Under Load', zh:'接上用电器后电池电压会下降', d:{en:'Distinguish open-circuit voltage from terminal voltage; read the same source under two loads.',zh:'接上用电器后电池电压会下降'}},
    {id:'solenoid-compass-map', std:'人教九年级 电与磁；2022物理课标 学生必做实验 探究通电螺线管外部磁场的方向', en:'Draw a Coil’s Field From Compass Readings', zh:'用磁针观测画出螺线管磁场', d:{en:'Zero the background orientation; log the north end of the compass at fixed positions.',zh:'用磁针观测画出螺线管磁场'}},
-   {id:'cart-braking-strip-trials', std:'人教物理八下 功和机械能，探究动能大小的影响因素', en:'How Far the Cart Slides', zh:'小车滑到哪里才停', d:{en:'Read the entry speed at a gate; change mass at fixed entry speed.',zh:'小车滑到哪里才停'}}
+   {id:'cart-braking-strip-trials', std:'人教物理八下 功和机械能，探究动能大小的影响因素', en:'How Far the Cart Slides', zh:'小车滑到哪里才停', d:{en:'Read the entry speed at a gate; change mass at fixed entry speed.',zh:'小车滑到哪里才停'}},
+   {id:'sound-speed-two-sensors', std:'人教物理八上 声现象，联系速度测量', en:'Measuring Sound Speed With Two Sensors', zh:'用两个传感器测量声速', d:{en:'Identify the same pulse in two traces; measure the relevant sensor distance.',zh:'用两个传感器测量声速'}}
  ]},
  { id:'chemistry', icon:'⚗️', color:'#c23b7a', en:'Chemistry', zh:'化学',
    blurb:{en:'Atoms, the periodic table, states of matter and chemical reactions.',zh:'原子、元素周期表、物质状态与化学反应。'},
@@ -427,7 +428,10 @@ window.LAB_CATALOG = [
    {id:'kubuqi-solar-footprints', std:'人教地理八上 土地资源与工业，八下 西北地区的自然条件', en:'Solar Arrays in Two December Images', zh:'库布齐两幅冬季影像里的光伏阵列', d:{en:'Register two winter views; recognize a solar array by its repeating pattern.',zh:'库布齐两幅冬季影像里的光伏阵列'}},
    {id:'beijing-groundwater-subsidence', std:'人教地理八上 中国的自然资源，联系八下北方地区', en:'Groundwater and Land Subsidence in Beijing', zh:'北京平原的地下水和地面沉降', d:{en:'Read signed vertical motion; match observations to one site.',zh:'北京平原的地下水和地面沉降'}},
    {id:'changxin-lamp-assembly', std:'统编中国历史七上 秦汉时期的物质文化', en:'The Parts of the Changxin Palace Lamp', zh:'长信宫灯的部件与装配', d:{en:'Identify the find context; match the sleeve and hollow body.',zh:'长信宫灯的部件与装配'}},
-   {id:'hainan-rainfall-seasonal-slopes', std:'人教地理八上 中国的自然环境，联系八下南方地区', en:'Seasonal Rainfall Across Hainan Island', zh:'海南岛不同坡向的季节降水', d:{en:'Locate a mountain transect on Hainan; distinguish rainfall totals from monthly means.',zh:'海南岛不同坡向的季节降水'}}
+   {id:'hainan-rainfall-seasonal-slopes', std:'人教地理八上 中国的自然环境，联系八下南方地区', en:'Seasonal Rainfall Across Hainan Island', zh:'海南岛不同坡向的季节降水', d:{en:'Locate a mountain transect on Hainan; distinguish rainfall totals from monthly means.',zh:'海南岛不同坡向的季节降水'}},
+   {id:'qilian-glacier-outline-change', std:'人教地理八下 西北地区，联系八上自然环境', en:'Changing Outlines of a Qilian Glacier', zh:'祁连山老虎沟12号冰川的边界变化', d:{en:'Locate Laohugou Glacier No. 12; compare mapped outlines on one base.',zh:'祁连山老虎沟12号冰川的边界变化'}},
+   {id:'zikawei-weather-chart-records', std:'统编中国历史八上 近代社会生活与科技的延伸', en:'Reading an 1895 Shanghai Weather Chart', zh:'徐家汇观象台的1895年天气图', d:{en:'Distinguish an observation from the finished chart; identify the chart\'s date.',zh:'徐家汇观象台的1895年天气图'}},
+   {id:'daqin-rail-freight-figures', std:'人教地理八上 中国的经济发展与交通运输', en:'Reading Daqin Railway Freight Figures', zh:'大秦铁路年报里的货运量', d:{en:'Locate the rail origin and port endpoint; distinguish a railway line and its operator.',zh:'大秦铁路年报里的货运量'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -736,7 +740,13 @@ window.LAB_CATALOG = [
    {id:'yw-debate-question-and-reply', std:'统编语文九下 口语交际《辩论》（已出版版）', en:'Questions and Replies in a Debate', zh:'辩论中的质询和回应', d:{en:'Narrow a proposition to a clear condition; restate a challenge accurately.',zh:'辩论中的质询和回应'}},
    {id:'yw-willow-camp-retelling', std:'统编语文八上《周亚夫军细柳》，对读已出版九下《曹刿论战》', en:'Dialogue and Detail at Fine Willow Camp', zh:'《周亚夫军细柳》的详写与略写', d:{en:'Trace how the emperor gains entry; separate the narrator from quoted speakers.',zh:'《周亚夫军细柳》的详写与略写'}},
    {id:'yw-nautilus-reading-log', std:'统编语文七下 原版名著导读《海底两万里》', en:'Aronnax’s Nautilus Reading Log', zh:'《海底两万里》的航程阅读笔记', d:{en:'Distinguish Aronnax and Nemo as informants; identify a voyage stage using two clues.',zh:'《海底两万里》的航程阅读笔记'}},
-   {id:'yw-white-pigeons-attitude', std:'统编语文七上《我的白鸽》', en:'Changes in the Narrator’s View of the White Pigeons', zh:'《我的白鸽》中叙述者的态度变化', d:{en:'Separate an event from a later reflection; track how the narrator describes the birds.',zh:'《我的白鸽》中叙述者的态度变化'}}
+   {id:'yw-white-pigeons-attitude', std:'统编语文七上《我的白鸽》', en:'Changes in the Narrator’s View of the White Pigeons', zh:'《我的白鸽》中叙述者的态度变化', d:{en:'Separate an event from a later reflection; track how the narrator describes the birds.',zh:'《我的白鸽》中叙述者的态度变化'}},
+   {id:'yw-fan-frontier-soundscape', std:'统编语文九下《渔家傲·秋思》（已出版版）', en:'Sound and Viewpoint in Fan Zhongyan’s Autumn Ci', zh:'《渔家傲·秋思》的声音和视角', d:{en:'Separate landscape and human sounds; locate shifts between the two stanzas.',zh:'《渔家傲·秋思》的声音和视角'}},
+   {id:'yw-space-station-caption-order', std:'统编语文八上《中国人首次进入自己的空间站》', en:'Sequence and Captions in a Space Station Report', zh:'《中国人首次进入自己的空间站》的图注与顺序', d:{en:'Identify the report’s lead event; distinguish docking and cabin entry.',zh:'《中国人首次进入自己的空间站》的图注与顺序'}},
+   {id:'yw-space-exploration-display', std:'统编语文七下《太空一日》，阅读与展示实践', en:'Building a Display From Spaceflight Records', zh:'用两种航天记录做一张展板', d:{en:'Separate a first-person account from a mission record; label event time and later reflection.',zh:'用两种航天记录做一张展板'}},
+   {id:'yw-jiayao-analogy-steps', std:'统编语文八下《虽有嘉肴》', en:'The Analogy in Even With Fine Food', zh:'《虽有嘉肴》的类比与结论', d:{en:'Match the parallel clauses; gloss 旨 and 善 in context.',zh:'《虽有嘉肴》的类比与结论'}},
+   {id:'yw-first-lou-counter-dialogue', std:'统编语文九下《天下第一楼》（节选，已出版版）', en:'Turn-Taking at the Counter in The Top Restaurant', zh:'《天下第一楼》柜台一场的接话', d:{en:'Locate the immediate issue at the counter; track who takes up each question.',zh:'《天下第一楼》柜台一场的接话'}},
+   {id:'yw-book-recommendation-trial-read', std:'统编语文七上 综合性学习《少年正是读书时》', en:'Choosing a Sample for a Book Recommendation', zh:'荐书时怎样选择试读片段', d:{en:'Ask what a listener enjoys reading; judge how much context a sample needs.',zh:'荐书时怎样选择试读片段'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
