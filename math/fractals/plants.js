@@ -1,5 +1,5 @@
-import { $, background, clamp, digits, fit, growth, listenRange, localize, path, rng, surface, text, words } from './core.js';
-import { branchSegments, line } from './geometry.js';
+import { $, background, clamp, digits, fit, growth, listenRange, localize, rng, surface, text, words } from './core.js?v=15';
+import { branchSegments, line } from './geometry.js?v=15';
 
 const radians = degrees => degrees * Math.PI / 180;
 
@@ -16,8 +16,8 @@ function setupPythagoras() {
   const angle = $('pyth-angle');
   const ratio = $('pyth-ratio');
   const colors = ['#98675d','#b58667','#bda473','#98ad73','#7db990','#69bba3','#6ac6ad','#86d6ae','#a5dfb6','#c8edb3','#e6f3bd'];
-  let depth;
-  function render() {
+  let depth, lastAngle, shapes;
+  function buildSquares() {
     const a = radians(angle.valueAsNumber);
     const squares = [];
     function square([x, y], [u, v], level) {
@@ -32,13 +32,26 @@ function setupPythagoras() {
     }
     square([-.5, 0], [.5, 0], 0);
     const project = fit(squares.flatMap(s => s.points), w, h, 26);
+    // Keep the drawing order where branches overlap. Only the angle changes the paths.
+    return squares.map(({level,points}) => {
+      const outline = new Path2D();
+      outline.moveTo(...project(points[0]));
+      for (let i=1; i<points.length; ++i) outline.lineTo(...project(points[i]));
+      outline.closePath();
+      return {level, outline};
+    });
+  }
+  function render() {
+    if (angle.value !== lastAngle) {
+      shapes = buildSquares();
+      lastAngle = angle.value;
+    }
     background(scene, '#274646', '#0b1c26');
-    for (const { level, points } of squares) {
+    for (const { level, outline } of shapes) {
       if (level > depth) continue;
-      path(g, points.map(project), true);
       g.fillStyle = colors[level];
-      g.fill();
-      if (level < 6) { g.strokeStyle = '#23353ea8'; g.lineWidth = .75; g.stroke(); }
+      g.fill(outline);
+      if (level < 6) { g.strokeStyle = '#23353ea8'; g.lineWidth = .75; g.stroke(outline); }
     }
     const degrees = angle.value + '°';
     const sides = (ratio.valueAsNumber / 100).toFixed(2);
@@ -59,7 +72,7 @@ function setupPythagoras() {
   growth('pyth', step => { depth = step; render(); }, 370);
 }
 
-const fernMaps = [
+export const fernMaps = [
   { chance: 1, color: '#ffe1a3', en: 'Stem', zh: '叶柄', coefficients: [0,0,0,.16,0,0], note: ['Set x to zero and shrink y to sixteen percent.', '横坐标变为零，纵坐标缩为原来的百分之十六。'] },
   { chance: 85, color: '#7be6af', en: 'Smaller frond', zh: '缩小的全叶', coefficients: [.85,.04,-.04,.85,0,1.6], note: ['Shrink the frond, turn it a little and shift it up.', '把蕨叶缩小，转一点，再向上移动。'] },
   { chance: 7, color: '#caec86', en: 'Left leaflet', zh: '左侧小叶', coefficients: [.2,-.26,.23,.22,0,1.6], note: ['Shrink and turn a copy to make the left leaflet.', '缩小并转动一份，画出左侧小叶。'] },
@@ -111,8 +124,15 @@ function setupFern() {
     $('fern-formulas').append(li);
     return input;
   });
-  let current = 5;
+  // Reuse the full 18,000-point view on subsequent loops. Partial maps still redraw independently.
+  let current = 5, fullFern;
   function draw() {
+    const complete = current === totals.length && controls.every(control => control.checked);
+    if (complete && fullFern) {
+      g.drawImage(fullFern,0,0);
+      text('fern-count', digits.format(totals.at(-1)));
+      return;
+    }
     background(scene, '#1f4540', '#0c1c25');
     let visible = 0;
     controls.forEach((toggle, map) => {
@@ -126,6 +146,12 @@ function setupFern() {
       }
       visible += count;
     });
+    if (complete) {
+      fullFern = document.createElement('canvas');
+      fullFern.width = w;
+      fullFern.height = h;
+      fullFern.getContext('2d').drawImage(scene.canvas,0,0);
+    }
     text('fern-count', digits.format(visible));
   }
   for (const control of controls) control.addEventListener('change', draw);
@@ -152,11 +178,9 @@ function setupLSystem() {
   const scene = surface('plant-view');
   const { g, w, h } = scene;
   let current;
-  function render() {
-    const preset = plants[$('plant-preset').value];
-    const { rule, angle } = preset;
-    text('plant-rule', 'F → ' + rule.replaceAll('-', '−'));
-    localize($('plant-spoken'), ...plantSpeech(preset));
+  const generations = new Map();
+  const colors = ['#ffd7a0','#b8e288','#8bd5a3','#63b295','#5caa91','#81c4a0','#a4c4a5'];
+  function trace({rule, angle}) {
     let symbols = 'F';
     for (let i = 0; i < current; i++) symbols = symbols.replaceAll('F', rule);
     const stack = [], segments = [];
@@ -176,14 +200,29 @@ function setupLSystem() {
       }
     }
     const project = fit(segments.flatMap(({ a, b }) => [a, b]), w, h, 32);
-    background(scene, '#254941', '#0b1926');
-    const colors = ['#ffd7a0','#b8e288','#8bd5a3','#63b295','#5caa91','#81c4a0','#a4c4a5'];
-    g.lineCap = 'round';
-    for (const { a, b, depth } of segments) {
-      line(g, [project(a), project(b)], colors[depth], clamp(4.2 - current * .37 - depth * .43, .7, 5));
+
+    // Group segments of the same color. The final leafy pass has 15,625 strokes.
+    const layers = colors.map(() => new Path2D());
+    for (const {a,b,depth} of segments) {
+      layers[depth].moveTo(...project(a));
+      layers[depth].lineTo(...project(b));
     }
+    return layers;
   }
-  $('plant-preset').addEventListener('change', render);
+  function render() {
+    const preset = plants[$('plant-preset').value];
+    text('plant-rule', 'F → ' + preset.rule.replaceAll('-', '−'));
+    localize($('plant-spoken'), ...plantSpeech(preset));
+    if (!generations.has(current)) generations.set(current, trace(preset));
+    background(scene, '#254941', '#0b1926');
+    g.lineCap = 'round';
+    generations.get(current).forEach((layer,depth) => {
+      g.strokeStyle = colors[depth];
+      g.lineWidth = clamp(4.2 - current*.37 - depth*.43,.7,5);
+      g.stroke(layer);
+    });
+  }
+  $('plant-preset').addEventListener('change', () => { generations.clear(); render(); });
   growth('plant', step => { current = step; render(); }, 510);
 }
 

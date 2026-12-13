@@ -1,6 +1,6 @@
-import { $, animation, background, clamp, digits, listenRange, playState, reduced, surface, text, watch, words } from './core.js';
+import { $, animation, background, clamp, digits, listenRange, playState, reduced, surface, text, watch, words } from './core.js?v=15';
 import { orbit } from './escape.js';
-import { line } from './geometry.js';
+import { line } from './geometry.js?v=15';
 import { createRenderer } from './renderer.js';
 
 const home = { x: -.54, y: 0, span: 2.64 };
@@ -22,104 +22,13 @@ const inside = { x: -.12256, y: .74486 };
 const outside = { x: .36, y: .51 };
 const noEscape = words('Still nearby at the step limit.', '算到步数上限时，轨道仍未逃远。');
 const didEscape = words('The orbit crossed the escape circle.', '轨道已越过逃逸圆。');
-const orbitStep = words('Next orbit step', '查看轨道下一步');
 const startDiveLabel = words('Deep dive', '深入探索');
 const stopDiveLabel = words('Stop dive', '停止探索');
 
-export function explorerNarration() { return [noEscape, didEscape, orbitStep, startDiveLabel, stopDiveLabel]; }
+export function explorerNarration() { return [noEscape, didEscape, startDiveLabel, stopDiveLabel]; }
 
 export function setupComplex() {
-  setupHero();
   setupExplorer();
-}
-
-function setupHero() {
-  const stage = $('hero-stage');
-  const button = $('hero-play');
-  const slider = $('hero-depth');
-  const zoomLimit = 300000;
-  const playLabel = words('Play zoom', '播放放大动画');
-  const pauseLabel = words('Pause zoom', '暂停放大');
-  const stepLabel = words('Zoom one step', '逐步放大');
-  let depth = slider.valueAsNumber / 1000;
-  let phase = Math.acos(1 - 2 * depth) / Math.PI;
-  let renderer, readAt = 0, nextDraw = 0, settle;
-  let sampleTime = 0, sampleCount = 0, quality = .85;
-  const duration = 20500;
-  const timer = animation(stage, (dt, now) => {
-    phase = (phase + dt / duration) % 2;
-    depth = (1 - Math.cos(phase * Math.PI)) / 2;
-    if (dt && !renderer?.cpu) {
-      sampleTime += dt;
-      sampleCount++;
-      if (sampleTime > 470) {
-        const average = sampleTime / sampleCount;
-        if (average > 20) quality = Math.max(.47, quality * .85);
-        if (average < 17.5) quality = Math.min(1, quality + .02);
-        sampleCount = sampleTime = 0;
-      }
-    }
-    if (now >= nextDraw && !renderer?.busy) {
-      nextDraw = now + (renderer?.cpu ? 80 : 0);
-      render(true);
-    }
-    if (now >= readAt) { readAt = now + 180; read(); }
-  }, !reduced.matches);
-  function view() {
-    const start = { x: -.65, y: .045, span: 2.35 };
-    // Frame the spiral first, then follow the adjacent chain of smaller curls.
-    const tail = { x: -.7453, y: .1127 };
-    const branch = { x: -.74529, y: .113075 };
-    const move = clamp((depth - .60) / .18, 0, 1);
-    const along = move * move * (3 - 2 * move);
-    const blend = 1 - (1 - depth) ** 15;
-    return { x: start.x + (tail.x + (branch.x - tail.x) * along - start.x) * blend,
-      y: start.y + (tail.y + (branch.y - tail.y) * along - start.y) * blend,
-      span: start.span / zoomLimit ** depth };
-  }
-  function render(moving) {
-    if (!renderer) return;
-    renderer.draw({ view: view(), palette: 'tide', colorScale: 1 / (1 + 8 * depth),
-      iterations: Math.round(128 + (moving ? 450 : 570) * depth),
-      moving, quality: moving ? quality : 1, maxWidth: 950 });
-  }
-  function read() {
-    const value = magnification(zoomLimit ** depth);
-    slider.value = Math.round(depth * 1000);
-    slider.setAttribute('aria-valuetext', value);
-    text('hero-scale', value);
-  }
-  function play(on) {
-    timer.playing = on;
-    playState(button, on, reduced.matches ? stepLabel : playLabel, pauseLabel);
-    if (!on) { render(false); read(); }
-  }
-  function seek(value, moving = false) {
-    depth = value;
-    phase = Math.acos(1 - 2 * depth) / Math.PI;
-    render(moving);
-    read();
-  }
-  slider.addEventListener('input', () => {
-    timer.playing = false;
-    playState(button, false, reduced.matches ? stepLabel : playLabel, pauseLabel);
-    seek(slider.valueAsNumber / 1000, true);
-    clearTimeout(settle);
-    settle = setTimeout(() => { if (!timer.playing) render(false); }, 160);
-  });
-  button.addEventListener('click', () => {
-    if (reduced.matches) seek(depth >= 1 ? 0 : Math.min(1, depth + .2));
-    else play(!timer.playing);
-  });
-  reduced.addEventListener('change', () => play(false));
-  watch($('hero-view'), visible => {
-    if (visible && !renderer) renderer = createRenderer($('hero-view'));
-    if (!renderer) return;
-    renderer.visible = visible;
-    if (visible) { render(timer.playing); read(); }
-  });
-  play(timer.playing);
-  read();
 }
 
 function magnification(scale) {
@@ -168,32 +77,22 @@ function setupExplorer() {
   const orbitAnimation = animation(orbitScene.canvas, dt => {
     orbitElapsed += dt;
     const steps = Math.min(response.points.length - 1, 38);
-    const shown = Math.floor(orbitElapsed / (1400 / Math.max(steps, 1)));
-    drawOrbit(orbitScene, response, shown);
-    if (shown >= steps) { playOrbit(false); drawOrbit(orbitScene, response); }
+    const shown = Math.floor(orbitElapsed / (3300 / Math.max(steps,1)));
+    if (shown !== orbitStepIndex) {
+      orbitStepIndex = shown;
+      drawOrbit(orbitScene, response, shown >= steps ? Infinity : shown);
+    }
+    if (orbitElapsed >= 5100) orbitElapsed = 0;
   });
   function playOrbit(on) {
     orbitAnimation.playing = on;
-    const start = reduced.matches ? orbitStep : words('Replay orbit', '重播轨道');
-    playState(orbitButton, on, start, words('Pause orbit', '暂停轨道'));
+    playState(orbitButton, on, words('Play orbit', '播放轨道'), words('Pause orbit', '暂停轨道'));
   }
-  orbitButton.addEventListener('click', () => {
-    if (reduced.matches) {
-      const end = response.escaped ? response.points.length - 1 : Math.min(response.points.length - 1, 64);
-      orbitStepIndex = orbitStepIndex < end ? orbitStepIndex + 1 : 0;
-      drawOrbit(orbitScene, response, orbitStepIndex);
-      return;
-    }
-    if (!orbitAnimation.playing) orbitElapsed = 0;
-    playOrbit(!orbitAnimation.playing);
-  });
-  reduced.addEventListener('change', () => {
-    playOrbit(false);
-    drawOrbit(orbitScene, response);
-  });
+  orbitButton.addEventListener('click', () => playOrbit(!orbitAnimation.playing));
+  reduced.addEventListener('change', () => playOrbit(false));
 
   function showOrbit() {
-    playOrbit(false);
+    orbitElapsed = 0;
     orbitStepIndex = -1;
     orbitIterations = iterations;
     response = orbit(c, iterations);
@@ -374,7 +273,7 @@ function setupExplorer() {
     const coords = [event.clientX, event.clientY];
     const before = points.get(event.pointerId);
     if (!before) {
-      if (!dive.playing && !points.size && event.pointerType === 'mouse') {
+      if (!dive.playing && !compare.playing && !points.size && event.pointerType === 'mouse') {
         hovered = pointAt(...coords);
         queue(false, true, true);
       }
@@ -445,6 +344,26 @@ function setupExplorer() {
   reduced.addEventListener('change', () => { if (reduced.matches && dive.playing) finishDive(); });
   new ResizeObserver(syncMarker).observe(stage);
   showOrbit();
+  playOrbit(!reduced.matches);
+  // Compare an interior and an escaping orbit, leaving manual selections alone.
+  let elapsed = 0;
+  const pair = document.querySelector('.fr-complex');
+  const compare = animation(pair, dt => {
+    elapsed += dt;
+    if (elapsed < 5800) return;
+    elapsed = 0;
+    reset(c === inside ? outside : inside);
+  });
+  function alternate(on) {
+    compare.playing = on;
+    playState($('compare'), on, words('Play comparison','播放对照'), words('Pause comparison','暂停对照'));
+  }
+  $('compare').onclick = () => alternate(!compare.playing);
+  for (const event of ['pointerdown','keydown','click','wheel','input']) {
+    pair.addEventListener(event, () => alternate(false), {capture:true, passive:true});
+  }
+  reduced.addEventListener('change', () => alternate(false));
+  alternate(!reduced.matches);
 }
 
 function drawOrbit(scene, response, shown = Infinity) {

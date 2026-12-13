@@ -1,4 +1,4 @@
-import { path } from './core.js';
+import { path } from './core.js?v=15';
 
 export const SQRT3 = Math.sqrt(3);
 export const triangle = (x, y, side) => [[x, y], [x + side / 2, y + side * SQRT3 / 2], [x - side / 2, y + side * SQRT3 / 2]];

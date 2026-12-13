@@ -1,4 +1,4 @@
-import { $, animation, background, clamp, listenRange, path, reduced, surface, text, watch } from './core.js';
+import { $, animation, background, clamp, listenRange, path, reduced, surface, text, watch, words, playState } from './core.js?v=15';
 
 const home = { yaw: .61, pitch: .45, zoom: 1 };
 const axes = [0,1,2];
@@ -58,13 +58,14 @@ export function setupSponge() {
   const { canvas, g, w, h } = scene;
   let pose = { ...home }, level = $('sponge-level').valueAsNumber, keep, quads, n;
   let lab, mesh, loading = false, frame = 0;
-  let interacted = false, paintAt = 0;
+  let interacted = reduced.matches, paintAt = 0;
   const turntable = animation(canvas, (dt, now) => {
     pose.yaw += dt * .00017;
     if (now >= paintAt) { paintAt = now + 33; schedule(); }
   }, !reduced.matches);
   function updateRotation() {
-    const rotating = !interacted && !reduced.matches;
+    const rotating = !interacted;
+    playState($('spongePlay'),rotating,words('Play rotation','播放旋转'),words('Pause rotation','暂停旋转'));
     turntable.playing = rotating && !lab;
     if (lab) {
       lab.controls.autoRotate = rotating;
@@ -76,7 +77,9 @@ export function setupSponge() {
     interacted = true;
     updateRotation();
   }
-  reduced.addEventListener('change', updateRotation);
+  $('spongePlay').onclick = () => { interacted = !interacted; updateRotation(); };
+  reduced.addEventListener('change', stopRotation);
+  updateRotation();
   function render() {
     frame = 0;
     const { eye, transform } = perspective(pose);

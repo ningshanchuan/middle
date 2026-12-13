@@ -80,23 +80,22 @@ export function listenRange(id, change, format = String) {
   return { input, update };
 }
 
-const animateGrowth = words('Animate growth', '播放生长过程');
+const animateGrowth = words('Play growth', '播放生长过程');
 const pauseGrowth = words('Pause growth', '暂停生长过程');
-export const nextRound = words('Next round', '下一轮');
 export function growth(id, draw, interval = 540) {
   const input = $(id + '-step');
   const button = $(id + '-play');
   let elapsed = 0;
   const timer = animation($(id + '-view'), dt => {
     elapsed += dt;
-    if (elapsed < interval) return;
-    elapsed -= interval;
-    set(input.valueAsNumber + 1);
-    if (input.valueAsNumber >= Number(input.max)) play(false);
+    const end = input.valueAsNumber === Number(input.max);
+    if (elapsed < (end ? 2600 : Math.max(850, interval * 1.65))) return;
+    elapsed = 0;
+    set(end ? Number(input.min) : input.valueAsNumber + 1);
   });
   function play(on) {
     timer.playing = on;
-    playState(button, on, reduced.matches ? nextRound : animateGrowth, pauseGrowth);
+    playState(button, on, animateGrowth, pauseGrowth);
   }
   function set(step) {
     input.value = step;
@@ -106,19 +105,12 @@ export function growth(id, draw, interval = 540) {
   }
   input.addEventListener('input', () => { play(false); set(input.valueAsNumber); });
   button.addEventListener('click', () => {
-    if (reduced.matches) {
-      set(input.valueAsNumber < Number(input.max) ? input.valueAsNumber + 1 : Number(input.min));
-      return;
-    }
-    if (timer.playing) { play(false); return; }
     elapsed = 0;
-    play(true);
-    const first = Number(input.min);
-    set(input.valueAsNumber === first ? first + 1 : first);
+    play(!timer.playing);
   });
   reduced.addEventListener('change', () => play(false));
-  play(false);
   set(input.valueAsNumber);
+  play(!reduced.matches);
   return { set, stop: () => play(false) };
 }
 
