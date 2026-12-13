@@ -493,7 +493,7 @@ window.LAB_CATALOG = [
    {id:'congo-river-market-access', std:'人教七下 非洲区域地理；河流、聚落与交通', en:'A Market Journey on the Congo River', zh:'沿刚果河赶集', d:{en:'Locate the Congo River and the Democratic Republic of the Congo; read a settlement and river overlay.',zh:'沿刚果河赶集'}},
    {id:'forest-soil-recovery-evidence', std:'人教七下 撒哈拉以南非洲：人地关系、土地利用与环境证据', en:'What Returns Beneath the Cocoa Trees', zh:'可可树下，哪些土壤特征在恢复', d:{en:'Locate the humid cocoa belt; compare canopy and soil observations.',zh:'可可树下，哪些土壤特征在恢复'}},
    {id:'malawi-learning-space-recovery', std:'人教地理七下 非洲，联系自然环境与生活，公共服务资料阅读，只对接服务可达性，治理成因另需证据', en:'When a Building Has Two Jobs', zh:'风灾过后，一处空间有两种需要', d:{en:'Read an affected-site caption; separate damaged space from temporary shelter use.',zh:'风灾过后，一处空间有两种需要'}},
-   {id:'punjab-smoke-sampling', std:'人教地理七下 印度的农业与环境，区域读图迁移', en:'How Satellites Observe Field Fires and Haze in Northern India', zh:'Genius Classroom', d:{en:'Locate Punjab and Haryana relative to the plain; trace one possible source of smoke.',zh:'印度北部，卫星两次过境之间的烟'}}
+   {id:'punjab-smoke-sampling', std:'人教地理七下 印度的农业与环境，区域读图迁移', en:'How Satellites Observe Field Fires and Haze in Northern India', zh:'卫星怎样观测印度北部的田间火和烟霾', d:{en:'Locate Punjab and Haryana relative to the plain; trace one possible source of smoke.',zh:'印度北部，卫星两次过境之间的烟'}}
  ]},
  { id:'ela', icon:'📖', color:'#7a4cc2', en:'English Language Arts', zh:'英语语言艺术',
    blurb:{en:'Reading stories and nonfiction, writing arguments and narratives, grammar, vocabulary and media literacy (Georgia ELA, grades 6–8).',zh:'阅读文学与非虚构文本，写议论文和记叙文，语法、词汇与媒介素养（佐治亚州 ELA，6–8 年级）。'},
