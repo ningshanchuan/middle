@@ -418,7 +418,7 @@ window.LAB_CATALOG = [
    {id:'changbai-vegetation-profile', std:'人教地理八上 地形与气候，八下 北方地区的东北三省', en:'From Forest to Tundra on Changbai', zh:'沿长白山北坡读植被带', d:{en:'Locate a profile on one slope; separate rise from horizontal travel.',zh:'沿长白山北坡读植被带'}},
    {id:'taihu-bloom-measures', std:'人教地理八上 建设美丽中国，八下 长江三角洲地区', en:'A Lake Seen Three Ways', zh:'太湖水华，平均面积和最大面积', d:{en:'Locate lake and inflow observations separately; read a fixed march to october window.',zh:'太湖水华，平均面积和最大面积'}},
    {id:'xuanquan-paper-folds', std:'统编历史七上 秦汉时期的科技与文化，从出土文物获取信息', en:'What Was the Paper Wrapped Around?', zh:'悬泉置残纸，墨迹与折痕', d:{en:'Distinguish a fragment from an intact sheet; place western han evidence before the eastern han account.',zh:'悬泉置残纸，墨迹与折痕'}},
-   {id:'hetao-salt-cross-sections', std:'人教地理八下 西北地区的农业，联系八上水土资源', en:'Salt Below the Irrigated Field', zh:'河套灌区，灌水前后的盐分剖面', d:{en:'Read horizontal distance and soil depth separately; use conductivity as an indicator of dissolved salts.',zh:'河套灌区，灌水前后的盐分剖面'}}
+   {id:'hetao-salt-cross-sections', std:'人教地理八下 西北地区的农业，联系八上水土资源', en:'How salt levels change after irrigation in Hetao', zh:'河套灌区灌水前后盐分怎样变化', d:{en:'Read horizontal distance and soil depth separately; use conductivity as an indicator of dissolved salts.',zh:'河套灌区灌水前后盐分怎样变化'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -526,7 +526,7 @@ window.LAB_CATALOG = [
    {id:'long-text-discussion-thread', std:'语文2022课标 整本书阅读与交流，讨论和证据表达可迁移', en:'Change Your Mind Across Three Chapters', zh:'跨三章追踪并修正一个读法', d:{en:'State an initial inference and confidence; cite a short passage with chapter location.',zh:'跨三章追踪并修正一个读法'}},
    {id:'parallel-correlative-pairs', std:'跨语种写作迁移，八上 语言要连贯，检查并列成分', en:'Where Do the Paired Words Belong?', zh:'成对连词把哪两部分连在一起', d:{en:'Recognize three correlative pairs; identify the phrase each half introduces.',zh:'成对连词把哪两部分连在一起'}},
    {id:'compound-modifier-captions', std:'英语写作迁移，联系统编语文七下语言要简明，双语图注消歧', en:'A Hyphen Changes the Picture', zh:'一条连字符，改变画面里的分组', d:{en:'Find the head noun; group a compound before the noun.',zh:'一条连字符，改变画面里的分组'}},
-   {id:'titles-within-collections', std:'义务教育语文第四学段 信息整理与作品出处，迁移至英文编辑', en:'A Poem Inside a Book and a Film', zh:'英文题名，诗篇、诗集与短片', d:{en:'Identify the work actually discussed; name the collection from the credit line.',zh:'英文题名，诗篇、诗集与短片'}}
+   {id:'titles-within-collections', std:'义务教育语文第四学段 信息整理与作品出处，迁移至英文编辑', en:'How to write titles in an English review', zh:'英文短评里的题名怎么写', d:{en:'Identify the work actually discussed; name the collection from the credit line.',zh:'英文短评里的题名怎么写'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},
@@ -710,8 +710,8 @@ window.LAB_CATALOG = [
    {id:'yw-nobel-dispatch-layers', std:'统编语文八上 新闻阅读《首届诺贝尔奖颁发》', en:'Inside the First Nobel Dispatch', zh:'《首届诺贝尔奖颁发》，电讯里的三种时间', d:{en:'Read the dateline as source information; locate the event reported that day.',zh:'《首届诺贝尔奖颁发》，电讯里的三种时间'}},
    {id:'yw-turtle-promise-echo', std:'统编语文七上 整本书阅读《西游记》，精读和跳读', en:'The Promise at the River', zh:'《西游记》两渡通天河，一句托付', d:{en:'Locate the two crossings by scene; separate the request from the promise.',zh:'《西游记》两渡通天河，一句托付'}},
    {id:'yw-park-notice-fieldbook', std:'统编语文七下 专题学习活动 我的语文生活，记录与口头说明', en:'A Sign for Two Lawns', zh:'我的语文生活，给草坪改一块牌', d:{en:'Copy the published wording accurately; record place and date with the source.',zh:'我的语文生活，给草坪改一块牌'}},
-   {id:'yw-song-lian-reverse-order', std:'统编语文九下《送东阳马生序》，赠序中的叙议关系', en:'Four Hardships in Reverse', zh:'《送东阳马生序》，四重对照为何倒着写', d:{en:'Distinguish a farewell preface from a book preface; mark access to books, mentors, travel and provisions.',zh:'《送东阳马生序》，四重对照为何倒着写'}},
-   {id:'yw-spring-winter-viewpoints', std:'统编语文七上 四季散文《春》《济南的冬天》，观察与朗读', en:'Where the Reader Stands in Spring and Winter', zh:'《春》与《济南的冬天》，站在哪里看', d:{en:'Locate a near-ground observation; follow a shift through branches and sky.',zh:'《春》与《济南的冬天》，站在哪里看'}},
+   {id:'yw-song-lian-reverse-order', std:'统编语文九下《送东阳马生序》，赠序中的叙议关系', en:'Why Does Song Lian Reverse the Order of Four Details About the Academy?', zh:'《送东阳马生序》为什么倒过来写太学的四项条件？', d:{en:'Distinguish a farewell preface from a book preface; mark access to books, mentors, travel and provisions.',zh:'《送东阳马生序》为什么倒过来写太学的四项条件？'}},
+   {id:'yw-spring-winter-viewpoints', std:'统编语文七上 四季散文《春》《济南的冬天》，观察与朗读', en:'Viewpoints in Spring and Winter in Jinan', zh:'《春》和《济南的冬天》是从哪里看景物的？', d:{en:'Locate a near-ground observation; follow a shift through branches and sky.',zh:'《春》和《济南的冬天》是从哪里看景物的？'}},
    {id:'yw-poetry-listener-scores', std:'统编语文九上 诗歌朗诵与鉴赏，口语互评', en:'What the Listener Hears', zh:'《我看》和《你是人间的四月天》朗诵听评', d:{en:'Hear repeated openings in Mu Dan; locate a phrase crossing a line break in lin huiyin.',zh:'《我看》和《你是人间的四月天》朗诵听评'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',

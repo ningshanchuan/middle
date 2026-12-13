@@ -45,8 +45,8 @@ Lab.ready(()=>{
 const pairs=[
  [B('Copy by hand','手自笔录'),B('Books at hand','皆集于此'),B('Books','书籍'),
   Z('手自笔录 · 不必若余之手录'),
-  B('Song copies borrowed books. His readers at the imperial academy have every book they need. 手录, “copy by hand,” brings the opening action back.','宋濂借来书，亲手抄。太学是京城的最高学府，书一应俱全。“手录”二字把我们带回篇首。'),
-  B('Books come last. The repeated act of copying brings Song’s effort close to his appeal for focus.','书放在最后。“手录”呼应篇首。刚想到他抄书的用心，就读到他劝人专心。'),
+  B('Song copies borrowed books. His readers at the imperial academy have every book they need. 手录, “copy by hand,” refers back to the copying at the start of the essay.','宋濂借来书，亲手抄。太学是京城的最高学府，书一应俱全。“手录”照应篇首抄书的事。'),
+  B('Books come last. Just before Song urges students to focus, 手录 refers back to the copying at the start of the essay.','书放在最后。劝人专心的议论前一句，用“手录”照应了篇首抄书的事。'),
   'M3 6q7 -2 13 2 6 -4 13 -2v20q-7 -2 -13 1 -6 -3 -13 -1ZM16 8v19M6 11l6 1m-6 4 6 1m8 -5 6 -1m-6 6 6 -1','#176758'],
  [B('Wait to ask','俟其欣悦'),B('Teachers reply','未有问而不告'),B('Teachers','求师'),
   Z('则又请焉 · 未有问而不告'),
@@ -56,7 +56,7 @@ const pairs=[
  [B('Cross valleys','行深山巨谷中'),B('Sit in a hall','坐大厦之下'),B('The journey','奔走'),
   Z('行深山巨谷中 · 无奔走之劳矣'),
   B('Song walks through snow with a box on his back. Students sit and recite indoors. Two verbs carry the contrast, 行 and 坐.','宋濂背书箱踏雪赶路。太学生坐在大屋里读书。一个“行”，一个“坐”，境况大不相同。'),
-  B('Travel comes last. A still hall replaces the snowy path just before Song speaks of focus.','奔走放在最后。山路换成了静坐读书的大屋，接下来就谈专心。'),
+  B('Travel comes last. Song describes the academy students reading in a large hall just before he urges them to focus.','奔走放在最后。写完太学生坐在大屋里读书，宋濂接着就谈专心。'),
   'M1 26L12 5l7 13 4 -7 8 15ZM8 13l4 2 3 -3M15 26l4 -8','#42528d'],
  [B('Plain meals','主人日再食'),B('Food and clothes','无冻馁之患矣'),B('Food and clothing','衣食'),
   Z('主人日再食 · 无冻馁之患矣'),
@@ -65,10 +65,10 @@ const pairs=[
   'M3 14h26q-2 11 -13 11T3 14ZM11 27h10M10 10Q6 7 10 4m6 6q-4 -3 0 -6m6 6q-4 -3 0 -6','#9b3245']
 ];
 const turns=[
- [B('From conditions to responsibility','从条件说到用心'),Z('非天质之卑，则心不若余之专耳，岂他人之过哉？'),
+ [B('How does Song explain why some students fall short?','宋濂怎样解释学业不精？'),Z('非天质之卑，则心不若余之专耳，岂他人之过哉？'),
  B('Song suggests two reasons for falling short. He mentions natural ability, then concentration. His question invites students to consider their own effort.','列完条件，宋濂转入议论。“非……则……”列出天资和用心两个原因。他用反问提醒学生反思自己的努力。')],
- [B('One student steps into view','从一群人到一个人'),Z('东阳马生君则，在太学已二年'),
- B('Now we meet Ma Junze, two years into his studies. His peers praise him. Song has been building toward encouragement for this particular student.','马君则在太学已读了两年，同伴都称赞他。前面谈诸生，到这里才点明要勉励的这位后学。')]
+ [B('Song introduces Ma Junze','宋濂写到马君则'),Z('东阳马生君则，在太学已二年'),
+ B('Now we meet Ma Junze, two years into his studies. His peers praise him. Here Song names the student he wrote the farewell for.','马君则在太学已读了两年，同伴都称赞他。宋濂在这里点明了赠序是写给谁的。')]
 ];
 const labels={
  pause:B('Pause','暂停'),resume:B('Resume','继续'),hear:B('Hear','听读'),stop:B('Stop','停止'),
@@ -288,19 +288,19 @@ reduce.addEventListener('change',()=>{
 const scenes=[
  [Z('同舍生皆被绮绣，……余则缊袍敝衣处其间，略无慕艳意'),
  B('My fellow lodgers wear fine silk. I stand among them in worn clothes without a trace of envy.','同住的人穿着锦绣衣服。我穿着破旧的衣服，置身其间，毫不羡慕。'),
- B('Two outfits at the same moment','同一时刻，两种衣着'),
- B('Learning brings Song such joy that fine clothes lose their appeal. The two outfits reveal what matters to him. Both belong to his youth, outside the four comparisons across time.','宋濂“略无慕艳意”。内心有求学的快乐，就不羡慕华服。这处对比写他看重什么。它在回忆之中，并没有多出第五组今昔对照。')],
+ B('What do Song and the other lodgers wear?','宋濂和同舍生穿什么？'),
+ B('Learning brings Song such joy that fine clothes lose their appeal. The contrast in clothing shows that Song values learning more than fine clothes. Both belong to his youth, outside the four comparisons across time.','宋濂“略无慕艳意”。内心有求学的快乐，就不羡慕华服。这里用衣着的对比写宋濂更看重读书。它在回忆之中，并没有多出第五组今昔对照。')],
  [Z('未有所成，犹幸预君子之列'),
  B('I have achieved little, yet I was lucky enough to hold office.','我还没什么成就，幸而能做官。'),
  B('A risk in telling a success story','讲成就也可能引来误会'),
  B('Song calls himself fortunate, then mentions serving the emperor. The example gives younger readers hope. A listener might still hear boasting.','宋濂自称幸运，接着写侍奉皇帝的经历。这样的例子能给后学信心，也可能被听成炫耀。')],
  [Z('其将归见其亲也，余故道为学之难以告之。'),
  B('As Ma leaves to see his parents, I tell him about the hardships of study.','马生将回家探望父母，我特意讲求学的艰难给他听。'),
- B('The gift has a recipient','临别赠言有了着落'),
- B('Ma offered a long letter when he visited. Now Song offers a story in return. His praise of Ma gives the advice a warm tone.','初次拜见时，马生送上长信。如今宋濂用自己的故事相赠。上文肯定马生“善学”，这里的劝勉也就格外亲切。')],
+ B('Why does Song write a farewell for Ma?','宋濂为什么给马生写赠序？'),
+ B('Ma brought a long letter on his first visit. Song praises him as a good learner and writes about his own years of study to encourage Ma before he leaves.','初次拜见时，马生送上长信。宋濂称赞他“善学”，临别时又写下自己的求学经历来勉励他。')],
  [Z('谓余勉乡人以学者，余之志也；诋我夸际遇之盛而骄乡人者，岂知予者哉？'),
  B('I want to encourage people from home to study. Could anyone who hears only boasting really know me?','我想劝同乡努力学习。说我炫耀自己、向同乡摆架子的人，难道了解我吗？'),
- B('A defense of intent','说明心意，回应误解'),
+ B('How does Song respond to a possible charge of boasting?','宋濂怎样回应可能有的指责？'),
  B('“My aim” states the purpose. The final question challenges a possible misreading of his honors. The text never says Ma made that accusation.','“余之志也”正面点明用意。末句反问，回应夸耀际遇的误解。文中没有说马生曾这样指责他。')]
 ];
 let scene=0;
@@ -449,7 +449,7 @@ const quiz=[
  B('无奔走之劳 makes the link clear. Sitting in the hall contrasts with walking the mountain path.','“无奔走之劳”点明照应。“坐”与上文的“行”相对。')),
  q(B('Who copies the books in 手自笔录?','“手自笔录”的主语是谁？'),
  B('Song Lian','宋濂'),B('The families with books','藏书的人家'),B('The academy teachers','太学的老师'),
- B('Carry 余 forward from the first sentence. The book owners are the source of the loan.','从“余幼时即嗜学”补出“余”。藏书人家是借书的来源。')),
+ B('The subject 余 comes from the first sentence. The families who own the books lend them to Song.','主语“余”可以从“余幼时即嗜学”补出。藏书人家把书借给了宋濂。')),
  q(B('How should we read 假诸人?','“假诸人”是什么意思？'),
  B('Borrow the books from others.','向别人借书。'),B('Lend books to all the students.','借书给所有学生。'),B('Ask many people to copy them.','请许多人代抄。'),
  B('Here 诸 is short for 之于. The books are the object and people are the source.','这里的“诸”相当于“之于”。“之”代书，“于”引出向谁借。')),
@@ -461,7 +461,7 @@ const quiz=[
  B('Song now describes Ma’s letter, conversation and study habits. He calls Ma a good learner.','这里写马生的长信、谈吐和用功经历，称他为“善学者”。')),
  q(B('What changes when a rewrite puts books first?','把太学的书籍放到最先写，效果怎样？'),
  B('The echo of copying moves farther from the appeal for focus.','抄书的照应离劝人专心的话远了。'),B('The students lose access to the books.','太学生无书可读了。'),B('The essay becomes a flashback.','全文变成了倒叙。'),
- B('The evidence stays the same. Order changes the image we carry into the argument.','事实没有变。排法改变了从叙述转入议论前，读者最后看到的画面。')),
+ B('The four conditions stay the same. When books come first, there are more lines between that detail and Song’s advice about focusing.','四项条件没有变。换序后，太学藏书这一项就离宋濂劝学生专心的话远了。')),
  q(B('Why end with 岂知予者哉？','结尾为什么说“岂知予者哉”？'),
  B('Song challenges the idea that he wrote to show off.','用反问回应“他在炫耀”的误解。'),B('Song asks whether Ma knows his name.','宋濂想知道马生是否认识自己。'),B('Song says Ma had accused him of boasting.','宋濂说马生曾指责他自夸。'),
  B('勉乡人以学 states his aim. Mentioning his honors could sound boastful, so he addresses that reading.','“勉乡人以学”点明心意。前文写受宠遇，可能引起误解，末句特意回应。'))

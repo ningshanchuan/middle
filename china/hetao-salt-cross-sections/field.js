@@ -19,14 +19,14 @@ const words = {
   diagram:item('Water carries salt down between corn roots in a soil cross section.','土壤剖面中，水带着盐穿过玉米根系向下渗。'),
   start:item('Salt sits near the surface. Press Play to send water into the soil.','盐分集中在表层附近。点“播放”，让水渗进土里。'),
   shallow:item('Water enters the gaps between soil grains and dissolves salts.','水进入土粒之间的空隙，溶解一部分盐。'),
-  roots:item('Follow the bright trail. Water carries some salt down past the upper roots.','沿着金色轨迹看，水带着一部分盐穿过浅层根系。'),
+  roots:item('The gold trail shows how water carries some salt down past the upper roots.','金色轨迹显示水怎样带着一部分盐穿过浅层根系。'),
   deep:item('Water has passed the deepest roots. Some salt still remains among them.','水已经渗到根系下方。根系周围仍有一部分盐。'),
   dry:item('The outlet is 1.6 m below ground. Water can flow straight into the well.','出口在地表下 1.6 米处。水可以顺着暗管直接流入集水井。'),
   high:item('The outlet is now 1.2 m below ground. Water must rise 40 cm to spill out.','出口现在距地表 1.2 米。水要沿弯管上升 40 厘米才能流出。'),
   gap:item('No sample here. Move one step sideways to a sampled column.','这里没有取样。横向移动一格，就能看到取样列。'),
   up:item('EC rose to a higher band in the solid frame. More salts may have collected here.','实线框内的电导率升档了。这里可能积聚了更多可溶性盐。'),
   down:item('EC fell to a lower band in the solid frame. Water may have carried salts away.','实线框内的电导率降档了。水可能带走了部分盐。'),
-  same:item('EC stayed in the same band in the solid frame. Smaller changes can hide within a band.','实线框内的电导率仍在同一档。区间内仍可能有变化。'),
+  same:item('EC in the solid frame may have changed slightly within the same band.','实线框内的电导率可能有小幅变化，仍在同一档内。'),
   missing:item('No sample','未取样'),
   meter:pair('m','米'), cm:pair('cm','厘米'),
   rise:item('Higher EC band','电导率升档'), fall:item('Lower EC band','电导率降档'),
@@ -407,7 +407,7 @@ const photo=$('zoom').querySelector('img');
 photo.onerror=()=>{$('zoom').hidden=true;$('photoFallback').hidden=false};
 if(photo.complete&&!photo.naturalWidth) photo.onerror();
 Lab.onLang(()=>{
-  if(!Lab.topic)document.title=L(pair('Salt Below the Irrigated Field','河套灌区，灌水前后的盐分剖面'))+' · '+L(Lab.UI.home);
+  if(!Lab.topic)document.title=L(pair('How salt levels change after irrigation in Hetao','河套灌区灌水前后盐分怎样变化'))+' · '+L(Lab.UI.home);
   document.querySelector('.lab-nav .home')?.setAttribute('aria-label',L(Lab.UI.home));
   if(Lab.subject)document.querySelector('.lab-nav .crumb a')?.setAttribute('aria-label',L(Lab.subject));
   // The shared footer otherwise prints the catalog's Chinese-only standard in English.

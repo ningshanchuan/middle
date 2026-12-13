@@ -17,7 +17,7 @@ const frames=[
     label:t('Grass','小草'), cue:t('out of the soil','从土里'), angle:23,
     line:t('The grass quietly pushes up out of the soil.','小草偷偷地从土里钻出来'),
     caption:t('A new green blade fills the frame. A drop shines on its edge.','一片新绿占满画面，叶边亮着一滴水。'),
-    note:t('“Out of the soil” draws our eyes down. “Quietly” suggests the grass is sneaking out. “Pushes” gives 钻 its force. The artist added the dew.','“从土里”把目光引到地面。用 quietly 译“偷偷地”，小草悄悄冒头。用 pushes 译“钻”，小草又有了劲。露珠是画里添的。')
+    note:t('“Out of the soil” tells readers to look down at the ground. “Quietly” translates 偷偷地 and “pushes” shows the force of 钻. The artist added the dew.','“从土里”提示读者往地面看。quietly 译的是“偷偷地”，pushes 写出了“钻”的劲头。露珠是画里添的。')
   },
   {
     label:t('Blossoms','繁花'), cue:t('Peach, apricot and pear trees','桃树、杏树、梨树'), angle:0,
@@ -35,13 +35,13 @@ const frames=[
     label:t('Pines','矮松'), cue:t('little pines','矮松'), angle:0,
     line:t('Look, the little pines on the hills seem even darker green.','看吧，山上的矮松越发的青黑'),
     caption:t('Blue-green pines stand against white snow on the hills.','白雪衬得山上的矮松更显青黑。'),
-    note:t('“Look” brings us beside the speaker. The little pines give us a first detail. “Even darker” keeps the comparison in 越发.','“看吧”像在招呼身旁的人。先看矮松，白雪一衬，松色更深。英译用 even darker，保留“越发”的比较意味。')
+    note:t('“Look” asks readers to notice the little pines. They look darker against the white snow. “Even darker” keeps the comparison in 越发.','“看吧”招呼读者看矮松。白雪一衬，松色更深。英译用 even darker，保留“越发”的比较意味。')
   },
   {
     label:t('Hilltops','山尖'), cue:t('hilltops','山尖'), angle:-23,
     line:t('The hilltops are all white, edging the blue sky with silver.','山尖全白了，给蓝天镶上一道银边'),
     caption:t('A narrow white rim separates the ridge from the blue sky.','山脊与蓝天相接，一线白雪像银边。'),
-    note:t('Look past one pine to the whole skyline. Calling the snow a silver border is a metaphor. “Edging” makes it seem sewn onto the sky.','从一棵松树看到整道山脊。把积雪比作银边，这叫比喻。“镶”译成 edging，像给天空缝上一道边。')
+    note:t('Look past one pine to the whole skyline. Calling the snow a silver border is a metaphor. “Edging” translates 镶. Here the snow forms a white border along the blue sky.','从一棵松树看到整道山脊。把积雪比作银边，这叫比喻。edging 用来译“镶”，这里指雪在蓝天边上形成一道白边。')
   },
   {
     label:t('Slope','山坡'), cue:t('slope','山坡上'), angle:23,
@@ -53,15 +53,15 @@ const frames=[
 const voice=[
   {line:frames[3].line, title:t('Lao She · Original excerpt','老舍 · 原文节选'),
     button:t('Omit “Look”','去掉“看吧”'),
-    note:t('The pines stay still. “Look” turns the speaker toward us first. It feels like sharing a discovery.','松树没动。说话人先用“看吧”招呼我们，好像刚发现了什么，急着让我们也瞧瞧。')},
+    note:t('Lao She starts with “Look” to invite the reader to look at the little pines.','老舍先说“看吧”，招呼读者一起看矮松。')},
   {line:t('The little pines on the hills seem even darker green.','山上的矮松越发的青黑'),
     title:t('Edited for comparison','改写对照'),button:t('Restore “Look”','放回“看吧”'),
-    note:t('The same colors remain. Now the line starts with the scene. We lose the moment of being invited.','松色深浅没变。现在一开口就写景，少了有人转过身来招呼我们的那一瞬。')}
+    note:t('The edited sentence starts by describing the little pines and leaves out the invitation to look.','改写后，句子开头就描写矮松，省去了招呼读者的“看吧”。')}
 ];
 const discoveries=[
   t('Start below the shore. The upside-down towers make a second skyline in the water.','先看岸线下方。楼房倒过来了，水里又有一道天际线。'),
   t('Lift your gaze to the buildings. A faint blue ridge runs behind them.','抬眼看岸上的楼房。楼后有一条淡蓝色的山脊。'),
-  t('Lift your gaze again. Thin willow twigs hang down against the open sky.','目光再往上。天色开阔，几缕细柳从画面上方垂下。'),
+  t('Look higher to see thin willow twigs hanging against the open sky.','再往上看，几根细柳枝垂下来，背后是天空。'),
   t('Follow one tower down to its reflection. Reverse that path. Your feet can stay still both ways.','从一座楼看到它的倒影，再倒过来看一遍。两次都不用挪脚。')
 ];
 const suggestions=[
@@ -85,7 +85,7 @@ const quiz=[];
 function add(q,answer,b,c,explain){quiz.push({q,options:[answer,b,c],answer:0,explain});}
 add(t('What brings us closest to the ground in Spring?','《春》中哪一处最让人感到贴近地面？'),
     t('Grass pushing out of the soil','小草从土里钻出来'),t('More kites appearing','风筝渐渐多了'),t('The rush of blossoms','树木抢着开花'),
-    t('The soil marks the spot where each blade emerges. We can almost see it break through.','“土里”点明小草冒出的地方。人仿佛看见了破土的一瞬。'));
+    t('“Soil” tells readers where the grass emerges and directs their attention to the ground.','“土里”点明小草冒出的地方，让读者留意地面。'));
 add(t('What does 钻 suggest as the grass emerges in Spring?','《春》写小草从土里“钻”出来，让人感受到什么？'),
     t('A blade working its way out','小草使劲往外长'),t('The reader digging a hole','读者动手挖坑'),t('The writer walking uphill','作者走上山坡'),
     t('Grass is the subject of the verb. The effort belongs to the plant.','“钻”的主语是小草。这个动词写出了小草的生长劲头。'));
@@ -97,13 +97,13 @@ add(t('What can we infer from the shift from pines to hilltops?','从矮松写�
     t('The silver edge follows the ridge. It tells us where to look. It gives no walking route.','银边沿着山脊展开。它指明了看的方向，没交代人的行走路线。'));
 add(t('Which translation keeps the invitation in 看吧?','哪种译法保留了“看吧”的招呼意味？'),
     t('Look, the pines are darker.','Look, the pines are darker.（看吧，松色更深了。）'),t('I saw darker pines.','I saw darker pines.（我看见了颜色更深的松树。）'),t('The pines are dark.','The pines are dark.（松色很深。）'),
-    t('“Look” brings a listener into the moment. “I saw” reports the speaker’s own experience.','“Look”请听者一起看。“I saw”说的是自己看见了什么。'));
-add(t('How does the silver edge change the way we see snow?','“银边”怎样改变了我们看雪的方式？'),
+    t('“Look” asks the listener to look too. “I saw” tells the listener what the speaker saw.','“Look”请听者一起看。“I saw”说的是自己看见了什么。'));
+add(t('What does Lao She compare the snow on the hilltops to?','老舍把山尖上的雪比作什么？'),
     t('The snow looks like a narrow border along the sky.','雪像给天空镶上的细边。'),t('It measures snow depth.','它量出了积雪深度。'),t('It fills the entire sky with snow.','它让天空布满了雪。'),
     t('The image selects the narrow meeting place of white hill and blue sky.','比喻让人留意雪白的山尖与蓝天相接的那一道细线。'));
 add(t('What do the words “slowly lift your gaze” preserve?','“Slowly lift your gaze”留住了原句的什么特点？'),
     t('A pace, a direction and an invitation','速度、方向和邀请'),t('A walk and its exact length','路程与准确距离'),t('The time of day','一天中的具体时刻'),
-    t('“Slowly” controls pace. “Lift” sends the eyes upward. The speaker asks us to join in.','“Slowly”写速度，“lift”指向上。说话人还在请我们一起看。'));
+    t('“Slowly” tells us how fast to look up. “Lift” gives the direction. The speaker is asking us to look too.','“Slowly”写速度，“lift”指向上。说话人还在请我们一起看。'));
 add(t('Which line gives the strongest evidence of a change in the observer’s location?','哪一句最能说明观察者换了位置？'),
     t('I crossed the bridge and stopped beside a willow.','我过了桥，在柳树旁停下。'),t('Beyond the willow, a bridge came into view.','柳树后面现出一座桥。'),t('Look up at the willow tips.','抬头看看柳梢吧。'),
     t('Crossing the bridge describes travel. The other two views could come from one spot.','“过了桥”写明人走过一段路。另两句的景物都可以在原地看到。'));

@@ -15,7 +15,7 @@ const controls = {
 const notes = [
   bi('The marks frame a short poem’s title. They tell us its name without quoting a line.',
      '《暮色中的鸟》是一首短诗。英文双引号标出诗名，这里没有引用诗句。'),
-  bi('The book holds many poems. Its title leans to the right. The poem keeps its quotation marks.',
+  bi('The collection holds many poems. The book title is in italics. The poem title stays in quotation marks.',
      '《夜花园》是整本诗集。英文书名用斜体，诗名仍加双引号。'),
   bi('The book title gets one underline. The poem keeps its quotation marks.',
      '手写时，在诗集《夜花园》的英文书名下画一条线。诗名仍加双引号。'),
@@ -49,8 +49,8 @@ const credits = [
 const feedback = {
   start:bi('The draft mentions four works. Adding their names helps a reader find each one.',
     '草稿提到四个对象。添上各自的题名，读者就能找到它们。'),
-  remove:bi('The general wording is back. A reader now has one fewer title to search for.',
-    '这里又换成了泛称。读者能用来查找的题名少了一个。'),
+  remove:bi('You removed a title. The review still describes the work.',
+    '你撤下了一个题名。短评里仍提到这部作品。'),
   finish:bi('Each work now has a name. Compare the last mark in the poem and segment titles.',
     '四个题名都齐了。对比一下诗名和选段名末尾的标点。'),
   print:bi('Whole works use italics in print. Short selections keep their quotation marks.',
@@ -65,7 +65,7 @@ const feedback = {
     '第二句引号里的词出自原诗第二行。句中其余文字表达了读者的感受。')
 };
 const opinions = [
-  ['makes hope feel close enough to touch.', '“栖息在心灵里”让我觉得希望近得仿佛伸手可及。'],
+  ['makes hope feel close.', '“栖息在心灵里”让我觉得希望就在身边。'],
   ['makes me picture a bird resting after a storm.', '“栖息在心灵里”让我想到一只在风雨过后歇脚的鸟。']
 ];
 const draft = { mask:0, opinion:0, trace:false, hand:false, note:'start' };
