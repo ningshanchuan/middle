@@ -102,7 +102,7 @@
     {
       q: pair('Rain increases and both fields green up. What explanation should you check first?', '雨量增加后，两块地都变绿了。先核对哪一种解释？'),
       options: [pair('Both fields lost their topsoil', '两块地都流失了表土'), pair('All the new green plants are trees', '新出现的绿色植物全是树'), pair('More rain helped plants grow in both fields', '雨水增多促进了两地的植物生长'), pair('The rainy season ended earlier at both fields', '两地的雨季都提前结束了')],
-      answer: 2, explain: pair('Extra rain can help plants grow at both sites. A shared change can have a shared cause.', '雨水增多能促进两地的植物生长。两地的共同变化可能来自同一个原因。')
+      answer: 2, explain: pair('Extra rain can help plants grow at both sites.', '雨水增多能促进两地的植物生长。')
     },
     {
       q: pair('In Year 3, Field A has 42% cover and Field B has 24%. What is the gap?', '第 3 年甲地覆盖率为 42%，乙地为 24%。两地相差多少？'),

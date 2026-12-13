@@ -83,8 +83,8 @@
         '两项变化的截止年份不同。原表也提醒，早期工厂记录纳入的人群可能略有不同。')
     ],
     'labor+mill': [
-      t('Georgia has both a 1939 factory average and a 1940 household snapshot of manufacturing work.',
-        '关于佐治亚州制造业就业，1939 年有企业填报的全年均值，1940 年还有住户调查的单周统计。'),
+      t('Georgia’s 1939 factory survey gives a yearly average for manufacturing wage earners. The 1940 household survey counts people working in manufacturing during one week.',
+        '佐治亚州 1939 年的企业调查统计制造业工人的全年平均人数，1940 年的住户调查统计指定一周内的制造业就业人数。'),
       t('Before comparing these figures as growth, look for counts from the same kind of survey and time window.',
         '要用数字说明就业增长，先找调查方式和统计时段都相同的数据。')
     ],
@@ -131,8 +131,8 @@
       options: [t('One source is a photograph.', '其中一份资料是照片。'), t('Both rows measure the same thing.', '两行统计的是同一种东西。'),
         t('The cotton census only covers one county.', '农业普查只覆盖一个县。'), t('One counts bales and the other counts workers.', '一行数棉花包数，另一行数工人。')],
       answer: 3,
-      explain: t('Each scale has a meaningful unit. Compare changes within each record before describing the two trends.',
-        '每条刻度都有自己的单位。先在各自的记录里比较前后变化，再描述两种走势。')
+      explain: t('The cotton scale counts bales. The factory scale counts workers. Compare changes within each record before describing the two trends.',
+        '棉花收成用包数表示，工厂用工用人数表示。先在各自的记录里比较前后变化，再描述两种走势。')
     },
     {
       q: t('Why would subtracting the 1939 and 1940 counts give a misleading picture of job growth?',

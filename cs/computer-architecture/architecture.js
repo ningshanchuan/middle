@@ -363,7 +363,7 @@
     },
     {
       label:pair('L1 cache','一级缓存'), ns:1, actual:pair('1 ns','1 纳秒'),
-      detail:pair('A nearby copy in the cache can save a trip to RAM.','缓存里的近处副本能让 CPU 少去一次内存。')
+      detail:pair('The CPU can read the copy in cache and skip a RAM read.','CPU 可以直接读缓存里的副本，省去一次内存读取。')
     },
     {
       label:pair('RAM','内存'), ns:100, actual:pair('100 ns','100 纳秒'),

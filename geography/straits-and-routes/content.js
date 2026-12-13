@@ -48,7 +48,7 @@
     {id:'gibraltar', name:pair('Strait of Gibraltar','直布罗陀海峡'), point:[-5.58,35.96], transits:53418,
       width:pair('About 15 km at its narrowest','最窄处约 15 千米'), widthSource:'gibraltar',
       joins:pair('Atlantic Ocean ↔ Mediterranean Sea','大西洋 ↔ 地中海'),
-      impact:pair('A natural gateway between Europe and Africa. Ships headed from Suez into the Atlantic pass through here.','这道天然门户位于欧洲与非洲之间。从苏伊士运河驶向大西洋的船会经过这里。')},
+      impact:pair('The strait lies between Europe and Africa. Ships headed from Suez into the Atlantic pass through here.','这条海峡位于欧洲与非洲之间。从苏伊士运河驶向大西洋的船会经过这里。')},
     {id:'bosporus', name:pair('Bosporus','博斯普鲁斯海峡'), point:[29.07,41.11], transits:35289,
       width:pair('About 700 m at its narrowest','最窄处约 700 米'), widthSource:'bosporus',
       joins:pair('Black Sea ↔ Sea of Marmara','黑海 ↔ 马尔马拉海'),
@@ -89,7 +89,7 @@
   const history = [
     {label:pair('Maritime Silk Roads','海上丝绸之路'), era:pair('A network across centuries','延续多个世纪的网络'), points:[...trading,[68,10],[60,7],[52,0],[46,-5],[40,-6],[39.2,-6.15]],
       stops:[quanzhou,malacca,kozhikode,[39.2,-6.15]], stopText:pair('Quanzhou → Malacca → Kozhikode → Zanzibar','泉州 → 马六甲 → 科泽科德 → 桑给巴尔'),
-      body:pair('Many traders sailed separate legs and passed cargo onward in port. Spices, ceramics and ideas travelled together.','商人往往只走其中一段，在港口把货物转运。香料、瓷器和思想也沿着这些航线传播。'), source:'silk'},
+      body:pair('Many traders sailed separate legs and passed cargo onward in port. Traders carried spices and ceramics along these routes and exchanged ideas along the way.','商人往往只走其中一段，在港口把货物转运。商人沿这些航线运送香料和瓷器，也在往来中交流思想。'), source:'silk'},
     {label:pair('Zheng He','郑和下西洋'), era:pair('1405–1433 · Ming voyages','1405—1433 年 · 明朝远航'), points:[...trading,[66,15],[52,13],[48,8],[44.8,4],[45.34,2.03]],
       stops:[quanzhou,malacca,kozhikode,[45.34,2.03]], stopText:pair('China → Malacca → Kozhikode → East African ports','中国 → 马六甲 → 科泽科德 → 东非港口'),
       body:pair('Zheng He led seven voyages. His fleets visited Southeast Asia and India and reached ports in East Africa. The map combines selected stops.','郑和率船队七下西洋，到访东南亚和印度，也抵达东非港口。图中汇集了几次航行的部分停靠地。'), source:'zheng'},
@@ -119,7 +119,7 @@
   const media = {
     panama: [
       {src:'straits-and-routes/miraflores.jpg', en:'A container ship enters Miraflores Locks in Panama, 2013.', zh:'2013 年，一艘集装箱船驶入巴拿马运河的米拉弗洛雷斯船闸。', credit:pair('Adam Jones · CC BY-SA 2.0','亚当·琼斯（Adam Jones）· CC BY-SA 2.0'), page:'https://commons.wikimedia.org/wiki/File:Container_Ship_Enters_Miraflores_Locks_-_Panama_Canal.jpg'},
-      {type:'youtube', yt:'rzac7mQUOzc', en:'Across Panama, from ocean to ocean', zh:'穿过巴拿马，从大西洋到太平洋', guide:pair('Watch the ship climb to Gatún Lake, cross it, then descend to the Pacific. The animation is in Spanish.','看船怎样升到加通湖，横穿湖面，再降到太平洋水位。视频为西班牙语。'), credit:pair('Animation by the Panama Canal Authority','动画制作：巴拿马运河管理局')}
+      {type:'youtube', yt:'rzac7mQUOzc', en:'From the Atlantic to the Pacific through the Panama Canal', zh:'经巴拿马运河从大西洋到太平洋', guide:pair('Watch the ship climb to Gatún Lake, cross it, then descend to the Pacific. The animation is in Spanish.','看船怎样升到加通湖，横穿湖面，再降到太平洋水位。视频为西班牙语。'), credit:pair('Animation by the Panama Canal Authority','动画制作：巴拿马运河管理局')}
     ],
     suez: [
       {src:'straits-and-routes/ever-given.jpg', en:'Ever Given is the pale ship wedged across the bend. Photographed from the International Space Station in March 2021.', zh:'卡在运河弯道上的浅色船只就是“长赐”号。照片由国际空间站于 2021 年 3 月拍摄。', credit:pair('NASA Johnson Space Center · Public domain','美国国家航空航天局约翰逊航天中心 · 公共领域'), page:'https://commons.wikimedia.org/wiki/File:Ever_Given_in_Suez_Canal_viewed_from_ISS.jpg'}

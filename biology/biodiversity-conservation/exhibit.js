@@ -335,7 +335,7 @@
       answer:0, explain:pair('A camera samples a small area for a limited time. Animals may pass elsewhere or escape detection.','一台相机只在一定时间内观察小范围。动物可能从别处经过，也可能没被拍到。')
     },
     {
-      q:pair('What would improve a prediction about a real crossing before construction?','施工前，什么能让对真实通道的预测更可靠？'),
+      q:pair('Before building a crossing, how can you better predict which animals will use it?','建通道前，怎样更准确地预测哪些动物会使用它？'),
       options:[pair('Run the same model again without new information','不加入新信息，把同一个模型再跑一遍'),pair('Measure local animal routes and habitat across seasons','跨季节调查当地动物路线和栖息地'),pair('Count only the photos from one camera on one night','只数一台相机一夜拍到的照片')],
       answer:1, explain:pair('Field data help test whether the model’s routes and habitat assumptions fit the site.','实地数据能检验模型假设的路线和栖息地条件是否符合当地情况。')
     },

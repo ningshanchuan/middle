@@ -10,7 +10,7 @@
     },
     {
       q:t('Which example shows intermodal container shipping?', '哪个例子体现了集装箱多式联运？'),
-      options:[t('The same sealed box moves from ship to train to truck.', '同一个密封货箱先坐船，再换火车和卡车。'),t('A truck follows two interstate highways.', '一辆卡车先后经过两条州际公路。'),t('A ship stops at two Atlantic ports.', '一艘船先后停靠两个大西洋港口。'),t('A train picks up more railcars at a yard.', '一列火车在货场加挂了几节车厢。')],
+      options:[t('The same sealed box moves from ship to train to truck.', '同一个密封货箱先用船运，再用火车和卡车运。'),t('A truck follows two interstate highways.', '一辆卡车先后经过两条州际公路。'),t('A ship stops at two Atlantic ports.', '一艘船先后停靠两个大西洋港口。'),t('A train picks up more railcars at a yard.', '一列火车在货场加挂了几节车厢。')],
       answer:0,
       explain:t('The box travels by water, rail and road. Each transfer moves the box as one unit.', '同一个箱子先后用水运、铁路和公路运送。每次换装都是整箱搬运。')
     },
@@ -24,7 +24,7 @@
       q:t('A few urgent machine parts land at ATL. Which plan completes their delivery?', '几件急用的机器零件已运抵亚特兰大机场。怎样把它们送到仓库？'),
       options:[t('A cargo plane taxis to the warehouse.', '货机滑行到仓库。'),t('A ship picks them up outside the terminal.', '货船到航站楼外提货。'),t('The crates wait at a distant rail yard.', '货箱在远处的铁路货场等候。'),t('A truck collects them at the cargo terminal.', '卡车到航空货站接货。')],
       answer:3,
-      explain:t('Air can bring small, urgent cargo over long distances quickly. Roads connect the airport to the delivery door.', '航空适合远距离运送小件急货。卡车再沿公路把货从机场送到收货点。')
+      explain:t('Air can bring small, urgent cargo over long distances quickly. A truck takes it from the airport to the delivery address.', '航空适合远距离运送小件急货。卡车再沿公路把货从机场送到收货点。')
     },
     {
       q:t('In the model, four containers cost $2,760 by road or $1,840 with rail. What is the saving?', '模型中，4 箱货走公路要 2,760 美元，接铁路要 1,840 美元。接铁路能省多少？'),

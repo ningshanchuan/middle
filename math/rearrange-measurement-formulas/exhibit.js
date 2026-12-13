@@ -85,7 +85,7 @@
         bilingual('It stays at 8 m', '仍是 8 米'), bilingual('It drops from 8 m to 5 m', '从 8 米变为 5 米')
       ], 'Use h = A ÷ w for both rectangles. Double the width at fixed area and the height halves.',
       '分别用 h = A ÷ w 求高。面积一定时，宽变成 2 倍，高就变成原来的一半。'),
-    question('Two belts start at zero distance. The second runs faster. How does its distance–time line compare?',
+    question('Two parcels start at the beginning of their belts. The second belt moves faster. How does the second parcel’s distance–time graph compare with the first’s?',
       '两条传送带上的包裹都从起点出发。第二条带速更大，它的路程—时间图线有什么不同？', [
         bilingual('It starts at the origin and is steeper', '也经过原点，但更陡'),
         bilingual('It starts above the origin with the same steepness', '从原点上方开始，陡缓相同'),

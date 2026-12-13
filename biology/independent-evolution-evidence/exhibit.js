@@ -237,7 +237,7 @@
     ],1,tr('Both bones have two pulley surfaces. Both drawings use the same height for comparison.','两块距骨都有两个滑轮状关节面。图中统一了高度，方便比较。')),
     question(tr('What does the double pulley alone support?','仅凭双滑轮结构，能支持哪项推断？'),[
       tr('Whales belong with even-toed mammals.','鲸类属于偶蹄类。'),tr('Pigs are the closest living relatives of whales.','猪是鲸类现存的最近亲。'),tr('Pakicetus was a modern hippo.','巴基鲸就是现代河马。')
-    ],0,tr('Several even-toed groups share this feature. It links a broad group without resolving every split.','多个偶蹄类分支都有这个特征。它支持大类群的划分，无法确定每次分叉的先后。')),
+    ],0,tr('Several even-toed groups share this feature. It supports placing whales among even-toed mammals. Working out the order of the splits takes more evidence.','多个偶蹄类分支都有这个特征。它支持把鲸类归入偶蹄类。确定分叉的先后还需要其他证据。')),
     question(tr('Trace two tips back to the first fork where their lines meet. What does that node represent?','从两个末端往回追，两条线第一次相遇的节点代表什么？'),[
       tr('The larger of the two animals','体型较大的那种动物'),tr('The date a fossil was found','发现化石的日期'),tr('Their most recent common ancestor','它们最近的共同祖先')
     ],2,tr('Each line leaving the node leads to descendants of that ancestor.','从节点分出的各条线通向这个祖先的后代。')),
@@ -252,7 +252,7 @@
     ],2,tr('Similar pieces can appear in many places. Matching the surrounding DNA identifies the site.','相似片段可能出现在许多地方。对齐两侧的 DNA 才能确认位置。')),
     question(tr('Which reading fits both the fossils and the DNA?','哪种解释同时符合化石和 DNA 证据？'),[
       tr('Living hippos turned into whales.','现生河马变成了鲸。'),tr('Whales belong in the even-toed group, with hippos as their closest living relatives.','鲸类属于偶蹄类，河马是它们现存的最近亲。'),tr('Ankle bones and DNA give opposite conclusions.','距骨和 DNA 得出的结论相反。')
-    ],1,tr('The bone points to a wider group. DNA resolves a closer relationship within it.','距骨提示较大的类群，DNA 揭示其中更近的亲缘关系。')),
+    ],1,tr('Early whales shared the double-pulley ankle bone with other even-toed mammals. DNA evidence identifies hippos as the closest living relatives of whales.','古鲸与其他偶蹄类共有距骨的双滑轮结构。DNA 证据表明，河马是鲸类现存的最近亲。')),
     question(tr('Three other DNA sites also support the whale–hippo pair. What does that add?','另有三个 DNA 位点也支持鲸类和河马这一组。这说明什么？'),[
       tr('Several observations support the same split.','多条观察记录支持同一种分叉方式。'),tr('We now know the exact date of the split.','现在知道了分叉的确切时间。'),tr('The missing pig result must be a minus.','猪的未知项一定是减号。')
     ],0,tr('Agreement across sites strengthens the inference. It cannot fill in a missing measurement or date the split.','多个位点的结果一致，增强了推断的可信度。它们不能补上缺失的记录，也不能确定分叉时间。'))

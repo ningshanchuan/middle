@@ -1169,7 +1169,7 @@
     wash: scene(pair('A film of water', '观察内壁水膜'),
       pair('Watch the inner wall after rinsing. Compare a film with separate beads.', '观察冲洗后的内壁，比较均匀水膜和分散水珠。'),
       [pair('Even water film', '均匀水膜'), pair('Separate beads', '分散水珠')], .78),
-    connect: scene(pair('Glass meets rubber', '连接玻璃导管与胶皮管'),
+    connect: scene(pair('Connect the glass tube to the rubber tubing', '连接玻璃导管与胶皮管'),
       pair('Track the glass end and rubber tubing where they meet.', '观察玻璃导管口与胶皮管相接的位置。'),
       [pair('Moisten and twist gently', '润湿后轻轻转动'), pair('Push hard from far away', '握住远端硬推')], .65),
     seal: scene(pair('Fit a rubber stopper', '装上橡胶塞'),

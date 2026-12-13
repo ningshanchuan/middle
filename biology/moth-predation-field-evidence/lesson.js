@@ -495,7 +495,7 @@
       answer: 2, explain: pair('Daytime flight was uncommon, and some bird attacks were witnessed. Some missing moths still may have moved.', '蛾白天很少飞走，也确实有捕食被目击。仍有些蛾可能自行离开。')
     },
     {
-      q: pair('Which conclusion fits the scope of the experiment?', '哪项结论符合这项实验的范围？'),
+      q: pair('Which conclusion do the results from Coton support?', '根据科顿的实验结果，可以得出哪项结论？'),
       options: [pair('Dark moths are easier to spot in every forest.', '任何树林里的黑色型都更容易被发现。'), pair('Birds ate every moth that was absent.', '鸟吃掉了每只消失的蛾。'), pair('English and Chinese moths show the same pattern.', '英国和中国的蛾都呈现相同规律。'), pair('At the Coton site, bird predation probably contributed to the higher loss rate for dark moths.', '在科顿附近的实验地点，鸟类捕食很可能使黑色型消失的比例更高。')],
       answer: 3, explain: pair('The experiment was at one relatively clean site. Other backgrounds and species need their own evidence.', '实验只在一处污染较少的地点做过。换了背景或物种，就需要另找证据。')
     },

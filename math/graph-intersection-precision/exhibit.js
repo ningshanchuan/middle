@@ -682,7 +682,7 @@
       q: pair('B moves up by the same amount in both comparison plots. Which crossing moves farther sideways?', '比较图中的 B 都抬高相同的距离，哪一个交点横移得更远？'),
       options: [pair('The steeper crossing', '大角度的交点'), pair('Both move the same distance.', '横移距离相同。'), pair('The shallow crossing', '小角度的交点'), pair('Neither crossing moves.', '两个交点都不动。')],
       answer: 2,
-      explain: pair('Lines with close slopes open a vertical gap slowly. The same lift pushes their crossing farther sideways.', '斜率越接近，直线间的竖直间距随 x 变化得越慢。同样的抬高量会让交点横移得更远。')
+      explain: pair('When slopes are close, the vertical distance between the lines changes slowly as x changes. Lifting one line by the same amount moves the crossing farther sideways.', '斜率越接近，直线间的竖直间距随 x 变化得越慢。同样的抬高量会让交点横移得更远。')
     },
     {
       q: pair('Two bike rentals cost 4 + 3x and 6 + 2x dollars for x hours. What does the crossing (2, 10) tell you?', '租自行车 x 小时，两种方案分别收费 4 + 3x 和 6 + 2x 美元。交点 (2, 10) 表示什么？'),

@@ -47,7 +47,7 @@
     {
       title: pair('Give every tile the same base', '先算每块砖都有的底纹'),
       caption: pair('Circles show base marks. Diamonds show the extra marks from gold tiles.', '圆点表示底纹，菱形表示金砖多出来的圆纹。'),
-      detail: pair('Imagine every tile starts with the blue tile’s marks. A gold tile gets extra marks on top.', '先把蓝砖上的圆纹当作每块砖都有的底纹。金砖还有额外的圆纹。')
+      detail: pair('First count the marks on one blue tile as the base for each tile. Then count the extra marks on the gold tiles.', '先按每块蓝砖的圆纹数给每块砖计底纹，再数金砖多出的圆纹。')
     },
     {
       title: pair('Subtract the base', '减去底纹'),

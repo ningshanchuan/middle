@@ -105,7 +105,7 @@
     },
     pulsar: {
       name: say('Pulsar', '脉冲星'),
-      story: say('Watch the four corners breathe. Step three times to see a full cycle.', '四角像在呼吸。走三代，看看完整的一轮变化。'),
+      story: say('Step three times to see how the four corners change and return to their starting pattern.', '走三代，观察图案的四角怎样变化，再恢复原样。'),
       cells: bar.flatMap(x => arms.flatMap(y => [[x, y], [y, x]]))
     },
     spaceship: {
@@ -1043,7 +1043,7 @@
       answer:2, explain:pair('After four generations the same shape appears one square down and one right.', '四代后，原来的形状在右下一格重新出现。')
     },
     {
-      q: pair('Which rule grows triangular gaps from a single lit pixel?', '从一个亮格出发，哪条规则能长出三角形空隙？'),
+      q: pair('Which rule makes a pattern with triangular gaps from one lit square?', '从一个亮格开始，哪条规则会生成带三角形空隙的图案？'),
       options: [pair('Rule 30', '规则 30'), pair('Rule 90', '规则 90'), pair('Rule 0', '规则 0')],
       answer:1, explain:pair('Rule 90 lights a new square when exactly one side neighbor above is lit.', '规则 90 只看上一行左右两格。恰好一格亮，新格就亮。')
     },
@@ -1054,8 +1054,8 @@
     },
     {
       q: pair('Which example best shows emergence?', '哪个例子最能体现涌现？'),
-      options: [pair('A traffic wave forms as each driver reacts to the car ahead.', '每个司机只关注前车，减速却连成一波。'), pair('A team follows a route its captain planned.', '队员沿着队长安排好的路线走。'), pair('Someone draws each step of a glider’s path by hand.', '有人手动画出滑翔机经过的每一步。')],
-      answer:0, explain:pair('Each driver reacts locally. Together the drivers create a backward-moving wave.', '每个司机只对身边的情况作反应，车流中却出现了向后传的减速波。')
+      options: [pair('A traffic wave forms as each driver reacts to the car ahead.', '每个司机根据前车的动作减速，减速逐辆传开。'), pair('A team follows a route its captain planned.', '队员沿着队长安排好的路线走。'), pair('Someone draws each step of a glider’s path by hand.', '有人手动画出滑翔机经过的每一步。')],
+      answer:0, explain:pair('Each driver reacts locally. Together the drivers create a backward-moving wave.', '每个司机根据附近车辆的动作调整车速。减速逐辆向后传，形成减速波。')
     }
   ];
 

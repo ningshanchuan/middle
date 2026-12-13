@@ -70,7 +70,7 @@
     voltage: pair('Terminal voltage equals E minus I times r.', '端电压等于 E 减去 I 与 r 的乘积。')
   };
   const videoTitle = pair('Khan Academy India · Cells, terminal voltage and internal resistance', 'Khan Academy India · 电池、端电压与内阻');
-  const pageTitle = pair('A Battery’s Voltage Dips Under Load', '一接用电器，电池电压就下降');
+  const pageTitle = pair('Battery Voltage Drops Under Load', '接上用电器后电池电压会下降');
   const voiceLabel = pair('Read-aloud voice', '朗读声音');
   const unitWords = {
     V: pair('volts', '伏'),

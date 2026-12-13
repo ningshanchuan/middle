@@ -8,7 +8,7 @@
   const dotSpaces = title => title.replaceAll(' ', '·');
 
   const words = {
-    title: t('Three Cards, Two Editions', '三张目录卡，两个版本'),
+    title: t('Three Cards List Two Editions', '三张目录卡记录了两个版本'),
     raw: t('Imported title', '导入时的书名'), year: t('Publication year', '出版年份'), edition: t('Edition', '版本'),
     code: t('Edition ID', '版本编号'), blank: t('Blank', '空缺'), first: t('First edition', '第一版'), revised: t('Revised edition', '修订版'),
     editionPending: t('Edition to verify', '版本待核实'),
@@ -92,7 +92,7 @@
       explain: t('A title can belong to several editions. The edition and ID fields distinguish these two.', '同一书名可以有多个版本。版本和编号字段能区分这两条。') },
     { q: t('One ID is blank. The title matches another row. What would help verify the match?', '一条记录缺少编号，书名与另一条相同。什么能帮助核实两条是否重复？'),
       options: [t('Check the edition details on the original source slip', '查原始底单的版本信息'), t('Replace both IDs with zero', '把两个编号都改成零'), t('Use the first row on the screen', '直接选屏幕上的第一行'), t('Assume a blank ID matches any ID', '把空编号当作任意编号')], answer: 0,
-      explain: t('A missing ID is missing evidence. The source slip may supply an edition or ID.', '编号空缺说明缺少证据。底单可能提供版本或编号。') },
+      explain: t('The source slip may list the edition or ID. Use it to check whether the two records describe the same edition.', '底单可能写着版本或编号，用它来核对两条记录是否指向同一版本。') },
     { q: t('What is a weakness of using title alone as the key for an edition catalog?', '在按版本整理的目录中，只用书名作为比对键有什么缺点？'),
       options: [t('Different editions can share a title', '不同版本可能同名'), t('Every title is a number', '书名都是数字'), t('It counts every copy by barcode', '它会按条码统计每一册'), t('All titles are blank', '所有书名都是空的')], answer: 0,
       explain: t('A useful key for this task needs to tell distinct editions apart.', '这项任务用到的键应能区分不同版本。') },

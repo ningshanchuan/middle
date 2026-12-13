@@ -4,14 +4,14 @@
   const pair = (en, zh) => ({ en, zh });
   const labelOf = element => pair(element.dataset.en ?? element.textContent.trim(), element.dataset.zh);
   const words = {
-    title: pair('One island, two populations', '一座岛，两个种群'),
+    title: pair('What happens when a river separates beetles?', '甲虫被河流隔开后会怎样？'),
     pause: pair('Pause', '暂停'),
     play: pair('Play generations', '播放世代变化'),
     replay: pair('Replay generations', '重播世代变化'),
     bridgeIn: pair('Bridge in place', '已搭桥'),
     bridgeOut: pair('River blocks crossing', '河流阻隔两岸'),
     mapLabel: pair('Island model', '岛屿模型'),
-    records: pair('Reunion records', '重逢记录'),
+    records: pair('Breeding records after contact', '重新接触后的繁殖记录'),
     steps: pair('Stages in the record', '记录中的三个阶段'),
     field: pair('Daphne Major timeline', '达夫尼岛研究时间线'),
     fullscreen: pair('Full screen', '全屏'),
@@ -95,7 +95,7 @@
       q: pair('Two groups meet again and regularly have fertile young together. What does this show?', '两个种群重新接触后，经常产生能繁殖的后代。这说明什么？'),
       options: [pair('The river never limited movement', '河流从未阻碍过迁移'), pair('Their offspring all look the same', '它们的后代看起来都一样'), pair('Gene flow is possible after contact', '重新接触后可以发生基因交流')],
       answer: 2,
-      explain: pair('A geographic barrier can reduce gene flow long before reproductive isolation evolves. When they meet again, genes may mix.', '地理屏障可以先减少基因交流。若生殖隔离还未形成，两个种群重新接触后，基因仍可交流。')
+      explain: pair('A geographic barrier can reduce gene flow long before reproductive isolation evolves. If reproductive isolation has not developed, the populations can exchange genes when they meet again.', '地理屏障可以先减少基因交流。若生殖隔离还未形成，两个种群重新接触后，基因仍可交流。')
     }
   ];
 

@@ -92,7 +92,7 @@
       q: pair('What does APR describe?', '年化利率（APR）表示什么？'),
       options: [pair('The yearly cost of borrowing as a percentage, including interest and certain fees', '按年折算的借款成本百分比，计入利息和某些贷款费用'), pair('The number of months left to pay', '剩余的还款月数'), pair('The exact dollar amount due every month', '每个月应付的具体金额')],
       answer: 0,
-      explain: pair('APR puts borrowing costs on a yearly scale. The payment schedule and fees show how many dollars are due.', '年化利率把借款成本按年表示。每期要付多少钱，要看还款安排和费用。')
+      explain: pair('APR expresses borrowing costs as an annual percentage. Check the payment schedule and fees to see how much is due.', '年化利率把借款成本按年表示。每期要付多少钱，要看还款安排和费用。')
     },
     {
       q: pair('A costs $630 in total. C has a lower APR and costs $639 in total. Both fit the budget. Which statement is true?', 'A 的总支出是 630 美元。C 的年化利率更低，总支出却是 639 美元。两份都符合预算。哪一句正确？'),

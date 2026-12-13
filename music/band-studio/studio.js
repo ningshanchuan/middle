@@ -796,15 +796,15 @@
     return {q:{en, zh:zhPhrases.join(''), zhPhrases}, options:options.map(([en, zh]) => ({en, zh})), answer:0, explain:{en:why, zh:reason}};
   }
   const quiz = [
-    question('The tune sounds lonely. Which track can add several pitches underneath it?', ['旋律听起来有点单薄。','哪条音轨能用几个音给旋律铺底？'],
+    question('Which track can accompany the melody with several notes that sound together?', ['哪条音轨能用几个同时响起的音','为旋律伴奏？'],
       [['Chords', '和弦'], ['Kick drum', '底鼓'], ['Metronome', '节拍器'], ['Handclaps', '拍手']],
       'Chords put several pitches together beneath the tune.', '和弦让几个不同的音同时响起，为旋律铺底。'),
     question('You want the chorus to feel fuller than the verse. What could help?', ['怎样让副歌听起来','比主歌更饱满？'],
       [['Bring in an extra part at the chorus', '进副歌时再加一个声部'], ['Add the same part to every section', '每一段都加同一个声部'], ['Take a part out of the chorus', '从副歌删掉一个声部'], ['Rename the verse', '给主歌改名']],
       'The extra layer makes the chorus stand out after the verse.', '副歌多了一层声音，接在主歌后面就更鲜明。'),
-    question('Which section can offer a fresh change before the chorus returns?', ['副歌再次出现前，','哪一段可以带来新变化？'],
+    question('Which section can use a new tune or rhythm between two choruses?', ['在两段副歌之间，','哪一段可以用新的曲调或节奏？'],
       [['Bridge', '过渡段'], ['Outro', '尾奏'], ['Intro', '前奏'], ['The chorus itself', '副歌本身']],
-      'A bridge can bring in new material before a familiar part returns.', '过渡段可以先带来新鲜的声音，再回到熟悉的段落。'),
+      'A bridge can bring in new material before a familiar part returns.', '过渡段可以用一段新的音乐，再回到熟悉的段落。'),
     question('The chords cover the melody. What is a good first move?', ['和弦盖住了旋律。','可以先怎么调？'],
       [['Turn down the chord track', '调低和弦音轨的音量'], ['Turn up every track', '调高所有音轨的音量'], ['Slow down the whole song', '放慢整首歌'], ['Turn down the melody', '调低旋律音量']],
       'Lowering the chord volume helps the melody come through.', '把和弦音量调低，就比较容易听到旋律。'),

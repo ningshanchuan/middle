@@ -25,7 +25,7 @@
   const copy = {
     play: pair('Play cube sweep', '播放正方体切面动画'),
     pause: pair('Pause the sweep', '暂停切面动画'),
-    cubeTip: pair('Keep the tilt at 60° and move the height. Watch the dots hop from edge to edge.', '让倾角保持 60°，上下移动切面。看看交点怎样换到别的棱上。'),
+    cubeTip: pair('Keep the tilt at 60° and move the plane up and down. Watch which edges the plane crosses.', '让倾角保持 60°，上下移动切面。看看切面会与哪些棱相交。'),
     cylinderTip: pair('Try a full ellipse, then lift the plane until it crosses the top end face.', '先切出完整的椭圆，再抬高切面，让它穿过圆柱的上底面。'),
     coneTip: pair('Try a level cut. Lift the plane toward the tip and watch the circle shrink.', '先水平切一刀。再把切面向尖顶抬高，看看圆怎样变小。'),
     curveCylinder: pair('Try 40° at height zero. Then slide up to height 1 to reveal a straight edge.', '先试倾角 40°、高度 0 的斜切，再把高度升到 1，观察出现的直边。'),

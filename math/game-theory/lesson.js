@@ -229,7 +229,7 @@
     road: '<path fill="currentColor" d="M8 32l9-15h29l9 15v15H8z"/><path fill="#29434b" d="M18 31l5-10h18l5 10z"/><circle cx="18" cy="47" r="6" fill="#203944"/><circle cx="45" cy="47" r="6" fill="#203944"/>'
   };
   const matrixHeadings = {
-    beach: t('Two ice cream carts, two good spots', '两辆冰淇淋车，两个好位置'),
+    beach: t('Where should the ice cream carts park?', '冰淇淋车该停在哪里？'),
     chores: t('Two players share cleanup duty', '两个人一起收拾场地'),
     road: t('Two cars reach a one-lane road', '两辆车在窄路上相遇')
   };
@@ -612,7 +612,7 @@
   });
 
   const gallery = $('#gt-videos');
-  const galleryTitle = t('Watch the games in action', '看视频里的策略');
+  const galleryTitle = t('Videos on game theory', '博弈论视频');
   const gallerySubtitle = t('English videos. Look for the choice each player makes.', '英语视频。留意每位玩家怎样选择。');
   const playVideo = t('Play video', '播放视频');
   const dialog = $('#gt-video-dialog');

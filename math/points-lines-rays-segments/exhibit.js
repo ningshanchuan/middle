@@ -591,7 +591,7 @@
     }
   });
 
-  const title = bilingual('One Line Drawing, Four Kinds of Marks', '一张图上，点、直线、射线和线段');
+  const title = bilingual('Points, Lines, Rays, and Segments', '点、直线、射线和线段');
   Lab.ready(() => {
     // Shared navigation leaves unpublished catalog entries out of the breadcrumb.
     if (Lab.topic) return;

@@ -102,7 +102,7 @@
     quizItem(['You add more sine waves to the square wave. What happens close to a jump?', '用更多正弦波逼近方波时，跳变处附近会怎样？'],
       [['The ripple spreads across the whole flat part.', '波纹铺满整个平坦部分。'], ['The ripple disappears as soon as there are enough terms.', '项数一够，波纹就立刻消失。'], ['The ripple narrows, and the peak still overshoots.', '波纹变窄，峰值仍会冲过目标线。']], 2,
       ['More waves sharpen the jump. The remaining narrow overshoot is the Gibbs phenomenon.', '加入更多的波，跳变会变得更陡。跳变附近仍有一小段冲过目标线的波纹，这就是吉布斯现象。']),
-    quizItem(['What actually draws the outline in the circle studio?', '在转圆画板里，哪个点真正画出了轮廓？'],
+    quizItem(['Which point traces the outline on the drawing board?', '在画板上，哪个点画出了轮廓？'],
       [['The center of the first circle', '第一个圆的圆心'], ['The tip of the last arrow', '最后一支箭头的尖端'], ['The largest circle’s edge by itself', '最大圆的圆周']], 1,
       ['The arrows are joined tip to tail. Their combined motion places the last tip, where the pen is.', '箭头首尾相接。所有箭头共同决定最后一个尖端的位置，笔尖就在那里。']),
     quizItem(['What idea do MP3 and common JPEG compression share?', 'MP3 和常见的 JPEG 压缩有什么共同思路？'],
@@ -1049,7 +1049,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) suspendLabs(); });
 
     Lab.onLang(() => {
-      document.title = L(pair('Fourier: When Circles Draw · Genius Classroom', '傅里叶：转动的圆，会画画 · 天才课堂'));
+      document.title = L(pair('Fourier: Drawing with Rotating Circles · Genius Classroom', '傅里叶：用转动的圆画图 · 天才课堂'));
       const breadcrumb = $('.lab-nav .crumb .t span');
       if (breadcrumb) breadcrumb.textContent = L(copy.breadcrumb);
       const footer = $('.lab-footer > p');

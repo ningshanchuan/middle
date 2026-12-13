@@ -316,7 +316,7 @@
   const questions = [
     question(['What does “mise en place” mean before you cook?', '下锅前做好“备料”要做什么？'],
       [['Check the recipe, prepare ingredients and set out tools.', '看好食谱，备好食材和工具。'], ['Turn every burner on.', '打开所有灶眼。'], ['Set out only the serving plates.', '只摆好盛菜的盘子。']],
-      ['Getting what you need ready before cooking helps you focus when the stove is on.', '下锅前准备齐全，开火后就能专心烹饪。']),
+      ['Set out the tools and ingredients before you start so you don’t have to stop and find them once the stove is on.', '开火前把工具和食材备齐，做菜时就不用停下来找。']),
     question(['Rice needs 20 minutes, and greens need 5. Both must share one burner and finish by 6:00. Which schedule fits?', '米饭要煮 20 分钟，青菜要炒 5 分钟。两道菜共用一个灶眼，最晚 6:00 都要做好。哪种排法可行？'],
       [['Rice at 5:35, then greens at 5:55.', '5:35 煮米饭，5:55 炒青菜。'], ['Both at 5:40.', '两道菜都在 5:40 开始。'], ['Rice at 5:45, then greens at 5:55.', '5:45 煮米饭，5:55 炒青菜。']],
       ['Rice uses the burner from 5:35 to 5:55. The greens take the last five minutes.', '米饭从 5:35 煮到 5:55，青菜正好用最后五分钟。']),
@@ -337,7 +337,7 @@
       ['Cost shows what fits the budget, leftovers help you adjust amounts, and feedback helps you choose dishes people enjoy.', '实际花费能用来核对预算，剩下的食材有助于调整用量，家人的反馈能帮助你选菜。']),
     question(['What is the best first step when planning meals for a household?', '给家人设计三餐，先做什么最合适？'],
       [['Ask about their needs and check the time, budget and ingredients.', '先问家人有什么需要，再看看时间、预算和已有食材。'], ['Buy a full set of new kitchen tools.', '先买一整套新厨具。'], ['Pick dishes using only their cooking times.', '只看烹饪用时来选菜。']],
-      ['A workable menu takes into account people’s needs and what the household has time and resources to prepare.', '能做成的一日三餐，要兼顾家人的需要、家里的时间和现有条件。'])
+      ['Plan meals that suit the family’s needs, fit the time and budget, and use ingredients you have or can buy.', '根据家人的饮食需要、做饭时间和预算，用手头有的或买得到的食材来搭配三餐。'])
   ];
 
   const quiz = $('#kitchen-quiz');

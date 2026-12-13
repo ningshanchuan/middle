@@ -77,7 +77,7 @@
       key: 'law', type: t('Law', '法令'), date: milestones[1].date, title: t('Revised election law', '修订后的选举法'),
       before: t('Women could not vote in national elections. The voting age for men was 25.', '女性不能在全国选举中投票，男性的最低投票年龄为25岁。'),
       after: t('Women and men aged 20 or older could vote under the revised rules.', '新选举法规定，年满20岁的男女可以投票。'),
-      read: t('Use the archive date to place the signed law in time. The revised rules were published about four months before the election.', '根据档案日期确定这份签署原件的时间。新规则在大选约四个月前公布。'),
+      read: t('Check the date on the signed law. The revised rules were published about four months before the election.', '查看选举法签署原件上的日期。新规则在大选约四个月前公布。'),
       url: law, link: t('Election law archive', '选举法档案'),
       image: 'election-law.jpg', alt: t('A scan from the signed original of Japan’s revised election law.', '日本修订后选举法签署原件的扫描图。'),
       credit: t('Scan: National Archives of Japan · Public domain · Cropped', '扫描件：日本国立公文书馆 · 公有领域 · 已裁切'),

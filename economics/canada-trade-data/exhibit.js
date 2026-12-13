@@ -95,7 +95,7 @@
     {
       q: pair('Forestry export value rose from 2021 to 2022. Its share fell. How can both happen?', '2021 至 2022 年，林业及相关产品出口额上升，占比下降。为什么？'),
       options: [pair('All goods exports stayed exactly the same.', '全部商品出口额保持不变。'), pair('All goods exports grew faster than the forestry group.', '全部商品出口额的增速高于该行业。'), pair('The forestry share uses a different year’s total.', '林业及相关产品的占比用另一年的总额计算。')],
-      answer: 1, explain: pair('The whole grew faster than this part. A larger dollar value can still be a smaller fraction of the whole.', '总额增长得比这一部分快。这部分金额虽然更大，但占总额的比例可以变小。'),
+      answer: 1, explain: pair('Canada’s total goods exports grew faster than forestry and related exports, so the forestry group’s share fell.', '加拿大全部商品的出口额比林业及相关产品的出口额增长得更快，因此这个行业的占比下降了。'),
     },
     {
       q: pair('A shipment still has 8 crates, but the price rises from C$25 to C$30 per crate. What changes?', '一批货仍有 8 箱，每箱价格从 25 加元涨到 30 加元。什么变了？'),

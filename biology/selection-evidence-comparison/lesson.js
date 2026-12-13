@@ -274,11 +274,11 @@
 
   const question = (q, options, answer, explain) => ({ q, options, answer, explain });
   const quiz = [
-    question(t('Where does the drought study’s flowering clock start?', '干旱研究的开花计时从什么时候开始？'), [
+    question(t('When did researchers in the drought study start counting days?', '干旱研究的开花计时从什么时候开始？'), [
       t('When seed leaves first emerge', '子叶刚露出时'),
       t('When the seeds are collected', '采集种子时'),
       t('When the first fruit ripens', '第一个果实成熟时')
-    ], 0, t('The clock runs from the emergence of the seed leaves to the first fully open flower.', '从子叶刚露出，到第一朵花完全开放。')),
+    ], 0, t('Researchers counted the days from the appearance of the seed leaves until the first flower was fully open.', '从子叶刚露出，到第一朵花完全开放。')),
     question(t('Which plants became parents under the breeder’s flowering rule?', '按育种者的开花筛选规则，哪些植株成为亲本？'), [
       t('The tallest 10%', '最高的 10%'),
       t('The earliest-flowering 10%', '最早开花的 10%'),

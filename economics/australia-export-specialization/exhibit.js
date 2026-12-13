@@ -12,7 +12,7 @@
       chain: pair('Mine → Port → Overseas market', '矿区 → 港口 → 海外市场'),
       color: '#ffae8b',
       stops: [
-        [pair('Pilbara', '皮尔巴拉'), pair('Rich deposits cluster in the Pilbara in northwestern Australia. Mount Whaleback is an open-pit mine there.', '澳大利亚西北部的皮尔巴拉矿藏集中。芒特惠尔巴克露天矿就在这里。')],
+        [pair('Pilbara', '皮尔巴拉'), pair('Rich iron ore deposits are concentrated in the Pilbara in northwestern Australia. Mount Whaleback is an open-pit mine there.', '澳大利亚西北部的皮尔巴拉一带集中了大量铁矿藏。芒特惠尔巴克露天矿就在这里。')],
         [pair('Port Hedland', '黑德兰港'), pair('Trains bring ore from the Newman mining area. At the port, equipment moves it from stockpiles into ships.', '火车把纽曼矿区的矿石运到港口。装船设备再把堆场里的矿石运进船舱。')],
         [pair('China', '中国'), pair('China buys Australian iron ore. Steelmakers use it to make steel for products such as rails and bridges.', '中国购买澳大利亚铁矿石。钢铁厂用它炼钢，钢材可用来造铁轨和桥梁。')]
       ],

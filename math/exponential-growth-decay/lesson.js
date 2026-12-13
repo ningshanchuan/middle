@@ -614,7 +614,7 @@
       Lab.onLang(update);
     }
 
-    const pageTitle = pair('When the Same Percent Repeats', '同一个百分比反复变化');
+    const pageTitle = pair('Changing by the Same Percent Each Step', '每步按相同百分比变化');
     const voiceLabel = pair('Read-aloud voice', '朗读声音');
     Lab.onLang(() => {
       document.title = Lab.L(pageTitle) + ' · ' + Lab.L(Lab.UI.home);

@@ -752,9 +752,9 @@
       answer:0, explain:line('One more dark card brings the count to four.', '再添一张黑牌，就有四张黑牌了。')
     },
     {
-      q:line('One card flipped. Row 2 and column 4 are odd. Where is it?', '只翻了一张牌。第 2 行和第 4 列变成了奇数。是哪张？'),
+      q:line('One card flipped. Row 2 and column 4 both have an odd number of dark cards. Which card flipped?', '只翻了一张牌。第 2 行和第 4 列的黑牌数都是奇数。翻的是哪张牌？'),
       options:[line('Row 4, column 2', '第 4 行第 2 列'), line('Row 2, column 4', '第 2 行第 4 列'), line('Any card in row 2', '第 2 行的任意一张')],
-      answer:1, explain:line('The flipped card sits where the two odd lines cross.', '翻过的卡就在这两条奇数线的交点。')
+      answer:1, explain:line('The flipped card is where the row and column with odd counts cross.', '翻过的牌在黑牌数为奇数的行和列的交点。')
     },
     {
       q:line('A single even-parity check fails. What do you know?', '一条偶校验没有通过。你能知道什么？'),

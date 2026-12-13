@@ -248,7 +248,7 @@
     }, {
       q: o('At week 12, the coarse bag held 4.8 grams and the fine bag held 6.6 grams. Both started at 10.0 grams. What does that support?', '两袋起初都是 10.0 克。第 12 周，粗网袋还剩 4.8 克，细网袋还剩 6.6 克。这支持什么结论？'),
       options: [o('The coarse bag lost more dry mass.', '粗网袋里的干质量减少得更多。'), o('Every bit of missing mass became carbon dioxide.', '减少的质量全都变成了二氧化碳。'), o('Only animals caused mass loss.', '质量减少完全是小动物造成的。'), o('Both bags lost the same dry mass.', '两袋减少的干质量相同。')], answer: 0,
-      explain: o('The coarse bag held less at the same time. The scale alone cannot tell how each bit of mass moved.', '同一周，粗网袋剩得更少。只靠称量无法确定减少的物质去了哪里。')
+      explain: o('The coarse bag held less at the same time. Weighing alone cannot tell where the lost material went.', '同一周，粗网袋剩得更少。只靠称量无法确定减少的物质去了哪里。')
     }, {
       q: o('Which describes two possible paths of carbon from a dead leaf?', '下面哪一项描述了落叶中的碳可能经历的两条路径？'),
       options: [o('Into the air as carbon dioxide or into fungal cells.', '以二氧化碳的形式进入空气，或进入真菌细胞。'), o('Into sunlight or into heat.', '变成阳光或变成热。'), o('Into the air only, as oxygen gas.', '只能以氧气的形式进入空气。'), o('Into the scale or into the bag mesh.', '进入秤里或进入分解袋的网线里。')], answer: 0,
@@ -350,7 +350,7 @@
   Lab.ready(() => {
     if (!Lab.topic) {
       // The catalog's publication flag can still be set while this page is previewed directly.
-      const title = o('Watch the Forest Floor Recycle a Leaf', '一片落叶怎样回到生态系统');
+      const title = o('How a Fallen Leaf Decomposes', '一片落叶怎样分解');
       const crumb = document.createElement('span');
       crumb.className = 't';
       document.querySelector('.lab-nav .crumb')?.append(crumb);

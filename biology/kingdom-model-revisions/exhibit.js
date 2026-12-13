@@ -138,9 +138,9 @@
     mushroom: {
       tab: text('Mushroom and fern', '平菇和蕨'),
       objects: ['fern', 'mushroom'],
-      title: text('A fungus beside a fern', '长在蕨旁的平菇'),
-      story: text('Both stay in place as they grow. A closer look at how each gets food changes the grouping.',
-        '两者生长时都固定在原处。仔细比较它们获得养分的方式，就会发现分组需要调整。'),
+      title: text('How do oyster mushrooms and ferns get nutrients?', '平菇和蕨怎样获得养分？'),
+      story: text('Oyster mushrooms and ferns both grow in place. How they get nutrients is one reason to put them in separate groups.',
+        '平菇和蕨都固定在原处生长。它们获得养分的方式不同，这是把它们分到不同类群的依据之一。'),
       claim: text('Give the oyster mushroom a place in the fungus kingdom.', '把平菇归入真菌界。'),
       clues: [
         [text('It stays in place.', '平菇固定在原处。'), text('Staying put explains the old grouping. Ferns also stay put, so this clue alone tells us little about nutrition.', '固定不动能解释早期的分组。蕨也固定不动，单凭这点看不出它们怎样获得养分。')],
@@ -151,7 +151,7 @@
     paramecium: {
       tab: text('Paramecium and snail', '草履虫和蜗牛'),
       objects: ['paramecium', 'snail'],
-      title: text('A swimming cell beside a snail', '会游动的细胞与蜗牛'),
+      title: text('How does a paramecium differ from a snail?', '草履虫和蜗牛有什么不同？'),
       story: text('A paramecium swims and takes in food. Under a microscope, one cell does the work of the whole organism.',
         '草履虫会游动，也会摄食。显微镜下能看到，它靠一个细胞完成各项生命活动。'),
       claim: text('Place the paramecium on the protist shelf in the five-kingdom model.', '在五界模型中，把草履虫归入原生生物界。'),

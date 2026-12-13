@@ -40,7 +40,7 @@
       t('Water transport is a possible factor. Factory records could show how it was used.', '水运可能是一个因素。工厂档案可以帮助查明怎样利用了水运。'),
       t('The map proves every factory chose the site because of water transport.', '地图证明每家工厂都因为水运才选在这里。'),
       t('Every county on the route will have the same factory job share.', '航线沿途各县的制造业岗位占比都相同。')
-    ], t('The map shows a spatial pattern. Other evidence can help explain why particular factories chose their locations.', '地图显示了空间分布格局。要解释某家工厂的选址，还需要其他证据。'))
+    ], t('The map shows where factory jobs are. Factory records can help explain why a factory chose its site.', '地图显示制造业岗位的分布。工厂档案可以帮助解释某家工厂为何选在那里。'))
   ];
   Lab.ready(() => {
     const quiz = document.querySelector('#cluster-quiz');

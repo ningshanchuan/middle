@@ -167,7 +167,7 @@
     if (key === shown) return; shown = key;
     magEl.textContent = '×' + (lg < 6 ? Number(Math.pow(10,lg).toPrecision(3)).toLocaleString('en-US') : IF.sci(lg));
     const m = lg - 1, row = BIGS.find(r => m >= r[0]);
-    scaleEl.textContent = lg < .02 ? T('Imagine the original window is 10 cm wide.', '假设最初的视野宽 10 厘米。')
+    scaleEl.textContent = lg < .02 ? T('Suppose the starting view is 10 cm wide.', '假设最初的视野宽 10 厘米。')
       : T('The first 10 cm picture would now be ' + IF.length(m) + ' wide' + (row[1] ? ', ' + row[1] : '') + '.', '最初 10 厘米宽的图，现在会有 ' + IF.length(m) + ' 宽' + (row[2] ? '，' + row[2] : '') + '。');
   }
   function status(){

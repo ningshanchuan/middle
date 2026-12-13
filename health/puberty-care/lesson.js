@@ -41,7 +41,7 @@
       label: text('Different growth rates', '发育有早有晚'),
       title: text('Ren wonders when they’ll grow', '小任想知道自己什么时候会长高'),
       scene: text('Two of Ren’s friends grew taller over the summer. Ren’s height hasn’t changed much, and a post online promises a product that will “speed up puberty.”', '一个暑假过后，小任的两个朋友都明显长高了，小任的身高却没怎么变。网上还有人推销一种号称能“加快发育”的产品。'),
-      clue: text('Friends’ heights show where they are today. A healthcare professional can compare Ren’s own measurements over time and answer questions about development.', '朋友现在有多高，只能说明他们现在的情况。医生可以看看小任一段时间里的身高记录，再回答有关发育的问题。'),
+      clue: text('Friends’ heights tell Ren little about their own growth. A healthcare professional can review Ren’s height records over time and answer questions about development.', '单看朋友的身高，很难判断小任自己的发育情况。医生可以看看小任一段时间里的身高记录，再回答有关发育的问题。'),
       actions: [
         [false, text('Decide something is wrong based on friends’ heights.', '看到朋友长高了，就认定自己的身体出了问题。'), text('Same-age friends can grow at different times. A comparison with friends gives too little information to judge Ren’s development.', '同龄朋友也可能在不同时间长高。只和朋友比身高，无法判断小任的发育情况。')],
         [true, text('Ask a trusted adult to bring the question to a checkup.', '请信任的成年人帮忙，在体检时向医生提问。'), text('A checkup gives Ren a chance to ask privately. A healthcare professional can review Ren’s growth over time and advise them if there’s a concern.', '体检时，小任可以找机会私下问医生。医生能结合小任过去的生长记录一起看，有疑问时也能给出建议。')],
@@ -92,7 +92,7 @@
       explain: text('Offer practical help and let the friend decide what to share and with whom.', '可以提供实在的帮助。要说些什么、告诉谁，由朋友自己决定。')
     },
     {
-      q: text('Which source can best help assess a worry about your own growth?', '想弄清楚自己的生长发育是否有问题，哪种求助方式最合适？'),
+      q: text('If you’re worried about how you’re growing, where can you get the best help?', '如果担心自己的生长发育，该向哪里求助？'),
       options: [text('A product post with thousands of likes.', '一条有几千个点赞的产品推荐。'), text('A healthcare professional reviewing your growth over time.', '请医生看看自己一段时间里的生长记录。'), text('A friend’s guess based on one height comparison.', '把身高和朋友比一次，请朋友猜一猜。')],
       answer: 1,
       explain: text('Growth measurements over time and other health information give a healthcare professional context for your concern.', '医生会把一段时间内的生长数据和其他健康信息结合起来，帮助你了解自己的发育情况。')

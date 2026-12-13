@@ -42,11 +42,11 @@
   const seconds = o('s', '秒'), milliseconds = o('ms', '毫秒'), hertz = o('Hz', '赫兹');
   const defaultPatch = {source:'basic', wave:'sine', a:.025, d:.18, s:.72, r:.17, cutoff:9000, echo:false, reverb:false};
   const defaults = {
-    flute:{name:o('Flute', '长笛'), icon:'≋', patch:{wave:'sine', a:.24, d:.29, s:.78, r:.32, cutoff:3100}, note:o('A gentle swell and a strong low component give it a breathy shape.', '起音缓缓增强，低频成分突出，听起来像吹奏。')},
+    flute:{name:o('Flute', '长笛'), icon:'≋', patch:{wave:'sine', a:.24, d:.29, s:.78, r:.32, cutoff:3100}, note:o('The sound grows louder gradually and has a strong low-frequency component, like a blown note.', '起音缓缓增强，低频成分突出，听起来像吹奏。')},
     organ:{name:o('Organ', '风琴'), icon:'▥', patch:{wave:'sine', a:.025, d:.12, s:.93, r:.15, cutoff:4500}, note:o('Several tones sound together. The level stays high while you hold the key.', '几个频率的声音同时响起。按住键，声音就持续。')},
     pluck:{name:o('Guzheng-like pluck', '古筝风格拨弦'), icon:'⌁', patch:{wave:'sawtooth', a:.015, d:.55, s:.46, r:.48, cutoff:5600}, note:o('A tiny burst of noise repeats and softens, like a vibrating string.', '一小段噪声反复循环，渐渐变柔，模拟琴弦振动。')},
     bell:{name:o('Bell', '钟声'), icon:'◈', patch:{wave:'sine', a:.015, d:.62, s:.46, r:1.25, reverb:true}, note:o('Several frequencies ring together. Their ratios give this sound its metallic edge.', '几个频率一起振响。它们的比例让声音带有金属质感。')},
-    laser:{name:o('Laser', '激光音效'), icon:'↘', patch:{wave:'sawtooth', a:.015, d:.28, s:0, r:.09, cutoff:4400}, note:o('The pitch dives. A saw wave gives the swoop a buzzy edge.', '音高快速下滑。锯齿波让它带一点嗡嗡声。')},
+    laser:{name:o('Laser', '激光音效'), icon:'↘', patch:{wave:'sawtooth', a:.015, d:.28, s:0, r:.09, cutoff:4400}, note:o('The pitch drops quickly. The saw wave gives it a buzz.', '音高快速下滑。锯齿波让它带一点嗡嗡声。')},
     coin:{name:o('Coin pickup', '捡金币音效'), icon:'✦', patch:{wave:'square', a:.015, d:.24, s:0, r:.11, cutoff:5100}, note:o('A square wave jumps upward in pitch for a retro game sound.', '方波的音高突然跳高，听起来像复古游戏音效。')}
   };
   const presets = Object.entries(defaults);
@@ -489,20 +489,20 @@
   const cases = [
     {
       title:o('Wave', '波形'), heading:o('Change the waveform', '改变波形'), kind:'wave',
-      prompt:o('Switch shapes on the same note. Listen for the buzzy edge of the square wave.', '同一个音，换种波形。留意方波带来的嗡嗡声。'),
+      prompt:o('Play the same note with different waveforms. Listen for the buzz of the square wave.', '用不同的波形弹同一个音。留意方波带来的嗡嗡声。'),
       clue:o('Look at the corners and the flat stretches of the reference wave.', '看看参考波形的转角和平坦的部分。'),
       target:{wave:'square'}, start:'sine',
       tip:o('Both sounds repeat at the same rate. Try changing their shapes.', '两种声音重复得一样快。试着改变形状。')
     },
     {
-      title:o('Swell', '起音'), heading:o('Stretch the swell', '拉长起音'), field:o('Attack time', '起音时间'),
+      title:o('Swell', '起音'), heading:o('Make the attack longer', '拉长起音'), field:o('Attack time', '起音时间'),
       prompt:o('Slide right for a longer rise. Play your sound to hear that swell.', '向右滑动，声音会更慢变响。再试听自己的音色。'),
       clue:o('Follow the reference line from left to right. It starts with a gradual rise.', '从左往右看参考线。一开始，声音缓缓增强。'),
       kind:'a', target:{wave:'triangle', a:.46}, start:.10, min:.02, max:.65, step:.01,
       tip:o('A longer attack makes the start gentler.', '起音越长，开头越柔和。')
     },
     {
-      title:o('Brightness', '明亮度'), heading:o('Sweep the filter', '扫动滤波频率'), field:o('Cutoff frequency', '截止频率'),
+      title:o('Brightness', '明亮度'), heading:o('Adjust the filter cutoff', '调节滤波器的截止频率'), field:o('Cutoff frequency', '截止频率'),
       prompt:o('Slide left to shorten the high bars. Play your sound for a mellower tone.', '向左滑动，右侧的高频柱会变矮。试听一下，声音更柔和了。'),
       clue:o('The reference spectrum shows which frequencies are strongest after filtering.', '参考频谱显示滤波后哪些频率成分最强。'),
       kind:'cutoff', target:{wave:'sawtooth', cutoff:cutoffOf(38)}, start:82, min:0, max:100, step:1,

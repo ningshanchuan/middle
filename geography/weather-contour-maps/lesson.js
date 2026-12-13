@@ -231,7 +231,7 @@
     {
       q: text('The contour interval changes from 4 °C to 2 °C. What stays fixed?', '等温距从 4 °C 改为 2 °C。哪一项保持不变？'),
       options: [text('The temperature recorded at each station', '各测站记录的气温'), text('The number of contours drawn', '画出的等温线条数'), text('The gap between every pair of adjacent contours', '每对相邻等温线之间的距离')],
-      explain: text('The interval selects the temperatures to draw. The same observations still anchor the map.', '等温距决定画出哪些数值的线，制图依据仍是同一组测站读数。')
+      explain: text('The interval selects the temperatures to draw. The map still uses the same station readings.', '等温距决定画出哪些数值的线，制图依据仍是同一组测站读数。')
     },
     {
       q: text('Two widely spaced stations read 14 °C and 22 °C. Where would a linear estimate put 20 °C?', '相距较远的两站气温分别为 14 °C 和 22 °C。若假设气温均匀变化，20 °C 在哪里？'),

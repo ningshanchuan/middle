@@ -752,7 +752,7 @@
     {
       q: B('What does derivative control look at?', '微分控制关注什么？'),
       options: [B('The number of laps', '已跑圈数'), B('The color of the wheels', '轮子的颜色'), B('How fast the sensor difference changes', '两侧读数差值变化得多快')],
-      answer: 2, explain: B('A fast change can signal a swing. The derivative term can ease the turn.', '差值变得快，可能快要摆过头。微分项可以减轻转向。')
+      answer: 2, explain: B('If the readings are quickly getting closer, the rover may turn too far. Derivative control can ease the turn.', '如果两侧读数很快接近，小车可能会转过头。微分控制可以减小转向力度。')
     },
     {
       q: B('Your skin cools as sweat evaporates. What started this feedback?', '汗液蒸发使皮肤变凉。是什么触发了这个调节过程？'),

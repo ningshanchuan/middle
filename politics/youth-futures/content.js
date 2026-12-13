@@ -70,7 +70,7 @@ const YouthFutures = (() => {
       pair('The U.S. profiles distinguish these roles. A typical route gives you a starting point for checking a specific job or program.', '美国的职业资料区分了这两个岗位。了解典型路径后，还要核对具体岗位或项目的要求。')
     ),
     quizItem(
-      pair('Family duties leave two hours. Which change keeps the technician route moving this week?', '家务做完后只剩两个小时，怎样才能继续探索图书馆技术员这条路线？'),
+      pair('Family duties leave Lin Yu two hours. Which activity can she do this week to learn about a library technician’s job?', '家务做完后只剩两个小时。林雨本周可以做哪项活动，了解图书馆技术员的工作？'),
       [pair('Make and test a five-book catalog at home in two hours.', '用两个小时在家给五本书编目录，再试试好不好用。'),
         pair('Keep the four-hour visit and hope for extra time.', '保留四小时的参观安排，希望到时多出一点时间。'),
         pair('Plan two separate three-hour visits.', '安排两次参观，每次三个小时。'),
@@ -91,7 +91,7 @@ const YouthFutures = (() => {
         pair('Someone said the role suits people of her gender.', '有人说，这个岗位适合她这个性别的人。'),
         pair('Her friend likes how the uniform looks.', '朋友觉得这个岗位的制服好看。'),
         pair('The job title sounded impressive.', '这个岗位的名称听起来很厉害。')],
-      pair('Evidence about fit comes from trying real tasks, reflecting on what you enjoy, and seeing what you can learn.', '判断适不适合，可以看自己做过哪些任务、喜欢什么，以及愿意继续学什么。')
+      pair('After testing a catalog, Lin Yu can ask herself whether she liked the work and wants to learn more about it.', '试用目录以后，林雨可以想想自己喜不喜欢这项工作，还想不想多了解一些。')
     ),
     quizItem(
       pair('Which example shows a transferable skill?', '哪个例子体现了可迁移技能？'),
@@ -107,7 +107,7 @@ const YouthFutures = (() => {
         pair('Someone says everyone should choose that route.', '有人说人人都应该选这条路线。'),
         pair('It has the longest trip.', '它要花最多的时间在路上。'),
         pair('It would settle her entire future today.', '它能让她今天就把一辈子的事定下来。')],
-      pair('When both plans fit, compare the experience and evidence each will give her. She can review the decision after trying a step.', '两份方案都可行时，可以比较各自能带来什么体验、提供什么证据。先试一步，再回顾自己的决定。')
+      pair('If both plans fit, Lin Yu can start with the one that lets her try the skill she most wants to learn about. After the activity, she can review her choice.', '两份方案都可行时，可以先试试自己最想了解的那项技能。做完活动后，再想想这个选择是否合适。')
     ),
     quizItem(
       pair('The library introduces a new catalog. Which response puts lifelong learning into practice?', '图书馆换了新的目录系统。哪种做法体现了终身学习？'),
@@ -123,7 +123,7 @@ const YouthFutures = (() => {
         pair('Publish every reader’s name and contact information.', '公开所有参与读者的姓名和联系方式。'),
         pair('Choose the most decorative cover before asking what readers need.', '先选最花哨的封面，再考虑读者需要什么。'),
         pair('Count how many copies were printed and stop there.', '只统计印了多少份。')],
-      pair('A contribution starts with what people need. A test shows whether the guide helps them find their way.', '服务社区要从人们的实际需要出发。让读者试用，才能知道指南是否真的有用。')
+      pair('Ask readers which places in the library were hard to find. Then see whether they can find those places using the guide.', '先问读者在馆里什么地方最难找，再请他们用指南找一找。')
     )
   ];
 

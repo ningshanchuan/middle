@@ -391,7 +391,7 @@
       [['Lamp 1: 6.00 V. Covered trace: 6.00 V.', '灯 1：6.00 伏。盖板下的导线段：6.00 伏。'], ['Lamp 1: 6.00 V. Same reading again.', '灯 1：6.00 伏。再测一次，仍为 6.00 伏。'], ['Both probes on C: 0 V. Both on D: 0 V.', '两支表笔都接 C：0 伏。都接 D：0 伏。']],
       ['The working branch confirms normal supply. A voltage across the covered trace points to a break in the model.', '亮灯支路说明供电正常。模型中，盖板下这段导线两端有电压，说明这段导线断开了。']),
     question(
-      ['Both lamps glow dimly. Which meter pattern supports a low source voltage?', '两盏灯都微亮。哪组电压表读数支持“电源电压偏低”？'],
+      ['Both lamps glow dimly. Which voltage readings show that the source voltage is low?', '两盏灯都微亮。哪组电压表读数表明电源电压偏低？'],
       [['Battery 1.50 V, each lamp 1.50 V.', '电池 1.50 伏，两盏灯各 1.50 伏。'], ['Battery 6.00 V, one lamp 6.00 V and the other 0 V.', '电池 6.00 伏，一盏灯 6.00 伏，另一盏灯 0 伏。'], ['Both probes touch the positive terminal and read 0 V.', '两支表笔都接电池正极，读数为 0 伏。']],
       ['A low source reading and matching lamp readings show that both complete branches share the low voltage.', '电源电压偏低，两盏灯的电压也与它相同，说明两条完整的并联支路都接在这个低电压电源上。']),
     question(

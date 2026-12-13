@@ -37,13 +37,13 @@
     return node;
   };
   const labels = {
-    overview: pair('Materials converge in East Asia', '材料在东亚汇合'),
-    overviewDetail: pair('A phone gathers materials from several regions. Pick a map layer or add a part below.',
+    overview: pair('What materials go into phones assembled in East Asia?', '东亚组装的手机用哪些材料？'),
+    overviewDetail: pair('A phone uses materials from several regions. Pick a map layer or add a part below.',
       '一部手机用到来自多个地区的材料。试着切换图层，或在下方添加零件。'),
     carOverview: pair('Materials and energy for one car', '一辆车用到的材料和能源'),
     carOverviewDetail: pair('Mines, battery plants and power grids support an electric car. Light up the steps below to trace those links.',
       '电动汽车离不开矿山、电池厂和电网。点亮下方环节，看看它们怎样连在一起。'),
-    breadOverview: pair('A loaf travels from field to table', '从麦田到餐桌'),
+    breadOverview: pair('Resources used to make bread', '制作面包用到的资源'),
     breadOverviewDetail: pair('Wheat, water and energy help make a loaf. Try connecting each step in the bakery’s supply chain.',
       '小麦、水和能源经过不同环节，变成餐桌上的面包。试着连起面包供应链上的各个环节。'),
     pause: pair('Pause animations','暂停动画'),

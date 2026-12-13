@@ -541,7 +541,7 @@
       pair('Move the action to the top and give it space.', '把行动提示移到最上面，四周留一点空。'),
       pair('Add a large decoration above the action.', '在行动提示上方加一块大装饰。'),
       pair('Put the action inside the source note.', '把行动提示藏在资料来源里。')
-    ], pair('Position and space are two ways to give the action visual priority.', '位置和留白都可以让行动提示更突出。')),
+    ], pair('Putting the instruction near the top with space around it makes it easier to find.', '把行动提示放在上方，四周留些空，就更容易找到。')),
     question(pair('The poster suggests gentle shoulder rolls. Which image supports the action most directly?', '海报建议轻轻绕肩。哪幅图最直接地支持这个提示？'), [
       pair('Shoulders with curved motion marks', '带弧形运动线的肩膀图'),
       pair('A clock on a wall', '墙上的时钟'), pair('A running shoe', '一只跑鞋')

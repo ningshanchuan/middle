@@ -248,7 +248,7 @@
     {
       q: pair('Maya wants to make it easier to fall asleep. Which evening plan fits CDC guidance?', '小雨想让自己更容易入睡。哪种晚间安排符合美国疾控中心的建议？'),
       options: [pair('Keep the game going in bed with the volume off.', '躺在床上继续玩游戏，只关掉声音。'), pair('Turn devices off at least 30 minutes before bed.', '睡前至少 30 分钟关掉电子设备。'), pair('Do another round and move bedtime back every night.', '每晚再玩一局，把上床时间往后推。')],
-      answer: 1, explain: pair('A regular bedtime and at least 30 minutes away from electronics help make room for a wind-down routine.', '按时上床，睡前至少留出 30 分钟不用电子设备，有助于慢慢放松，准备入睡。')
+      answer: 1, explain: pair('Going to bed at the same time and turning off electronics at least 30 minutes before bed can help you relax before sleep.', '按时上床，睡前至少留出 30 分钟不用电子设备，有助于慢慢放松，准备入睡。')
     },
     {
       q: pair('What is a 20-20-20 break after close work?', '近距离用眼时，怎样按三个“20”法则休息？'),
@@ -273,7 +273,7 @@
     {
       q: pair('A project needs 30 more minutes. Maya’s plan just meets her sleep and outdoor goals, and she has time set aside for gaming. What is a specific adjustment?', '小雨做作业还要多用 30 分钟。她的睡眠和户外活动时间刚达到目标，作息表里还留了游戏时间。哪项调整具体又可行？'),
       options: [pair('Stop gaming 30 minutes earlier tonight and spend that block on the part due tomorrow.', '今晚提前 30 分钟结束游戏，把这段时间用来完成明天要交的部分。'), pair('Promise to use screens less someday.', '答应以后有空就少看屏幕。'), pair('Keep gaming as planned and get up 30 minutes earlier to work.', '按原计划玩游戏，第二天提前 30 分钟起床做作业。')],
-      answer: 0, explain: pair('This plan says when to stop, how much time to move, and what to do with it. It keeps sleep and outdoor time in place.', '这个办法说清了何时结束游戏、挪出多少时间，以及这段时间用来做什么，也保住了睡眠和户外活动时间。')
+      answer: 0, explain: pair('Maya stops playing 30 minutes early to work on what’s due tomorrow. Her sleep and outdoor time stay the same.', '小雨提前 30 分钟结束游戏，就有时间做明天要交的作业。睡眠和户外活动的时间照旧。')
     },
     {
       q: pair('A dark curtain suddenly covers part of someone’s vision. What should they do?', '如果眼前突然像有一块黑幕挡住了部分视野，该怎么办？'),

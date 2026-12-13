@@ -27,7 +27,7 @@
 
   const text = {
     river: pair('Find the numbered crossings between two islands and two riverbanks.', '找找连接两座岛和两岸的桥，每座桥都有编号。'),
-    abstract: pair('Same crossings, simpler map. Each dot stands for a piece of land.', '简化后的图保留了桥的连接关系。每个点代表一块陆地。'),
+    abstract: pair('The graph shows which pieces of land the bridges connect. Each dot stands for a piece of land.', '简化后的图保留了桥的连接关系。每个点代表一块陆地。'),
     sketch: pair('Connect the lettered dots to make a puzzle.', '连接带字母的点，设计自己的一笔画谜题。'),
     pen: pair('The numbers mark lines you can trace. Crossed lines count separately.', '数字标出可以描画的线。交叉的两条线各算一条。'),
     crossed: pair('Crossings made', '已过的桥'),

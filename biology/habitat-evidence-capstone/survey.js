@@ -679,7 +679,7 @@
     },
     {
       q:t('Matched tallies show 3 meadow species and 2 woodland species first, then 2 and 4. Which brief fits?', '在取样力度一致时，草地和林缘第一次分别记到 3 种和 2 种，再访时分别为 2 种和 4 种。哪项结论符合证据？'),
-      options:[t('The observed ranking reversed on the second visit.', '再访时，两处观测丰富度的高低顺序反过来了。'), t('The meadow always has more species.', '草地的物种总是更多。'), t('Exactly two species live at the woodland edge.', '林缘一共只生活着 2 种生物。'), t('Two new species moved into the woodland edge between visits.', '两次调查之间，一定有 2 个新物种迁入林缘。')],
+      options:[t('The woodland edge had more recorded species than the meadow only on the second visit.', '只有在第二次调查中，林缘记录到的物种才比草地多。'), t('The meadow always has more species.', '草地的物种总是更多。'), t('Exactly two species live at the woodland edge.', '林缘一共只生活着 2 种生物。'), t('Two new species moved into the woodland edge between visits.', '两次调查之间，一定有 2 个新物种迁入林缘。')],
       explain:t('Report both visits. New records can come from detecting species that were present earlier.', '报告两次结果。新增记录可能来自先前就在场、但当时没有发现的生物。')
     },
     {

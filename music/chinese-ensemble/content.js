@@ -16,7 +16,7 @@
     },
     {
       id: 'pipa', name: pair('Pipa', '琵琶'), color: '#b98669',
-      hint: pair('Pluck once. Then try turning one note into a ripple.', '先拨一下，再试着让一个音连成一串。'),
+      hint: pair('Pluck once, then try a tremolo to hear a series of quick plucks.', '先拨一下，再试试轮指，听连续快拨的声音。'),
       caption: pair('Follow the four strings past the raised ridges called frets.', '顺着四根弦看。弦下凸起的小横条叫琴品。'),
       icon: 'M15 3l-5 9c-2-1-5 0-6 3-1 3 1 5 4 6s6-1 7-4l-1-3 5-9M8 18L17 4'
     },
@@ -41,7 +41,7 @@
   ];
   const mechanics = {
     guzheng: {
-      title: pair('A string bends upward', '古筝的按弦变音'),
+      title: pair('How pressing a guzheng string changes its pitch', '古筝的按弦变音'),
       why: pair('A pluck sets the string vibrating. Pressing beside its bridge increases tension, the pull that keeps it tight.', '拨弦让琴弦振动。按压琴码左侧，弦的张力增大，也就是弦绷得更紧。'),
       labels: [
         [pair('Left of the bridge', '琴码左侧'), pair('Press to tighten the string.', '按下去，弦会绷得更紧。')],
@@ -51,7 +51,7 @@
       world: pair('A semitone is one piano-key step. Guzheng players bend notes between these steps for a singing sound.', '半音是钢琴相邻两键之间的音程。古筝演奏者能在键与键之间滑音，像歌声一样。')
     },
     pipa: {
-      title: pair('Plucks that run together', '连成一片的拨弦声'),
+      title: pair('How does tremolo keep the sound going?', '轮指怎样让声音延续？'),
       why: pair('One pluck fades quickly. In a tremolo, fingers take turns plucking before each sound dies away.', '只拨一下，声音很快变弱。轮指时，前一个音还没消失，下一个音就接上。'),
       labels: [
         [pair('Four strings', '四根弦'), pair('Fingers set them vibrating.', '手指拨动弦，让弦振动。')],
@@ -61,17 +61,17 @@
       world: pair('Older relatives of the pipa came from West and Central Asia. Watch pipa tremolo in the performance gallery.', '琵琶的早期同类乐器来自西亚和中亚。到演出展区看看琵琶轮指。')
     },
     erhu: {
-      title: pair('A bow feeds the note', '琴弓让音延续'),
+      title: pair('The bow keeps the sound going', '琴弓让音延续'),
       why: pair('The moving bow keeps feeding energy into the string. Slide a finger toward the bridge to shorten it.', '运弓不断给琴弦补充能量。手指朝琴码滑动，振动的弦就变短。'),
       labels: [
         [pair('Bow hair', '弓毛'), pair('Runs between the two strings.', '穿在两根弦之间。')],
         [pair('Finger to bridge', '手指到琴码'), pair('A shorter vibrating length gives a higher pitch.', '这一段弦越短，音就越高。')]
       ],
       example: pair('Set the finger to 0%, bow, then set it to 100% and bow again. The model rises seven semitones.', '把手指位置调到 0%，拉一弓。再调到 100% 拉一弓。模型的音高会升七个半音。'),
-      world: pair('In “Moon Reflected in Erquan Spring,” the sliding tones are part of the melody’s shape.', '在《二泉映月》中，滑音让旋律更有起伏。')
+      world: pair('Listen to “Moon Reflected in Erquan Spring” for long notes that slide in pitch.', '听《二泉映月》时，留意哪些长音的音高会滑动。')
     },
     dizi: {
-      title: pair('A bamboo tube and a buzzing film', '一根竹管，一张笛膜'),
+      title: pair('What do the dizi’s tube and membrane do?', '竹管和笛膜各起什么作用？'),
       why: pair('Blow across the mouth hole to make the air inside vibrate. Opening a finger hole can shorten that air column.', '气流吹过吹孔边缘，管内空气振动。放开指孔，可以让振动的空气柱变短。'),
       labels: [
         [pair('Pale membrane', '浅色笛膜'), pair('A thin film that vibrates and adds a buzz.', '薄膜跟着管内空气振动，带来嗡鸣。')],
@@ -81,7 +81,7 @@
       world: pair('Xinmeng Luan and colleagues studied how the dizi’s tube, holes, and membrane shape its sound.', 'Xinmeng Luan 和同事用声学实验研究竹管、指孔和笛膜怎样塑造笛声。')
     },
     percussion: {
-      title: pair('Two different kinds of ring', '鼓声和锣声'),
+      title: pair('The sounds of the drum and gong', '鼓声和锣声'),
       why: pair('When you strike a drum or gong, its surface vibrates. The sound slowly fades after the strike.', '敲下去，鼓皮或锣面就会振动。敲击之后，声音慢慢减弱。'),
       labels: [
         [pair('Drumhead · left', '鼓皮 · 左'), pair('Stretched skin gives a short thump.', '绷紧的鼓皮发出短促的鼓声。')],
@@ -154,7 +154,7 @@
     },
     {
       instrument: 'dizi', source: 'https://freesound.org/people/CarlosCarty/sounds/427849/', seconds: 8,
-      clue: pair('A breathy note has a bright edge. Air moves through a bamboo tube.', '气息声里带着明亮的音色。气流穿过一根竹管。'),
+      clue: pair('Listen for a buzz in the breathy sound. Air moves through a bamboo tube.', '笛声里有气息声和嗡鸣。气流穿过一根竹管。'),
       fact: pair('Listen for the bright buzz from the vibrating membrane.', '听听笛膜振动带来的清亮嗡鸣。'),
       credit: localize('Dizi solo · performed and recorded by Carlos Carty', '笛子独奏片段 · Carlos Carty 演奏并录音'),
       license: 'CC BY 4.0', terms: 'https://creativecommons.org/licenses/by/4.0/'

@@ -175,7 +175,7 @@
     },
     {
       title: pair('Dizziness in the heat', '高温下感到头晕'),
-      scene: pair('Imagine the hot-day session continues. You start feeling dizzy and weak while jogging.', '想象一下，如果当天继续在高温下训练，慢跑时突然感到头晕、乏力。'),
+      scene: pair('You keep practicing in the heat. While jogging, you suddenly feel dizzy and weak.', '你继续在高温下训练。慢跑时，你突然感到头晕、乏力。'),
       pulse: pair('Racing', '很快'), heat: pair('Hot air, body feels very hot', '气温高，身体感觉很热'),
       effort: pair('The jog feels much harder', '慢跑明显更吃力'), symptom: pair('Dizzy and weak', '头晕、乏力'), answer: 2,
       next: pair('Stop, tell an adult immediately and get to a cool place with help. Get medical help promptly for signs of heat illness. Confusion or collapse calls for emergency help.', '停止运动，马上告诉成年人，请人帮你到凉快的地方。出现热相关疾病的症状时，应尽快就医。如果有人意识混乱或倒下，应立即呼叫急救。'),

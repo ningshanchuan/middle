@@ -240,7 +240,7 @@
 
   const mapHost = $('#scarcityMap');
   const mapButtons = $$('[data-pin]', $('#lesson-map'));
-  const mapHint = o('Select a pin or a place below to see its story.', '选择地图上的标记或下方地名，查看当地的故事。');
+  const mapHint = o('Select a pin or a place below to read about it.', '选择地图上的标记或下方地名，查看地点简介。');
   const pinIcons = ['🏙️', '🏙️', '💧', '⛏️'];
   let map;
   mapButtons.forEach(button => button.addEventListener('click', () => map?.select(button.dataset.pin)));

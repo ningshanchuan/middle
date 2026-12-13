@@ -93,7 +93,7 @@
       ]
     },
     crystals: {
-      title: bi('One formula, different crystals', '同一个化学式，不同的晶体'),
+      title: bi('Two crystal forms of calcium carbonate', '碳酸钙的两种晶体'),
       steps: [bi('Calcium carbonate', '碳酸钙'), bi('Calcite', '方解石'), bi('Aragonite', '文石')],
       text: bi('Calcite and aragonite both have the formula CaCO₃. Their ions pack in different patterns. Researchers at the University of Geneva examine the internal structure to tell crystal forms apart.', '方解石和文石的化学式都是 CaCO₃，但离子的排列不同。日内瓦大学的研究人员通过内部结构来区分不同的晶型。'),
       person: bi('At the Guangzhou Institute of Geochemistry, Tang Hongmei and colleagues studied how crystals grow on these two surfaces.', '中国科学院广州地球化学研究所的唐红梅等人研究了晶体如何在这两种晶面上生长。'),

@@ -823,10 +823,10 @@
     createQuiz();
     registerReadAloud();
     Lab.onLang(() => {
-      document.title = Lab.L(pair('Follow a Drop Through the Kidney', '追踪一滴液体：肾单位怎样形成尿液')) + ' · ' + Lab.L(Lab.UI.home);
+      document.title = Lab.L(pair('How Nephrons Make Urine', '肾单位怎样形成尿液')) + ' · ' + Lab.L(Lab.UI.home);
       document.querySelector('meta[name="description"]').content = Lab.L(pair(
         'Follow a red blood cell, water and dissolved molecules through a moving nephron model.',
-        '追踪红细胞、水和溶解的小分子，探索肾单位怎样形成尿液。'
+        '在动态肾单位模型中追踪红细胞、水和溶解的小分子。'
       ));
       for (const [selector, copy] of [
         ['.lab-voice', pair('Read-aloud voice', '朗读声音')],

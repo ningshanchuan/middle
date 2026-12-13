@@ -125,7 +125,7 @@
     origin: {
       stamp: words('Central Andes', '安第斯山脉中段'),
       kind: words('Modern research', '现代研究'),
-      title: words('An origin reconstructed from evidence', '从多种证据追溯起源'),
+      title: words('How does DNA help explain where potatoes originated?', 'DNA 怎样帮助确定马铃薯的起源？'),
       observation: words('David Spooner’s team compared DNA, the material that carries inherited information. They found close matches between cultivated potatoes and wild relatives in the Andes.', '戴维·斯普纳团队比较了 DNA，也就是携带遗传信息的物质。他们发现，栽培马铃薯和安第斯山区的野生近亲有相近的遗传特征。'),
       support: words('Early growers in the Andean highlands domesticated the potato long before the Atlantic crossings.', '早在马铃薯跨越大西洋之前，安第斯高地的居民就已驯化了这种作物。'),
       limit: words('This evidence gives a region and a time estimate. The exact first field and year remain unknown.', '这些证据给出了大致地区和年代。最早的一块田在哪里、种于哪一年，仍无法确定。'),
@@ -136,7 +136,7 @@
 
   const quiz = [
     {
-      q: words('Where does research place the early domestication of potatoes?', '研究把马铃薯早期驯化的地点指向哪里？'),
+      q: words('According to research, where did people first domesticate potatoes?', '研究表明，人们最早在哪儿驯化马铃薯？'),
       options: [words('The high Andes of South America', '南美洲的安第斯高地'), words('The Canary Islands', '加那利群岛'), words('Southern Spain', '西班牙南部'), words('Eastern North America', '北美洲东部')],
       answer: 0,
       explain: words('Indigenous growers in the Andes selected and cultivated wild potatoes thousands of years ago.', '几千年前，安第斯山区的原住民就开始选种和栽培野生马铃薯。')

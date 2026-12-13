@@ -429,7 +429,7 @@
       explain: words('In the ray model, light travels straight through the hole. Rays from opposite sides cross there.', '在光线模型中，光沿直线穿过小孔。来自物体两侧的光线在这里交叉。') },
     { q: words('Which length is the screen distance?', '哪一段长度是像距？'),
       options: [words('From the hole to the screen', '小孔到光屏的距离'), words('From the object to the hole', '物体到小孔的距离'), words('From the object to the screen', '物体到光屏的距离')], answer: 0,
-      explain: words('Measure each distance from the hole. Screen distance measures the side where the image forms.', '两种距离都从小孔量起。像距量的是成像一侧的距离。') },
+      explain: words('Measure both distances from the hole. For the screen distance, measure from the hole to the screen.', '两种距离都从小孔量起。小孔到光屏的距离就是像距。') },
     { q: words('A 12 cm object is 60 cm from the hole. The screen is 30 cm away. How tall is the image?', '物高为 12 厘米，物距为 60 厘米，像距为 30 厘米。像高是多少？'),
       options: [words('6 cm', '6 厘米'), words('12 cm', '12 厘米'), words('24 cm', '24 厘米')], answer: 0,
       explain: words('The screen distance is half the object distance. Similar triangles make the image half as tall.', '像距是物距的一半。根据相似三角形，像高是物高的一半。') },

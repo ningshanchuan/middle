@@ -63,7 +63,7 @@
       explain: pair('The thousandths digit is 6. Adding one to the hundredths digit carries left. Show both decimal places in 13.00.', '千分位是 6，百分位加 1 后向前进位。写成 13.00，保留两位小数。')
     },
     {
-      q: pair('A reading lands exactly at 12.95 cm. What is its report to the nearest tenth?', '读数恰好是 12.95 厘米，精确到十分位是多少？'),
+      q: pair('Round a reading of exactly 12.95 cm to the nearest tenth.', '读数恰好是 12.95 厘米，精确到十分位是多少？'),
       options: ['13.0', '12.9', '12.95'].map(cm),
       answer: 0,
       explain: pair('12.95 is halfway between 12.9 and 13.0. With this positive-number rule, the tie goes to 13.0.', '12.95 是 12.9 和 13.0 的中点。按本课的正数舍入规则，取较大的 13.0。')
@@ -84,7 +84,7 @@
       q: pair('What does the extra zero in a rounded report of 13.00 cm tell you?', '测量报告里的 13.00 厘米，比 13.0 多出的零说明什么？'),
       options: [pair('It was reported to the nearest hundredth.', '结果精确到百分位。'), pair('The length is greater than 13.0 cm.', '长度大于 13.0 厘米。'), pair('The measuring tool has zero error.', '测量工具没有误差。')],
       answer: 0,
-      explain: pair('13.0 and 13.00 are equal as numbers. The extra zero in this report records the hundredths place.', '作为数，13.0 和 13.00 相等。报告里多出的零表示结果精确到百分位。')
+      explain: pair('13.0 and 13.00 are equal as numbers. The extra zero shows that the reading was rounded to the nearest hundredth.', '作为数，13.0 和 13.00 相等。报告里多出的零表示结果精确到百分位。')
     },
     {
       q: pair('A caliper shows +0.03 mm with its jaws closed. What does that tell you?', '卡尺两爪合拢时显示 +0.03 毫米，这说明什么？'),

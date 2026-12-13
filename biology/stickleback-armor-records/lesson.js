@@ -3,7 +3,7 @@
 
   const get = id => document.getElementById(id);
   const pair = (en, zh) => ({ en, zh });
-  const title = pair('Fish Armor Across Three Decades', '三十年间，三刺鱼的骨甲变迁');
+  const title = pair('How Stickleback Armor Changed Over Three Decades', '三十年间三刺鱼的骨甲变化');
   const words = {
     pause: pair('Pause', '暂停'),
     play: pair('Play', '播放'),

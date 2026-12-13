@@ -94,14 +94,14 @@ const STEPS = [
       st.half = S.rect(L0, PY, u / 3, PH, { color:C.pink, fill:fillPk, width:2 }); await S.fadeIn(st.half, .4);
       st.halfL = T('½', L0 + u / 6, PY + PH / 2, C.pink, .46); await S.pop(st.halfL, .4);
       st.eq = S.tex(`${K(C.blue, '3')} \\div ${K(C.yellow, '\\tfrac{2}{3}')} = ${K(C.green, '4')}${K(C.pink, '\\tfrac{1}{2}')}`, 0, -2.3, { size:46 }); await S.fadeIn(st.eq, .6);
-      st.note = T({ en:'⅓ m fills ½ of a strip', zh:'剩下的是整体的 ⅓，却是一份的 ½' }, 0, -3.5, C.pink, .38); await S.fadeIn(st.note, .5);
+      st.note = T({ en:'⅓ m fills ½ of a strip', zh:'剩下的 ⅓ 米正好是半段' }, 0, -3.5, C.pink, .38); await S.fadeIn(st.note, .5);
     } },
   { en:'Count in thirds of a metre. The ribbon spans nine ticks and each strip spans two. Nine divided by two gives four and a half.',
     zh:'每格是三分之一米。彩带占 9 格，每段占 2 格。9 除以 2 等于四又二分之一。',
     run: async S => {
       await S.all([S.fadeOut(st.eq, .4), S.fadeOut(st.note, .4)]);
       const x0 = st.x0, u = st.u;
-      st.title.txt = { en:"Why? Measure everything in thirds", zh:"为什么？统一用 ⅓ 来量" };
+      st.title.txt = { en:"Measure in thirds of a metre", zh:"用 ⅓ 米作单位来量" };
       st.nums = Array.from({ length:9 }, (_, k) => T(String(k + 1), x0 + (k + .5) * u / 3, BY + BH / 2, C.white, .32));
       await S.all(st.nums.map((t, i) => S.wait(i * .08).then(() => S.pop(t, .3))));
       st.n9 = T({ en:'9 × ⅓', zh:'9 格' }, x0 + 3 * u + .25, BY + BH / 2, C.blue, .34, 'left'); await S.fadeIn(st.n9, .4);

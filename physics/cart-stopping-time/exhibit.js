@@ -60,7 +60,7 @@
     change: pair('The vertical double arrow spans the drop from 1.20 m/s to zero.', '竖直双向箭头标出速度下降的范围：从 1.20 米/秒降到零。'),
     accel: pair('The guide lines join contact to rest. A steeper fall means a larger average acceleration in the leftward direction.', '直线连起接触点和停车点。直线越陡，向左的平均加速度就越大。'),
     mean: pair('Compare the dotted lines and the left-pointing arrows above the tracks. Longer arrows show larger means for the whole stop.', '比较图上的点线和轨道上方的向左箭头。箭头越长，整段停车过程的平均合力就越大。'),
-    peak: pair('The diamonds mark the highest readings. Scrub to either diamond to compare what both pads are doing at that instant.', '菱形标出峰值。拖到任一菱形的位置，比较两块缓冲垫在那一刻的受力读数。')
+    peak: pair('The diamonds mark the highest readings. Move the time marker to the time shown by either diamond and compare the forces on the two carts.', '菱形标出峰值。把时间标记移到任一菱形所对应的时刻，比较两辆小车当时的受力。')
   };
   const photoWords = {
     front: pair('The crumple zone is designed to fold during impact. Folding absorbs energy and can stretch out the car’s stop.', '吸能区在碰撞时会按设计发生变形。变形吸收能量，可以延长汽车停下所用的时间。'),
@@ -599,8 +599,8 @@
       explain: pair('The pad pushes left. The change in velocity also points left, opposite the motion.', '缓冲垫向左推车。速度的变化也向左，与原来运动的方向相反。')
     },
     {
-      q: pair('Two carts drop from the same speed to zero. A takes less time. Which slows more sharply on average?', '两车从相同速度降到零。A 用时更短。哪辆车平均减速更明显？'),
-      options: [pair('Cart A', '小车 A'), pair('Cart B', '小车 B'), pair('Both slow equally sharply', '两车平均减速程度相同')],
+      q: pair('Two carts drop from the same speed to zero. A takes less time. Which cart has the greater average acceleration magnitude?', '两车从相同速度降到零。A 用时更短。哪辆车的平均加速度绝对值更大？'),
+      options: [pair('Cart A', '小车 A'), pair('Cart B', '小车 B'), pair('Both have the same average acceleration magnitude', '两车的平均加速度绝对值相等')],
       answer: 0,
       explain: pair('The same drop takes less time for A. A’s start-to-stop guide line falls more steeply.', 'A 在更短时间内完成同样的速度变化。A 的起点到终点连线更陡。')
     },

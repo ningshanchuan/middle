@@ -75,7 +75,7 @@
       url:'https://enablingthefuture.org/wrist-powered/', source:words('See e-NABLE’s printed hands ↗','看看 e-NABLE 的打印辅助手 ↗')},
     {name:words('A tiny game figure','一枚迷你棋子'),
       caption:words('Reveal the ridges on the crown. This is a schematic of a resin print.','滑动来看王冠的细纹。这是树脂打印件的示意图。'),
-      clue:words('A basin of liquid and a spot of light can make the tiny ridges on this crown.','一槽液体加上一束光，就能做出王冠的细纹。'),
+      clue:words('Light hardens liquid resin in a vat to form the fine ridges on the crown.','一槽液态树脂被光照到的部分会变硬，形成王冠的细纹。'),
       why:words('In stereolithography (SLA), a laser traces a layer in liquid resin. The resin hardens where the light hits.','激光光固化成型（SLA）用激光在液态树脂中描出一层。被照到的地方会变硬。'),
       example:words('Dentists can use this method to print models of teeth. Chuck Hull printed an eyewash cup in 1983.','牙医可以用它打印牙齿模型。1983 年，查克·赫尔用这种技术打印了一个洗眼杯。'),
       flow:[words('Liquid resin','液态树脂'),words('Laser traces the layer','激光描出这一层'),words('Lit areas harden','光照处固化')],

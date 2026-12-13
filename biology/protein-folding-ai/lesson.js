@@ -593,17 +593,17 @@
       url:'https://als.lbl.gov/designing-a-novel-globular-protein-fold/'
     },
     {
-      time:words('2017 · Nobel Prize', '2017 年 · 诺贝尔奖'), title:words('Freeze a protein to see it', '冻住蛋白质，再看清它'),
+      time:words('2017 · Nobel Prize', '2017 年 · 诺贝尔奖'), title:words('Imaging frozen samples', '拍摄冷冻样品'),
       detail:words('Cryo-EM uses an electron microscope to image frozen samples. A computer combines many views into a 3D shape.', '冷冻电镜用电子显微镜拍下冻结的样品。电脑再把不同角度的图像拼成立体结构。'),
       url:'https://www.nobelprize.org/prizes/chemistry/2017/press-release/'
     },
     {
-      time:words('2020', '2020 年'), title:timelineTitle('AlphaFold 2 shines at CASP14', 'AlphaFold 2', '在 CASP14 脱颖而出'),
-      detail:words('The puzzle had challenged scientists for about 50 years. AlphaFold 2 learned from measured structures. It used patterns in related chains to predict new shapes.', '这个谜题困扰了科学家约半个世纪。AlphaFold 2 用实验测出的结构训练，再用相似氨基酸链中的规律预测新结构。'),
+      time:words('2020', '2020 年'), title:timelineTitle('AlphaFold 2 at CASP14', 'AlphaFold 2', '在 CASP14 的表现'),
+      detail:words('Scientists had been working on protein structure prediction for about 50 years. AlphaFold 2 learned from measured structures. It used patterns in related chains to predict new shapes.', '到那时，科学家已研究蛋白质结构预测约半个世纪。AlphaFold 2 用实验测出的结构训练，再用相似氨基酸链中的规律预测新结构。'),
       url:'https://predictioncenter.org/casp14/index.cgi'
     },
     {
-      time:words('2021', '2021 年'), title:words('A library of predicted shapes', '一个装满预测结构的资料库'),
+      time:words('2021', '2021 年'), title:words('The AlphaFold Database opens', 'AlphaFold 数据库上线'),
       detail:words('EMBL-EBI and DeepMind launched the AlphaFold Database. Researchers could look up predicted models and their confidence scores.', 'EMBL-EBI 与 DeepMind 推出了 AlphaFold 数据库。研究人员可以查找预测结构和对应的置信度。'),
       url:'https://www.ebi.ac.uk/about/news/announcements/alphafold-database-launch/'
     },
@@ -613,7 +613,7 @@
       url:'https://www.nature.com/articles/s41586-024-07487-w'
     },
     {
-      time:words('2024 · Nobel Prize', '2024 年 · 诺贝尔奖'), title:words('Two directions earn one Chemistry Prize', '预测与设计同获诺贝尔化学奖'),
+      time:words('2024 · Nobel Prize', '2024 年 · 诺贝尔奖'), title:words('Nobel Prize for protein design and structure prediction', '诺贝尔化学奖表彰蛋白质设计和结构预测'),
       detail:words('David Baker won half for using computers to design proteins. Demis Hassabis and John Jumper shared the other half for protein structure prediction.', '戴维·贝克因计算蛋白质设计获得一半奖项。德米斯·哈萨比斯和约翰·江珀因蛋白质结构预测共享另一半。'),
       url:'https://www.nobelprize.org/uploads/2024/10/press-chemistryprize2024-3.pdf'
     }

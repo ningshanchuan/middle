@@ -72,7 +72,7 @@
       q: pair('In a repeat, both early slopes shift slightly. The split sample still rises faster. What does that tell us?', '重复试验时，两组的起始斜率都略有变化。切分组曲线仍上升得更快。这说明什么？'),
       options: [pair('Every repeat must have identical numbers', '每次重复的数字必须完全相同'), pair('The split sample gained mass', '切分组质量变大了'), pair('The repeat supports the same rate pattern', '重复试验支持同样的速率规律'), pair('The final volumes must be different', '两组最终体积一定不同')],
       answer: 2,
-      explain: pair('The ordering held across repeats. Small differences in readings can occur even under matched conditions.', '两次试验中的快慢顺序一致。即使控制条件相同，读数也可能有小幅波动。')
+      explain: pair('The split sample reacted faster in both trials. Small differences in readings can occur even under matched conditions.', '两次试验中，切分组的反应都更快。即使控制条件相同，读数也可能有小幅波动。')
     }
   ];
 
@@ -624,7 +624,7 @@
     });
 
     const staticCopy = [...document.querySelectorAll('main [data-zh], header [data-zh]')].map(el => pair(el.dataset.en ?? el.textContent, el.dataset.zh));
-    staticCopy.push(pair('Same Mass, Different Bubble Speed', '质量相同，冒泡快慢不同'));
+    staticCopy.push(pair('How Does Piece Size Affect Reaction Rate?', '碎块大小怎样影响反应速率？'));
     for (const section of document.querySelectorAll('[data-nav]')) {
       staticCopy.push(pair(section.dataset.nav, section.dataset.navZh));
     }

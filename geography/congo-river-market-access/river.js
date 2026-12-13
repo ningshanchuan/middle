@@ -291,7 +291,7 @@
       q:t('What can you see when the river and settlement layers are both on?', '同时打开河流和城镇图层，可以看出什么？'),
       options:[t('Whether both towns sit on the same river', '两座城镇是否位于同一条河边'), t('The time a truck takes between the towns', '卡车往返两座城镇的时间'), t('How many baskets each boat carries', '每条船装了多少筐货')],
       answer:0,
-      explain:t('The layers reveal that Kisangani and Kinshasa both sit on the Congo. The map shows locations and connections.', '图层显示，基桑加尼和金沙萨都在刚果河畔。这张地图能用来读位置和连接关系。')
+      explain:t('With both layers on, you can see Kisangani and Kinshasa on the Congo River and trace the stretch of river between them.', '同时打开两个图层，就能看到基桑加尼和金沙萨都在刚果河畔，还能沿河找到连接两座城市的河段。')
     },
     {
       q:t('Why can the model villages take different times to reach the market?', '模型中的两个村庄到市场的用时为什么可能不同？'),

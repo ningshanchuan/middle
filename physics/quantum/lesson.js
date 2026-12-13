@@ -124,14 +124,14 @@
     },
     {
       mode: pair('Light waves', '光波'),
-      title: pair('Spread the light bands', '拉开光的条纹'),
+      title: pair('Compare the spacing of the light bands', '比较光的条纹间距'),
       prompt: pair('Change the wavelength and compare the bright bands on the screen.', '改变波长，比较屏幕上的亮条纹。'),
       caption: pair('Light waves from two slits overlap. Look for bright and dark bands at the right.', '两条缝出来的光波彼此交叠。留意右侧明暗相间的条纹。'),
       observation: pair('Bright bands mark places where waves add together.', '亮条纹出现在光波相互加强的地方。')
     },
     {
       mode: pair('Electrons', '电子'),
-      title: pair('Build the stripes', '让落点拼出条纹'),
+      title: pair('How electron hits form stripes', '电子落点怎样形成条纹？'),
       prompt: pair('Move the slider back to one hit. Then add more electrons and compare.', '把滑块拉回一个落点。再多发些电子，比较图案。'),
       caption: pair('Each dot marks one electron hit. Watch the stripes grow on the detector screen.', '每个点代表一次电子探测。看条纹在探测屏上渐渐成形。'),
       observation: pair('The bright bands grow where electrons land more often.', '电子落得更密的地方，条带会越来越亮。')

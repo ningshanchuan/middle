@@ -488,7 +488,7 @@
 
   const question = (q, options, explain) => ({q, options, answer:0, explain});
   const quiz = [
-    question(pair('When the phone lights up, where do lithium ions go?', '手机靠电池供电时，锂离子移向哪里？'),
+    question(pair('When the battery powers the phone, where do lithium ions go?', '手机靠电池供电时，锂离子移向哪里？'),
       [pair('Through the electrolyte toward the positive electrode', '穿过电解液，移向正极'),
        pair('Through the phone’s wire toward the positive electrode', '沿手机里的导线移向正极'),
        pair('Through the electrolyte toward the negative electrode', '穿过电解液，移向负极')],
@@ -516,7 +516,7 @@
        pair('It is the only kind of battery that can be recharged.', '只有这种电池可以反复充电。')],
       pair('Short trips can suit LFP. For the same weight, NMC typically stores more energy.',
         '短途行驶适合用磷酸铁锂。同样重量下，三元锂通常能存下更多能量。')),
-    question(pair('At noon, the grid makes 6 MWh. The city needs 3 MWh. What helps tonight?', '中午发了 6 兆瓦时的电，小城需要 3 兆瓦时。怎样才能帮到夜里的小城？'),
+    question(pair('At noon, the grid makes 6 MWh. The city needs 3 MWh. How can the city prepare to supply electricity at night?', '中午发了 6 兆瓦时的电，小城需要 3 兆瓦时。怎样为夜间供电做准备？'),
       [pair('Supply the city and store the extra 3 MWh if there’s room.', '先给小城供电，电池有空间就存下多出的 3 兆瓦时。'),
        pair('Supply the city and drain its battery now.', '给小城供电，同时把电池里的能量放光。'),
        pair('Count on solar panels at midnight.', '等到午夜再靠太阳能板发电。')],
@@ -727,8 +727,8 @@
       finishReading();
       localizeSharedControls();
       document.querySelector('meta[name="description"]').content = Lab.L(pair(
-        'Trace ions inside a phone battery and save sunshine to light a city.',
-        '追踪手机电池里的锂离子，把白天的阳光留给夜里的小城。'));
+        'Follow lithium ions in a phone battery and see how a city stores solar energy.',
+        '观察手机电池里的锂离子怎样移动，以及小城怎样储存太阳能。'));
       document.querySelectorAll('[data-label-zh]').forEach(el => {
         el.dataset.labelEn ||= el.getAttribute('aria-label');
         el.setAttribute('aria-label', Lab.lang === 'zh' ? el.dataset.labelZh : el.dataset.labelEn);

@@ -30,7 +30,7 @@
     footerUnit: pair('PEP Grade 8 Biology, Book 2 · The history of evolution', '人教版八年级下册 · 生物进化的历程'),
     voiceError: pair('A read-aloud voice is unavailable here.', '当前无法使用朗读声音。'),
     gapCanvas: pair('No fossil drawing at this age', '这一年代没有化石示意图'),
-    claim: pair('What the pair supports', '两份证据能说明什么'),
+    claim: pair('What can we tell from these two records?', '这两份记录能说明什么？'),
     same: pair('Choose a different record on one side to compare two bodies.', '把一侧换成另一份记录，就能对比两种动物。'),
     missing: pair('At least one record lacks this clue. Try another body part or a different record to support a claim.', '至少有一份记录没有提供这条线索。换个部位或标本，就能寻找支持推断的证据。'),
     ears: pair('Both skulls preserve evidence around the ear. These bones help trace relationships. Limb and pelvic bones offer better clues to walking.', '两件头骨都保留了耳区的证据，有助于判断亲缘关系。要推断能否行走，四肢骨和骨盆能提供更直接的线索。'),

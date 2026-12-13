@@ -32,8 +32,8 @@
     emphasized: o('In focus', '突出')
   };
   const examples = [
-    [o('A sounds. B counts.', 'A 演奏，B 数拍。'), o('On beat 1, A plays a note. B counts one silent beat.', '第 1 拍，A 奏一个音，B 默数一拍。')],
-    [o('The cue comes before the note.', '先有提示，再进入。'), o('On beat 2, A plays again. B is still silent and can watch for a cue.', '第 2 拍，A 接着奏。B 仍然休止，可以留意预备提示。')],
+    [o('The rest on beat 1', '第 1 拍的休止符'), o('On beat 1, A plays a note. B counts one silent beat.', '第 1 拍，A 奏一个音，B 默数一拍。')],
+    [o('The cue on beat 2', '第 2 拍的预备提示'), o('On beat 2, A plays again. B is still silent and can watch for a cue.', '第 2 拍，A 接着奏。B 仍然休止，可以留意预备提示。')],
     [o('Two notes land together.', '两个音一起响。'), o('On beat 3, A and B both play. They share a beat and play different pitches.', '第 3 拍，A、B 同时演奏。这两个音同拍，音高不同。')],
     [o('B plays through A’s rest.', 'A 休止时，B 接着奏。'), o('On beat 4, A stays silent while B plays. The next beat starts a new measure.', '第 4 拍，A 休止，B 接着奏。再下一拍就是新小节的开头。')]
   ];

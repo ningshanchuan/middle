@@ -245,7 +245,7 @@ const quiz = [
  q(pair('How far apart are the government shares of 86.02% and 40.40%?','政府资金占比分别为 86.02% 和 40.40%，相差多少？'),[
   pair('45.62 percentage points','45.62 个百分点'),pair('45.62% more money','多花了 45.62% 的钱'),pair('126.42 percentage points','126.42 个百分点')],
   pair('Subtract the smaller share from the larger one. The gap compares shares, without giving either amount.','用较大的占比减去较小的占比。差值描述占比，无法给出金额。')),
- q(pair('India’s whole tiles add to 99. Where did the last tile go?','印度的三项取整后共 99 格。剩下一格去哪儿了？'),[
+ q(pair('India’s rounded shares add to 99 tiles. Why is the total one tile short?','印度的三项占比取整后共 99 格。为什么合计少了一格？'),[
   pair('Rounding removed several fractions','各项取整时舍去了小数'),pair('A fourth source is missing','漏算了第四种来源'),pair('One clinic received nothing','有一家诊所没收到钱')],
   pair('The discarded fractions are 0.40, 0.46 and 0.14. Together they make one tile.','舍去的部分为 0.40、0.46 和 0.14。加起来正好是一格。')),
  q(pair('A government pays for a patient’s visit in full. What could establish who owns the clinic?','政府为一名病人付清了就诊费用。什么资料能查明诊所归属？'),[

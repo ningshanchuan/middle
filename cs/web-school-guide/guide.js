@@ -6,7 +6,7 @@
   const local = Lab.L;
   const photo = 'web-school-guide/library-field-trip.jpg';
   const source = 'https://commons.wikimedia.org/wiki/File:Middle_and_high_school_students_tour_the_Library_with_docent_Rod_Woodford_as_part_of_a_field_trip_sponsored_by_America_250,_July_25,_2024.jpg';
-  const pageTitle = pair('Build an Accessible School Guide', '制作人人可用的校园网页');
+  const pageTitle = pair('Build an Accessible School Club Guide', '制作无障碍校园社团指南');
   const navigation = pair('Lesson navigation', '本页导航');
   const voiceSettings = pair('Read-aloud voice settings', '朗读声音设置');
   const words = {
@@ -105,7 +105,7 @@
     {
       q: pair('You find a photograph in an image search. What should you do before reusing it?', '你在图片搜索里找到一张照片。使用前该做什么？'),
       options: [pair('Use it if there’s no watermark.', '只要没水印就能用。'), pair('Find the source, check permission or license terms, and give appropriate credit.', '找到原始出处，核对授权或许可条件，并恰当标注出处。'), pair('Credit the search engine and use it.', '注明搜索引擎，然后直接使用。')], answer: 1,
-      explain: pair('The original source helps you check who made the photo and what reuse is allowed. A credit gives readers the same trail to follow.', '原始出处能帮你核实摄影者和许可范围。注明出处，也方便读者查证。')
+      explain: pair('The original source helps you check who made the photo and what reuse is allowed. A credit lets readers check the source and the reuse terms for themselves.', '原始出处能帮你核实摄影者和许可范围。注明出处，也方便读者查证。')
     },
     {
       q: pair('When you open a club page, which program requests the HTML and displays the page on your device?', '打开社团网页时，哪个程序发出 HTML 请求，并在你的设备上呈现网页？'),

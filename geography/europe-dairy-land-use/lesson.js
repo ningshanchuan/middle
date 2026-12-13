@@ -43,8 +43,8 @@
   const dutchAlt = pair('Cows stand and rest on a flat pasture in Friesland.', '弗里斯兰省平坦的牧场上，有的奶牛站着，有的卧在草地上。');
   const title = pair('Follow Milk From Pasture to Market', '西欧的牛奶从牧场走向市场');
   const description = pair(
-    'Follow a milk tanker through a model of County Cork. Explore climate records and compare dairy regions in Ireland and the Netherlands.',
-    '跟着奶罐车穿过科克郡的示意模型。探索气候记录，比较爱尔兰和荷兰的乳畜业。'
+    'Follow a milk tanker through a model of County Cork. Look at Cork’s weather records and compare dairy farming in Ireland and the Netherlands.',
+    '跟着奶罐车穿过科克郡的示意模型。看看科克郡的气象记录，再比较爱尔兰和荷兰的乳畜业。'
   );
   const textbook = pair(
     'People’s Education Press · Grade 7 geography, second volume, chapter 9',
@@ -106,7 +106,7 @@
       answer: 2, explain: pair('Pasture feeds the cows. Collection roads and nearby processors give farms a way to sell milk.', '牧草能喂养奶牛。收奶道路和附近的加工厂让牧场有渠道销售牛奶。')
     },
     {
-      q: pair('What is a land-use clue in the Friesland example?', '弗里斯兰省的案例提供了哪条解释土地利用的线索？'),
+      q: pair('Which condition affects how farmers use low-lying land in Friesland?', '在弗里斯兰省，哪一项影响农民怎样利用低地？'),
       options: [pair('Ditches help manage water on some low-lying land','沟渠帮助管理部分低地的水位'), pair('Every dairy field is on a steep hill','所有牧场都在陡坡上'), pair('Grass grows only in summer rain','牧草只有遇到夏季降雨才会生长')],
       answer: 0, explain: pair('Some low-lying grasslands sit on wet peat soil. Water levels help shape how farmers use these fields.', '部分低地牧场位于潮湿的泥炭土上。水位会影响农民怎样利用这些田地。')
     },

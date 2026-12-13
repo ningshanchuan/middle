@@ -27,8 +27,8 @@
     {
       x: 69, y: 53, size: 57,
       ...record(pair('The students', '长凳上的学生'), pair(
-        'Some students follow along in their books. Others turn toward their neighbors. These details are clues to classroom life.',
-        '有的学生看着书，有的转头看向邻座。这些细节让我们看到当时上课的样子。'))
+        'Some students follow along in their books. Others turn toward their neighbors.',
+        '有的学生看着书，有的转头看向邻座。'))
     }
   ];
   const tourLabels = {
@@ -107,8 +107,8 @@
       'A student comes to Bologna to study Roman law. Start at any stop.',
       '一位学生来到博洛尼亚学习罗马法。可以从任意一站开始。')),
     teacher: record(pair('A teacher arrives', '教师进城了'), pair(
-      'A law teacher needs a text to explain and a place to teach. Explore either one.',
-      '教法律的教师需要书和上课的地方。带教师去看看吧。'))
+      'A law teacher needs a text to explain and a place to teach. Take the teacher to the bookshop or the lecture room.',
+      '教法律的教师需要书和上课的地方。可以带教师去书铺或讲堂。'))
   };
   const visits = {
     learner: {
@@ -136,7 +136,7 @@
   };
   const streetText = {
     opening: record(pair('Two arrivals', '两位新来客'), pair(
-      'A law student enters the city. A law teacher heads for a lecture. Both depend on the streets around them.',
+      'A law student enters the city. A law teacher heads for a lecture. Both use the town’s streets to get there.',
       '一位学法律的学生进了城。一位教法律的教师正赶往讲堂。两人都要穿过城里的街巷。')),
     hint: pair('Drag a person to any stop. You can also select a person, then a stop.', '把人物拖到任意一站。也可以先选人物，再选地点。'),
     marketHint: pair('Switch to University town to see which buildings became places to learn.', '切换到大学城镇，看看哪些房屋变成了求学的地方。'),
@@ -399,7 +399,7 @@
       q: pair('What helped bring learners to medieval Bologna?', '什么吸引学生来到中世纪的博洛尼亚？'),
       options: [pair('Its famous law teachers and routes into town', '有名的法律教师和通往城市的道路'), pair('A rule that every merchant had to study', '要求商人都去读书的规定'), pair('A large campus that opened on one day in 1088', '1088 年某一天建成的大校园')],
       answer: 0,
-      explain: pair('People could reach the city by road. Many came for teachers who explained legal texts, especially Roman law.', '道路把人带进城。许多人是为了听教师讲解法律，尤其是古罗马法律。')
+      explain: pair('People could reach the city by road. Many came for teachers who explained legal texts, especially Roman law.', '人们可以沿道路进城。许多人是为了听教师讲解法律，尤其是古罗马法律。')
     },
     {
       q: pair('Which set of roles fits early Bologna?', '哪一组分工符合早期博洛尼亚的情况？'),

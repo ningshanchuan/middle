@@ -66,7 +66,7 @@
 
   const shots = {
     wide: {name: words('Bench', '长椅'), detail: words('A wide shot locates the bench next to the pond.', '全景交代了长椅在池塘旁边。'), still: .25},
-    boat: {name: words('Boat', '纸船'), detail: words('The paper boat sits on the bench.', '纸船静静地放在长椅上。'), still: .3},
+    boat: {name: words('Boat', '纸船'), detail: words('The paper boat sits on the bench.', '纸船放在长椅上。'), still: .3},
     wind: {name: words('Gust', '起风'), detail: words('Leaves whip to one side in a gust.', '一阵风吹来，树叶猛地倒向一边。'), still: .48, cue: text.rustle, caption: text.windCaption},
     slip: {name: words('Slide', '滑动'), detail: words('The paper boat slides over the edge.', '纸船滑出了长椅边缘。'), still: .9, cue: text.scrape, caption: text.slipCaption},
     reach: {name: words('Reach', '伸手'), detail: words('A hand reaches toward the paper boat.', '一只手伸向纸船。'), still: .75},
@@ -186,7 +186,7 @@
       ['Catch → bench → slide', '接住 → 长椅 → 滑动'],
       ['Slide → reach → catch', '滑动 → 伸手 → 接住'],
       ['Reach → catch → boat at rest', '伸手 → 接住 → 静止的纸船']
-    ], 1, 'This order follows the boat from movement to rescue and preserves continuity.', '这组镜头按纸船滑动、伸手、接住的顺序呈现，动作连贯。'),
+    ], 1, 'The boat slides, a hand reaches out, and the hand catches it. The shots follow the action in order.', '这组镜头按纸船滑动、伸手、接住的顺序呈现，动作连贯。'),
     question('The reach cuts straight to the boat sliding. What can that suggest?', '“伸手”之后紧接着“纸船滑动”，可能让观众怎么想？', [
       ['The hand might have made the boat move.', '可能是手碰动了纸船。'],
       ['The clip proves the hand touched the boat.', '这两个镜头证明了手碰到纸船。'],
@@ -212,11 +212,11 @@
       ['Whether you can add the filename to the credits.', '能不能把文件名写进片尾。'],
       ['Whether the source allows editing and sharing, and which credit is required.', '来源是否允许改编与发布，以及是否有署名要求。']
     ], 2, 'Look up the rights for that specific asset. Credit identifies a source and does not grant permission by itself.', '应当查清这项素材的使用条件。署名能说明来源，不能代替授权。'),
-    question('Viewers miss the wind clue in the documentary draft. What revision best tests the problem?', '观众没看懂纪实版里的风的线索。哪种修改最能检验问题？', [
+    question('Viewers miss the wind clue in the documentary draft. How could you test whether moving a shot makes the clue easier to see?', '观众没看出纪实版里起风的线索。怎样检验换个镜头位置能不能让这个线索更明显？', [
       ['Move the gust just before the slide and test a silent replay.', '把起风紧挨着放到滑动之前，再静音复看。'],
       ['Keep the order and add much louder suspense music.', '保持顺序，加上更响的悬念配乐。'],
       ['Remove the gust and add only an end credit.', '删掉起风镜头，只加片尾署名。']
-    ], 0, 'Moving the clue closer to the effect tests whether the picture alone makes the connection clearer.', '把线索移到结果附近，再静音复看，能检验只靠画面是否更容易看懂。'),
+    ], 0, 'Move the gust just before the slide and replay without sound. See whether viewers can connect the gust to the boat’s movement from the picture alone.', '把起风镜头移到纸船滑动之前，再静音复看，看看观众能不能只凭画面把风和纸船滑动联系起来。'),
     question('An archive film was silent. You add a new score for a historical project. How should you label it?', '一部档案影片原是默片，你为历史题材作品加了新配乐。该怎样标注？', [
       ['List the score as part of the original recording.', '把配乐标成原始录音的一部分。'],
       ['Name the original film and date, and credit the score as a later addition.', '写明原片和年代，并注明后来添加的配乐及其来源。'],

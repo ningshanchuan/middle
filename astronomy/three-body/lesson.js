@@ -5,7 +5,7 @@ window.ThreeBodyLesson = (() => {
   const presets = {
     spatial: {
       name: L('Spatial braid', '立体辫状轨道'),
-      story: L('Three stars braid around one another in space and return to their starting positions and velocities. This is Li and Liao’s orbit O₃(1.0).', '三颗星在空间中交错盘绕，然后回到各自的初始位置与速度。这是李晓明和廖世俊发现的 O₃(1.0) 轨道。'),
+      story: L('Three stars follow paths that wind around one another in space. They return to their starting positions and velocities. This is Li and Liao’s orbit O₃(1.0).', '三颗星在空间中交错盘绕，然后回到各自的初始位置与速度。这是李晓明和廖世俊发现的 O₃(1.0) 轨道。'),
       duration: 6.831622036284445, span: 0.97, rate: 1.25, arrowTime: 0.42
     },
     kozai: {
@@ -35,12 +35,12 @@ window.ThreeBodyLesson = (() => {
     },
     butterfly: {
       name: L('Butterfly I', '蝴蝶 I'),
-      story: L('Close passes fold three paths into the wings of one of Šuvakov and Dmitrašinović’s 2013 orbits.', '三颗星近距离交会，轨迹如蝶翼。这是舒瓦科夫与德米特拉希诺维奇在 2013 年发现的轨道之一。'),
+      story: L('The three stars pass close to one another. Their paths look like butterfly wings. This is one of the orbits Šuvakov and Dmitrašinović found in 2013.', '三颗星会近距离交会，画出的轨迹像蝴蝶的翅膀。这是舒瓦科夫与德米特拉希诺维奇在 2013 年发现的轨道之一。'),
       duration: 6.23564136316479, span: 0.96, rate: 1.6, arrowTime: 0.45
     },
     moth: {
       name: L('Moth III', '飞蛾 III'),
-      story: L('The stars weave through several loops before returning to their starting positions and velocities.', '三颗星穿过多个环圈后，回到出发时的位置和速度。'),
+      story: L('The stars follow paths with several loops before returning to their starting positions and velocities.', '三颗星沿着带有几个环的轨道运行，最后回到各自的初始位置，速度也恢复到初始值。'),
       duration: 25.8406180475758, span: 1.03, rate: 4.8, arrowTime: 0.4
     },
     yin: {
@@ -75,7 +75,7 @@ window.ThreeBodyLesson = (() => {
     },
     burrauCollision: {
       name: L('Burrau 3–4–5 with collisions', '勾股三体 3–4–5 碰撞实验'),
-      story: L('Start with Burrau’s three resting stars and give them sizes you can see. The first close pass now ends in a merger. Watch the remaining pair approach again and compare the energy readings each time.', '从勃劳的三个静止天体出发，赋予它们可见的半径。第一次近距离交会现在会导致合并。观察剩下的两颗星再次靠近，并比较每次合并前后的能量读数。'),
+      story: L('The model starts with Burrau’s three stars at rest and sets their radii so you can see them in the diagram. Two stars touch and merge on the first close pass. Watch the remaining pair approach again and compare the energy readings each time.', '模拟从勃劳的三个静止天体出发，把半径设为在图上可见的大小。第一次近距离交会时，两颗星会相碰并合并。观察剩下的两颗星再次靠近，并比较每次合并前后的能量读数。'),
       duration: 4.3, span: 2.35, rate: 0.6, arrowTime: 0.37, collision: true
     },
     equalTriangle: {

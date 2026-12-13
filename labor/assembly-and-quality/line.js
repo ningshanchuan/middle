@@ -74,7 +74,7 @@
       pair('Inspect the finished box, then assemble it.', '先检验成品，再装配。'),
       pair('Assemble the box before gathering any parts.', '先装配，再准备零件。'),
       pair('Prepare the kit, then ship it as a finished box.', '备好套件就当成成品放行。')
-    ], pair('Each station needs the output of the previous station. Inspect the assembled box before shipping.', '下一站要用到上一站交来的成果。盒子装好后，先检验再放行。')),
+    ], pair('The assembler needs a complete cardboard kit. Once the box is assembled, it must pass inspection before it can ship.', '装配员先拿到配好的纸板套件。盒子装好后先检验，合格才能放行。')),
     question(pair('Assembly takes 6 seconds per box. Inspection takes 10 seconds. Where can a queue form?', '装配一个盒子用 6 秒，检验用 10 秒。哪里可能排队？'), [
       pair('Before inspection', '检验前'), pair('After inspection', '检验后'),
       pair('Before assembly because inspection is faster', '装配前，因为检验更快'),

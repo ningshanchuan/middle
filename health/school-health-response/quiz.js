@@ -63,7 +63,7 @@ const schoolHealthQuestions = [
       { en: 'Ask staff to signpost the open sinks and replace the old directions.', zh: '请工作人员标出可用的洗手池，并更新旧的指引。' }
     ],
     answer: 3,
-    explain: { en: 'An update has to reach the people who saw the first notice. Signs to working sinks turn the advice into something people can do.', zh: '还要让看过旧通知的人收到更新。标出可用的洗手池，大家才能照着提醒去做。' }
+    explain: { en: 'An update has to reach the people who saw the first notice. Post signs so people know which sinks are open.', zh: '还要让看过旧通知的人收到更新。用指引牌告诉大家哪些洗手池还能用。' }
   },
   {
     q: { en: 'What can a single report of more student absences tell you?', zh: '一份报告显示学生缺席人数增加。这能说明什么？' },

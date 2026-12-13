@@ -662,7 +662,7 @@
     {
       q: pair('Start with [16, 22, 18]. Run Loop, then Append 24. What maximum was reported by that loop?', '起始列表是 [16, 22, 18]。先循环找最大值，再追加 24。那次循环报告的最大值是多少？'),
       options: [pair('24', '24'), pair('22', '22'), pair('18', '18')],
-      answer: 1, explain: pair('The loop scanned the original list. The 24 arrived after it finished.', '循环遍历的是起始列表。等循环结束，24 才被加进去。')
+      answer: 1, explain: pair('The loop scanned the original list. The program appended 24 after the loop finished.', '循环遍历的是起始列表。等循环结束，24 才被加进去。')
     },
     {
       q: pair('A station logs 24 °C at noon and 25 °C at 3 p.m. What can the list tell us?', '气象站在 12:00 记录了 24 ℃，在 15:00 记录了 25 ℃。这两条记录能说明什么？'),

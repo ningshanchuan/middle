@@ -34,7 +34,7 @@
       amounts: [150, 50],
       limits: [200, 200],
       labels: [bilingual('Stock A · 20% sugar', 'A 原液 · 含糖 20%'), bilingual('Stock B · 60% sugar', 'B 原液 · 含糖 60%')],
-      hint: bilingual('Change either starting mass. Try giving the stronger solution a bigger share.', '拖动任一滑块。试着多加一些较浓的糖水。'),
+      hint: bilingual('Move either slider. Try adding more of the stronger stock and see how the mass percent of the blend changes.', '拖动任一滑块。试着多加一些较浓的原液，看看混合液的溶质质量分数怎样变化。'),
       ledger: bilingual('The two starting stocks and their blend. Bar length shows mass.', '比较两杯原液和混合液。条形长度表示质量。')
     },
     dilute: {
@@ -868,7 +868,7 @@
       [['Evaporating 20 g of water', '蒸发 20 克水'], ['Pouring off 20 g of solution', '倒出 20 克溶液'], ['Adding 20 g of water', '加入 20 克水']], 0,
       'Evaporation leaves 20 g of sugar in 80 g of solution, or 25%. Pouring leaves 20%. Adding water lowers it.',
       '蒸发后，80 克溶液中仍有 20 克糖，质量分数升至 25%。倒出一部分，质量分数仍是 20%。加水则会使质量分数降低。'),
-    question('At 20 °C, about 40.8 g of sugar can dissolve in 20 g of water. If 60 g of sugar is present, what settles out?', '20 °C 时，20 克水最多能溶解约 40.8 克糖。若共有 60 克糖，约有多少克会析出？',
+    question('At 20 °C, about 40.8 g of sugar can dissolve in 20 g of water. If there are 60 g of sugar in all, about how many grams form crystals?', '20 °C 时，20 克水最多能溶解约 40.8 克糖。若共有 60 克糖，约有多少克会析出？',
       [['0 g', '0 克'], ['40.8 g', '40.8 克'], ['19.2 g', '19.2 克']], 2,
       'About 40.8 g stays dissolved. The difference, about 19.2 g, is solid sugar and stays out of the solution mass.',
       '约 40.8 克糖能保持溶解。多出的约 19.2 克糖成为固体，不能计入溶液质量。'),

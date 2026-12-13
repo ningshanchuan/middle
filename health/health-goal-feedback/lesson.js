@@ -84,7 +84,7 @@
     { q: pair('Tutoring fills Wednesday after school. Which change makes time for a walk?', '周三放学后要参加辅导。怎样调整才能腾出步行时间？'),
       options: [pair('Move it to a free time after dinner.', '挪到晚饭后有空的时候。'), pair('Walk indoors at the original time.', '仍在原定时间走，改到室内。'), pair('Keep the same time and walk longer.', '保持原来的时间，走得更久。')], answer: 0,
       explain: pair('A free time solves the schedule conflict. An indoor route helps with a place problem.', '换到有空的时间，能解决时间冲突。改走室内路线能解决场地问题。') },
-    { q: pair('The forecast shows three open slots. What does that number describe?', '试排结果显示有 3 次机会。这个数字表示什么？'),
+    { q: pair('The trial plan shows three chances to walk. What does that mean?', '试排结果显示有 3 次步行机会。这是什么意思？'),
       options: [pair('Mei has three times and places she could use.', '有 3 次安排既有时间，也有场地。'), pair('Mei has already finished three walks.', '小梅已经走完了 3 次。'), pair('Mei must walk for three minutes.', '小梅必须走 3 分钟。')], answer: 0,
       explain: pair('A forecast shows opportunities. The later log tells you how many walks really happened.', '试排结果显示机会。等实际记下来，才知道走了几次。') },
     { q: pair('Mei knows she took no walk on Friday. What belongs in her minutes column?', '小梅知道周五没走。她该怎样填当天的步行用时？'),

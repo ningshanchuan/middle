@@ -20,7 +20,7 @@
     organizing: t('Organizing', '组织活动'),
     license: t('Open Government Licence 3.0', '开放政府许可 3.0'),
     creditLine: t('Grade 9 world history · Postwar developments in Asia, Africa, and Latin America', '统编《世界历史》九年级下册 · 亚非拉国家的新发展'),
-    description: t('See independence day in Lagos and Nairobi. Explore the events and original documents behind both celebrations.', '走近拉各斯和内罗毕的独立庆典，浏览历史时间线，阅读庆典背后的原始档案。'),
+    description: t('Compare the independence celebrations in Lagos and Nairobi. Use timelines and original documents to study how both countries gained independence.', '比较拉各斯和内罗毕的独立庆典，再用时间线和原始档案了解两国的独立经过。'),
     voice: t('Read-aloud voice', '朗读声音')
   };
   const staticText = $$('.ind [data-zh], .ind [data-zh-html]')

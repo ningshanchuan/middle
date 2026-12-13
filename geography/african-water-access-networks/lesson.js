@@ -170,7 +170,7 @@
         pair('Every tap in the district worked that day.', '当天全区的龙头都正常出水。')
       ],
       answer: 0,
-      explain: pair('The image captures one place and moment. Water quality and wider service need their own evidence.', '照片记录的是一个地点和一个时刻。水质和更大范围的供水情况需要其他证据。')
+      explain: pair('The photo shows water flowing into a bucket at that tap. Check water tests for quality and other tap records for service elsewhere.', '照片拍到水从这个龙头流进桶里。水质要查检测结果，其他取水点的供水情况要查当地记录。')
     },
     {
       q: pair('A farm has too little usable water for its crops. How could this affect trade?', '一个农场缺少适合灌溉的水。当地的贸易可能受到怎样的影响？'),

@@ -46,7 +46,7 @@
   const openings = [
     { label: bilingual('Same length, opposite directions', '长度相同，方向相反'), equation: '√2 + (−√2) = 0' },
     { label: bilingual('The two moves cancel', '两段位移恰好抵消'), equation: '√2 + (−√2) = 0' },
-    { label: bilingual('Turn the rods into sides', '转一转，摆出两条邻边'), equation: '√2 × √2 = 2' },
+    { label: bilingual('Arrange the two segments as adjacent sides of the square', '把两段线摆成正方形的两条邻边'), equation: '√2 × √2 = 2' },
     { label: bilingual('Four triangles, each with area ½', '4 个三角形，面积各为 1/2'), equation: '√2 × √2 = 2' },
   ];
   const playText = {
@@ -506,7 +506,7 @@
     question(bilingual('Why is the sum of any two rational numbers rational?', '为什么任意两个有理数的和仍是有理数？'),
       [bilingual('Every sum is a whole number.', '它们的和一定是整数。'), bilingual('The denominators cancel.', '分母会约掉。'), bilingual('A common denominator gives another fraction of integers.', '通分后相加，结果仍是两个整数的比。')], 2,
       bilingual('For example, 1/2 + 1/3 = 5/6. A common denominator stays nonzero, and the new numerator is an integer.', '例如 1/2 + 1/3 = 5/6。通分后，分母仍不为 0，分子也仍是整数。')),
-    question(bilingual('How can you undo the shift in √7 + 3?', '怎样撤销 √7 + 3 中的平移？'),
+    question(bilingual('What operation takes √7 + 3 back to √7?', '对 √7 + 3 做什么运算才能得到 √7？'),
       [bilingual('Subtract 3.', '减 3。'), bilingual('Subtract √7.', '减 √7。'), bilingual('Divide by 3.', '除以 3。')], 0,
       bilingual('Subtract 3 to recover √7. If the sum were rational, subtracting 3 would have kept it rational.', '减 3 就回到 √7。若原来的和是有理数，减 3 后也应是有理数。')),
     question(bilingual('Which product is rational?', '下面哪个乘积是有理数？'), [same('4 × √3'), same('0 × √3'), same('(−1) × √3'), same('1/2 × √3')], 1,
@@ -516,7 +516,7 @@
     question(bilingual('Which argument shows that −3√2 must be irrational?', '哪条推理能说明 −3√2 一定是无理数？'),
       [bilingual('If it were rational, dividing by −3 would make √2 rational.', '若它是有理数，除以 −3 后，√2 也会是有理数。'), bilingual('It is negative, so it is irrational.', '它是负数，所以是无理数。'), bilingual('Its first three decimal places prove it never repeats.', '看小数点后三位，就能证明它不循环。')], 0,
       bilingual('A rational divided by a nonzero rational stays rational. Here dividing by −3 gives the irrational number √2.', '有理数除以非零有理数，商仍是有理数。这里除以 −3 却得到无理数 √2。')),
-    question(bilingual('A square has sides of √3 meters. How do its area and perimeter compare?', '正方形的边长为 √3 米。面积和周长分别是哪一类数？'),
+    question(bilingual('A square has sides of √3 meters. Are its area and perimeter rational or irrational?', '正方形的边长为 √3 米。面积和周长分别是哪一类数？'),
       [bilingual('Both are rational.', '都是有理数。'), bilingual('The area is rational and the perimeter is irrational.', '面积是有理数，周长是无理数。'), bilingual('The area is irrational and the perimeter is rational.', '面积是无理数，周长是有理数。')], 1,
       bilingual('The area is √3 × √3 = 3 square meters. The perimeter is 4√3 meters, an irrational number.', '面积是 √3 × √3 = 3 平方米。周长是 4√3 米，是无理数。')),
   ];

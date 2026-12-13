@@ -13,7 +13,7 @@
       ['The biggest swing angle','秋千能摆到的最大角度'],
       ['Its own rate of swinging when released','松手后秋千自由摆动的频率'],
       ['How hard someone pushes','推秋千用力的大小']
-    ], 1, 'The swing has its own rhythm when you let it swing freely.', '松手后，秋千自由来回摆动，有自己的节奏。'),
+    ], 1, 'When you let go, the swing moves back and forth at its natural frequency.', '松手后，秋千以固有频率自由来回摆动。'),
     question('Why do well-timed pushes make the swing go higher?', '为什么合拍的推力能让秋千荡得更高？', [
       ['They cool the air','推力使空气变凉'],
       ['They make the ropes shorter','推力让秋千绳变短'],
@@ -39,7 +39,7 @@
       ['They asked people to march together','让行人齐步走'],
       ['They painted the bridge','给桥重新刷漆']
     ], 0, 'The dampers turn some of the bridge’s motion energy into heat.', '阻尼器把桥晃动的一部分能量转化成热。'),
-    question('What fed the twisting of the Tacoma Narrows Bridge?', '什么因素让塔科马海峡大桥越扭越厉害？', [
+    question('What made the Tacoma Narrows Bridge twist more and more?', '什么因素让塔科马海峡大桥越扭越厉害？', [
       ['A giant swinging ball in the bridge','桥上有个摆动的大球'],
       ['Twisting and airflow reinforced each other','桥面扭转和气流相互作用，使扭转加剧'],
       ['Road paint made the bridge heavier','路面油漆让大桥变重']

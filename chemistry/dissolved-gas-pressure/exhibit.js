@@ -435,7 +435,7 @@
       .map(element => [element.dataset[Lab.lang] || element.textContent.trim(), Lab.lang]));
   });
   Lab.onLang(() => {
-    const title = Lab.lang === 'zh' ? '追踪汽水里的二氧化碳' : 'Follow the Fizz from Liquid to Air';
+    const title = Lab.lang === 'zh' ? '汽水开盖后，二氧化碳去了哪里？' : 'Where does the CO₂ go when you open a soda bottle?';
     document.title = `${title} · ${Lab.L(Lab.UI.home)}`;
     for (const [selector, text] of [['.lab-voice', voiceLabel], ['.lab-theme', Lab.UI.theme]]) {
       const control = document.querySelector(selector);

@@ -9,7 +9,7 @@
       cue:t('Tap one foot to the side, then bring it in.','一只脚向侧面轻点，再收回来。')},
     wave: {icon:'∿', name:t('Arm wave','手臂波浪'), short:t('Wave','波浪'),
       tip:t('Float one arm up and let it drift down.','一只手臂轻轻抬起，再缓缓落下。'),
-      cue:t('Float one arm up and let it drift down.','让一只手臂轻轻抬起，再慢慢落下。')},
+      cue:t('Gently lift one arm, then lower it slowly.','让一只手臂轻轻抬起，再慢慢落下。')},
     turn: {icon:'⟳', name:t('Turn','转身'), short:t('Turn','转身'),
       tip:t('Watch the dancer turn all the way around.','看看舞者怎样转完一整圈。'),
       cue:t('Turn your shoulders a little, then face front again.','轻轻转动肩膀，再转回正面。')},

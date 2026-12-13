@@ -940,7 +940,7 @@
     question(t('You measure 1. Read the same qubit again right away. What happens in this model?', '第一次测到 1。按原来的方式马上再测一次。在这个模型里会怎样？'),
       t('You get 1 again.', '再次读出 1。'), t('You always get 0 next.', '下一次一定读出 0。'), t('You get another fair toss.', '再次得到一次公平的随机结果。'),
       t('The first reading left the arrow at the 1 pole. The second uses the same direction.', '第一次测量把箭头留在了 1 极。第二次仍从同一方向测量。')),
-    question(t('Which gate takes a qubit from 0 to a fair superposition?', '哪道门能让量子比特从 0 变成等几率的叠加态？'),
+    question(t('Which gate takes a qubit from 0 to an equal superposition of 0 and 1?', '哪道门能让量子比特从 0 变成等几率的叠加态？'),
       t('H, the Hadamard gate', 'H，哈达玛门'), t('X, the flip gate', 'X，翻转门'), t('Z, the phase flip', 'Z，相位翻转门'),
       t('H takes the arrow from the top to the side. X moves it to the bottom.', 'H 把箭头从顶端转到侧面，X 则把箭头翻到底端。')),
     question(t('You built the Bell pair. Which pairs of digits can appear when you read both straight?', '你已制备贝尔对。两边都直接读数时，可能得到什么结果？'),

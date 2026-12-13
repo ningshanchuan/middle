@@ -117,7 +117,7 @@
     question('A curve fits rounds 0–4 closely. You use it to forecast round 20. What is that called?', '一条曲线贴近第 0 到第 4 轮的数据。用它预测第 20 轮，属于什么操作？', 1,
       [['Reading a residual', '读出残差'], ['Extrapolating', '外推'], ['Finding a second difference', '求二阶差分']],
       ['Round 20 lies beyond the fit range. The rule might change before then.', '第 20 轮超出了拟合范围。到那时，增长规律可能已经变了。']),
-    question('A square gets half a tile wider each round. Which model has a reason to fit its area?', '一个正方形的边长每轮增加半个砖宽。哪种模型能解释它的面积变化？', 2,
+    question('A square gets half a tile wider each round. Which model describes how its area grows?', '一个正方形的边长每轮增加半个砖宽。哪种模型能解释它的面积变化？', 2,
       [['Exponential, because any rising curve is exponential.', '指数模型，因为曲线上升就是指数增长。'], ['Linear, because the area adds a fixed amount.', '线性模型，因为面积每轮增加固定值。'], ['Quadratic, because area is the square of the side length.', '二次模型，因为面积是边长的平方。']],
       ['The side length grows by a fixed amount. Squaring that linear length makes the area quadratic.', '边长每轮增加固定值。把这个线性变化的边长平方，就得到二次函数。'])
   ];
@@ -854,7 +854,7 @@
     document.querySelector('.lab-footer > p')?.remove();
     const crumbTitle = document.querySelector('.lab-nav .crumb .t [data-zh]');
     if (crumbTitle) {
-      crumbTitle.dataset.zh = '三条曲线，同一组数据';
+      crumbTitle.dataset.zh = '怎样比较三种增长模型';
       Lab.translate(crumbTitle.parentElement);
     }
     Lab.onLang(localize);

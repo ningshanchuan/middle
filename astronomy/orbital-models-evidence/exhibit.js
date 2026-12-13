@@ -26,7 +26,7 @@
     copernicus: t('Earth and Venus orbit the Sun. The Sun stays at the center of the diagram.', '地球和金星都绕太阳运行。图中的太阳保持在中心。'),
     ptolemy: t('Earth stays fixed. Venus’s small circle stays on the near side of the Sun in this setup.', '地球静止。在这一模型中，金星的小圆始终在太阳靠近地球的一侧。'),
     tycho: t('The Sun orbits a fixed Earth. Venus follows the Sun around Earth while orbiting it. The view through the telescope stays the same as in Copernicus’s model.', '太阳绕静止的地球运行，金星则绕太阳运行。望远镜里看到的金星与哥白尼模型相同。'),
-    trail: t('A series of orange Mars positions turns back across a field of stars.', '橙色光点标出火星的位置，在星空背景前折返。'),
+    trail: t('Orange dots trace the path of Mars, including where it doubles back against the stars.', '橙色光点标出火星的轨迹，其中有一段在恒星背景前折返。'),
     sketch: t('Galileo’s sketches showing disks and crescents of Venus alongside other planetary drawings.', '伽利略的草图，画有金星的圆面、弯月形及其他行星。'),
     hubble: t('Hubble’s photograph of the orange disk of Mars against black space.', '哈勃拍下的火星，橙红色的圆面衬在黑色太空中。'),
     related: t('Related astronomy lessons', '相关天文课程'),

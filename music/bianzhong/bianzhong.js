@@ -941,7 +941,7 @@
       o("Together, the bells weigh about 2.6 metric tons.", "这些钟加起来重约 2.6 吨。")
     ],
     words: [
-      o("Notes written in bronze", "刻在青铜上的乐音"),
+      o("Pitch names in the bell inscriptions", "编钟铭文里的音名"),
       o("The set carries 3,755 written characters. Look for rows of writing on the bronze.", "整套编钟共有 3755 个字。看看青铜表面成行的文字。"),
       o("Some of these markings work like note labels in a music app.", "有些铭文就像音乐软件里的音符标签。")
     ]

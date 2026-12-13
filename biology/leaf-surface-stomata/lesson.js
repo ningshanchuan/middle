@@ -19,7 +19,7 @@
     [5, 17, o('The camera rushes toward a coast redwood.', '镜头飞向一株海岸红杉。')],
     [25, 37, o('At the surface, the camera homes in on one tiny pore.', '镜头靠近叶面，对准一个微小的气孔。')],
     [40, 48, o('Two guard cells frame the entrance into the leaf.', '两侧的保卫细胞围成了通往叶片内部的小孔。')],
-    [48, 59, o('Beyond the pore, air spaces wind between the leaf’s cells.', '穿过气孔，可以看见叶片细胞之间的空气间隙。')],
+    [48, 59, o('Past the pore, the camera shows air spaces between the leaf cells.', '穿过气孔，可以看见叶片细胞之间的空气间隙。')],
     [63, 74, o('Inside a cell, the camera passes structures like its nucleus.', '镜头进入一个细胞，经过细胞核等结构。')],
     [84, 96, o('The camera enters a chloroplast, where the leaf captures light.', '镜头进入叶绿体。叶片在这里捕获光能。')],
     [112, 127, o('The model zooms in on tiny structures that capture light energy.', '模型继续放大，呈现捕获光能的微小结构。')],

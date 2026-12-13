@@ -110,7 +110,7 @@
     choose: words('Choose a tool', '选工具'),
     act: words('Act', '行动'),
     observe: words('Observe', '看结果'),
-    goalTitle: words('Four friends, sixty dollars', '四位朋友，60 美元'),
+    goalTitle: words('Plan a trip for four on a $60 budget', '用 60 美元安排四人出游'),
     budget: words('You have $60 for four tickets and a ride there and back.', '四张门票加往返车费，预算是 60 美元。'),
     ready: words('The trip plan is ready', '出游方案已拟好'),
     readyWhy: words('Everyone is free at 1 p.m. Tickets and travel fit the budget.', '下午 1 点大家都有空，门票加车费也在预算内。'),
@@ -713,7 +713,7 @@
     {
       q: words('The weather tool reports rain. What should the agent do next?', '天气工具预报有雨。智能体接下来该做什么？'),
       options: [words('Add a covered route to the plan.', '在方案中改走能避雨的路线。'), words('Keep looking up the same forecast forever.', '不停查询同一份预报。'), words('Assume it will be sunny.', '假定那天会放晴。')],
-      answer: 0, explain: words('The forecast is an observation. It changes the next action in the agent loop.', '天气预报是一次观察结果。它会改变智能体循环中的下一步行动。')
+      answer: 0, explain: words('The rain forecast is the observation returned by the weather tool. The agent uses it to choose its next action: looking for a covered route on the map.', '智能体从天气工具收到有雨预报，接下来就用地图找能避雨的路线。这个预报是它收到的观察结果。')
     },
     {
       q: words('Why keep the $10 ticket price in the agent’s notebook?', '为什么要在智能体的笔记里记下 10 美元的票价？'),
@@ -743,7 +743,7 @@
     {
       q: words('The map tool is offline. What belongs in the mission report?', '地图工具停用了。任务报告里应该写什么？'),
       options: [words('“The bus fare is probably $4.”', '“公交车费大概是 4 美元。”'), words('“The route and fare still need a reliable check.”', '“路线和车费还需要找可靠来源核实。”'), words('“The trip price is definitely under budget.”', '“总价肯定没超预算。”')],
-      answer: 1, explain: words('The route and fare are unverified. Report the gap before making promises about cost.', '路线和车费还没核实。先说明这个缺口，再判断费用。')
+      answer: 1, explain: words('Say in the report that the route and fare still need checking. Check the fare before deciding whether the trip fits the budget.', '先在报告里写明路线和车费仍待核实。查到车费后再判断会不会超预算。')
     }
   ];
 

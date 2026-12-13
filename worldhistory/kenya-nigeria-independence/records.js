@@ -113,12 +113,12 @@
     {
       id: 'manchester',
       tab: t('Manchester records', '曼彻斯特档案'),
-      title: t('An organizing network in Manchester', '曼彻斯特的联络网络'),
+      title: t('Records of how the Manchester congress was organized', '曼彻斯特泛非大会的筹办记录'),
       credit: t('People’s History Museum · Membership book and museum account', '人民历史博物馆 · 会员名册与馆方解说'),
       date: t('1945', '1945年'),
       poster: t('Fifth Pan-African Congress', '第五届泛非大会'),
       summary: t('Kenyatta met delegates at the Fifth Pan-African Congress in October 1945. The membership book belonged to a Manchester association involved in organizing the congress.', '1945年10月，肯雅塔在第五届泛非大会上与各地代表会面。曼彻斯特的一个团体参与筹办大会。这份名册记下了该团体的成员。'),
-      insight: t('The membership book lists people’s names and addresses, including Kenyatta’s. It gives historians clues about who built this local network.', '名册记录了成员的姓名和地址，其中有肯雅塔。历史研究者可以据此了解哪些人参与了这个地方组织。'),
+      insight: t('The membership book lists people’s names and addresses, including Kenyatta’s. Historians use those entries to identify who took part in the Manchester association.', '名册记录了成员的姓名和地址，其中有肯雅塔。历史研究者可以据此了解哪些人参与了这个地方组织。'),
       link: t('See the membership book at the museum', '到博物馆网站看会员名册'),
       url: 'https://phm.org.uk/blogposts/africa-speaks-in-manchester-pan-africanism-manchester-and-a-collection-gem/'
     },

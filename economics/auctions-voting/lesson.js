@@ -15,8 +15,8 @@
   });
   const photos = [...document.querySelectorAll('[data-alt-zh]')].map(img => [img, copy(img.alt, img.dataset.altZh)]);
   const titlePair = copy('Auctions and Voting: How Rules Change the Winner · Genius Classroom', '拍卖与投票：规则怎样决定赢家 · 天才课堂');
-  const description = copy('Watch 15 ballots choose three different winners, then try auction rules on a signed ball and a candy jar.',
-    '看同样的 15 张选票选出三位赢家，再用签名足球和糖果罐试试几种拍卖规则。');
+  const description = copy('Count the same 15 ballots under three voting rules to see why each picks a different winner. Try different auction rules on a signed soccer ball and a candy jar.',
+    '用三种规则给同样的 15 张选票计票，看看为什么会选出三位不同的赢家。再用签名足球和糖果罐试试几种拍卖规则。');
   const escape = str => String(str).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]);
   const t = pair => escape(L(pair));
   const lines = (...pairs) => pairs.map(pair => '<p>' + t(pair) + '</p>').join('');
@@ -249,7 +249,7 @@
 
   const trueValue = 12;
   const truthText = {
-    title:copy('Test both sides of the price', '同时试出价和成交价'),
+    title:copy('Try a bid in a second-price auction', '试试第二价格拍卖中的出价'),
     caption:copy('The center line is zero. The bars show what you gain or lose.', '中线是零。看条形向哪边伸，判断是赚还是亏。'),
     art:copy('This panda stamp is worth 12 tokens to you.', '这张熊猫邮票在你心里值 12 枚代币。'),
     rival:copy('Highest rival bid', '对手的最高出价'), bid:copy('Your test bid', '你的试验出价'),
@@ -305,7 +305,7 @@
   const candyCount = 48;
   const jarBids = [48, 42, 54, 48, 36, 48, 54, 42, 60, 48, 54, 42];
   const jarText = {
-    title:copy('Change the bids, keep the same jar', '还是那罐糖，换个出价'),
+    title:copy('Adjust the bids for the candy jar', '调整糖果罐拍卖的出价'),
     caption:copy('Each dot is one candy. The strips show which estimate sets the price.', '每个圆点是一颗糖。看出价条找出决定价格的估计。'),
     covered:copy('The label hides the exact candy count.', '罐上的标签挡住了部分糖果。'),
     close:copy('Cover the jar', '遮住糖果罐'), open:copy('Uncover the jar', '揭开糖果罐'),
@@ -453,8 +453,8 @@
 
   const hero = $('#heroVote');
   const heroText = {
-    caption:copy('Each slip is one ballot. Switch rules to send the same 15 slips to different piles.',
-      '每张小纸片是一张选票。切换规则，看同样的 15 张票飞进不同的票堆。'),
+    caption:copy('Each slip is one ballot. Switch rules to see how the same 15 ballots are counted.',
+      '每张小纸片是一张选票。切换规则，看看同样的 15 张票分别计给谁。'),
     play:copy('Play demo', '播放演示'), pause:copy('Pause demo', '暂停演示')
   };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -610,7 +610,7 @@
       source:copy('Australian Electoral Commission', '澳大利亚选举委员会'),
       url:'https://www.aec.gov.au/learn/preferential-voting.htm' }
   ];
-  const worldTitle = copy('Explore the rules in use', '探索现实中的规则');
+  const worldTitle = copy('Auctions, drafts and elections', '现实中的拍卖、选秀和选举');
   const worldRoot = $('#worldGame');
   let worldChoice = 0;
   function paintWorld() {

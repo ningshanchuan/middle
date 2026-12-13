@@ -11,7 +11,7 @@
       name: pair('Platypus', '鸭嘴兽'),
       hero: pair('Watch the platypus dive. It sweeps its bill along the creek bed to find small animals.', '看鸭嘴兽潜水。它用扁嘴沿溪底探寻小动物。'),
       fact: pair('The platypus is an egg-laying mammal. It dives for small animals and shelters in streambank burrows.', '鸭嘴兽是卵生哺乳动物。它潜水捕食小动物，在溪流岸边的洞穴里休息。'),
-      range: pair('Look along freshwater in eastern Australia and Tasmania. Even a suitable-looking stream needs evidence of use.', '留意澳大利亚东部和塔斯马尼亚岛的淡水水域。溪流看起来适合，也要有证据才能确认鸭嘴兽来过。'),
+      range: pair('Look for freshwater streams in eastern Australia and Tasmania. To find out whether platypuses have been seen in a stream, check specimen records or survey the stream.', '在澳大利亚东部和塔斯马尼亚岛找淡水溪流。要确认鸭嘴兽是否在某条溪流里出现过，可以查标本记录或实地调查。'),
       source: 'mammals/platypus/',
       photo: photo('platypus.jpg', pair('Platypus in a mountain stream', '山溪里的鸭嘴兽'), 'Maria Grist', 'Platypus_swimming.jpg', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'),
       records: [

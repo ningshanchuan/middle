@@ -14,7 +14,7 @@ window.GameTheory = (() => {
     },
     chores: {
       name: text('Cleanup', '收拾场地'),
-      story: text('Two players can help clean up after practice or skip. A higher score feels better.', '练球后，两个人各自决定要不要出力收拾。得分越高越划算。'),
+      story: text('After practice, each player decides whether to help clean up. Each score depends on both choices.', '练球后，两个人各自决定要不要出力收拾。各自的得分取决于两人的选择。'),
       choices: [text('Help', '出力'), text('Skip', '不出力')],
       scores: chores,
       insight: text('Both skipping is stable. If both helped, each would get 3 points instead of 1.', '两人都不出力是稳定的。一起出力各得 3 分，一起不出力却只各得 1 分。')
@@ -74,7 +74,7 @@ window.GameTheory = (() => {
     {
       q: text('Which plan keeps a rock-paper-scissors opponent from getting a lasting edge?', '猜拳时，哪种做法能让对手无法长期占上风？'),
       options: [text('Draw each throw independently with equal chances', '每次独立随机抽取，三种手势机会相同'), text('Cycle through the three throws in order', '按固定顺序轮着出三种手势'), text('Always throw scissors', '一直出剪刀')], answer: 0,
-      explain: text('Against a fresh equal draw, any throw has a one-third chance each to win, lose, or tie.', '每次都是独立的等概率抽取。对手出任何手势，赢、输、平的概率都各为三分之一。')
+      explain: text('When each throw is independent and equally likely to be rock, paper, or scissors, any move by the opponent has a one-third chance of winning, losing, or tying.', '每次都是独立的等概率抽取。对手出任何手势，赢、输、平的概率都各为三分之一。')
     },
     {
       q: text('In a two-side traffic model, what matters most when everyone needs to pass safely?', '在只能选左侧或右侧通行的模型里，大家怎样才能安全通行？'),

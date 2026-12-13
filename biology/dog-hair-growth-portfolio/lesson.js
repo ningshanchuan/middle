@@ -274,7 +274,7 @@ const lenses=[
  line('Look for dark dots in the bulb. Stain helps reveal cell nuclei. The diagram shows the growth zone, or matrix. A single image cannot show how fast cells divide.','留意毛球里的深色小点。染色让细胞核更容易辨认。示意图圈出毛球里的生长区，叫毛母质。一张照片不能说明细胞分裂有多快。'),
  line('Living matrix cells divide in the bulb. Older cells are pushed upward.','毛球里的毛母质细胞分裂，先形成的细胞被推向上方。')],
  [2.1,.73,.67,203,231,44,26,
- line('Supplies arrive from below','物质从下方送来'),
+ line('Capillaries near the bulb','毛球附近的毛细血管'),
  line('Follow the loop of tiny blood vessels called capillaries in the diagram. Oxygen and nutrients move into nearby tissue. The slide alone cannot show that movement.','看示意图下方的微小血管，叫毛细血管。氧和营养物质进入附近组织。单看切片，无法看出这种移动。'),
  line('Nearby capillaries supply living cells with oxygen and nutrients. The shaft has no blood supply.','附近的毛细血管给活细胞提供氧和营养物质。毛干里没有血管。')]
 ];

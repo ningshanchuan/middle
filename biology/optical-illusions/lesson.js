@@ -74,7 +74,7 @@
 
   const exhibits = [
     {
-      id:'lines', name:say('Lines', '线段'), title:say('Arrow ends stretch a line', '箭尾让线段看起来变长'),
+      id:'lines', name:say('Lines', '线段'), title:say('How do the arrow ends affect how long the line looks?', '箭尾怎样影响你对长度的判断？'),
       caption:say('Compare the horizontal shafts. The arrows at the ends are the surrounding clues.', '比较中间的水平线段。两端的箭尾会影响你的判断。'),
       prompt:say('Slide line B until it looks as long as A. Turn on the ruler and keep sliding.', '把 B 调到看起来和 A 一样长。打开图尺，接着拖动看看。'),
       range:[96, 200, 150], label:say('Line B length', '线段 B 的长度'),
@@ -88,7 +88,7 @@
       source:['https://www.illusionsindex.org/i/mueller-lyer/', say('Illusions Index · Müller–Lyer', '错觉索引 · 缪勒–莱尔错觉')]
     },
     {
-      id:'circles', name:say('Circles', '圆形'), title:say('Big neighbors, small neighbors', '大邻居，小邻居'),
+      id:'circles', name:say('Circles', '圆形'), title:say('Which center circle looks bigger?', '哪个中心圆看起来更大？'),
       caption:say('Watch the dark center circles as their neighbors shrink.', '周围的圆缩小时，留意正中间的深色圆。'),
       prompt:say('Shrink the neighbors, then grow them again. Add the guides to compare the centers.', '先缩小周围的圆，再把它们放大。打开辅助线，比较两个中心圆。'),
       range:[0, 100, 100], label:say('Neighbor size', '周围圆形的大小'),
@@ -101,9 +101,9 @@
       source:['https://www.illusionsindex.org/index.php/i/ebbinghaus-illusion', say('Illusions Index · Ebbinghaus', '错觉索引 · 艾宾浩斯错觉')]
     },
     {
-      id:'color', name:say('Color', '颜色'), title:say('Two hoodies, one fabric color', '两件卫衣，同一种布料颜色'),
+      id:'color', name:say('Color', '颜色'), title:say('Are the patches above the two hoodie pockets the same color?', '两件卫衣口袋上方的布料颜色一样吗？'),
       caption:say('Compare the patch of fabric above each pocket.', '比较两件卫衣口袋上方的布料。'),
-      prompt:say('Fade the lighting clues. Add the fabric strip to compare the two patches directly.', '渐渐淡去灯光线索，再用色带直接比较两块布料。'),
+      prompt:say('Move the slider to fade the lighting effect. Then add the strip to compare the two patches.', '拖动滑块，让灯光效果变弱。再用色带比较两块布料。'),
       range:[0, 100, 100], label:say('Lighting clues', '灯光线索'),
       guide:[say('Connect the fabric', '用色带连起来'), say('Remove fabric strip', '移开布料色带')],
       term:say('Color constancy', '颜色恒常性'),
@@ -114,8 +114,8 @@
       source:['https://pmc.ncbi.nlm.nih.gov/articles/PMC5672910/', say('Research · How people saw the dress', '研究论文 · 人们怎样看那条裙子')]
     },
     {
-      id:'motion', name:say('Motion', '运动'), title:say('Still rings that seem to turn', '静止的圆环仿佛在转'),
-      caption:say('Glance at the cross, then look toward a ring. A ring may seem to turn.', '先看看十字，再把视线移向圆环。有时圆环仿佛在转。'),
+      id:'motion', name:say('Motion', '运动'), title:say('Still rings that seem to turn', '静止的圆环看起来在转'),
+      caption:say('Glance at the cross, then look toward a ring. A ring may seem to turn.', '先看十字，再看圆环。有时圆环看起来在转。'),
       prompt:say('Reverse the pattern and glance around again. Show the guides to compare against fixed lines.', '反转图案顺序，再扫一眼圆环。打开辅助线，对照固定的位置。'),
       guide:[say('Show fixed guides', '显示固定辅助线'), say('Hide fixed guides', '隐藏固定辅助线')],
       variant:[say('Reverse pattern', '反转图案顺序'), say('Restore pattern', '恢复图案顺序')],
@@ -127,7 +127,7 @@
       source:['https://pmc.ncbi.nlm.nih.gov/articles/PMC6703624/', say('Research · Blinks and illusory rotation', '研究论文 · 眨眼与旋转错觉')]
     },
     {
-      id:'duck', name:say('Duck–rabbit', '鸭兔图'), title:say('A bill becomes a pair of ears', '鸭嘴变成一对兔耳'),
+      id:'duck', name:say('Duck–rabbit', '鸭兔图'), title:say('Does the outline look like a duck’s bill or a rabbit’s ears?', '这个轮廓像鸭嘴还是兔耳？'),
       caption:say('The long outline on the left can be a duck’s bill or a rabbit’s ears.', '左边的长轮廓既能看成鸭嘴，也能看成兔耳。'),
       prompt:say('Slide toward either end to trace one animal. Return to the middle to hide the traces.', '把滑块拉向一端，描出一种动物。回到中间，描线就会消失。'),
       range:[0, 100, 50], label:say('Animal outline', '动物轮廓'),
@@ -140,7 +140,7 @@
       source:['https://www.illusionsindex.org/i/duck-rabbit', say('Illusions Index · Duck–rabbit', '错觉索引 · 鸭兔图')]
     },
     {
-      id:'cube', name:say('Cube', '立方体'), title:say('A cube turns inside out', '翻转的立方体'),
+      id:'cube', name:say('Cube', '立方体'), title:say('Which face of the cube looks closer?', '立方体的哪个面看起来更近？'),
       caption:say('Watch which square looks closer while the wire frame stays fixed.', '线框一直不动。留意哪个方形看起来更靠近你。'),
       prompt:say('Slide to highlight either front face. Return to the middle to see the plain wire frame.', '把滑块拉向一端，突出一个正面。回到中间，看看没有标记的线框。'),
       range:[0, 100, 50], label:say('Front-face cue', '正面提示'),
@@ -414,7 +414,7 @@
       [say('Your brain accounts for some of the blue light', '大脑把部分蓝色归因于光线'), say('Your eye blocks all blue light', '眼睛挡住了所有蓝光'),
         say('The shoe makes its own white light', '鞋子自己发出白光'), say('All shaded objects look white', '阴影里的物体都看起来是白的')],
       say('Color constancy helps you recognize a surface color under different lighting.', '颜色恒常性帮助你在不同光线下认出物体的颜色。')),
-    question(say('The duck becomes a rabbit. What actually changed?', '图里的鸭子变成了兔子。什么真的变了？'),
+    question(say('You see a duck and then a rabbit in the same picture. What changed?', '同一幅图先看成鸭子，再看成兔子。发生了什么变化？'),
       [say('How you interpreted the outlines', '你对轮廓的解读'), say('The outlines on the screen', '屏幕上的轮廓'),
         say('The side of the screen you used', '你使用的屏幕一侧'), say('The number of animals drawn', '图上画的动物数量')],
       say('The same lines can belong to a duck’s bill or a rabbit’s ears.', '同样的线条既能看成鸭嘴，也能看成兔耳。')),

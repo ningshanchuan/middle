@@ -637,7 +637,7 @@
   const milestones = [
     {
       year: '1903', date: words('December 17, 1903 · North Carolina, USA', '1903 年 12 月 17 日 · 美国北卡罗来纳州'),
-      title: words('The Wright brothers get off the ground', '莱特兄弟的第一次动力飞行'),
+      title: words('The Wright brothers’ first powered flight', '莱特兄弟的第一次动力飞行'),
       number: words('12 seconds', '12 秒'),
       story: words('Orville Wright flew about 37 meters, roughly the length of two bowling lanes.', '奥维尔·莱特飞了约 37 米，相当于两条保龄球球道的长度。'),
       image: 'wright.jpg', size: [960, 622], caption: words('The first flight of the Wright Flyer. Wilbur runs alongside.', '“飞行者一号”首次飞行，威尔伯在机旁跑动。'),
@@ -659,7 +659,7 @@
     },
     {
       year: '1952', date: words('May 2, 1952 · United Kingdom', '1952 年 5 月 2 日 · 英国'),
-      title: words('The Comet opens the jet age', '“彗星”号开启喷气客运时代'),
+      title: words('The Comet becomes the first jet airliner in commercial service', '“彗星”号成为首款投入商业运营的喷气客机'),
       number: words('36 passengers', '36 名乘客'),
       story: words('The Comet carried up to 36 passengers. It was the first jet airliner in commercial service.', '“彗星”号最多搭载 36 名乘客。它是首款投入商业运营的喷气客机。'),
       image: 'comet.jpg', size: [1300, 704], caption: words('The first Comet prototype, photographed at Hatfield in 1949.', '1949 年在哈特菲尔德拍摄的首架“彗星”号原型机。'),
@@ -716,10 +716,10 @@
 
   const quiz = [
     {
-      q: words('What two observations explain the same wing lift?', '哪两种现象能解释同一个机翼升力？'),
+      q: words('Which two observations help explain why a wing produces lift?', '哪两种现象能说明机翼如何产生升力？'),
       options: [words('Pressure differs across the wing, and the air turns down.', '机翼上下有气压差，气流向下偏转。'), words('Weight disappears, and the air stops moving.', '重力消失，空气停止流动。'), words('Both air parcels must reach the trailing edge together.', '上下两团空气必须同时到达机翼后缘。')],
       answer: 0,
-      explain: words('Pressure pushes on the wing. Together, wing and air exert opposite forces on each other.', '气压对机翼施力。机翼使气流向下偏转，空气也向上推机翼。')
+      explain: words('Air pressure exerts a force on the wing. The wing deflects air downward, and the air pushes the wing upward.', '气压对机翼施力。机翼使气流向下偏转，空气也向上推机翼。')
     },
     {
       q: words('Lift suddenly drops as you tilt the wing up farther. What happened?', '继续增大迎角，升力却突然下降。发生了什么？'),

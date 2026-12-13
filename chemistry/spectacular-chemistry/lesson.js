@@ -563,9 +563,9 @@
       explain: text('Catalase speeds up peroxide breakdown. Oxygen comes from the peroxide.', '过氧化氢酶加快过氧化氢分解。氧气来自过氧化氢。')
     },
     {
-      q: text('How did the winning foam tower reach the top first?', '最快的泡沫塔为什么先长到最高处？'),
+      q: text('Why did one foam column reach the top first?', '为什么有一组泡沫先升到顶？'),
       options: [text('Oxygen was released faster', '氧气放出得更快'), text('The catalyst became extra oxygen', '催化剂变成了额外的氧气'), text('It started with more peroxide', '它一开始有更多过氧化氢')], answer: 0,
-      explain: text('Each starts with the same amount of peroxide. The catalyst changes the speed, so the oxygen totals match.', '三组的过氧化氢用量相同。催化剂改变反应速度，最终放出的氧气一样多。')
+      explain: text('The three groups start with the same amount of peroxide and release the same total amount of oxygen. The catalyst changes how quickly oxygen is released.', '三组的过氧化氢用量相同，最终放出的氧气一样多。催化剂改变了氧气放出的速度。')
     },
     {
       q: text('Why can cooling a saturated alum drop lead to crystals?', '饱和明矾溶液冷却后，为什么能长出晶体？'),

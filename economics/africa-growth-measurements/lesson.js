@@ -54,7 +54,7 @@
     },
     nigeria: {
       label: { en: 'Rice milling · 2026 account', zh: '碾米生意｜2026 年报道' },
-      evidence: { en: 'Rashida’s mill shows how an entrepreneur can use electricity to process more rice.', zh: '拉希达的故事展示了创业者怎样利用电力加工更多大米。' },
+      evidence: { en: 'Rashida uses electricity to mill more rice at her business.', zh: '拉希达经营碾米场，用电带动碾米机，加工的大米更多了。' },
       steps: [
         ['Harvested rice', '收来的稻谷', 'Each grain arrives with its outer husk still on.', '收来的稻谷还带着外壳。'],
         ['Powered mill', '用电碾米', 'Electricity runs the mill. The machine removes the husks.', '电力带动碾米机。机器把稻谷的外壳去掉。'],
@@ -63,7 +63,7 @@
     },
     'south-africa': {
       label: { en: 'Rosslyn plant · 2024', zh: '罗斯林工厂｜2024 年' },
-      evidence: { en: 'The factory’s upgrade shows machines and training working together in production.', zh: '工厂升级的案例展示了新设备和员工培训怎样一起支持生产。' },
+      evidence: { en: 'The Rosslyn plant upgraded its equipment and trained workers to use it.', zh: '罗斯林工厂升级了设备，并培训员工使用新设备。' },
       steps: [
         ['Upgrade equipment', '升级设备', 'The factory equips one line to build cars with different drivetrains.', '工厂升级了生产线，让同一条线能装配采用不同驱动系统的汽车。'],
         ['Train workers', '培训员工', 'Workers learn the steps for putting the new model together.', '员工学习新车型的装配步骤。'],
@@ -576,8 +576,8 @@
   const translated = [...document.querySelectorAll('.growth-hero [data-zh], main [data-zh], .growth-hero [data-zh-html], main [data-zh-html]')];
   const grouped = [...document.querySelectorAll('.field-gallery figcaption, .source-list li')];
   const titles = bilingual(
-    'Three Economies, Three Ways to Read Growth | Genius Classroom',
-    '用三种指标读懂三个非洲经济体｜天才课堂'
+    'Comparing GDP and Adult Literacy in Three African Countries | Genius Classroom',
+    '比较三个非洲国家的 GDP 和成人识字率｜天才课堂'
   );
   const curriculum = bilingual(
     'PEP Grade 7 geography · World regions, people and environments',

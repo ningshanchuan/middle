@@ -31,7 +31,7 @@
     },
     {
       origin: pair('Tectonic rifting', '地壳拉伸与断陷'),
-      title: pair('A deep valley with a steep side', '狭长的湖盆，一侧更陡'),
+      title: pair('A long, deep basin with a steeper side', '一侧较陡的狭长湖盆'),
       body: pair('Earth’s outer rock layer, the crust, slowly stretched. Rock blocks moved along fractures called faults. Some blocks dropped, creating a long low area called a rift.',
         '这里的地壳，也就是地球外层的岩石，缓慢拉伸。岩块沿着称为断层的裂面移动。部分岩块下沉，形成狭长的低地，也就是裂谷。'),
       evidence: pair('Look for the steep side and the gentler side. Faults mapped along the shore and under the lake help explain that uneven shape.',

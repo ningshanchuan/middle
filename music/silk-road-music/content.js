@@ -69,9 +69,9 @@ window.SilkContent = (() => {
 
   const videos = [
     { id: 'ksiM1wRcutQ', museum: 'https://www.metmuseum.org/art/collection/search/503651', name: b('Wu Man · White Snow in Spring', '吴蛮 ·《阳春白雪》'),
-      clue: b('Watch her fingers turn quick plucks into a long shimmer.', '看她怎样用手指快速拨弦，让声音连成一片。'), credit: credit('The Metropolitan Museum of Art', '纽约大都会艺术博物馆') },
+      clue: b('Watch how she plucks the string rapidly to keep the sound going.', '看她怎样快速拨弦，让声音持续。'), credit: credit('The Metropolitan Museum of Art', '纽约大都会艺术博物馆') },
     { id: '-7wrPXkiV9g', museum: 'https://www.mfa.org/membership/museum-council/news/2017/fall/art-in-tune', name: b('Mal Barsamian · Oud improvisation', '马尔·巴尔萨米安 · 乌德琴即兴演奏'),
-      clue: b('Listen for short decorations between the longer notes.', '听听长音之间短小灵动的装饰音。'), credit: credit('Museum of Fine Arts, Boston', '波士顿美术博物馆') },
+      clue: b('Listen for short decorations between the longer notes.', '听听长音之间短小的装饰音。'), credit: credit('Museum of Fine Arts, Boston', '波士顿美术博物馆') },
     { id: 'UTgSm5fuIAA', audio: 'https://agakhanmastermusicians.bandcamp.com/track/teahouse', name: b('Aga Khan Master Musicians', '阿迦汗音乐大师组合'),
       clue: b('Listen for players from different traditions answering each other.', '听听来自不同音乐传统的乐师怎样用乐器彼此回应。'), credit: credit('Smithsonian National Museum of Asian Art', '史密森尼国立亚洲艺术博物馆') }
   ];
@@ -97,13 +97,13 @@ window.SilkContent = (() => {
   const quiz = [
     q(['Which feature links the pipa, oud and biwa?', '琵琶、乌德琴和日本琵琶有什么共同点？'],
       [['A neck and plucked strings', '有琴颈，靠拨弦发声'], ['A bow and two strings', '有琴弓和两根弦'], ['A skin you strike', '靠敲打鼓皮发声']],
-      ['Across regions, makers kept the basic plucked-lute design and changed details.', '不同地方保留了拨弦和琴颈的基本设计，也改出了自己的特色。']),
+      ['Makers in different regions kept the neck and plucked strings, while details such as frets varied.', '各地的乐器都保留了琴颈和拨弦的设计，是否有品等细节则有所不同。']),
     q(['What can an oud player do on its smooth neck?', '乌德琴没有品，乐师可以怎样演奏？'],
       [['Slide continuously between pitches', '在不同音高之间连续滑动'], ['Make every string sound the same', '让每根弦发出同一个音'], ['Turn plucks into drum hits', '把拨弦声变成鼓声']],
       ['With no raised frets, the player’s finger can slide freely to a new pitch.', '琴颈上没有凸起的品，手指可以顺着琴弦滑到另一个音高。']),
     q(['What does the Cave 220 painting help us see?', '莫高窟第220窟的壁画能让我们看出什么？'],
       [['How a painter showed a lute player', '画师怎样描绘弹琵琶的人'], ['The exact tune the player performed', '画中人弹奏的具体曲调'], ['The route of one specific instrument', '某一件乐器走过的完整路线']],
-      ['A painting shows shapes and playing positions. Sound takes other kinds of evidence.', '壁画画得出乐器的形状和演奏姿势。要追寻当时的声音，还需要别的证据。']),
+      ['The mural shows the instrument’s shape and how the player holds it. To learn what was played, historians need other evidence, such as written records.', '壁画画出了乐器的形状和演奏姿势。要了解当时演奏了什么，还得找文字记载等证据。']),
     q(['How many different note names are in this pentatonic scale?', '这个五声音阶里有几个不同的音名？'],
       [['Five', '五个'], ['Six', '六个'], ['Seven', '七个']],
       ['The sixth dot repeats the first note’s name, one octave higher.', '第六个音和第一个音同名，但高了八度。']),
@@ -116,9 +116,9 @@ window.SilkContent = (() => {
     q(['Why are the Silk Roads drawn with several branches?', '丝绸之路为什么画出了好几条分支？'],
       [['People travelled by many land and sea routes.', '人们走过许多不同的陆路和海路。'], ['Everyone took the same road in order.', '所有人都按同一个顺序走同一条路。'], ['The instruments all travelled on the same boat.', '所有乐器都坐同一艘船出发。']],
       ['Trade routes formed a network. Instruments and musical ideas moved in several directions.', '贸易路线连成一张网。乐器和音乐风格会向不同方向传播。']),
-    q(['What is one way these musicians keep exchange alive?', '今天的乐师怎样延续丝路上的音乐交流？'],
-      [['Blend sounds while keeping each sound’s story.', '了解声音的来历，再把它们合奏起来。'], ['Give every instrument the same sound.', '把所有乐器弹成同一种声音。'], ['Use only one tradition in every piece.', '每首曲子都只使用同一种传统。']],
-      ['Musicians can create something new together and keep each tradition’s story alive.', '乐师们可以一起创作，也能把各自的音乐传统传下去。美美与共。'])
+    q(['How do the musicians in “Teahouse” share their musical traditions?', '《茶馆》里的乐师怎样交流各自的音乐传统？'],
+      [['Play instruments from different traditions together.', '让来自不同传统的乐器一起合奏。'], ['Give every instrument the same sound.', '把所有乐器弹成同一种声音。'], ['Use only one tradition in every piece.', '每首曲子都只使用同一种传统。']],
+      ['The musicians make new music together using instruments from their own traditions, such as the pipa and qanun.', '乐师用各自传统中的乐器一起创作，比如让琵琶和卡农琴合奏。'])
   ];
 
   return { texts, b, photos, instruments, points, roads, stops, scales, tracks, rhythms, videos, sources, quiz };

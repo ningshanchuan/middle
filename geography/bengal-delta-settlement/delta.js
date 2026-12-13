@@ -166,8 +166,8 @@
       'The Jamuna has a long band of floodwater. At Chandpur, water spreads beside the river junction.',
       '贾木纳河沿岸的洪水呈长带状。昌德布尔的洪水则在河流交汇处附近扩展。'),
     'barishal-jamuna': bilingual(
-      'The Jamuna clearly widens. Clouds hide part of Barishal, so its July image gives less certain flood evidence.',
-      '贾木纳河的水面明显变宽。巴里萨尔部分地区被云遮住，7 月影像提供的洪水证据有限。'),
+      'The water along the Jamuna is clearly wider. Clouds hide part of Barishal in the July image, so the image cannot show whether those areas flooded.',
+      '贾木纳河的水面明显变宽。7 月影像上，云遮住了巴里萨尔的部分地区，看不出云下的地方有没有被淹。'),
     'barishal-chandpur': bilingual(
       'Water spreads near the junction at Chandpur. Clouds cover parts of Barishal in July.',
       '昌德布尔的水面在河流交汇处附近扩大。7 月影像里，巴里萨尔部分地区被云遮住。')

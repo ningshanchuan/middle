@@ -32,7 +32,7 @@
   ];
   const words = {
     cropKey: pair('Harvested acres per county in 2022 · same scale for all three crops', '2022 年各县收获面积（英亩）· 三种作物共用同一图例'),
-    cropCaption: pair('Corn circles, wheat diamonds, and cotton squares light up across the map. Bigger marks mean more harvested land.', '圆点代表玉米，菱形代表小麦，方块代表棉花。符号越大，收获面积越大。'),
+    cropCaption: pair('Circles mark corn, diamonds mark wheat, and squares mark cotton. Bigger marks mean more harvested land.', '圆点代表玉米，菱形代表小麦，方块代表棉花。符号越大，收获面积越大。'),
     emptyCrops: pair('All crop marks are hidden. Turn a crop back on to see where it clusters.', '作物符号已全部隐藏。重新打开一种作物，就能看到它集中在哪里。'),
     rainCaption: pair('Slide the divider to compare crop marks with long-term precipitation in the same places.', '拖动分界线，对照同一地点的作物和多年平均降水量。'),
     railCaption: pair('Trace rail corridors across growing areas. Open Ship wheat to build a route in Kansas.', '沿着铁路看它穿过哪些种植区。打开“运送小麦”，在堪萨斯州画出运输路线。'),
@@ -78,7 +78,7 @@
       q: pair('How does the Garden City elevator connect the farm to other markets?', '加登城的粮库怎样帮助农户把小麦运到外地？'),
       options: [pair('By increasing the land area that gets harvested', '扩大农田的收获面积'), pair('By receiving grain from trucks and loading rail cars', '接收卡车运来的粮食，再装上火车'), pair('By changing local precipitation', '改变当地的降水量')],
       answer: 1,
-      explain: pair('The elevator joins two parts of the journey. Trucks bring the grain in, and rail cars can carry it onward.', '粮库接上了两段运输路线。卡车把粮食送来，火车可以把它继续运往外地。')
+      explain: pair('Trucks bring grain to the elevator, where it can be loaded onto trains.', '卡车把粮食送到粮库，粮食可以在那里装上火车。')
     }, {
       q: pair('A farm harvests 300 bushels from six acres. What is its yield?', '一块 6 英亩的地收获了 300 蒲式耳粮食。单产是多少？'),
       options: [pair('300 bushels per acre', '每英亩 300 蒲式耳'), pair('6 bushels per acre', '每英亩 6 蒲式耳'), pair('50 bushels per acre', '每英亩 50 蒲式耳')],

@@ -91,7 +91,7 @@ const refusalContent = (() => {
 
   const questions = [
     {
-      q: pair('Which words in a message are trying to make you fit in?', '群聊里哪句话是在拿“合群”劝你？'),
+      q: pair('Which group message pressures you to do what your teammates are doing?', '群聊里哪句话是在拿“合群”劝你？'),
       options: [pair('“The race starts at noon.”', '“比赛中午开始。”'), pair('“Everyone on the team is doing it.”', '“队里的人都这么做。”'), pair('“Meet at the sign-in table.”', '“在签到处见。”')],
       answer: 1,
       explain: pair('“Everyone” makes the choice sound like a group norm. You can make your own decision and leave if the pressure continues.', '“大家都这样”让人觉得不跟着做就不合群。你可以自己决定。对方继续劝时，可以离开。')
@@ -109,7 +109,7 @@ const refusalContent = (() => {
       explain: pair('Alcohol can make decisions and movement harder, increasing the chance of injury. Flavor is a poor guide to the amount of alcohol.', '酒精可能让人更难作判断或协调动作，从而增加受伤风险。单凭味道很难判断饮料里有多少酒精。')
     },
     {
-      q: pair('Someone keeps offering you a vape. Which reply sets a clear boundary and gives you a way out?', '有人一直劝你试电子烟。哪句话既明确拒绝，又让你能离开？'),
+      q: pair('Someone keeps offering you a vape. Which reply says no clearly and tells the other person where you’re going?', '有人一直劝你试电子烟。哪句回复明确拒绝了对方，也说清了你要去哪里？'),
       options: [pair('“Maybe after the next race.”', '“下一场比完再说吧。”'), pair('“No, thanks. I’m going to the staffed sign-in table.”', '“不了，谢谢。我去有工作人员的签到处。”'), pair('“I’ll stay if you promise to stop asking.”', '“你保证不再劝，我就留下。”')],
       answer: 1,
       explain: pair('A direct no makes your decision clear. The staffed table gives you a specific place to go for help. You can also leave immediately if you feel unsafe.', '直接说“不”能让对方明白你的决定。签到处有工作人员，可以去那里求助。如果感觉不安全，也可以直接走。')

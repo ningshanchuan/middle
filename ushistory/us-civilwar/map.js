@@ -291,7 +291,7 @@ const chinaMarkup = cn => '<p>' + Lab.L(cn.t) + '</p>';
 function mapGuideMarkup() {
   return '<h3>' + Lab.L(o('People and places', '人物与地点')) + '</h3>'
     + '<p>' + Lab.L(o('Jefferson Davis led the Confederacy. Its capital moved from Montgomery, Alabama, to Richmond, Virginia, in 1861.', '杰斐逊·戴维斯领导南部同盟。1861年，首都从亚拉巴马州蒙哥马利迁至弗吉尼亚州里士满。')) + '</p>'
-    + '<p>' + Lab.L(o('Open a person’s card, or select a state or battle to see its story.', '展开人物卡，或点选州和战役查看详情。')) + '</p>';
+    + '<p>' + Lab.L(o('Open a card to read about a person, or select a state or battle for dates and details.', '展开卡片查看人物资料，或点选州或战役查看日期和详情。')) + '</p>';
 }
 
 function battleInfoMarkup(key) {

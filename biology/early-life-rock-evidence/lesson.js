@@ -384,10 +384,10 @@
       explain: pair('Both widths use centimeters. Divide 50 by 10 to get about five.', '两个宽度都用厘米表示。用50除以10，得到约5倍。')
     },
     {
-      q: pair('How does Shark Bay help us understand the ancient layers?', '鲨鱼湾怎样帮助我们理解古老的薄层？'),
+      q: pair('What can the living mats at Shark Bay tell us about the ancient layers?', '鲨鱼湾的活微生物席能为解释古老的薄层提供什么线索？'),
       options: [pair('Its mounds and the fossil slice are the same size.', '那里的圆丘和化石切片一样大。'), pair('It shows the first living cells forming.', '那里能看到最早的活细胞出现。'), pair('Every mound there is billions of years old.', '那里的每个圆丘都有数十亿年历史。'), pair('Living mats show a process that could also explain ancient layers.', '活的微生物席展示了一个可能解释古老薄层的过程。')],
       answer: 3,
-      explain: pair('Scientists can watch modern mats build layers. That gives them a process to compare with the fossil record.', '科学家可以观察现代微生物席怎样成层，再用这个过程与化石记录作比较。')
+      explain: pair('Scientists can watch how mats build layers today and check whether the same process could explain the fossil layers.', '科学家可以观察现在的微生物席怎样形成薄层，再判断化石里的薄层是否也可能这样形成。')
     },
     {
       q: pair('Why check the rocks around a curved stack of bands?', '看到一叠弯曲条带后，为什么还要检查周围的岩石？'),

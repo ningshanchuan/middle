@@ -45,7 +45,7 @@
       explain: copy('The twist holds overlapping fibers against each other. Once there is a length of yarn, the spinner winds it onto the spindle.', '加捻让互相搭叠的纤维抱紧。纺成一段纱后，纺纱人再把它卷到锭子上。')
     },
     {
-      q: copy('Which path takes cotton fiber to woven cloth?', '从棉纤维到织成的布，顺序是怎样的？'),
+      q: copy('What are the steps for making cloth from cotton fibers?', '从棉纤维到织成的布，顺序是怎样的？'),
       options: [copy('Spin the fibers into yarn, then weave the yarn into cloth', '先把纤维纺成纱，再把纱织成布'), copy('Weave the fibers first, then spin the fabric', '先把纤维织成布，再纺织好的布'), copy('Wind the fibers around the large wheel and unroll the cloth', '把纤维缠上大轮，再从轮上卷出布'), copy('Spin the cloth into yarn, then make fibers', '先把布纺成纱，再制成纤维')],
       answer: 0,
       explain: copy('Spinning makes yarn from fibers. Weaving interlaces lengthwise and crosswise yarns to make cloth.', '纺纱把纤维变成纱线。织布时，纵向的经纱和横向的纬纱互相交织。')
@@ -72,7 +72,7 @@
       q: copy('Which order matches the timeline?', '哪一组顺序符合时间线？'),
       options: [copy('Call to spin, spinners’ association, independence', '号召手纺、成立纺纱协会、印度独立'), copy('Independence, call to spin, spinners’ association', '印度独立、号召手纺、成立纺纱协会'), copy('Spinners’ association, independence, call to spin', '成立纺纱协会、印度独立、号召手纺'), copy('Call to spin, independence, spinners’ association', '号召手纺、印度独立、成立纺纱协会')],
       answer: 0,
-      explain: copy('The three events date to 1921, 1925, and 1947. Chronology puts events in order by time.', '这三件事依次发生在1921年、1925年和1947年。时间线按照先后顺序排列事件。')
+      explain: copy('The three events took place in 1921, 1925, and 1947, in that order.', '这三件事依次发生在1921年、1925年和1947年。')
     },
     {
       q: copy('Which evidence would help estimate how much yarn a village made?', '要估算一个村庄纺了多少纱，哪项证据最有帮助？'),

@@ -53,7 +53,7 @@
       explain: pair('The mug handle and the donut each have one through-hole.', '杯把和甜甜圈各有一个能穿过去的洞。'),
     },
     {
-      q: pair('The direct train takes 12 minutes. Three short rides take 2, 4, and 3 minutes. Which wins?', '直达列车用时 12 分钟。另一条分三段，各用 2、4、3 分钟。哪条更快？'),
+      q: pair('The direct train takes 12 minutes. Three short rides take 2, 4, and 3 minutes. Which route is faster?', '直达列车用时 12 分钟。另一条分三段，各用 2、4、3 分钟。哪条更快？'),
       options: [pair('The three-part route', '分三段的路线'), pair('The direct route', '直达路线'), pair('Both have the same time.', '两条路线一样快。')],
       answer: 0,
       explain: pair('The three rides add up to nine minutes. Count total time when comparing routes.', '三段加起来只要九分钟。比较路线要算总用时。'),

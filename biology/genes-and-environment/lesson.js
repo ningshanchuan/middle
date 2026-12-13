@@ -447,7 +447,7 @@
   const spoken = pieces => pieces.flatMap(({ en, zh }) => [[en, 'en'], [zh, 'zh']]);
   const altText = new Map($$('[data-alt-zh]').map(element => [element, element.alt]));
   const quizHost = $('#pea-quiz');
-  const lessonTitle = pair('Same Genes, Different Growing Conditions', '基因相同，环境不同：性状怎样变化');
+  const lessonTitle = pair('How the Environment Affects Traits', '环境怎样影响性状');
   const footerStandard = pair('PEP Grade 8, Book 2 · Inheritance and variation', '人教版八年级下册 · 生物的遗传与变异');
 
   function readAll() {

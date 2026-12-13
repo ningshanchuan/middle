@@ -117,7 +117,7 @@ const SharedSpaceLesson = (() => {
     question(text('Which routine will help an organized space stay usable?', '哪种安排能让收纳好的空间一直方便使用？'),
       text('Everyone returns items after use, and people take turns checking labels, supplies and aisles.', '大家用完就归位，再轮流检查标签、用品和通道。'),
       [text('Leave items out until the shelf is empty.', '把物品留在外面，等架子空了再收。'), text('Move the labeled bins to new places every week.', '每周都移动贴了标签的盒子。'), text('Put all returned items in the nearest empty bin.', '把归还的物品都放进最近的空盒。')],
-      text('Returning objects immediately keeps their homes reliable. A regular check catches missing supplies, worn labels and obstructions.', '用完及时归位，下次才找得到。定期检查有助于发现用品短缺、标签磨损或通道受阻。')),
+      text('Put items back after use so people can find them next time. A regular check catches missing supplies, worn labels and obstructions.', '用完及时归位，下次才找得到。定期检查有助于发现用品短缺、标签磨损或通道受阻。')),
     question(text('Which before-and-after test gives the fairest comparison?', '哪种前后对比最公平？'),
       text('Have the same person find the same item from the same starting point.', '让同一个人从同一起点寻找同一件物品。'),
       [text('Before: find paper. After: find a puzzle.', '改造前找纸，改造后找拼图。'), text('Time one design and guess the other.', '给一种布局计时，估算另一种。'), text('After the change, ask only whether it looks tidy.', '改造后只问看起来整不整齐。')],

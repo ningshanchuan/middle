@@ -710,7 +710,7 @@
   const quiz = [
     question(pair('Which opening gives viewers a question in 3 seconds?', '哪个开头能在 3 秒内让观众产生疑问？'), [
       pair('A light races along the platform.', '一道光沿着站台飞快掠过。'),
-      pair('A still shot of a bench.', '静静拍一张长椅。'),
+      pair('A fixed shot showing only a bench.', '一个固定镜头，只拍长椅。'),
       pair('A list of everyone who worked on the film.', '列出所有参与制作的人员。')
     ], pair('The moving light is the hook. It makes us wonder what caused it.', '会动的光就是钩子。它让观众想知道光从哪儿来。')),
     question(pair('Where could you cut for a cliffhanger?', '在哪里切断最能留下悬念？'), [
@@ -721,7 +721,7 @@
     question(pair('Which shot best shows Pip’s face filling the frame?', '哪个镜头最能让皮皮的脸占满画面？'), [
       pair('Close-up.', '特写。'), pair('Wide shot.', '全景。'), pair('Over the shoulder.', '过肩镜头。')
     ], pair('A close-up lets viewers read small changes in expression.', '特写让观众看清细微的表情变化。')),
-    question(pair('Which prompt gives the clearest directions for a moody shot?', '哪条提示词最能说清你想要的气氛？'), [
+    question(pair('Which prompt clearly describes the expression and lighting in the shot?', '哪条提示词说清了镜头里的表情和光线？'), [
       pair('Close-up of worried Pip in cool moonlight.', '冷冷的月光下，给担心的皮皮一个特写。'),
       pair('Make a cool video.', '做个很酷的视频。'),
       pair('Draw something at a station.', '在车站画点东西。')
@@ -740,7 +740,7 @@
       pair('Invent a character and license the music for your use.', '设计虚构角色，并取得适合这一用途的音乐许可。'),
       pair('Clone a friend’s voice without asking and copy a song.', '不问朋友就克隆对方的声音，再随手复制一首歌。'),
       pair('Swap in a real person’s face and add an AI label.', '换上真人的脸，再加 AI 标识。')
-    ], pair('Consent protects people. A license can grant permission for specific uses of a work.', '同意能保护当事人。许可证可以授权你按规定用途使用作品。')),
+    ], pair('Ask for consent before using someone’s face or voice. A music license specifies how you may use a piece.', '使用真人的肖像或声音前要征得同意。音乐许可会写明这首曲子可以怎样使用。')),
     question(pair('A surprising clip has no odd fingers or shadows. What now?', '一段离奇视频的手指和影子都很自然。接下来怎么判断？'), [
       pair('Find the original source and check independent evidence.', '找到原始来源，再核对独立的证据。'),
       pair('Trust it because the hands look real.', '手看着很真，所以相信它。'),

@@ -43,7 +43,7 @@
     partGroup: pair('Phone parts', '手机零件'),
     stageGroup: pair('Shirt stages', 'T恤制作与运输环节'),
     metricGroup: pair('Trade measurement', '贸易统计口径'),
-    rippleGroup: pair('Delay ripple', '延误怎样传到货架'),
+    rippleGroup: pair('Shipping delays and store stock', '船运延误与商店库存'),
     voiceControl: pair('Read-aloud voice', '朗读声音')
   };
 

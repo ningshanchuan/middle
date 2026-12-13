@@ -795,7 +795,7 @@
       'A design needs both conditions. The point is outside the shading for the rail slots.', '可行方案必须同时满足两个条件。这个点落在挂杆限制的涂色范围之外。'),
     question('Which values satisfy both y ≥ 4 and y < 4?', '哪些 y 值同时满足 y ≥ 4 和 y < 4？',
       [pair('No values', '没有这样的值'), math('y = 4'), math('y = 5'), math('y = 3.5')],
-      'The only possible meeting value is 4. The strict upper limit excludes it.', '两侧可能相接的地方只有 y = 4，但 y < 4 不允许取 4。'),
+      'The first inequality requires y to be at least 4. No such value satisfies y < 4.', 'y ≥ 4 要求 y 至少为 4。这样的 y 都不满足 y < 4。'),
     question('Why does (2.5, 1) fail as a lantern design, even inside the shaded overlap?', '即使 (2.5, 1) 落在公共区域内，为什么它不能用作灯笼方案？',
       [pair('The counts must be whole numbers.', '灯笼的盏数必须是整数。'), pair('The counts must be equal.', '两种灯笼的盏数必须相等。'),
         pair('Only points on the axes work.', '只有坐标轴上的点才可行。'), pair('Only the crossing of the lines works.', '只有两条线的交点才可行。')],

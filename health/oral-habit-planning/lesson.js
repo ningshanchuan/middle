@@ -402,7 +402,7 @@
     },
     {
       q: pair('On the trip, the sink is free after arrival. What makes both evening actions possible?', '出门那天，到达后才有空的洗手台。怎样安排，才能做完晚上的两项清洁？'),
-      options: [pair('Pack the supplies and use the new cue after arrival', '带齐工具，把清洁接在到达后的新提示上'), pair('Keep the dinner cue even without a sink', '没有洗手台也坚持晚饭后做'), pair('Use the new cue and leave the kit at home', '换时间点，但把护齿包留在家里')],
+      options: [pair('Pack the supplies, then brush and clean between teeth after changing into pajamas at the destination', '带齐工具，到达后换好睡衣再刷牙和清洁牙缝'), pair('Keep the dinner cue even without a sink', '没有洗手台也坚持晚饭后做'), pair('Use the new cue and leave the kit at home', '换时间点，但把护齿包留在家里')],
       explain: pair('An available place, a cue and the right tools make the routine possible in a new setting.', '有可用的地点、有提示、也有合适的工具，换个地方照样能做。')
     }
   ].map(item => ({...item, answer: 0}));

@@ -486,7 +486,7 @@
       options: [words('A radiocarbon measurement from that leaf', '对这片叶子做放射性碳测量'), words('The width of the nearest mineral band', '测量最近那道矿物层的宽度'),
         words('The count of layers between A and B alone', '只数 A 和 B 之间的年纹'), words('The color of a leaf found at a different depth', '看另一个深度发现的叶片颜色')],
       answer: 0,
-      explain: words('The measurement estimates the leaf’s age and can anchor the layer where it was buried. Counting gives a time interval.', '叶片测年可估算它所在泥层的年代。数年纹得到的是两层相隔的时间。')
+      explain: words('Dating the leaf gives an estimate of the age of the layer it came from. Counting varves tells you how many years separate two layers.', '测出叶片的大致年代，就能估算它所在泥层的年代。数年纹能知道两层相隔多少年。')
     },
     {
       q: words('The pale Kikai band is much wider than nearby stripes. What can account for it?', '鬼界火山灰层比附近的细纹宽得多。它是怎么形成的？'),
@@ -507,7 +507,7 @@
       options: [words('How warm the lake was in every year', '湖水每年有多暖'), words('The exact date of the first layer', '第一层沉积的准确日期'),
         words('Which kind of tree left a nearby leaf', '附近那片叶子来自哪种树'), words('How many years the counted interval spans', '数过的这段泥层跨了多少年')],
       answer: 3,
-      explain: words('A count measures elapsed time. An age anchor lets scientists place that interval in a much longer history.', '计数可以得到时间间隔。有了确定年代的参照，才可以把这段间隔放到更长的时间线上。')
+      explain: words('Counting varves tells you how many years it took those layers to build up. Knowing the approximate age of one layer helps you estimate when that stretch of mud formed.', '数年纹能知道这段泥层积了多少年。知道其中一层的大致年代，就能估算这一段泥层是什么时候形成的。')
     }
   ];
 

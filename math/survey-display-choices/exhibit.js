@@ -60,9 +60,9 @@
       caption: pair('Compare bar heights from zero. The spaces separate different activities.', '从零起比较条形的高度。空隙隔开不同的活动。')
     },
     pie: {
-      title: pair('A share of the survey', '各项活动所占比例'), name: pair('Circle graph', '扇形统计图'), field: 'activity',
+      title: pair('Share of cards for each activity', '各项活动所占比例'), name: pair('Circle graph', '扇形统计图'), field: 'activity',
       axis: pair('The circle stands for all cards in the reporting period.', '整圆表示统计时段内的全部调查卡。'),
-      caption: pair('Follow the two spokes. Change the reporting period to see the selected wedge turn.', '看两条半径夹出的角。改变统计时段，看看选中的扇形怎样转动。')
+      caption: pair('Look at the angle between the two radii. Change the reporting period and see how that angle changes.', '看两条半径夹出的角。改变统计时段，看看选中扇形的圆心角怎样变化。')
     },
     hist: {
       title: pair('How long people stayed', '游览停留时长'), name: pair('Histogram', '频数分布直方图'), field: 'minutes',
@@ -595,7 +595,7 @@
       answer: 0, explain: pair('Each activity gets a bar with the same baseline. The heights differ by four cards.', '各项活动的条形从同一基线起画。两根条形的高度相差 4 张卡。')
     },
     {
-      q: pair('On Day 1, one of four cards is a trail card. How wide is its sector?', '第 1 天有 4 张卡，其中 1 张是徒步卡。徒步扇形的圆心角是多少？'),
+      q: pair('On Day 1, one of four cards is a trail card. What is the central angle of the trail sector?', '第 1 天有 4 张卡，其中 1 张是徒步卡。徒步扇形的圆心角是多少？'),
       options: [pair('90°', '90°'), pair('180°', '180°'), pair('15°', '15°'), pair('360°', '360°')],
       answer: 0, explain: pair('Use four Day 1 cards as the whole. One quarter of 360° is 90°.', '整体是第 1 天的 4 张卡。360° 的四分之一是 90°。')
     },
@@ -750,7 +750,7 @@
     });
 
     Lab.onLang(() => {
-      document.title = L(pair('One Survey, Four Ways to Show It · Genius Classroom', '同一份调查，四种统计图 · 天才课堂'));
+      document.title = L(pair('Four Graphs for a Park Survey · Genius Classroom', '公园调查的四种统计图 · 天才课堂'));
       $$('[data-survey-aria]').forEach(el => el.setAttribute('aria-label', L(words[el.dataset.surveyAria])));
       const photo = $('.survey-photo img');
       if (!photo.dataset.altEn) photo.dataset.altEn = photo.alt;

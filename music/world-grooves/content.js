@@ -4,7 +4,7 @@ const wgStops = [
     id: 'samba', color: '#ffbe8f', x: 38.0, y: 73.9, steps: 16, sub: 4, bpm: 100,
     place: wgText('Brazil', '巴西'), location: wgText('Rio de Janeiro, Brazil', '巴西 · 里约热内卢'),
     name: wgText('Samba', '桑巴'),
-    listen: wgText('Tap with the deep drum. Solo the small drum to hear the pattern winding around it.', '跟着低沉的大鼓打拍子。再独听小鼓穿插的节奏。'),
+    listen: wgText('Tap with the bass drum. Then listen to the small drum on its own and check which hits fall between the beats.', '跟着低音鼓打拍子。再单独听小鼓，找出落在两拍之间的鼓点。'),
     answer: wgText('The surdo anchors the pulse. In this loop, bass hits on 2 and 4 are stronger.', '苏尔多鼓稳住拍子。示范中，第二拍和第四拍的低音更响。'),
     layers: [
       [wgText('Surdo bass drum', '苏尔多低音鼓'), 'bass', [0, 4, 8, 12], [1, 3]],
@@ -32,7 +32,7 @@ const wgStops = [
     photo: ['An_Ghanaian_Ewe_Dancer.jpg', 'Prempy', 'CC0 1.0', 'publicdomain/zero/1.0'],
     caption: wgText('An Ewe dancer in Ghana.', '加纳的一位埃维族舞者。'),
     video: ['RlfR6qanaXM', wgText('Africana Fefeworwor Dance Ensemble · Agbadza', 'Africana Fefeworwor 舞团 · 阿格巴扎'), wgText('Africana Fefeworwor Dance Ensemble', 'Africana Fefeworwor 舞团')],
-    story: wgText('Agbadza is an Ewe music and dance tradition. A repeating bell part helps players stay together.', '阿格巴扎是埃维族的乐舞传统。反复响起的铃声帮大家合在一起。'),
+    story: wgText('Agbadza is an Ewe music and dance tradition. The players use the repeating bell pattern to keep time together.', '阿格巴扎是埃维族的乐舞传统。乐手跟着反复响起的铃声对齐节拍。'),
     cue: wgText('Follow the repeating bell while the other drum parts change.', '其他鼓声变化时，跟住循环的铃声。'),
     source: 'https://journal.iftawm.org/wp-content/uploads/2022/02/Locke_AAWM_Vol_3_1.pdf'
   },
@@ -94,7 +94,7 @@ const wgStops = [
     id: 'hiphop', color: '#c6baff', x: 24, y: 20, steps: 16, sub: 4, bpm: 88,
     place: wgText('New York', '纽约'), location: wgText('The Bronx, New York', '美国纽约 · 布朗克斯'),
     name: wgText('Hip-hop breakbeat', '嘻哈鼓段'),
-    listen: wgText('Count to four like you’re warming up for a dance. Clap on two and four.', '像跳舞热身那样数到四。在第二拍和第四拍拍手。'),
+    listen: wgText('Count four beats. Clap on beats two and four.', '数四拍，在第二拍和第四拍拍手。'),
     answer: wgText('The snare stresses beats two and four. That’s a backbeat.', '军鼓加重第二拍和第四拍，这叫反拍重音。'),
     layers: [
       [wgText('Kick drum', '底鼓'), 'bass', [0, 6, 8, 11]],
@@ -112,7 +112,7 @@ const wgStops = [
 
 const wgQuestions = [
   {
-    q: wgText('Your foot taps evenly as the drum plays a pattern. What are you following?', '鼓声有疏有密，脚却一直均匀地打拍子。脚跟着什么走？'),
+    q: wgText('Your foot taps evenly as the drum plays a pattern. What are you following?', '听到鼓声时，你用脚均匀地轻点地面。你跟着什么打拍子？'),
     options: [wgText('The beat', '稳定的拍子'), wgText('Every drum hit', '每一次击鼓'), wgText('The loudest sound', '最响的声音')],
     answer: 0, explain: wgText('The beat is the steady pulse. A rhythm can skip beats or fit sounds between them.', '拍子是稳定的脉动。节奏可以跳过某些拍，也可以在两拍之间加声音。')
   },
@@ -149,6 +149,6 @@ const wgQuestions = [
   {
     q: wgText('You borrow an idea from Agbadza for a beat. How could you credit it?', '你从阿格巴扎借了一个点子来编节奏。怎样注明来源比较合适？'),
     options: [wgText('Name the Ewe tradition and the musicians you heard.', '写出埃维族乐舞传统和你听过的演奏者。'), wgText('Call it “the rhythm of Africa.”', '叫它“非洲的节奏”。'), wgText('Say a computer invented the tradition.', '说这个传统是电脑发明的。')],
-    answer: 0, explain: wgText('Name the tradition and the players. It shows respect for the people who keep it alive.', '说出乐舞传统和演奏者的名字，就是在尊重传承这些音乐的人。')
+    answer: 0, explain: wgText('Name Agbadza as an Ewe tradition and credit the musicians whose performance you heard.', '注明阿格巴扎是埃维族的乐舞传统，并写出你听过的那场演出的乐手姓名。')
   }
 ];

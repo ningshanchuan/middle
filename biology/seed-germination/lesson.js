@@ -549,7 +549,7 @@
       ['B reached a higher fraction by day 7.', 'B 盘第 7 天的萌发率更高。'],
       ['The two trays must have started sprouting on the same day.', '两盘一定在同一天开始萌发。']
     ], 'First appearance measures timing. The fraction at the end measures how many sprouted by that date.', '首次萌发的日期反映开始时间。最后一次计算的萌发率反映截至当天萌发的比例。'),
-    quizItem('A seed is alive. It has water and oxygen and is at a suitable temperature. Why might it still wait?', '一粒活种子有水和氧气，温度也适宜。为什么它可能还没萌发？', [
+    quizItem('A seed is alive. It has water and oxygen and is at a suitable temperature. Why might it still not sprout?', '一粒活种子有水和氧气，温度也适宜。为什么它可能还没萌发？', [
       ['It may still be dormant.', '它可能还在休眠。'],
       ['Viable seeds have no embryo.', '有活力的种子没有胚。'],
       ['All seeds must grow leaves before their roots.', '所有种子都先长叶，再长根。']
@@ -570,7 +570,7 @@
     drawPeel();
     drawTray();
     drawCycle();
-    document.title = Lab.L(words('The First Days of a Seed', '种子的第一周：从吸水到萌发')) + ' · ' + Lab.L(Lab.UI.home);
+    document.title = Lab.L(words('The First Week of Germination', '种子萌发的第一周')) + ' · ' + Lab.L(Lab.UI.home);
     const voice = $('.lab-voice');
     if (voice) voice.title = voice.ariaLabel = Lab.L(words('Read-aloud settings', '朗读设置'));
   }

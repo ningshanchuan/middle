@@ -120,7 +120,7 @@
       dates: bilingual('Sep 2011 to Sep 2013', '2011 年 9 月至 2013 年 9 月'),
       mass: ['8.2', '0.62', '3.5'],
       note: bilingual('The study rounded the two-year estimates. Some totals differ slightly from the sum of the two years.',
-        '研究报告对数据做了取舍。有些两年合计值与把两年数值直接相加的结果略有出入。')
+        '研究报告对两年合计的估计值作了四舍五入。有些两年合计值与把两年数值直接相加的结果略有出入。')
     }
   ];
 
@@ -165,8 +165,8 @@
     {
       q: bilingual('Why does a sediment budget need a start and end date?', '泥沙收支为什么要写明起止日期？'),
       options: [bilingual('The amount moved or deposited can change with the time window.', '时段不同，搬运量和沉积量也会变。'), bilingual('A date tells you how large each grain is.', '日期能告诉我们每颗泥沙有多大。'), bilingual('Sediment moves the same amount each year.', '泥沙每年搬运的量都一样。')],
-      answer: 0, explain: bilingual('A short interval may capture a quiet season or a large pulse. Dates show which part of the river’s story the numbers cover.',
-        '短时段内，河水可能很平静，也可能突然搬走大量泥沙。日期说明数据包含了哪段过程。')
+      answer: 0, explain: bilingual('In a short interval, the river may carry little sediment or move a large amount all at once. The dates tell you which period the numbers cover.',
+        '短时间内，河流可能只搬运少量泥沙，也可能一下子搬走很多。起止日期说明这些数据覆盖哪个时段。')
     },
     {
       q: bilingual('The coastal estimate is 3.5 million tonnes. The study gives a range of 2.5 to 4.5 million tonnes. What does the range tell us?',

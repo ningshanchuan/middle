@@ -287,7 +287,7 @@
       explain:pair('A plan can reach the same target sooner. Earlier cuts lower the total released over time.', '方案达标的时间可能不同。越早减少排放，多年累计排放就会越少。') },
     { q:pair('Global solar costs fell. What helps estimate the cost of panels on a school roof?','全球光伏成本下降了。要估算学校屋顶装光伏的费用，还要查什么？'),
       options:[pair('The color of the panels','电池板的颜色'),pair('A single global percentage','一个全球降幅百分比'),pair('Local quotes for the school roof','这所学校屋顶工程的当地报价')],answer:2,
-      explain:pair('Local quotes include actual labor and materials. Global trends give context for the comparison.', '当地报价包含实际的人工费和材料费。全球趋势可以作为比较的背景。') }
+      explain:pair('Local quotes show what the school would pay for labor and materials. The global figures summarize how the cost of solar power changed around the world.', '当地报价列出这所学校需要付的人工费和材料费。全球数据反映的是各地光伏发电成本的总体变化。') }
   ];
 
   const artCanvases = ['cityArt','heatArt','solarArt','windArt'].map(id => document.getElementById(id));

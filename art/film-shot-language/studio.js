@@ -15,7 +15,7 @@
       heading: pair('Medium shot · level angle', '中景 · 平拍'),
       caption: pair('Mira holds a watering can and looks up toward the right edge of the frame.', '米拉拿着浇水壶，抬头望向画面右侧的上方。'),
       outside: pair('The pinwheel and open vent are outside this frame.', '风车和打开的通风窗都在画外。'),
-      purpose: pair('Her gaze raises a question. What is she looking at?', '她的目光引出了一个问题：她在看什么？')
+      purpose: pair('Viewers can see Mira looking off-screen and may wonder what she sees.', '观众看得出米拉在朝画外看，可能会想知道她在看什么。')
     },
     {
       name: pair('Close-up', '特写'),
@@ -23,7 +23,7 @@
       heading: pair('Close-up · low angle, Mira’s view', '特写 · 仰拍，米拉的主观视点'),
       caption: pair('From Mira’s position, we look up at the paper pinwheel. Curved lines suggest its spin and the ribbon’s movement.', '从米拉的视点向上看，纸风车就在眼前。弧线表现出风车的转动和丝带的飘动。'),
       outside: pair('Mira and most of the greenhouse are outside this frame.', '米拉和温室的大部分空间都在画外。'),
-      purpose: pair('Cut here right after Mira looks up to reveal what she sees.', '在米拉抬头之后接上这个镜头，就能揭晓她看见了什么。')
+      purpose: pair('Put the pinwheel close-up right after Mira looks up to show what she sees.', '把风车特写接在米拉抬头的镜头后，观众就能看出她在看风车。')
     }
   ];
 

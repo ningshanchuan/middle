@@ -20,7 +20,7 @@
     video: o('Collecting water data for the U.S. (English)', '美国地质调查局怎样采集水文数据（英语）'),
     curriculum: o('PEP Grade 8 · Data analysis', '人教版八年级下册 · 数据的分析'),
     title: o('Keep Each Before With Its After', '把每一组的前后数据连起来'),
-    description: o('Follow six water levels, swap their matches, and see what the averages hide.', '追踪六个蓄水池的水位，打乱配对，看看平均数背后藏着什么。'),
+    description: o('Compare water levels before and after in six basins. Shuffle the pairs and check the individual changes and their mean.', '比较六个池子的前后水位。打乱配对，看看各池的变化量和平均变化量。'),
     speechFailed: o('Audio is unavailable. The readings are shown above.', '暂时无法播放语音。上方可以查看读数。')
   };
   const quiz = [

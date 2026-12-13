@@ -32,7 +32,7 @@
     cleared: pair('Pins cleared.', '已清除标记。'),
     noPins: pair('No years pinned yet.', '还没有标记年份。'),
     star: pair('★ Early, middle, and late years pinned.', '★ 已标记早期、中期和晚期各一个年份。'),
-    flowers: pair('Broadleaf lupines form purple islands on volcanic ground at Mount St. Helens.', '在圣海伦斯火山，阔叶羽扇豆在火山碎屑上开出一簇簇紫花。'),
+    flowers: pair('Broadleaf lupines with purple flowers grow in patches on the volcanic deposits at Mount St. Helens.', '在圣海伦斯火山，阔叶羽扇豆在火山碎屑上开出一簇簇紫花。'),
     pumice: pair('Volcanic deposits covered the Pumice Plain in summer 1980. The flower photo shows a different view.', '1980 年夏天，火山碎屑覆盖了浮石平原。花丛照片的取景位置不同。')
   };
   const dates = [

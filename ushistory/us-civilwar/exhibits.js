@@ -51,7 +51,7 @@ const amendments = [
   {
     number: 13, year: 1865, name: o('Freedom', '自由'),
     rule: o('The 13th Amendment abolished slavery nationwide, except as punishment for a crime.', '第十三条修正案在全国废除奴隶制，但保留了对犯罪的惩罚这一例外。'),
-    example: o('Imagine a family once enslaved in Kentucky. The wartime proclamation had exempted Kentucky. After ratification in December 1865, the family was legally free.', '设想肯塔基州一个曾被奴役的家庭。战时宣言不适用于肯塔基州。1865年12月修正案获批准后，这家人在法律上获得自由。')
+    example: o('Take a Kentucky family that was enslaved during the war. The wartime proclamation had exempted Kentucky. When the states ratified the amendment in December 1865, the family became legally free.', '以肯塔基州一个在战争期间受奴役的家庭为例。战时宣言不适用于肯塔基州。1865年12月各州批准修正案后，这家人在法律上获得自由。')
   },
   {
     number: 14, year: 1868, name: o('Citizenship', '公民身份'),
@@ -183,7 +183,7 @@ Lab.onLang(labelSortControls);
 
 LabPhotos.render('#gallery', PHOTOS, {
   title:o('The Civil War in photographs and documents', '从照片和文件看南北战争'),
-  sub:o('Open a photograph to look closer, or choose a video to follow its story.', '打开照片仔细看，也可以选择一段视频了解来龙去脉。')
+  sub:o('Click a photograph to enlarge it, or choose a video to watch.', '点按照片可放大，也可以选择一段视频观看。')
 });
 const gallery = Lab.$('#gallery');
 function prepareGallery() {

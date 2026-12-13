@@ -625,7 +625,7 @@
       explain: words('Change just one variable. Keep the same magnets and hold their pole orientations fixed.', '只改变一个因素。用原来的两块磁体，并保持磁极朝向不变。')
     },
     {
-      q: words('The magnet centers are 20 cm apart. The gap between their ends is 18 cm. What distance belongs on this plot?', '两块磁体的中心相距 20 厘米，端面之间的空隙是 18 厘米。应该在图上记录哪个距离？'),
+      q: words('The magnet centers are 20 cm apart. The gap between their ends is 18 cm. Which distance should you plot?', '两块磁体的中心相距 20 厘米，端面之间的空隙是 18 厘米。应该在图上记录哪个距离？'),
       options: [words('20 cm', '20 厘米'), words('18 cm', '18 厘米'), words('2 cm', '2 厘米')],
       answer: 0,
       explain: words('This plot always measures from the center of the source to the center of the probe.', '这张图统一使用左侧物体中心到探头中心的距离。')
@@ -637,10 +637,10 @@
       explain: words('Each curve uses its own 10 cm force as 100%. The raw readings differ greatly.', '每条曲线都把自己的 10 厘米读数设为 100%。原始力值相差很大。')
     },
     {
-      q: words('At 20 cm, the magnet model reads 6.25%. Electric force reads 25%. Which claim fits?', '在 20 厘米处，磁力模型显示 6.25%，静电力显示 25%。哪条结论有读数支持？'),
+      q: words('At 20 cm, the magnet model reads 6.25%. Electric force reads 25%. Which conclusion do the readings support?', '在 20 厘米处，磁力模型显示 6.25%，静电力显示 25%。哪条结论有读数支持？'),
       options: [words('In these setups, magnetic force lost a larger share of its starting value.', '在这两组装置中，磁力减少的比例更大。'), words('The magnetic force reached zero.', '磁力已经降到了零。'), words('Every magnet has exactly this curve at any distance.', '任何磁体在任何距离都遵循这条曲线。')],
       answer: 0,
-      explain: words('The magnet model kept one sixteenth of its starting force. The electric model kept one quarter.', '磁力模型剩下起始值的十六分之一，静电力模型剩下四分之一。')
+      explain: words('In the models, magnetic force fell to one sixteenth of its starting value. Electric force fell to one quarter.', '模型里的磁力降到起始值的十六分之一，静电力降到四分之一。')
     },
     {
       q: words('You flip only the probe magnet. What happens to the force arrow and the map of the fixed magnet’s field?', '只翻转探头磁体。受力箭头和左侧磁体的磁场图分别怎样变化？'),

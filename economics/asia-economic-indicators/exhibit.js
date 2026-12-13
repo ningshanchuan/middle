@@ -444,7 +444,7 @@
 
   const quiz = [
     {
-      q: pair('A workshop trains its workers to sew straight seams. What grows?', '工坊培训工人缝直线。增加了哪种资本？'),
+      q: pair('A workshop trains its workers to sew straight seams. Which type of capital increases?', '工坊培训工人缝直线。增加了哪种资本？'),
       options: [pair('Human capital', '人力资本'), pair('Capital goods', '资本品'), pair('The population', '人口'), pair('The stock of unsold bags', '待售布袋的库存')],
       explain: pair('Training builds skills. Those skills are part of human capital.', '培训提高了工人的技能。技能属于人力资本。')
     },
@@ -504,8 +504,8 @@
         pair('A chart that connects every missing point', '一张把所有缺失点都连起来的图'),
         pair('The same two lines printed at a larger size', '把原来的两条曲线放大打印'),
         pair('A list of population totals with no dates', '一份没有年份的人口总数列表')],
-      explain: pair('The lines show a pattern. Evidence about timing, skills and other changes helps researchers test a cause.',
-        '曲线显示了变化的规律。先后顺序、技能和其他变化的资料，有助于研究这种变化的原因。')
+      explain: pair('The lines show when enrollment and output rose. Evidence about timing, skills and other changes can help test whether schooling raised output.',
+        '曲线显示了入学率和产出何时上升。要判断上学是否提高了产出，还可以查各项变化的先后、学生学到的技能和其他因素。')
     }
   ].map(q => ({ ...q, answer: 0 }));
 

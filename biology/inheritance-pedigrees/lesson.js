@@ -296,7 +296,7 @@
       ['Each parent passed on s and showed a spiral. In this model, both must be carriers with Ss.', '双亲都表现为圆纹，又各传下一个 s。因此，在这个模型中，它们都是 Ss 携带者。']),
     q('Dew has a spiral shell. Before generation III appears, what does the evidence tell you about Dew?', '露珠有圆纹壳。在揭开第三代之前，关于露珠能推断出什么？',
       [['Dew could be SS or Ss.', '露珠可能是 SS，也可能是 Ss。'], ['Dew must be Ss.', '露珠一定是 Ss。'], ['Dew must be SS.', '露珠一定是 SS。'], ['Dew could be ss.', '露珠可能是 ss。']],
-      ['A spiral can come from SS or Ss. The star-shell offspring in generation III supplies the missing clue.', 'SS 和 Ss 都能表现为圆纹。第三代的星纹后代提供了进一步推断的线索。']),
+      ['A spiral can come from SS or Ss. The star-shell offspring in generation III shows that Dew passed on an s, so Dew is Ss.', 'SS 和 Ss 都能表现为圆纹。第三代出现星纹，说明露珠传下了一个 s，所以它是 Ss。']),
     q('For Ss × Ss, what is the chance that one hatchling shows a star?', 'Ss × Ss 的后代中，每只出现星纹的概率是多少？',
       [['25%', '25%'], ['50%', '50%'], ['75%', '75%'], ['100%', '100%']],
       ['Only one of the four equally likely combinations is ss. That gives a 1 in 4 chance.', '四种同样可能的组合中，只有一种是 ss。因此，星纹出现的概率是四分之一。']),

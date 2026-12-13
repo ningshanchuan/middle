@@ -6,7 +6,7 @@
   const words = {
     puppet: pair('Puppet skeleton', '木偶骨架'),
     danceSkeleton: pair('Dance skeleton', '舞蹈骨架'),
-    danceCaption: pair('Drag a ring to take over. Switch dancers to keep the same moves.', '拖动圆环，接过舞台。再换个角色，动作还是一样。'),
+    danceCaption: pair('Drag a ring to move the puppet. Switch characters to see the same dance.', '拖动圆环可以移动木偶。换个角色，看看它怎样跳同一支舞。'),
     sampleStart: pair('Try the timeline to hold a single pose.', '试着拖动时间轴，停在一个姿势上。'),
     pause: pair('Pause dance', '暂停舞蹈'),
     resume: pair('Resume dance', '继续跳舞'),

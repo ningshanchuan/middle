@@ -422,7 +422,7 @@
     { label: o('Beijing 2008', '北京 2008'), account: o('Committee’s Olympic account · 2009 audit', '组委会奥运会部分 · 2009 年审计'),
       figure: o('Expected: CN¥20.5 billion in · CN¥19.34 billion out', '预计收入约 205 亿元 · 支出约 193.4 亿元'),
       context: o('The audit also tracked building projects. Competition and training venues accounted for about 19.5 billion yuan in investment.', '审计也跟踪了建设项目。比赛和训练场馆项目总投资约 195 亿元。'),
-      legacy: o('The Water Cube hosted swimming. Its later conversion let Beijing stage an entirely different sport indoors.', '水立方最初承办游泳。改造后，同一屋顶下也能举办冰壶比赛。'),
+      legacy: o('The Water Cube first hosted swimming. After its conversion, Beijing could hold indoor curling events there.', '水立方最初举办游泳比赛。改造后，北京可以在这座室内场馆举办冰壶比赛。'),
       source: o('China’s 2009 audit summary', '中国 2009 年审计结果公告'), url: 'https://www.ciia.com.cn/home/download/cndetail.html?id=64375' },
     { label: o('Beijing 2022', '北京 2022'), account: o('Winter Olympics and Paralympics committee · 2023 audit', '冬奥会和冬残奥会组委会决算 · 2023 年审计'),
       figure: o('CN¥15.39 billion in · CN¥15.04 billion out', '收入 153.9 亿元 · 支出 150.4 亿元'),

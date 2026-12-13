@@ -17,8 +17,8 @@
   const ui = {
     lens: w('Hand lens', '手持放大镜'),
     trays: w('Specimens', '标本选择'),
-    title: w('From Spores to Seeds', '从孢子到种子：比较植物的类群'),
-    description: w('Watch fern spores launch, examine real specimens and explore a plant identification key.', '观察蕨类弹射孢子，细看真实标本，探索植物检索表。'),
+    title: w('Comparing Plant Groups', '比较植物的类群'),
+    description: w('Watch fern spores launch. Use features you can see on the specimens to identify plant groups.', '观察蕨怎样弹射孢子，再根据标本上能看到的特征辨认植物类群。'),
     pin: w('＋ Save this clue', '＋ 收藏这条线索'),
     pinned: w('Clue saved.', '已收藏这条线索。'),
     unpinned: w('Clue removed.', '已移除这条线索。'),

@@ -17,7 +17,7 @@
       options: [pair('Change the power weight.', '改变力度的权重。'), pair('Turn up the power on some shots.', '只把部分射击的力度调高。'),
         pair('Change the bias.', '改变偏置。')],
       answer: 2,
-      explain: pair('A bias adds the same number every time. A weight multiplies a clue’s value.', '偏置每次都加同一个数。权重则要乘上那条线索的数值。')
+      explain: pair('A bias adds a fixed number to the total. A weight multiplies an input.', '偏置给总分加上一个固定的数。权重乘在输入值上。')
     }, {
       q: pair('Diamonds sit inside a ring of dots. What can help the network separate them?', '菱形被一圈圆点围住。怎样能帮助网络把两类分开？'),
       options: [pair('Draw the same straight border twice.', '把同一条直线边界画两遍。'),

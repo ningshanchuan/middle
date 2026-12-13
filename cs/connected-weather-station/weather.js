@@ -581,7 +581,7 @@
       pair('What was measured, the site, the date and time zone, the units and data quality warnings', '测量项目、测点、日期和时区、单位及数据质量提示'),
       pair('Only the biggest number', '只保留最大的数字'),
       pair('Only the line color', '只保留折线颜色'),
-    ], 0, pair('Labels give readings meaning. Warnings let visitors see where a measurement is missing or needs checking.', '标签说明读数的含义，提示能让访客看出哪里缺测、哪里的读数需要核查。')),
+    ], 0, pair('Labels show what was measured. Data quality warnings mark missing readings and readings that need checking.', '标签说明测的是什么。数据质量提示标出缺测和待核查的读数。')),
   ];
 
   function collectReading() {

@@ -493,7 +493,7 @@
       explain: pair("The evidence is about a specific disease and the conditions tested.", "证据只支持试验条件下对这一种病害的结论。")
     },
     {
-      q: pair("Why is using an edited embryo to start a pregnancy especially sensitive?", "为什么用编辑过的胚胎开始妊娠尤其需要慎重？"),
+      q: pair("What could happen in later generations if an edited embryo is used to start a pregnancy?", "用编辑过的胚胎开始妊娠，可能对后代产生什么影响？"),
       options: [pair("The edit could reach future generations", "编辑造成的改变可能传给后代"), pair("The edit always vanishes at birth", "编辑造成的改变一定会在出生时消失"), pair("The edit only affects an adult’s blood cells", "这种编辑只影响成年人的血细胞")],
       answer: 0,
       explain: pair("An embryo edit may be inherited. Future generations cannot agree to the change in advance.", "胚胎编辑造成的变化可能遗传给后代，而后代无法事先同意。")

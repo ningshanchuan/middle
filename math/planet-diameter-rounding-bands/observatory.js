@@ -267,7 +267,7 @@
 
   $('#ratioReset').onclick=()=>{state.giant='u';state.earth=true;drawRatio();};
   Lab.onLang(()=>{
-    if(!Lab.topic)document.title=L(pair('When Rounded Planet Sizes Tie · Genius Classroom','行星直径与近似数 · 天才课堂'));
+    if(!Lab.topic)document.title=L(pair('How do we round planet diameters? · Genius Classroom','行星直径怎样舍入？ · 天才课堂'));
     for(const link of all('.lab-nav .home,.lab-nav .crumb a')){
       const label=link.querySelector('span');
       if(label)link.setAttribute('aria-label',label.textContent);

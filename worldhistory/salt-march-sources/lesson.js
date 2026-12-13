@@ -18,7 +18,7 @@
     {
       date: copy('March 1930 · On the road', '1930年3月 · 进军途中'), progress: 0.48,
       title: copy('On foot through Gujarat', '徒步穿过古吉拉特'),
-      detail: copy('The group walks through villages. Gandhi speaks at stops along the way. The photograph shows a moment from March. Its exact date and place are unknown.', '队伍走过一个个村庄。甘地沿途停下来向人群讲话。照片拍于3月，具体日期和地点不详。')
+      detail: copy('The group walks through villages. Gandhi speaks at stops along the way. The photograph was taken in March. Its exact date and place are unknown.', '队伍走过一个个村庄。甘地沿途停下来向人群讲话。照片拍于3月，具体日期和地点不详。')
     },
     {
       date: copy('April 1, 1930', '1930年4月1日'),

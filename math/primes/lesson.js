@@ -851,7 +851,7 @@
       words('7 has only two positive factors. 49 has another factor because 7 × 7 = 49.', '7 只有两个正因数。49 还有因数 7，因为 7×7＝49。')
     ),
     question(
-      words('Two trees for 36 start with 4 × 9 and 6 × 6. What matches?', '分解 36，一棵树先拆成 4×9，另一棵先拆成 6×6。最后什么相同？'),
+      words('Two trees for 36 start with 4 × 9 and 6 × 6. What do the two trees have in common at the end?', '分解 36，一棵树先拆成 4×9，另一棵先拆成 6×6。两棵树拆到最后，什么相同？'),
       [words('The first pair', '第一对因数'), words('The prime leaves: 2, 2, 3, 3', '质数叶子：2、2、3、3'), words('Only the number of branches', '只有树枝数'), words('The leaves: 4 and 9', '叶子是 4 和 9')], 1,
       words('Different branches lead to the same prime factors, including the same repeats.', '拆法可以不同，但每个质因数出现的次数都一样。')
     ),

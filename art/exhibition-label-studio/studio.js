@@ -88,7 +88,7 @@
   const layers = {
     identity: { title: pair('Object facts', '展品信息'), note: pair('A collection record lists facts such as date, place, and material. Facts that identify the object are called metadata.', '馆藏记录列出年代、地点和材质等信息。这些用来识别展品的资料也叫元数据。') },
     evidence: { title: pair('Visible detail', '可见细节'), note: pair('A visitor can trace the same curve in the photo. A detail the eye can check is visual evidence.', '观众可以在照片里找到同一条弧线。能亲眼核对的细节，就是视觉证据。') },
-    idea: { title: pair('Theme link', '呼应主题'), note: pair('This line links a usable part to the pot’s animal shape. It would fit an exhibition about playful shapes.', '这句话把实用的部件与动物造型联系起来，适合放进以有趣造型为主题的展览。') }
+    idea: { title: pair('Theme link', '呼应主题'), note: pair('This line points out that the spout for pouring is shaped like a camel’s head and neck. That detail fits an exhibition about playful teapot shapes.', '这句话指出，倒茶用的壶嘴做成了骆驼头和脖子的形状。展览如果介绍茶壶的有趣造型，可以用这个细节。') }
   };
   const lotus = {
     body: { title: pair('Body and spout', '壶身和壶嘴'), note: pair('Picture a thick section of lotus root. Its tapered end forms a pointed spout.', '想象一截粗粗的莲藕。一端逐渐收尖，成了壶嘴。') },
@@ -603,7 +603,7 @@
       1, pair('The label names the object and directs attention to its own visible feature.', '这块展签写明名称，还指出了这件展品独有的可见特点。')),
     q(pair('The large print is easier to read, but the caption now fills the whole card. What can you try?', '大字号更容易读，但文案把整块展签挤满了。可以怎样改？'),
       [pair('Keep the larger type and cut repeated words.', '保留大字号，删去重复的文字。'), pair('Add another paragraph in smaller print.', '再用小字加一段。'), pair('Make the text and the card the same shade.', '把文字与展签底色调成同一色调。')],
-      0, pair('A short caption leaves room for comfortable type and enough space between lines.', '短文案能为空间留余量，使字号和行距更舒适。'))
+      0, pair('A shorter caption leaves room for larger type and space between lines.', '文案短一些，就有空间用大字号，也能在行与行之间留些空隙。'))
   ];
 
   function bilingualRows(values) {

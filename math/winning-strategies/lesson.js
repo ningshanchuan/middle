@@ -635,7 +635,7 @@
       q: pair('Both players make their best moves on an empty tic-tac-toe board. What happens?', '井字棋从空棋盘开始，双方每一步都走得最好。结果如何？'),
       options: [pair('A draw', '平局'), pair('X wins', 'X赢'), pair('O wins', 'O赢')],
       answer: 0,
-      explain: pair('The game tree shows a way for each player to avoid losing.', '沿着博弈树倒推，能找到让双方各自避免输棋的策略。')
+      explain: pair('Work backward through the game tree to find a way for each player to avoid losing.', '沿着博弈树倒推，能找到让双方各自避免输棋的策略。')
     }, {
       q: pair('You cut the cake and your friend chooses. How can you guarantee yourself half the value?', '你切蛋糕，朋友先选。你怎样保证自己拿到至少一半的价值？'),
       options: [pair('Make both pieces the same width.', '把两块切得一样宽。'), pair('Make both pieces worth the same to you.', '把两块切得在你眼里一样值。'), pair('Put all your favorite topping on one piece.', '把你最喜欢的配料都留在一块上。')],

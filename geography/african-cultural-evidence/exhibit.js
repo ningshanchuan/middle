@@ -163,7 +163,7 @@
     },
     door: {
       mark: '▥', place: 'east', label: t('Carved doorway', '雕花门'), source: sources.door,
-      title: t('Doorway · Carving at eye level and above', '雕花门：从门框到门楣'),
+      title: t('Doorway · Carved frame and lintel', '雕花门：门框和门楣上的雕花'),
       fact: t('The photo shows a carved frame around an opening in Lamu. UNESCO describes carved wooden doors in Swahili houses there.', '照片拍下了拉穆一处雕花门框。联合国教科文组织的记录也提到，当地斯瓦希里民居常有木雕门。'),
       limit: t('One doorway gives a close view of a building detail. Identifying its carver would take another record.', '一张照片能让我们看清一处建筑细节。要知道是谁雕刻的，还得查别的资料。'),
       views: {
@@ -185,9 +185,9 @@
     },
     speech: {
       mark: '≈', place: 'east', label: t('Kiswahili', '斯瓦希里语'), source: sources.language,
-      title: t('Kiswahili · A language that travels', '斯瓦希里语：在沿海交流中传播的语言'),
+      title: t('Kiswahili spread through contact along the coast', '斯瓦希里语：在沿海交流中传播的语言'),
       fact: t('Kiswahili is spoken across East Africa. It belongs to the Bantu family, a group of related languages. In Lamu, a local form is called Kiamu.', '东非多地使用斯瓦希里语。它属于班图语族，也就是一组有共同来源的语言。拉穆的地方话叫基阿穆话。'),
-      limit: t('Many people speak Kiswahili. The language someone uses leaves their ethnic identity and religion open.', '许多人都说斯瓦希里语。一个人用这门语言，不能由此确定其族群或宗教。'),
+      limit: t('Many people speak Kiswahili. Hearing someone use it gives too little information to tell their ethnic group or religion.', '许多人都说斯瓦希里语。单凭一个人说斯瓦希里语，无法判断其族群或宗教。'),
       views: {
         community: t('Swahili can name a coastal culture. Speakers of Kiswahili also belong to many other communities.', '“斯瓦希里”也指一种沿海文化。斯瓦希里语的使用者还来自许多其他族群。'),
         language: t('Long contact through trade brought words from languages such as Arabic into Kiswahili.', '长期的贸易往来让阿拉伯语等语言的一些词汇进入了斯瓦希里语。'),
@@ -196,7 +196,7 @@
     },
     interviews: {
       mark: '▧', place: 'ghana', label: t('Survey answers', '访谈回答'), source: sources.survey,
-      title: t('Interviews · Several answers within one group', '访谈：同一族群里的多种回答'),
+      title: t('Interviews · Religious affiliations among Akan respondents', '访谈：阿肯受访者的宗教归属'),
       fact: t('In a 2022 survey in Ghana, Akan respondents reported Christianity, Islam, traditional religions and no religion.', '加纳 2022 年的一份调查中，认同阿肯身份的受访者报告了基督教、伊斯兰教、传统宗教和无宗教信仰等回答。'),
       limit: t('These are survey responses from across Ghana. They do not give the religious profile of Kumasi or the Asante alone.', '这些回答来自加纳各地。它们不能单独说明库马西居民或阿散蒂人的宗教构成。'),
       views: {
@@ -207,7 +207,7 @@
     },
     maulidi: {
       mark: '◈', place: 'east', label: t('Maulidi festival', '圣纪节'), source: sources.festival,
-      title: t('Maulidi · A gathering named in a record', '圣纪节：遗产记录中的宗教集会'),
+      title: t('Maulidi · A Muslim festival in Lamu', '圣纪节：拉穆的穆斯林节庆'),
       fact: t('Lamu Museum describes Maulidi, a Muslim festival commemorating the birth of the Prophet Muhammad.', '拉穆博物馆介绍了圣纪节。参加节庆的人纪念先知穆罕默德诞辰。'),
       limit: t('A named festival documents a practice in Lamu. Its description cannot tell us every resident’s affiliation.', '有名字的节庆可以证明拉穆有这项宗教活动，但活动记录不能说明每位居民的宗教归属。'),
       views: {
@@ -482,14 +482,14 @@
     },
     trade: {
       badge: t('Indian Ocean trade', '印度洋贸易'),
-      title: t('Beyond the lane · An ocean of connections', '走出小巷：跨越印度洋的往来'),
+      title: t('Lamu’s Indian Ocean trade', '拉穆的印度洋贸易'),
       fact: t('Lamu grew as a trading port. Its heritage record traces connections to Arabia and India across the Indian Ocean.', '拉穆发展成为贸易港。遗产记录写到，它与印度洋彼岸的阿拉伯半岛和印度有往来。'),
       limit: t('UNESCO identifies influences from several places across the town. This lane alone cannot tell us where a style began.', '联合国教科文组织记录了多地风格对拉穆建筑的影响。只看这一条巷子，无法判断各个样式出自哪里。'),
       source: sources.lamu
     },
     festival: {
       badge: t('Maulidi · From a written record', '圣纪节 · 见文字记录'),
-      title: t('Beyond the photograph · A named festival', '照片之外：有记载的宗教节庆'),
+      title: t('Maulidi in Lamu’s written records', '文字记录中的拉穆圣纪节'),
       fact: t('The heritage record links Lamu’s Muslim gatherings to the scholar Habib Swaleh in the 1800s.', '遗产记录提到，十九世纪的学者哈比卜·斯瓦莱赫与拉穆的穆斯林宗教集会有关。'),
       limit: t('Lamu Museum describes Maulidi, a festival commemorating the birth of the Prophet Muhammad. The street photo shows an everyday scene.', '拉穆博物馆介绍了纪念先知穆罕默德诞辰的圣纪节。小巷照片拍到的是日常场景。'),
       source: sources.history
@@ -533,7 +533,7 @@
     }, {
       q: t('What can you tell from hearing someone speak Kiswahili?', '听到一个人说斯瓦希里语，可以得出什么结论？'),
       options: [t('They are using a language spoken by people from many backgrounds', '这个人在使用一门许多不同背景的人都会说的语言'), t('They must be from Lamu', '这个人一定来自拉穆'), t('They must belong to one particular ethnic group', '这个人一定属于某个特定族群'), t('You now know their religious affiliation', '现在已经知道这个人的宗教归属')],
-      answer: 0, explain: t('Kiswahili travels across communities. A common language can connect people with different identities.', '斯瓦希里语在许多社区中使用。身份不同的人可以用同一门语言交流。')
+      answer: 0, explain: t('People from many communities speak Kiswahili. People with different identities can use it to talk to one another.', '斯瓦希里语在许多社区中使用。身份不同的人可以用同一门语言交流。')
     }, {
       q: t('Which source ties a named religious practice to Lamu?', '哪项资料把有名称的宗教活动与拉穆联系起来？'),
       options: [t('The Met’s label for the cloth', '大都会艺术博物馆的肯特布展签'), t('The heritage record describing the Maulidi festival', '记载圣纪节的遗产资料'), t('The map pin for Kumasi', '标出库马西的地图图钉'), t('The photo of a narrow street by itself', '仅有一张小巷照片')],
@@ -545,7 +545,7 @@
     }, {
       q: t('Which claim do the 2022 Akan interviews support?', '2022 年的阿肯受访者记录支持哪项结论？'),
       options: [t('All respondents lived in Kumasi', '所有受访者都住在库马西'), t('They describe the exact proportions for all Asante people', '这些回答给出了全体阿散蒂人的准确比例'), t('The survey measured how often they attended festivals', '调查统计了他们参加节庆的频率'), t('These 2022 interview records contain several religious affiliations', '这些 2022 年的访谈记录包含多种宗教归属')],
-      answer: 3, explain: t('The finding applies to these records. A city or a narrower group would need its own evidence.', '这个结论适用于这批访谈记录。要了解某座城市或某个更具体的族群，需要对应的证据。')
+      answer: 3, explain: t('These interviews describe the people surveyed. To learn about a city or a smaller group, look for data on its residents or members.', '这批访谈说明的是受访者的情况。要了解某座城市或更具体的族群，要查该地居民或该族群成员的数据。')
     }
   ];
 

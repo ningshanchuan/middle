@@ -453,8 +453,8 @@
     [text('Level 1','1 级'),text('The person drives. One control gets help.', '人负责开车，系统辅助一项操作。'),text('Example: adaptive cruise control.', '例子：自适应巡航。'),text('It can manage speed. The driver still steers and watches the road.', '系统可以控速，驾驶员仍要转向并观察路况。')],
     [text('Level 2','2 级'),text('The person keeps watch and stays in charge.', '驾驶员持续观察，始终负责驾驶。'),text('Example: lane centering plus adaptive cruise control.', '例子：车道居中加自适应巡航。'),text('The system can steer and manage speed together. The driver must keep paying attention.', '系统可以同时转向和控速。驾驶员必须一直保持注意。')],
     [text('Level 3','3 级'),text('The system drives. The driver must be ready to take over.', '系统开车。驾驶员要随时准备接管。'),text('Example: Germany’s DRIVE PILOT works on approved roads under specific conditions.', '例子：德国的 DRIVE PILOT 在获准道路上满足特定条件时可用。'),text('Take over when asked or if the system clearly fails.', '系统发出请求或明显发生故障时，驾驶员需要接管。')],
-    [text('Level 4','4 级'),text('The system drives within set limits.', '系统在规定范围和条件内驾驶。'),text('Example: Waymo robotaxis within their operating zones and conditions.', '例子：在指定区域和条件下运行的 Waymo 无人驾驶出租车。'),text('Riders can stay passengers. The system can bring the car to a stop when needed.', '乘客无需接管。需要时，系统可以让车停下来。')],
-    [text('Level 5','5 级'),text('The system would drive wherever a person could drive.', '凡是人能开车的地方，系统都能开。'),text('Imagine one system that handles busy city streets and remote roads.', '想象同一套系统既能走繁忙的市区街道，也能走偏远的道路。'),text('It would cover all road conditions a human driver could handle.', '它要能应对人类驾驶员能处理的各种路况。')]
+    [text('Level 4','4 级'),text('The system drives within set limits.', '系统在规定范围和条件内驾驶。'),text('Example: Waymo robotaxis within their operating zones and conditions.', '例子：在指定区域和条件下运行的 Waymo 无人驾驶出租车。'),text('Passengers do not have to take over. The system can bring the car to a stop when needed.', '乘客无需接管。需要时，系统可以让车停下来。')],
+    [text('Level 5','5 级'),text('The system would drive wherever a person could drive.', '凡是人能开车的地方，系统都能开。'),text('A Level 5 system would handle busy city streets and remote roads.', '5 级系统应能应对繁忙的市区街道和偏远的道路。'),text('It would cover all road conditions a human driver could handle.', '它要能应对人类驾驶员能处理的各种路况。')]
   ];
   const levelCompare=[text('Compare with Level 2','对比 2 级'),text('Compare with Level 4','对比 4 级')];
   let level=4;
@@ -597,8 +597,8 @@
     },
     {
       type:'youtube',yt:'hA_-MkU0Nfw',
-      en:'Watch the car build a picture of the street.',
-      zh:'看看汽车怎样在电脑里画出街景。',
+      en:'How the car uses sensors to locate objects on the street',
+      zh:'汽车怎样用传感器确定街道上物体的位置',
       credit:'Waymo',license:'YouTube',
       summary:text('The car combines sensor clues to track people and cars. Then it plans where to go.', '汽车汇合传感器的线索，判断行人和车辆的位置及动向。接着，它规划行驶路线。')
     },
@@ -607,7 +607,7 @@
       en:'Spot the empty driver’s seat in this 2022 clip.',
       zh:'在这段 2022 年的影像里，找找空着的驾驶座。',
       credit:'Baidu Inc.',license:'YouTube',
-      summary:text('Baidu shows an Apollo Go ride in Wuhan. Watch how the passengers sit back.', '百度展示了一次武汉萝卜快跑的乘车过程。看看乘客怎样坐在座位上。')
+      summary:text('Baidu shows an Apollo Go ride in Wuhan.', '百度展示了一次武汉萝卜快跑的乘车过程。')
     }
   ];
   const questions=[
@@ -644,10 +644,10 @@
     {
       q:pair('Which robotaxi could use a Level 4 feature?', '哪种无人驾驶出租车可能使用 4 级功能？'),
       options:[pair('One that needs a passenger to take the wheel','需要乘客接管方向盘的车'),pair('One that can drive and handle problems within set limits','在规定条件下能自行驾驶和应对问题的车'),pair('One that must drive anywhere in every condition','必须能在任何地点、任何路况下驾驶的车')],
-      answer:1,explain:pair('Within its design limits, the system drives and handles problems. Passengers can stay passengers.', '在规定范围和条件内，系统负责驾驶和应对问题。乘客无需接管。')
+      answer:1,explain:pair('Within its design limits, the system drives and handles problems. Passengers do not have to take over.', '在规定范围和条件内，系统负责驾驶和应对问题。乘客无需接管。')
     },
     {
-      q:pair('What would give a better safety picture after one good test?', '一次测试顺利通过后，怎样进一步了解安全表现？'),
+      q:pair('After one successful test, how can you check the system’s safety in more situations?', '一次测试顺利通过后，怎样检验系统在更多场景下的安全表现？'),
       options:[pair('Only count completed rides','只数完成的行程'),pair('Run more tests in the same sunshine','只在同样的晴天多跑几次'),pair('Test varied scenes and record close calls','测试多种路况，并记录差点碰上的情况')],
       answer:2,explain:pair('Testing different road users and conditions helps reveal weaknesses hidden by one good run.', '多换几种通行者和环境，可以发现一次顺利运行没暴露的问题。')
     }

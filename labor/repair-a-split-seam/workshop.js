@@ -42,7 +42,7 @@
     noteLocal: words('Your notes stay in this browser.', '记录保存在这个浏览器中。'),
     noteTemporary: words('Your notes stay on this page until you close or reload it.', '记录会保留在当前页面，关闭或刷新后就会清除。'),
     image: words('Dark red backstitches form a circle on white cloth.', '深红色回针在白布上绣成一圈。'),
-    title: words('Save a Bag with a Few Stitches', '缝几针，修好开线的布袋')
+    title: words('Mend a Cloth Bag’s Split Seam', '修补开线的布袋')
   };
 
   // A small repeated twill overlay keeps the weave sharp at any display density.

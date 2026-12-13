@@ -315,7 +315,7 @@
           words('Choose an angle. Then add two guide creases near the corner.', '选一个角。接着在纸角附近折出两条辅助线。'),
           words('The slanted ray and the bottom edge form the angle at B.', '斜线和底边在 B 点组成一个角。'),
           words('Add two guide creases', '折出两条辅助线')],
-        [words('Two dots, two targets', '两个点，各有目标'),
+        [words('Line up B and E with one fold', '用一道折痕对齐 B 和 E'),
           words('Use one fold to place E on the slope and B on the lower guide.', '用一道折痕让 E 落在斜线上，同时把 B 折到下方的辅助线上。'),
           words('The two horizontal guide creases are evenly spaced above B.', 'B 点上方的两条水平折痕间距相等。'),
           words('Fold both dots into place', '同时对齐两点')],
@@ -335,7 +335,7 @@
     cube: {
       steps: [
         [words('Double the cube', '把正方体的体积翻倍'),
-          words('Imagine a cube-shaped gift box. Doubling its edge makes eight times as much space.', '想象一个正方体礼盒。棱长翻倍，盒子的体积就变成 8 倍。'),
+          words('If you double the edge of a cube-shaped gift box, its volume becomes eight times as large.', '正方体礼盒的棱长翻倍时，体积就变成 8 倍。'),
           words('The dashed outline shows what happens if each edge doubles.', '虚线框显示棱长翻倍后的大小。'),
           words('Try Messer’s fold', '试试梅塞尔折法')],
         [words('Line up two points', '让两个点同时对齐'),
@@ -585,7 +585,7 @@
     angles: words('The angle sums differ. Try the right-angle pattern to see the slices stack.', '两组角的和不同。试试四个直角的图案，看看纸片怎样叠起来。'),
     both: words('The angle sums differ. Try four right angles, then switch one crease.', '两组角的和不同。先换成四个直角，再切换一道折痕。'),
     flatCaption: words('Four slices stack into one quarter-circle. Open the paper to change a crease.', '四片纸叠成四分之一个圆。展开纸面后可以更改折痕。'),
-    editCaption: words('Four creases meet at one point. Notice how the angle labels alternate A and B.', '四道折痕交于一点。留意隔一个出现的同字母角。'),
+    editCaption: words('Four creases meet at one point. The angle labels go A, B, A, B around that point.', '四道折痕交于一点。绕着交点看，各角依次标为 A、B、A、B。'),
     folding: words('Watch two folds stack the four slices.', '看看两次翻折怎样把四片纸叠起来。')
   };
   const vertexCount = m => ({
@@ -1044,8 +1044,8 @@
       explain: words('The same crease moves B to the lower guide and E to the slanted ray.', '同一道折痕让 B 落到下方辅助线上，同时让 E 落到斜线上。')
     },
     {
-      q: words('The Moon model starts at 0.1 mm. Which fold first beats the average Earth–Moon distance?',
-        '从 0.1 毫米厚的纸开始。第几次对折后，纸叠第一次超过地月平均距离？'),
+      q: words('Start with paper 0.1 mm thick. After how many folds does the thickness first exceed the average Earth–Moon distance?',
+        '从 0.1 毫米厚的纸开始。第几次对折后，纸叠的厚度第一次超过地月平均距离？'),
       options: [words('The 21st fold', '第 21 次'), words('The 41st fold', '第 41 次'), words('The 42nd fold', '第 42 次')],
       answer: 2,
       explain: words('Fold 41 gives about 220,000 km. One more fold doubles it to about 440,000 km.',

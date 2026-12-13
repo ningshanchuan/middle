@@ -668,7 +668,7 @@
       video: "hI9HQfCAw64", videoLabel: bi("Watch the tower catch", "观看塔架捕获")
     },
     {
-      name: bi("Parachute into the sea", "撑开降落伞，落入海中"),
+      name: bi("Sea recovery by parachute", "用降落伞减速入海"),
       feature: bi("Three parachutes", "三顶降落伞"),
       clue: bi("Look for three canopies. The open parachutes slow the descent together.", "找找三顶白色伞面。张开的降落伞一起给助推器减速。"),
       body: bi("NASA’s Space Shuttle boosters descended on parachutes. Ships towed them back for refurbishment.", "NASA 的航天飞机助推器靠降落伞减速入海。回收船把它们拖回陆地检修。"),
@@ -1046,7 +1046,7 @@
   Lab.onLang(() => {
     document.title = Lab.lang === "zh" ? "可回收火箭：让火箭竖着落回来 | 天才课堂" : "Reusable Rockets: Landing a Rocket Upright | Genius Classroom";
     document.querySelector('meta[name="description"]').content = Lab.lang === "zh" ?
-      "模拟火箭着陆，回看飞行曲线，探索真实的火箭回收。" : "Land a booster, replay your flight, and compare real rocket recoveries.";
+      "模拟火箭着陆，回看飞行曲线，比较实际采用的回收方式。" : "Land a booster, replay your flight, and compare real rocket recovery methods.";
     const footer = document.querySelector(".lab-footer p");
     if (footer) footer.textContent = L(text.footer);
     for (const [selector, label] of [[".lab-theme", Lab.UI.theme], [".lab-voice", text.voice]]) {

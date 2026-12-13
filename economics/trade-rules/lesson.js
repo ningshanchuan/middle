@@ -177,7 +177,7 @@
     q(t('A part travels through a member’s port. What decides if it qualifies for the agreement’s lower tariff?', '一个零件途经成员国的港口。什么决定它能否享受协定里的较低税率？'),
       [t('How long the ship waited','货船等了多久'),t('The agreement’s rules of origin','协定的原产地规则'),t('How much the part weighs','零件有多重')],
       t('Rules of origin say where and how goods must be made to qualify. A stop at a port usually isn’t enough.', '原产地规则规定了商品须在哪里、怎样生产才符合条件。光在一个港口停靠通常不够。'),1),
-    q(t('The promise is 10% and the actual rate is 18%. How far above the promise is it?', '承诺税率最高为 10%，实际征收 18%。实际税率高出多少？'),
+    q(t('The promised tariff ceiling is 10%. Customs charges 18%. How many percentage points above the ceiling is that?', '承诺的关税上限是 10%，海关实际征收 18%。实际税率高出多少？'),
       [t('8 percentage points','8 个百分点'),t('10 percentage points','10 个百分点'),t('28 percentage points','28 个百分点')],
       t('Subtract the promised ceiling from the applied rate: 18 − 10 = 8 percentage points.', '实际税率减去承诺的最高税率：18 − 10 = 8 个百分点。')),
     q(t('What usually happens first in a WTO dispute?', '世贸组织处理争端时，通常先做什么？'),

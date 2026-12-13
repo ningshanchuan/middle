@@ -668,7 +668,7 @@
       explain: o('Less sampling can miss rare groups. Preservation and rock exposure also change what researchers can find.', '采样少就容易漏掉稀有类群。保存条件和岩石出露程度也会影响发现。')
     },
     {
-      q: o('What makes the end-Permian extinction claim stronger than a gap at a single site?', '什么证据能让二叠纪末大灭绝的结论比一处地点的记录空缺更有说服力？'),
+      q: o('Which evidence would show that the end-Permian extinction was widespread?', '哪条证据能说明二叠纪末的灭绝波及许多地方？'),
       options: [o('Many well-dated sites show losses around the same time', '多处年代明确的地点都在相近的时间出现类群减少'), o('One fossil shelf contains fewer specimens than another', '一个标本架上的化石比另一个少'), o('A simulated sampling curve has a dip', '模拟采样曲线出现一个低谷')],
       answer: 0,
       explain: o('Repeated losses at independent sites are stronger evidence. A local gap can result from missing rocks or poor preservation.', '多个地点都出现相似变化，证据更有力。单个地点的空缺可能源于岩层缺失或保存条件差。')
@@ -677,7 +677,7 @@
       q: o('Which claim fits both the graphs and a limit of their evidence?', '哪项判断既符合两张图，又指出了证据的局限？'),
       options: [o('Around 252 Ma many marine genera disappeared from the record. Preservation can affect the estimate.', '约 2.52 亿年前，许多海洋动物属从化石记录中消失。保存条件会影响估计。'), o('The curve tells us exactly how many land animals lived at every age.', '曲线能准确告诉我们每个时段有多少只陆生动物。'), o('One drop on the chart proves the cause of the extinction.', '图表中出现一次下降，就能证明灭绝的原因。')],
       answer: 0,
-      explain: o('The charts support a dated marine loss. The fossil record is incomplete, and causes require other evidence.', '图表支持在这一年代发生了海洋生物的大量减少。化石记录不完整，查明原因还需要其他证据。')
+      explain: o('The two graphs show that many marine genera disappeared from the fossil record around the same time. The fossil record is incomplete, and causes require other evidence.', '两张图显示，许多海洋动物属在差不多同一时段从化石记录中消失。化石记录不完整，查明原因还需要其他证据。')
     }
   ];
 

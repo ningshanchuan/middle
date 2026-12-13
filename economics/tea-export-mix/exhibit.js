@@ -277,7 +277,7 @@
     question(pair('A carton contains six separate 1 kg packs of green tea. Which code fits?','一箱绿茶有六个独立包装，每包 1 千克。用哪个编码？'),[
       pair('090210 · Small green tea packs','090210 · 小包装绿茶'),pair('090220 · Large green tea packs','090220 · 大包装绿茶'),pair('090240 · Large black and partly fermented tea packs','090240 · 大包装红茶及部分发酵茶')],
       pair('Check the pack touching the tea. Each holds 1 kg, even though the carton holds 6 kg.','看直接装茶的包装。整箱虽有 6 千克，每包却只有 1 千克。')),
-    question(pair('A single pack holds 4 kg of partly fermented tea. Where does it go?','一包部分发酵茶重 4 千克。它属于哪一类？'),[
+    question(pair('A single pack holds 4 kg of partly fermented tea. Which HS code applies?','一包部分发酵茶重 4 千克。该用哪个 HS 编码？'),[
       pair('090240 · With large packs of black tea','090240 · 与大包装红茶同组'),pair('090220 · With large packs of green tea','090220 · 与大包装绿茶同组'),pair('090230 · With small packs of black tea','090230 · 与小包装红茶同组')],
       pair('The pack exceeds 3 kg. This code combines black tea and partly fermented tea.','每包超过 3 千克。这个编码包括红茶和部分发酵茶。')),
     question(pair('The value column says 13,426.24 in thousands of US dollars. How much is that?','出口额一栏是 13,426.24，单位为千美元。折合多少美元？'),[

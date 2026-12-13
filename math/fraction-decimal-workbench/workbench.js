@@ -643,7 +643,7 @@
     img.alt = zh() ? img.dataset.altZh : img.dataset.altEn;
     $('phetLink').href = `https://phet.colorado.edu/${zh() ? 'zh_CN' : 'en'}/simulations/fractions-equality`;
     const description = document.querySelector('meta[name="description"]');
-    description.content = Lab.L(pair('Pour, scale and share a recipe while fractions and decimals move together.', '倒入、缩放、平分一份配方，看看分数与小数怎样表示同一个量。'));
+    description.content = Lab.L(pair('Read recipe amounts as fractions and decimals, then work out how much goes in each jar.', '用分数和小数读配方用量，算出每瓶要装多少。'));
     for (const [selector, title] of [
       ['.lab-voice', Lab.L(pair('Read-aloud voice', '朗读声音'))],
       ['.lab-theme', Lab.L(Lab.UI.theme)]

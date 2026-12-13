@@ -439,7 +439,7 @@
   const forumCases = [
     {
       id: 'privacy', icons: ['⇢', '▣'],
-      prompt: o('A game wants to send Mei’s brain recordings to another company.', '一个游戏想把小梅的脑记录发给另一家公司。'),
+      prompt: o('The company that made the game wants to send Mei’s brain recordings to another company.', '游戏开发公司想把小梅的脑活动记录发给另一家公司。'),
       options: [
         { label: o('Automatic sharing', '自动分享'), outcome: o('Data leaves Mei’s device', '数据离开小梅的设备'), effect: o('Another company gets the data before Mei can make a choice.', '小梅还没来得及选择，另一家公司就拿到了数据。') },
         { label: o('Ask permission', '先征求同意'), outcome: o('Data waits for consent', '征得同意后才发送'), effect: o('Mei can find out who wants her data and decide whether to share it.', '小梅可以先了解谁想用她的数据，再决定是否分享。') }
@@ -507,7 +507,7 @@
       explain: o('The sensors sit closer to the source. Placing them requires surgery, which carries risks.', '传感器离信号来源更近。安装它们需要手术，手术有风险。')
     },
     {
-      q: o('In the firefly game, what did a label such as “up” teach?', '在追萤火虫游戏里，「上」这样的标签教会了电脑什么？'),
+      q: o('In the firefly game, what does a label like “up” tell the decoder?', '在追萤火虫游戏里，「上」这样的标签给解码器提供了什么信息？'),
       options: [o('Which movement goes with that example', '这个信号例子对应哪个动作'), o('Which electrode to turn off', '该关掉哪个电极'), o('Where all the fireflies are hiding', '所有萤火虫躲在哪里')], answer: 0,
       explain: o('Each label connects a signal example to an intended movement. The decoder learns from those pairs.', '每个标签把一个信号例子对应到一个动作。解码器用这些成对的信息学习。')
     },

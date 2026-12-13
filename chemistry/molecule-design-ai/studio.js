@@ -417,7 +417,7 @@
       explain:o('A model estimates a property from patterns. An experiment checks what actually happens.','模型根据规律估计性质，实验用来检验实际结果。')},
     {q:o('Your top-scoring coating fails the splash test. What comes next?','预测分最高的保护膜没通过溅水检测。下一步该怎么做？'),
       options:[o('Use the result to change the design and test again','根据结果修改设计，再检测'),o('Discard the result and keep the prediction','扔掉结果，只信预测'),o('Use it today because it scored highest','分数最高，今天就用')],answer:0,
-      explain:o('A failed test teaches you where to improve. Make and test the updated design.','失败的检测能指出改进方向。修改后，再制作样品并检测。')},
+      explain:o('Use the test result to revise the design. Then make and test a new sample.','根据检测结果修改设计，再制作样品并检测。')},
     {q:o('A new battery material needs less of one mined resource. What else matters?','新电池材料能少用一种矿产。还应该考虑什么？'),
       options:[o('Safety, other raw materials, and how long it lasts','安全性、其他原料和使用寿命'),o('Only how the sample looks','只看样品的外观'),o('Only the prediction score','只看预测分数')],answer:0,
       explain:o('Consider safety and resources from making the material to using and disposing of it.','从制造到使用、报废，都要考虑安全和资源消耗。')}

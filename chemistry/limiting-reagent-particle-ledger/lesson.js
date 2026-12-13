@@ -3,7 +3,7 @@
   const $$ = selector => [...document.querySelectorAll(selector)];
   const pair = (en, zh) => ({ en, zh });
   const text = {
-    title: pair('Atoms in Motion', '原子大重组'),
+    title: pair('How Atoms Rearrange', '原子怎样重新组合'),
     pause: pair('Pause', '暂停'), resume: pair('Continue', '继续'), play: pair('Replay', '重播'),
     start: pair('Play', '播放'), showStart: pair('Show starting mix', '看起始配比'),
     step: pair('Step one group', '单步反应'), stepFrom: pair('Step from start', '从头单步反应'),

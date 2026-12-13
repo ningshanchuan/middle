@@ -54,7 +54,7 @@
     },
     {
       name: text('Wednesday', '星期三'), short: text('Wed', '周三'),
-      title: text('More than the talk', '压力不只来自发言'),
+      title: text('Lin often has trouble sleeping', '小林最近常睡不着'),
       story: text('The talk ended yesterday. For the past two weeks, Lin has often been too worried to fall asleep. Today it’s hard to pay attention, even during a favorite activity.', '发言昨天就结束了。可过去两周，小林晚上常常因为担心而睡不着。今天连做平时最喜欢的活动，也很难集中注意力。'),
       carry: [
         text('Putting the phone away helped Lin wind down, but the worries still came back.', '把手机放到一边让小林放松了一些，可烦心事还是会冒出来。'),
@@ -86,7 +86,7 @@
     },
     {
       name: text('Friday', '星期五'), short: text('Fri', '周五'),
-      title: text('Keep the support going', '继续寻求支持'),
+      title: text('Lin still needs help', '小林还需要帮助'),
       story: text('At the end of the week, Lin is still having trouble sleeping. One evening or one conversation can help, and it can take time and more support to feel better.', '到了周五，小林还是睡不好。一次调整或一次谈话都可能有帮助。要感觉好一些，有时还需要时间和更多支持。'),
       carry: [
         text('Lin already has a counselor to follow up with and can also talk to a caregiver.', '小林可以继续找学校的辅导员聊，也可以和家长说说近况。'),
@@ -476,7 +476,7 @@
         text('Leave the project for tomorrow without deciding where to start.', '先拖到明天再说，也不想从哪儿开始。'),
         text('Make a plan to “have less stress.”', '只告诉自己“要少一点压力”。')
       ],
-      text('A small action tied to a time is easier to start. Once Nora has a question, she can decide what information she needs.', '把具体的小动作放在一天的某个时间点，更容易开始。先写下一个问题，再想需要找哪些信息。')
+      text('Writing down one question after dinner gives Nora an easy way to start. Then she can decide what information she needs.', '小宁可以在晚饭后先写下一个问题，这样更容易动手。接着再想需要找哪些信息。')
     ),
     question(
       text('Which message gives a trusted adult enough detail to take a next step?', '哪一句话能让信任的成年人听明白情况，也知道下一步可以怎么帮忙？'),

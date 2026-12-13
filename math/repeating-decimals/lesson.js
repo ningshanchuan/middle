@@ -608,7 +608,7 @@
       answer: 0,
       explain: pair('Divide both sides by 99. Then divide the numerator and denominator of 36/99 by 9.', '等式两边除以 99，再把 36/99 的分子和分母同时除以 9。')
     }, {
-      q: pair('Which decimal verifies that 11/30 is the delayed-repeat example?', '用除法验算 11/30，应该得到哪个小数？'),
+      q: pair('Which decimal do you get when you divide 11 by 30?', '用除法验算 11/30，应该得到哪个小数？'),
       options: ['0.36666…', '0.363636…', '0.336666…'],
       answer: 0,
       explain: pair('110 divided by 30 gives 3 with remainder 20. Next, 200 gives 6 and remainder 20 again.', '110 除以 30，商 3，余 20。接着 200 除以 30，商 6，余数又是 20。')
@@ -620,7 +620,7 @@
       explain: pair('One divided by three gives an endless string of 3s. Stopping at two digits gives only an approximation.', '1 除以 3，得到无穷多个 3。只保留两位小数，得到的是近似值。')
     }, {
       q: pair('Which of these numbers is irrational?', '下面哪个数是无理数？'),
-      options: [pair('π, whose digits never settle into a repeating block', 'π，它的小数部分不会进入循环'),
+      options: [pair('π, whose decimal has no repeating block', 'π，它的小数没有循环节'),
         pair('0.125, which terminates', '0.125，它是有限小数'), pair('0.121212…, which repeats', '0.121212…，它是循环小数')],
       answer: 0,
       explain: pair('The decimal for π never ends or repeats. Both terminating and repeating decimals can be written as fractions.', 'π 的小数既不终止，也不循环。有限小数和循环小数都能写成分数。')
@@ -733,7 +733,7 @@
   setExample(0);
   renderTime();
   Lab.onLang(() => {
-    if (!Lab.topic) document.title = L(pair('Catch a Repeating Decimal · Genius Classroom', '把循环小数化成分数 · 天才课堂'));
+    if (!Lab.topic) document.title = L(pair('Converting Repeating Decimals to Fractions · Genius Classroom', '把循环小数化成分数 · 天才课堂'));
     write('#rd-trail-status', '');
     renderTrail();
     renderBench();

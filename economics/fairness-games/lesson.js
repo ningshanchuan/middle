@@ -348,7 +348,7 @@
       topic: pair('Fairness', '公平'),
       scene: pair('Two friends win ten tokens. One did more of the work.', '两位朋友赢了十枚筹码，其中一位付出更多。'),
       lines: [
-        pair('An even split recognizes both as teammates.', '平分体现两人都是并肩合作的队友。'),
+        pair('An even split gives each friend the same share for taking part.', '两位朋友都参与了这项工作，可以各拿一半。'),
         pair('A larger share can recognize extra work. Talking early lets both people say what feels fair.', '多分一些可以体现额外的付出。事先商量，两人都能说说怎样分才公平。'),
         pair('The bargaining studies recorded different splits and responses under the same basic rules.', '在基本规则相同的分币实验里，研究者记录到了不同的报价和回应。')
       ]
@@ -366,7 +366,7 @@
       scene: pair('A neighbor’s garden plot is empty. The board only shows zero seedlings.', '邻居负责的花圃空着。记录上只显示零株苗。'),
       lines: [
         pair('Supplies or time may have run short. A smaller task could help someone join in.', '也许是材料不够，或是时间不够。从一项小任务做起，可能更容易参与。'),
-        pair('Researchers have tested fines and reputation. A score in a real garden rarely tells the whole story.', '研究者用实验检验过罚分和声誉的作用。现实里，记分板往往讲不出事情的全貌。')
+        pair('Researchers have tested fines and reputation. A seedling count alone may miss other work a neighbor has done.', '研究者用实验检验过罚分和声誉的作用。只数种了多少株苗，可能会漏掉邻居做的其他事。')
       ]
     }
   ];

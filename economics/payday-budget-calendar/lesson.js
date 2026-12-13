@@ -71,7 +71,7 @@
     { calc: "$60 − $30 = $30", story: pair("Transit costs $30. That leaves $30 for the next day.", "交通费花了 30 美元。第二天还可以用 30 美元。") },
     { calc: "$30 − $55 = −$25", story: pair("The $55 phone bill comes due. The plan is $25 short.", "55 美元的手机费到期了。按计划付款还差 25 美元。") },
     { calc: "−$25 − $20 = −$45", story: pair("The plan includes a $20 outing. That deepens the gap to $45.", "计划中有一笔 20 美元的外出活动开支，缺口扩大到 45 美元。") },
-    { calc: "−$45 + $240 = $195", story: pair("Payday fills the gap. The plan now shows $195 left.", "工资到账填补了缺口。按原计划算，现在还剩 195 美元。") }
+    { calc: "−$45 + $240 = $195", story: pair("Lin gets paid. The plan now shows $195 left.", "林收到了工资。按计划算，现在还剩 195 美元。") }
   ];
   const exampleRange = $("pd-example-day");
   const exampleButtons = [...document.querySelectorAll(".pd-example-steps button")];
@@ -682,7 +682,7 @@
     {
       q: pair("Lin moves $50 from a $60 reserve into spendable cash. What happens?", "林从 60 美元的应急储备转出 50 美元，用于周转。会发生什么？"),
       options: [pair("Spendable cash rises $50. The reserve has $10 left.", "可用余额增加 50 美元，储备剩 10 美元。"), pair("Work income rises by $50.", "工资收入增加 50 美元。"), pair("The reserve rises to $110.", "储备增加到 110 美元。"), pair("The next bill costs $50 less.", "下一张账单少付 50 美元。")],
-      explain: pair("The transfer moves existing money between two places. It covers a timing gap and leaves a smaller reserve.", "转账只是把已有的钱挪了个地方。它能解决一时的周转问题，也会让储备变少。")
+      explain: pair("The transfer makes reserve money available for bills now and leaves less in the reserve.", "从储备转出的钱现在就能用来付账，储备里的钱也会减少。")
     },
     {
       q: pair("Pay shifts from day 19 to day 22. Which change keeps the savings goal and gives week 3 more cash?", "工资从第 19 天推迟到第 22 天。哪种安排既保留储蓄目标，又让第三周可用的钱多一些？"),

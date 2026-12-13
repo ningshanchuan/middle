@@ -818,8 +818,8 @@
       src: 'https://upload.wikimedia.org/wikipedia/commons/1/12/Alhambra-p3-closeup.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Alhambra-p3-closeup.jpg',
       credit: 'Dmharvey', license: 'CC BY-SA 3.0', kind: words('Spain · Alhambra', '西班牙 · 阿尔罕布拉宫'),
-      en: 'Tiles at the Alhambra in Granada, Spain. Find where three matching shapes meet. Imagine a 120° turn there.',
-      zh: '西班牙格拉纳达阿尔罕布拉宫的瓷砖。找一个三个相同图形相接的点，想象围绕它旋转 120°。'
+      en: 'Tiles at the Alhambra in Granada, Spain. Find where three matching shapes meet. Where would one of the shapes land after a 120° turn about that point?',
+      zh: '西班牙格拉纳达阿尔罕布拉宫的瓷砖。找一个三个相同图形相接的点。绕这个点转 120°，其中一个图形会转到哪里？'
     },
     {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Snowflake_-_By_Wilson_Bentley_ca._1905_-_MoPA.jpg/500px-Snowflake_-_By_Wilson_Bentley_ca._1905_-_MoPA.jpg',

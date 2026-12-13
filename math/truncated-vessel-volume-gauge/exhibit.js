@@ -727,7 +727,7 @@
 
   const quiz = [
     {
-      q: pair('Which part of a vessel helps explain how far the surface rises during a small pour?', '倒入少量水后，什么最能说明水面会升高多少？'),
+      q: pair('When you add a little water, what best explains how far the water level rises?', '倒入少量水时，哪一项最能用来判断水面升高多少？'),
       options: [pair('The area of the horizontal slice near the waterline', '水面附近的水平横截面积'), pair('The length of the side wall', '容器侧壁的长度'), pair('The thickness of the markings', '刻线的粗细'), pair('The total number of marks', '刻线的总数')],
       explain: pair('Water spreads across a horizontal slice. A wider slice takes more water for the same rise.', '水在水平面上铺开。横截面越大，升高同样的距离需要的水就越多。')
     }, {
@@ -743,7 +743,7 @@
       options: [pair('56 pi cubic centimeters', '56π 立方厘米'), pair('72 pi cubic centimeters', '72π 立方厘米'), pair('8 pi cubic centimeters', '8π 立方厘米'), pair('64 pi cubic centimeters', '64π 立方厘米')],
       explain: pair('Subtract the 8 pi cubic centimeters below the floor from the 64 pi cubic centimeters up to the waterline.', '从 64π 立方厘米中减去底面以下的 8π 立方厘米，得到 56π 立方厘米。')
     }, {
-      q: pair('On a vessel that widens toward its rim, which quarter of the capacity takes the greatest height gain?', '容器越往上越宽。依次倒入四份等量的水，哪一份让水面升高的距离最大？'),
+      q: pair('A vessel widens toward the rim. Fill it in four equal pours. Which pour raises the water level the most?', '容器越往上越宽。依次倒入四份等量的水，哪一份让水面升高的距离最大？'),
       options: [pair('The first quarter', '第一份'), pair('The second quarter', '第二份'), pair('The last quarter', '最后一份'), pair('Each takes the same height gain', '四份升高的距离一样')],
       explain: pair('The bottom quarter occupies the narrowest part. The same volume needs more height there.', '第一份水占据容器最窄的下部。同样的体积在那里需要更大的高度。')
     }, {

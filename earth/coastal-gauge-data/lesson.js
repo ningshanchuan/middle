@@ -37,7 +37,7 @@
       pair('Assume the coast with the larger residual always has faster winds.', '认定残差较大的海岸风速总是更快。'),
       pair('Use a reading from another day as if it were simultaneous.', '把另一天的读数当作同一时刻的数据。'),
       pair('Set all readings to zero.', '把所有读数设成零。')
-    ], 0, pair('Wind and pressure records give clues. The shape and depth of the coast affect how the water responds.', '风和气压记录能提供线索。岸线形状和水深会影响海水的变化。')),
+    ], 0, pair('Compare wind and air pressure at both stations at the same time. Shoreline shape and water depth also affect the water level.', '比较两站同一时刻的风和气压。还要看岸线形状和水深，因为它们也会影响水位。')),
     q(pair('The wind plot has a gap at your chosen time. What does the gap tell you?', '你选中的时刻，风速图上出现断点。这说明什么？'), [
       pair('There is no usable wind reading at that time.', '这一刻没有可用的风速读数。'),
       pair('The measured wind speed was zero.', '测得的风速为零。'),
@@ -397,7 +397,7 @@
       image, alt:pair(image.alt, image.dataset.altZh)
     }));
     Lab.onLang(() => {
-      document.title = L('Read the Coast With Two Tide Gauges · Genius Classroom', '两座潮位站，读懂真实海岸水位 · 天才课堂');
+      document.title = L('Records from Two Tide Gauges During Hurricane Matthew · Genius Classroom', '飓风马修期间两座潮位站的记录 · 天才课堂');
       for (const {image, alt} of photos) image.alt = Lab.L(alt);
       refresh();
       updateSensor();

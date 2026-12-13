@@ -9,7 +9,7 @@
       contextUrl: 'https://www.ihchina.cn/directory_details/11791',
       contextName: t('China’s intangible heritage archive', '中国非物质文化遗产网'),
       before: t('At 2:38, performers carry banners and instruments along a path between fields.', '2 分 38 秒时，表演者举着旗帜、带着乐器，沿田间小路行进。'),
-      context: t('The heritage archive describes the dance as part of seasonal gatherings in Korean communities in northeast China. Music and dance express hopes for a good harvest and mark celebrations. This film records selected moments from a living tradition.',
+      context: t('The heritage archive describes the dance as part of seasonal gatherings in Korean communities in northeast China. Music and dance express hopes for a good harvest and mark celebrations. The film shows excerpts from performances of this dance tradition.',
         '中国非物质文化遗产网介绍，农乐舞是中国东北朝鲜族岁时节庆活动中的表演艺术。人们用音乐和舞蹈祈盼丰收、欢庆佳节。这部影片记录了这一传统的若干表演片段。'),
       answer: 1,
       captions: [
@@ -35,7 +35,7 @@
       captions: [
         { text: t('The cloth proves the performers are taking part in a baptism.', '长布证明舞者正在举行洗礼。'),
           feedback: t('The archive identifies this as a performance of Ailey’s choreography. Ailey’s memories support a reading of the cloth as staged water imagery.', '档案记载，这是按艾利的编舞演出的作品。结合艾利的回忆，可以把长布解读为舞台上的水的意象。') },
-        { text: t('The cloth shows that the dance is about a storm, like a weather report acted out onstage.', '长布表现的是一场暴风雨，就像把天气预报搬上了舞台。'),
+        { text: t('The cloth shows that the dance is about a storm.', '长布表现的是一场暴风雨。'),
           feedback: t('The cloth can look like waves. Ailey’s memories of hearing the spiritual at baptisms give stronger support to a scene about water and baptism.', '长布可以让人想到波浪。艾利回忆曾在洗礼中听到这首灵歌，这更能支持作品表现水与洗礼的解读。') },
         { text: t('At 0:46, the long bands suggest water. Ailey’s memories of hearing the song at baptisms support that reading.', '0 分 46 秒时，舞台上的长布让人联想到水。艾利曾在洗礼中听到这首歌的回忆，也支持这一解读。'),
           feedback: t('This reading names a time, a visible detail, and a source that helps explain the image.', '这条解读写明了时间、看得见的细节，还用背景资料解释了这个意象。') }
@@ -115,7 +115,7 @@
         },
         {
           seconds: 46,
-          prompt: t('Beyond the dancers, fabric makes a long line across the stage. Pin the fabric behind them.', '舞者身后有长布在舞台上拉出一道长线。请标出他们身后的长布。'),
+          prompt: t('Long strips of fabric stretch across the stage behind the dancers. Mark the fabric on the diagram.', '长布横过舞台，就在舞者身后。请在图上标出长布。'),
           dancers: [[57, 75], [63, 61], [79, 63]], guide: [9, 55, 83, -12],
           markers: [marker(57, 75, 'The pale skirt in the group of dancers.', '舞者中间的浅色裙摆。'),
             marker(81, 64, 'The dancer on the right of the group.', '队伍右侧的舞者。'),

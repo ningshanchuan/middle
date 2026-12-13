@@ -50,7 +50,7 @@
       explain: pair('Subtract the 18 outside from the original 60. Resealing keeps the remaining 42 in the bottle.', '用最初的 60 个减去瓶外的 18 个。盖回瓶盖，能留住瓶里剩下的 42 个。')
     },
     {
-      q: pair('Two drinks start at the same temperature, pressure and dissolved amount. One has more bubble sites. What changes in the time model?', '两杯汽水起初的温度、分压和溶解量都相同。一杯有更多起泡点。在时间模型中，什么会改变？'),
+      q: pair('Two glasses of soda start at the same temperature, partial pressure and amount of dissolved CO₂. One glass has more bubble sites. What difference do you see in the model as the soda fizzes?', '两杯汽水起初的温度、分压和二氧化碳溶解量都相同。一杯有更多起泡点。模型里，两杯汽水在起泡过程中有什么不同？'),
       options: [
         pair('How quickly CO₂ leaves at first', '开始时二氧化碳逸出的快慢'),
         pair('The amount that was dissolved before opening', '开盖前的二氧化碳溶解量'),

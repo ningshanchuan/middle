@@ -88,7 +88,7 @@
       end: pair('Keep A. With A in place, the two new equations keep the same solutions as the original system.', '保留 A。联立 A 与这两个新方程，所得解与原方程组相同。')
     },
     {
-      title: pair('Find the point from above', '从俯视图求出 x 和 y'),
+      title: pair('Find x and y from the top view', '从俯视图求出 x 和 y'),
       text: pair('The new equations form a two-variable system. All points on the A–B line have y = 3. When we look down, its projection is the line y = 3.', '两个新方程组成二元一次方程组。A、B 交线上各点的 y 都是 3。沿 z 轴俯看，它的投影是直线 y = 3。'),
       rows: [
         { label: pair('Shadow of the A–B line', 'A、B 交线的投影'), math: 'y = 3', tone: 1, focus: 0 },
@@ -97,7 +97,7 @@
       end: pair('From above the point is at (2, 3). Its height is still unknown.', '俯视坐标是（2，3），高度还未知。')
     },
     {
-      title: pair('Put the height back in', '回代求出高度'),
+      title: pair('Find the height by back-substitution', '回代求出高度'),
       text: pair('Back-substitution means plugging known values into an earlier equation. Use x = 2 and y = 3 in A to find z.', '回代就是把已求出的值代入前面的方程。把 x = 2、y = 3 代入 A，就能求出 z。'),
       rows: [
         { label: pair('Use the original A plane', '回到原来的平面 A'), math: '2 + 3 + z = 9  →  z = 4', tone: 0, focus: 0 },

@@ -371,7 +371,7 @@
       t('The calendar gives a typical window. The forecast and soil conditions tell you whether this is a good day to sow.', '日历给出的是通常适宜播种的时段。还要看当天的天气预报和土温。')),
     question(t('Why leave the recommended space between radish plants?', '为什么要给小萝卜留足推荐株距？'),
       [t('To give each plant access to light, water and room to grow.', '让每株都有足够的光照、水分和生长空间。'), t('To make the roots compete until they grow bigger.', '让萝卜根互相争抢，越长越大。'), t('To prevent rain from touching the leaves.', '防止雨水碰到叶子。')],
-      t('More seedlings can look promising at first. Crowding makes it harder for each one to get the resources it needs.', '苗多，起初看起来长得旺。可植株太密，每一株就更难得到所需的资源。')),
+      t('When seedlings grow too close together, each plant gets less light, water and room to grow.', '植株挤在一起时，每一株能得到的光照、水分和生长空间都会减少。')),
     question(t('The kitchen can use seven portions at a time. How could succession planting help?', '厨房每次最多用 7 份蔬菜。分期播种有什么帮助？'),
       [t('Sow batches on different dates so they can ripen at different times.', '把同一种菜分在不同日期播，让它们错开成熟。'), t('Sow all the seeds on the first day to finish sooner.', '把种子第一天全播下去，好早点种完。'), t('Put more seeds in each row to double the harvest on picking day.', '每行多撒种子，让采收当天的产量翻倍。')],
       t('Staggering the sowing dates can spread out picking and reduce the amount that arrives at once.', '错开播种时间，就有机会错开采收，避免一次采得太多。')),

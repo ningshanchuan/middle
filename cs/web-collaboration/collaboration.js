@@ -329,7 +329,7 @@
         text('A new name for the synced folder', '给同步文件夹换个名字')
       ],
       answer: 1,
-      explain: text('A separate backup can survive changes in the synced folder. Check that the backup opens and includes the version you need.', '独立备份可以避开同步文件夹的改动。要确认备份能打开，并且包含所需的版本。')
+      explain: text('Changes to the synced folder leave a separate backup intact. Check that the backup opens and includes the version you need.', '同步文件夹里的改动不会影响独立备份。要确认备份能打开，并且包含所需的版本。')
     },
     {
       q: text('A public guide uses a map image to show the only step-free entrance. What should the guide include?', '公开指南的地图标出了唯一没有台阶的入口。指南应补充什么？'),

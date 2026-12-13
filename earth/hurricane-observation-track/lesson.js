@@ -449,8 +449,8 @@
 
   const curriculum = pair('Earth science · Georgia S6E4e · PEP geography: weather, climate, and weather hazards',
     '地球科学 · 佐治亚州 S6E4e · 人教版地理：天气与气候、气象灾害');
-  const lessonTitle = pair('Follow a Hurricane Through Real Observations', '跟着真实观测看飓风怎样变化');
-  const description = pair('Replay Hurricane Ian with real satellite images and wind records.', '用真实的卫星影像和风速记录，重走伊恩飓风的路径。');
+  const lessonTitle = pair('Follow Hurricane Ian', '追踪伊恩飓风');
+  const description = pair('Use satellite images and wind records to follow Hurricane Ian’s path.', '用卫星影像和风速记录查看伊恩的路径。');
   Lab.onLang(() => {
     document.title = `${say(lessonTitle)} · ${say(Lab.UI.home)}`;
     document.querySelector('meta[name="description"]').content = say(description);

@@ -63,7 +63,7 @@ window.SupplyChain = (() => {
   const metrics = [
     {
       name: pair('By weight', '按货物重量'), share: 80,
-      detail: pair('About 80 out of every 100 tonnes of traded goods travel by sea. A tanker full of oil adds a lot to that weight.', '每 100 吨跨境贸易货物中，约有 80 吨走海运。一艘满载的油轮就能贡献不少重量。')
+      detail: pair('About 80 out of every 100 tonnes of traded goods travel by sea. Oil carried in tankers counts toward that weight.', '每 100 吨跨境贸易货物中，约有 80 吨走海运。油轮装运的石油也计入这个重量。')
     },
     {
       name: pair('By export value', '按出口金额'), share: 46.3,
@@ -112,7 +112,7 @@ window.SupplyChain = (() => {
       q: pair('Which change would help a phone factory keep working during a screen supplier’s shutdown?', '一家屏幕供应商停工时，哪种办法能帮手机厂继续生产？'),
       options: [pair('Arrange for a second supplier that makes compatible screens.', '事先找好一家能生产兼容屏幕的备用供应商。'), pair('Send more orders to the closed factory.', '给停工的工厂追加订单。'), pair('Order extra phone cases.', '多订一些手机外壳。')],
       answer: 0,
-      explain: pair('A backup supplier can keep screens flowing. Setting up and checking a second supplier takes time and money.', '备用供应商可以继续供货。寻找和检验合格的备用供应商也要花时间和钱。')
+      explain: pair('A backup supplier can keep sending the screens the factory needs. Setting up and checking a second supplier takes time and money.', '备用供应商可以继续提供手机厂需要的屏幕。寻找和检验合格的备用供应商也要花时间和钱。')
     },
     {
       q: pair('Why might cotton growing and yarn spinning happen in different places?', '种棉花和纺纱为什么可能在不同地方进行？'),

@@ -869,7 +869,7 @@
       options: [pair('The plaza signal wait was 22 seconds once.', '广场路口有一次等了 22 秒。'),
         pair('The garden has 3 benches.', '花园里有 3 张长椅。'), pair('The garden entrance has 0 steps.', '花园入口有 0 级台阶。'),
         pair('The bus stop is the same.', '两条路线到达同一个公交站。')], answer: 2,
-      explain: pair('Counting steps addresses the walker’s priority. Slope and surface still need a look.', '台阶数量直接关系到这位行人的需求。还可以实地查看坡度和路面。')
+      explain: pair('The garden entrance has no steps. You can also check the slope and walking surface in person.', '花园入口没有台阶。还可以实地查看坡度和路面。')
     },
     {
       q: pair('Three signal waits were 18, 22 and 20 seconds. What is a fair summary?',

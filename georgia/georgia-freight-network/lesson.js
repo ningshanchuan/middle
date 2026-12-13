@@ -26,7 +26,7 @@
     },
     road:{
       title:t('Truck driver','卡车司机'),
-      story:t('The driver checks that the load is secured and brings it to the warehouse. Roads reach delivery doors beyond the tracks.', '司机检查货物是否固定牢靠，再把货送到仓库。铁路到不了的收货点，可以接着走公路。')
+      story:t('The driver checks that the load is secured and brings it to the warehouse. Trucks can reach delivery addresses that have no rail service.', '司机检查货物是否固定牢靠，再把货送到仓库。铁路到不了的收货点，可以接着走公路。')
     },
     air:{
       title:t('Air cargo handler','航空货运装卸员'),
@@ -44,7 +44,7 @@
     parts:{
       start:'flight', amount:2, max:6,
       name:t('Urgent parts','急用零件'),
-      note:t('A factory needs small replacement parts. They arrive by air and finish the journey by road.', '工厂急需一批小零件来维修机器。飞机运来零件，卡车负责送到工厂。'),
+      note:t('A factory needs small replacement parts. They arrive by air, and a truck takes them to the factory.', '工厂急需一批小零件来维修机器。飞机运来零件，卡车负责送到工厂。'),
       startText:t('The crates are aboard a cargo flight. The airport is the first handoff.', '装零件的货箱还在飞机上，落地后在机场交接。'),
       units:n => t(n === 1 ? '1 crate' : n + ' crates', n + ' 个货箱')
     }

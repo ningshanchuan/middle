@@ -732,8 +732,8 @@
   Lab.onLang(() => {
     renderPageChrome();
     $('meta[name="description"]').content = L(pair(
-      'Move guests through an endless hotel, build a missing decimal, and zoom in on infinity.',
-      '给无穷旅馆的客人换房，造出清单之外的小数，再把数轴一步步放大。'
+      'Assign rooms in an infinite hotel. Find a decimal missing from a list, then zoom in on a number line to find midpoints.',
+      '给无穷旅馆的客人分房。找出清单里漏掉的小数，再放大数轴找中点。'
     ));
     renderHotel();
     renderDiagonal();

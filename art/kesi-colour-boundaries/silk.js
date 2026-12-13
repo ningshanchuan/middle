@@ -561,7 +561,7 @@ Lab.ready(()=>{
   const crumb=document.querySelector('.lab-nav .crumb');
   if(crumb&&!Lab.topic){
     const title=document.createElement('span');title.className='t';
-    title.dataset.zh='/ 缂丝花瓣的颜色怎样停在边缘';title.textContent='/ Where the Silk Shuttle Turns';
+    title.dataset.zh='/ 缂丝花瓣的边缘是怎么织出来的？';title.textContent='/ How Do You Weave the Edge of a Kesi Petal?';
     crumb.append(title);
   }
 });
@@ -579,7 +579,7 @@ observer.observe($('flower'));observer.observe($('loom'));
 // Read the source strings so ruby annotations never leak into recordings.
 Lab.readAll(()=>[
     ...words.map(item=>[L(item),Lab.lang]),
-    [Lab.lang==='zh'?'缂丝花瓣的颜色怎样停在边缘':'Where the Silk Shuttle Turns',Lab.lang],
+    [Lab.lang==='zh'?'缂丝花瓣的边缘是怎么织出来的？':'How Do You Weave the Edge of a Kesi Petal?',Lab.lang],
     ...Array.from(document.querySelectorAll('main [data-zh]'),el=>[Lab.lang==='zh'?el.dataset.zh:el.dataset.en,Lab.lang]),
     ...Array.from(document.querySelectorAll('main [data-name]'),el=>[el.getAttribute('aria-label'),Lab.lang]),
     ...Array.from(document.querySelectorAll('main [data-alt]'),el=>[el.alt,Lab.lang]),

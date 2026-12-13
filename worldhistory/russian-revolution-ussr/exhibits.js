@@ -159,7 +159,7 @@
     {
       year:'1919', date:both('May 4, 1919', '1919年5月4日'),
       title:both('May Fourth Movement in China', '中国五四运动'),
-      text:both('Students in Beijing protested the Paris Peace Conference decision over Germany’s rights in Shandong. In this wider era of debate and activism, Marxism gained readers. The Communist Party of China was founded in 1921.', '北京学生抗议巴黎和会把德国在山东的权益转交日本。在这一时期的思想论争和社会运动中，马克思主义得到进一步传播。1921年，中国共产党成立。')
+      text:both('Students in Beijing protested the Paris Peace Conference decision over Germany’s rights in Shandong. More people read about Marxism during the political debates and activism of the period. The Communist Party of China was founded in 1921.', '北京学生抗议巴黎和会把德国在山东的权益转交日本。当时有不少思想论争和社会运动，接触马克思主义的人也多了。1921年，中国共产党成立。')
     },
     {
       year:'1921', date:both('March 1921', '1921年3月'),
@@ -198,7 +198,7 @@
     both('Bread lines before the revolution', '革命前的面包长队'),
     both('A call for peace', '呼吁和谈'),
     null, null,
-    both('A new rule for farmers', '农户面临的新规则')
+    both('The grain tax decree', '粮食税法令')
   ];
   const sourceNote = both('Open the original document', '查看原始材料');
   const sourceJump = both('Read the source below', '阅读下方史料');
@@ -507,7 +507,7 @@
       both('The amount the family can sell stays the same.', '农户可以卖出的粮食数量不变。'),
       both('All 14 sacks become available to sell.', '14袋粮食全部可以出售。')),
     question(
-      both('What distinguishes 1917 from 1922 in this timeline?', '这条时间轴上，1917年和1922年各有什么标志性事件？'),
+      both('According to the timeline, what was established in 1917 and in 1922?', '根据时间轴，1917年和1922年各成立了什么？'),
       both('The Bolsheviks established Soviet Russia in 1917. Four Soviet republics formed the larger union in 1922.', '1917年布尔什维克建立苏维埃俄国。1922年四个苏维埃共和国组成苏联。'),
       both('Soviet Russia began in 1917, and the USSR was formed in 1922.', '1917年建立苏维埃俄国，1922年成立苏联。'),
       both('The USSR was formed in 1917, and the tsar abdicated in 1922.', '1917年成立苏联，1922年沙皇退位。'),

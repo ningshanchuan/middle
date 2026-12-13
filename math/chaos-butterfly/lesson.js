@@ -361,7 +361,7 @@
       answer: 0,
       explain: words('The model follows fixed rules. Identical starts produce identical motion.', '模型遵循固定规则。起始状态完全相同，运动也完全相同。')
     }, {
-      q: words('Why can a tiny starting nudge matter later?', '为什么起点的一点变化后来会有很大影响？'),
+      q: words('If two double pendulums start at slightly different angles, what can happen later?', '双摆的起始角度只差一点，后来可能怎样？'),
       options: [words('The small difference can grow.', '很小的差别可能被放大。'), words('The length of each arm changes.', '每根杆的长度变了。'),
         words('Gravity changes for one swing.', '其中一个双摆受到的重力变了。')],
       answer: 0,

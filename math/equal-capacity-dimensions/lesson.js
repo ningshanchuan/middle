@@ -28,8 +28,8 @@
     stepTriple: pair("The cone and cylinder share a base radius and height. Each cylinder band holds one cone load.",
       "圆锥和圆柱等底等高。圆柱的每一层都能装下一整个圆锥的水。"),
     stepHeight: pair("The line labeled h spans the vessel’s full inside height.", "标着 h 的线表示容器内部的总高度。"),
-    sphereStory: pair("Start with the target amount. A sphere’s inside radius determines how much water it can hold.",
-      "从一份水的体积出发。球形容器能装多少水，由它的内半径决定。"),
+    sphereStory: pair("A sphere’s capacity depends on its inside radius. Use the target capacity to find that radius.",
+      "球形容器的容量由内半径决定。已知容量，就能求内半径。"),
     cylinderStory: pair("A tall, narrow cylinder can hold as much water as a short, wide one.",
       "又高又窄的圆柱与又矮又宽的圆柱，可以装下同样多的水。"),
     coneStory: pair("With the same base radius, the cone must be three times as tall as the cylinder.",
@@ -74,7 +74,7 @@
 
   const questions = [
     {
-      q: pair("Three very different vessels each fill to the top with 600 mL. What must match?",
+      q: pair("Three containers of different shapes each hold exactly 600 mL when full. What must be the same?",
         "三种形状不同的容器都恰好装满 600 毫升水。它们一定有什么相同？"),
       options: [pair("Their capacities", "容量"), pair("Their heights", "高度"), pair("Their radii", "半径"), pair("Their outlines", "轮廓")],
       answer: 0,
@@ -126,7 +126,7 @@
       options: [pair("3 mL spills out.", "溢出 3 毫升。"), pair("3 mL of room remains.", "还可以再装 3 毫升。"),
         pair("It fits exactly.", "正好装满。"), pair("597 mL spills out.", "溢出 597 毫升。")],
       answer: 0,
-      explain: pair("Compare the dose with the recalculated capacity. The extra 600 − 597 = 3 mL spills.",
+      explain: pair("Compare the amount poured with the recalculated capacity. The extra 600 − 597 = 3 mL spills.",
         "将倒入的水量与重新算出的容量相比。多出的 600 − 597 = 3 毫升会溢出。")
     },
     {

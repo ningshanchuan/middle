@@ -69,7 +69,7 @@
       explain: pair('The area adds up the distance covered in each little time interval.', '图线下的面积把每一小段时间走过的路程加起来。')
     },
     {
-      q: pair('Double the sides of a regular polygon inside Liu Hui’s circle. What happens?', '按照刘徽割圆术，把圆内接正多边形的边数加倍，会发生什么？'),
+      q: pair('In Liu Hui’s method, what happens when you double the sides of a regular polygon inscribed in a circle?', '按照刘徽割圆术，把圆内接正多边形的边数加倍，会发生什么？'),
       options: [pair('The circle gets larger.', '圆变大了。'), pair('The polygon’s area doubles.', '多边形的面积加倍了。'), pair('The polygon fills more of the same circle.', '多边形填满了同一个圆中更大的部分。'), pair('The circle’s area shrinks.', '圆的面积变小了。')],
       answer: 2,
       explain: pair('Doubling the sides adds pieces between the old polygon and the circle. The remaining gap gets smaller.', '边数加倍时，新添的角填进了原来的空隙。剩下的空隙变小了。')

@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const L = pair => Lab.L(pair);
   const rows = pair => [[pair.en, 'en'], [pair.zh, 'zh']];
-  const lessonTitle = o('One Meadow, Two Ledgers', '同一片草地，两本账');
+  const lessonTitle = o('Carbon and Energy in a Meadow', '草地里的碳和能量');
   const stockLabels = {
     air: o('Carbon dioxide in air', '空气中的二氧化碳'),
     grass: o('Grass', '草'),
@@ -16,7 +16,7 @@
   const stages = [
     {
       label: o('Overview', '全景'),
-      title: o('Two paths through the meadow', '穿过草地的两条路线'),
+      title: o('Carbon and energy in the model', '模型中的碳和能量'),
       story: o('Watch one carbon atom make a full loop. Move the slider to see the ledgers for each event.', '先看一个碳原子绕回起点。再拖动滑块，查看每一步的两本账。'),
       carbon: o('At the start, all the carbon we will track is in the air.', '起初，要追踪的碳都在空气中。'),
       energy: o('At the start, the model grass has yet to capture sunlight.', '起初，模型中的草还没捕获光能。')
@@ -24,7 +24,7 @@
     {
       label: o('Grow', '生长'),
       title: o('A leaf catches the light', '一片草叶捕获光能'),
-      story: o('Grass makes sugars by photosynthesis. Carbon from the air and energy from sunlight meet in the leaf.', '草通过光合作用制造糖。来自空气的碳和来自阳光的能量在草叶里相遇。'),
+      story: o('During photosynthesis, grass uses energy from sunlight to make sugars. The carbon in those sugars comes from carbon dioxide in the air.', '光合作用时，草利用阳光提供的能量制造糖。糖中的碳来自空气中的二氧化碳。'),
       carbon: o('Carbon moves from carbon dioxide into sugars in the grass.', '二氧化碳里的碳进入草叶制造的糖中。'),
       energy: o('The grass stores captured light energy as chemical energy.', '草把捕获的光能转化为储存在有机物中的化学能。')
     },
@@ -51,14 +51,14 @@
     },
     {
       label: o('Respire', '呼吸'),
-      title: o('Carbon and energy part ways', '碳和能量走上不同的路'),
+      title: o('Carbon and energy during respiration', '呼吸作用中的碳和能量'),
       story: o('Cells in the grass, grasshopper, and bird break down sugars. Follow the paths out of their bodies.', '草、蚱蜢和鸟的细胞都会分解糖等有机物。跟着光路看它们的去向。'),
       carbon: o('Cellular respiration sends some carbon back to the air as carbon dioxide.', '呼吸作用让一部分碳以二氧化碳的形式回到空气中。'),
       energy: o('Respiration makes energy available to cells. Eventually that energy spreads as heat.', '呼吸作用为细胞的生命活动提供能量。这些能量最终以热的形式散到周围。')
     },
     {
       label: o('Decay', '分解'),
-      title: o('Life takes over on the meadow floor', '地表的分解者开始忙碌'),
+      title: o('Decomposers break down litter and waste', '分解者分解凋落物和粪便'),
       story: o('Fungi and bacteria break down litter and waste. Some of the carbon returns to the air and can enter a new leaf.', '真菌和细菌分解凋落物和粪便。一部分碳回到空气中，又可以进入新的草叶。'),
       carbon: o('Some carbon stays in decomposers in this model. Some returns to the air.', '在这个模型中，一部分碳留在分解者体内，一部分回到空气中。'),
       energy: o('Decomposers store some chemical energy and release some energy as heat.', '分解者储存一部分化学能，也有一部分能量以热的形式散出。')

@@ -41,7 +41,7 @@
     },
     {
       name: text('Mei', '小梅'), task: text('Pick up a held book', '取预约书'),
-      need: text('Mei is hard of hearing and asks for a written way to follow her queue number.', '小梅听力较弱，希望能看到叫号，而不是只听声音。'),
+      need: text('Mei is hard of hearing and asks to see the numbers as they’re called.', '小梅听力较弱，希望叫号时能显示号码。'),
       done: text('Mei picks up and checks out her held book. The worker writes down the due date.', '小梅取到预约书并办了借阅。工作人员写下了归还日期。'),
       error: text('Mei misses a spoken call. It takes two extra minutes before staff show her a written direction to the right queue.', '小梅没听到口头叫号。两分钟后，工作人员用文字告诉她该去哪儿排队。'),
       arrival: 2, minutes: 3
@@ -102,17 +102,17 @@
 
   const quiz = [
     {
-      q: text('A patron asks for written directions. What should the worker do first?', '一位读者希望用文字了解该怎么走。工作人员首先该怎么做？'),
+      q: text('A patron asks for written directions. What should the worker do first?', '一位读者请工作人员把路线写下来。工作人员首先该怎么做？'),
       options: [text('Confirm what would help and offer clear written directions.', '确认对方需要什么，再提供清楚的文字指引。'), text('Repeat the same directions more loudly.', '把刚才的指引更大声地说一遍。'), text('Give directions only to the person standing beside the patron.', '只把路线告诉站在读者旁边的人。')],
       answer: 0, explain: text('Speak directly to the patron and use a format that works for them. Written directions can be enough for a short exchange.', '应直接与读者沟通，选用对方方便接收的方式。简单的路线指引可以用文字说明。')
     },
     {
       q: text('Which step belongs in the return workflow?', '哪一步属于还书流程？'),
-      options: [text('Record the return before sorting the book for its next stop.', '先登记归还，再按图书接下来的去处分拣。'), text('Put the book back on the shelf before recording the return.', '先把书放回书架，再登记归还。'), text('Create a new library account for every returned book.', '每还一本书就新建一个借阅账户。')],
+      options: [text('Record the return before sorting the book for a hold or for reshelving.', '先登记归还，再把书放到预约留存区或待上架区。'), text('Put the book back on the shelf before recording the return.', '先把书放回书架，再登记归还。'), text('Create a new library account for every returned book.', '每还一本书就新建一个借阅账户。')],
       answer: 0, explain: text('Recording the return updates the account and tells staff whether the book is needed for a hold or can go back on the shelf.', '登记归还能更新借阅记录，也能让工作人员知道这本书该留给预约者，还是可以放回书架。')
     },
     {
-      q: text('Returns and long catalog searches keep piling up at the same desk. What change tests the bottleneck?', '还书和耗时较长的目录查询都在同一个服务台积压。哪项改动能检验这个瓶颈？'),
+      q: text('Returns and long catalog searches are backing up at the same desk. What change could you test to see if it cuts the wait?', '还书和耗时较长的目录查询都在同一个服务台积压。可以试行哪项改动，看看能不能缩短等候时间？'),
       options: [text('Have an available worker handle returns during the rush and compare waits.', '高峰时增派一位有空的工作人员办理还书，再比较等候时间。'), text('Ask everyone to stand closer together.', '请所有读者站得更近一些。'), text('Print longer instructions for finding the building.', '印一份更长的图书馆位置说明。')],
       answer: 0, explain: text('When two types of work compete for one worker’s time, a separate returns role can free the main desk to help with longer requests.', '两类业务都要等同一个人时，安排专人办理还书，可以让主服务台腾出时间处理较复杂的问题。')
     },

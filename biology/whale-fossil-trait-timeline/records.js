@@ -42,7 +42,7 @@ window.WhaleRecords = (() => {
       observations: {
         ear: unlisted('This record shows evidence from the hips and legs. It leaves the ear region out of the comparison.', '这份记录展示骨盆和后肢的证据，耳部骨骼未列入本次对照。'),
         pelvis: preserved('The hip bones are small relative to the long body and have no bony connection to the spine.', '与修长的身体相比，骨盆很小，而且没有骨骼把它与脊柱连接起来。'),
-        hind: preserved('The fossil has very small hind limbs, even though the spine is extremely long.', '化石保留了很长的脊柱，但后肢非常小。')
+        hind: preserved('The fossil has a very long spine and very small hind limbs.', '化石保留了很长的脊柱和很小的后肢。')
       },
       motion: pair('The tiny legs could not support the animal on land. Its long spine and tail bones suggest it swam using its body and tail.', '小小的后肢无法在陆地上支撑身体。长脊柱和尾骨提示它靠身体和尾巴摆动来游泳。')
     },

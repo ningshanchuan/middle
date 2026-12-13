@@ -43,7 +43,7 @@
       explain: pair('The poster describes a protective effect. The guide explains when enamel can repair.', '海报介绍了保护作用。指南说明了牙釉质在什么情况下还能恢复。')
     },
     {
-      q: pair('Which credit helps a reader retrace your caption?', '哪种标注能帮读者顺着说明找到原始资料？'),
+      q: pair('What should you include in the caption so readers can find the original source?', '说明卡上写哪些信息能帮读者找到原始资料？'),
       options: [pair('The organization, page title, date, and a link to the original', '机构、网页标题、日期和原网页链接'), pair('The name of the app where you saw a repost', '看到转发帖的应用名称'), pair('The date you made the caption and a photo', '制作说明卡的日期和一张照片')], answer: 0,
       explain: pair('Those details give a reader an exact page to open and compare with your caption.', '这些信息能帮读者打开对应的网页，把原文和你的说明对照起来。')
     },

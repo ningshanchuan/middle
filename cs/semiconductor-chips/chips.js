@@ -87,7 +87,7 @@
   const fab = [
     {
       label: pair('Quartz', '石英'),
-      title: pair('Start with a rock', '从一块石头开始'),
+      title: pair('Get silicon from quartz', '从石英提取硅'),
       text: pair('A chemical reaction removes oxygen from quartz. The resulting silicon is purified.', '用化学反应去掉石英里的氧，再把得到的硅提纯。'),
       caption: pair('The pale crystals stand for the raw material in quartz-rich rock or sand.', '浅色晶体代表富含石英的岩石或沙粒。')
     }, {
@@ -149,7 +149,7 @@
       label: pair('Packaged chip', '封装好的芯片'),
       title: pair('Give the chip a case', '给芯片装上外壳'),
       text: pair('Test the wafer before cutting. Then put each die in a protective package.', '切割前可以测试整片晶圆。切开后，用封装保护裸片。'),
-      caption: pair('Follow the gold pins. They link the chip to the outside world.', '看看金色的引脚。它们把芯片和外面的电路接起来。')
+      caption: pair('The gold pins connect the chip to other circuits.', '金色引脚把芯片接到外部电路。')
     }, {
       label: pair('Electrical test', '电气测试'),
       title: pair('Test the wire', '测试连线')

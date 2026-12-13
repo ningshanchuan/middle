@@ -494,7 +494,7 @@
     {
       q: words('Alex picks B to avoid the modeled flood area. Which evidence best backs that reason?', '小明为了避开模拟淹没区而选 B。哪条证据最能支持这个理由？'),
       options: [words('B sits outside the striped area and has flood data', 'B 有洪水数据，且位于斜线区之外'), words('B is on the western side of the map', 'B 在地图西侧'), words('B is reached by more than one road', '有不止一条道路通往 B')],
-      explain: words('The flood layer supports that reason. The population and road layers help you weigh other needs.', '这个理由有洪水图层的支持。人口和道路图层可用来比较其他需求。')
+      explain: words('The flood map has data for B and shows it outside the striped area. Use the other layers to check how many people live nearby and how to get there.', '洪水图层有 B 站点的数据，B 在斜线区之外。还可以用人口图层看附近住着多少人，用道路图层看怎样到达。')
     },
     {
       q: words('A bridge opened last year. Which detail helps decide if a map could show it?', '一座桥去年通车。地图的哪项信息能帮你判断它是否可能被画进去？'),

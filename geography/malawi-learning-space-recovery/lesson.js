@@ -26,8 +26,8 @@
     ready:pair('One group now has a route, space and supplies. Only an attendance count can tell us how many came.','一个小组已有路可走，有地方上课，也有文具。实际来了多少人，还要看出勤记录。'),
     photo:pair('A tan river bends near round green fields in southern Malawi.','马拉维南部，一条浅棕色的河流在圆形农田附近转弯。'),
     views:[
-      pair('Find the cluster of circles at lower left. Use the buttons to look closer.','找找左下方那一簇圆形。点按钮放大细看。'),
-      pair('Notice the faint straight line inside some circles. A long sprinkler arm turning around the centre could trace a round field like this.','看看有些圆圈里那条淡淡的直线。绕中心旋转的长喷管能洒出这样的圆形田地。'),
+      pair('Find the round fields at lower left. Use the buttons to look closer.','找找左下方那片圆形农田。点按钮放大细看。'),
+      pair('Some of the round fields have a faint straight line inside them. A long sprinkler arm turning around the centre could trace a round field like this.','有些圆形田地里有一道淡淡的直线。绕中心旋转的长喷管能洒出这样的圆形田地。'),
       pair('Follow the tan channel around the bend. This single image cannot show how long a road stayed flooded.','沿着浅棕色河道看它怎样转弯。单凭这张图，无法判断道路被淹了多久。')
     ],
     standard:pair('PEP Geography · Grade 7, second volume · Africa　|　Georgia 7.T.RA.2 · SS7CG2a (access only)','人教版地理七年级下册 · 非洲　|　佐治亚州 7.T.RA.2 · SS7CG2a（仅涉及可达性）')
@@ -174,7 +174,7 @@
     q(pair('Of three rooms, two are damaged. One shelters families. What does one tent add?','三间教室中，两间受损，一间用于安置。搭一顶教学帐篷后怎样？'),
       pair('One space for lessons','有一处场地可以上课'),pair('Two repaired rooms','修好了两间教室'),pair('A count of returning students','得到了返校人数'),
       pair('All three rooms are unavailable for lessons. The tent provides one new space.','三间教室都不能用来上课。帐篷新增了一处场地。')),
-    q(pair('A group has a room but lacks notebooks. Which delivery addresses that gap?','一个小组有教室，却缺少笔记本。送什么最对症？'),
+    q(pair('A group has a room but lacks notebooks. What would help them?','一个小组有教室，却缺少笔记本。送什么能帮到他们？'),
       pair('A kit with writing supplies','装有文具的用品箱'),pair('Another tent','另一顶帐篷'),pair('A satellite picture','一张卫星图'),
       pair('A kit can replace lost materials. It leaves the number of rooms unchanged.','用品箱能补充丢失的学习用品。教室数量不变。')),
     q(pair('Which detail comes from the March photo caption?','哪条信息来自三月报道中的照片图注？'),

@@ -164,11 +164,11 @@
       file:'ming',page:'British_Museum_Ming_banknote.jpg',credit:T('BabelStone · British Museum collection','BabelStone 摄影 · 大英博物馆藏品'),license:'CC0 1.0',terms:cc0
     },
     {
-      tab:T('Cards','银行卡'),era:T('Modern payments','现代支付'),title:T('Paying with a piece of plastic','一张卡就能付钱'),
+      tab:T('Cards','银行卡'),era:T('Modern payments','现代支付'),title:T('Paying by card','用银行卡付款'),
       desc:T('A debit card uses money from an account. A credit card lets you borrow and pay later.', '借记卡用的是账户里的钱。信用卡让你先借钱付款，之后再还。')
     },
     {
-      tab:T('Phones','手机'),era:T('Mobile payments','移动支付'),title:T('Paying with a tap or a scan','碰一碰，扫一扫'),
+      tab:T('Phones','手机'),era:T('Mobile payments','移动支付'),title:T('Paying by phone','用手机付款'),
       desc:T('A phone can send payment instructions through a tap or a scan. The account balance records the result.', '手机可以通过碰一碰或扫码发出支付指令。付款结果会反映在账户余额上。')
     }
   ];
@@ -479,7 +479,7 @@
     Q(T('CPI goes from 100 to 110. What does that say about the basket?','CPI 从 100 升到 110。这一篮子商品和服务的价格怎样变了？'),
       [T('Every single price rose 10%.','每样东西都涨了 10%。'),T('The measured price level rose 10%.','所衡量的总体价格水平上涨了 10%。'),T('The measured price level fell 10%.','所衡量的总体价格水平下降了 10%。')],1,
       T('The basket index rose 10%. Individual prices can rise, fall, or stay the same.','指数涨了 10%。单项价格可以上涨、下跌或保持不变。')),
-    Q(T('In the cockpit, what usually moves first after a rate hike?','在操控台里，加息后通常最先变化的是哪一项？'),
+    Q(T('In the model, what usually changes first after the policy rate rises?','在模型里，政策利率上调后，通常最先变化的是哪一项？'),
       [T('The amount of food farms produce','农场的粮食产量'),T('The price of all goods','所有商品的价格'),T('Borrowing costs','借款成本')],2,
       T('Loan rates can respond early. Spending and inflation typically react later.','贷款利率可以较快变化。支出和通胀的反应通常更慢。')),
     Q(T('When Apple Pay uses a debit card, what pays for the drink?','用 Apple Pay 刷借记卡买饮料，花的是哪笔钱？'),

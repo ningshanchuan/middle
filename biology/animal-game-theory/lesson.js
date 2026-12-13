@@ -95,7 +95,7 @@
     {
       q: pair('What makes the mixed population stable in this model?', '这个模型中的混合比例为什么能保持稳定？'),
       options: [pair('Either type gains an advantage when it becomes too rare', '哪一种太少，哪一种就会占优势'), pair('Hawks win every encounter', '鹰派每次都赢'), pair('The birds agree to keep the mix', '鸟儿商量好要维持这个比例')],
-      answer: 0, explain: pair('Below the stable share, hawks gain. Above it, doves gain. That pulls the mix back.', '鹰派少于稳定比例时，鹰派占优。反过来，鸽派占优。比例因此会往回变。')
+      answer: 0, explain: pair('When the hawk share is below the stable level, hawks have the advantage and become more common. When it is above that level, doves have the advantage and the hawk share falls.', '鹰派比例低于平衡点时，鹰派占优，比例会上升。高于平衡点时，鸽派占优，鹰派比例就会下降。')
     },
     {
       q: pair('Why can a stag’s roar help prevent injury?', '为什么雄鹿的吼叫有助于减少受伤？'),
@@ -423,8 +423,8 @@
       mealLabel(0), mealLabel(1), mealLabel(2)
     ];
     const captions = [
-      pair('Two ways to live in a meadow Watch the square and round marks. The flock can change with each generation.',
-        '草地上的两种活法留意方形和圆形标记。每过一代，鸟群的组成就可能改变。'),
+      pair('How do the proportions of hawks and doves change? Watch the square and round marks. The flock can change with each generation.',
+        '鹰派和鸽派的比例怎样变化？留意方形和圆形标记。每过一代，鸟群的组成就可能改变。'),
       ...contests.flatMap(({name, clue, result, alt, author, license}) => [
         name, clue, result, alt, pair(author, author), pair(`CC BY-SA ${license}`, `CC BY-SA ${license}`),
         pair(`${name.en} ${clue.en}`, `${name.zh}${clue.zh}`)

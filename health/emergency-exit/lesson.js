@@ -245,7 +245,7 @@
     qt('Take the clear route and stay at the outdoor meeting point. Tell staff or firefighters if someone may still be inside.', '走畅通的路线，到了室外集合点先留在那里。如果可能还有人在楼里，告诉工作人员或消防员。'));
   question(qt('A group’s backup route has stairs. A member uses a wheelchair. What should the group check before a drill?', '备用路线上有台阶，而同行的人中有人使用轮椅。演练前应确认什么？'),
     [qt('Which bag can hold the most supplies', '哪个书包能装最多东西'), qt('Which exit looks closest on the map', '地图上哪个出口看起来最近'), qt('Which backup is step-free and who can provide planned assistance', '哪条备用路线没有台阶，谁能按预案提供协助')], 2,
-    qt('A usable route has to work for the people who will take it. Check doors, steps, the meeting point and the assistance plan with staff.', '路线能不能用，要看走这条路的人能否通过。和工作人员确认门、台阶、集合点以及协助预案。'));
+    qt('Check with staff that the wheelchair can fit through the doors and reach the meeting point without steps. Confirm who can help if needed.', '和工作人员确认门能否让轮椅通过、到集合点的路上有没有台阶，以及需要时由谁协助。'));
   question(qt('An alert reads “Flash flooding at Oak Creek Park. Move to higher ground immediately.” You are at the park. Which route follows the alert?', '预警写着：“橡树溪公园有山洪危险，立即向高处转移。”你就在这个公园里。按预警应该走哪条路？'),
     [qt('The dry route going uphill and away from the stream', '远离河道、通往高处且没有积水的路'), qt('The flooded shortcut if you can see the curb', '只要看得见路缘，就走被淹的近路'), qt('The dock so you can watch the water level', '去码头观察水位')], 0,
     qt('The alert names the hazard, the affected park and what to do now. Take the dry uphill route. Floodwater can be deeper or faster than it looks.', '预警告诉你危险是什么、影响哪里、现在该怎么做。走没有积水的上坡路。洪水可能比看上去更深、流得更快。'));

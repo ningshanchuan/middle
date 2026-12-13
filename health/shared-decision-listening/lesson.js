@@ -86,7 +86,7 @@
     quizQuestion(pair('Jo prefers a quieter path because they want to talk. Which part is the preference?', '小周想找条安静的小路，因为想聊天。哪一部分是小周更想选的办法？'),
       [pair('Wanting to talk', '想聊天'), pair('Choosing a quieter path', '选一条安静的小路'), pair('A bus leaving soon', '校车快开了')], 1,
       pair('The preference is the path. Wanting to talk is the reason behind it.', '小周更想选安静的小路。想聊天是背后的原因。')),
-    quizQuestion(pair('Sam keeps turning down Friday walks. Which question gives Sam room to explain?', '小山几次婉拒了周五散步。哪种问法给小山留出了说明原因的空间？'),
+    quizQuestion(pair('Sam keeps turning down Friday walks. Which question lets Sam explain why?', '小山几次婉拒了周五散步。怎么问能让小山说说原因？'),
       [pair('You can come, right?', '你能来，对吧？'), pair('You don’t like walking, do you?', '你不喜欢散步，对吧？'), pair('What are Fridays like for you?', '你周五通常是怎么安排的？')], 2,
       pair('This open question invites Sam to tell you about a barrier in their own words.', '这个开放式问题让小山有机会用自己的话说明遇到的困难。')),
     quizQuestion(pair('Mei says, “I’m free after 4:10, when I finish putting things away.” Which paraphrase keeps her meaning?', '小梅说：“我收拾完东西，4:10 以后有空。”哪句复述保留了原意？'),
@@ -106,7 +106,7 @@
       pair('Get to safety and tell an adult who can help. You can leave the discussion.', '先到安全的地方，再找能帮助你的大人。你可以结束这场谈话。')),
     quizQuestion(pair('On Friday both friends say the walk was too short. What is a helpful next move?', '周五回顾时，两人都觉得散步时间太短。接下来可以怎么做？'),
       [pair('Blame whoever suggested the walk.', '责怪提议散步的人。'), pair('Keep it exactly the same.', '照原来的安排，一点也不改。'), pair('Look for a longer shared time and agree to try it.', '找一段双方都有空的更长时间，一起试试。')], 2,
-      pair('A review uses what happened to improve the next plan.', '回顾是为了根据实际情况，把下一次安排得更好。'))
+      pair('Since both friends thought the walk was too short, they can find a time when both can walk longer.', '两人都觉得散步太短，下次就可以找个都能多走一会儿的时间。'))
   ];
   const feedbackText = (prefix, answer) => prefix.replace(/^\p{Extended_Pictographic}\s*/u, '') + answer;
 

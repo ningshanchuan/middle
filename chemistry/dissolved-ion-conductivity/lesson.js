@@ -27,7 +27,7 @@
 
   const question = (q, options, explain) => ({ q, options, answer: 0, explain });
   const quiz = [
-    question(pair('What carries charge through the salt water?', '盐水中，什么粒子负责搬运电荷？'), [
+    question(pair('What carries charge through the salt water?', '盐水中，哪些粒子在移动时携带电荷？'), [
       pair('Mobile sodium and chloride ions', '能移动的钠离子和氯离子'),
       pair('Neutral water molecules', '不带电的水分子'),
       pair('Electrons moving freely through the salt water', '在盐水里自由移动的电子')
@@ -51,7 +51,7 @@
       pair('Change concentration and warm one sample.', '改变浓度，同时加热其中一份样品。')
     ], pair('Keeping everything else fixed lets you link the change in the reading to concentration.', '其他条件相同，才可以把读数的变化与浓度的变化联系起来。')),
     question(pair('Why does the salt water reading rise from level 2 to level 4?', '为什么盐水浓度从 2 档升到 4 档时，读数会升高？'), [
-      pair('More mobile ions carry charge in the same volume.', '同样的体积里，有更多可移动的离子搬运电荷。'),
+      pair('More mobile ions carry charge in the same volume.', '同样体积的盐水里，有更多离子在移动时携带电荷。'),
       pair('The push from the power source is stronger.', '电源提供的电压更高了。'),
       pair('Each sodium ion gets a larger charge.', '每个钠离子的带电量变大了。')
     ], pair('The number of ions from salt rises from four to eight. The voltage stays fixed.', '图中食盐提供的离子从 4 个增加到 8 个，电压保持不变。')),

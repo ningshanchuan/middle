@@ -348,8 +348,8 @@
     const modeAction = byId('dish-action');
     const cursor = byId('dish-cursor');
     const text = {
-      addWave: say('Tap the dish to start a new wave.', '点一下培养皿，掀起一道新波。'),
-      addPattern: say('Tap the dish to plant a new spot.', '点一下培养皿，种下一块新斑点。'),
+      addWave: say('Tap the dish to start a new wave.', '点一下培养皿，产生一道新波。'),
+      addPattern: say('Tap the dish to add a spot.', '点一下培养皿，添加一个斑点。'),
       spiral: say('In the model, bright fronts sweep around the spiral centers.', '模型中的亮边绕着螺旋中心转动。'),
       front: say('Watch the bright front move away from the drop.', '留意亮色波前怎样从落点向外移动。'),
       curl: say('Watch the broken ends curl as they travel.', '留意波前的断端怎样一边移动、一边卷起来。'),

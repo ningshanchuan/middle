@@ -108,7 +108,7 @@
       q: pair('Which note explains how an edit changes the feel of a step?', '哪条笔记说明了修改如何改变脚步的感觉？'),
       options: [pair('My loop is called Fox Step.', '我的短片叫《狐狸迈步》。'), pair('I held the landing longer so the step felt heavier.', '我让落地姿势多停几帧，让脚步显得更沉。'), pair('I clicked the play button twice.', '我按了两次播放键。')],
       answer: 1,
-      explain: pair('This note names the exact edit and its effect. It gives the viewer something to look for.', '这条笔记说清了改了哪里，也说明了想达到什么效果。观众知道该留意什么。')
+      explain: pair('The note says that holding the landing for more frames makes the step feel heavier.', '这条笔记指出，落地姿势多停了几帧，所以脚步显得更沉。')
     }
   ];
 

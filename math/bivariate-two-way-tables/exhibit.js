@@ -3,7 +3,7 @@
 
   const { $, $$, L } = Lab;
   const pair = (en, zh) => ({ en, zh });
-  const pageTitle = pair('One Penguin Count, Three Denominators', '同一组企鹅，三种分母');
+  const pageTitle = pair('Penguin Proportions with Three Denominators', '用三种分母计算企鹅的占比');
   const species = [pair('Adélie', '阿德利企鹅'), pair('Chinstrap', '帽带企鹅'), pair('Gentoo', '巴布亚企鹅')];
   const islands = [pair('Biscoe', '比斯科岛'), pair('Dream', '梦之岛'), pair('Torgersen', '托格森岛')];
   // Palmer Penguins, CC0. Counts include every record, even those without a body measurement.

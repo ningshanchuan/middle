@@ -505,7 +505,7 @@
       words('In unison, the dancers perform the same movement at the same time.', '齐舞时，舞者在同一时间做相同的动作。')),
     question(words('Your motif is reach–fold. Which version varies the motif while keeping it recognizable?', '你的动作动机是“伸手—收拢”。怎样变化，仍能让人认出这个动机？'),
       [words('Replace both moves with two steps.', '把两个动作都换成跨步。'), words('Remove the motif altogether.', '把动机完全删去。'), words('Reach low, then fold inward again.', '改成向低处伸手，然后再向内收拢。'), words('Change the costume and leave the movement identical.', '只换服装，动作完全相同。')], 2,
-      words('The reach–fold pattern comes back. Changing the level gives it a new shape.', '“伸手—收拢”的顺序再次出现。改变伸手的高低，给这个动机带来新的造型。')),
+      words('Both versions use reach, then fold. In this version, the hand reaches lower.', '两个版本都是先伸手再收拢。这一版的手伸得更低。')),
     question(words('You want the final shape to be easy for an audience to notice. Which choice would help?', '你希望观众看清舞句最后的造型。哪个编排最合适？'),
       [words('Hold the final shape for one full count.', '把最后的造型保持整整一拍。'), words('Start another phrase at once.', '马上开始另一个舞句。'), words('Change direction three times in the final count.', '在最后一拍里换三次方向。'), words('Give both versions the same title.', '给两个版本取同一个名字。')], 0,
       words('A still ending gives viewers a moment to see the final shape.', '结尾停住片刻，观众就有时间看清最后的造型。')),
@@ -514,7 +514,7 @@
       words('Changing one choice lets you look for its effect when you replay both versions.', '只改动一个要素，回看两个版本时，就更容易看出它带来的变化。')),
     question(words('Which response uses movement evidence to explain an intent?', '哪句话用看得见的动作来解释表达意图？'),
       [words('It looks urgent because I chose “An urgent signal.”', '因为我选了“发出紧急信号”，所以看起来很急。'), words('The two sharp reaches on counts 1 and 3 look like quick calls for attention.', '第 1 拍和第 3 拍的两次利落伸手，像在迅速引起别人的注意。'), words('I know it is urgent because both dancers are onstage.', '因为两个人都在舞台上，所以肯定很急。'), words('Every reach always means the same thing.', '所有伸手动作都表达同一个意思。')], 1,
-      words('Naming the move, its quality, and its counts shows what you actually saw. Someone else may read the same movement differently.', '指出是哪个动作、怎样做、在哪一拍做，就说明了你实际看到的细节。同一个动作也可以有不同的理解。')),
+      words('This answer points to two sharp reaches, on counts 1 and 3. Someone else may read the same movement differently.', '这句话指出了第 1 拍和第 3 拍的两次利落伸手。同一个动作也可以有不同的理解。')),
   ];
 
   function readings(items) {

@@ -595,7 +595,7 @@ const questions = [
   [tr('What happens when both polygons gain more sides?', '内外两个正多边形的边数都增加时，会怎样？'),
     [tr('The lower bound rises and the upper bound falls.', '下界升高，上界降低。'), tr('Both bounds fall.', '上下界都降低。'), tr('Both bounds rise.', '上下界都升高。'), tr('The bounds move farther apart.', '两条界限离得更远。')],
     tr('The inside perimeter grows toward the circle. The outside perimeter shrinks toward it.', '内圈的周长变大，外圈的周长变小。两者都更接近圆的周长。')],
-  [tr('Where does Zu Chongzhi’s fraction 355/113 land?', '祖冲之的密率 355/113 落在哪里？'),
+  [tr('How does Zu Chongzhi’s fraction 355/113 compare with his bounds for pi?', '祖冲之的密率 355/113 与他给出的 π 的上下界有什么大小关系？'),
     [tr('Just above 3.1415927', '略大于 3.1415927'), tr('Exactly at pi', '正好等于 π'), tr('Just below 3.1415926', '略小于 3.1415926'), tr('Exactly at 3.14', '正好等于 3.14')],
     tr('355/113 is about 3.14159292. It is close to pi and just above Zu’s upper bound.', '355/113 约为 3.14159292。它很接近 π，也比祖冲之的上界略大。')],
   [tr('On our square board, 78 of 100 random darts hit the circle. What’s your pi estimate?', '在这块正方形飞镖盘上，随机投 100 支飞镖，78 支落在圆内。π 的估计值是多少？'),
@@ -617,7 +617,7 @@ const imageDescriptions = {
   'liu-image':tr('An inscribed polygon and the thin strips around it', '圆内接多边形，以及边缘与圆之间的细长区域'),
   'zu-image':tr('A statue of Zu Chongzhi at Beijing Ancient Observatory', '北京古观象台的祖冲之像')
 };
-const title = tr('Chasing Pi: The Number in Every Circle', '追寻圆周率π');
+const title = tr('What is pi?', '什么是圆周率 π？');
 const voiceLabel = tr('Read-aloud voice', '朗读声音');
 
 Lab.ready(() => {
@@ -627,8 +627,8 @@ Lab.ready(() => {
     const item = document.createElement('span');
     item.className = 't';
     const name = document.createElement('span');
-    name.dataset.zh = '追寻圆周率π';
-    name.textContent = 'Chasing Pi';
+    name.dataset.zh = '什么是圆周率 π？';
+    name.textContent = 'What is pi?';
     item.append('/ ', name);
     crumb.append(item);
     Lab.translate(crumb);

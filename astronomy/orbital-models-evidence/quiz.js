@@ -84,7 +84,7 @@
         t('Compare their predictions with a different observation', '用另一种观测比较它们的预测')
       ],
       answer: 3,
-      explain: t('Models can agree on one observation and differ on another. New evidence can tell us which parts to keep or revise.', '两个模型可能都符合一项观测，却对另一项观测作出不同预测。新证据能帮助我们判断哪些解释可保留，哪些需要修正。')
+      explain: t('Models can agree on one observation and differ on another. For example, comparing each model’s predicted phases of Venus with telescope observations helps show which model needs revision.', '两个模型可能都符合一项观测，却对另一项观测作出不同预测。例如，把模型预测的金星位相和望远镜里的观测结果对照，就能判断哪种模型需要修正。')
     }
   ];
 

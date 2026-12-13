@@ -470,7 +470,7 @@
       pair('The route answer depends on the road times. Updating this input can change which total is smallest.', '路线的结果取决于每段路的用时。更新用时后，总时间最短的路线可能会变。')),
     question(pair('A sign must display “Closed” whenever the library marks a stop closed. Which solution fits?', '图书馆将某个停靠点标为关闭时，指示牌就要显示“已关闭”。哪种方案合适？'),
       [pair('Predict from old visitor counts', '用过去的来访人数来预测'), pair('Search for a short road', '搜索较短的路段'), pair('Use an if–then rule with the current closure status', '根据当前状态执行“如果……就……”规则'), pair('Wait to collect hundreds of trips', '等收集了几百个班次再处理')], 2,
-      pair('The official closure status already gives a clear condition. A simple rule can apply it directly.', '官方标记已经给出了明确的条件，一条简单规则就能直接执行。'))
+      pair('When the library marks a stop closed, the rule tells the sign to display “Closed.”', '图书馆一旦把停靠点标为关闭，规则就让指示牌显示“已关闭”。'))
   ];
 
   function registerSpeech() {

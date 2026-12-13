@@ -28,7 +28,7 @@
     {
       short: t('The lunch chat', '午餐群里的嘲笑'),
       topic: t('School bullying', '学生欺凌'),
-      title: t('A lunch chat keeps targeting Mei', '午餐群里，同学接连嘲笑小梅'),
+      title: t('Classmates keep mocking Mei in the lunch chat', '午餐群里，同学接连嘲笑小梅'),
       story: t('On Monday and Wednesday, classmates posted mocking messages about Mei in a group chat. On Wednesday, two of them blocked her from sitting at the lunch table. Mei is with a friend now and wants help before lunch tomorrow.', '周一和周三，有同学在群聊里发消息嘲笑小梅。周三午餐时，其中两个人还拦着她，不让她在餐桌旁坐下。小梅现在和朋友在一起，想在明天午餐前得到帮助。'),
       cards: [
         [t('Dated chat messages', '带日期的聊天记录'), t('Two relevant messages with dates and sender names. Other messages are covered.', '保留两条相关消息的日期和发送者姓名，遮住无关消息。'), 'fact'],
@@ -151,7 +151,7 @@
       explain: t('The school must stop bullying immediately and involve parents or other guardians in handling it. Schools must promptly report serious bullying to police and education authorities.', '学校要立即制止欺凌，并通知相关学生的父母或其他监护人参与认定和处理。对严重欺凌，学校还须及时向公安机关和教育行政部门报告。')
     },
     {
-      q: t('Which item helps a platform find a harmful post with the least extra exposure?', '哪项信息既能帮助平台定位有害帖子，又能尽量减少额外的隐私泄露？'),
+      q: t('What can you submit to help the platform find the harmful post while sharing as little private information as possible?', '你该提交什么信息，让平台找到有害帖子，同时尽量少泄露个人信息？'),
       options: [t('The whole chat, including other people’s phone numbers', '整份聊天记录，包括其他人的电话号码'), t('A public repost of the harmful message', '向公众转发有害消息'), t('The specific post link and time, submitted through the report tool', '通过举报功能提交这条帖子的链接和时间')],
       answer: 2,
       explain: t('A direct link and time point to the right post. A private report limits the spread of other people’s information.', '链接和时间可以帮助平台找到具体帖子。通过非公开渠道举报，可以减少他人信息的传播。')
@@ -172,7 +172,7 @@
       q: t('A report was received, but the bullying happened again. What is a useful follow-up?', '对方已经收到报告，但欺凌又发生了。接下来怎样跟进比较合适？'),
       options: [t('Drop the issue because a report is already on file.', '既然已经有报告了，就不再追问。'), t('Share private evidence in the biggest group chat.', '把私人证据发到人数最多的群里。'), t('Tell a responsible adult what changed and ask who will act and when to check back.', '把新情况告诉能负责处理的成年人，问清谁来跟进、什么时候可以再联系。')],
       answer: 2,
-      explain: t('New facts can change the protection needed. A named contact and a time to check back make the next step clear.', '新情况可能意味着需要调整保护措施。问清联系人和下次联系的时间，下一步就更明确了。')
+      explain: t('If the bullying happens again, the school may need to change how it protects the student. Ask who will follow up and when you can check back.', '欺凌再次发生后，学校可能需要调整保护措施。问清哪个人负责处理、什么时候可以再联系。')
     },
     {
       q: t('A club ignores two private requests to remove a teen’s address. Who can explain the family’s formal legal options?', '俱乐部两次收到私下删除未成年人住址的请求，却迟迟没有处理。谁可以向家人说明正式的法律途径？'),
@@ -184,7 +184,7 @@
       q: t('What can make a school’s private reporting process safer?', '学校怎样做，可以让非公开报告渠道更安全？'),
       options: [t('Tell students who may see the report and how to get help if the bullying returns.', '告诉学生谁可能看到报告，以及欺凌再次发生时怎样求助。'), t('Publish every report so others can investigate.', '公开每一份报告，让大家自行调查。'), t('Accept reports only when students have a video.', '只有学生拿出视频才受理报告。')],
       answer: 0,
-      explain: t('Students can make an informed report when they know who will see it and what safety steps they can ask for. Schools can limit sharing to the people who need details to help.', '如果学生知道谁会看到报告、可以请求哪些保护措施，就能更有把握地求助。学校可以把信息的知悉范围限制在确有处理需要的人员。')
+      explain: t('Students can ask who will see the report and what the school can do to protect them. Schools can share just the details needed by the people handling the report.', '学生可以先问谁会看到报告、学校能采取哪些保护措施。学校可以只把必要的信息告诉参与处理的人。')
     }
   ];
   const quizTexts = authoredTexts.slice(quizStart);

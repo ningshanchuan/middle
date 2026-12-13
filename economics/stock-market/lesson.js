@@ -68,7 +68,7 @@
       impact: pair("Lost sales and repairs squeeze the company’s expected profit.", "销量损失和维修开支挤压了预期利润。"),
       effect: [-.43, .04, .02, .03]
     }, {
-      kind: unverified, title: pair("A rumor spreads before launch", "游戏还没上线，传闻先火了"),
+      kind: unverified, title: pair("A rumor spreads before the game launches", "新游戏上线前的传闻"),
       story: pair("A group chat says Pocket Games has a hit. Nobody can verify the claim.", "群聊里有人说口袋游戏要出爆款。这一说法还无法核实。"),
       impact: pair("Excited buyers push the price up before sales figures arrive.", "销售数据还没出来，兴奋的买家就把价格推高了。"),
       effect: [.01, .03, 0, .37]

@@ -93,7 +93,7 @@
       q: pair('Which training-data change could help with the side-entrance errors?', '怎样调整训练数据，可能减少侧门入口的识别错误？'),
       options: [pair('Add varied side-entrance photos with checked labels for ramps and no ramps', '补充不同条件下的侧门照片，并核实有无坡道的标注'), pair('Copy the same front-entrance photos many times', '把同一批正门照片复制很多次'), pair('Label every side entrance as having a ramp', '把每个侧门入口都标成有坡道'), pair('Remove side entrances from the test results', '从测试结果中删掉侧门入口')],
       answer: 0,
-      explain: pair('Varied, accurately labeled examples may improve the training set. Retest on fresh examples to see whether the model actually improves.', '丰富样本、核准标注，可能改进训练数据。模型有没有变好，要用新的独立样本检验。')
+      explain: pair('Add side-entrance photos taken at different angles and in different light. Check whether each photo shows a ramp. Use new test examples to see whether the model is more accurate.', '可补充不同角度和光线下的侧门照片，再核实每张照片有没有坡道。用新的独立样本检验模型是否判得更准。')
     },
     {
       q: pair('An AI caption says the north ramp is open today. Which is the best evidence?', '人工智能写道“北侧坡道今天开放”。哪条证据最能核实这句话？'),
@@ -123,7 +123,7 @@
       q: pair('What should the team check before expanding a small internal AI pilot?', '要扩大内部小范围试用，团队还应该检查什么？'),
       options: [pair('New test results for each entrance type, review capacity and whether the AI saves useful work', '各类入口的新测试结果、人工复核能力，以及工具是否真能节省工作量'), pair('Only whether the AI writes in a confident tone', '只看人工智能写得够不够肯定'), pair('Only whether it correctly names the library', '只看它能不能写对图书馆的名字'), pair('Only the earliest overall score', '只看最早一次测试的总分')],
       answer: 0,
-      explain: pair('New tests show where the model still struggles. Review capacity and the value of automation help decide whether to pilot further, limit it, or keep the manual process.', '新测试能显示模型在哪些地方仍然不可靠。结合复核能力和实际节省的工作量，才能决定扩大试用、缩小范围，还是继续采用人工流程。')
+      explain: pair('Count the errors separately for front and side entrances in the new tests. Check how many entrances staff can review and how much time the model saves overall. Use those results to decide whether to expand the pilot, limit it, or keep checking entrances by hand.', '分别看新测试中正门和侧门出了多少错。再看工作人员能复核多少入口，以及用了模型总共能省多少工时，据此决定扩大试用、缩小范围，还是继续用人工方案。')
     }
   ];
 

@@ -37,8 +37,8 @@ const rwData = (() => {
       'Refining turns raw material into forms factories can use. The IEA identified China as a major refiner of lithium, cobalt and rare earths in 2024.',
       '加工提纯能把原料变成工厂可用的材料。国际能源署指出，2024 年中国是锂、钴和稀土的主要加工地。')),
     maker: spot(pair('Factories in East Asia', '东亚工厂'),121,34,'use','iea',pair(
-      'Processed materials can come together in battery and electronics factories. A factory may depend on mines and refiners in several countries.',
-      '加工后的材料会在电池厂和电子产品工厂汇合。一家工厂可能依赖多个国家的矿山和加工厂。')),
+      'Battery and electronics factories use processed materials. A factory may depend on mines and refiners in several countries.',
+      '电池厂和电子产品工厂使用加工后的材料。一家工厂可能依赖多个国家的矿山和加工厂。')),
     cell: spot(pair('Battery plants in China', '中国的电池工厂'),117,31,'use','ev',pair(
       'China made about 80% of the world’s battery cells in 2024, according to the IEA. A cell stores energy and delivers electricity.',
       '据国际能源署统计，2024 年中国约占全球电芯产量的 80%。电芯储存能量，并能对外供电。')),

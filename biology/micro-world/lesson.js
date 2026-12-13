@@ -37,7 +37,7 @@
     ridges: image('ridges.jpg', 'Macro_Fingerprints.jpg', 'D. Sharon Pruitt', 'by2', kind.macro,
       words('Fingerprint ridges', '指纹纹路'), words('These raised lines curve and loop. They leave prints on smooth surfaces.', '这些凸起的细纹弯弯绕绕。指尖碰到光滑的表面时，会留下指纹。')),
     skin: image('skin.jpg', 'Skin_surface_(human).jpg', words('Bruce Wetzel / National Cancer Institute', 'Bruce Wetzel／美国国家癌症研究所'), 'pd', kind.sem,
-      words('Skin surface', '皮肤表面'), words('Skin looks like rough terrain up close. Find the tiny flakes.', '放大后，皮肤像一片起伏的地面。找找表面细小的皮屑。'), bar(100)),
+      words('Skin surface', '皮肤表面'), words('At this scale you can see that the skin surface is uneven. Find the tiny flakes.', '放大后可以看到皮肤表面凹凸不平。找找细小的皮屑。'), bar(100)),
     mite: image('mite.jpg', 'House_Dust_Mite.jpg', words('U.S. Food and Drug Administration', '美国食品药品监督管理局'), 'pd', kind.sem,
       words('House dust mite', '屋尘螨'), words('Count the legs if you can. This animal is only a few tenths of a millimeter long.', '试着数一数它的腿。这种小动物只有零点几毫米长。'), bar(50)),
     hair: image('hair.png', 'Human_hair_2.png', 'Foreade', 'sa4', kind.sem,
@@ -672,7 +672,7 @@
 
   const question = (q, correct, distractors, explain) => ({ q, options:[correct, ...distractors], answer:0, explain });
   const quiz = [
-    question(words('The ruler starts at 100 mm. Where are you after two 10× zooms?', '缩放尺起点是 100 毫米。连续放大两次，每次 10 倍，跨度是多少？'),
+    question(words('The starting width is 100 mm. What is the width after two 10× zooms?', '缩放尺起点是 100 毫米。连续放大两次，每次 10 倍，跨度是多少？'),
       words('1 mm', '1 毫米'), [words('10 mm', '10 毫米'), words('20 mm', '20 毫米'), words('0.1 mm', '0.1 毫米')],
       words('Divide by ten each time. The width goes from 100 mm to 10 mm to 1 mm.', '每次跨度都除以 10。100 毫米先变成 10 毫米，再变成 1 毫米。')),
     question(words('A hair is 80 µm wide. What is that in millimeters?', '一根头发宽 80 微米，换算成毫米是多少？'),

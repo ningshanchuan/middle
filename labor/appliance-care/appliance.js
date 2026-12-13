@@ -72,7 +72,7 @@
     },
     fan: {
       name: bi('Desk fan', '台式电风扇'),
-      purpose: bi('Use a desk fan to move air around a nearby space.', '台式电风扇让附近的空气流动起来。'),
+      purpose: bi('A desk fan circulates air near your desk.', '台式电风扇能让桌面附近的空气流动。'),
       manual: [
         bi('Check that the blade guard is firmly in place. Keep fingers, hair and loose objects away from it.', '确认防护网罩牢固。手指、头发和松散物品要远离网罩。'),
         bi('Stand the fan on a flat, stable surface with its air openings clear.', '把电风扇放在平整稳固的台面上，保持进风口和出风口通畅。'),

@@ -57,7 +57,7 @@
       q: pair('Why does one dye travel farther than another on the same strip?', '在同一张纸条上，一种染料为什么比另一种走得远？'),
       options: [pair('It started at a higher mark', '它的起点更高'), pair('Its color changed when water reached it', '水一碰到它，它就变色了'), pair('It spent more time moving with the solvent', '它随溶剂移动的时间更长')],
       answer: 2,
-      explain: pair('Dyes divide their time between the flowing solvent and the damp paper. They move with the solvent.', '染料有时随溶剂移动，有时暂留在湿纸上。随溶剂移动的时间更长，就走得更远。')
+      explain: pair('Dyes move with the solvent and sometimes stay on the damp paper. The longer they move with the solvent, the farther they travel.', '染料有时随溶剂移动，有时暂留在湿纸上。随溶剂移动的时间更长，就走得更远。')
     },
     {
       q: pair('What do several separated color bands tell you about the black ink?', '黑墨水分出了几条不同颜色的色带，说明了什么？'),

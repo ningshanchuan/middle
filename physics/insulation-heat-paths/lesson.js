@@ -7,7 +7,7 @@
     all: pair('Follow curved arrows and dots above the cup, straight arrows through the wall, and waves beside it.', '顺着杯口的弯箭头和小点、穿过杯壁的直箭头，以及杯旁的波浪线追踪热量。'),
     top: pair('Curved arrows show warm air rising. Dots represent water molecules escaping as vapor.', '弯箭头表示暖空气上升。小点表示离开水面、变成水蒸气的水分子。'),
     wall: pair('The straight arrows trace energy through the cup wall. A narrow layer of trapped air slows this path.', '直箭头标出热量穿过杯壁的路径。杯套里的薄空气层能减慢传热。'),
-    rays: pair('Wavy lines show infrared energy leaving the sides. Try the shiny liner and watch the other trails stay open.', '波浪线表示杯子侧面向外发出红外辐射。装上反射层，留意其他路径。')
+    rays: pair('Wavy lines show infrared energy leaving the sides. With the reflective liner in place, heat still escapes through the top and wall.', '波浪线表示杯子侧面向外发出红外辐射。装上反射层后，热量仍能从杯口和杯壁散出。')
   };
   const flaskNotes = {
     stopper: pair('The stopper limits air exchange and evaporation at the neck. Some heat can still conduct through it.', '瓶塞能减弱瓶口处的空气交换和蒸发。少量热量仍能通过瓶塞传导。'),

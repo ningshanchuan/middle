@@ -653,7 +653,7 @@
       ['Clearing the bench from the path restores the full connection from gate to library.', '把长椅移出步道，才能从校门一路畅通地到达图书馆。']),
     question(['The bench is shaded at noon but sunny at 15:00. Which reading matters most to the student waiting at 15:00?', '长椅正午有阴影，下午三点有阳光。等候的学生下午三点才来，哪项观察最有用？'],
       [['The noon reading', '正午的观察'], ['The width of the site', '场地的宽度'], ['The north arrow', '指北箭头'], ['The shade reading at 15:00', '下午三点的遮阴情况']], 3,
-      ['The useful observation matches the time when the student needs the seat.', '观察时刻要和学生使用长椅的时刻一致。']),
+      ['The student waits at 15:00, so check whether the bench is shaded at that time.', '学生下午三点才来等候，所以要看长椅那时有没有阴影。']),
     question(['The Sun is lower in the western sky. What happens to a canopy shadow?', '太阳在西边的天空越降越低。遮阳棚的影子怎样变化？'],
       [['It grows longer and points away from the Sun.', '影子变长，朝向太阳的反方向。'], ['It always points west.', '始终朝西。'], ['It stays under the roof.', '始终留在棚顶正下方。'], ['It grows shorter as the Sun gets lower.', '太阳越低，影子越短。']], 0,
       ['A lower Sun casts a longer shadow. The shadow extends away from the Sun.', '太阳越低，影子越长。影子总是向着背离太阳的一边伸展。']),

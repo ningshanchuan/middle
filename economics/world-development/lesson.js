@@ -595,7 +595,7 @@
       [pair('How many people have very little to live on, after adjusting for prices', '考虑各地物价后，生活费极低的人数'),
         pair('How many people earn exactly the average wage', '工资刚好等于平均工资的人数'),
         pair('How many people live in rural areas', '居住在农村的人数')],
-      pair('A common purchasing-power standard helps compare household resources across places. National lines serve local needs.', '用统一的购买力标准，可以比较各地家庭的生活资源。各国也会根据本国情况设定贫困线。')],
+      pair('A common purchasing-power standard lets us compare what households in different places can afford. Countries also set poverty lines for their own conditions.', '按统一的购买力标准，可以比较各地家庭用收入或支出能买到多少东西。各国也会根据本国情况设定贫困线。')],
     [pair('Which claim fits the World Bank’s estimates for 1990 and 2024?', '哪种说法符合世界银行对 1990 年和 2024 年的估计？'),
       [pair('Both the share and the number living in extreme poverty fell', '极端贫困人口的占比和人数都下降了'),
         pair('More people lived in extreme poverty in 2024', '2024 年的极端贫困人口更多'),
@@ -611,7 +611,7 @@
       [pair('Countries share water-testing tools and train local repair teams together', '各国共享水质检测工具，共同培训当地维修队'),
         pair('Each country measures progress using secret methods', '各国用保密方法衡量进展'),
         pair('Partners build a water system without planning its upkeep', '伙伴建了供水系统，却没有安排维护')],
-      pair('Partnerships combine skills and resources around shared goals. Planning upkeep helps services last.', '伙伴关系汇聚各方的技能和资源，推动共同目标。安排维护能让设施长期使用。')]
+      pair('Countries can share testing equipment and train local repair teams. Planning maintenance helps the water system keep working.', '各国可以共用检测设备，并培训当地维修队。安排维护能让供水设施长期使用。')]
   ].map(([q, options, explain]) => ({ q, options, answer: 0, explain }));
 
   function localizeAttributes() {
