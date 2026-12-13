@@ -41,31 +41,31 @@ const scenes=[
   [bi('November · Above the farm','十一月 · 农场上空'),bi('High overhead','高空掠过'),bi('Southbound · nearly silent','南飞 · 几乎无声'),
    bi('Almost no calls reach the farm.','农场里几乎听不到雁叫。'),bi('“Almost” matters. A listener on the ground could miss a faint call.','“几乎”很要紧。地面上的人可能听漏微弱的叫声。'),
    bi('The flock flies high and keeps going south.','雁群高飞，一直往南。'),bi('Follow the dashed line. The flock passes the marsh without landing.','沿着虚线看。雁群飞过沼泽，没有在这里停下。'),
-   bi('The geese seem to look down on everything.','大雁仿佛什么都没放在眼里。'),bi('The narrator gives height a hint of pride. We can see altitude, but pride is his reading.','作者把高飞写出了几分傲气。高度看得见，傲气是他的解读。')],
+   bi('The geese seem to look down on everything.','大雁仿佛什么都没放在眼里。'),bi('Leopold observes the geese flying high. Describing them as proud is his interpretation.','雁飞得高，是作者观察到的。说大雁傲气，是他对这个动作的解读。')],
   [bi('March · Over the marsh','三月 · 沼泽上空'),bi('Out of the mist','冲出雾霭'),bi('March · Approaching','三月 · 飞近'),
-   bi('Watch for the first sign of a call.','留意雁群从静静滑翔到放声鸣叫的变化。'),bi('Arcs mark the calls. Tap Sample call for a separate recording.','图中用弧线表示雁鸣。点“雁鸣录音”可以听一段供对照的叫声。'),
+   bi('Watch for the first sign of a call.','留意雁群什么时候开始鸣叫。'),bi('Arcs mark the calls. Tap Sample call for a separate recording.','图中用弧线表示雁鸣。点“雁鸣录音”可以听一段供对照的叫声。'),
    bi('The birds come low over the wet ground.','雁群贴近湿地飞来。'),bi('Trace the falling line. The essay also describes several turns before the final approach.','沿着下降的线看。课文还写了降落前的几次盘旋。'),
    bi('The flock breaks through the mist.','雁群冲破雾霭。'),bi('A strong verb gives spring a sudden entrance. Try the gentler “appears” to feel the difference.','一个“冲破”，让春天来得有力又突然。换成“出现”，读起来就缓了。')],
   [bi('March · Above the pond','三月 · 池塘上方'),bi('Wings held still','稳住翅膀'),bi('March · Gliding down','三月 · 滑翔'),
-   bi('A quiet glide stretches the moment.','静静的滑翔，拉长了这一刻。'),bi('The silence makes the next sound stand out. Move the slider to 7.2 seconds.','这段安静让下一声格外分明。把进度条推到7.2秒试试。'),
+   bi('The geese are still quiet as they glide.','雁群滑翔时还没有鸣叫。'),bi('The silence makes the next sound stand out. Move the slider to 7.2 seconds.','这段安静让下一声格外分明。把进度条推到7.2秒试试。'),
    bi('Wings steady. Black feet come down next.','翅膀稳住了，接着黑色的双脚放了下来。'),bi('The narrator slows the descent into small movements. Follow one bird at the front.','作者把下降拆成几个小动作，节奏慢下来了。试着盯住最前面的一只。'),
    bi('“Glide” lets us see how the birds move.','“滑翔”让人看见飞行的姿态。'),bi('“Fly” tells us less. “Glide” suggests wings held steady.','换成“飞”就少了一层。“滑翔”让人想到平展的翅膀。')],
   [bi('March · At the water','三月 · 水面'),bi('The first ripple','第一圈涟漪'),bi('March · Touchdown','三月 · 触水'),
-   bi('Feet touch. The calls begin.','脚一触水，叫声就起来了。'),bi('See the arcs beside the bill. “As soon as” joins the splash and the calls in one beat.','雁喙旁的弧线表示叫声。“一……就……”把触水和鸣叫紧紧连在一起。'),
+   bi('Feet touch. The calls begin.','脚一触水，叫声就起来了。'),bi('The arcs beside the bill show the calls. “As soon as” tells us the geese call the moment their feet touch the water.','雁喙旁的弧线表示叫声。“一……就……”写雁脚刚触水，叫声就响了。'),
    bi('Feet touch the pond. Drops scatter.','雁脚碰到池水，水花四散。'),bi('The first ripple marks contact. In the essay, that’s also when the geese call.','第一圈水纹标出触水的时刻。文中的叫声也在此时响起。'),
-   bi('The narrator calls the visitors guests.','作者把刚到的雁称为“客人”。'),bi('Guests suggest a host. That word draws the writer into the homecoming.','有客人，就有主人。这个称呼把看雁的人也写进了重逢的场景。')],
+   bi('The narrator calls the visitors guests.','作者把刚到的雁称为“客人”。'),bi('By calling the geese “guests,” Leopold sounds like a host welcoming visitors.','作者用“客人”来称呼雁群，像主人在欢迎来访的人。')],
   [bi('March · Days later','三月 · 几天后'),bi('Room for more','又来了一群'),bi('March · Gathering','三月 · 聚集'),
    bi('Calls rise from the water as more birds arrive.','水面传来雁鸣，又有雁飞来。'),bi('Leopold hears an invitation. The order of events alone cannot tell us why the next flock came.','利奥波德听出了邀请的意味。仅凭先后顺序，还不能断定下一群雁为何飞来。'),
    bi('More geese gather over several days.','几天里，聚到这里的雁渐渐多了。'),bi('One landing took several sentences. Now a few words cover days. Notice the change of pace.','刚才一次降落写了好几句，现在几天一笔带过。叙述的节奏加快了。'),
    bi('An invitation travels across the marsh.','沼泽上空传来一声声邀请。'),bi('Giving the birds a host’s role makes the marsh feel like a meeting place.','把雁写成招呼来客的主人，沼泽也就有了聚会的气氛。')],
-  [bi('April 11, 1946 · Farm count','1946年4月11日 · 农场记录'),bi('642 geese','642只大雁'),bi('One mark per goose','一只雁，一个记号'),
+  [bi('April 11, 1946 · Farm count','1946年4月11日 · 农场记录'),bi('642 geese','642只大雁'),bi('One mark per goose','每个记号代表一只雁'),
    bi('A count cannot tell us how loud the calls were.','这个数字没有告诉我们声音有多响。'),bi('The essay also describes April nights with long quiet spells. Those passages have no exact date.','文章另写了四月夜晚长时间的寂静。那几段没有写明是哪一天。'),
    bi('The observers counted 642 geese.','观察者数到了642只大雁。'),bi('Check the six large groups and the smaller one. The essay gives a total, without a map of the birds.','数一数六大组和最后一小组。课文给出总数，没有画出雁群的位置。'),
    bi('The writer counts geese and planted pines to measure spring’s richness.','作者看种了多少松树、停了多少雁，来衡量春天的富足。'),bi('The count gives scale. Calling it richness reveals how much the birds matter to him.','数字让人知道雁有多少。“富足”让人读出作者有多珍惜它们。')],
   [bi('May · Back at the marsh','五月 · 又到沼泽'),bi('The scent of grass','青草的气息'),bi('May · A quieter marsh','五月 · 沼泽静下来'),
-   bi('Geese gather less often. Other birds remain.','大雁的集会渐少，还有别的鸟在。'),bi('A change in the voices we notice does not mean the marsh has gone silent.','听到的主角换了，沼泽仍有声音。'),
+   bi('Geese gather less often. Other birds remain.','大雁的集会渐少，还有别的鸟在。'),bi('The geese call less often, and other birds can still be heard.','雁鸣少了，还能听见别的鸟叫。'),
    bi('The writer turns to grass, red-winged blackbirds and rails.','作者转而写青草、红翅黑鹂和秧鸡。'),bi('An empty stretch of water in this picture cannot prove every goose has left.','画面上这一片空水面，不能证明所有大雁都走了。'),
-   bi('The writer shifts from goose calls to the smell of grass.','雁声渐远，青草的气息接了上来。'),bi('The shift from hearing to smell marks another turn of the season.','从听觉转到嗅觉，读者又感到了一次季节的转换。')]
+   bi('After describing goose calls in earlier months, Leopold describes the smell of grass in May.','作者写完前几个月的雁声，到五月开始写青草的气味。'),bi('The shift from hearing to smell marks another turn of the season.','从听觉转到嗅觉，读者又感到了一次季节的转换。')]
 ];
 let month=1,t=reduced.matches?8:0,lens=0,playing=false,raf,last,shown=-1,visible=true;
 const marchCaption=bi($('#hint').dataset.en||$('#hint').textContent,$('#hint').dataset.zh);
@@ -156,16 +156,16 @@ reduced.addEventListener('change',e=>{if(e.matches)run(false)});
 
 const pages=[
   [bi('November · Passing','十一月 · 过境'),
-   [bi('almost without a sound','几乎是一声不响'),bi('“Almost” leaves room for a faint sound. The narrator sounds like a careful listener.','“几乎”给判断留出一点余地。读来仿佛有人在侧耳细听。')],
+   [bi('almost without a sound','几乎是一声不响'),bi('The careful listener says “almost” because there might have been a faint call.','“几乎”说明作者听得很仔细，仍留有一点余地，可能还有微弱的叫声。')],
    [bi('We hear very few calls.','我们听到的雁叫声很少。'),bi('This version reports a low number of calls. It loses the sense of listening for even one.','改写只说叫声少，少了侧耳听一声的感觉。')]],
   [bi('March · Returning','三月 · 归来'),
    [bi('greet every newly thawed puddle and pond','向每个刚刚融化的水洼和池塘问好'),bi('“Greet” gives a call a human purpose. Even a small puddle gets a welcome.','“问好”把叫声写成了人的招呼。连小小的水洼也没落下。')],
    [bi('They call over the ponds.','它们在池塘上空鸣叫。'),bi('“Call” tells us what we could hear. The friendly exchange has slipped away.','“鸣叫”写出了耳朵能听到的声音。那份互相招呼的亲切感淡了。')]]
 ];
 const tones=[
- bi('Read across the page. From barely a sound to a greeting, the distance between listener and flock shrinks.','连起来读。从几乎无声到主动问好，听的人和雁群仿佛靠近了。'),
+ bi('Compare the two lines. The geese barely make a sound as they pass in November. In March, “greet” shows how fond Leopold is of the returning birds.','对照两句：十一月的雁飞过时几乎没出声。三月的“问好”让人读出作者对归雁的亲切感。'),
  bi('The November report is plainer now. March still has a welcome, so its warmth stands out.','十一月改得平实了。三月还有一声问候，那份热情就更显眼。'),
- bi('November still feels hushed. March now gives a sound and a place, with less sense of reunion.','十一月仍然静得让人屏息。三月交代了声音和地点，重逢的意味却淡了。'),
+ bi('The November line still says the geese make almost no sound. With “call,” the March line says where the birds make noise and loses the warmth of “greet.”','十一月仍然写雁群几乎不出声。三月改成“鸣叫”后，只交代了雁群在哪里叫，少了“问好”里的亲切感。'),
  bi('Both lines now read like field notes. We can compare calls, but we hear less of the narrator’s affection.','两句都像观察记录了。还可以比较叫声，却不大读得出作者的喜爱了。')
 ];
 const replaceLine=bi('Try plain wording','换成平实的说法'),original=bi('Restore the phrase','还原课文短语');
@@ -224,7 +224,7 @@ const slips=[
    bi('The lowered feet suggest the geese are about to land.','大雁放下双脚，看来快要着水了。'),
    bi('The geese tiptoe up to the pond’s door.','大雁踮起脚尖，来到池塘家门口。'),
    bi('A camera could record the movement and the color.','镜头可以拍到脚的动作和颜色。'),
-   bi('The feet are visible. “About to” takes us one step beyond what we see.','脚的动作看得见。“快要”说的是根据动作推想的下一步。'),
+   bi('We can see the feet come down. “About to” is a guess about what the geese will do next.','脚的动作看得见。“快要”说的是根据动作推想的下一步。'),
    bi('Give the pond a front door and the birds become visitors.','给池塘安上一扇家门，雁就成了登门的客人。')],
   [bi('Water spray','水花'),
    bi('Drops fly up beside the geese.','雁群身旁溅起了水花。'),
@@ -370,7 +370,7 @@ const quiz=[
    bi('A camera could show feet moving. The other lines give the birds feelings.','镜头能拍到脚的动作。另两句写的是人推想的心情。')),
  q(bi('Where and when does the writer welcome the returning flock?','文中作者在何时何地迎来归雁？'),
    bi('In March at a Wisconsin farm','三月，威斯康星州的农场'),bi('In November at a Wisconsin farm','十一月，威斯康星州的农场'),bi('In May at a Montreal garden','五月，蒙特利尔植物园'),
-   bi('November brings a high flyover. The Montreal photograph belongs to a different place and time.','十一月的雁高高飞过。蒙特利尔的照片拍于另一时空。')),
+   bi('In November the geese fly high over the farm. The Montreal photo was taken at a botanical garden in May.','十一月的雁从农场上空飞过。蒙特利尔的照片是五月在植物园拍的。')),
  q(bi('Why look back to November from March?','写三月时，为什么要回头写十一月？'),
    bi('The quiet flyover sharpens the contrast with the noisy return.','高飞时的安静衬托了归来时的热闹。'),bi('The author is listing every month in order.','作者要按顺序写完每个月。'),bi('The farm count happened in November.','农场是在十一月清点大雁的。'),
    bi('We hear March differently because we remember how quiet November seemed.','记住了十一月的静，三月的雁鸣就格外鲜明。')),

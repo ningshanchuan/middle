@@ -21,15 +21,15 @@ const poems=[
       B('Evening light slips into the deep woods','夕阳的余晖射进密林，'),
       B('and falls again on green moss.','又照在青苔上。')],
     caption:[
-      B('No one comes into view. Slide to line two to send a voice through the trees.','山中不见人。拨到第二句，让人声穿过树林。'),
+      B('No one comes into view. Slide to line two to see how the picture shows the voices.','山中不见人。拨到第二句，看画面怎样标出人声。'),
       B('The rings stand for voices. The words give us neither a direction nor a head count.','波纹代表人声。诗里没说声音从哪儿来，也没说有几个人。'),
       B('A band of evening light reaches into the trees. Its angle is imagined.','一束余晖射入林间。光线的角度是画者的想象。'),
       B('The view narrows to a patch of moss. Even the last line leaves the speakers unseen.','视线落到一小片青苔上。直到诗末，说话的人仍未露面。')],
     gloss:[
       B('空 suggests stillness. 不见 limits the claim to what the speaker can see. A bend in a trail can hide a whole group.','“空”写山中空寂。“不见”只说眼前看不到人。想想山路转弯时，整队人都可能被挡住。'),
       B('但 means “only.” A brief human sound makes the surrounding quiet easier to notice. This is contrast through sound.','“但”是只。“人语响”让周围的寂静更突出。这种写法叫以声衬静。'),
-      B('返景 is the glow of the setting sun. 入 gives light a movement, as if it could enter the forest on foot.','“返景”指夕阳返照的光。“入”写出光的动势，仿佛它也会走进深林。'),
-      B('复 means “again.” Follow the light from the whole forest down to the moss. The change of scale makes a small detail feel precious.','“复”是又。从“深林”到“青苔”，视野由大到小。幽暗处的一点光格外显眼。')],
+      B('返景 is the glow of the setting sun. 入 describes the light reaching deep into the woods.','“返景”指夕阳返照的光。“入”写余晖照进林子深处。'),
+      B('复 means “again.” Follow the light from the whole forest down to the moss. The light stands out against the dark woods.','“复”是又。从“深林”到“青苔”，视野由大到小。幽暗处的一点光格外显眼。')],
     sound:B('Read 鹿柴 as Lù Zhài. Pause lightly after 但闻. Let 响 and 上 echo at the line endings.','“鹿柴”读 lù zhài。“但闻”后稍停，听听“响”和“上”的韵脚。'),
     people:B('The Chinese leaves out “I.” Our translation adds a listener who also sees. The voices belong to others. Deer Enclosure was a place on Wang Wei’s Wangchuan estate in present-day Lantian, Shaanxi.','“见”和“闻”前都省去了主语。译文补上“我”，指听声看景的人。说话的另有其人。鹿柴是王维辋川别业的一处景点，在今陕西蓝田。')
   },
@@ -46,13 +46,13 @@ const poems=[
     caption:[
       B('Scan the peaks. The empty sky prepares us to notice a single figure later.','抬眼看群山，空中没有飞鸟。这样的空阔衬出了后面的人影。'),
       B('Follow the winding path. The poem clears the paths of people, leaving the river for later.','沿弯曲的小路看去。“人踪灭”写的是山路，江面留待下句再看。'),
-      B('A hat breaks the empty expanse. The boat appears here because this is its first mention.','空阔中多了一顶斗笠。画面按诗句出场，船到第三句才显现。'),
+      B('The boat and the man in the broad hat appear in the picture at line three, where the poem first mentions them.','到了第三句，画面才出现小船和戴斗笠的人。'),
       B('Zoom in on the rod. Nothing tells us whether the angler caught a fish.','拉近看鱼竿。老人钓到鱼没有，诗中并未交代。')],
     gloss:[
       B('千山 means mountain after mountain. 绝 means flying birds have vanished. Read 千 as a way to evoke vast space.','“千山”是重重山岭。“绝”指飞鸟不见了。“千”写山多，不必当作实数。'),
       B('径 is a path and 踪 is a trace. 千山 matches 万径. The two lines balance sky against ground. This pattern is parallelism.','“径”是小路，“踪”是踪迹。“千山”对“万径”，“鸟飞绝”对“人踪灭”。两句结构相应，叫作对偶。'),
-      B('蓑笠 names a rain cape woven from plants and a broad hat. 翁 means an old man. Three images appear without a verb.','“蓑笠”指用草等编的蓑衣和斗笠。“翁”是老人。这句没用动词，舟、衣帽、人却都入画了。'),
-      B('独 means “alone.” After two lines of things that vanished, 钓 gives us a living action. A reader might sense resolve as well as loneliness.','“独”是独自。“绝”“灭”之后，一个“钓”字写出了人的动作。有人读出孤寂，也有人读出坚守。')],
+      B('蓑笠 names a rain cape woven from plants and a broad hat. 翁 means an old man. The line names the boat, the man’s clothing, and the man himself without using a verb.','“蓑笠”指用草等编的蓑衣和斗笠。“翁”是老人。这句只写舟、衣帽和人，没有动词。'),
+      B('独 means “alone.” The first two lines describe a landscape without birds or human tracks. The last line shows the old man fishing by himself. A reader might sense resolve as well as loneliness.','“独”是独自。前两句写飞鸟、人迹都不见了，最后一句写老人独自钓鱼。有人读出孤寂，也有人读出坚守。')],
     sound:B('Say suō lì for 蓑笠. Give 千 and 万 space, then stress 孤 and 独.','“蓑笠”读 suō lì。“千”“万”读得舒展些，再重读“孤”“独”。'),
     people:B('The old man is visible on the river. 人踪灭 applies to the paths. The last line borrows its subject from 翁 in line three. We cannot identify him as the poet from these words alone.','路上无人，江上却有一位老人。末句省去主语，承接上句的“翁”。单凭这四句，无法断定渔翁就是诗人。')
   },
@@ -67,7 +67,7 @@ const poems=[
       B('He’s right here on this mountain.','他就在这座山上。'),
       B('Clouds are thick. I can’t tell where.”','云雾浓，我也不知道他在哪里。”')],
     caption:[
-      B('Under the pine we meet the pupil. The visitor stands where we are looking from.','松下见到童子。画面借来访者的眼睛看山。'),
+      B('We see the pupil under the pine from the visitor’s point of view.','我们从来访者的位置看到松下的童子。'),
       B('The pupil speaks. We learn about a third person without seeing him.','童子开口。我们听说了第三个人，却没有见到他。'),
       B('The reply narrows the search to one mountain. The pointing hand is the illustrator’s choice.','范围缩小到“此山”。童子指山的手势是画者补的。'),
       B('The clouds close in. The pupil knows the mountain but cannot give a precise spot.','云雾深了。童子知道是哪座山，却说不出具体地点。')],
@@ -75,7 +75,7 @@ const poems=[
       B('A hermit lives apart from others. 问 means “ask.” Try supplying the missing question, “Where is your teacher?”','隐者是隐居的人。“问”后没有写出问题。可以试着补一句“你师父在哪儿？”'),
       B('言 means “says.” The pupil answers. 师 means the pupil’s teacher. We hear the teacher’s plans through someone else.','“言”是说，说话的是童子。“师”指童子的师父。师父的去向由童子转述。'),
       B('只在 suggests the teacher is close. The answer lets us imagine another question, “Which mountain?”','“只在”让人觉得师父就在附近。从答话中，还能想象来访者追问“在哪座山？”'),
-      B('处 means “place.” The final answer suggests a further question about the exact spot. This technique hides questions inside answers.','“处”指地点。末句又像在回答“山中何处？”从答话里听出省去的问话，叫寓问于答。')],
+      B('处 means “place.” The final answer suggests a further question about the exact spot. This technique lets readers work out the missing questions from the answers.','“处”指地点。末句又像在回答“山中何处？”从答话里听出省去的问话，叫寓问于答。')],
     sound:B('Read 处 as chù. Change voice at 言. Slow down at 不知处.','“处”读 chù。读到“言”时换成童子的语气。“不知处”可读慢些。'),
     people:B('One common reading gives the last three lines to the child. The “I” in line one is the visitor. The “I” at the end is the pupil. The original leaves both pronouns and the quotation marks to us.','常见读法是后三句都由童子来答。译文开头的“我”是来访者，末尾的“我”是童子。原诗省去了这两个“我”。引号也是译者补的。')
   },
@@ -98,7 +98,7 @@ const poems=[
       B('故人 means an old friend. The title names Meng Haoran.','“故人”指老朋友。题目点出孟浩然。'),
       B('烟花 evokes spring flowers in haze. 下 means travelling downstream.','“烟花”写烟雾迷蒙、繁花似锦的春景。“下”指顺流而行。'),
       B('尽 marks the instant the sail vanishes from view.','“尽”写帆影消失在视野里的那一刻。'),
-      B('唯 means “only.” Our eyes follow the river where the friend has gone.','“唯”是只。目光顺着友人离去的方向，停在长江上。')],
+      B('唯 means “only.” Once the sail is out of sight, the speaker can see only the Yangtze.','“唯”是只。帆影消失后，送行的人只看见长江。')],
     sound:B('Hold 尽 for a beat before reading 唯见.','读到“尽”略停，再读“唯见”。'),
     people:B('The title names the friend. The sail stands for his boat. The translation adds “I” for the person still watching.','题目点出友人。孤帆让人联想到友人坐的船。译文补出的“我”是目送友人远去的人。')
   },
@@ -114,12 +114,12 @@ const poems=[
       B('At a deserted crossing, a boat lies sideways on its own.','野外渡口无人，船独自横在水上。')],
     caption:[
       B('Start at the low bank where grass grows.','从低处的涧边青草看起。'),
-      B('Look up. The bird gives the scene a sound.','抬眼看树。黄鹂给画面添了声音。'),
-      B('Evening rain quickens the scene.','晚雨落下，水势更急。'),
+      B('Look up. An oriole calls from deep in the trees.','抬眼看树。黄鹂在树丛深处鸣叫。'),
+      B('The water rushes faster in the evening rain.','晚雨落下，水势更急。'),
       B('A boat without a passenger fills the last line.','末句只留一条横在水上的船。')],
     gloss:[
       B('怜 means “love” here. The opening gives us someone’s preference.','“怜”在这里是喜爱。开头写出了看景人的偏爱。'),
-      B('鸣 gives the scene a voice belonging to a bird.','“鸣”让我们听到了鸟声。'),
+      B('鸣 refers to the oriole’s call.','“鸣”指黄鹂在叫。'),
       B('急 describes fast spring water.','“急”写春水湍急。'),
       B('自横 suggests a boat left to itself. 无人 tells us about this crossing.','“自横”写船无人照管，独自横在水面上。“无人”说的是眼前的渡口。')],
     sound:B('Read 涧 as jiàn and 横 as héng. Listen for 鸣 and 横 at the line endings.','“涧”读 jiàn，“横”读 héng。听一听句末的“鸣”和“横”。'),
@@ -132,18 +132,18 @@ const traces=[
   [B('不见人 → 但闻人语响 · Hearing people who stay out of sight','不见人 → 但闻人语响'),
    B('Someone is close enough to hear, even though the listener sees no one.','听得见说话声，说明附近有人。'),
    B('We never learn who spoke or what they said.','谁在说话，说了什么，诗里都没写。')],
-  [B('万径 → 孤舟 · Many paths, one boat','万径 → 孤舟'),
+  [B('万径 → 孤舟 · The angler is on a lone boat away from the mountain paths','万径 → 孤舟'),
    B('Our gaze crosses the empty paths and finds a person on the river.','山路上没有人迹。顺着视线往江上看，才找到渔翁。'),
    B('His solitude is clear. His reason for fishing alone is a mystery.','看得出他独自垂钓，却不知道他为何独来。')],
   [B('问童子 → 言师 · The pupil speaks of his teacher','问童子 → 言师'),
    B('The child’s reply suggests the visitor asked where the hermit went.','听童子的回答，可以推想来访者问了师父的去向。'),
-   B('The pupil names the mountain but cannot pinpoint the hermit.','只知道师父在这座山里，具体地点仍是个谜。')],
-  [B('孤帆 → 唯见长江 · The sail fades, the river remains','孤帆 → 唯见长江'),
+   B('The pupil names the mountain but cannot pinpoint the hermit.','只知道师父在这座山里，童子说不出具体地点。')],
+  [B('孤帆 → 唯见长江 · The Yangtze is all that’s left in view','孤帆 → 唯见长江'),
    B('The friend has sailed away. Someone keeps watching the river.','船已远去，送行的人还在望着江面。'),
    B('We have no way to time that last look.','这一望有多久，诗中没有明说。')],
   [B('无人 → 舟自横 · A boat at a deserted crossing','无人 → 舟自横'),
    B('A boat suggests people have used this crossing.','眼前虽无人，船却让人想到曾在此渡水的人。'),
-   B('The boat gives no clue about when anyone will return.','船还在，人何时回来却无从得知。')]
+   B('The poem gives no clue about when anyone will return.','诗里没说什么时候会有人再来。')]
 ];
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const scenes=poems.map((p,i)=>tangLandscape(i,'view'+i));
@@ -340,16 +340,16 @@ bind('look','z',v=>{zoom=+v;showArt()});
 // Pair keys keep both evidence and writing attached to a directed transition.
 const links={
   '01':B('Voices have no faces in the forest. On the river, a hat comes into view.','林中只闻人声，江上却看得见一顶斗笠。'),
-  '10':B('I leave a figure I can see and enter a forest where I can only hear people.','告别江上看得见的渔翁，走进只闻人声的树林。'),
+  '10':B('In “River Snow,” we see the angler. In “Deer Enclosure,” we only hear voices.','《江雪》里能看见渔翁。《鹿柴》里只听到人声。'),
   '02':B('Wang Wei leaves the words out. Under the pine, Jia Dao gives us a reply.','王维只写人声，没写话的内容。到了贾岛笔下，却能读到童子的答话。'),
-  '20':B('I leave the pupil’s reply for a forest where the poem records only voices.','听完童子的答话再入林，诗里只写人声，没写说了什么。'),
+  '20':B('Jia Dao gives us the pupil’s reply. Wang Wei mentions voices without telling us what anyone says.','贾岛写出了童子的答话。王维只写有说话声，没有写说了什么。'),
   '12':B('I can point to the angler. Even the pupil cannot point to the teacher’s exact spot.','我能指出渔翁在哪里，童子却说不准师父在何处。'),
   '21':B('The clouds hide the teacher. Across the snowy water, one angler stands out.','云深处找不到师父，茫茫江雪里却看得见渔翁。')
 };
 const endings=[
   B('The last voices have no faces.','最后只闻其声，不见其人。'),
   B('The last person stays in sight on the river.','最后一个人留在眼前的江上。'),
-  B('The last reply leaves the search unfinished.','最后一句答话，让寻访停在云雾中。')
+  B('The final reply leaves the teacher’s exact location unknown.','最后一句答话还是没说出师父的具体位置。')
 ];
 const pairs={};
 const indexOrder=[0,1,2],startOrder=[1,0,2];
@@ -445,7 +445,7 @@ function renderChoice(){
   const p=poems[extra],choice=choices[extra];
   $('extras').innerHTML=[3,4].map(i=>`<button data-extra="${i}" aria-pressed="${extra===i}">${L(poems[i].title)}</button>`).join('');
   $('extra').innerHTML=`<div class="sample"><div data-nopy>${printLines(p)}</div>
-    <div><h3>${L(p.author)}</h3><p>${L(p.people)}</p><a id="return" href="#book">${say('Open this landscape ↑','展开这幅诗画 ↑')}</a></div></div>`;
+    <div><h3>${L(p.author)}</h3><p>${L(p.people)}</p><a id="return" href="#book">${say('Back to this poem ↑','回到这首诗 ↑')}</a></div></div>`;
   $('return').onclick=()=>openPoem(extra);
   $('reason').value=choice.why;
   showDecision();
@@ -639,7 +639,7 @@ Lab.readAll(()=>{
     add(say('Evidence','诗句证据')+' '+i);
     add(say('My caption','我的过渡语')+' '+i);
   }
-  for(const t of [say('Play','播放'),say('Pause','暂停'),say('Open this landscape ↑','展开这幅诗画 ↑')])add(t);
+  for(const t of [say('Play','播放'),say('Pause','暂停'),say('Back to this poem ↑','回到这首诗 ↑')])add(t);
   document.querySelectorAll('main [data-zh],header.hero [data-zh],.lab-nav .links [data-zh]').forEach(el=>add(lang==='zh'?el.dataset.zh:el.dataset.en));
   Lab.blockTexts?.(document.querySelector('header.hero')).forEach(row=>add(...row));
   Lab.blockTexts?.(document.querySelector('main')).forEach(row=>add(...row));

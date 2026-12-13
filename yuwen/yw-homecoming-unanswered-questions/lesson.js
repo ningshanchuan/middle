@@ -23,7 +23,7 @@ const works=[
  ['十五从军征，八十始得归。','shí wǔ cóng jūn zhēng bā shí shǐ dé guī',
  B('At fifteen I went to war. Only at eighty could I come home.','十五岁出征，直到八十岁才得以回家。'),
  B('始 means “only then.” 得 means “be able to.” Two ages compress 65 years into ten characters.','始，才。得，能够。两个年龄相隔六十五年，诗里只用了十个字。'),
- B('We hear a life in a single breath. The final “my clothes” lets us hear the veteran here too.','一句话讲了大半生。结尾说“我衣”，开头也可以读成老兵自述。')],
+ B('The opening gives the veteran’s age when he left and when he came home. The phrase “my clothes” at the end supports reading the opening in the veteran’s voice.','开头两句写老兵离家和归来的年龄。结尾说“我衣”，开头也可以读成老兵自述。')],
  ['道逢乡里人：“家中有阿谁？”','dào féng xiāng lǐ rén jiā zhōng yǒu ā shuí',
  B('On the road I meet a fellow villager. “Who is at home?”','路上碰到同乡，我问：“家里还有谁？”'),
  B('道 means “on the road.” 乡里人 is someone from the same village. 阿谁 means “who.”','道，在路上。乡里人，同乡。阿谁，谁。“阿”是前缀。'),
@@ -35,7 +35,7 @@ const works=[
  ['兔从狗窦入，雉从梁上飞。','tù cóng gǒu dòu rù zhì cóng liáng shàng fēi',
  B('A hare slips through a hole meant for a dog. A pheasant flies from a roof beam.','野兔从狗洞钻进来，野鸡从房梁上飞起。'),
  B('狗窦 is an opening in a wall for a dog. 雉 is a pheasant.','狗窦，墙上供狗出入的洞。雉，野鸡。'),
- B('The dialogue ends. Two quick movements take the place of a family greeting.','对话结束了。老兵进家，先看到两个动作，却听不到一声招呼。')],
+ B('The dialogue ends. When the veteran gets home, he sees a hare and a pheasant. The poem mentions nobody coming out to greet him.','对话结束了。老兵回到家，看到野兔和野鸡。诗中没有写谁出来迎他。')],
  ['中庭生旅谷，井上生旅葵。','zhōng tíng shēng lǚ gǔ jǐng shàng shēng lǚ kuí',
  B('Grain grows wild in the courtyard. Mallow grows wild beside the well.','院子里长着野生的谷子，井台上长着野生的葵菜。'),
  B('旅 describes plants that grow without sowing. 葵 is an edible green called mallow.','中庭，院中。井上，井台上。旅，未经播种而生。葵，能吃的葵菜。'),
@@ -43,7 +43,7 @@ const works=[
  ['舂谷持作饭，采葵持作羹。','chōng gǔ chí zuò fàn cǎi kuí chí zuò gēng',
  B('I pound grain to cook a meal. I gather mallow to make soup.','我把谷子舂去壳做饭，采来葵菜煮羹。'),
  B('舂 means pounding grain in a mortar to loosen its husks. 持 means “take.” 羹 here is vegetable soup.','舂，用杵在臼里捣去谷壳。持，拿。羹，这里指菜汤。'),
- B('Grain and greens become a meal. We follow his hands before hearing his thoughts.','院里的谷和葵变成饭和羹。先看老兵手上的活儿，再听他的心声。')],
+ B('The veteran cooks the grain and makes soup with the mallow. In the next line, he wonders who he can give it to.','老兵用谷子做饭，用葵菜煮羹。下一句才写他不知道能把饭给谁。')],
  ['羹饭一时熟，不知饴阿谁。','gēng fàn yī shí shú bù zhī yí ā shuí',
  B('Soon the soup and grain are ready. I don’t know who to give it to.','不一会儿羹和饭就熟了，我却不知道能送给谁吃。'),
  B('一时 means “in a little while.” 饴 has the sense of 贻, “give.”','一时，一会儿。饴，同“贻”，送给。'),
@@ -66,17 +66,17 @@ const works=[
  ['马上相逢无纸笔，','mǎ shàng xiāng féng wú zhǐ bǐ',
  B('We meet on horseback. I have no paper or brush.','在马背上相遇，手头没有纸笔。'),
  B('马上 means “on horseback.” 入京使 in the title identifies the traveler heading to the capital.','马上，在马背上。题目中的“入京使”，就是要到京城去的使者。'),
- B('The speaker now has company. A letter is out of reach, but speech can travel.','相逢让诗人有了听众。写不成家书，还能请人捎口信。')],
+ B('Without paper or a brush, Cen Shen asks the messenger to carry a spoken message to his family.','岑参手头没有纸笔，便请使者给家人捎口信。')],
  ['凭君传语报平安。','píng jūn chuán yǔ bào píng ān',
  B('Please tell my family I’m safe.','拜托你捎个口信，向家里报个平安。'),
  B('凭 asks someone for a favor. 君 means “you.” 传语 means “pass along a spoken message.”','凭，烦请。君，你，指入京使。传语，捎口信。'),
- B('The messenger hears the request. The news is meant for the family. His tears stay with the reader.','使者先听到托付，家人是要听到平安消息的人。诗人没叫使者提起眼泪。')]
+ B('The messenger hears the request first. Cen Shen asks him to tell the family he is safe and leaves his tears out of the message.','使者先听到托付。岑参请他给家人报平安，没有请他提起眼泪。')]
  ]}
 ];
 works.forEach((w,k)=>w.rows.forEach(r=>verse(r[0],k)));
 const scenes=[
  [B('02 · Village road','二 · 村口'), '家中有阿谁？',B('“Who is at home?”','“家里还有谁？”'),B('Veteran → Neighbor','老兵 → 乡里人'),B('He meets a man from his village. 阿谁 means “who.” For now, he has someone to ask.','“阿谁”就是“谁”。老兵碰见了同乡，家里的事总算有人可问。')],
- [B('03 · A hand points home','三 · 遥指家门'),'遥看是君家，松柏冢累累。',B('“There’s your home. Grave upon grave among pines and cypresses.”','“远处是你家，松柏间坟墓成群。”'),B('Neighbor → Veteran','乡里人 → 老兵'),B('“Your” points back to the veteran. The neighbor names no one. He describes graves.','一个“君”字，话递回老兵耳边。问的是家人，听到的却是松柏间的坟墓。')],
+ [B('03 · A hand points home','三 · 遥指家门'),'遥看是君家，松柏冢累累。',B('“There’s your home. Grave upon grave among pines and cypresses.”','“远处是你家，松柏间坟墓成群。”'),B('Neighbor → Veteran','乡里人 → 老兵'),B('“Your” refers to the veteran. The neighbor describes graves among pines and cypresses without naming any relatives.','“君”是乡里人对老兵的称呼。乡里人说松柏间坟墓成群，没有提到哪个亲人。')],
  [B('04 · The meal is ready','四 · 羹饭初熟'),'不知饴阿谁。',B('I don’t know who to give it to.','不知道能送给谁吃。'),B('Veteran ↶ A thought','老兵 ↶ 心声'),B('The first “who” asked about family. Now he wants to share a meal. Nobody answers.','刚才问家里有谁，如今饭熟了，却不知给谁吃。诗里没再写谁在听。')],
  [B('05 · Cen Shen on the road','五 · 岑参途中逢使'),'凭君传语报平安。',B('Please tell my family I’m safe.','拜托你捎个口信，向家里报平安。'),B('Poet → Messenger ⇢ Family','诗人 → 入京使 ⇢ 家人'),B('In Cen Shen’s poem, “you” is the messenger. The thread shows where the poet hopes his words will go.','换到《逢入京使》，“君”是眼前的使者。金线指向诗人想捎话给的家人。')]
 ];
@@ -84,7 +84,7 @@ scenes.forEach((s,i)=>verse(s[1],i===3?1:0));
 // The prologue traces the journey. The other four paths represent speech.
 const opening=[B('01 · The long return','一 · 归来'),works[0].rows[0][0],works[0].rows[0][2],
  B('15 → 80 · 65 years in ten characters','十五岁 → 八十岁 · 十个字，六十五年'),
- B('The poem skips a lifetime in one breath. 始 means “only then.” Follow the thread to the village.','一口气读过大半生。“始”是“才”，把漫长的等待藏进一个字。跟着金线走到村口。')];
+ B('The opening covers two events 65 years apart in ten characters. 始 means “only then.” Follow the gold line to the village.','诗的开头用十个字交代了相隔六十五年的两件事。“始”是“才”。跟着金线看老兵走到村口。')];
 const story=[opening,...scenes];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const duration=7200;
@@ -322,9 +322,9 @@ function printBooks(){
 }
 const parts=[['不知','饴','阿谁'],['凭君','传语','报平安']];
 const notes=[
- [B('One breath carries the uncertainty all the way to 阿谁, “who.”','一气读到“阿谁”，让迷茫一口气流出来。'),
+ [B('Read through to 阿谁, “who,” in one breath to keep “I don’t know” together with what he wonders about.','一气读到“阿谁”，把“不知”和他想知道的事连起来。'),
  B('Hold after “I don’t know.” For a beat, we wait with him.','在“不知”后停一拍。听的人也跟着他等了等。'),
- B('Hold after “give.” Ending on 阿谁, “who,” makes the empty place stand out.','停在“饴”后面。“阿谁”独自落下，更显出无人接饭。'),
+ B('Pause after “give” so 阿谁, “who,” stands on its own. This emphasizes that he does not know who can take the meal.','停在“饴”后面，单独读“阿谁”，突出老兵不知道把饭给谁。'),
  B('Two breaks isolate “give.” They can sound hesitant, but may split the thought too much.','两处都停，单留下一个“饴”。能读出迟疑，也可能把意思读散。')],
  [B('One quick request suits a brief meeting on horseback.','一口气说完，像是两马相逢，赶紧托人捎信。'),
  B('Hold after “you.” The poet catches the messenger’s attention before making his request.','在“凭君”后略停，像先叫住使者，再说托付的事。'),
@@ -381,7 +381,7 @@ const standard=B('Chinese language arts · Grade 9, volume 2, Unit 6 · Grade 7,
 const questions=[
  {q:B('Which word makes the wait from fifteen to eighty feel especially long?','哪一个字格外写出了从十五岁等到八十岁的漫长？'),
  options:[B('始 · only then','始，才'),B('军 · army','军，军队'),B('归 · return','归，回来')],
- answer:0,explain:B('“Only then” delays the return until eighty. That tiny word holds a lifetime of waiting.','“始”把归期推到八十岁。等了大半生，才终于能回家。')},
+ answer:0,explain:B('始 means “only then.” The veteran could only return home at eighty.','“始”是“才”的意思，说明老兵到八十岁才得以回家。')},
  {q:B('Who hears the first “who” on the road?','路上第一声“阿谁”说给谁听？'),
  options:[B('The messenger','入京使'),B('A fellow villager','乡里人'),B('A relative at the table','桌旁的亲人')],
  answer:1,explain:B('The veteran meets a villager. The reply addresses the veteran as “you.”','“道逢乡里人”点明相遇。对方又用“君家”接过老兵的话。')},

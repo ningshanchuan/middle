@@ -6,14 +6,14 @@ const o=(en,zh)=>{const item={en,zh};bank.push(item);return item};
 const phrases=[
  [o('She hovers gracefully over the vacant site','它轻盈地悬停在那块空地上方'),
  o('Hovers · a visible action','悬停 · 看得见的动作'),
- o('“Hovers” holds the bee in the air above one spot. “Vacant” reminds us of the missing stone.','“悬停”让目光停在半空。“空地”又让人想起原来那块石头。'),
+ o('“Hovers” describes the bee staying in one spot in the air. “Vacant” describes the place where the pebble used to be.','“悬停”指蜂停在空中。“空地”指原来放卵石的地方。'),
  o('The location stays precise. The writer’s delight is harder to hear.','地点依然明确，作者欣赏的口吻却淡了。')],
  [o('The proper inference appears to me to be this','在我看来，合理的推断是这样的'),
- o('Appears to me · a change of voice','在我看来 · 语气一转'),
+ o('Appears to me · A phrase that signals an inference','在我看来 · 提出推断'),
  o('After the move, Fabre proposes that the site leaves a strong impression. An inference is an explanation drawn from clues.','移巢后，法布尔认为地点给蜂留下了深刻印象。根据线索作出解释，就是推断。'),
  o('Without “to me,” a reader could mistake Fabre’s inference for a fact.','少了“在我看来”，读者容易把作者的推断当成事实。')],
  [o('she imagines','它以为'),
- o('Imagines · inside the bee’s mind','以为 · 写进蜂的内心'),
+ o('Imagines · A guess about what the bee thinks','以为 · 推测蜂的想法'),
  o('Fabre first swaps similar nests. He gives the bee a thought, a kind of personification. The eight openings come later.','法布尔先对调了两个相似的巢。他用拟人手法，写出蜂像人一样的想法。八孔旧巢的故事还在后面。'),
  o('The new wording records an action. What the bee believes remains uncertain.','改后只记录动作。蜂心里怎么想，仍难确定。')]
 ];
@@ -34,12 +34,12 @@ const sources=[
 ];
 const status=[o('Unchecked','未查'),o('Found','已找到'),o('Missing in my copy','手边版本未收')];
 const scope=[
- o('Even when chapter numbers differ, the pebble can lead you to the passage.','章节编号不同，也可以循着卵石这条线索查找。'),
+ o('If chapter numbers differ, look for the passage about the pebble.','章节编号不同，也可以找写卵石的段落。'),
  o('Note the missing passage. Cite the English edition for any details you read there.','在目录旁记下缺篇。借用英文版补读的细节，要注明出处。'),
  o('You located all three passages. Compare the headings with the actions underneath.','三处都已找到。把篇名和下面写的动作对照着读。')];
 const pens=[
  ['○',o('Observation','观察'),o('Circle an action or detail that someone could see.','圈出旁人也能看到的动作或细节。')],
- ['△',o('Inference','推断'),o('Mark the step from a detail to an explanation.','标出从细节走向解释的那一步。')],
+ ['△',o('Inference','推断'),o('Mark an explanation based on an observation.','标出根据观察作出的解释。')],
  ['?',o('Open question','疑问'),o('Mark a question these passages leave open.','标出读完这几段还解不开的问题。')]
 ];
 const notes=[
@@ -51,12 +51,12 @@ const notes=[
  [2,o('Which clues guide her to that patch?','它凭什么线索找到那块地？'),o('These passages never isolate a single cue.','这些段落没有把某一种线索单独分离出来。')]
 ];
 const prompts=[
- o('Compare the first two lines. Notice how “must” changes the tone.','对照前两句，留意“一定”怎样改变了语气。'),
+ o('Compare the first two lines. What conclusion does the reader sound sure of in the second line?','对照前两句。读到第二句里的“一定”，你觉得写批注的人认定了什么？'),
  o('Turn on the sample notes to see one reader’s reasons. Your marks will stay in place.','展开示例，看看另一位读者的理由。你的符号会保留。'),
  o('All six lines are marked. Return to the second line with both accounts in view.','六句都留下了标记。带着两次记录，回头再读第二句。')];
 const slip=[
  [o('I · Building the nest','第一章 · 筑巢'),o('In “The Mason-Bees,” the bee builds a cell on a pebble and stocks it.','《石蜂》写蜂在卵石上砌巢室、储粮。')],
- [o('III · Move and swap','第三章 · 移与换'),o('In “Exchanging the Nests,” she searches the empty site after a move. After a swap she keeps stocking another nest there.','《交换蜂巢》写移巢后蜂返回空地寻找。换巢后，它却在原地给别的巢储粮。')],
+ [o('III · Moving and swapping nests','第三章 · 移巢和换巢'),o('In “Exchanging the Nests,” she searches the empty site after a move. After a swap she keeps stocking another nest there.','《交换蜂巢》写移巢后蜂返回空地寻找。换巢后，它却在原地给别的巢储粮。')],
  [o('My revised claim','修改推断'),o('I now think the site may guide her more than the shape of the nest.','我现在认为，比起巢的外形，地点可能更能引导它归巢。')],
  [o('Still open','留下疑问'),o('Which sights or smells, if any, help her find that spot?','它会借助周围的景物或气味找到原址吗？')]];
 const show=o('Compare notes','对照示例'), hide=o('Hide sample notes','收起示例');
@@ -224,7 +224,7 @@ const quiz=[
  o('Flight can be tracked. The feelings we assign to it are interpretations.','飞行路线可以追踪。我们赋予它的情绪属于解释。')],
  [o('What stayed the same in the eight-opening exchange?','八孔旧巢和单室新巢互换时，什么没有变？'),
  o('The place and the task of storing food','原来的地点和储粮的任务'),o('The shape of each bee’s home at her site','原址上巢的外形'),o('The number of openings at each site','原址上巢口的数量'),
- o('Both bees were stocking food. The difference in shape makes their continued work striking.','两只蜂都在储粮。巢形变化很大，继续干活就更引人注意。')],
+ o('Each bee kept storing food at her usual spot in a nest of a different shape.','换来的巢形状不同，两只蜂仍在原地储粮。')],
  [o('What does “appears to me” signal?','“在我看来”提示了什么？'),
  o('Fabre is offering his own explanation.','法布尔正提出自己的解释。'),o('Fabre is measuring the distance.','法布尔正在量距离。'),o('A new insect has appeared.','另一种昆虫出现了。'),
  o('The writer marks the shift from a report to an inference.','这个短语标出了从记录到推断的转折。')],
@@ -233,7 +233,7 @@ const quiz=[
  o('Another bee has nearly filled the cell. The builder still adds mud before storing food.','别的蜂已快把巢室装满了。这只蜂仍先加泥，随后才储粮。')],
  [o('Your edition omits the exchange. How can you cite it accurately?','手边的节本没有换巢一段，怎样引用才准确？'),
  o('Name the English volume and chapter you used.','注明补读的英文选集和篇名。'),o('Use the same chapter number for every edition.','所有版本一律写同一章号。'),o('Treat your own translation as a published Chinese quotation.','把自己的翻译当成已出版的中译原句。'),
- o('Selections and order vary. A title and source let another reader retrace your steps.','选篇和顺序可能不同。写明篇名和出处，别人才能查到。')],
+ o('Selections and order vary. The chapter title and source help another reader find the passage.','选篇和顺序可能不同。写明篇名和出处，别人才能查到。')],
  [o('Which revision fits both the move and the exchange?','哪一条修改兼顾了移巢和换巢两段记录？'),
  o('The site seems important. The exact cues remain unclear.','地点似乎很重要，具体线索仍不明确。'),o('All bees follow smell alone.','所有蜂都只靠气味。'),o('The bee always knows her own nest by shape.','蜂总能凭外形认出自己的巢。'),
  o('She revisits bare ground and works in a different nest there. Neither passage isolates smell or another cue.','它回到空地，又能在原地的别巢干活。两段都没有单独检验气味等线索。')]

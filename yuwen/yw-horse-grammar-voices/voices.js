@@ -21,7 +21,7 @@ const meals = [
   '人食马','人饲马',bi('Now someone feeds the horse. The original 一食 counts one meal for the horse.','改写成了人喂马。原文“一食”指马吃一顿。')],
  ['食马者',1,'食马者','饲马者',
   bi('马 is the object of 食. It receives the food. 者 points to the person feeding the horse.','“马”在“食”后面，是被喂的对象，叫宾语。“者”指做这件事的人。'),
-  '马食粟','马食粟',bi('Put 马 first and give it grain to eat. In 食马者, the horse receives care.','改写把“马”放到前面，让它吃粟。原文“食马者”里的马是被喂的。')],
+  '马食粟','马食粟',bi('In the rewrite, 马 comes first and the horse eats grain. In 食马者, someone feeds the horse.','改写把“马”放到前面，让它吃粟。原文“食马者”里的马是被喂的。')],
  ['而食也',1,'而食也','而饲也',
   bi('Carry 食马者 over from the start. The keeper feeds the horse without knowing its ability.','从句首补回“食马者”。喂马人不了解这匹马的本领，就照常喂它。'),
   '马食而不饱','马食而不饱',bi('Here the horse eats and stays hungry. In 而食也 the keeper resumes the action.','改写让马吃了仍不饱。原文“而食也”承接开头的喂马人。')],
@@ -230,13 +230,13 @@ $('#compare').onclick = () => {
 const voices = [
  [bi('Keeper','喂马人'),'“天下无马！”',bi('A confident claim','一口断定'),'无',
   bi('“There are no fine horses anywhere!”','“天下没有千里马！”'),
-  bi('Land firmly on 无, “none.” 曰 introduces the keeper’s words. His speech ends at the closing quotation mark.','重读“无”，语气肯定。“曰”引出喂马人的原话。后引号一落，他的话就说完了。')],
+  bi('Stress 无, “none,” and read it firmly. 曰 introduces the keeper’s words. His speech ends at the closing quotation mark.','重读“无”，语气肯定。“曰”引出喂马人的原话。喂马人的话到右引号为止。')],
  [bi('Han Yu','韩愈'),'呜呼！其真无马邪？',bi('A sigh, then a challenge','先叹息，再反问'),'其真无马邪',
   bi('Ah! Can there really be no fine horses?','唉！难道真的没有千里马吗？'),
   bi('Pause after the sigh. 其 means “can it really be?” 邪 (yé) closes a rhetorical question. Han Yu expects us to doubt the claim.','“呜呼”后停一停。“其”加强反问语气，可译成“难道”。“邪”读 yé，同“耶”。韩愈这样问，已经在否定“无马”。')],
- [bi('Han Yu','韩愈'),'其真不知马也！',bi('A judgment with a sting','推断中带着讽刺'),'不知',
+ [bi('Han Yu','韩愈'),'其真不知马也！',bi('An ironic conclusion','带讽刺的推断'),'不知',
   bi('I suspect they really have no idea how to judge a horse!','恐怕是他们真的不懂马吧！'),
-  bi('This 其 suggests “I suspect.” Stress 不知 and let the voice settle on 也. The fault shifts to the judge.','这次“其”表推测，可译成“恐怕”。重读“不知”，读到“也”收住。批评落在不识马的人身上。')]
+  bi('This 其 suggests “I suspect.” Stress 不知 and finish on 也. Han Yu is criticizing the person who fails to recognize the horse.','这次“其”表推测，可译成“恐怕”。重读“不知”，读到“也”收住。韩愈批评的是不识马的人。')]
 ];
 let voice = 0;
 function drawVoice(){
@@ -365,7 +365,7 @@ const quiz = [
  '临 means “face.” The keeper faces the very horse whose talent he misses.','“临”是面对。喂马人面对的，正是他认不出的千里马。'),
  question('In 鸣之而不能通其意, who calls out and who fails to understand?','“鸣之而不能通其意”里，谁鸣，谁不懂？',
  [bi('The horse neighs. The keeper fails to understand.','马鸣，人不懂。'),bi('The keeper calls. The horse fails to understand.','人喊，马不懂。'),bi('The horse does both.','两个动作都是马做的。')],0,
- 'At 而 the subject shifts. The sound belongs to the horse. The failure belongs to the listener.','“而”前后主语变了。嘶鸣的是马，听不懂的是人。'),
+ 'At 而 the subject shifts. The horse neighs, and the keeper fails to understand it.','“而”前后主语变了。嘶鸣的是马，听不懂的是人。'),
  question('Where does Han Yu start speaking again?','韩愈从哪里接回了话头？',
  [bi('At 曰','从“曰”开始'),bi('At 天下无马','从“天下无马”开始'),bi('At 呜呼','从“呜呼”开始')],2,
  'The keeper’s claim ends with the closing quote. The sigh belongs to Han Yu.','后引号标出了喂马人话语的结束。紧接着的叹息来自韩愈。'),
@@ -388,7 +388,7 @@ $('#quiz').addEventListener('click',e => {
 });
 Lab.onLang(() => {
  drag?.cancel(); quiet();
- if (!Lab.topic) document.title = Lab.lang === 'zh' ? '韩愈《马说》· 一字两音 | 天才课堂' : 'Han Yu’s Horse Essay · One character, two voices | Genius Classroom';
+ if (!Lab.topic) document.title = Lab.lang === 'zh' ? '《马说》中“食”的两种读音 | 天才课堂' : 'Two Readings of 食 in Han Yu’s Horse Essay | Genius Classroom';
  // The shared mobile header hides the captions alongside the two icons.
  for (const el of all('.lab-nav .home,.lab-nav .crumb a')){
   const caption = el.querySelector('span');

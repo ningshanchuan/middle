@@ -83,13 +83,13 @@ const copy = [
  o('She returns carrying honey and pollen. The stone stays put.','蜂带着蜜和花粉飞回来。石头还在原处。'),
  o('She enters head first to leave honey.','它先把头探进巢室，吐出蜜。'),
  o('She backs in to brush pollen from her belly. The cell now holds food.','它又倒着进去，刷下腹部的花粉。巢室里有了食物。')],
- [o('III  /  Exchanging the Nests','第三章  /  交换蜂巢'),o('An empty address','原地只剩一圈印子'),
+ [o('III  /  Exchanging the Nests','第三章  /  交换蜂巢'),o('The mark left by the pebble','移走卵石后留下的印子'),
  o('Fabre moves the pebble two yards (about 1.83 m). The cell, a little room made of mud, stays intact. Only the location changes.','法布尔把卵石搬了两码，约合1.83米。石头上的泥房间叫巢室。巢室完好，变的只是地点。'),
  o('While the bee is away, Fabre shifts the pebble with its nest.','趁蜂外出，法布尔连石带巢一起搬。'),
  o('She flies straight to the place the stone occupied.','蜂径直飞向原先放石头的地方。'),
  o('She hovers, lands on the bare patch and takes off again.','它在空地上方悬停，落地，又飞开。'),
  o('She comes back and searches the same patch again.','它飞回来，又在同一块地上寻找。')],
- [o('III  /  Exchanging the Nests','第三章  /  交换蜂巢'),o('Eight openings for one','一个巢口换成八个'),
+ [o('III  /  Exchanging the Nests','第三章  /  交换蜂巢'),o('Swapping a single cell and an eight-opening nest','单室新巢和八孔旧巢互换'),
  o('The nests were less than three feet apart. Both bees were storing food. A gold dot marks each cell with food.','两巢相距不到三英尺，也就是不到一米。两只蜂都在储粮。金点标出已有食物的巢室。'),
  o('Fabre trades a single new cell for an old dome with eight openings.','法布尔把一个新巢室和有八个孔的旧巢对调。'),
  o('The bee from the single cell returns to her usual spot.','原来只有一个巢室的蜂飞回了老地方。'),
@@ -104,9 +104,9 @@ const beats=[
  [[0,.13,o('Swap','换巢')],[.23,.48,o('Return','飞回')],[.56,.72,o('Inspect','探查')],[.81,.92,o('Store','储粮')]]
 ];
 const summaries = [
- o('Same nest, same site. She adds food. This is our baseline, the ordinary case for comparison.','原巢在原地。蜂运来食物。这是对照的起点，也就是平常的情形。'),
- o('Same nest, new site. She searches the old spot. In a one-yard move she visits the stone but leaves the work unfinished.','原巢搬走了，蜂仍在原地寻找。另一次只搬了一码，蜂去过那块石头，却没接着干活。'),
- o('Different nest, same site. She goes on storing food. The place seems to matter, but the cue is still unknown.','原地换了巢。蜂仍继续储粮。地点似乎很重要，但它凭什么线索定位，仍不清楚。')
+ o('The bee returns to her usual spot and adds food to her own nest. Compare this with the next two scenes.','蜂回到原地，往自己的巢里储粮。后两幕可以跟这种情形对照。'),
+ o('After the nest is moved, the bee searches the old spot. In a one-yard move she visits the stone but leaves the work unfinished.','移巢后，蜂仍在原地寻找。另一次只搬了一码，蜂去过那块石头，却没接着干活。'),
+ o('The bee returns to her usual spot and keeps storing food in the replacement nest. The swap suggests that the place helps her get back. The exact cue is still unknown.','蜂回到原地，在换来的巢里继续储粮。从这次换巢可以推想，原来的地点有助于它归巢。具体靠什么线索，还不知道。')
 ];
 Lab.readAll(()=>[...copy.flat(),...ui,...summaries,...beats.flat().map(b=>b[2])].flatMap(t=>[[t.en,'en'],[t.zh,'zh']]));
 const L=Lab.L, reduce=matchMedia('(prefers-reduced-motion: reduce)');

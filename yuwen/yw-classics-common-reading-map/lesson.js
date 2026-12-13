@@ -10,7 +10,7 @@
   const chapters = [
     {number: 1, glyph: '木', lens: 'images', short: T('Characters', '汉字'), title: T('Explaining Written Characters', '《说文解字》'), source: CATALOG + '1_shuowenjiezi.html',
       preview: T('A tree inside a character', '字里有一棵树'),
-      caption: T('Follow the branches and roots into the shape of 木.', '沿着树枝和树根，找出「木」字的形状。')},
+      caption: T('Which strokes in 木 look like a tree’s branches or roots?', '「木」的哪些笔画像树枝或树根？')},
     {number: 3, glyph: '芽', lens: 'images', short: T('Early records', '古代记言'), title: T('Book of Documents', '《尚书》'), source: CATALOG + '3_shangshu.html',
       preview: T('A new shoot on a fallen trunk', '断木长出新芽'),
       caption: T('A tiny shoot gives Pan Geng an image for starting again.', '盘庚用小小的新芽来比喻新的开始。')},
@@ -27,9 +27,9 @@
       sample: ['tree', 'sprout', 'jade']
     },
     keeps: {
-      label: T('Follow what survives', '追踪留存的痕迹'),
-      question: T('What writing leaves behind', '文字留下的痕迹'),
-      guide: T('Follow clues about old character forms, a spoken message, and a song’s rhythm.', '沿着旧字形、讲话和歌谣的节奏，看看文字留下了哪些痕迹。'),
+      label: T('What writing preserves', '文字能留下什么'),
+      question: T('What writing can preserve', '文字能留下什么'),
+      guide: T('Compare what the written texts preserve of old character forms, Pan Geng’s speech, and a song’s rhythm.', '看看旧字形、盘庚的讲话和歌谣的节奏是怎样保存在文字里的。'),
       sample: ['refrain', 'speech', 'bamboo']
     }
   };
@@ -50,8 +50,8 @@
     },
     {
       id: 'bamboo', chapter: 0, lens: 'keeps', glyph: '篆', label: T('Old forms on the page', '留下旧字形'),
-      hook: T('Imagine strips of bamboo tied together, each carrying a line of writing.', '想象一片片写着字的竹简串在一起。'),
-      diagram: [T('Bamboo strips', '竹简'), T('Silk', '丝帛'), T('Writing can travel', '文字得以流传')],
+      hook: T('Bamboo strips could be tied together, with a line of writing on each strip.', '写了字的竹简可以串在一起，每片竹简写一行字。'),
+      diagram: [T('Bamboo strips', '竹简'), T('Silk', '丝帛'), T('Texts are copied', '抄写文字')],
       diagramCaption: T('A text can be copied from one material to another.', '同一篇文字，可以从一种材料抄到另一种材料上。'),
       source: WIKI + '說文解字/15',
       original: {name: T('Xu Shen · Preface to Explaining Written Characters', '许慎《说文解字·叙》'),
@@ -65,7 +65,7 @@
       id: 'sprout', chapter: 1, lens: 'images', glyph: '芽', label: T('A fallen tree sprouts', '倒树冒出新芽'),
       hook: T('Even a fallen tree can send up a green shoot.', '已经倒下的树，也能冒出新芽。'),
       diagram: [T('Fallen tree', '倒下的树'), T('New shoot', '长出的新芽'), T('A fresh start', '迁居后的新开始')],
-      diagramCaption: T('The new shoot is the picture. A fresh start after the move is the idea it carries.', '新芽是看得见的图景，迁居后的新开始是它比喻的意思。'),
+      diagramCaption: T('Pan Geng uses the new shoot to show what he hopes will happen after the move.', '盘庚用新芽来比喻他期待的迁居后的新生活。'),
       source: WIKI + '尚書/盤庚上',
       original: {name: T('Book of Documents · Pan Geng, Part One', '《尚书·盘庚上》'),
         quote: T('“Like a fallen tree sending up a new shoot.”', '「若颠木之有由蘗。」'),
@@ -123,7 +123,7 @@
   ];
 
   const UI = {
-    title: T('Open Three Doors Into Classics', '从三扇门走进《经典常谈》'),
+    title: T('Three Chapters of Classics for Everyone', '选读《经典常谈》的三篇'),
     altScan: T('A 1946 book notice. The boxed vertical heading reads New Books. The large title to its left reads Classics for Everyone.', '1946 年的竖排书讯。右边框内是「新書介紹」，左边的大字是「經典常談」。'),
     altPortrait: T('A black-and-white portrait of young Zhu Ziqing in round glasses.', '青年朱自清的黑白肖像，他戴着圆框眼镜。'),
     play: T('Replay', '重放'), pause: T('Pause', '暂停'),
@@ -155,7 +155,7 @@
     {q: T('Why does Zhu call his book a boat in the preface?', '朱自清为什么在序里把自己的书比作船？'),
       options: [T('It helps readers reach the classics themselves.', '它带领读者去接触经典原著。'), T('It records an ancient sea trip.', '它记下了古人的一次航海。'), T('It brings every classic into one volume.', '它把每部经典原著都收在一册里。')], answer: 0,
       explain: T('The boat is an introduction. The sea is the classics that readers can explore next.', '船指入门的导读，海指读者接着可以去读的经典原著。')},
-    {q: T('You want to follow a question through the book. What helps you find your first stops?', '要带着一个问题读这本书，先用什么找想读的篇目？'),
+    {q: T('If you have a reading question, what helps you choose which chapters to read?', '要带着一个问题读这本书，先用什么找想读的篇目？'),
       options: [T('The table of contents', '全书目录'), T('The physical size of the book', '书的开本大小'), T('The price in the 1946 notice', '1946 年书讯上的定价')], answer: 0,
       explain: T('Chapter titles give a first clue about each topic. Open promising chapters to check their passages.', '目录里的篇名提示各篇的内容。找到可能相关的篇目后，再翻开正文核对。')},
     {q: T('You read “Come here, all of you. I have something to tell you.” Which layer is this?', '读到「格汝众。予告汝训。」这里是哪一层文字？'),
@@ -175,7 +175,7 @@
       explain: T('Page numbers can change. A chapter title and key words still point to the same passage.', '各版本的页码可能不同，篇名和关键词仍能帮人找到同一处。')},
     {q: T('You swap the sprout tag for the speech tag. Which question fits the new tag?', '把「倒树冒出新芽」换成「写在书里的讲话」后，哪个问题更贴合新线索？'),
       options: [T('What can writing keep?', '文字能留下什么？'), T('How does cutting stone make it shiny?', '石头怎样才能磨亮？'), T('How many chapters are in the book?', '全书有多少篇正文？')], answer: 0,
-      explain: T('The new tag tracks how words preserve a voice. Follow that connection into another chapter, such as poetry.', '新签关注文字怎样保留说话人的声音。可以到诗歌等篇章继续追踪这条联系。')}
+      explain: T('The new tag shows how a text preserves Pan Geng’s speech. Compare it with what the written lines of a song preserve.', '新签写的是文字怎样记下盘庚的讲话。再读读诗歌，看看写下来的唱词保留了什么。')}
   ];
 
   function paintChapter(canvas, chapter, progress) {

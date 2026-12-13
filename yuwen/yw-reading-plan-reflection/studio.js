@@ -69,7 +69,7 @@
     },
     lin: {
       name: pair('Lin’s log', '小林的记录'),
-      title: pair('A diagram won’t click', '这张图没看懂'),
+      title: pair('A diagram is hard to understand', '这张图没看懂'),
       context: pair('Lin wants to explain how a maple seed travels.', '小林想讲清楚枫树种子是怎么传播的。'),
       notes: [
         [pair('Monday · plan', '周一 · 计划'), pair('I gave myself 15 minutes to read about seeds. I hoped to finish four pages.', '我给自己留了十五分钟读种子的内容，打算读完四页。')],
@@ -82,14 +82,14 @@
     },
     ari: {
       name: pair('Ari’s log', '阿里的记录'),
-      title: pair('A good read for a different purpose', '诗很好读，却不合这次的目的'),
+      title: pair('Ari wants to follow one character’s choices', '阿里想跟着同一个人物读下去'),
       context: pair('Ari wants to see how one character’s choices lead to the next scene.', '阿里想看看人物的选择如何推动情节发展。'),
       notes: [
         [pair('Friday · plan', '周五 · 计划'), pair('I picked a collection of short poems. My goal was to track one character across several scenes.', '我选了一本短诗集，打算追踪同一个人物在几个场景里的选择。')],
         [pair('Friday · actual', '周五 · 实际'), pair('I finished three poems in 15 minutes. I liked the moon in the puddle, but each poem stood on its own.', '十五分钟里我读完了三首诗。我喜欢水洼里的月亮，可这几首诗彼此独立。')],
         [pair('Sunday · actual', '周日 · 实际'), pair('I tried a mystery story for a page. Tong’s choice to keep the thread made me want to read the next scene.', '我试读了一页悬疑故事。看到阿桐把线收起来，我就想接着看。')],
       ],
-      worked: [pair('Ari enjoyed the poems. Each had a different scene.', '阿里喜欢这些诗，但每首诗写的场景不同。'), pair('One page of the mystery led naturally to the next scene.', '试读一页悬疑故事，阿里就想接着往下看。'), pair('Keep the time. Switch to The Blue Thread and follow Tong’s choices.', '保留原时长，换成《蓝线》，追踪阿桐的选择。')],
+      worked: [pair('Ari enjoyed the poems. Each had a different scene.', '阿里喜欢这些诗，但每首诗写的场景不同。'), pair('After reading one page of the mystery, Ari wanted to keep reading.', '试读一页悬疑故事，阿里就想接着往下看。'), pair('Keep the time. Switch to The Blue Thread and follow Tong’s choices.', '保留原时长，换成《蓝线》，追踪阿桐的选择。')],
       purpose: 'trace',
       blocks: { fri: { book: 'moon', minutes: 15 }, sun: { book: 'moon', minutes: 15 } },
     },
@@ -118,7 +118,7 @@
     clear: pair('Clear selected day', '清空所选日期'),
     listenSlot: pair('Hear selected day', '听所选日期的安排'),
     inspect: pair('Select a day to inspect or move a block.', '选一天查看或挪动这段安排。'),
-    copyWeek: pair('Use Week 1 again', '从第一周重新起稿'),
+    copyWeek: pair('Copy the Week 1 plan again', '重新使用第一周计划'),
     total: pair('Total planned time', '计划阅读时长合计'),
     chooseSlot: pair('The block is on the calendar.', '阅读安排已放进日历。'),
     selected: pair('Day selected.', '已选好日期。'),
@@ -135,7 +135,7 @@
     removePin: pair('Remove pinned evidence', '取消这条依据'),
     worked: pair('One way to revise this plan', '这个计划可以这样改'),
     clue: pair('What happened', '发生了什么'),
-    evidence: pair('A second clue', '另一条依据'),
+    evidence: pair('A second detail from the log', '另一条依据'),
     revision: pair('A change to try', '可以这样改'),
     sameDraft: pair('Try a change in Week 2. Both drafts currently have the same reading choices.', '试着改一下第二周。两周目前的阅读安排相同。'),
     changedDraft: pair('The drafts differ. Pick one change to explain.', '两周的安排有了不同。选一处改动，说说理由。'),
@@ -193,7 +193,7 @@
       pair('I like my book and want to read more next week.', '我喜欢这本书，下周想多读点。'),
       pair('I’ll switch to Sunday because Sunday is my favorite day.', '我会改到周日，因为我最喜欢周日。'),
       pair('Practice took my Friday block. I finished a chapter on Sunday, so I’ll move the block there.', '周五的时间被训练占了，周日却读完了一章，所以下周我把这段阅读挪到周日。'),
-    ], 2, pair('This reader uses the interruption and the successful session to explain the new time.', '这份反思把被打断的时段和顺利读完的那次都用作依据，说明了为什么改时间。')),
+    ], 2, pair('Practice took up Friday’s reading time, and the reader finished a chapter on Sunday. These two notes explain the move to Sunday.', '周五的时间被训练占了，周日读完了一章。这两条记录说明了为什么要把阅读改到周日。')),
   ];
 
   const keys = Object.keys;

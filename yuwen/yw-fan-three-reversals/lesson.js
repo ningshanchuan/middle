@@ -28,19 +28,19 @@ const story=[
    reader:T('Look back from the fire test. The crossed fan is a decoy. The princess still holds the real one.','从试扇的结果往回看。打叉的是假扇，真扇还在公主手里。'),
    belief:T('Wukong trusts the elder’s word. He thinks the pilgrims can cross as soon as he waves it.','悟空听老人说“正是”，以为扇灭了火就能过山。')},
   {owner:0,fake:true,weather:'flare',
-   title:T('The flames leap higher','一扇下去，火更旺了'),
+   title:T('The flames leap higher','火越扇越旺'),
    event:T('With every sweep the flames climb. The travelers retreat. The local earth god confirms the trick.','悟空越扇，火越旺。师徒只好退回去。土地神点破了假扇的把戏。'),
    reader:T('The elder sounded certain. The flames prove him wrong. What looked like success was a trick.','试扇的结果推翻了老人的判断。这是第一次看似成功，实际却落了空。'),
    belief:T('Wukong now doubts the fan. After the earth god speaks, he asks how to get the real one.','悟空这才怀疑扇子有假。听了土地神的话，他忙问怎样才能借到真扇。')},
   {owner:1,from:0,actor:1,mask:2,small:true,
-   title:T('A borrowed face','借来一张熟脸'),
+   title:T('Wukong poses as the Bull King','悟空扮成牛魔王'),
    event:T('The Bull King goes to a feast. Wukong takes his mount and disguises himself as the king. The princess hands him a tiny fan.','牛魔王赴宴去了。悟空偷走坐骑，变成牛魔王的模样。公主递出一把小小的扇子。'),
    reader:T('The princess gives the real fan to Wukong. The reader saw him plan the disguise.','读者早就看见悟空打的主意。公主交出真扇，接扇的却是悟空。'),
    belief:T('The princess recognizes the man and the animal he rides. She trusts him with the treasure.','公主看见丈夫的模样，连坐骑也对得上。她以为宝贝交给丈夫很稳妥。')},
   {owner:1,from:0,
    title:T('Too big to hide','扇子大得藏不住'),
    event:T('Wukong makes the fan grow. He cannot shrink it again. He heads back carrying it on his shoulder.','悟空把扇子变大了，却不会变小。他只好把扇子扛在肩上，往回走。'),
-   reader:T('Chapter 60 ends with the real Bull King in pursuit. A reader sees danger behind Wukong’s triumph.','第六十回末，真牛魔王追了上来。读者看见了悟空得意背后的危险。'),
+   reader:T('Chapter 60 ends with the real Bull King chasing Wukong. Readers know he is coming before Wukong does.','第六十回末，真牛魔王追了上来。读者知道牛魔王正在追，悟空还没察觉。'),
    belief:T('Wukong sees the red threads and glow. He feels sure this time he has the treasure.','悟空看见了红丝和祥光。这一回，他确信自己拿到了宝贝。')},
   {owner:1,from:0,actor:2,mask:3,
    title:T('A familiar greeting','一声熟悉的“师兄”'),
@@ -53,9 +53,9 @@ const story=[
    reader:T('The trick has changed direction. The Bull King now holds the same fan Wukong took from the princess.','同一招反过来用了。悟空刚从公主那里骗来的真扇，又到了牛魔王手里。'),
    belief:T('For this instant, Wukong thinks his friend is carrying the fan. He has mistaken a face for proof.','递扇这一刻，悟空以为是师弟帮忙。他只凭一张熟脸就认定了来人。')},
   {owner:2,from:1,small:true,
-   title:T('The face slips away','现出原形'),
+   title:T('The Bull King reveals himself','现出原形'),
    event:T('The Bull King shrinks the fan to the size of an apricot leaf. He shows his true face.','牛魔王把扇子收得像杏叶一样小，现出了原形。'),
-   reader:T('The size changes again. The holder stays the same. Losing the disguise is enough to expose the trick.','大小又变了，拿扇的人没换。只要卸下伪装，骗局就露出来了。'),
+   reader:T('The Bull King shrinks the fan and shows his true form. Only then does Wukong realize who took it.','牛魔王把扇子收小，现出原形。悟空这才知道自己把真扇交给了谁。'),
    belief:T('Wukong realizes his mistake. When the real Bajie arrives later, Wukong tells him what happened.','悟空懊悔自己大意。真八戒赶来时，悟空说起了受骗的经过。')},
   {owner:0,from:2,
    title:T('Back with the princess','真扇又在公主手里'),
@@ -63,14 +63,14 @@ const story=[
    reader:T('We already saw the handover. Back in his cave, the Bull King spat out the fan and gave it to his wife. Now his own words confirm where it is.','读者早已看到换手的一刻：牛魔王逃回芭蕉洞，从口中吐出扇子，递给了罗刹女。现在他亲口说出了扇子的去向。'),
    belief:T('Wukong now has a reason to wait for the princess. She brings the treasure out herself.','悟空有了等公主出来的理由。果然，公主亲自捧出了宝扇。')},
   {owner:1,from:0,weather:'rain',
-   title:T('Fire, breeze, rain','火息，风起，雨落'),
+   title:T('Wukong puts out the fire with the real fan','悟空用真扇灭火'),
    event:T('The princess offers the fan openly. One sweep puts out the fire. A second brings a breeze. A third brings rain.','公主当面献扇。悟空第一扇灭火，第二扇生风，第三扇落雨。'),
    reader:T('Compare chapter 59. The same sweeping motion now has the opposite effect. The change confirms the fan’s power.','对照第五十九回，同是挥扇，结果正相反。这一次，扇子的本领得到了验证。'),
    belief:T('The princess asks for the fan back. She remembers Wukong promised to return it after the fire was out.','公主讨还扇子。她记得悟空答应过，扇灭了火就还。')},
   {owner:0,from:1,small:true,weather:'rain',
    title:T('A promise kept','有借有还'),
    event:T('Wukong fans 49 more times to end the fires for good. Next morning he returns the fan.','悟空又连扇四十九扇，断了火根。第二天早上，他把扇子还给公主。'),
-   reader:T('Follow the fan to its last holder. The word “borrow” now fits the ending. The pilgrims can go on.','跟着真扇看到最后。扇子回到公主手里，“借”字终于落到了实处。师徒继续西行。'),
+   reader:T('Wukong returns the fan to the princess, and the pilgrims continue west.','悟空把扇子还给公主。师徒继续西行。'),
    belief:T('Wukong wants to keep his word. The princess shrinks the fan and takes it away.','悟空不愿言而无信。公主把扇子收小，带走了。')}
 ];
 // A character sees a face and hears a voice. The strip below the picture tracks the actual object.
@@ -189,7 +189,7 @@ const book=[
    T('Bajie helps defeat the Bull King. Wukong makes a third attempt. Watch for a false Bajie before the real one.','上句点出帮手。留心本回先出现假八戒，后来才是真八戒助战。'),
    chinese('遂将扇子递与他'),
    T('“So he handed him the fan.” Here “he” means Wukong. “Him” looks like Bajie.','悟空就把扇子递给了“他”。“遂”是“于是”的意思。“他”看上去像八戒。'),
-   T('Read back to the change of shape. “Him” means the Bull King. The same verb now moves the fan away from Wukong.','往前找到变身处。“他”原来是牛魔王。还是一个“递”字，悟空却从接扇人变成了送扇人。'),5]
+   T('Look back to the Bull King’s disguise to see who “him” refers to. In chapter 60, the princess hands the fan to Wukong. In this chapter, Wukong hands it to the Bull King.','往前找到牛魔王变身的地方，就知道“他”是牛魔王。第六十回是公主把扇子递给悟空，这一回是悟空把扇子递给牛魔王。'),5]
 ];
 let page=1, big=true;
 const chLinks=[59,60,61].map(n=>T('Guoxuemeng · Chapter '+n,'国学梦 · 第'+n+'回原文'));
@@ -246,7 +246,7 @@ const clues=[
   [T('Flames leap up','火光腾起'),chinese('火光烘烘腾起'),T('Test the fan','试扇辨真假'),
    T('Chapter 59 · The flames rise. The elder’s recognition is no guarantee.','第五十九回 · 火往上蹿，老人认得样子也靠不住。')],
   [T('Take the Bull King’s shape','变成牛魔王'),chinese('变做牛魔王'),T('Gain the real fan','骗得真扇'),
-   T('Chapter 60 · Wukong uses the husband’s face to win the princess’s trust.','第六十回 · 悟空借丈夫的面孔，骗取公主的信任。')],
+   T('Chapter 60 · Wukong poses as the Bull King, and the princess believes him.','第六十回 · 悟空扮成牛魔王，公主信以为真。')],
   [T('Offer to carry it','帮忙拿扇'),chinese('可把扇子我拿'),T('Lose the real fan','真扇得而复失'),
    T('Chapter 61 · The offer comes from the disguised Bull King. Wukong lets go.','第六十一回 · 假八戒主动帮忙，悟空便松了手。')]
 ];
@@ -255,7 +255,7 @@ const hints=[
   T('Look for the face the princess trusts.','找一找，公主认得谁的脸。'),
   T('Look for a friendly offer on the road back.','找一找，回程中谁主动帮忙。')
 ];
-const empty=T('Place here','贴在这里'), choose=T('Choose a slip to trace the change.','选一张纸条，追踪变化。');
+const empty=T('Place here','贴在这里'), choose=T('Choose a slip and find the turning point it describes.','选一张纸条，找出它对应的转折。');
 const occupied=T('This spot already has a slip. Tap it to lift the slip, or choose an open spot.','这里已经贴了纸条。点一下取回，或换个空位。');
 const selected=T('Now choose a turning point.','再选一个转折处。');
 const done=T('★ Three clues in place. Read the two transfers in opposite directions.','★ 三处线索已连好。再看两次递扇，方向正好相反。');
@@ -366,7 +366,7 @@ const quiz=[
   T('Suspense means waiting anxiously for an outcome. We see a danger that Wukong misses.','悬念让人急着知道结果。读者知道危险，悟空却没察觉。')],
  [T('What changes between the two disguises?','两次变身，什么发生了变化？'),
   T('Wukong goes from tricking someone to being tricked.','悟空从骗人变成受骗。'),T('The second handover involves a fake fan.','第二次传递的是仿制品。'),T('Both times the princess is fooled.','两次都是公主受骗。'),
-  T('First Wukong borrows a husband’s face. Then the Bull King borrows a friend’s face.','悟空先借丈夫的面孔骗过公主。牛魔王再借师弟的面孔骗过悟空。')],
+  T('Wukong fools the princess by posing as the Bull King. The Bull King fools Wukong by posing as Bajie.','悟空假扮牛魔王骗过公主。牛魔王假扮八戒骗过悟空。')],
  [T('Which earlier passage explains the princess’s resentment?','回读哪处情节，最能理解公主的怨气？'),
   T('Red Boy becomes Guanyin’s attendant.','红孩儿成了善财童子。'),T('The Bull King goes to a feast.','牛魔王去赴宴。'),T('The pilgrims arrive at the mountain.','师徒走到火焰山。'),
   T('Read chapter 42 beside the mother’s words in 59. She misses her son.','把第四十二回和第五十九回母亲的话放在一起看。她想念儿子，难以释怀。')],

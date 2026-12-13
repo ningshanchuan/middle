@@ -121,7 +121,7 @@ const ch2=t('Chapter 2','第二回'),ch3=t('Chapter 3','第三回');
 const portraits={
   0:[t('Chapter 2 · Zhou’s sleeve','第二回 · 周进的衣袖'),
      t('The right sleeve and the seat of his gown were both torn.','那右边袖子同后边坐处都破了'),
-     t('The holes in his gown hint at poverty before he even speaks.','人还没开口，衣裳上的破洞先说出了他的窘迫。')],
+     t('The holes in Zhou’s gown show his poverty.','衣裳上的破洞写出了周进的穷困。')],
   2:[t('Chapter 3 · At the examiner’s desk','第三回 · 考官席上'),
      t('He looked at his own scarlet robe and gold belt.','看看自己身上绯袍金带'),
      t('A scarlet robe and gold belt show Zhou’s new position. Now it’s Fan whose clothes are torn.','绯袍是红色官服。周进已穿上官服，穿破衣的换成了范进。')]
@@ -136,16 +136,16 @@ const path=[
  [t('3 · Examiner','三 · 做学道'),ch3,t('The candidate becomes an examiner','考生坐上了考官席'),
   t('Zhou passes the provincial exam and becomes a juren. Later he earns the higher jinshi degree in the capital. Eventually he oversees exams in Guangdong.','周进乡试中举，后来又到京城考中了进士。做官几年后，他出任广东学道，负责考试。'),
   t('He remembers his own struggle. He decides to read the papers carefully. At the desk he sees another shivering older candidate in worn clothes.','周进记得自己吃过的苦，决心仔细看卷子。堂下又来了一个年长的考生，穿着破衣，冻得发抖。')],
- [t('4 · Fan’s paper','四 · 阅卷'),ch3,t('The paper stays the same','卷上的字没变'),
+ [t('4 · Fan’s paper','四 · 阅卷'),ch3,t('Zhou rereads Fan’s exam paper','周进再读范进的考卷'),
   t('Fan Jin hands in his paper early. While Zhou waits for more papers, he gives Fan’s another look. Watch how Zhou’s judgment changes.','范进交卷很早。周进等着别人交卷，有空再读。看看每读一遍，周进的看法怎么变。')],
- [t('5 · The notice','五 · 报帖'),ch3,t('First, then seventh','先是第一，又是第七'),
+ [t('5 · The notice','五 · 报帖'),ch3,t('Fan’s results in two exams','范进在两场考试中的名次'),
   t('Zhou admits Fan as a xiucai, a recognized student. Later Fan sits a separate provincial exam. His name appears in seventh place. He is now a juren.','周进取了范进为第一名，范进成了秀才。后来他另去参加乡试，报帖上写着第七名。这时他才是举人。'),
   t('Fan is so overwhelmed that he runs out laughing. The neighbors bring food for the messengers. Then Zhang arrives to offer silver and a house.','范进喜极失常，拍着手笑着跑出门。邻居送来米、酒和鸡蛋，招待报喜的人。后来张乡绅登门，赠银又赠房。')]
 ];
 const readings=[
  [t('First','第一遍'),t('What is this even saying?','都说的是些甚么话'),t('Zhou thinks this to himself and puts the paper aside. No circles yet.','这是周进心里想的话。他把卷子丢到一边，一圈也没画。')],
  [t('Second','第二遍'),t('He sensed some merit in it.','觉得有些意'),t('The narrator reports a small shift. “Some” leaves room for doubt. Zhou still adds no circles.','叙述者写出了细小的变化。“有些”留着余地。这时周进还没有加圈。')],
- [t('Third','第三遍'),t('Truly, every word a pearl!','真乃一字一珠'),t('Now Zhou speaks in praise. He adds three circles and ranks Fan first. We see his change of heart. The novel never shows us the whole essay.','周进这才开口称赞，加了三圈，取范进为第一名。从嫌弃到赞叹，变化真大。读者却看不到范进的整篇文章。')]
+ [t('Third','第三遍'),t('Truly, every word a pearl!','真乃一字一珠'),t('Now Zhou speaks in praise. He adds three circles and ranks Fan first. The novel shows how Zhou’s opinion changes and leaves out Fan’s full essay.','周进这才开口称赞，加了三圈，取范进为第一名。小说写了周进的态度变化，没有写出范进的整篇文章。')]
 ];
 let scene=3,pass=2,zoom=false;
 function visit(i){scene=i;zoom=false;if(i===3)pass=0;story()}
@@ -194,24 +194,24 @@ const guests=[
   log:t('Shen accuses Zhou of seeking gifts in Chapter 2. In Chapter 3, he brings gifts himself.','第二回，申祥甫说周进图礼。第三回，他亲自来给周进送礼。')},
  {name:t('Townspeople','汶上人'),
   left:[ch3,t('Those who were no kin…','不是亲的'),
-    t('This looks back at an earlier absence of ties. The narrator fits both moments into one sentence.','这几个字倒过来交代原先的关系。叙述者把前后两层意思压进了一句话。')],
+    t('In the same sentence, the narrator first says these people weren’t Zhou’s relatives.','叙述者在同一句话里先交代他们原先没有亲戚关系。')],
   right:[ch3,t('…also came to claim kinship.','也来认亲'),
     t('Even people who had no dealings with Zhou now claim him as a friend.','还有些本来不和周进来往的人，也来认朋友了。')],
-  insight:t('“Also” lets us hear the line getting longer. “Claim” makes a new tie sound old.','一个“也”，让人仿佛看见队伍又长了。“认”字把新攀的关系说成了旧交。'),
+  insight:t('“Also” shows that even people with no family ties joined in. “Claim” makes a new tie sound old.','“也”写来认亲的人还包括原本没有亲戚关系的人。“认”字把新攀的关系说成了旧交。'),
   log:t('In Chapter 3, people in Wenshang who were no kin come to claim Zhou as family.','第三回，汶上县原本跟周进没亲戚关系的人，纷纷来认亲。')},
  {name:t('Butcher Hu','胡屠户'),
   left:[ch3,t('He threw his robe over his shoulders and strutted off, belly out.','横披了衣服，腆着肚子去了'),
     t('Hu brings wine and pork intestines to celebrate Fan’s admission. He still struts as he leaves.','胡屠户带着一瓶酒和一副大肠来道贺。走的时候，他还挺着肚子，神气得很。')],
   right:[ch3,t('Head down, he tugged at Fan’s robe dozens of times along the way.','一路低着头替他扯了几十回'),
     t('Fan walks ahead. Hu keeps straightening the wrinkled back of Fan’s robe.','范进走在前面。胡屠户看见女婿的衣裳后襟皱了，就一路替他扯平。')],
-  insight:t('Belly out, then head down. “Dozens” exaggerates the gesture. We can almost see how eager Hu is to please.','先腆着肚子，后低着头。“几十回”的夸张，把那股殷勤劲写活了。'),
+  insight:t('Belly out, then head down. “Dozens” exaggerates how often Hu straightens the robe and shows how eager he is to please Fan.','先腆着肚子，后低着头。“几十回”是夸张，写出胡屠户多么急着讨好范进。'),
   log:t('In Chapter 3, Hu struts off after the first celebration. Later he bows his head to smooth Fan’s robe.','第三回，胡屠户头一次道贺后腆着肚子离开。后来，他一路低头替范进扯衣襟。')},
  {name:t('Mr. Zhang','张乡绅'),
   left:[ch3,t('I never had a chance to call on you.','无缘不曾拜会'),
     t('Both lines come from one visit after the results. Fan tells Zhang he has never visited him before.','两句话都出自放榜后的同一次交谈。范进客气地说，从前没去拜会过张乡绅。')],
   right:[ch3,t('You and I are as close as brothers through our families.','我和你是亲切的世弟兄'),
     t('Zhang says one of Fan’s provincial examiners studied under Zhang’s grandfather. He offers Fan silver and a house.','张乡绅说，范进乡试的房师是自家祖父的门生。房师是参与阅卷的考官。他接着就送银子、送房子。')],
-  insight:t('Zhang turns a thread of connection into brotherhood. The speed invites suspicion. His private motive remains uncertain.','从“不曾拜会”到“世弟兄”，只隔了一句话。这份亲热来得快，值得琢磨。单凭这些，还说不准他心里怎么想。'),
+  insight:t('As soon as Fan says he has never visited Zhang, Zhang calls him a brother. His private motive remains uncertain.','范进刚说“不曾拜会”，张乡绅就称他为“世弟兄”。单凭这些，还说不准他心里怎么想。'),
   log:t('In Chapter 3, Fan says he has never called on Zhang. Zhang claims close ties and offers a house.','第三回，范进说从未拜会张乡绅。张乡绅却攀起世交，还要送房子。')}
 ];
 // Fan and Zhang speak during a single visit. Wenshang’s two clauses

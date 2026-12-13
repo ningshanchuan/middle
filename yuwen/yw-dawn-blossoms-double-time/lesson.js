@@ -20,9 +20,9 @@ const essays=[
     excerpt(B('Respect','敬意'),B('She really did have great magical powers.','她确有伟大的神力。'),B('Just after seeing the pictures','翻看插图后'),
     B('“Magical” is the child’s measure of a hard task. She did what others would not or could not do.','别人不肯做或做不到的事，她做成了。孩子用“神力”说出自己的佩服。'))],
    [excerpt(B('A wish','祝愿'),B('May her spirit rest forever in your arms!','愿在你怀里永安她的魂灵！'),B('Final line · March 10, 1926','末句 · 1926年3月10日'),
-    B('He speaks to Mother Earth long after A Chang’s death. The focus moves from the gift to the giver.','阿长去世多年，他向地母祝祷。目光从那包书移到送书的人身上，惊叹中添了怀念。')),
+    B('Years after A Chang’s death, he asks Mother Earth to give her spirit a place to rest.','阿长去世多年，他向地母祝祷，盼她的魂灵得到安息。')),
     excerpt(B('The print','刻印'),B('Even the animals’ eyes were rectangular','连动物的眼睛也都是长方形的'),B('The woodblock edition · March 10, 1926','回想木刻本 · 1926年3月10日'),
-    B('The adult sees how crude the pictures were. Yet he still calls these books treasures. Affection survives a closer look.','长大后看得出刻印粗拙，他仍称它们为“宝书”。看得更细，珍爱之情还在。'))]
+    B('The adult sees how crude the pictures were. Yet he still calls these books treasures.','长大后看得出刻印粗拙，他仍称它们为“宝书”。'))]
   ]
  },
  {
@@ -36,7 +36,7 @@ const essays=[
     excerpt(B('Cold water','冷水'),B('It felt as if a basin of cold water had been poured over my head.','我似乎从头上浇了一盆冷水。'),B('After his father’s order','听到背书的要求后'),
     B('The cold water is a comparison. It gives the sudden loss of excitement a feeling on the skin.','“冷水”是比喻。兴头一下子没了，读着几乎能感觉到皮肤一凉。'))],
    [excerpt(B('Still puzzled','诧异'),B('To this day I still wonder why Father chose that moment to make me recite.','我至今一想起，还诧异我的父亲何以要在那时候叫我来背书。'),B('Final line · May 25, 1926','末句 · 1926年5月25日'),
-    B('“That moment” singles out the timing. We hear a question that has lasted for years. His father’s reasons remain unknown.','“那时候”追问的是时机。“至今”让我们听出困惑持续了多年。父亲当时怎么想，文中没有交代。')),
+    B('“That moment” points to the time just before they left. “To this day” shows that he still wonders about it years later. His father’s reasons remain unknown.','“那时候”指出发前。“至今”说明多年后他还是想不通。父亲当时怎么想，文中没有交代。')),
     excerpt(B('What stayed','记得'),B('Only the part about reciting the Primer of History is still as clear as yesterday.','只有背诵《鉴略》这一段，却还分明如昨日事。'),B('Next to last paragraph · May 25, 1926','倒数第二段 · 1926年5月25日'),
     B('“Only” brings the recitation into focus. The festival in the title has almost vanished from memory.','题目写会，结尾却用“只有”突出背书。看会的热闹反倒从记忆里淡去了。'))]
   ]
@@ -48,9 +48,9 @@ const essays=[
   art:[B('A cricket rests on a leaf beside ripe red berries.','红色的覆盆子旁，蟋蟀停在叶子上。'),B('Tall blades of grass rise in front of the cricket.','高高的草叶在蟋蟀面前升起。')],
   tracks:[
    [excerpt(B('Music','琴声'),B('The crickets played music here.','蟋蟀们在这里弹琴。'),B('Paragraph 2 · By the wall','第2段 · 泥墙根'),
-    B('Giving crickets a human skill is personification. A tiny sound turns into a concert the child can enjoy.','让蟋蟀像人一样“弹琴”，这叫拟人。小小的虫声，孩子听来像一场演奏。')),
+    B('Giving crickets a human skill is personification. The word “played” shows how much the child liked listening to the crickets.','让蟋蟀像人一样“弹琴”，这叫拟人。用“弹琴”写蟋蟀叫，能看出孩子爱听这个声音。')),
     excerpt(B('Paradise','乐园'),B('But back then it was my paradise.','但那时却是我的乐园。'),B('End of paragraph 1','第1段末'),
-    B('“Back then” belongs to someone looking back. “My paradise” lets the child’s delight come through the adult’s sentence.','“那时”是回头说的，“我的乐园”却说出了孩子的欢喜。同一句里能听见两个年龄的“我”。'))],
+    B('“Back then” shows that Lu Xun is remembering his childhood. “My paradise” tells us how he felt about the garden as a child.','“那时”说明鲁迅在回忆童年，“我的乐园”写出他小时候有多喜欢这个园子。'))],
    [excerpt(B('Weeds','野草'),B('It seemed certain there were just some weeds in it','其中似乎确凿只有一些野草'),B('Paragraph 1 · September 18, 1926','第1段 · 1926年9月18日'),
     B('“Just” makes the garden sound ordinary. The boy’s delight grows more striking beside that plain description.','“只有”把园子说得平淡。和孩子的兴味放在一起，越显出寻常草木里藏着的乐趣。')),
     excerpt(B('Time away','久别'),B('Even my last meeting with it was seven or eight years ago','连那最末次的相见也已经隔了七八年'),B('Paragraph 1 · September 18, 1926','第1段 · 1926年9月18日'),
@@ -74,13 +74,13 @@ const labels={
  young:B('Then · the child','当时 · 童年的我'),older:B('Writing in 1926','回望 · 1926年写下'),
  add:B('＋ Bring in the garden','＋ 加入百草园'),remove:B('− Compare just the books','− 只对读前两篇'),
  expand:B('Look closer · 1.8×','放大到1.8倍'),shrink:B('Whole cover · 1×','看完整封面 · 原大'),
- detail:B('Look at the tiny dark shapes above the branches. The cover gives us an image of gathering. It cannot tell us how any one memory felt.','留心树枝上方几点浓黑。封面让人联想到采拾，单凭它却读不出每一段回忆的滋味。'),
- whole:B('The title suggests picking up a morning flower at dusk. The flower has changed, and so has the person gathering it.','书名让人想到傍晚拾起清晨的花。花已不同，拾花的人也有了新的眼光。'),
+ detail:B('Look at the tiny dark shapes above the branches. Use the title to make a guess about what the figure might be doing.','留心树枝上方几点浓黑。结合书名，猜猜画中的人在做什么。'),
+ whole:B('The title suggests picking up a morning flower at dusk. The title suits a collection in which an adult writes about childhood.','书名让人想到傍晚拾起清晨的花。书名照应了这些散文的写法：长大后再写童年的事。'),
  cover:B('Cream book cover with a figure under trees in a yellow panel.','米色封面，黄色画框里有树和人。'),
  garden:B('Garden beds under trees beside a long white wall in Shaoxing.','绍兴百草园，树荫下的菜畦和一堵长长的白墙。'),
  missing:B('The image is unavailable. Use the source link below.','图片暂时无法显示，可点下方链接查看。'),
  closer:B('At first I thought looking back always took the writer further from the child’s feelings.','起初我以为，回望总会拉开大人和孩子的距离。'),
- revise:B('I’d drop “always.” Looking back can also bring us close to the child.','我想去掉“总会”。回望也能让我们贴近当年的孩子。')
+ revise:B('I’d drop “always.” A writer looking back can still describe what mattered to them as a child.','我想去掉“总会”。人长大以后，仍能写出自己小时候在意的事。')
 };
 const sounds=[
  {line:B('like a cricket chirping at night in late autumn','仿佛深秋的蟋蟀，在夜中鸣叫似的'),
@@ -102,13 +102,13 @@ const nowRead=[
 ];
 const cues=[
  [B('A Chang brings home four little books.','阿长带回了四本小书。'),B('Years after A Chang’s death, he remembers her gift.','阿长去世多年，他还记得那包书。')],
- [B('A festival boat is waiting. Father asks him to recite first.','船在等“我”去看会。父亲却叫“我”先背书。'),B('The book eclipses the festival in his memory.','热闹的会淡忘了，背书的一刻却留了下来。')],
- [B('A whole world fits at the foot of a wall.','短短的泥墙根，自有一番天地。'),B('He writes years after his last visit.','写下这些话时，他已多年没见园子了。')]
+ [B('A festival boat is waiting. Father asks him to recite first.','船在等“我”去看会。父亲却叫“我”先背书。'),B('He remembers reciting more clearly than the festival.','背书比看会记得更清楚。')],
+ [B('The boy finds crickets and berries at the foot of the mud wall.','孩子在泥墙根看见蟋蟀和覆盆子。'),B('He writes years after his last visit.','写下这些话时，他已多年没见园子了。')]
 ];
 const alternateCues=[
  [B('No one else found the book he wanted.','别人办不成的事，阿长办到了。'),B('He can still picture the rough lines of the woodcut.','木刻的线条虽粗拙，至今仍历历在目。')],
- [B('The order to recite stops him in his tracks.','父亲一句话，把出发的兴头浇灭了。'),B('The book has outlasted the festival in his memory.','题目写看会，记得最清楚的却是背书。')],
- [B('The garden behind his home holds a whole childhood of play.','屋后这片园子，装得下童年的快乐。'),B('He counts from the last time he saw the garden.','他从最后一次见到园子算起。')]
+ [B('The order to recite stops him in his tracks.','父亲一句话，把出发的兴头浇灭了。'),B('The part he still remembers clearly is reciting from the Primer of History.','他还清楚地记得背《鉴略》的那一段。')],
+ [B('As a child, he played in the garden behind his home.','小时候，他常在屋后的百草园里玩。'),B('He counts from the last time he saw the garden.','他从最后一次见到园子算起。')]
 ];
 const initial=()=>[[0,0],[0,0],[0,0]];
 let pins=initial(), story=1, adult=false, third=false, zoom=false, sound=0, masked=false;
@@ -345,7 +345,7 @@ const quiz=[
   B('From the book’s title to the price of each volume','从书名转向每一本的价钱'),B('From a wish for A Chang to a description of the festival','从对阿长的祝愿转向看会的热闹'),
   B('The thunderbolt conveys shock. The closing wish for peace shows the writer thinking tenderly of A Chang.','“霹雳”传出当时的震动。末尾愿她的魂灵永安，流露出深切的怀念。')],
  [B('How can the garden hold “just some weeds” and still be “my paradise”?','百草园“只有一些野草”，又是“我的乐园”，怎样理解？'),
-  B('We hear two views of the same place.','同一座园子里交叠着两种眼光。'),B('The narrator has moved to a second garden.','叙述者换到了另一座园子。'),B('The child has forgotten what the garden looked like.','孩子已经忘了园子的样子。'),
+  B('The adult remembers the weeds. As a child, he loved the garden.','写作时他记得园里有野草，小时候他很喜欢这里。'),B('The narrator has moved to a second garden.','叙述者换到了另一座园子。'),B('The child has forgotten what the garden looked like.','孩子已经忘了园子的样子。'),
   B('The adult’s description sounds modest. “But back then” opens the way to the child’s delight in insects and plants.','成年人的描述很平淡。“但那时”一转，就带出孩子从虫声草木中得到的快乐。')],
  [B('Which comparison gives evidence from two different essays?','哪项比较用了两篇不同文章的具体证据？'),
   B('The wish for A Chang sounds tender. “Still wonder” in Festival sounds puzzled.','《阿长与〈山海经〉》的祝愿很深情，《五猖会》的“还诧异”带着困惑。'),
@@ -353,7 +353,7 @@ const quiz=[
   B('A wish and a lingering question support two different tones. Jumping and cold water both come from Festival.','祝愿与多年未解的疑问分别支持两种语气。笑着跳着和冷水都出自《五猖会》。')],
  [B('A reader says, “Adults always lose the child’s way of seeing.” Which detail best revises that claim?','有读者说：“人长大了，写作时总会失去童心。”哪处最能帮助他修改看法？'),
   B('The grown writer still lets crickets play music.','成年后的叙述者仍让蟋蟀“弹琴”。'),B('The cover has a yellow illustration.','封面有一幅黄色的画。'),B('The collection has ten essays.','全书收了十篇散文。'),
-  B('The playful image keeps a child’s delight alive in adult prose. The word “always” needs to change.','“弹琴”的想象把孩子的趣味保留在成年人的文字里。原先的“总会”说得太满了。')]
+  B('The adult writer’s word “music” shows how much he liked the sound as a child. The word “always” needs to change.','长大后的鲁迅仍用“弹琴”来写蟋蟀叫，让人看出他小时候爱听这个声音。原先的“总会”说得太满了。')]
 ];
 const bank=quiz.map(([q,a,b,c,explain])=>({q,options:[a,b,c],answer:0,explain}));
 Lab.quiz($('quiz'),bank,{count:bank.length});

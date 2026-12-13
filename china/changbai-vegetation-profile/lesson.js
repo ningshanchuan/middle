@@ -27,7 +27,7 @@
    border:tr('Approximate boundary','大致分界'),crossing:tr('Between belts','植被带交界处'),
   overlap:tr('The sketch shows both neighbors. The boundary is approximate. Nearby patches may contain plants from either side.','速写里能看到两边的植物。资料给出的是大致分界。附近可能同时见到两侧的植物。'),
   sharp:tr('The diagram draws a line between neighboring belts. Try blending their edges. Keep an eye on A and B.','图上用一条线分开相邻的植被带。试着让颜色逐渐过渡，留意甲、乙两点。'),
-  soft:tr('Where neighboring plants grow together, the belts overlap in a transition zone. A and B stay put. Only the way we draw the edges changes.','相邻植被带的植物可能交错生长，形成过渡带。甲、乙两点的位置没动，改变的只是分界的画法。'),
+  soft:tr('Where plants from neighboring belts grow together, they form a transition zone. The diagram shows that zone with blended colors. Points A and B stay where they are.','相邻植被带的植物可能交错生长，形成过渡带。图上用渐变色表示过渡带，甲、乙两点仍在原处。'),
   photo:tr('Pale trunks curve and fork among green leaves below Changbai Waterfall.','长白瀑布下，浅色的岳桦树干在绿叶间弯曲分叉。')
  };
  const details=[
@@ -37,7 +37,7 @@
  ];
  const regions=[
   [tr('Temperate forest','温带森林'),tr('A forest of broadleaf trees can include conifers too. Look back at the two crown shapes at 900 m.','温带森林里，阔叶树可以和针叶树混生。回想海拔 900 米处的两种树冠。')],
-  [tr('Boreal forest','北方针叶林'),tr('In colder northern regions, great forests of conifers spread across the lowlands. Their pointed crowns echo the view at 1,500 m.','更靠北的寒冷地区，低地上分布着大片针叶林。尖尖的树冠像极了海拔 1500 米处的景色。')],
+  [tr('Boreal forest','北方针叶林'),tr('Broad conifer forests grow in colder northern lowlands. Their trees have pointed crowns like those at 1,500 m on Changbai.','更靠北的寒冷地区，低地上分布着大片针叶林。那里的树冠和长白山海拔 1500 米处的树冠一样尖。')],
   [tr('Arctic tundra','北极苔原'),tr('Low plants cover parts of the far north. They resemble alpine tundra at 2,250 m. The two places can have different species and hours of daylight.','遥远的北方有些地方也长满低矮植物，很像海拔 2250 米处的高山苔原。两地的物种和日照时长却可能不同。')]
  ];
  const counterparts=[0,1,3];
@@ -276,7 +276,7 @@
  $('#revisit').onclick=()=>returnTo(stops[counterparts[region]]);
  function localize(){
    cancelEdit();
-   if(!Lab.topic)document.title=L(tr('From Forest to Tundra on Changbai','沿长白山北坡读植被带'))+' · '+L(Lab.UI.home);
+   if(!Lab.topic)document.title=L(tr('Vegetation Belts on Changbai’s North Slope','沿长白山北坡读植被带'))+' · '+L(Lab.UI.home);
    fixed.forEach(([el,t])=>readable(el,L(t)));
    $('.lab-nav .home')?.setAttribute('aria-label',L(Lab.UI.home));
    if(Lab.subject)$('.lab-nav .crumb a')?.setAttribute('aria-label',L(Lab.subject));
@@ -330,7 +330,7 @@
      tr('How steep the drawing looks','图上看起来的陡缓程度'),
      tr('The real distance between sites','两点间的实际距离')],1,
      tr('The same rise spreads across more space on paper. The slope looks gentler.','同样的高差在纸上横向铺得更开，山坡看着更缓。')),
-   item(tr('Why do trees struggle above the forest here?','这里越过林线后，树木为什么难以成林？'),[
+   item(tr('Why is it hard for trees to form a forest above the treeline here?','这里越过林线后，树木为什么难以成林？'),[
      tr('The climb moves far toward the Arctic.','上山途中向北极移动了很远。'),
      tr('All plants need tall trees for shade.','所有植物都需要大树遮阴。'),
      tr('Cold shortens the growing season, and strong winds add stress.','低温缩短生长季，强风也妨碍树木生长。')],2,

@@ -23,12 +23,12 @@ const intro = [
   B('Mei lifts the hammer in the tower. The clock has been silent all winter.','钟楼上，阿梅抬起修好的钟锤。这口钟沉默了整整一个冬天。'),
   B('Lin waits on the pier. Her sister wrote, “Open your yellow umbrella at the first chime. I’ll see you from the ferry.”','小林等在渡口。姐姐在字条上写道：“头一声钟响，你就撑开黄伞。我在船上就能看见你了。”'),
   B('The hammer falls. A low note rolls over the water.','钟锤落下。低低的钟声滚过水面。'),
-  B('A yellow umbrella blooms on the pier. From the bow, Lin’s sister spots it and waves. One chime has brought them together.','渡口开出一朵黄伞。船头的姐姐一眼认出了那抹黄，挥起手来。一声钟响，姐妹俩找到了彼此。')
+  B('A yellow umbrella blooms on the pier. Lin’s sister spots the umbrella from the bow and waves. Lin sees her.','渡口开出一朵黄伞。姐姐在船头认出黄伞，挥起手来。小林看见了姐姐。')
 ];
 const controls = {
   pause:B('Pause','暂停'), play:B('Play','播放'), again:B('Ring again','再敲一次'),
   strike:B('Ring the bell','敲响六点的钟'),
-  ringing:B('A ripple of sound crosses the water. Lin holds the folded umbrella.','钟声传过水面。小林握着收拢的伞。'),
+  ringing:B('The chime carries across the water. Lin holds the folded umbrella.','钟声传过水面。小林握着收拢的伞。'),
   waiting:B('Lin’s thumb rests on the clasp.','小林的拇指搭在伞扣上。'),
   silent:B('The bell sound is unavailable. Watch for the yellow umbrella.','暂时无法播放钟声。留意渡口的黄伞。'),
   before:B('A clock tower faces a pier. Lin waits with her umbrella folded.','钟楼对着渡口，小林握着收拢的伞。'),
@@ -123,13 +123,13 @@ const debt=B('“Kong Yiji still owes nineteen coins!”','“孔乙己还欠十
 const dates=[
   [B('Year’s end','年关'),B('Debt spoken','提到欠账'),
    B('At year’s end the shopkeeper took down the chalkboard and said, '+debt.en,'到了年关，掌柜取下粉板说：'+debt.zh),
-   B('The board holds a number. The boy’s story also records someone missing.','粉板记下的是一笔账。伙计讲的故事里，还少了一个人。')],
+   B('The shopkeeper mentions the unpaid debt. The boy never sees Kong again after Kong’s last visit.','掌柜提起没还的账。孔乙己最后一次离店后，伙计再也没见过他。')],
   [B('Dragon Boat','次年端午'),B('Debt repeated','又提欠账'),
    B('At the Dragon Boat Festival the next year, he said again, '+debt.en,'到第二年的端午，又说：'+debt.zh),
-   B('“Again” reaches back across months. The amount stays the same.','一个“又”字，接上几个月前的年关。账上的数目没变。')],
+   B('“Again” tells us the shopkeeper repeats what he said months earlier at year’s end. The amount stays the same.','“又”说明掌柜重复了几个月前年关时说过的话。账上的数目没变。')],
   [B('Mid-Autumn','中秋'),B('No reminder','没再提账'),
    B('But at Mid-Autumn he said nothing about it.','到中秋可是没有说，'),
-   B('Here the expected reminder falls silent. We cannot tell whether the debt was paid.','到这里，该响起的那句话没响起。不能据此断定欠账已经还清。')],
+   B('At Mid-Autumn, the shopkeeper doesn’t mention the debt. We cannot tell whether the debt was paid.','中秋时，掌柜没再提欠账。不能据此断定欠账已经还清。')],
   [B('Year’s end again','再到年关'),B('Still unseen','仍未见人'),
    B('By year’s end I still hadn’t seen him.','再到年关也没有看见他。'),
    B('This time the boy speaks about Kong’s absence. He doesn’t say whether the shopkeeper mentioned the debt again.','伙计说的是自己没见到人。掌柜有没有再提欠账，文中没有交代。')]
@@ -145,7 +145,7 @@ const remarks=[
   B('The shopkeeper speaks here. This sets up the pattern.','这里掌柜开口提账，为下文的反复作铺垫。'),
   B('The reminder still sounds here. Turn one more page to hear the change.','这里还能听到提醒。再翻一页，听听变化。'),
   B('“But” marks the first explicit silence about the debt in this paragraph.','“可是”一转，这段第一次明写掌柜没提欠账。'),
-  B('Here the narrator says he still hasn’t seen Kong. The silence about money came one festival earlier.','这里写没见到人。关于欠账的沉默，前一个节令就出现了。')
+  B('Here the narrator says he still hasn’t seen Kong. At the previous festival, the shopkeeper didn’t mention the debt.','这里写没见到人。上一处写中秋，掌柜就已经没提欠账。')
 ];
 const pinTexts=dates.map(([d],i)=>B(calendar.marked.en+' · '+d.en+'. '+remarks[i].en,calendar.marked.zh+' · '+d.zh+'。'+remarks[i].zh));
 let date=0, pin=-1;
@@ -224,8 +224,8 @@ const ui={
   single:B('Read this strand straight through. Choose Together to return to your edits.','顺着这条线读一遍。点“合起来读”，回到刚才的编排。'),
   ordered:B('One strand runs from 5:50 to 5:59.','单线从五点五十分顺叙到五点五十九分。'),
   rewind:B('A dashed line marks a jump back. Compare the sentences with and without a time cue.','虚线处转写更早的事。试着加上或去掉时间词，比较两种读法。'),
-  cued:B('Each jump back has a time cue. “Earlier” helps readers follow the change.','每次回跳都有时间提示。一个“前”字就把读者带回了过去。'),
-  together:B('Matching times sit side by side. Readers can follow both hands minute by minute.','同一时刻的动作紧挨着。读者能同时跟住两双手。'),
+  cued:B('Each jump back has a time cue. “Earlier” tells readers that the next scene happened before this one.','每次回跳都有时间提示。“前”字告诉读者，接下来这一场发生得更早。'),
+  together:B('Scenes set in the same minute appear side by side. Readers can follow the repair and the wait at the pier in time order.','同一分钟发生的两场戏排在一起。读者可以按时间顺序看修钟和等船。'),
   grouped:B('One strand finishes before the other begins on the page. The clock jumps back nine minutes.','一条线写完才转到另一条线。时间一下退回九分钟前。'),
   tip:B('A transition guides readers from one scene to the next. Change how the next scene begins. The outline updates too.','过渡句把读者从上一场带入下一场。试着改写下一场的开头，提纲也会跟着变。'),
   previous:B('Previous pair','上一组'),next:B('Next pair','下一组'),
@@ -257,7 +257,7 @@ const endText=[
 const endAdvice=[
   B('We hear the repair succeed. We never see whether the sisters find each other.','钟响了，说明修好了。姐妹俩有没有认出彼此，还悬着。'),
   B('The sisters find each other. Without the chime, we lose the reason Lin opens the umbrella now.','姐妹相认了。少了钟声，就看不出小林为什么偏在此刻撑伞。'),
-  B('“At the first chime” echoes the note. The sound from Mei’s work sets Lin’s thumb moving.','“头一声钟响”照应了字条。阿梅修好的钟一响，小林的拇指就动了。')
+  B('“At the first chime” echoes the note. When the clock Mei fixed rings, Lin presses the umbrella clasp.','“头一声钟响”照应了字条。阿梅修好的钟一响，小林就按下伞扣。')
 ];
 const initial=()=>orderFrom('ABABAB');
 let order=initial(), view='both', selected=1, version=2;
@@ -516,7 +516,7 @@ const pool=[
   B('The expected reminder is missing.','读者等着的那句话落空了。'),
   B('Kong has paid the debt.','孔乙己把账还清了。'),
   B('The shop boy knows where Kong went.','伙计知道孔乙己去了哪里。'),
-  B('The narrator reports silence. He gives no account of a payment or Kong’s whereabouts.','伙计写出了沉默。至于有没有还账、人去了哪里，他没有交代。')],
+  B('The shop boy says the shopkeeper didn’t mention the debt. He gives no account of a payment or Kong’s whereabouts.','伙计说掌柜没提欠账。至于有没有还账、人去了哪里，他没有交代。')],
  [B('One strand follows a baker. Another follows a courier. How can you check the baker’s sequence?','一条线写面包师，一条线写送货员。怎样检查面包师这条线的顺序？'),
   B('Read just the mixing, baking and packing scenes.','单读和面、烘烤、装袋这几场。'),
   B('Give each scene the same length.','把每场写得一样长。'),
@@ -531,7 +531,7 @@ const pool=[
   B('Just then, across the field, her brother lifted the banner.','这时，操场另一头，弟弟举起了横幅。'),
   B('An hour later, her brother lifted the banner.','一小时后，弟弟举起了横幅。'),
   B('The previous day, her brother lifted the banner.','前一天，弟弟举起了横幅。'),
-  B('“Just then” connects the times. “Across the field” moves the reader to her brother.','“这时”对准同一时刻，“操场另一头”把读者带到弟弟身边。')],
+  B('“Just then” shows that both actions occur at the same time. “Across the field” tells us where her brother is.','“这时”说明两件事同时发生。“操场另一头”交代弟弟的位置。')],
  [B('A 5:59 tower scene cuts to the pier at 5:50. Which transition fits?','从五点五十九分的钟楼切到五点五十分的渡口。用哪句过渡？'),
   B('Nine minutes earlier, on the pier…','九分钟前，渡口边……'),
   B('At that same moment, on the pier…','同一时刻，渡口边……'),

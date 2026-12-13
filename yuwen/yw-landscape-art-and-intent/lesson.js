@@ -42,10 +42,10 @@ const remove=[words('Remove from the earlier passage','从前文取回'),words('
 const notes=[
   [
     words('The paragraph needs a story about getting to know a subject. Look for something the artist did repeatedly.','这一段需要写出画家怎样熟悉对象。留意他反复做的事。'),
-    words('Qi drew shrimp again and again. Familiarity helped him catch a quick turn. A landscape painter can learn a pine’s character in much the same way.','齐白石反复观察、画虾，熟悉了虾转身的神态。山水画家也能这样去认识一棵松树，画出它的神韵。'),
+    words('Qi drew shrimp again and again. Familiarity helped him catch a quick turn. A landscape painter can do the same by studying a pine over time and watching how its branches grow.','齐白石反复观察、画虾，熟悉了虾转身的神态。山水画家也可以多看几次松树，留意枝干怎样伸展。'),
     words('The seal names methods. It says nothing about how often Qi watched shrimp. We still need a link between time and understanding.','印文说的是手段，没说齐白石看过多少回虾。观察得久，为什么认识会更深？这层意思还缺一个例子。')
   ],[
-    words('Here Li has turned to expression. Listen for a word that names an artist’s way of working.','这里已转到怎样表现。留意哪个词直接点出了画家的表现方法。'),
+    words('The ending is about painting methods. Look for a word on one of the pictures that means “methods.”','结尾谈的是画法。找找哪张图签上有一个词，意思就是“方法”。'),
     words('Watching shrimp tells us how Qi came to know them. It leaves open how he chose his marks. We need evidence that he gave thought to technique.','看虾的故事讲清了齐白石怎样认识虾。他又怎样考虑用笔呢？还需要能说明他重视表现手法的材料。'),
     words('Qi’s seal bears the word “methods.” For Li, that word signals care about technique. A painter must plan how viewers will sense the feeling in a landscape.','齐白石的印文里有“手段”二字。李可染据此看出他讲究表现方法。画山水也要琢磨怎么画，才能让观者感受到画中情。')
   ]
@@ -54,7 +54,7 @@ const status={
   start:words('Try Li’s order. Then swap the examples and listen for what each passage loses.','试试按原文摆放。再互换两例，听听每段少了哪一层意思。'),
   first:words('One picture is in place. Try the other one, too.','已放好一张图签。再试试另一张。'),
   li:words('Li’s order moves from knowing the subject to choosing a method.','原文先谈怎样认识对象，再谈怎样选择表现手法。'),
-  swapped:words('The seal comes first and the shrimp last. Qi’s name still fits, but both claims lose support.','印章在前，画虾在后。两处仍然都写齐白石，两段却都少了一层说理。'),
+  swapped:words('The seal comes first and the shrimp paintings last. Both examples are about Qi. The seal shows that technique mattered to him. The shrimp paintings show why long observation helps.','印章在前，画虾在后。两例都与齐白石有关。印章说明他重视表现手法。画虾的例子说明长期观察有什么用。'),
   select:[words('Shrimp selected. Choose the earlier passage or the ending.','已选画虾。请点前文或结尾。'),words('Seal selected. Choose the earlier passage or the ending.','已选印章。请点前文或结尾。')],
   pick:words('Choose a picture first, then tap this passage.','先选一张图签，再点这一段。')
 };
@@ -173,11 +173,11 @@ document.addEventListener('keydown',e=>{
 });
 const views=[
   [words('The little boat sits below layers of peaks. Mist softens their edges.','小船上方，山峰层层叠叠。雾把山的轮廓晕开了。'),
-   words('My eye drifts into the mist. The river feels quiet and deep.','目光越过小船，飘进雾里。我觉得江面静，山里深。')],
+   words('The boat looks small on the wide river. The mountains in the distance are misty, and the scene feels quiet.','小船在宽阔的江面上显得很小，远山还罩着雾，画面给人安静的感觉。')],
   [words('The boat takes up more space. The crop trims the distant view.','船在画面里占的地方多了。远景被裁去了一部分。'),
    words('My eye follows the white trail. I begin to feel the pull of the current.','我顺着白浪望过去，渐渐感到水流的力量。')],
   [words('The mountain peaks leave the frame. White foam fans out behind the boat.','远处的山峰退出了画面。船后的白浪散开，像一把扇子。'),
-   words('That sharp streak pulls me forward. I can almost hear the engine.','这道白浪把我的目光往前带。我仿佛听见了马达声。')]
+   words('The white wake takes up much of the picture. It makes the boat look fast.','白浪占了很大一块画面，我觉得船开得很快。')]
 ];
 const alt=[
   words('A roofed boat trails white foam below misty mountains on the Li River.','漓江上一条带篷的船拖着白浪，远山隐入雾中。'),
@@ -233,8 +233,8 @@ const quiz=[
    options:[words('Artists should copy the same outline each day.','画家应当每天照搬同一个轮廓。'),words('Sustained observation deepens understanding.','长期观察有助于深入认识对象。'),words('A painting needs a record of each sketch.','画作要附上每次写生的记录。')],
    answer:1,explain:words('Qi grew familiar with how shrimp move by watching and painting them over time.','齐白石长期观察，又不断画虾，才逐渐熟悉虾的神态。')},
   {q:words('Why does a shrimp belong in an essay about landscapes?','谈山水画，为什么可以举画虾的例子？'),
-   options:[words('Both painters need to grasp what makes their subject distinctive.','画家都得抓住所画对象的独特神态。'),words('Shrimp tell us which river the painter visited.','画了虾就知道画家去过哪条江。'),words('Pine branches and shrimp tails need identical strokes.','松枝和虾尾的笔法完全一样。')],
-   answer:0,explain:words('The subjects differ. The shared need to understand them makes the example relevant.','题材不同，深入认识对象的道理相通。这就是例子能支持论点的原因。')},
+   options:[words('Both painters need to observe their subjects closely to get to know them.','两位画家都要仔细观察才能熟悉所画的对象。'),words('Shrimp tell us which river the painter visited.','画了虾就知道画家去过哪条江。'),words('Pine branches and shrimp tails need identical strokes.','松枝和虾尾的笔法完全一样。')],
+   answer:0,explain:words('Qi Baishi watched shrimp repeatedly, and Jing Hao spent time studying pines. Both examples show why painters need time to observe.','齐白石反复观察虾，荆浩反复观察松树。两例都说明画家要花时间观察。')},
   {q:words('What does Li remove in his imagined “one glance” version?','在只看一眼就画一笔的设想中，李可染拿掉了什么条件？'),
    options:[words('The artist’s chance to see a shrimp at all','看见虾的机会'),words('The use of ink and paper','使用纸墨的条件'),words('Deep familiarity built over time','日积月累形成的深入认识')],
    answer:2,explain:words('This counterfactual asks whether quick copying alone could account for the lively result.','这个反面设想让人思考，光靠眼前一瞥，能否画得如此传神。')},
@@ -252,7 +252,7 @@ const quiz=[
    answer:1,explain:words('Qi’s name stays. A reference to methods cannot show how familiarity developed.','齐白石的名字还在。只谈手段，讲不清画家怎样逐渐熟悉对象。')},
   {q:words('A writer watches a street for weeks. Which sentence explains why that could improve a story?','作家连续几周观察一条街。哪句话能说明这对写作有什么帮助？'),
    options:[words('The writer used a small notebook.','作家用的是一本小笔记本。'),words('The street runs past a bakery.','街边有一家面包店。'),words('Returning reveals small changes that can bring a familiar place to life.','多次去看能发现细微变化，把熟悉的街道写活。')],
-   answer:2,explain:words('This sentence supplies a warrant. It connects repeated visits to a more vivid story.','这句话补出了理由，把反复观察和描写生动联系起来。')}
+   answer:2,explain:words('This explains that repeated visits help the writer notice small changes on the street and include them in the story.','这句话说明，多去几次就能留意到街上的小变化，把它们写进故事里。')}
 ];
 const standard=words('Chinese Language Arts · Grade 9, Volume 2, Unit 4 · Georgia 7.T.T.3','统编语文九年级下册第四单元 · 佐治亚州 7.T.T.3');
 const chainTitle=words('How Li reasons from the example','画虾一例的推理过程');

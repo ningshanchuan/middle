@@ -13,7 +13,7 @@ const labels = {
  talk:B('Speaking','说话人'),listen:B('Listening','听话人'),story:B('Narrator','叙述者'),
  advice:B('Sun Quan → Lü Meng','孙权 → 吕蒙'),praise:B('Lu Su → Lü Meng','鲁肃 → 吕蒙'),reply:B('Lü Meng → Lu Su','吕蒙 → 鲁肃'),
  unit:B('Chinese language arts · Grade 7, volume 2, Unit 1 · Georgia 7.T.T.1','统编语文七年级下册 · 第一单元 · 佐治亚州 7.T.T.1'),
- title:B('Four 卿, all meaning Lü Meng','四个“卿”，都指吕蒙'),
+ title:B('All Four Uses of 卿 Refer to Lü Meng','《孙权劝学》里四处“卿”都指吕蒙'),
  en:B('English','英语'),zh:B('Chinese','中文'),
  showNames:B('Restore names in translation','译文补出人名'),hideNames:B('Hide supplied names','隐去补出的人名'),
  full:B('Show both portraits','看两幅全图'),zoom:B('Enlarge Lu Su’s sleeve','放大鲁肃的衣袖'),
@@ -23,13 +23,13 @@ const labels = {
 const scenes = [
  {from:0,to:1,dir:labels.advice,term:'卿',quote:'卿今当涂掌事，不可不学！',
   line:B('“You’re in charge now. You simply must study!”','“你现在掌权管事，不能不学习！”'),
-  why:B('Sun Quan calls his officer 卿 (qīng), a warm “you.” The two negatives in 不可不 make his advice firm.','孙权称部将吕蒙为“卿”，语气亲切。“不可不”连用两次否定，要求却很坚决。')},
+  why:B('Sun Quan calls his officer 卿 (qīng), a warm “you.” The two negatives in 不可不 make his advice firm.','孙权称部将吕蒙为“卿”，语气亲切。“不可不”用双重否定强调一定要学。')},
  {from:2,to:1,dir:labels.praise,term:'卿',quote:'卿今者才略，非复吴下阿蒙！',
   line:B('“With your talent and judgment now, you’re no longer the A-Meng I knew in Wu!”','“看你如今的才干和谋略，早已不是吴地那个阿蒙了！”'),
-  why:B('大惊曰 means “he exclaimed in surprise.” Lu Su has just spoken with his colleague Lü Meng. His 卿 now carries admiration.','鲁肃刚跟吕蒙谈完，便“大惊曰”。同样称吕蒙为“卿”，这回是同僚在赞叹。')},
+  why:B('大惊曰 means “he exclaimed in surprise.” Lu Su has just spoken with his colleague Lü Meng. Lu Su addresses his colleague as 卿 and praises his abilities.','鲁肃刚跟吕蒙谈完，便“大惊曰”。鲁肃用“卿”称呼同僚吕蒙，并称赞他的才略。')},
  {from:1,to:2,dir:labels.reply,term:'大兄',quote:'大兄何见事之晚乎！',
   line:B('“Brother, what took you so long to notice?”','“老兄，你怎么这么晚才看明白呀！”'),
-  why:B('蒙曰 means “Meng said.” The arrow reverses. 大兄 shows respect between peers and leaves room for a friendly tease.','“蒙曰”一出，箭头就反过来了。“大兄”在这里是对朋友辈的敬称。吕蒙这句也可以读出一点打趣的意味。')}
+  why:B('蒙曰 means “Meng said.” The arrow now points from Lü Meng to Lu Su. 大兄 shows respect between peers and leaves room for a friendly tease.','“蒙曰”点明说话人换成了吕蒙，箭头指向鲁肃。“大兄”在这里是对朋友辈的敬称。吕蒙这句也可以读出一点打趣的意味。')}
 ];
 // A slash is a performance suggestion. Square brackets exist only in the translations.
 const lines = [
@@ -48,7 +48,7 @@ const lines = [
  ['但当/涉猎，见/往事耳。','dàn dāng shè liè jiàn wǎng shì ěr',labels.advice,
   '“只要粗略地读读，了解历史罢了。”',
   '“Just skim enough to learn about history. That’s all.”',
-  B('但 means “only” and 耳 means “that’s all.” They narrow the task. 涉猎 is reading for the general idea. 往事 here means history.','“但”是只，“耳”是罢了。两头一合，要求就轻了。“涉猎”指粗略地阅读。“往事”在这里指历史。')],
+  B('但 means “only” and 耳 means “that’s all.” Together they show that Sun Quan only asks Lü Meng to read for the general idea. 涉猎 is reading for the general idea. 往事 here means history.','“但”是只，“耳”是罢了。合起来说明孙权只要求吕蒙粗读。“涉猎”指粗略地阅读。“往事”在这里指历史。')],
  ['卿言多务，孰若孤？','qīng yán duō wù shú ruò gū',labels.advice,
   '“你说事务多，跟我比怎么样呢？”','“You say you’re busy. How do you compare with me?”',
   B('孰若 asks how one compares with another. Sun Quan implies he is even busier. His next line gives an example.','“孰若”是与……相比怎么样。孙权暗示自己更忙。下一句，他就拿自己作例子。')],
@@ -83,7 +83,7 @@ const versions = [
  [B('大兄 · Reply','大兄 · 回敬'),2,scenes[2].quote,
   B('“Sir, how did you come to see this so late?”','“先生，您怎么这么晚才看明白呢？”'),
   B('“Brother, what took you so long to notice?”','“老兄，你怎么才看出来呀？”'),
-  B('“Sir” makes the respect easy to hear. The distance makes a joke harder to hear.','“先生”“您”把敬意说得很明白。距离拉开了，玩笑味就淡了。'),
+  B('“Sir” sounds polite and formal. That makes Lü Meng’s reply sound less like a joke.','“先生”“您”显得客气，吕蒙这句话听起来就没那么像打趣了。'),
   B('“Brother” lets us hear affection. 大兄 also shows respect for a peer. The two become friends at the end.','“老兄”让人听出亲近。原文的“大兄”还带着对朋友辈的敬意。结尾，两人果然结了友。')],
  [B('卿 · Advice','卿 · 劝学'),0,scenes[0].quote,
   B('“Officer Lü, your responsibilities require you to study.”','“吕将军，你既已掌事，就必须学习。”'),
@@ -99,11 +99,11 @@ const versions = [
   B('“I make a habit of reading. I find it most rewarding.”','“我常常读书，自觉获益良多。”'),
   B('“I read a lot. It really helps me.”','“我常看书，觉得挺有用的。”'),
   B('Careful wording can suggest authority. Both versions use “I.” Only the original 孤 directly signals the speaker’s rank.','措辞郑重，可以传出威严。两种改写都用了“我”。原文的“孤”直接点明了说话人的身份。'),
-  B('Plain words make the example feel personal. Add “Sun Quan, their leader” in the narration to keep his rank clear.','家常话让亲身经历听起来更亲切。可以在叙述中补一句“主上孙权说”，留住身份信息。')]
+  B('“I read a lot. It really helps me” sounds like everyday speech. The narration can identify the speaker as “Sun Quan, their leader.”','“我常看书，觉得挺有用的”听起来像平常说话。可以在叙述中补一句“主上孙权说”，交代说话人的身份。')]
 ];
 const trials = [
  ['孙权 · 孤常读书。',B('This is the original speaker. As ruler, Sun Quan can call himself 孤. The word here means “I.”','原话出自孙权。他身为主上，可以自称“孤”。这里的“孤”就是“我”。')],
- ['吕蒙 · 我常读书。',B('Imagined line. Keeping 孤 would give Meng his leader’s voice. 我 lets the officer speak for himself.','这是试写。吕蒙是部将。让他用“孤”就像让他以主上的身份说话。换成“我”就自然了。')],
+ ['吕蒙 · 我常读书。',B('This is a rewrite. 我 fits Lü Meng’s rank as an officer. 孤 is how a ruler refers to himself.','这是试写。吕蒙是部将，用“我”符合他的身份。“孤”是主上的自称。')],
  ['鲁肃 · 我常读书。',B('Imagined line. Lu Su serves Sun Quan too. He can address Meng as 卿, but 孤 would claim the ruler’s role.','这是试写。鲁肃也在孙权手下任职。他可以称吕蒙为“卿”。若自称“孤”，就把自己放在主上的位置了。')]
 ];
 const trialGloss=[
@@ -418,7 +418,7 @@ const quiz=[
   B('权谓吕蒙曰 names the pair. Sun Quan is urging his officer to study.','“权谓吕蒙曰”交代了双方。孙权正劝部将吕蒙读书。')],
  [B('What changes when we reach 卿今者才略?','读到“卿今者才略”，发生了什么变化？'),
   B('Lu Su now addresses the same listener.','换成鲁肃对吕蒙说话。'),B('Sun Quan turns to Lu Su.','孙权转向鲁肃。'),B('Lü Meng starts advising Lu Su.','吕蒙开始劝鲁肃。'),
-  B('All four uses of 卿 point to Lü Meng. A colleague’s surprise replaces the leader’s advice.','四个“卿”都指吕蒙。前三处是孙权劝学，最后一处是鲁肃惊叹。')],
+  B('All four uses of 卿 refer to Lü Meng. Sun Quan uses it three times while urging him to study. Lu Su uses it once when he speaks in surprise.','四个“卿”都指吕蒙。前三处是孙权劝学，最后一处是鲁肃惊叹。')],
  [B('Whose name belongs before 大惊曰?','“大惊曰”前省去了谁的名字？'),
   B('Lu Su','鲁肃'),B('Sun Quan','孙权'),B('Lü Meng','吕蒙'),
   B('The person passing Xunyang also talks with Meng and reacts in surprise. 蒙曰 marks the next switch.','经过寻阳、与蒙论议、大惊的是同一人。直到“蒙曰”才换成吕蒙说话。')],

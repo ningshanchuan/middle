@@ -47,7 +47,7 @@ const cast = [
     thought:pair('“I’m no fool!”','“我并不愚蠢啊！”'),
     reason:pair('He knows he’s no fool. That leaves a painful possibility. Perhaps he doesn’t deserve such a good post.','他认定自己不笨，接着却犯了愁。难道自己配不上这么好的官职？'),
     action:pair('He looks again and again. He sees no cloth, yet praises its colors.','他看了又看。没看见布，却夸起了色彩。'),
-    note:pair('Follow the report back to the palace. The emperor now hears praise from two visitors.','跟着这句回话回到宫里。皇帝已经听到两个人夸这块布了。')
+    note:pair('The emperor has now heard both visitors praise the cloth.','听完回话，皇帝已经听到两个人夸这块布了。')
   },
   {
     name:pair('The emperor','皇帝'),
@@ -56,7 +56,7 @@ const cast = [
     thought:pair('“I see nothing!”','“我什么也没有看见！”'),
     reason:pair('He meant to test other people. Now he wonders whether he deserves to be emperor.','本来想考察别人，现在他却怀疑自己有没有资格当皇帝。'),
     action:pair('The emperor nods. His attendants join in and suggest a parade.','皇帝点点头。随员们也跟着夸，还提议穿上新装去游行。'),
-    note:pair('“More than satisfied” sounds so certain. Only the reader hears the doubt behind it.','“十二分”显得多么肯定。只有读者听见了这句话背后的疑虑。')
+    note:pair('The emperor says he is “more than satisfied.” Readers know he saw no cloth.','皇帝说“十二分”满意。读者知道他没看见布。')
   }
 ];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -120,7 +120,7 @@ const beats = [
   [pair('Emperor','皇帝'),pair('The emperor sees the looms','皇帝来到织布机旁'),pair('Beautiful! I couldn’t be happier!','美极了！我再满意不过了！')],
   [pair('Street','街头'),pair('The crowd at the parade','游行时的百姓'),pair('Look at that beautiful train! What a perfect fit!','瞧，多漂亮的后裙！多合身的新衣！')],
   [pair('Child','孩子'),pair('One child calls out','一个孩子喊了出来'),pair('But he has no clothes on!','可是他没穿衣服呀！')],
-  [pair('Echo','众人'),pair('A whisper grows into a chorus','从窃窃私语到众人齐声说'),pair('The child says he has no clothes on … He really has no clothes on!','那孩子说他没穿衣服……他真的没穿衣服呀！')]
+  [pair('Echo','众人'),pair('The crowd repeats the child’s words','百姓一起说出孩子的话'),pair('The child says he has no clothes on … He really has no clothes on!','那孩子说他没穿衣服……他真的没穿衣服呀！')]
 ];
 const narrator = [
   pair('Opening · Both looms are empty. There are no new clothes.','开头旁白 · 织布机是空的，根本没有新衣。'),
@@ -142,7 +142,7 @@ const after = [
   pair('Three voices agree. Because the narrator spoke first, we can hear the irony in the emperor’s confidence.','三个人说法一致。因为旁白早已点破，皇帝越肯定，听来就越讽刺。'),
   pair('The crowd even describes a train. The swindlers’ story has spread from the palace to the street.','百姓竟夸起了后裙。听众知道织布机是空的，更能看出谎话传得有多远。'),
   pair('The child says aloud what the listener already knew. The surprise is that someone finally says it.','孩子说出了听众早就知道的事实。令人意外的是，终于有人说出来了。'),
-  pair('The crowd catches up with the listener. The same voices that spread praise now spread the truth.','百姓终于说出了听众早已知道的事实。传过赞美的声音，如今传开了真话。')
+  pair('The people who praised the clothes now agree that the emperor is wearing nothing. Listeners already knew this.','刚刚夸新衣的百姓，现在一起说皇帝没穿衣服。听众早已知道这件事。')
 ];
 const late=pair('The child spoke before the listener knew for sure. Now the narrator confirms the child’s words.','孩子开口时，听众还不能确定。现在旁白证实了孩子的话。');
 let cut=0, step=0, playing=false, timer, speech=null;
@@ -251,7 +251,7 @@ function question(q,correct,other,third,explain) {
 const quiz=[
   question(pair('Before the first visit, what has the narrator already revealed?','老大臣去看布之前，叙述者已经交代了什么？'),
     pair('The weavers are swindlers.','两个织工其实是骗子。'),pair('The child will speak up.','孩子会说出真相。'),pair('The emperor can see the pattern.','皇帝看得见花纹。'),
-    pair('The narrator calls the weavers swindlers from the start. That changes how we hear the praise.','叙述者一开头就点明织工是骗子。这影响了我们对赞美的理解。')),
+    pair('The narrator calls the weavers swindlers from the start. When the minister praises the pattern, readers know it was made up.','叙述者一开头就点明织工是骗子。老大臣夸花纹时，读者知道花纹是编出来的。')),
   question(pair('The minister admits he sees nothing. How do we know the weavers cannot hear him?','老大臣承认自己什么也没看见。怎么知道织工没听见这句话？'),
     pair('The narrator marks it as a thought.','叙述者用“想”点明了这是心声。'),pair('There are quotation marks.','这句话加了引号。'),pair('He is wearing glasses.','他戴着眼镜。'),
     pair('Quotation marks can enclose thoughts as well as speech. The reporting verb tells them apart.','心里话和说出口的话都可以用引号。看引号外的提示语才能区分。')),
@@ -270,9 +270,9 @@ const quiz=[
   question(pair('Which change would make the child’s words more of a surprise to a new listener?','怎样改写，最可能让初听故事的人在孩子开口时感到意外？'),
     pair('Save the news about the empty looms until afterward.','等孩子说完，才交代织布机是空的。'),pair('Describe the empty looms twice at the beginning.','开头描写两次空织布机。'),pair('Explain the whole trick before the parade.','游行前讲清整个骗局。'),
     pair('Delaying the fact leaves room for doubt. An early reveal shifts attention to who will speak up.','晚点揭开真相，听众还有疑惑。早点揭开，听众就会留意谁先说真话。')),
-  question(pair('What makes the attendants’ last gesture so striking?','内臣最后的动作为什么让人印象深刻？'),
-    pair('Their hands still act out the lie after the crowd tells the truth.','百姓已说出真相，他们的双手还在演那场骗局。'),pair('They show everyone where the cloth is hidden.','他们指出了藏布的地方。'),pair('They stop the parade immediately.','他们立刻让游行停了下来。'),
-    pair('The empty hands recall the empty looms. That echo keeps the absurd scene in our minds.','托着空气的双手让人想起空织布机。首尾呼应，荒唐的一幕更难忘。'))
+  question(pair('How does the attendants’ final gesture show they are still pretending?','为什么说内臣最后的动作还在装样子？'),
+    pair('They still pretend to hold up the train after the crowd says the emperor has no clothes.','百姓已经说皇帝没穿衣服，内臣还做着托后裙的动作。'),pair('They show everyone where the cloth is hidden.','他们指出了藏布的地方。'),pair('They stop the parade immediately.','他们立刻让游行停了下来。'),
+    pair('The empty hands recall the empty looms at the start. The attendants still pretend to hold up the train.','空着的手和开头空着的织布机相照应。内臣还装作托着后裙。'))
 ];
 
 Lab.ready(()=>{

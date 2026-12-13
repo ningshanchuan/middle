@@ -37,7 +37,7 @@ const change=[
 const books=[
  {name:'望岳',author:B('Du Fu · Tang dynasty','唐 · 杜甫'),start:0,end:8,
   url:'https://edu.cnr.cn/eduzt/ywkwsfsd/jdld/qnjxc/20181214/t20181214_524450343.html', link:B('CNR · Fang Liang reads Gazing at Mount Tai ↗','央广示范诵读 · 方亮《望岳》 ↗'),
-  context:B('In 736, young Du Fu traveled through what is now Shandong and Hebei. Here he gazes at Mount Tai in Shandong. His eyes follow the birds before his mind climbs the peak.','公元736年，杜甫漫游齐、赵一带。在诗里，他遥望山东泰山，目送归鸟。人还在山下，心已经飞上山顶。')},
+  context:B('In 736, young Du Fu traveled through what is now Shandong and Hebei. In the poem, he looks toward Mount Tai in Shandong and watches birds fly home. At the end, he says he wants to reach the summit.','公元736年，杜甫漫游齐、赵一带。诗里，他遥望山东泰山，目送归鸟。结尾写他想登上山顶。')},
  {name:'登飞来峰',author:B('Wang Anshi · Northern Song dynasty','北宋 · 王安石'),start:8,end:12,
   url:'https://edu.cnr.cn/eduzt/ywkwsfsd/jdld/qnjxc/20180513/t20180513_524231332.html',link:B('CNR · Lu Yang reads Climbing Feilai Peak ↗','央广示范诵读 · 陆洋《登飞来峰》 ↗'),
   context:B('One reading places Feilai Peak on Baolin Hill outside Shaoxing, Zhejiang, where Yingtian Pagoda stood in Tang and Song times. Another places it at Lingyin in Hangzhou. Wang saves his own position for the last line.','一说飞来峰在浙江绍兴城外的宝林山，唐宋时山上有应天塔；一说在杭州灵隐寺前。王安石到末句才点明自己站在哪里。')}
@@ -47,17 +47,17 @@ function line(text,py,track,note,direct,report,dream){
 }
 const lines=[
  line('岱宗夫如何？','dài zōng fú rú hé',0,
- B('岱宗 honors Mount Tai. 夫 adds a pause before “what is it like?” The speaker pauses in wonder.','岱宗是对泰山的尊称。夫是语气词。这一问，问出了惊叹。'),
+ B('岱宗 honors Mount Tai. 夫 adds a pause before “what is it like?” The opening question shows how amazed Du Fu is at the sight of Mount Tai.','岱宗是对泰山的尊称。夫是语气词。开头用问句，写出诗人初望泰山时的惊叹。'),
  B('What is mighty Mount Tai like?','泰山究竟是什么样的呢？'),
  B('What do people say Mount Tai is like?','人们说泰山是什么样的呢？'),
  B('What might Mount Tai look like in my dreams?','梦里的泰山会是什么样呢？')),
  line('齐鲁青未了。','qí lǔ qīng wèi liǎo',0,
- B('Qi and Lu were ancient states in today’s Shandong. 未了 means “without end.” Green stretches across the whole view.','齐、鲁是古国名，这里指山东一带。未了是没有尽头。一个“青”字，铺开了满眼山色。'),
+ B('Qi and Lu were ancient states in today’s Shandong. 未了 means “without end.” “青” describes the green Du Fu sees as he looks across the mountains.','齐、鲁是古国名，这里指山东一带。未了是没有尽头。“青”指放眼望去满山青翠。'),
  B('Across Qi and Lu, its green stretches without end.','齐鲁大地上，青翠的山色望不到尽头。'),
  B('They say its green reaches endlessly across Qi and Lu.','听说齐鲁大地上，山色一片青翠，望不到头。'),
  B('I picture green spreading endlessly across Qi and Lu.','我想象青翠的山色铺满齐鲁大地。')),
  line('造化钟神秀，','zào huà zhōng shén xiù',0,
- B('造化 means nature. 钟 means “gather.” Nature acts like an artist choosing one spot.','造化指大自然。钟是聚集。大自然仿佛偏爱泰山，把美景都聚到这里。'),
+ B('造化 means nature. 钟 means “gather.” Du Fu writes about nature as if it were a person gathering its finest scenery on Mount Tai.','造化指大自然。钟是聚集。杜甫把大自然写得像人一样，把美景都聚在泰山。'),
  B('Nature gathers all its wondrous beauty here.','大自然把神奇秀丽的景色都聚在这里。'),
  B('I hear nature gathers all its wonders here.','听说大自然把奇景都聚在这里。'),
  B('I imagine nature gathering its wonders here.','我想象大自然把奇景都聚在这里。')),
@@ -67,7 +67,7 @@ const lines=[
  B('People say the slopes divide dusk from dawn.','人们说，山的两面仿佛分开了黄昏和清晨。'),
  B('I picture one slope in dusk and one in dawn.','我想象山的一面像黄昏，另一面像清晨。')),
  line('荡胸生曾云，','dàng xiōng shēng céng yún',0,
- B('曾 here means “layered.” The clouds rise outside. 荡胸 brings their movement inside the speaker.','曾同“层”。层云在山间升起。“荡胸”把云的动势写进了心里。'),
+ B('曾 here means “layered.” 荡胸 describes how the rising layers of clouds stir the speaker.','曾同“层”。“荡胸”写诗人看见山间层云升起时，心情激荡。'),
  B('Layers of cloud rise and stir my heart.','层层云气升起，让我心潮激荡。'),
  B('I hear those rising clouds can stir the heart.','听说那层层升起的云气能使人心潮激荡。'),
  B('I imagine how those rising clouds would stir me.','我想，若见层云升起，我会心潮激荡。')),
@@ -114,9 +114,9 @@ mountScene($('west'),false);
 mountScene($('east'),true);
 const changes=[
  {name:'du',art:'west',i:6,alt:'已然凌绝顶',action:B('Reach the summit','改成“已然”'),
- why:[B('会当 means “I surely will.” He gazes up and imagines the climb.','“会当”是“一定要”。人还在仰望，心已登顶。'),B('Rewrite · 已然 means “already.” Now he stands above the other peaks.','试改 · “已然”是已经。如今他站在峰顶，俯视群山。')]},
+ why:[B('会当 means “I surely will.” He gazes up and imagines the climb.','“会当”是“一定要”。杜甫抬头望山，想象自己登顶。'),B('Rewrite · 已然 means “already.” Now he stands above the other peaks.','试改 · “已然”是已经。如今他站在峰顶，俯视群山。')]},
  {name:'wang',art:'east',i:9,alt:'鸡鸣时我见日升',action:B('See the sunrise','改成“我见”'),
- why:[B('闻说 means “I hear that.” The sunrise is part of someone else’s story.','“闻说”是听说。人已登高，日出却是听来的。'),B('Rewrite · 我见 means “I see.” Now Wang watches the sun rise from the tower.','试改 · “我见”点明是自己看见的。现在他正从塔上看日出。')]}
+ why:[B('闻说 means “I hear that.” Wang Anshi heard that the sunrise can be seen from the tower.','“闻说”是听说。王安石听说在塔上能看见日出。'),B('Rewrite · 我见 means “I see.” Now Wang watches the sun rise from the tower.','试改 · “我见”点明是自己看见的。现在他正从塔上看日出。')]}
 ];
 const edited={du:false,wang:false};
 const backTo=B('Restore original','换回原句'), watch=B('Play motion','播放动画'),pauseMotion=B('Pause motion','暂停动画');
@@ -359,10 +359,10 @@ photo.onerror=missing;
 if(photo.complete && !photo.naturalWidth)missing();
 
 const groupNotes=[
- B('会当 · A firm decision begins the climb.','会当 · 先把决心说出来。'),
- B('凌绝顶 · The verb carries us all the way up.','凌绝顶 · 一个“凌”字，直上峰顶。'),
+ B('会当 · Du Fu states his resolve to climb.','会当 · 先把决心说出来。'),
+ B('凌绝顶 · 凌 means “climb to.” 绝顶 is the highest peak.','凌绝顶 · “凌”是登上，“绝顶”是最高峰。'),
  B('一览 · A single glance takes in the whole range.','一览 · 一眼就把群山尽收眼底。'),
- B('众山小 · The view tips downward. The other mountains look small.','众山小 · 目光转向下方，群山显得小了。'),
+ B('众山小 · Looking down from the summit, the speaker sees how small the other mountains look.','众山小 · 目光转向下方，群山显得小了。'),
  B('不畏 · Wang begins with his confidence.','不畏 · 王安石先说自己不怕。'),
  B('浮云 · The obstacle drifts into view.','浮云 · 可能挡住视线的云飘来了。'),
  B('遮望眼 · Hold the thought. The reason is still to come.','遮望眼 · 稍停，理由还在后头。'),
@@ -380,8 +380,8 @@ const order=[
  B('Because I stand on the highest level, I don’t fear clouds blocking my view.','因为我站在最高层，所以我不怕浮云遮住视线。')
 ];
 const tone=[
- B('Each line has seven characters. “I don’t fear” lands first. The reason follows, giving Wang a steady, assured voice.','七言诗每句七字。“不畏”落在前头，再用“自缘”补出理由。语气从容而坚定。'),
- B('The logic stays the same. Now the height catches our attention before the courage does.','因果关系没变。先说理由，读者先注意到高度，再听到那份自信。')
+ B('Each line has seven characters. Wang begins with “I don’t fear,” then uses 自缘 to give his reason. He sounds calm and sure.','七言诗每句七字。王安石先说“不畏”，再用“自缘”交代理由，语气从容而坚定。'),
+ B('The reason stays the same. In this order, readers first learn that Wang stands on the highest level. Then they hear that he isn’t afraid of clouds blocking his view.','因果关系没变。换个顺序，读者先知道王安石站在最高层，再读到他不怕浮云遮眼。')
 ];
 let beat=0,beatTimer=0,flipped=0,finished=false;
 function logic(){
@@ -471,12 +471,12 @@ const quiz=[
    B('自缘 introduces a cause. Standing high explains the confidence expressed in 不畏.','“自缘”引出原因。站得高，解释了前一句的“不畏”。')),
  Q(B('Which detail shows poetic exaggeration?','哪一处用了夸张来写高度？'),
    B('A tower a thousand xun high','千寻塔'),B('Birds returning home','归鸟'),B('The rooster crowing','鸡鸣'),
-   B('A xun is a unit of length. A thousand of them makes the tower sound almost sky-high.','“寻”是古代长度单位。“千寻”极言塔高，不能当作实测数据。')),
+   B('A xun is an old unit of length. “A thousand xun” emphasizes the height of the tower and can’t be used to calculate its actual height.','“寻”是古代长度单位。“千寻”极言塔高，不能当作实测数据。')),
  Q(B('Which comparison uses the poets’ own words to explain their tones?','哪种比较能用诗中的词说明两人的语气？'),
    B('会当 sounds determined. 不畏 sounds confident, and 自缘 gives the reason.','“会当”有决心。“不畏”有自信，“自缘”又说明了理由。'),
    B('归鸟 shows Du Fu is lost. 鸡鸣 shows Wang is sleepy.','“归鸟”说明杜甫迷路了。“鸡鸣”说明王安石困了。'),
    B('Both speakers sound uncertain because each mentions clouds.','两个人都写了云，所以语气都很犹豫。'),
-   B('Du Fu vows to climb. Wang explains his confidence from a high position. Each ending turns scenery into feeling.','杜甫立志登顶，王安石从高处说出自信的缘由。两首诗都借景表达了情志。'))
+   B('Du Fu uses 会当 to show that he is determined to reach the summit. Wang uses 不畏 to express confidence and 自缘 to explain how standing high up gives him that confidence.','杜甫用“会当”写登顶的决心。王安石用“不畏”表达自信，再用“自缘”说出站得高这个理由。'))
 ];
 // The original verse stays in Mandarin in either interface.
 const clipLanguage=text=>/[\u4e00-\u9fff]/.test(text) && !/[a-z]/i.test(text)?'zh':Lab.lang;

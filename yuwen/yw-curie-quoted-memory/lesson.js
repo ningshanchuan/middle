@@ -26,7 +26,7 @@ const stops = [
   [
     pair('03 / 05　In the dark','03 / 05　黑暗中'),
     pair('A faint blue light traces the edges of the little vessels.','小小的玻璃器皿透出淡蓝的光，轮廓渐渐清晰。'),
-    pair('Pierre once wished radium would have a beautiful color. Now a blue glow outlines the glass.','比埃尔曾盼着镭有美丽的颜色。如今灯还没点，蓝光就勾出了玻璃瓶的轮廓。'),
+    pair('Pierre once wished radium would have a beautiful color. The lamp is off, and a blue glow outlines the glass.','比埃尔曾盼着镭有美丽的颜色。灯还没点。蓝色的微光照出了玻璃瓶的轮廓。'),
     pair('Small glass containers glow blue on the shelf and the table.','搁板和桌上的小玻璃瓶泛着蓝光。')
   ],
   [
@@ -36,9 +36,9 @@ const stops = [
     pair('Marie leans toward the glow. Pierre stands behind her.','玛丽向微光倾身，比埃尔站在她身后。')
   ],
   [
-    pair('05 / 05　A quiet gesture','05 / 05　无声的动作'),
+    pair('05 / 05　Pierre strokes Marie’s hair','05 / 05　比埃尔轻抚玛丽的头发'),
     pair('Pierre gently strokes Marie’s hair.','比埃尔轻轻抚过玛丽的头发。'),
-    pair('Pierre says nothing here. Ève lets a gentle touch speak for him.','比埃尔这时一句话也没说。艾芙让这个轻柔的动作替他传情。'),
+    pair('Ève describes Pierre silently stroking Marie’s hair. The gentle touch suggests affection.','艾芙写比埃尔一言不发，轻抚玛丽的头发。这个动作表现了他对玛丽的关爱。'),
     pair('As both watch the light, Pierre touches Marie’s hair.','两人都看着微光，比埃尔的手抚上玛丽的头发。')
   ]
 ];
@@ -146,7 +146,7 @@ const voices = [
     source:pair('Written memory · Marie Curie','书面回忆 · 玛丽·居里'),
     pronoun:pair('“I” = Marie','“我”指玛丽'),
     hint:pair('“She” points back to Marie. The retelling keeps the number but changes the pronoun.','“她”指前面的玛丽。转述保留了数字，换了人称。'),
-    reason:pair('“Wrote” introduces a memory. Marie herself tells us how heavy one batch was.','“写道”引出事后的回忆。一个“我”字，让我们听见玛丽自己说出分量。'),
+    reason:pair('“Wrote” introduces a memory. Marie herself tells us how heavy one batch was.','“写道”引出回忆。一次处理多少材料，由玛丽自己说出来。'),
     link:pair('Ève first compares Marie to a whole factory. The 20 kilograms make that image concrete.','艾芙先把玛丽一个人比作一家工厂。二十公斤这个数字让比喻变得具体。')
   },
   {
@@ -165,14 +165,14 @@ const voices = [
     words:pair('Don’t light the lamp!','不要点灯！'),
     source:pair('Conversation · Marie Curie','人物对话 · 玛丽·居里'),
     pronoun:pair('Marie speaks without saying “I.”','没说“我”，也能认出玛丽。'),
-    hint:pair('The retelling explains what Marie wanted. Reveal the quote to see how few words she needed.','转述交代了玛丽的要求。揭开看看，她当时说得有多短。'),
+    hint:pair('Compare the retelling with Marie’s short request in the quotation.','把转述和引语里玛丽的简短要求对照着读。'),
     reason:pair('The name before “said” identifies the speaker. The exclamation mark lets us hear the urgency.','看“说”字前的人名，就知道谁在开口。感叹号让我们听出急切。'),
     link:pair('Marie speaks here. Ève takes over again to describe the blue outlines.','开口的是玛丽。写到蓝色轮廓，又换回艾芙的叙述。')
   }
 ];
 const desk = {
   report:pair('Retelling · In our words','转述 · 用自己的话'), excerpt:pair('Excerpt · Original voice','短引 · 人物原话'),
-  lift:pair('Reveal quote','揭开转述'), lower:pair('Show retelling','换成转述'),
+  lift:pair('Show quotation','显示引语'), lower:pair('Show retelling','换成转述'),
   marks:pair('Restore quotation marks','还原引号'), hide:pair('Hide quotation marks','隐去引号'),
   noMarks:pair('Editing view · Marks hidden','编辑对照 · 已隐去引号'),
   boundary:pair('The first words name the speaker. Restore the marks to see where the excerpt starts and ends.','开头的提示语点出说话人。还原引号，看看原话从哪里开始，到哪里结束。')
@@ -213,7 +213,7 @@ $('undo').onclick=()=>{speaker=0;lifted=true;marked=true;renderDesk();};
 const echo={
   inner:pair('Isolate Pierre’s words','单看比埃尔的原话'),
   outer:pair('Bring back Marie’s question','放回玛丽的问话里'),
-  both:pair('The outer marks enclose Marie’s whole question. Inside, she borrows Pierre’s voice.','双引号圈住玛丽的整句问话。说到中间，她借用了比埃尔的原话。'),
+  both:pair('The double quotation marks enclose Marie’s whole question. Inside them, she quotes Pierre.','双引号圈住玛丽的整句问话。说到中间，她借用了比埃尔的原话。'),
   one:pair('On its own, Pierre’s wish takes double marks again. It ends with a period.','单独引用比埃尔的话，外面重新用双引号。句末也恢复了句号。')
 };
 let isolated=false;
@@ -244,9 +244,9 @@ const readings=[
     pair('I sense the same tenderness in Marie’s gaze, even when she is tired.','这个比喻让我感到，劳累没有冲淡玛丽凝望时的温柔。'),
     pair('After the hard work, I see a moment of comfort between them.','读到这里，我在辛劳之外，还看到了两人之间的体贴。')
   ],[
-    pair('I can picture one source of their delight.','我仿佛看到了那份快乐的一个来由。'),
+    pair('Seeing the blue glow helps me understand why the work made them happy.','看到蓝色的微光，我明白了他们为什么觉得这份工作有乐趣。'),
     pair('The comparison helps me see affection in her excitement.','这个比喻让我从兴奋中读出了珍爱。'),
-    pair('The touch makes their happiness feel shared, even without a word.','这个动作让我感到，哪怕不说话，两人也能分享快乐。')
+    pair('Pierre quietly strokes Marie’s hair. I think the two are enjoying the moment together.','比埃尔没说话，只是轻抚玛丽的头发。我觉得两人都很享受这一刻。')
   ]
 ];
 const join = (...items)=>items.map(Lab.L).join(Lab.lang==='zh'?'':' ');
@@ -337,7 +337,7 @@ const questions=[];
 function question(q,options,answer,explain){questions.push({q,options,answer,explain});}
 question(pair('Who wrote the biography that includes this scene?','写下这段棚屋故事的传记作者是谁？'),
  [pair('Marie, recalling her work','回忆工作的玛丽'),pair('Ève, writing about her mother','为母亲写传的艾芙'),pair('Gao Li, reading the text','朗读课文的高莉')],1,
- pair('Ève Curie wrote about Marie. Quoting her mother brings another voice into Ève’s biography.','艾芙·居里为玛丽写传。她引用母亲的话，让传记里多了一个声音。'));
+ pair('Ève Curie wrote about Marie. In the biography, Ève quotes Marie’s recollection of the work.','艾芙·居里为玛丽写传。她在传记里引用了玛丽对工作的回忆。'));
 question(pair('Marie writes about 20 kilograms. Who does “I” refer to there?','写到每次处理二十公斤材料时，“我”指谁？'),
  [pair('Pierre Curie','比埃尔·居里'),pair('Ève Curie','艾芙·居里'),pair('Marie Curie','玛丽·居里')],2,
  pair('The introduction tells us Marie wrote these words. She describes her own work in the first person.','提示语说明这是玛丽写下的回忆。她用第一人称写自己做过的事。'));
@@ -349,7 +349,7 @@ question(pair('Marie repeats Pierre’s wish inside her question. Whose wish doe
  pair('Marie asks the question. The inner quotation preserves the words of Pierre’s earlier reply.','外层问话是玛丽说的。里层引语保留了比埃尔先前回答时的原话。'));
 question(pair('How does Ève compress years of work?','艾芙怎样把多年的劳动写得紧凑？'),
  [pair('She follows the key into the lock.','细写钥匙插入锁孔。'),pair('She describes a single chair.','描写一张椅子。'),pair('She moves from days to months to years.','从日写到月，再从月写到年。')],2,
- pair('The growing units of time summarize repeated work. The key and chair slow us down inside one scene.','时间单位逐渐变大，概括反复的劳作。钥匙和椅子则让一个场景慢下来。'));
+ pair('The growing units of time summarize repeated work. The key and chair are details Ève uses to describe a single scene.','时间单位逐渐变大，概括反复的劳作。钥匙和椅子都是艾芙细写一个场景时用到的细节。'));
 question(pair('Who compares Marie’s pose to the way she leaned over her sleeping child?','谁把玛丽此时的姿势和她看熟睡的孩子时作了比较？'),
  [pair('Ève in her narration','叙述故事的艾芙'),pair('Marie in her written memory','写回忆的玛丽'),pair('Pierre in his reply','回答问题的比埃尔')],0,
  pair('The dialogue has ended. Ève links the two moments by describing how Marie leans forward.','对话的引号已经收住了。艾芙用前倾的姿势，把两个时刻连在一起。'));

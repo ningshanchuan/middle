@@ -48,8 +48,8 @@ const rooms = [
     featured:1,
     lines:[
       excerpt(1,'Speak I must','我非说不可。','must',
-        T('Jane walks to the door and turns back. We hear her gathering courage before her first spoken reply.',
-          '简走到门口，又折回来。她还没开口，读者已经知道她在鼓起勇气。'),
+        T('Jane walks to the door and turns back. She gathers the courage to speak up.',
+          '简走到门口，又折回来。她在心里给自己鼓劲，决定开口反驳。'),
         T('Must means she feels she has no choice. Putting Speak first makes the urge stand out.',
           'must 表示非做不可。把动词 Speak 放在句首，更能读出她开口的迫切。')),
       excerpt(0,'“Deceit is not my fault!”','我可没有撒谎的毛病！','Deceit',
@@ -60,8 +60,8 @@ const rooms = [
       excerpt(2,'It was the hardest battle I had fought, and the first victory I had gained','这是我打过的最艰难的一仗，也是我头一次获胜。','victory',
         T('Mrs. Reed has left. Jane calls the argument a battle. She also remembers the regret that followed.',
           '里德太太已经走了。简把争执比作一场战斗。她还记得胜利之后的懊悔。'),
-        T('Victory means winning. The word first places this moment in a longer life story.',
-          'victory 是胜利。说这是“第一次”，就把这一刻放进了更长的人生经历里。'))
+        T('Victory means winning. By calling it her first victory, Jane looks back at what the argument meant in her life.',
+          'victory 是胜利。“第一次”说明简在回想那次争执在自己一生中的位置。'))
     ],
     clip:'“Deceit is not my fault!” I cried out in a savage, high voice.',
     cn:'“我可没有撒谎的毛病！”我喊道，声音又尖又凶。'
@@ -515,7 +515,7 @@ const quiz=[
     T('Give a careful account of what happened','谨慎、准确地陈述经过'),
     T('Keep her childhood story entirely secret','绝口不谈自己的童年'),
     T('Ask Helen to speak in her place','让海伦替自己陈述'),
-    T('Jane takes time to organize her story. A quieter voice can still defend her.','简花时间理清头绪。语气平和也能为自己申辩。')),
+    T('Jane takes time to organize her story before telling Miss Temple what happened.','简先理清头绪，再向谭波尔小姐说明经过。')),
   question(T('Jane sums up a conversation in Chapter 8. What does her summary tell us?',
     '第八章，简写自己把经历全讲了。读者从这句概述中能知道什么？'),
     T('She spoke about her childhood.','她讲了童年的经历。'),

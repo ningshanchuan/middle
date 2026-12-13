@@ -91,8 +91,8 @@
         pair('The writer’s name and favorite book', '写作者的姓名和最喜欢的书')
       ],
       answer: 0,
-      explain: pair('These are the essential details. Together they tell readers how to act on the reminder.',
-        '这些都是关键信息。有了它们，读者才知道该怎样按要求还书。')
+      explain: pair('Readers need to know which books to return so they can get them to the right place by the deadline.',
+        '让读者知道要还哪些书，并能在截止时间前把书还到指定地点。')
     },
     {
       q: pair('A first-time visitor reads the notice at home. Which location helps most?', '第一次来图书馆的人在家看到告示。哪种地点说明最有帮助？'),
@@ -102,8 +102,8 @@
         pair('Drop them off here', '就在这里还')
       ],
       answer: 1,
-      explain: pair('The full location gives a newcomer a building, an entrance, and a box to look for.',
-        '完整的地点提供了三个线索：哪栋楼、哪个门、去找什么。')
+      explain: pair('A first-time visitor knows to look for the book drop outside the library’s east entrance.',
+        '初访者知道要到图书馆的东门外找还书箱。')
     },
     {
       q: pair('What makes “Could you drop off our library books?” read like a message to a friend?', '“能帮忙还一下我们借的书吗？”为什么像是发给好友的消息？'),
@@ -146,8 +146,8 @@
         pair('Print only a large “Thank you.”', '只用大字印上“谢谢”。')
       ],
       answer: 0,
-      explain: pair('A short separate line is easy to scan. Layout can support the same purpose as the words.',
-        '单独成行，扫一眼就能看到。版式和措辞一样，都能帮助实现写作目的。')
+      explain: pair('On its own line, the deadline is easy to spot as you walk past the sign.',
+        '截止时间单独成行，路过的人扫一眼就能看到。')
     },
     {
       q: pair('Which explanation gives a specific reason for revising a notice?', '哪一句具体说明了修改公共告示的理由？'),
@@ -157,8 +157,8 @@
         pair('I wrote “outside the east entrance” so newcomers know which door to use.', '我写明“东门外”，让第一次来的人知道去哪个门找。')
       ],
       answer: 2,
-      explain: pair('This explanation names the exact change and connects it to something a particular reader needs.',
-        '这句指出了具体的改动，也说明了它怎样帮助特定的读者。')
+      explain: pair('This explains why the writer added “outside the east entrance”: it tells newcomers where to look for the book drop.',
+        '这句说明了为什么要加上“东门外”：第一次来的人知道该到哪里找还书箱。')
     },
     {
       q: pair('The Saturday reminder says “Same place.” How should the library revise it for its public website?',
@@ -361,7 +361,7 @@
 
   const textbook = pair('Textbook unit · Grade 8 Chinese, Book 1, Unit 6 · Writing for readers',
     '教材对应 · 统编语文八年级上册第六单元写作《表达要得体》');
-  const title = pair('One Message for Three Readers', '同一条消息，怎样说才得体');
+  const title = pair('Writing Library Return Reminders for Three Readers', '怎样给三种读者写还书提醒');
   const quizClips = questions.flatMap(q => [q.q, ...q.options, q.explain]);
   const { q: counter, done, right, wrong, nextQ, again, home } = Lab.UI;
   const quizUi = [right, nextQ, again];

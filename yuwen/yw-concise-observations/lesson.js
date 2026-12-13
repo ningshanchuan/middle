@@ -234,14 +234,14 @@ new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)pause()}).observe(
 // Independent changes to the actual wording. The same text drives speech and counts.
 const edits = [
   [t('Trim the window scene','删去窗前的动作'),t('Restore the window scene','恢复窗前的动作'),
-   t('Walking to the window, standing by it and looking through the glass all delay the buds. Go straight to the branch.','走到窗前、站在窗边、透过玻璃，连写几步才写到花苞。直接写枝头就行。'),
+   t('The draft describes several actions at the window before mentioning the buds. You can start with the branch.','初稿写了几个窗前的动作才提到花苞。可以直接从枝头写起。'),
    t('The window gives a viewpoint. Keep it for a personal story if that viewpoint matters.','窗前交代了观察位置。写个人经历时，如果位置重要，可以留下。')],
   [t('Cut the second count','删去重复的数量'),t('Restore the second count','恢复重复的数量'),
-   t('“Three buds” already gives the total. The second count adds no new bud.','“三枚花苞”已经交代总数。再数一遍，数量并没有变。'),
+   t('“Three buds” already gives the total. The second count repeats the same number.','“三枚花苞”已经交代总数。第二次数的还是同一个数。'),
    t('A recount could matter if the number changed. Here both counts give three.','如果数量有变，重数就有用。这里两次都是三枚。')],
   [t('Cut “changed”','删去“有了变化”一句'),t('Restore “changed”','恢复“有了变化”一句'),
    t('The verb “opened” shows the change. Now check what names the second bud.','“张开”已经写出变化。再看看，后一句有没有点明是哪一枚。'),
-   t('This sentence introduces the middle bud, but “changed” leaves the reader waiting for a picture.','这句点明了中间那枚，可“有了变化”还没让读者看见变化。')],
+   t('This sentence names the middle bud. The word “changed” leaves out what happened to it.','这句点明了中间那枚花苞。“有了变化”没说它怎么变了。')],
   [t('Name the middle bud','把“它”换成“中间那枚”'),t('Use “it”','换回“它”'),
    t('A name points straight to the middle bud. A few extra characters can save a second reading.','写出“中间那枚”，读者一眼就能找到它。多写几个字，读者就不用回头找了。'),
    t('A pronoun saves space only when its meaning is clear. Look one sentence back.','代词能省字，前提是指代清楚。回看上一句，找找它指谁。')],
@@ -277,14 +277,14 @@ function lines(n,lang){
 const draftText=(n,lang)=>lines(n,lang).join(lang==='zh'?'':' ');
 const introNote=t('Start with the window. Try cutting the actions that tell us where the writer stood.','从窗前的动作改起。试着删去交代观察者站在哪里的话。');
 const shortNote=t('Restore March 16 and the first “slightly.” Then name the middle bud so readers can follow the sequence.','试着补回日期和第一个“微微”。再把“它”换成“中间那枚”，让读者看清先后。');
-const modelNote=t('This version keeps a small pause between buds. Read it aloud and listen for the two matching verbs.','这版在两枚花苞之间留了一小段时间。读一读，听听两次“张开”的节奏。');
+const modelNote=t('Read both uses of “opened” aloud. Pause briefly between the two buds’ actions.','朗读两处“张开”，读到第二枚花苞前稍停一下。');
 const notes=[
   t('“It” now seems to mean the left bud. Name the middle one.','“它”读起来像是左边那枚。写明“中间那枚”就清楚了。'),
   t('The observation has no date yet.','这份记录还缺日期。'),
   t('The degree of the first opening is unclear.','第一枚花苞张开的程度还不明确。'),
   t('The middle bud is named twice in succession. Trim the vague sentence.','两句连着点名“中间那枚”。可删掉只说“有了变化”的一句。'),
   t('The date, order and degree are clear. There’s still room to trim.','日期、先后和程度都清楚。还有可以压缩的地方。'),
-  t('★ The date, order and small opening all survived the edit.','★ 日期、先后和微微张开的程度都留下了。')
+  t('★ The edit still gives the date, which bud opened first, and how far the buds opened.','★ 改稿仍写清了日期、花苞张开的先后和程度。')
 ];
 const labels=[t('Show Chinese','看中文原文'),t('Show English','看英文译文')];
 const missingLink=t('“It” has no clear link to the middle bud. Replace it with “the middle bud.”','“它”指的是哪枚还不清楚。换成“中间那枚”，读者才知道第二个动作是谁做的。');
@@ -420,7 +420,7 @@ const quiz=[
     t('The left bud opened first, then the middle one.','左边那枚先开，接着中间那枚也开了。'),
     t('Two buds opened on the branch.','枝上开了两枚花苞。'),
     t('The buds were a beautiful pink.','花苞是好看的粉红色。')],
-    t('“First” and “then” link the positions to a sequence. A count alone cannot do that.','“先”和“接着”把位置与顺序连起来。只写数量看不出先后。')),
+    t('“First” and “then” tell you which bud opened earlier. A count alone gives no order.','“先”和“接着”说明哪枚花苞先开。只写数量看不出先后。')),
   q(t('“The branch held four buds, four in all.” What can you cut without losing a fact?','“枝头有四枚花苞，一共四枚。”删去哪处不会丢掉事实？'),[
     t('“Four in all”','“一共四枚”'),t('Both uses of “four”','两处“四”'),t('“Buds”','“花苞”')],
     t('The first count already tells us the total. Keep the noun so readers know what was counted.','第一次就说清了总数。留下“花苞”，读者才知道数的是什么。')),
@@ -469,7 +469,7 @@ function render(){
   paint();renderEdit();rhythm();field();
   if(resume&&!motion.matches)run();
 }
-const title=t('Shorten the Description Without Losing the Clue · Genius Classroom','把观察文字写简明，留下关键线索 · 天才课堂');
+const title=t('Writing a Concise Observation Note · Genius Classroom','观察记录怎样写得简明 · 天才课堂');
 Lab.ready(()=>{
   Lab.onLang(render);
   Lab.quiz($('quiz'),quiz,{count:quiz.length});

@@ -87,22 +87,22 @@ new IntersectionObserver(entries => {
 const readings = [
   [t('¶ 1 · Cheng Yi','第1段 · 程颐'),'学者先要会疑。',
    t('Learners must first know how to question.','做学问的人，首先要懂得怎样提出疑问。'),
-   t('A skill you can learn','一个“会”字，点明方法'),
+   t('What does it mean to know how to question?','“会疑”是什么意思？'),
    t('The key word is 会, “know how.” You can practice questioning by asking who recorded a story and what they saw.','“会”说明怀疑也有方法。比如，追问是谁记下了传说，记录者又亲眼见到了什么。'),
    t('Zhang Zai’s next line also calls for doubt. Together the two voices introduce Gu’s main claim.','第2段又引张载的话，也强调学习要敢于质疑。两句引语合在一起，点明全文的中心论点。')],
   [t('¶ 5 · Mencius','第5段 · 孟子'),'尽信书则不如无书。',
    t('Better to have no books than to trust every word blindly.','如果书上写什么就全信，还不如没有书。'),
-   t('A warning about one word','抓住“尽”字，读出分寸'),
+   t('What does 尽 mean in Mencius’s warning?','孟子说的“尽”是什么意思？'),
    t('尽 means “completely.” Mencius was speaking about the Book of Documents. Gu applies the warning to all reading.','“尽”指完全。孟子说的“书”原指《尚书》。顾颉刚把这句告诫用到了平时的阅读中。'),
    t('Blind trust skips judgment. That is why the quotation supports independent reading. It gives no reason to throw books away.','盲信就省掉了辨别这一步。引语由此支持独立思考的主张。把它读成劝人弃书，就漏掉了“尽”字。')],
   [t('¶ 6 · Gu Jiegang','第6段 · 顾颉刚'),'怀疑不仅是消极方面辨伪去妄的必须步骤，也是积极方面建设新学说、启迪新发明的基本条件。',
    t('We need doubt to weed out false claims. We also need it to develop theories and inspire inventions.','怀疑能帮我们辨别真伪，还能推动创新。'),
-   t('A sentence that faces both ways','一句话，承上又启下'),
+   t('What two roles of doubt does paragraph 6 open with?','第6段首句写了怀疑的哪两种作用？'),
    t('The first half sums up how doubt keeps errors out. The second introduces how doubt helps us create something new.','“消极方面”指防止把错的当成对的，收束上文。“积极方面”指创造新知，领起下文。'),
    t('A supporting claim gives a reason for the main claim. Here Gu gives two reasons to question what we hear.','分论点是用来支撑中心论点的看法。这里的两个分论点，分别说明怀疑的两种作用。')],
   [t('¶ 2 · Zhang Zai, excerpt','第2段 · 张载（节选）'),'学则须疑。',
    t('To learn, you must question.','做学问就要有疑问。'),
-   t('From “know how” to “must”','从“会”到“须”'),
+   t('Why does Zhang Zai say “must”?','张载为什么用“须”字？'),
    t('须 means “must.” Cheng Yi describes a skill. Zhang Zai says learning depends on using it.','“须”是必须的意思。程颐讲的是要学会质疑，张载强调质疑必不可少。'),
    t('Read the two lines together. Gu starts with quotations that state his position. The examples that follow show why it matters.','把两句话连起来读。顾颉刚先借引语表明主张，再用事例讲清道理。') ]
 ];
@@ -135,7 +135,7 @@ $$('[data-page]').forEach(button => button.onclick = () => {
 const cards = [
   [t('¶ 3 · Firsthand or retold','第3段 · 亲见与传说'),
    t('Gu separates what people see from what they hear. That helps us decide which parts of a report need checking.','顾颉刚区分亲眼所见和听来的消息。先弄清来源，就知道哪些地方还需要核实。'),
-   t('A retelling may leave gaps. Each gap can suggest something to investigate. Gu develops that idea later.','转述中可能有空白。空白能引出新的研究问题。顾颉刚到后文才着重谈这一层。')],
+   t('A retelling can leave out details. You can check what was left out. Gu develops that idea later.','转述可能漏掉细节。可以查一查漏掉了什么。顾颉刚到后文才着重谈这一层。')],
   [t('¶ 4 · “Grass turns into fireflies”','第4段 · “腐草为萤”'),
    t('This example puts an old claim to the test. Seeing fireflies near grass cannot establish that grass becomes an insect.','这个例子示范怎样追问旧说的依据。只见萤在草边，无法证明草会变成虫。'),
    t('The old saying can inspire a new question about how beetles develop. Gu uses it mainly to test a report.','古话也能引出关于甲虫生长的新问题。原文举这个例子，主要是为了说明怎样检验传说。')],
@@ -144,22 +144,22 @@ const cards = [
    t('A reader who questions a book can spot a problem worth exploring. The quotation alone gives no new explanation.','敢于质疑书本，才可能发现值得研究的问题。引语本身还没有提出新的解释。')],
   [t('¶ 6 · Dai asks about dates','第6段 · 戴震问年代'),
    t('The gap in time gives Dai a reason to check the commentary. The gap alone cannot disprove it.','年代相隔久，给了戴震核查注解的理由。单凭时间差，还推翻不了注解。'),
-   t('Dai turns a gap in time into a research problem. How could a later reader recover an earlier writer’s meaning?','戴震从年代差想到一个值得探究的问题。后人凭什么知道古人的本意？')],
+   t('Zhu Xi lived long after the author of The Great Learning. This led Dai to ask how Zhu knew what the author meant.','朱熹比《大学》的作者晚了很久。戴震因此追问，朱熹凭什么知道原意？')],
   [t('¶ 6 · Seek an answer','第6段 · 发问求解'),
    t('When checking a story, we can look for an independent record. Two copies of one story still have a single source.','核实传说时，可以找独立的记录。两本书如果抄自同一条记载，仍然只有一个来源。'),
    t('Questioning gives us a problem to solve. For instance, we could compare an early explanation with Zhu’s later notes.','发问使人有了求解的方向。比如，可以把早期的解读与朱熹后来的注解对照起来。')],
   [t('¶ 6 · Revise an explanation','第6段 · 修正旧说'),
-   t('Checking can show which parts need changing. Keep the observation near the grass and drop the supposed transformation.','查证可以划清取舍的界限。保留草边见萤的观察，删去腐草变虫的推断。'),
+   t('Checking helps us decide which parts of the original account we can keep. Keep the observation near the grass and drop the supposed transformation.','查证能帮助我们判断原来的说法哪些可以保留。保留草边见萤的观察，删去腐草变虫的推断。'),
    t('Gu describes scholars weighing earlier ideas and revising them. This is how questions can lead to better explanations.','顾颉刚写学者怎样评判、修正旧说。由疑问出发，经过求证，才可能提出更好的解释。')]
 ];
-const intro = [t('The two paths share a starting point','两条路都从怀疑出发'),
+const intro = [t('Doubt helps us check claims and ask new questions','怀疑能帮助人辨别真伪和提出新问题'),
   t('A reader checks a source. Young Dai notices a puzzle in a book. Move a card to read it from another angle.','读者要核实消息的来源。小戴震读书时发现了疑点。选一张卡片，接着往下读。')];
 const guide = [t('Gu’s two supporting claims','原文的两个分论点'),
   t('Paragraphs 3–5 explain how to test a report. Paragraph 6 shows how a question can start new research. Move any card to try another reading.','第3至5段说明怎样辨伪。第6段说明问题怎样引出新的探索。移动任意一张卡，换个角度再读一读。')];
 const choose = t('Choose a heading to explore this reading. You can move the card again.','点选栏名，看看从这个角度怎样解读。还可以换一栏试试。');
 const pathNotes = [
   [t('① Test a report','① 辨伪去妄'),t('Start with the source. Check what it actually says before accepting a claim. Try the grass story here.','先追溯来源，核实材料说了什么，再决定是否采信。试试把“腐草为萤”放在这里。')],
-  [t('② Build knowledge','② 求得新知'),t('Follow a puzzle until it leads to a better explanation. Try Dai’s question about dates here.','从疑点出发，发问、求解，改进原有的解释。试试把戴震问年代的故事放在这里。')]
+  [t('② Build knowledge','② 求得新知'),t('When you have a question, look for evidence that can help you decide whether to revise an explanation. Try Dai’s question about dates here.','遇到疑点时，可以查找证据，看看原来的解释要不要改。试试把戴震问年代的故事放在这里。')]
 ];
 const lenses = [t('In Gu’s argument','原文思路'),t('Another way to read it','换个角度')];
 const finished = t('All six passages placed','六张材料卡已全部放好');
@@ -302,13 +302,13 @@ const logic = [
    t('Add “at the same time”','加上“同时”')],
   [t('Suppose every trail appeared at the same time.','假定所有光迹同时出现。'),
    t('All these fireflies lit up at the same time.','花园里的这些萤火虫同时亮了起来。'),
-   t('The first link breaks. Separate photos cannot show that the flashes happened together. To check, look for a continuous video with timestamps.','第一环断了。分次拍摄的照片不能证明同时发光。要核实这个判断，可以找带时间信息的连续录像。'),
+   t('The photos were taken separately, so they cannot show that the fireflies flashed at the same time. To check, look for a continuous video with timestamps.','分次拍摄的照片不能证明这些萤火虫同时发光。要核实这个判断，可以找带时间信息的连续录像。'),
    t('Remove “at the same time”','去掉“同时”')]
 ];
 const marks = [
   t('“The composite” limits the claim to the finished image.','“这幅合成图”限定了判断的范围。'),
   t('The photographer tells us how the image was made. This detail bears directly on timing.','摄影者交代了合成过程。这条证据直接关系到时间判断。'),
-  t('“This image alone” leaves room for a different record to settle the question.','“单凭这张图”留有余地。其他记录或许能解答这个问题。')
+  t('“This image alone” tells readers they need another record to answer the question.','“单凭这张图”说明照片不能回答这个问题，还需要查其他记录。')
 ];
 let broken = false, mark = 0;
 function connect() {

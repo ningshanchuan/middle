@@ -14,15 +14,15 @@ function panorama(){
   const versions=[
     [
       [['负势竞上','Race upward','凭势争上','竞 turns a slope into a race. Follow the first ridge from its foot to its tip.','“竞”让山有了好胜心。顺着第一道山脊，从山脚看到山顶。'],
-       ['互相轩邈','Reach higher and farther','向高远处伸展','互相 links one peak to another. 轩 sends the eye up. 邈 carries it into the distance.','“互相”把一座座山连起来。“轩”把视线引向高处，“邈”又把它送向远方。'],
+       ['互相轩邈','Reach higher and farther','向高远处伸展','互相 means “one another.” 轩 describes the peaks reaching upward, and 邈 describes them reaching farther.','“互相”写的是一座座山彼此相比。“轩”写向高处伸展，“邈”写向远处伸展。'],
        ['争高直指','Point skyward','争着直插云天','争 echoes 竞. The last stroke points almost straight up, as if this peak wanted to win.','“争”回应前面的“竞”。最后一笔直指天空，好像这座山非要争个第一。']],
       [['山势很陡','Steep slopes','山势陡','“Steep” describes a shape. Take away 竞 and the peaks lose their urge to race.','“陡”交代山的形状。少了“竞”，就看不出山也想争先。'],
        ['山高而远','High and far','山又高又远','The draft lists two qualities. Put 轩邈 back to make each peak reach beyond its neighbor.','改写只说高和远。换回“轩邈”，山就像要越过身边的同伴。'],
        ['山峰很高','Tall peaks','山峰高','“Tall” describes height. 直指 adds a direction for the eye to follow.','“高”写出了高度。“直指”还给视线指明了方向。']]]
     ,[
-      [['急湍甚箭','Outrun an arrow','急流比箭快','甚 means “surpass.” Your eye races across the water before it can settle.','“甚”是超过。目光还没停稳，就被急流带向前方。'],
+      [['急湍甚箭','Outrun an arrow','急流比箭快','甚 means “surpass.” Here the rapids are faster than an arrow.','“甚”是超过。这里写急流比箭还快。'],
        ['猛浪若奔','Gallop like horses','浪如奔马','若 means “like.” The second stroke rises and falls like the backs of galloping horses.','“若”是像。第二笔一起一伏，仿佛一匹匹奔马的背脊。']],
-      [['水流很快','Fast water','水流快','“Fast” gives a fact about the current. Adding the arrow gives the eye something to chase.','“快”只交代速度。写到箭，目光就有了追赶的目标。'],
+      [['水流很快','Fast water','水流快','“Fast” describes the current. The arrow gives readers something to compare it with.','“快”交代水流的速度。用箭作比，读者就有了参照。'],
        ['波浪很大','Big waves','波浪大','The draft tells us size. The galloping horses also suggest surging force.','“大”只写浪的大小。奔马还让人感到浪扑过来的力量。']]]
   ].map(scene=>scene.map(draft=>draft.map(([word,e,z,a,b])=>({word,label:pair(e,z),why:pair(a,b)}))));
   versions.flat(2).forEach(r=>register(r.word,r.label,r.why));
@@ -192,7 +192,7 @@ function valley(){
      'M4 94H35L40 83 46 108 51 92 56 94H92L98 83 103 108 109 92 115 94H156',
      ()=>{note(1100,820,.43);note(1350,1000,.42,.24)}],
     ['好鸟','相鸣','Birds','Answer','鸟声','互相应和',
-     '好鸟相鸣，嘤嘤成韵。','One bird calls. Another answers. 相 makes a duet out of two voices.','一只鸟叫，另一只应答。“相”字让两声鸟鸣有了呼应。',
+     '好鸟相鸣，嘤嘤成韵。','One bird calls. Another answers. Here 相 means “one another.”','一只鸟叫，另一只应答。“相”在这里是“互相”的意思。',
      '<path d="M0 78Q80 44 159 70" stroke="#305754" fill="none" stroke-width="4"/><path fill="#2a5b57" d="M12 60L38 43Q52 13 66 39L78 40 67 44Q67 71 12 60M148 60L116 43Q102 12 91 39L80 40 91 44Q89 67 148 60"/><path fill="#e6a75c" d="M38 51Q49 34 61 50Q49 61 38 51M117 51Q102 34 95 50Q105 62 117 51"/><path d="M73 32l-5-9m12 9 3-14m3 14 6-7" stroke="#bd5835" stroke-width="2"/>',
      'M4 94H23Q41 92 47 80Q48 97 62 94H89Q107 92 113 80Q114 97 128 94H156',
      ()=>{note(880,1810,.22);note(1190,2050,.26,.32)}],
@@ -336,16 +336,16 @@ function rhythm(){
   const pieces=[
     [pair('Water & birds','泉与鸟'),['泉水激石泠泠作响','好鸟相鸣嘤嘤成韵'],[2,4,6],[4],
       pair('Water strikes stone, ringing clear. Birds answer, chirping in tune.','泉水击石，清脆作响。好鸟相和，叫声动听。'),
-      pair('Four pairs in each line. 激石 answers 相鸣. The two imitated sounds land in the third pair.','每行四组，每组两字。“激石”对“相鸣”。两组拟声词都落在第三组。'),
+      pair('Each line has four groups of two characters. 激石 pairs with 相鸣. Both sound words are in the third group.','每行四组，每组两字。“激石”对“相鸣”。两组拟声词都落在第三组。'),
       pair('Pause once in each line. The first four characters show an action. The next four give its sound.','每行只在中间停一次。前四字写动作，后四字写声音。')],
     [pair('Long calls','蝉与猿'),['蝉则千转不穷','猿则百叫无绝'],[2,4],[2],
       pair('Cicadas trill without end. Gibbons keep calling.','蝉声绵长，猿啼不绝。'),
       pair('The short pairs put 千转 right above 百叫. 千 and 百 both mean “many” here.','每两字一停，“千转”正对“百叫”。“千”和“百”都表示次数多。'),
-      pair('After each creature, leave the last four beats unbroken. The calls seem to run on together.','在“蝉则”“猿则”后停。后四字一气读完，仿佛鸣叫连成了一片。')],
+      pair('Pause after 蝉则 and 猿则. Read the last four characters together to suggest a call that keeps going.','在“蝉则”“猿则”后停。后四字连着读，试着读出叫声持续不断的感觉。')],
     [pair('Visitors','看山人'),['鸢飞戾天者望峰息心','经纶世务者窥谷忘反'],[5,7],[5],
       pair('Seekers of fame see peaks and quiet their ambition. Busy officials see valleys and forget to return.','追逐名利的人望峰息心。忙于政务的人窥谷忘返。'),
       pair('Five characters name the people. Two show what they see. Two show a change inside them.','先用五字写人，再用两字写看见的景，末两字写人的变化。'),
-      pair('Pause after 者. Each long opening names a busy person. Four quick beats show the landscape’s effect.','只在“者”后停。前五字说这些人忙于什么，后四字紧接着说山水如何打动他们。')]
+      pair('Pause after 者. The first five characters say what keeps these people busy. The last four say how they react when they see the peaks or valleys.','只在“者”后停。前五字说这些人忙于什么，后四字写他们看见山峰或山谷后的反应。')]
   ];
   const modes=[pair('Short groups','分小组读'),pair('One pause per line','每行停一次')];
   const start=pair('Play beat','打拍子');

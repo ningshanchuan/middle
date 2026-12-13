@@ -100,7 +100,7 @@
     satelliteLimit: text('A satellite captures cloud patterns across a region. The image here is a separate view from lunar orbit.', '卫星能看清大片区域的云层分布。这里的月影图是另一份记录，拍摄于月球轨道。'),
     groundLabel: text('A view from the ground', '地面视角'),
     groundNote: text('Over 7,000 volunteers took photos of clouds on eclipse day. Many also recorded temperatures.', '日食当天，七千多名志愿者拍摄了云层。许多人还记录了气温。'),
-    groundLimit: text('Project scientist Marilé Colón Robles described a result the team was still checking. The records were still being analyzed.', '项目科学家玛丽莱·科隆·罗夫莱斯谈到一个尚待证实的结果。当时团队仍在分析观测记录。')
+    groundLimit: text('Project scientist Marilé Colón Robles described a preliminary result while the team was still analyzing the records.', '项目科学家玛丽莱·科隆·罗夫莱斯介绍了一项初步结果，当时团队还在分析观测记录。')
   };
 
   const headlines = [

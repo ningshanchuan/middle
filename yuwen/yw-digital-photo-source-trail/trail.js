@@ -11,10 +11,10 @@ const cues = [
   [t('Inside the crop','只见一角'),t('Small red rectangles fit together like tiles. This crop hides most of the landscape.','红色小方块紧密相连，像拼花砖。裁剪后，大部分地貌都留在了框外。')],
   [t('Beyond the white edge','越过白框'),t('A red strip bends away from the patch. Follow it toward the upper left.','沿着红色斑块往左上方看。它渐渐收成一条弯曲的细带。')],
   [t('Ridges come into view','山脊渐渐显露'),t('Long pale ridges cross the view. The crop hid most of their length.','浅色山脊横贯画面。只看局部，很难看出这些纹路延伸了多远。')],
-  [t('One frame, two stories','一张图，两种说法'),t('The red strip winds between ridges. Even the full frame gives no date or tree species.','红带在山脊之间蜿蜒。即使看全图，也读不出日期，认不出树种。')]
+  [t('Full satellite image of Kashgar','喀什卫星影像全图'),t('The red strip winds between ridges. Even the full frame gives no date or tree species.','红带在山脊之间蜿蜒。即使看全图，也读不出日期，认不出树种。')]
 ];
 const clues = [
-  [t('Small red blocks form a feather. A thin line trails off to the upper left.','红色方块拼成一根羽毛。一道细线向左上方延伸。'),
+  [t('The red blocks form a feather shape. A thin line trails off to the upper left.','红色方块连成羽毛状。一道细线向左上方延伸。'),
    t('NASA identifies irrigated farmland here. Farmers bring water to the fields to help crops grow.','在这幅图上，灌溉农田呈红色。人们把水引到田里，供作物生长。'),
    t('The red alone cannot tell us which plants grow here or what color they are.','单凭图中的红色，无法确定作物种类或它本来的颜色。')],
   [t('Fine branching grooves run across a pale band.','浅色条带上，细密的沟纹像树枝一样散开。'),
@@ -167,7 +167,7 @@ const draft = [
 ];
 const fixes = [
   t('On July 23, 2014, ASTER recorded this view near Kashgar, China.','2014年7月23日，ASTER 记录了中国喀什一带的景象。'),
-  t('In the wider view, red blocks form a feather. NASA’s caption identifies irrigated farmland. The fields appear red in this false-color image.','拉远镜头，红色方块连成羽毛状。NASA 图注指出，这里有灌溉农田。农田在这幅伪彩色影像中呈红色。')
+  t('In the full image, the red blocks form a feather shape. NASA’s caption identifies irrigated farmland. The fields appear red in this false-color image.','在全图中，红色方块连成羽毛状。NASA 图注指出，这里有灌溉农田。农田在这幅伪彩色影像中呈红色。')
 ];
 const limits = [
   t('The image alone cannot identify tree species or show today’s leaf colors.','单凭这幅影像，无法辨认树种，也无法判断今天的叶色。'),
@@ -180,7 +180,7 @@ const reasons = [
 ];
 const hints = [
   [t('“Today” can change with each repost.','每次转发，“今天”指的日期都可能变。'),t('Red pixels cannot identify maples.','红色像素不足以辨认枫树。'),t('“Every” goes far beyond one small crop.','只看一小块，就说“全”，范围太大了。')],
-  [t('2017 dates the article.','2017年是文章发表的年份。'),t('A rectangle alone cannot identify a roof.','仅凭长方形，认不出屋顶。'),t('One detail cannot stand for a whole city.','一个局部不能代表全城。')]
+  [t('2017 dates the article.','2017年是文章发表的年份。'),t('A rectangle alone cannot identify a roof.','仅凭长方形，认不出屋顶。'),t('This crop shows only a small part of Kashgar, so it cannot tell us the color of roofs across the city.','这张局部图只显示喀什的一小块区域，无法据此判断全城屋顶的颜色。')]
 ];
 const byline = [
   t('Kashgar, China · NASA Earth Observatory · Published January 14, 2017','《喀什，中国》· NASA 地球观测站 · 2017年1月14日发表'),
@@ -190,7 +190,7 @@ const byline = [
 const states = [
   t('Fictional draft · Unverified','虚构草稿 · 待核实'),
   t('Draft · Still editing','草稿 · 修改中'),
-  t('★ Correction ready','★ 更正卡已完成')
+  t('Correction ready','更正卡已完成')
 ];
 const guidance = [
   t('Replace all three lines to save. Dashed lines still contain fictional claims.','替换三行后即可下载。虚线标出的句子还含有虚构说法。'),

@@ -67,7 +67,7 @@
     排比:o('Look for at least three parts with similar structure. “East market buys…” sets the pattern.', '排比至少有三项，结构相同或相近。“东市买……”带出了后文的句式。'),
     夸张:o('The deliberate stretch in “three thousand chi” calls attention to height.', '“三千尺”有意把高度写大，突出瀑布的落差。'),
     对偶:o('Chinese 对偶 pairs two parts of equal length, similar structure and related meaning.', '对偶把字数相等、结构相近、意思相关的两部分并排放在一起。'),
-    设问:o('The writer asks and then answers their own question. The answer guides the reader onward.', '作者自问自答，把读者的注意力引向接下来要说的内容。'),
+    设问:o('Zhu Xi asks why the pond is so clear, then explains that fresh water flows in from its source.', '朱熹先问池水为什么这样清，接着用源头的活水回答。'),
     反问:o('The writer uses a question to make a firm statement. Read the implied answer to hear the emphasis.', '作者用疑问的形式表达确定的意思。把反问改成陈述句，就能看出它强调的观点。'),
     引用:o('Writers borrow an existing line, proverb or story to support a point or enrich the language.', '引用是借用现成的名言、诗句、俗语或典故，来支持观点或增添文采。')
   };

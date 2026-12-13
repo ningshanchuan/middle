@@ -9,13 +9,13 @@ const METHODS = {
   打比方: [o('Analogy', '打比方'), o('Uses a familiar image to make a feature vivid.', '借熟悉的形象，把一个特征说得生动易懂。')],
   分类别: [o('Classification', '分类别'), o('Groups things using a clear rule.', '按同一个标准把事物归类。')],
   引资料: [o('Citing a source', '引资料'), o('Uses a published source to support a claim.', '引用有出处的资料来支持说法。')],
-  摹状貌: [o('Describing shape', '摹状貌'), o('Uses specific details to paint a picture in words.', '用具体的词语描写事物的样子。')]
+  摹状貌: [o('Describing shape', '摹状貌'), o('Uses specific details to describe how something looks.', '用具体的词语描写事物的样子。')]
 };
 
 const PASSAGES = [
   {
     title: o('Zhaozhou Bridge', '千年赵州桥'),
-    features: o('Its age and the design of its arches.', '历史悠久，拱的设计巧妙。'),
+    features: o('Its age and the design of its arches.', '建桥年代和桥拱的构造。'),
     focus: 2,
     words: [
       ['洨河','Xiáo Hé',o('Xiao River', '赵州桥下的河流')],
@@ -25,7 +25,7 @@ const PASSAGES = [
     ],
     lines: [
       [o('A stone arch bridge has an arched opening built of stone blocks.', '石拱桥是用石块砌成拱形桥洞的桥。'), ['下定义'], o('The sentence names the structure and the material.', '说明了桥洞的形状和建桥的材料。')],
-      [o('Li Chun built the Zhaozhou Bridge in Hebei during the Sui dynasty, about 1,400 years ago.', '河北洨河上的赵州桥建于隋朝，由匠师李春设计建造，距今约1400年。'), ['列数字'], o('The rounded age shows how long the bridge has stood.', '用约数说明桥的历史悠久。')],
+      [o('Li Chun built the Zhaozhou Bridge in Hebei during the Sui dynasty, about 1,400 years ago.', '河北洨河上的赵州桥建于隋朝，由匠师李春设计建造，距今约1400年。'), ['列数字'], o('The rounded age shows how long the bridge has stood.', '用约数说明桥建成多久了。')],
       [o('The entire bridge is 50.82 metres long. That is a little shorter than two 28-metre basketball courts.', '桥长50.82米，比两个长28米的篮球场首尾相接还短一点。'), ['列数字','作比较'], o('The measurement gives its length. Two familiar courts help the reader picture it.', '数字给出长度。两个熟悉的球场让人想象出桥有多长。')],
       [o('Its main arch spans 37.02 metres.', '主拱跨度达37.02米。'), ['列数字'], o('This measurement gives the clear width under the main arch.', '这个数字说明主拱两端之间的净宽。')],
       [o('Two small arches sit on each shoulder. From a distance, the bridge looks like a rainbow over the river.', '主拱两肩各有两个小拱。远远望去，整座桥像一道彩虹卧在河上。'), ['打比方'], o('The shape of a rainbow helps you picture the curve of the bridge.', '用彩虹的形状，帮助读者想象桥身的弧线。')],
@@ -35,7 +35,7 @@ const PASSAGES = [
   },
   {
     title: o('Suzhou gardens', '苏州园林'),
-    features: o('Famous gardens that pack scenery into small spaces.', '名园众多，小中见大。'),
+    features: o('Suzhou has several well-known gardens. In some small gardens, the view changes every few steps.', '苏州有多座名园。有的园子不大，走几步就能看到不同的景色。'),
     focus: 3,
     words: [
       ['拙政园','Zhuōzhèng Yuán',o('Humble Administrator’s Garden', '苏州的一座古典园林')],
@@ -49,7 +49,7 @@ const PASSAGES = [
       [o('We can group gardens by who built them, such as imperial and private gardens. Most Suzhou gardens were private.', '按建造者的身份，可以分出皇家园林和私家园林等类型。苏州园林大多属于私家园林。'), ['分类别'], o('Who built each garden is the rule used to group it.', '用建造者的身份作为分类标准。')],
       [o('The Humble Administrator’s Garden covers about 5.2 hectares. Beijing’s Summer Palace covers about 290 hectares, over fifty times as much.', '拙政园占地约78亩。北京颐和园约4350亩，是它的五十多倍。'), ['列数字','作比较'], o('Comparing areas highlights how much scenery fits into the smaller garden.', '比较面积，突出拙政园虽小却有丰富的景致。')],
       [o('A lattice window is like a picture frame. Each step reveals a new view.', '园中的漏窗就像一个个画框。每走一步，框里的风景就换一幅。'), ['打比方'], o('A familiar frame helps readers picture how the window selects one view.', '用熟悉的画框说明漏窗怎样框出一幅景。')],
-      [o('Clear pools sit beside layered rockeries. Winding paths disappear and reappear among them.', '池水清清，假山层层叠叠，曲折的小路时隐时现。'), ['摹状貌'], o('The layers and curves let you picture walking through the garden.', '层叠的假山和曲折的小路让读者仿佛置身园中。')],
+      [o('Clear pools sit beside layered rockeries. Winding paths disappear and reappear among them.', '池水清清，假山层层叠叠，曲折的小路时隐时现。'), ['摹状貌'], o('“Layered” describes the rockeries. “Winding” describes the paths.', '“层层叠叠”写出假山的样子，“曲折”写出小路的走向。')],
       [o('The Ming garden designer Ji Cheng wrote in Yuanye, “Though made by people, it seems shaped by nature.”', '明代造园家计成在《园冶》中写道：“虽由人作，宛自天开。”'), ['引资料'], o('Ji Cheng’s book shows the design ideal behind the gardens.', '引用计成的著作，说明营造园林的理念。')]
     ]
   },
@@ -70,7 +70,7 @@ const PASSAGES = [
       [o('The dish has about 4,450 panels. A section changes shape to focus radio waves.', '反射面由约4450块反射单元拼成。观测时，其中一部分会调整形状，聚集无线电波。'), ['列数字'], o('The panel count gives a sense of how the structure is built.', '单元块数让读者了解反射面的构造规模。')],
       [o('Like a giant wok, it gathers faint signals from deep space.', '它像一口巨大的锅，汇聚来自宇宙深处的微弱信号。'), ['打比方'], o('The wok helps you picture the dish’s curve.', '用锅的形状，帮助读者想象反射面的曲面。')],
       [o('Arecibo’s reflector was 305 metres across. FAST’s whole dish is nearly 200 metres wider.', '阿雷西博的反射面口径为305米。FAST整个反射面比它宽近200米。'), ['作比较','列数字'], o('The dishes differ in width by 195 metres: 500 minus 305.', '用500减去305，算出两块反射面相差195米。')],
-      [o('By July 2023 FAST had found more than 800 new pulsars, a striking example of its discoveries.', '例如，截至2023年7月，FAST已发现800多颗新脉冲星。'), ['举例子','列数字'], o('The count, tied to a date, shows one result of using the telescope.', '把数量和日期写清楚，说明望远镜取得的一项成果。')]
+      [o('For example, by July 2023 FAST had found more than 800 new pulsars.', '例如，截至2023年7月，FAST已发现800多颗新脉冲星。'), ['举例子','列数字'], o('The count, tied to a date, shows one result of using the telescope.', '把数量和日期写清楚，说明望远镜取得的一项成果。')]
     ]
   }
 ];
@@ -259,13 +259,13 @@ const PHOTOS = [
   { src:CT + 'd/d1/202508_FAST_%28Five-hundred-meter_Aperture_Spherical_radio_Telescope%29.jpg/960px-202508_FAST_%28Five-hundred-meter_Aperture_Spherical_radio_Telescope%29.jpg', en:'FAST, the 500 m radio telescope in Guizhou (photo 2025).', zh:'贵州的500米口径球面射电望远镜FAST（2025年摄）。', kind:o('Telescope', '射电望远镜'), scale:o('500 m across', '口径500米'), credit:'SCJiang', license:'CC BY-SA 4.0', page:CP + '202508_FAST_(Five-hundred-meter_Aperture_Spherical_radio_Telescope).jpg' },
   { src:CT + '5/5b/Lugou-Bridge-lions-3593.jpg/960px-Lugou-Bridge-lions-3593.jpg', en:'Some of the stone lions on the Lugou Bridge railings. Each lion is different, and small lions hide on the big ones, so people joke they are “impossible to count” (卢沟桥的狮子——数不清).', zh:'卢沟桥栏杆上的石狮子。每只都不一样，大狮子身上还藏着小狮子，所以有歇后语“卢沟桥的狮子——数不清”。', kind:o('Bridge', '石拱桥'), credit:'Vmenkov', license:'CC BY-SA 3.0', page:CP + 'Lugou-Bridge-lions-3593.jpg' },
   YT('Ch1ijUTA5Ig', 'Follow the tour’s route across Lugou Bridge.', '跟着镜头，沿卢沟桥一路前行。', 'Visit Beijing'),
-  YT('xsPOs-yCJ3g', 'Follow the camera through a Suzhou garden. Notice how the view changes.', '跟着镜头游览苏州园林。留意每一步，景色怎样变化。', 'UNESCO'),
-  YT('eG8BkiXaoko', 'Notice how the clip uses numbers and aerial views to explain the size of FAST.', '看看视频怎样用数字和航拍镜头说明“中国天眼”的大小（英文）。', 'CGTN')
+  YT('xsPOs-yCJ3g', 'Follow the camera through a Suzhou garden and watch the view change as it moves.', '跟着镜头游览苏州园林。留意每一步，景色怎样变化。', 'UNESCO'),
+  YT('eG8BkiXaoko', 'This English-language clip uses numbers and aerial views to show how big FAST is.', '看看视频怎样用数字和航拍镜头说明“中国天眼”的大小（英文）。', 'CGTN')
 ];
 const LINKS = [
   ['https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/zhaozhou-bridge', o('ASCE: the Zhaozhou Bridge landmark', '美国土木工程师学会：赵州桥'), o('Why American engineers call it a world landmark of civil engineering.', '看看美国工程师为什么把它评为国际土木工程历史古迹。'), 'asce.org'],
   ['https://fast.bao.ac.cn/', o('FAST official site', 'FAST官方网站'), o('Facts, news and pulsar discoveries from the National Astronomical Observatories.', '国家天文台FAST的介绍、新闻和脉冲星成果。'), 'fast.bao.ac.cn'],
-  ['https://www.dpm.org.cn/', o('The Palace Museum', '故宫博物院'), o('Follow the central axis through the buildings in space order.', '沿中轴线游览故宫，感受空间顺序。'), 'dpm.org.cn'],
+  ['https://www.dpm.org.cn/', o('The Palace Museum', '故宫博物院'), o('Follow the central axis and see the buildings in the order you pass them.', '沿中轴线游览故宫，看看建筑依次怎样排列。'), 'dpm.org.cn'],
   ['https://basic.smartedu.cn/', o('National Smart Education Platform', '国家中小学智慧教育平台'), o('Official lessons on Grade 8 expository texts (《中国石拱桥》《苏州园林》).', '教育部平台，有八年级说明文单元（《中国石拱桥》《苏州园林》）的名师课。'), 'basic.smartedu.cn'],
   ['https://owl.purdue.edu/owl/general_writing/academic_writing/essay_writing/expository_essays.html', o('Purdue OWL: expository essays', '普渡写作实验室：说明文写作'), o('How English expository writing is organised — compare with 说明顺序.', '英文说明文怎样组织结构，和说明顺序比一比。'), 'owl.purdue.edu']
 ];
@@ -282,7 +282,7 @@ const QUIZ = [
  { q:o('Which sentence CITES A SOURCE?', '下列句子运用了引资料的说明方法的一项是____。'), options:[o('Ji Cheng wrote in Yuanye that a garden should look as if nature shaped it.', '计成在《园冶》中说：“虽由人作，宛自天开。”'), o('The Humble Administrator’s Garden covers about 78 mu.', '拙政园占地约78亩。'), o('Suzhou has famous gardens such as Humble Administrator’s Garden and Lingering Garden.', '苏州园林像拙政园、留园都很有名。'), o('A radio telescope is a type of telescope.', '射电望远镜是一种……望远镜。')], answer:0, explain:o('A quotation from a Ming-dynasty book.', '引用了明代《园冶》的话。') },
  { q:o('Bar chart: How much wider is FAST’s whole dish than Arecibo’s former dish?', '读“500米有多大”图：FAST的口径比阿雷西博大约多____。'), options:[o('about 200 m (195 m)', '约200米（195米）'), o('about 50 m', '约50米'), o('about 400 m', '约400米'), o('they are the same', '一样大')], answer:0, explain:o('500 − 305 = 195 m.', '500－305＝195（米）。') },
  { q:o('Which statement about expository texts is WRONG?', '下列关于说明文的说法，错误的一项是____。'), options:[o('It may invent a plot to be more exciting.', '说明文可以虚构情节，使文章更吸引人'), o('Its language must be accurate.', '说明文的语言要准确'), o('It explains an object’s features or a principle.', '说明文说明事物的特征或事理'), o('It may use several methods together.', '说明文可以综合运用多种说明方法')], answer:0, explain:o('Expository texts must be factual.', '说明文要真实、科学，不能虚构。') },
- { q:o('What does comparison (作比较) mainly do?', '“作比较”这种说明方法的作用主要是____。'), options:[o('highlight a feature and make it memorable', '突出事物的特征，给人留下深刻印象'), o('divide things into groups', '使说明条理清楚'), o('reveal the essence', '揭示事物的本质'), o('add a story', '增加故事情节')], answer:0, explain:o('Comparison makes the feature stand out.', '通过比较，突出特征。') },
+ { q:o('What does comparison (作比较) mainly do?', '“作比较”这种说明方法的作用主要是____。'), options:[o('make a feature clearer by comparing two things', '把两样事物放在一起比，让特点更清楚'), o('divide things into groups', '使说明条理清楚'), o('reveal the essence', '揭示事物的本质'), o('add a story', '增加故事情节')], answer:0, explain:o('Comparison makes the feature stand out.', '通过比较，突出特征。') },
  { q:o('“A radio telescope is a telescope that receives radio waves from objects in space.” Which method is this?', '“射电望远镜是一种接收天体发出的无线电波的望远镜。”运用的说明方法是____。'), options:[o('definition', '下定义'), o('example', '举例子'), o('analogy', '打比方'), o('classification', '分类别')], answer:0, explain:o('The sentence names the group and the essential feature.', '这句话指出所属类别和本质特征，是下定义。') }
 ];
 

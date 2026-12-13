@@ -392,7 +392,7 @@
       q: pair('What does a pause after “slides toward” do in Rain Window?', '在《雨窗》里，“滑向”之后的停顿起什么作用？'),
       options: [pair('Makes the rain louder', '让雨声变大'), pair('Makes the reader wait for the destination', '让读者等到下一行才知道去处'), pair('Ends the sentence', '结束整句话')],
       answer: 1,
-      explain: pair('“Slides toward” points ahead. The next line supplies the place the rain seems to be going.', '“滑向”提示后面还有内容。下一行才写出雨仿佛滑向哪里。'),
+      explain: pair('Ending the line with “slides toward” makes readers wait until the next line to find out where the rain is going.', '把“滑向”放在行尾，读者要读到下一行才知道雨珠滑向哪里。'),
     },
     {
       q: pair('Which detail gives the reader the clearest image?', '哪个细节最能让人想见具体的画面？'),
@@ -416,7 +416,7 @@
       q: pair('A phrase keeps going across a line break. How could you read it?', '一句话跨了两行，可以怎样读？'),
       options: [pair('Always stop for a full breath', '每次都停下来深吸一口气'), pair('Repeat the first line', '重复第一行'), pair('Follow the meaning and try a light pause or a smooth join', '顺着句意，试着稍停一下或自然连读')],
       answer: 2,
-      explain: pair('A line end can shape emphasis. When the thought continues, the voice can carry it forward.', '行尾可以提示重音。句意还在往前走时，声音也可以连下去。'),
+      explain: pair('You can stress a word at the end of a line. If the sentence continues, you can also read straight into the next line.', '可以在行尾读重一点。句子还没完，也可以接着读下一行。'),
     },
     {
       q: pair('Which note explains a revision with evidence from the poem?', '哪条修改说明引用了诗句，并解释了改动的效果？'),
@@ -428,7 +428,7 @@
       q: pair('What does “shuāng shuāng” help you picture in Hu Shi’s poem?', '胡适诗中的“双双”让你想见什么？'),
       options: [pair('Rain falling on two windows', '雨落在两扇窗上'), pair('Two butterflies rising together', '两只蝴蝶一同飞起'), pair('One butterfly opening its wings', '一只蝴蝶展开翅膀')],
       answer: 1,
-      explain: pair('The repeated word calls attention to the pair. The two butterflies fly together at first.', '“双双”把注意力带到“一对”上。开头写的是两只蝴蝶一起飞。'),
+      explain: pair('“Shuāng shuāng” describes the two butterflies flying together at the start.', '“双双”写的是两只蝴蝶一起飞。'),
     },
   ];
 

@@ -30,8 +30,8 @@ const lines=[
  [B('She enters the water.','她入水了。'),B('A few white bubbles follow.','几串白色气泡跟了上来。'),B('The surface barely stirs.','水面几乎没有溅起水花。')]
 ];
 const reasons=[
- [B('One push, then straight to the turn.','起跳只留一蹬，下一拍就写翻腾。'),B('The extra phrase lets your eyes follow her upward.','多写一拍，目光就跟着她往上走。'),B('The air seems to hold her up. This image delays the turn by one beat.','空气仿佛托住了她。这个画面让翻腾晚一拍出现。')],
- [B('One verb carries the turn. The twist drops out of this short version.','翻腾只写一拍。这个简短版本省去了转体。'),B('Two phrases separate movements that happen together.','本来同时做的动作，分成两拍来读。'),B('Following the line of her body gives the turn a third beat.','目光从手指移到足尖，翻腾就多了第三拍。')],
+ [B('One push, then straight to the turn.','起跳只留一蹬，下一拍就写翻腾。'),B('The extra phrase describes Lü Wei rising between takeoff and the somersault.','加一句写吕伟腾空，就能读到起跳之后、翻腾之前的动作。'),B('The air seems to hold her up. This image delays the turn by one beat.','空气仿佛托住了她。这个画面让翻腾晚一拍出现。')],
+ [B('This beat describes the somersault and leaves out the twist.','这一拍只写翻腾，省去了转体。'),B('Two phrases separate movements that happen together.','本来同时做的动作，分成两拍来读。'),B('The phrase about Lü Wei’s straight body adds a third beat to this part of the dive.','加一句写吕伟伸直的身体，翻腾这段就多了一拍。')],
  [B('The last verb ends the scene at the water.','读到入水，画面就收住了。'),B('The bubbles keep your gaze on the water for an extra beat.','多写一拍气泡，目光就在水面多停一会儿。'),B('A quiet surface gives the reader one more beat after the bubbles.','气泡之后再写平静的水面，结尾又延长了一拍。')]
 ];
 const play=B('Play','播放'),pause=B('Pause','暂停'),seek=B('Scrub through the retelling','拖动查看改写进度');
@@ -150,7 +150,7 @@ const verbs=[
  [B('Reach','舒'),B('舒 · Stretch out both arms','舒　·　舒展双臂'),B('Her arms open. We can follow the movement before her feet even leave the platform.','先舒展双臂。一个“舒”字，让我们在离台前就看清了动作。')],
  [B('Push','蹬'),B('蹬 · Push off','蹬　·　脚下发力'),B('“Push off” suggests a burst of force from her feet. “Lightly” makes it look effortless.','“蹬”写脚下发力。“轻轻”又让这个动作显得毫不费力。')],
  [B('Turn','翻腾'),B('翻腾 · Somersault forward','翻腾　·　向前翻转'),B('She turns forward through the air. Counting the turns helps us picture how far she rotates.','“翻腾”写出身体在空中向前翻转。再加上圈数，读者就能想象翻了多少。')],
- [B('Open','展开'),B('展开 · Open out','展开　·　舒展身体'),B('“Open out” shifts the picture from turning to a long, straight line.','从翻转到伸直，“展开”让我们看见姿态的变化。')],
+ [B('Open','展开'),B('展开 · Open out','展开　·　舒展身体'),B('“Open out” describes Lü Wei straightening her body after the turn.','“展开”写吕伟翻转后把身体伸直。')],
  [B('Pierce','插进'),B('插进 · Pierce the water','插进　·　直入水中'),B('“Pierce” gives a direction and a sharp edge. “Go in” would tell us less about the entry.','“插进”写出笔直、利落的劲儿。换成“进去”，这样的感觉就淡了。')]
 ];
 // Separate sentence clips work in all 120 arrangements.
@@ -161,7 +161,7 @@ const sentences=[
 ];
 const rewind=B('A moment earlier, she’s on the platform, arms outstretched.','就在刚才，她站在台上，舒展双臂。');
 const orders=[
- B('The verbs follow the dive. Each movement prepares us for the next.','动词跟着动作走。前一个动作引出后一个动作。'),
+ B('The draft describes the movements in the order they happen.','稿子按动作发生的顺序来写。'),
  B('Entry comes first. “A moment earlier” takes us back to the platform. That return is a flashback.','先写入水，再用“就在刚才”回到跳台。先写结尾，再回头讲经过，这种写法叫倒叙。'),
  B('The numbers jump in time. Add a time cue where the story jumps back, or restore the sequence.','序号有了跳跃。倒回去的地方可以补个时间词，也可以恢复动作顺序。')
 ];
@@ -200,7 +200,7 @@ function renderFrames(){
 $('lastFirst').onclick=()=>{sequence=[4,0,1,2,3];selected=4;renderFrames()};
 $('forward').onclick=()=>{sequence=[0,1,2,3,4];selected=1;renderFrames()};
 const variants=[
- [B('She rises. She turns.','她腾空。她翻腾。'),B('Two verbs touch. We move straight from lift to turn.','两个动词紧挨着。刚写完腾空，就写翻腾。')],
+ [B('She rises. She turns.','她腾空。她翻腾。'),B('The two verbs appear in back-to-back sentences. We move straight from lift to turn.','两个动词紧挨着。刚写完腾空，就写翻腾。')],
  [B('She rises like a dancer in a Dunhuang mural. She turns.','她腾空，像敦煌壁画里的飞天。她翻腾。'),B('The comparison slips between two actions. We picture a mural before we see her turn.','比喻插在两个动作之间。先想象壁画中的身影，再看她翻腾。')]
 ];
 let simile=1;
@@ -217,7 +217,7 @@ $('audio').onplaying=()=>{$('offline').hidden=true};
 const views=[
  [B('Pool','水池'),B('At the water · direct observation','水池　·　直接观察'),B('The writers describe bubbles and very little splash. We can follow their gaze down to the pool.','作者写到气泡和几乎没有溅起的水花。顺着他们的目光，我们看到了水面。')],
  [B('Writers','作者身旁'),B('Beside the writers · who spoke','作者身旁　·　赞叹来自谁'),B('The bracket links the two writers. The reporter to their left jumps up and praises the dive. Attribution means telling readers who spoke. We learn his job, but never his name.','短横线连着两位作者。图中左边的记者跳起来赞叹。交代引语的出处，就是告诉读者谁说了这句话。我们知道他的职业，文中没有写他的姓名。')],
- [B('Stands','看台'),B('In the stands · a crowd and an individual','看台　·　一群人和一个人'),B('The crowd applauds. Later, one Indian spectator marvels at how much talent China has. That comment belongs to one person.','观众鼓掌欢呼。后来，一名印度观众感叹中国人才之多。一个人的感叹不能代表全场每个人的想法。')]
+ [B('Stands','看台'),B('In the stands · spectators’ reactions','看台　·　观众的反应'),B('The crowd applauds. Later, one Indian spectator marvels at how much talent China has. That comment belongs to one person.','观众鼓掌欢呼。后来，一名印度观众感叹中国人才之多。一个人的感叹不能代表全场每个人的想法。')]
 ];
 let spot=1;
 const spots=views.map((v,i)=>btn($('viewpoints'),()=>{spot=i;showSpot()}));
@@ -238,10 +238,10 @@ function showSpot(){
 // A fixed second draft keeps the two cuts independent from the timing model.
 const pieces=[
  [B('Lü Wei pushes off.','吕伟蹬台而起。'),B('Pushes off','蹬台而起'),B('The first verb isolates the instant her feet leave the platform.','一个“蹬”把离台的瞬间单独写了出来。')],
- [B('She rises like a dancer in a Dunhuang mural.','她腾空，像敦煌壁画里的飞天。'),B('Like a dancer','像敦煌壁画里的飞天'),B('A comparison keeps her in the air while we picture the mural.','想到壁画的这段时间里，她仿佛还在空中。')],
+ [B('She rises like a dancer in a Dunhuang mural.','她腾空，像敦煌壁画里的飞天。'),B('Like a dancer','像敦煌壁画里的飞天'),B('After Lü Wei rises, the draft compares her to a figure in a mural. The next sentence describes her turn.','写完腾空，稿子用飞天作比，下一句才写翻腾。')],
  [B('She turns, opens out and slips into the water.','她翻腾，展开身体，滑入水中。'),B('Turns, opens out, slips in','翻腾、展开、滑入'),B('Three verbs divide one movement into three steps. Reading them together also gives the ending speed.','三个动词把动作分了三步。连起来读，又让结尾有了速度。')],
  [B('The stands erupt in applause.','看台上响起一片掌声。'),B('Applause','掌声'),B('We hear the response before we learn the result.','我们先听到反应，再得知结果。')],
- [B('She rises.','她腾空。'),B('Rises','腾空'),B('One verb carries us to the turn without a pause for a picture.','一个动词就接到翻腾，不再停下来想象壁画。')]
+ [B('She rises.','她腾空。'),B('Rises','腾空'),B('With the simile removed, the turn comes right after “rises.”','删去飞天的比喻，“腾空”的下一句就写“翻腾”。')]
 ];
 for(const [,head,note] of pieces)B(head.en+' '+note.en,head.zh+' '+note.zh);
 const result=B('She wins gold.','她夺得金牌。');
@@ -249,7 +249,7 @@ const crowdText=[B('Restore applause','添回掌声'),B('Cut applause','删去�
 const imageText=[B('Restore simile','添回比喻'),B('Use a plain verb','换成动词')];
 const effects=[
  B('Only the movements and result remain. The win still comes last.','只留下动作和结果。夺冠仍写在最后。'),
- B('The image holds us in the air. We go from the water straight to gold.','比喻让人停在半空。入水之后直接写夺金。'),
+ B('The simile comes before the turn. With the applause removed, the result comes right after the dive.','飞天的比喻写在翻腾之前。删去掌声后，入水之后直接写夺金。'),
  B('The turn follows “rises” immediately. Applause still delays the result.','“腾空”之后马上写翻腾。掌声仍在结果之前。'),
  B('A mural delays the turn. Applause delays the news of gold.','壁画让翻腾稍后出现，掌声让夺冠消息稍后出现。')
 ];
@@ -307,7 +307,7 @@ const pool=[
  B('A dispatch gives the main result early. The bird or the reporter could open a feature.','消息先交代主要结果。飞鸟或记者的动作可以用来引出特写。')],
  [B('The reading strip grows from 8 to 14 seconds. What changes?','阅读条从 8 秒变为 14 秒。什么变了？'),
  B('The model gives readers three more phrases.','示范稿多给了读者三个短句。'),B('The dive lasts six seconds longer.','跳水多用了六秒。'),B('The actual turn takes twice as long.','实际翻腾时间变成了两倍。'),
- B('Each phrase gets two seconds here. Six extra seconds buy three phrases. The report still gives 1.7 seconds.','这里每个短句用两秒。多六秒就多三个短句。报道写的仍是 1.7 秒。')],
+ B('Each phrase gets two seconds here. Six extra seconds means three more phrases. The report still gives 1.7 seconds.','这里每个短句用两秒。多出的六秒对应三个短句。报道写的仍是 1.7 秒。')],
  [B('Which order follows the movement in the report?','哪一组符合报道中的动作顺序？'),
  B('Push off, somersault, open out, pierce the water.','蹬台、翻腾、展开、插进水中。'),B('Push off, open out, enter, somersault.','蹬台、展开、入水、翻腾。'),B('Somersault, push off, enter, open out.','翻腾、蹬台、入水、展开。'),
  B('The push starts the flight. She opens out after turning and enters in a straight line.','蹬台后腾空，翻腾后展开身体，最后笔直入水。')],
@@ -322,7 +322,7 @@ const pool=[
  B('We can identify the speaker. Praise tells us his response. A result needs separate evidence.','这句话交代了说话的人。赞叹只是他的反应，比赛结果还得另有依据。')],
  [B('Which detail describes Lü indirectly?','哪一处是对吕伟的侧面描写？'),
  B('A reporter jumps up to praise her.','一名记者跳起来赞叹。'),B('She stretches her arms.','她舒展双臂。'),B('She turns forward.','她向前翻腾。'),
- B('Someone else’s movement shows the effect she had on viewers. The other details show her own movements.','旁人的动作衬托出她的表演有多动人。另两处直接写她的动作。')],
+ B('The reporter jumping up to praise Lü Wei shows his reaction to the dive. The other details show her own movements.','记者跳起来赞叹，写的是他对吕伟这一跳的反应。另两处直接写她的动作。')],
  [B('A runner crosses the finish line. Which revision slows that instant with small actions?','一名选手冲过终点。哪句用分解动作的办法放慢了这一刻？'),
  B('She leans forward. Her chest meets the tape. The ribbon curls behind her.','她身体前倾，胸口触线，彩带在身后卷起。'),B('She wins the race.','她赢得了比赛。'),B('The race took place on Friday.','比赛在星期五举行。'),
  B('Three images unpack one crossing. A reader can follow the lean, the contact and the curling tape.','一个冲线动作分成三个画面。读者能逐一看清前倾、触线和彩带卷起。')]

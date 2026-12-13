@@ -33,11 +33,11 @@ const light=Array.from({length:23},(_,i)=>{
 const play=t('Play','播放'),pause=t('Pause','暂停'),again=t('Play again','再播放');
 const beats=[
   [0,0,0,t('“Two moons” gives us a puzzle. Keep reading for a clue.','“两个月亮”留下一个谜。先往下读，找找线索。')],
-  [2100,1,0,t('The boat brings water into the story. Hold that thought beside “two moons.”','小舟带出了河水。把“河面”和“两个月亮”放在一起想。')],
+  [2100,1,0,t('In the second line, a boat crosses the river. Think about how the river might explain the “two moons” in the first line.','第二句说小舟划过河面。想想这和第一句的“两个月亮”有什么关系。')],
   [2900,1,1,t('The boat approaches the reflection. Both moons are still round.','小舟渐渐靠近月影。两个月亮还都圆着。')],
-  [3500,2,1,t('One moon breaks as the boat passes. The river gives us a clue.','船过，月碎。前一句的“河面”给了我们线索。')],
-  [6600,3,2,t('The first pass reaches the hills. The close reader lingers on “only.”','通读已读到山头。细读时，书签停在“只有”上。')],
-  [9800,3,3,t('The moon above is whole. Now carry that detail back one line.','山头的月亮完好无损。带着这个细节，往回读一句。')],
+  [3500,2,1,t('One moon breaks as the boat passes. The river gives us a clue.','小舟划过时，一个月亮碎了。前一句的“河面”给了我们线索。')],
+  [6600,3,2,t('The first bookmark has reached line four, which mentions the hills. The close-reading bookmark is still on “only” in line three.','通读的书签到了写山头的第四句。细读的书签还停在第三句的“只有”上。')],
+  [9800,3,3,t('The moon above is whole. Go back to line three and use this detail to work out which moon shattered.','山头的月亮完好无损。回到第三句，看看这说明哪个月亮碎了。')],
   [12800,3,2,t('“Only” separates the reflection from the moon above. The wake breaks the image.','“只有”把月影和真月分开了。船后的波纹打碎了倒影。')]
 ];
 const rows=$$('#lines>div');
@@ -157,7 +157,7 @@ const folds=[
   ['好读书，不求甚解','好读书',
     t('He loved reading and did not insist on understanding every detail.','他爱读书，不强求把每个细节都弄懂。'),
     t('好读书 · To love reading','好（hào）· 喜爱'),
-    t('The opening tells us that Mr. Five Willows enjoys books. Quoting just four characters hides that clue.','前面三个字点明，五柳先生爱读书。只摘后面四个字，就把这条线索藏起来了。'),
+    t('The opening tells us that Mr. Five Willows enjoys books. Quoting just the last four characters leaves out the fact that he likes reading.','前面三个字点明，五柳先生爱读书。只摘后面四个字，读者就不知道他喜欢读书。'),
     t('One doubt remains','还有一处疑问'),
     t('He likes reading. We still need evidence that he cares about meaning.','他确实爱读书。还得看看，他在不在意读懂书中的意思。')],
   ['好读书，不求甚解；每有会意，便欣然忘食。','会意',
@@ -251,17 +251,17 @@ $('#clear').onclick=()=>{served.fill(false);serve();};
 
 const purposes=[
   [t('Read to the end before puzzling over “two.” Link the hills to the river to see why Lin counted twice.','先读到结尾，再想“两个”。把山头和河面连起来，就明白小林为什么数出了两个。'),
-   t('For a quick retelling, skim the whole scene. Sampling just line one would leave out the boat.','只想讲个大概，可以浏览全段。只尝第一句，就会漏掉小船。')],
+   t('For a quick retelling, skim the whole scene. Reading just the first line would leave out the boat.','只想讲个大概，可以浏览全段。只读第一句，就会漏掉小船。')],
   [t('Reread “shattered” beside “stayed round.” The last line helps you decide what broke.','把“碎了”和“还是圆的”对着读。末句帮助我们判断碎的是什么。'),
-   t('For commentary, treat this as a work worth chewing. Read every line for links to the ending.','要做赏析，就把这段当作值得咀嚼的作品。逐句细读，找出它们与结尾的联系。')]
+   t('To explain “shattered,” read each line closely and see how it connects to the ending.','要解释“碎”字，就逐句细读，找出每一句和结尾的联系。')]
 ];
 const versions=[
   [t('Only one moon shattered.','只有一个月亮碎了。'),t('Remove “only”','拿掉“只有”'),
-   t('“Only” spotlights a contrast. The retelling still centers on the boat and the reflection.','“只有”突出了对比。讲故事时，重点仍是船过月影碎。'),
+   t('“Only” stresses that just one moon breaks. For a retelling, it’s enough to say that the reflection breaks as the boat passes.','“只有”强调碎的是其中一个月亮。复述时，说清小舟经过时倒影碎了就够了。'),
    t('“Only” rules out both moons breaking together. The last line names the one that survived.','“只有”排除了两个月亮一起碎的可能。末句点明了哪一个还圆着。')],
   [t('One moon shattered.','一个月亮碎了。'),t('Restore “only”','放回“只有”'),
-   t('The boat still passes and a moon still breaks. The main event survives the edit.','小舟照样划过，月亮照样碎了。主要情节还在。'),
-   t('The contrast is quieter now. The last line still makes it clear that one moon stayed whole.','第三句的对比弱了。末句仍然点明，山头的月亮还圆着。')]
+   t('With “only” removed, the same main event happens. The reflection breaks as the boat passes.','删去“只有”后，主要情节没变：小舟经过时，水中的倒影碎了。'),
+   t('Without “only,” line three puts less emphasis on “one.” The last line still makes it clear that one moon stayed whole.','去掉“只有”后，第三句少了对“一个”的强调。末句仍然点明，山头的月亮还圆着。')]
 ];
 let pass=0,cut=0;
 function revise(){
@@ -299,7 +299,7 @@ const quiz=[
     t('Grasping the meaning makes him forget to eat.','每有会意，便欣然忘食。'),
     t('He likes to read.','好读书。'),
     t('He does not insist on every detail.','不求甚解。'),
-    t('Liking books tells us his habit. His joy at a moment of insight shows what he values.','爱读书说的是习惯。会意时高兴得忘了吃饭，更能看出他珍视什么。')),
+    t('Mr. Five Willows is so happy when he understands what he reads that he forgets to eat. That shows how much understanding matters to him.','读懂了就高兴得忘了吃饭，可见五柳先生很在意读懂书中的意思。')),
   question(t('Why can one helpful pause in reading challenge “always bad”?','暂时放过疑难反而有用，为什么能反驳“总是不好”？'),
     t('A single exception breaks a rule that allows none.','“总是”容不下任何例外。'),
     t('A famous person settles every dispute.','名人的做法可以决定一切。'),

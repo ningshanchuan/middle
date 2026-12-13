@@ -26,7 +26,7 @@ const nuances=[
   t('The saying names no feeling. Both readers infer one from a clue. Neither can know exactly what Confucius felt.','九个字没有点明感情。两位读者都从字里作了推断，谁也无法确定孔子当时的心情。'),
   t('The water now has force. Its motion could still suggest either passing time or steady effort.','水势写得更明白了。读者仍可想到时光流逝，也可想到坚持不懈。'),
   t('“Never to return” suggests loss. The speech still leaves the feeling unnamed.','“绝不回头”偏向惋惜，话里还没有直接说出心情。'),
-  t('Grief now has direct support. Determination could coexist with grief, but cannot explain the ache on its own.','有了“惨伤”，悲痛就有了明证。振作可以和伤心并存，却很难单独解释这份痛。')
+  t('The speaker now says he feels grief. A reader can still hear determination, but that reading also has to account for the grief.','“惨伤”直接说出了悲痛。读者还可以想到振作，但也要解释为什么说话人感到悲痛。')
 ];
 const pause=t('Pause','暂停'),resume=t('Play','播放'),move=t('Move river','让河水流动');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -94,7 +94,7 @@ const criteria=[
   {word:'美感',translation:t('A sense of beauty','画面留下的印象有多深'),
    title:t('Follow the eye and the feeling','顺着视线体会美感'),
    views:[t('Trace the wake toward the bend. The little boats beyond it might make this feel like a busy route.','沿着水痕看向河湾。远处还有船，也许让你觉得这里常有人来往。'),
-     t('Try the dotted route in each full view. Notice where your eyes pause as the distant boats disappear.','沿虚线看，再分别看两幅全景。远船消失时，留意自己的目光停在哪里。'),
+     t('Follow the dotted line in each full view. Where does your gaze stop when the distant boats are gone?','沿虚线看，再分别看两幅全景。远船消失时，留意自己的目光停在哪里。'),
      t('One boat crosses a wide space. With no other boats in sight, I feel the quiet more strongly.','大片留白里只有一条船。看不见别的船，我更能感到江面的静。')],
    why:t('This is a reader’s judgment. Someone else might remember the mist in the photo more vividly.','这是一种欣赏感受。也有人对照片里的雾印象更深。')}
 ];
@@ -103,7 +103,7 @@ const washAlt=t('An ink-style study of the same view, with one dark boat and pal
 let lens=0, ratio=50, previousView='', unavailable=false;
 const alternative=[
   t('Compare the two descriptions. Only the photograph shows window frames.','对照两段描述。只有照片中能看见窗框。'),
-  t('Imagine the near boat alone. The empty water might feel quiet or lonely.','想象近处只剩一条船。大片江面可能让人感到安静，也可能让人感到孤单。')
+  t('With only the near boat in view, the open water might feel quiet or lonely.','想象近处只剩一条船。大片江面可能让人感到安静，也可能让人感到孤单。')
 ];
 function view(){
   $('wipe').style.setProperty('--pct',ratio+'%');
@@ -251,7 +251,7 @@ const quiz=[
    t('Both painters and writers select what to show. The picture comparison prepares us for the two speeches.','两种创作都要取舍。相片和图画的比较，为两种说法的比较作铺垫。')),
  question(t('Which revision explains how a detail sparks the reader’s imagination?','哪项修改说明了细节怎样引发联想？'),
    [t('Cut the swing because fewer words always work better.','删掉秋千，因为字越少越好。'),t('Keep every word because longer scenes are more accurate.','全都保留，因为越长越准确。'),t('Keep “still moved” because it suggests someone just left.','保留“还在荡”，让人想到有人刚走。')],2,
-   t('The word “still” links two moments. Adding a small detail can open up a whole story.','“还”把两个时刻连起来。一个小细节就能让人想出一段故事。'))
+   t('“Still” tells us the swing was already moving. That detail suggests someone may have been on it a moment ago.','“还”说明秋千先前就在荡，让人想到刚才可能有人坐过。'))
 ];
 const standard=t('Chinese Language Arts · Grade 9, Volume 2, Unit 4 · Georgia 7.T.T.3','统编语文九年级下册第四单元 · 佐治亚州 7.T.T.3');
 const rows=list=>list.flatMap(x=>[[x.en,'en'],[x.zh,'zh']]);

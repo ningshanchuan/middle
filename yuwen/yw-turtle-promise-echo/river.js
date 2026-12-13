@@ -37,7 +37,7 @@ const pins=[
  start:T('“When can I shed my shell? Can I take human form?”','“我何时能脱去原来的壳，变成人呢？”'),
  then:T('99 · The turtle asks again','第九十九回 · 老鼋追问'),echo:Z('还有多少年寿，果曾问否？'),
  end:T('“How many years do I have left? Did you really ask?”','“我还能活多少年，你到底问过没有？”'),
- clue:T('He wants the monk to ask the Buddha. Keep an eye on the shell.','他盼唐僧代问佛祖。先记住这个“壳”字。'),
+ clue:T('He wants the monk to ask the Buddha. Look for the word “shell.”','他盼唐僧代问佛祖。先记住这个“壳”字。'),
  why:T('The favor returns. The words change from taking human form to years left to live.','还是那件托付。去时说的是脱壳成人，归来却问起了余下的寿命。')
  },
  {
@@ -46,8 +46,8 @@ const pins=[
  start:T('“I’ll ask. I’ll ask.”','“我替你问，我替你问。”'),
  then:T('99 · The monk falls silent','第九十九回 · 唐僧沉默'),echo:Z('沉吟半晌，不曾答应。'),
  end:T('He hesitates a long while. No answer.','他迟疑了好一会儿，没有应声。'),
- clue:T('He promises to ask the Buddha. Follow the two quick replies across the fold.','他答应代老鼋问佛祖。把书页折起来，听听归来时他怎么答。'),
- why:T('Two quick replies become a long pause. The old turtle has waited years for this moment.','两声爽快的答应，变成好一阵沉默。老鼋为了这一刻，已经等了好几年。')
+ clue:T('He promises to ask the Buddha for the turtle. Fold the pages to see how he responds on the return trip.','唐僧答应代老鼋问佛祖。折起书页，看看归来时他怎样回应。'),
+ why:T('The monk answers twice without hesitation on the way west. On the return trip, the turtle has waited years and gets no answer.','去时唐僧不假思索地答了两声。归来时老鼋已经等了好几年，还是没等到回答。')
  }
 ];
 const routes=[T('49 · Westbound','第 49 回 · 向西'),T('99 · Homebound','第 99 回 · 向东')];
@@ -58,9 +58,9 @@ const cues=[
 ];
 const jump=T('Fold to 99','折到第 99 回'),back=T('Back to 49','翻回第 49 回'),
  pause=T('Pause','暂停'),play=T('Play','播放'),again=T('Replay','重播'),
- toEast=T('Bring chapters 49 and 99 together. Follow the turtle homeward.','合拢两回书页，跟着老鼋向东游。'),
- toWest=T('Unfold the river. Return to the first crossing.','展开通天河，回看第一次渡河。'),
- revisit=T('After the silence, the repeated promise sounds painfully quick. He promised only to ask.','听过那阵沉默，再读这两声，才觉得答应得真快。他许下的是代问。');
+ toEast=T('Switch from the westbound crossing in chapter 49 to the eastbound crossing in chapter 99.','从第四十九回向西渡河切换到第九十九回向东渡河。'),
+ toWest=T('Return to the first crossing in chapter 49.','回到第四十九回第一次渡河的场景。'),
+ revisit=T('Reread the two quick replies in chapter 49. He promised only to ask.','重读第四十九回唐僧连答的两声。他答应的是代问。');
 let choice=2,fold=0,playing=false,raf=0,seenReturn=false;
 const saved=new Set();
 function showPair(){
@@ -178,8 +178,8 @@ const gloss49=T('“Master, please ask the Buddha for me in the west. When can I
 const gloss99=T('“Master, years ago I begged you to ask the Buddha in the west about my fate. How many years do I have left? Did you ask?”','“老师父，当年我求你见了佛祖，替我问问将来的归宿。我还剩多少年寿命？你真问了吗？”');
 const lenses=[
  [T('What changes','变的是问法'),T('本壳 means his own shell. 归着 means how things will turn out for him. The next words ask about his remaining years. The text gives no reason for the change.','“本壳”是原来的壳。“归着”指往后的归宿。后面紧接着问还能活多少年。两处说法有别，书里没明说为什么。'),'几时得脱本壳，可得一个人身','归着之事，还有多少年寿'],
- [T('What holds the scenes together','没变的是代问这件事'),T('In both lines, 与我 means “for me.” The turtle needs someone to speak for him. 向年 looks back to an earlier year. 央 means to beg.','两处“与我”都当“替我”讲。老鼋都要请人替自己开口。“向年”指往年，“央”就是恳求。'),'与我问佛祖一声','与我问声'],
- [T('A promise and a pause','两声“我问”，一阵沉默'),T('响允 makes the first reply sound confident. 半晌 stretches the second moment. The monk can promise to ask. He can’t promise the turtle a human body.','“响允”让人听出干脆。“半晌”把等待拉长了。唐僧能答应替老鼋问，不能保证他一定能变成人。'),'我问，我问','沉吟半晌，不曾答应']
+ [T('What the turtle asks the monk to do','老鼋两次怎样托唐僧代问'),T('In both lines, 与我 means “for me.” The turtle needs someone to speak for him. 向年 looks back to an earlier year. 央 means to beg.','两处“与我”都当“替我”讲。老鼋都要请人替自己开口。“向年”指往年，“央”就是恳求。'),'与我问佛祖一声','与我问声'],
+ [T('How the monk responds each time','唐僧两次怎样回答'),T('响允 makes the first reply sound confident. 半晌 stretches the second moment. The monk can promise to ask. He can’t promise the turtle a human body.','“响允”让人听出干脆。“半晌”把等待拉长了。唐僧能答应替老鼋问，不能保证他一定能变成人。'),'我问，我问','沉吟半晌，不曾答应']
 ];
 const meanings=[
  [T('When can I shed my shell and take human form?','何时能脱壳成人？'),T('My fate and how many years I have left','将来的归宿，还能活多少年')],
@@ -239,7 +239,7 @@ const changes=[
 ];
 const models=[
  T('If I read only the return, I’d think the first question was about lifespan too.','只读归途，我会以为老鼋当初问的也是寿命。'),
- T('Turning back lets me hear two quick promises inside that long silence.','翻回去看，那阵沉默里仿佛还响着两声“我问”。'),
+ T('Rereading chapter 49 reminds me how quickly the monk said “I’ll ask” twice. In chapter 99 he gives no answer.','重读第四十九回，我发现唐僧很快就连说了两声“我问”。第九十九回他没有应声。'),
  T('I reread how steadily the turtle swam. Now I see why I expected another safe landing.','翻回去才发现，老鼋头一回走得那么稳。难怪我以为这回也能平安上岸。')
 ];
 let same=2,diff=0,zoom=0;
@@ -305,8 +305,8 @@ const quiz=[
  T('The monk thought only of the books and dared not lie.','唐僧只顾取经，又不敢说谎。'),T('The turtle heard the Buddha’s answer.','老鼋听到了佛祖的答复。'),T('The monk planned to ignore the turtle.','唐僧早就打算不理老鼋。'),
  T('The narrator explains both the missed errand and the silence. There is no evidence of a plan.','叙述者既解释为何漏问，也解释为何沉默。文中没说唐僧早有打算。')],
  [T('Why reread the quick promise after the books get wet?','读到经书落水，为什么值得回看那两声“我问”？'),
- T('The plunge gives the earlier promise new weight.','落水让先前的承诺显出分量。'),T('It proves the turtle planned both rides together.','这能证明老鼋早已安排好两次渡河。'),T('It gives us the exact length of the journey.','这能算出旅程的确切天数。'),
- T('A small favor sets up a consequence many chapters later. That is how a planted clue works.','一件小小的托付，隔了许多回才引出后果。这就是伏笔的作用。')],
+ T('The fall into the river shows what happened after the monk broke his promise.','落水是唐僧没有履行承诺的后果。'),T('It proves the turtle planned both rides together.','这能证明老鼋早已安排好两次渡河。'),T('It gives us the exact length of the journey.','这能算出旅程的确切天数。'),
+ T('The promise in chapter 49 foreshadows the trouble at the river in chapter 99.','第四十九回唐僧答应代问，为第九十九回师徒落水埋下伏笔。')],
  [T('A writer wants a similar echo. Which pair of details would work best?','想在故事里写出相似的照应，哪组细节最合适？'),
  T('A scout promises to pack a map. At a fork she opens an empty pocket.','队员答应带地图。到了岔路口，她翻出空空的口袋。'),T('A scout packs a map. Her friend notices a cloud.','队员收好地图。同行的人看到一朵云。'),T('A scout finds a fork. The story lists three trees.','队员看见岔路。故事接着列了三种树。'),
  T('The empty pocket makes us remember the promise just when the map matters.','正需要地图时，空口袋让人想起先前的承诺。')]

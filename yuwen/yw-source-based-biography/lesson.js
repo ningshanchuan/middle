@@ -50,10 +50,10 @@
   const copy = {
     drag: T('Drag record', '拖动材料卡'),
     empty: T('Place here', '放在这里'),
-    ready: T('Pick a record and follow its date.', '选一份材料，看看它的日期。'),
+    ready: T('Pick a record and check its date.', '选一份材料，看看它的日期。'),
     compare: T('Compare the dates on the cards with the dates on the timeline. You can move any card.', '对照卡片和时间轴上的日期。每张卡都可以再移动。'),
     newSlot: T('Keep going with another record, or move this one to a different year.', '可以再放一张材料卡，也可以移动这张卡。'),
-    complete: T('★ Timeline complete. The 1846 vote marks the start of Henry’s new role.', '★ 时间轴拼好了。1846年的选举是亨利担任新职的起点。'),
+    complete: T('The records are in order. Henry began his new role after the 1846 vote.', '时间轴排对了。亨利在1846年当选后开始担任新职。'),
     order: T('Story order', '讲述顺序'),
     voice: T('Read-aloud voice', '朗读声音'),
     pause: T('Pause preview', '暂停展览'),
@@ -68,11 +68,11 @@
     },
     notebook: {
       number: T('A faint spark', '一丝火花'),
-      caption: T('In 1834, Henry’s notebook captured a tiny spark seen in one of his experiments.', '1834年，亨利把实验中看到的一丝火花记在笔记里。')
+      caption: T('In 1834, Henry wrote in his notebook that he saw a faint spark in one of his experiments.', '1834年，亨利把实验中看到的一丝火花记在笔记里。')
     },
     election: {
       number: T('7 of 12', '十二票中的七票'),
-      caption: T('In 1846, seven votes gave the experimenter a new job leading the Smithsonian.', '1846年，这七票让做实验的亨利当选为史密森学会的首任秘书。')
+      caption: T('In 1846, Henry won seven votes and became the Smithsonian’s first Secretary.', '1846年，亨利获得七票，当选史密森学会首任秘书。')
     }
   };
 
@@ -88,7 +88,7 @@
       programme: T('Henry went from demonstrating his own work to helping researchers share their findings in print.', '亨利曾亲自演示实验成果。后来，他又设法让研究者通过出版物分享各自的发现。')
     },
     notebook: {
-      election: T('A scientist who had documented his own experiments now led a scientific institution.', '这位曾埋头记录实验的科学家，如今开始领导一个科学机构。'),
+      election: T('Henry had kept records of his own experiments. He now led a scientific institution.', '亨利曾记录自己的实验。后来他开始领导一个科学机构。'),
       programme: T('Years after recording his own experiments, he planned how to share the work of many scientists.', '多年前，他记录自己的实验。后来，他开始筹划怎样发表更多科学家的研究成果。')
     }
   };
@@ -142,7 +142,7 @@
       q: T('Which sentence gives readers the clearest way to check a detail?', '哪一句最方便读者核实细节？'),
       options: [T('Henry got seven votes, as most people know.', '大家都知道亨利得了七票。'), T('Some old records say Henry won narrowly.', '有些旧档案说亨利险胜。'), T('A website says Henry got enough votes.', '有个网站说亨利得到了足够的票。'), T('The Smithsonian board minutes for December 3, 1846, record a majority for Henry.', '史密森学会理事会1846年12月3日的会议记录写明，亨利获得过半数票。')],
       answer: 3,
-      explain: T('Naming the board, the kind of record, and the date gives readers a trail to follow.', '写清理事会、材料类型和日期，读者就能顺着这些线索查找原件。')
+      explain: T('Naming the board, the record type, and the date helps readers find the original.', '写清理事会、材料类型和日期，读者就能查找原件。')
     },
     {
       q: T('The minutes record who won the vote. Which sentence makes an inference?', '会议记录写明了谁当选。哪一句作出了推断？'),

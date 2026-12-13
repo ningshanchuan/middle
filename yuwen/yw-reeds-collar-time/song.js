@@ -5,7 +5,7 @@ const flat=s=>s.trim().replace(/\s+/g,' ');
 const B=(en,zh)=>{clips.push([flat(en),'en'],[flat(zh),'zh']);return {en,zh}};
 const put=(id,p)=>$(id).textContent=L(p);
 const press=(b,on)=>b.setAttribute('aria-pressed',String(on));
-const pageTitle=B('Two Ways to Stretch a Moment in the Book of Songs','《蒹葭》和《子衿》怎样把等待写长');
+const pageTitle=B('How Reeds and Your Blue Collar Describe Waiting','《蒹葭》和《子衿》怎样写等待');
 const names=[B('Reeds · Qin','秦风 · 蒹葭'),B('Your Blue Collar · Zheng','郑风 · 子衿')];
 const styles=['蒹葭','子衿'].map(work=>({style:'verse',work}));
 document.querySelectorAll('[data-zh]').forEach(el=>B(el.textContent.trim(),el.dataset.zh));
@@ -47,7 +47,7 @@ const intro=[
  B('The speaker remembers a collar, then a sash. Tap a line to hear the Chinese.','先想起衣领，再想起佩带。点一句，听一句。')
 ];
 const trans=[
- B('“I follow” returns six times, echoing the search. Singular “they” leaves the identity of 伊人 open. The two words for small islands need not mean two separate places.','英译把“我追寻”重复六次，让脚步声也跟着回来。英译用单数的 they 指“伊人”，没有点明性别。“坻”和“沚”未必是两座不同的小洲。'),
+ B('The translation repeats “I follow” six times to show the speaker searching again and again. Singular “they” leaves the identity of 伊人 open. The two words for small islands need not mean two separate places.','英译把“我追寻”重复六次，写出诗中人反复寻找。英译用单数的 they 指“伊人”，没有点明性别。“坻”和“沚”未必是两座不同的小洲。'),
  B('“Blue, blue” and “long, long” echo the doubled words. Read the Chinese for the four 兮 sounds that English loses.','英译也把“青”和“悠”叠着说。末章四个“兮”很难一一译出。回到原诗，听一听这些拖长的尾音。')
 ];
 const notes=[
@@ -133,16 +133,16 @@ const columns=[
  [
  [B('Path','道路'),2,1,3,
   [B('Long · the distance wears you out.','长 · 路途漫长。'),B('Steep · every step is a climb.','跻 · 路高而陡，步步都费力。'),B('Winding · the path bends to the right.','右 · 路向右迂曲，要绕着走。')],
-  B('“The path is rough and…” stays. Each new ending puts another obstacle underfoot.','“道阻且”没变。只换末字，脚下就多了一种难处。')],
+  B('“The path is rough and…” stays. Each stanza ends the phrase with a different word to describe the path.','“道阻且”没变。每章换一个末字，说明路为什么难走。')],
  [B('Glimpse','身影'),3,1,4,
   [B('In midstream.','央 · 水的中央。'),B('On a little shoal.','坻 · 水中小洲。'),B('On a little islet.','沚 · 水中小块陆地。')],
   B('宛 means “seems.” The place changes in words. A meeting remains out of reach.','“宛”是仿佛。地点的说法变了，诗里仍没写两人相见。')],
  [B('Reeds','芦苇'),0,0,2,
   [B('Thick and green.','苍苍 · 茂盛青翠。'),B('Growing thickly.','萋萋 · 茂盛。'),B('Lush and bright.','采采 · 茂盛鲜明。')],
-  B('Each doubled word fills the same two beats. The reeds greet us all over again.','每组叠词都占两个字的位置。又见芦苇，寻找又从头开始。')],
+  B('Each doubled word fills two beats. All three stanzas describe the reeds before returning to the search.','每组叠词都占两个字的位置。三章都先写芦苇，再写寻找。')],
  [B('Dew','白露'),0,1,2,
   [B('Turned to frost.','为霜 · 凝成霜。'),B('Yet to dry.','未晞 · 还没干。'),B('Still clinging.','未已 · 还没干尽。')],
-  B('The last two phrases both leave the reeds wet. They give no exact hour.','后两种说法都写露水未干。看得见清晨的湿意，读不出几点几分。')],
+  B('The last two phrases both say the dew has yet to dry. The lines give no exact time.','后两种说法都写露水未干。诗句没说具体时刻。')],
  [B('Bank','水岸'),1,1,2,
   [B('Across the water.','一方 · 另一边。'),B('At the grassy bank.','之湄 · 水草相接的岸边。'),B('By the water’s edge.','之涘 · 水边。')],
   B('A more vivid bank makes the person easier to picture. We still cannot name them.','岸边写得具体了，那个人也仿佛看得更清。可诗里没说“伊人”是谁。')]
@@ -159,7 +159,7 @@ const columns=[
  ]];
 const descriptions=[
  B('The rows line up matching phrases from each stanza. The sketch illustrates the word. Distances and slopes are imagined.','三行对齐各章同一位置。小图示意词义，长短和坡度都是想象。'),
- B('Only two stanzas share this frame. At the same place in stanza 3 a new line steps in.','只有前两章共用这套句式。第三章相同位置已经换了句子。')
+ B('The first two stanzas share this pattern. Stanza 3 uses a different line in the same spot.','只有前两章共用这套句式。第三章相同位置已经换了句子。')
 ];
 let work=0,col=0,pick=0,only=false;
 function group(w,c,i){
@@ -284,7 +284,7 @@ const beatNotes=[
  B('The last 兮 · one day feels like three months. The questions have given way to a cry.','最后一声“兮”。一天好像三个月，反复的问句变成了感叹。')
 ];
 const coming=B('Stanza 3 is next after both calls.','读完这两问就接第三章。');
-const ready=B('Loop the two calls. Add stanza 3 to hear the pattern break.','让两问循环，再接入末章，听反问怎样变成脚步。');
+const ready=B('Loop the questions from the first two stanzas. Add stanza 3 and listen for the change in pattern.','循环播放前两章的问句，再接入末章，听听句式有什么变化。');
 const firstEcho=B('“Even if I don’t go…” returns twice.','两次开口，都是“纵我不往”。');
 const audioToggle=[B('Chinese voice off','声音已关'),B('Chinese voice on','声音已开')];
 let current=-1,mode='idle',pending=false,voice=true,seq=0;
@@ -471,7 +471,7 @@ const models=[
 ];
 const sampleNotes=[
  B('“I watch” returns. The bus leaves, but the speaker stays put.','“我看”又出现了。车一进一出，等车的人却没动。'),
- B('The only answer is a bus going by. Try ending on a sound or a movement.','回答问句的，只有驶过的末班车。试试用一种声音或一个动作收尾。')
+ B('After the question, the last bus goes by. Try ending on a sound or a movement.','问完后，只写末班车开过去了。试试用一种声音或一个动作收尾。')
 ];
 let sample=0;
 function showSample(i){

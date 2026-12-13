@@ -18,8 +18,8 @@ const poems={
     ],
     start:[{gap:1,ms:600,bold:[2,5]},{gap:0,ms:600,bold:[2,5]}],
     after:[
-      ['The pause follows “bloom.” The swallows can glide straight into their murmur.','停在“花开”后，花和燕分开了。“燕”能顺势连到下一行的“在梁间呢喃”。'],
-      ['The pause follows “swallows.” Their sound waits on the next line.','停在行尾的“燕”后。听者要等一等，才能听到下一行的“呢喃”。']
+      ['The pause follows “bloom.” This lets you read “swallows” together with “murmuring among the rafters.”','停在“花开”后，花和燕分开了。“燕”能顺势连到下一行的“在梁间呢喃”。'],
+      ['The pause follows “swallows.” You wait until the next line to hear “murmuring.”','停在行尾的“燕”后。听者要等一等，才能听到下一行的“呢喃”。']
     ],
     effects:[
       ['“You are” draws someone close.','“你是”像在轻声呼唤。'],['The trees appear one by one.','一树接一树，花像是开不完。'],['“Bloom” puts the flowers in motion.','“花开”让人留意花绽开的动作。'],
@@ -38,8 +38,8 @@ const poems={
     ],
     start:[{gap:1,ms:500,bold:[2,10]},{gap:1,ms:500,bold:[0,7]}],
     after:[
-      ['After “spring wind,” we wait to hear what the breeze does.','“春风”后停一停，像在等风吹来。下一行才说它怎样拂过草地。'],
-      ['After “grass,” the pause sets up the return of “I see.”','“青草”后有逗号。停一下，第二个“我看”就有了新的起点。']
+      ['After “spring wind,” we wait to hear what the wind does. The next line tells how it brushes the grass.','“春风”后停一停，下一行才说风怎样拂过草地。'],
+      ['A comma follows “grass.” Pausing there separates it from the second “I see.”','“青草”后有逗号。在这里停一下，就和第二个“我看”分开了。']
     ],
     effects:[
       ['The speaker catches our attention.','第一个“我看”把人带进画面。'],null,['Feel the wind arrive.','“春风”让人留意风的到来。'],null,['The breeze feels like a hand.','“揉过”让风像一只轻柔的手。'],null,['The grass fills the picture.','“青草”把视线拉到地面。'],
@@ -47,7 +47,7 @@ const poems={
     ]
   }
 };
-const repeated=['Two strong “I see” openings give the wind and grass a shared beat.','两次重读“我看”，风和草的画面就有了呼应的节拍。'];
+const repeated=['Stressing both uses of “I see” makes the beginnings of lines 1 and 3 sound alike.','两次重读“我看”，能听出第 1、3 行的开头相同。'];
 const edits={
   copy:['A now matches B. Try changing one detail in B.','已把 B 复制到 A。试着只改 B 的一处。'],
   reset:['Both original readings are back. Your note stays here.','已恢复两版示范。手记仍保留在本页。'],
@@ -297,7 +297,7 @@ function reveal(value){
   for(const id of ['editor','proof','guide'])el(id).hidden=value;
   el('listenGuide').hidden=!value;
   for(const id of ['blind','listener'])el(id).textContent=value?say('Reveal scores','揭开朗诵谱'):say('Listener view','听者模式');
-  el('invite').textContent=value?say('Listen to A and B without the marks. Write down what stayed with you.','不看标记，听听 A 和 B。记下你听完还记得的画面。'):say(el('invite').dataset.en||el('invite').textContent,el('invite').dataset.zh);
+  el('invite').textContent=value?say('Listen to A and B without the marks. Write down a scene you pictured.','不看标记，听听 A 和 B。记下一个你想到的画面。'):say(el('invite').dataset.en||el('invite').textContent,el('invite').dataset.zh);
   marks();paint();
 }
 function update(fn,save=true,message=''){
@@ -491,7 +491,7 @@ Lab.readAll(()=>{
   [
     ['Pause','暂停'],['Resume','继续'],['Start','开始'],['Sound on','开启声音'],['Mute','静音'],
     ['Listener view','听者模式'],['Reveal scores','揭开朗诵谱'],
-    ['Listen to A and B without the marks. Write down what stayed with you.','不看标记，听听 A 和 B。记下你听完还记得的画面。'],
+    ['Listen to A and B without the marks. Write down a scene you pictured.','不看标记，听听 A 和 B。记下一个你想到的画面。'],
     ['Show the printed break','看原诗分行'],['Read across the break','连起来读'],
     ['Remove the stress marks','去掉重音标记'],['Mark both openings','标出两个“我看”'],
     ['Xiaoxiao','晓晓'],['Yunxi','云希'],['Stress','重读'],['After','停顿位置'],
@@ -511,7 +511,7 @@ Lab.ready(()=>{
 let initial=true;
 Lab.onLang(()=>{
   cancelGestures();
-  if(!Lab.topic)document.title=say('What the Listener Hears','《我看》和《你是人间的四月天》朗诵听评')+' · '+Lab.L(Lab.UI.home);
+  if(!Lab.topic)document.title=say('Pauses and Stress in Poetry Readings','《我看》和《你是人间的四月天》朗诵听评')+' · '+Lab.L(Lab.UI.home);
   const autoplay=initial&&!reduced.matches, resume=running||pending;
   initial=false;
   stop();text();studies();draw();reveal(blind);

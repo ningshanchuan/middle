@@ -22,7 +22,7 @@ const tag = (parent,type,cls) => {
   return el;
 };
 const standards = B('Chinese Language Arts · Grade 7, Volume 1, Unit 4 · Georgia 7.T.T.3','统编语文七年级上册第四单元 · 佐治亚州 7.T.T.3');
-const title = B('The Logic of a Short Letter','《诫子书》里四个“无以”');
+const title = B('Four Uses of 无以 in Zhuge Liang’s Letter','《诫子书》里四个“无以”');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
 // The trace always starts at the goal. Lifting the negatives never changes that direction.
@@ -173,7 +173,7 @@ const textRows=[
  B('淡泊 (dàn bó) means caring little for fame or wealth. 明 means to make clear. 致 means to reach.','淡泊（dàn bó）指不追求名利。明指明确、坚定。致指达到。')],
  ['夫/学须静也，才/须学也，','fú xué xū jìng yě cái xū xué yě',
  B('Learning requires stillness. Talent requires study.','学习需要专心。增长才干需要学习。'),
- B('须 means “must have.” Notice 学 move from what needs support to what provides it.','须是“必须有”。前一句说学习需要什么，后一句说才干离不开学习。')],
+ B('须 means “must have.” The first clause says learning takes focus. The second says building skills takes study.','须是“必须有”。前一句说学习要专心，后一句说增长才干得靠学习。')],
  ['非学/无以广才，非志/无以成学。','fēi xué wú yǐ guǎng cái fēi zhì wú yǐ chéng xué',
  B('Without study, there is no way to build ability. Without purpose, there is no way to succeed in learning.','不学习就无法增长才干。不立志就无法学有所成。'),
  B('广 works as a verb meaning “increase.” 志 here means a settled aim. The original names no learner. “Without study” keeps that general meaning.','广在这里是动词，意思是增长。志是志向。原句没有指明某个学习的人，翻译时也可以省去主语。')],
@@ -182,10 +182,10 @@ const textRows=[
  B('淫 means giving in to impulses. 慢 means neglect here. 险 means frivolous. 躁 contrasts with 静. 治 means to cultivate.','淫是放纵，慢是懈怠。险是轻薄，躁是浮躁，与“静”相对。治是修养。')],
  ['年/与时驰，意/与日去，','nián yǔ shí chí yì yǔ rì qù',
  B('The years race by. Resolve fades with each passing day.','年华随时光飞逝，意志也随岁月消磨。'),
- B('驰 means to speed away. 年 pairs with 意. The matching rhythms join outward time and inward change.','驰是疾行。年与意相对，写年华和意志怎样一起流逝。')],
+ B('驰 means to speed away. The clauses use the same pattern. One describes time passing, and the other describes resolve fading.','驰是疾行。两句句式相同，一句说年华飞逝，一句说意志消磨。')],
  ['遂/成枯落，多/不接世，','suì chéng kū luò duō bù jiē shì',
  B('Then a person withers like fallen leaves, often contributing little to the world.','于是人像草木一样衰残零落，大多不能为社会作贡献。'),
- B('遂 means “then.” 枯落 borrows an image from plants. 多 means “often” and leaves room for exceptions.','遂是“于是”。枯落借草木凋零比喻年老志衰。多是“大多”，给例外留了余地。')],
+ B('遂 means “then.” 枯落 borrows an image from plants. 多 means “often.”','遂是“于是”。枯落借草木凋零比喻年老志衰。多是“大多”。')],
  ['悲守/穷庐，将复/何及！','bēi shǒu qióng lú jiāng fù hé jí',
  B('Left grieving in a humble home, how could anyone make up for lost time then!','到那时，只能悲伤地守着陋室，又怎么来得及呢！'),
  B('穷庐 is a humble house. 复 means “again” or “still.” 何及 implies that the chance has passed.','穷庐指简陋的屋子。复是“又”。何及是“怎么来得及”，暗含机会已经错过。')]
@@ -325,7 +325,7 @@ const bridges=[
  B('Both warnings are back. The repeated “cannot” connects daily habits to the final fear of wasted years.','两句都放回了。两个“不能”点出坏习惯的后果。日复一日，便有了结尾对虚度年华的担忧。')
 ];
 const tempos=[
- B('A longer pause lets the image of the house linger. The question can sound sorrowful.','在“穷庐”后多停一会儿。陋室的画面留在眼前，反问中能听出惋惜。'),
+ B('A longer pause after 穷庐 can make the question sound more regretful.','在“穷庐”后多停一会儿，后面的反问就容易读出惋惜。'),
  B('A quick turn into the question can sound urgent. Try both readings with the same punctuation.','“穷庐”后紧接反问，听来更急切。标点相同，也能读出不同的语气。')
 ];
 let mask=0,rushed=false,timer=0,voiceId=0,sounding=false,preview;

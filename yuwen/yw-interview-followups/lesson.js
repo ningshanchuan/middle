@@ -11,7 +11,7 @@ const interviewClues = [
     neutral: {
       question: interviewPair('What did you see when you tried the switch?', '一按开关，您看见了什么？'),
       answer: interviewPair('The motor turned. One brass pin beside the hinge was jammed sideways.', '电机转了。铰链旁有一枚铜销歪着卡住了。'),
-      note: interviewPair('The question leaves the cause open. Lin describes a moving motor and a pin stuck at an angle.', '问题给原因留了余地。林乔说出了两处所见：电机在转，铜销歪着卡住了。'),
+      note: interviewPair('The question does not suggest a cause. Lin describes a moving motor and a pin stuck at an angle.', '问题没有预设故障原因。林乔说出了两处所见：电机在转，铜销歪着卡住了。'),
       quote: interviewPair('“One brass pin beside the hinge was jammed sideways,” said conservator Lin Qiao.', '修复师林乔说：「铰链旁有一枚铜销歪着卡住了。」'),
       paraphrase: interviewPair('Conservator Lin Qiao saw a brass pin wedged at an angle beside the model’s hinge.', '修复师林乔看到，模型的铰链旁有一枚铜销斜着卡住了。'),
       checked: interviewPair('Lin Qiao and the inspection note describe a jammed brass pin beside the model bridge’s hinge.', '林乔的回答和故障观察单都提到，模型桥铰链旁有一枚铜销卡住了。'),
@@ -29,7 +29,7 @@ const interviewClues = [
   },
   {
     phrase: interviewPair('We got it moving by noon.', '到中午前，我们让桥面动起来了。'),
-    gap: interviewPair('“By noon” gives an upper limit. A specific test time makes the claim easier to check.', '「中午前」只划出了大致范围。问清试运行的时刻，就容易核对了。'),
+    gap: interviewPair('“By noon” doesn’t tell us what time the deck lifted. Ask for the time so you can check the test log.', '「中午前」没有说桥面几点抬起。问清时刻，就可以查试运行记录。'),
     time: 20,
     neutral: {
       question: interviewPair('When did you first see the deck lift during testing?', '试运行时，您第一次看到桥面抬起来是几点？'),
@@ -111,13 +111,13 @@ const interviewCopy = {
   sceneName: interviewPair('Demonstration of a model bridge with a brass hinge pin', '铰链旁带铜销的模型桥演示'),
   voice: interviewPair('Read-aloud voice', '朗读声音'),
   carry: interviewPair('Send a reply to replace the sample note at the caption desk.', '点按按钮，可以用当前回答替换图注台里的示例。'),
-  sent: interviewPair('This reply is at the caption desk.', '这条回答已夹到图注台。'),
+  sent: interviewPair('This reply is at the caption desk.', '这条回答已送到图注台。'),
   sample: interviewPair('This is the sample reply from the opening interview.', '这是开场采访里的示例回答。'),
   rough: interviewPair('The crew fixed the bridge.', '维修人员修好了桥。'),
   firsthand: interviewPair('Firsthand account', '第一手材料'),
   hearsay: interviewPair('Secondhand report', '转述的消息'),
   firsthandHelp: interviewPair('Lin describes what she saw or did herself.', '林乔说的是自己的所见所做。'),
-  hearsayHelp: interviewPair('Keep the source visible. This report still needs a check.', '交代这条消息从哪儿来。它还需要核实。'),
+  hearsayHelp: interviewPair('Say who passed on the report. It still needs to be checked.', '交代这条消息从哪儿来。它还需要核实。'),
   recordEmpty: interviewPair('Choose a record to unfold it here.', '点按一份记录，在这里展开。'),
   awaiting: interviewPair('Attributed to the speaker. Open a repair record to check the detail.', '图注已注明说话人。打开一份维修记录，核对这条细节。'),
   match: interviewPair('Both sources support the detail in this caption.', '两份材料都支持图注里的这条细节。'),
@@ -161,7 +161,7 @@ const interviewQuiz = [
     options: [interviewPair('Someone told me the motor was hot.', '有人跟我说电机很热。'), interviewPair('There’s a rumor the motor stopped.', '有人传电机停转了。'),
       interviewPair('I imagine the motor was noisy.', '我猜电机的声音很响。'), interviewPair('I saw the deck lift during the test.', '试运行时，我看见桥面升起来了。')],
     answer: 3,
-    explain: interviewPair('The person reports what they saw. A rumor, someone else’s words, and a guess come from different sources.', '这句话说的是亲眼所见。传闻、别人说的话和自己的猜测，来源各不相同。')
+    explain: interviewPair('The speaker saw the bridge deck rise.', '说话人亲眼看见桥面升起来了。')
   },
   {
     q: interviewPair('Which record can corroborate Lin’s claim that the deck lifted at 11:50 a.m.?', '哪份记录能印证林乔所说的「桥面在上午11点50分升起」？'),

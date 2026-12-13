@@ -126,7 +126,7 @@ const persistence = [
   { keys:['分论点'], text:o('Persistence also helps us find a way through setbacks.', '坚持，还能让人在失败中找到出路。') },
   { keys:['事实论据'], text:o('Tu Youyou’s team revised its approach after setbacks. In 1971, sample No. 191 gave a strong result.', '屠呦呦团队在遇到挫折后改进方法。1971年，191号样品取得了关键进展。') },
   { keys:['对比'], text:o('Someone who studies in short bursts rarely makes steady progress.', '反过来看，学习如果“三天打鱼，两天晒网”，就很难稳步进步。') },
-  { keys:['结论'], text:o('Keep at it. Ordinary efforts can add up to achievements that matter.', '所以，做事要坚持。平凡的努力，终能积累成不平凡的成绩。') }
+  { keys:['结论'], text:o('Stick with a task over time. If you run into a setback, try adjusting your approach.', '所以，做一件事要坚持，遇到挫折时也可以试着改进方法。') }
 ];
 const partNotes = [
   o('The first sentence announces the idea that holds the whole essay together.', '第一句点明了统领全文的观点。'),
@@ -140,12 +140,12 @@ const choosing = [
   { keys:[], tag:o('Claim', '论点'), text:o('Choose books and reading approaches to suit your purpose.', '读书要有选择，读法也要合乎目的。') },
   { keys:['比喻'], text:o('Books are like food. A snack can satisfy a brief hunger. A full meal takes time to digest.', '书就像食物。点心可以解一时之饿，一顿正餐却要慢慢消化。') },
   { keys:['道理'], text:o('Francis Bacon wrote that some books can be sampled. A few deserve to be chewed and digested.', '培根在《论读书》中说，有些书只需浅尝，少数书则要细细咀嚼、消化。') },
-  { keys:['举例', '对比'], text:o('Imagine Xiaohua preparing a report on beetles. She skims a field guide, then reads Fabre’s account closely.', '设想小华要做甲虫报告。她先略读图鉴，再细读法布尔的《昆虫记》。') },
+  { keys:['举例', '对比'], text:o('Suppose Xiaohua is preparing a report on beetles. She skims a field guide, then reads Fabre’s account closely.', '设想小华要做甲虫报告。她先略读图鉴，再细读法布尔的《昆虫记》。') },
   { keys:['对比'], text:o('Skimming helps her locate the insect. Close reading helps her explain how it behaves.', '略读帮她找到这种昆虫。细读让她能解释它的行为。') },
   { keys:[], tag:o('Conclusion', '结论'), text:o('Pick the book and the reading approach that serve your goal.', '可见，选书和读法都要看目的。') }
 ];
 const hands = [
-  { def:o('Present a specific case.', '列出具体的事例。'), effect:o('A case makes the claim concrete. Here, Xiaohua chooses two books for two different jobs.', '事例让观点更具体。小华选两本书，分别完成两项任务。') },
+  { def:o('Present a specific case.', '列出具体的事例。'), effect:o('Xiaohua skims a field guide to find the beetle. She reads Fabre closely to learn its behavior. The two tasks call for different ways of reading.', '小华略读图鉴来找甲虫，细读《昆虫记》来了解它的习性。这个例子说明，两项任务各有合适的读法。') },
   { def:o('Use a principle, proverb or relevant quotation.', '借助原理、俗语或贴切的名言说理。'), effect:o('Bacon’s advice supports changing your reading depth to fit the book. The source can add authority.', '培根的名言支持根据书的内容调整读法。相关名言能增强说服力。') },
   { def:o('Set two cases or approaches side by side.', '把两种情况或做法放在一起比较。'), effect:o('Skimming and close reading do different jobs. The contrast makes that difference stand out.', '略读与细读各有用途。对比让这个差别更鲜明。') },
   { def:o('Use a familiar comparison to explain an idea.', '用熟悉的事物打比方来说明道理。'), effect:o('A meal takes time to digest. That image helps readers picture what it means to read a book closely.', '正餐需要慢慢消化。这样的比喻让“细读一本书”变得形象易懂。') }
@@ -249,7 +249,7 @@ const topics = [
     cards:[
       [o('Tu’s team changed its approach after weak early results.', '早期效果不佳，屠呦呦团队改进了方法。'), '举例', o('A change in approach was part of the breakthrough.', '改进方法推动了研究取得突破。')],
       [o('The Great Learning urges us to renew ourselves every day.', '《大学》写道：“苟日新，日日新，又日新。”'), '道理', o('The quotation offers a principle of repeated improvement.', '这句话强调要不断更新，不断进步。')],
-      [o('Imagine testing two paper bridges. The folded one holds more coins than the flat one.', '设想用硬币测试两座纸桥。折过的纸桥比平纸桥承住更多硬币。'), '对比', o('The imagined comparison shows how a design change could solve the same problem.', '这个设想把两种设计放在一起，说明改变结构可能提高承重。')],
+      [o('Suppose you test two paper bridges with coins. The folded one holds more coins than the flat one.', '设想用硬币测试两座纸桥。折过的纸桥比平纸桥承住更多硬币。'), '对比', o('The imagined comparison shows how a design change could solve the same problem.', '这个设想把两种设计放在一起，说明改变结构可能提高承重。')],
       [o('A bubble-tea shop opened downstairs.', '楼下开了一家奶茶店。'), null, o('The opening alone tells us nothing about solving a problem in a new way.', '新店开张本身不能说明哪种新办法解决了问题。')],
       [o('Copying others is always enough.', '只要照搬别人的办法就够了。'), null, o('This challenges the claim. It needs evidence of its own.', '这与本段观点相反，也需要自己的论据。')],
       [o('The word innovation sounds nice.', '“创新”这个词听起来很好听。'), null, o('A reaction to the word gives no evidence about a solution.', '对词语的感受不能证实办法有效。')]
@@ -362,7 +362,7 @@ const models = [
   {
     name:o('Two ways to read', '两种读法'),
     source:choosing[4].text,
-    fragments:[o('The paragraph argues by contrast.', '这一段运用了对比论证。'), o('It compares skimming to locate an insect with reading closely to explain its behavior.', '文中把略读查找昆虫与细读解释习性作对比。'), o('This shows why different reading goals call for different approaches.', '这鲜明地说明，读法要合乎不同的目的。')],
+    fragments:[o('The paragraph argues by contrast.', '这一段运用了对比论证。'), o('It compares skimming to locate an insect with reading closely to explain its behavior.', '文中把略读查找昆虫与细读解释习性作对比。'), o('The comparison shows why you choose how to read based on what you need to find out.', '这说明要按目的选择读法。')],
     why:[o('Name what the author does with the two approaches.', '说出作者怎样处理这两种读法。'), o('Include each approach and what it does.', '交代比较的双方，以及它们各有什么用途。'), o('Link the difference to the essay’s claim about choosing how to read.', '把这个差别和文章关于选择读法的论点连起来。')]
   }
 ];
@@ -573,14 +573,14 @@ thesisPractice();
 
 const ROUNDS = [
   { q:o('Shang Yang moving the log: which method, and what effect?', '“商鞅立木取信”的事例运用了什么论证方法？有什么作用？'),
-    ans:[['运用了举例论证', 'argument by example'], ['通过商鞅立木取信、取信于民的事例', 'through the story of Shang Yang keeping his word'], ['具体有力地证明了“诚信能赢得信任”的观点', 'proves “keeping promises builds trust” concretely and convincingly']],
-    bad:[['运用了道理论证', 'argument by reasoning'], ['说明商鞅的力气很大', 'shows Shang Yang was strong'], ['使文章的语言更加优美', 'makes the language prettier']], tip:o('Example: method + which example + “具体有力地证明了……”.', '举例论证：方法＋列举了什么事例＋具体有力地证明了……的观点。') },
+    ans:[['这段用了举例论证', 'The author uses an example'], ['写商鞅兑现了给搬木头的人的赏金', 'describing how Shang Yang paid the promised reward'], ['说明了“诚信能赢得信任”的观点', 'to support the claim “keeping promises builds trust”']],
+    bad:[['运用了道理论证', 'argument by reasoning'], ['说明商鞅的力气很大', 'shows Shang Yang was strong'], ['使文章的语言更加优美', 'makes the language prettier']], tip:o('For an example, name the method, describe what happened and explain which claim it supports.', '举例论证：指出方法，说清是哪件事，再解释它支持哪个观点。') },
   { q:o('What does quoting Confucius on trustworthiness do?', '引用孔子“人而无信，不知其可也”有什么作用？'),
     ans:[['运用了道理论证', 'argument by reasoning'], ['引用孔子的名言', 'quotes Confucius'], ['使论证更有权威性和说服力，证明了诚信的重要', 'adds authority and proves honesty matters']],
     bad:[['运用了比喻论证', 'argument by analogy'], ['说明孔子非常有名', 'shows Confucius is famous'], ['交代了事情发生的时间', 'tells when it happened']], tip:o('Reasoning: method + whose words + authority and persuasiveness.', '道理论证：方法＋引用了谁的话＋使论证更有权威性和说服力。') },
-  { q:o('“One chopstick snaps easily; a bundle won’t break” — method and effect?', '“一根筷子容易折，一把筷子难折断”运用了什么论证方法？有什么作用？'),
-    ans:[['运用了比喻论证', 'argument by analogy'], ['把团结合作比作一把筷子', 'compares teamwork to a bundle of chopsticks'], ['生动形象、通俗易懂地证明了“合作能让大家做成更多事”', 'helps readers picture the strength of teamwork']],
-    bad:[['运用了举例论证', 'argument by example'], ['说明筷子很容易折断', 'shows chopsticks break easily'], ['使论证更有权威性', 'adds authority']], tip:o('Analogy: method + X compared to Y + vivid, easy to understand.', '比喻论证：方法＋把……比作……＋生动形象、通俗易懂地证明了……') },
+  { q:o('What method does “One chopstick snaps easily; a bundle won’t break” use? What does it help explain?', '“一根筷子容易折，一把筷子难折断”运用了什么论证方法？有什么作用？'),
+    ans:[['这段用了比喻论证', 'The author uses an analogy'], ['把团结合作比作一把筷子', 'comparing teamwork to a bundle of chopsticks'], ['借成把的筷子不容易折断，说明“合作能让大家做成更多事”', 'to explain how working together can help people achieve more']],
+    bad:[['运用了举例论证', 'argument by example'], ['说明筷子很容易折断', 'shows chopsticks break easily'], ['使论证更有权威性', 'adds authority']], tip:o('For an analogy, name the method, state what is being compared and explain the idea the comparison makes clearer.', '比喻论证：指出方法，说清把什么比作什么，再解释这个比喻说明的道理。') },
   { q:o('A flat paper bridge and a folded one carry different loads. Explain the method and effect.', '平纸桥和折纸桥的承重不同。这用了什么方法？有什么作用？'),
     ans:[['运用了对比论证', 'this is an argument by contrast'], ['把平纸桥和折纸桥的承重放在一起比较', 'it compares how much the flat and folded bridges can carry'], ['突出说明改变设计可能解决承重问题', 'the difference shows how a new design could solve a problem']],
     bad:[['运用了比喻论证', 'argument by analogy'], ['说明纸张的颜色不同', 'the paper colors differ'], ['说明硬币的图案', 'it describes designs on the coins']], tip:o('In a contrast, name both sides and the relevant difference.', '答对比论证时，写清比较双方和关键差别。') },
@@ -588,7 +588,7 @@ const ROUNDS = [
     ans:[['运用了对比论证', 'this is an argument by contrast'], ['把略读找资料与细读理解习性放在一起比较', 'it compares skimming to locate information with reading closely to explain behavior'], ['鲜明地说明了读法要合乎目的', 'the difference shows why the reading approach should suit the goal']],
     bad:[['运用了举例论证', 'argument by example'], ['介绍了作者的生平', 'introduces the author’s life'], ['使文章结构更加紧凑', 'tightens the structure']], tip:o('Name both approaches and what each achieves.', '写出两种读法，并说清各自的作用。') },
   { q:o('Tu Youyou’s story in 《贵在坚持》 — method and effect?', '《贵在坚持》中屠呦呦的事例运用了什么论证方法？有什么作用？'),
-    ans:[['运用了举例论证', 'argument by example'], ['列举了屠呦呦团队屡败屡试、终获成功的事例', 'cites Tu Youyou’s team failing again and again before succeeding'], ['具体有力地证明了“坚持能让人在失败中找到出路”', 'proves the sub-claim concretely']],
+    ans:[['这段用了举例论证', 'The author uses an example'], ['写屠呦呦团队在实验多次受挫后改进方法并取得进展', 'describing how Tu Youyou’s team made progress by changing its approach after repeated setbacks'], ['说明了“坚持能让人在失败中找到出路”', 'to support the claim that persistence helps people work through setbacks']],
     bad:[['运用了道理论证', 'argument by reasoning'], ['说明屠呦呦很喜欢中药', 'shows she likes herbs'], ['使语言生动形象', 'makes the language vivid']], tip:o('A fact example proves the sub-claim it sits under.', '事例证明的是它所在段落的分论点。') }
 ];
 answerPractice(ROUNDS);
@@ -664,12 +664,12 @@ const LINKS = [
   ['https://ctext.org/analects/wei-zheng', o('The Analects on trust', '《论语·为政》谈守信'), o('Confucius on trustworthiness.', '孔子论为人守信。'), 'Chinese Text Project'],
   ['https://ctext.org/liji/da-xue', o('The Great Learning', '《礼记·大学》'), o('The source for renewing yourself day by day.', '“苟日新，日日新，又日新”的原文。'), 'Chinese Text Project'],
   ['https://ctext.org/mengzi/gong-sun-chou-ii', o('Mencius on unity', '《孟子·公孙丑下》谈人和'), o('The passage about timing, terrain and unity.', '关于天时、地利与人和的原文。'), 'Chinese Text Project'],
-  ['https://www.nobelprize.org/prizes/medicine/2015/tu/facts/', o('Nobel Prize: Tu Youyou', '诺贝尔奖官网：屠呦呦'), o('Official facts about her prize — check the evidence yourself.', '她获奖的官方资料——自己核对论据。'), 'nobelprize.org'],
-  ['https://ctext.org/xunzi/quan-xue', o('ctext: Xunzi “Encouraging Learning”', 'ctext：《荀子·劝学》'), o('The original 《劝学》 with English — find 锲而不舍，金石可镂.', '《劝学》原文与英译对照，找找“锲而不舍，金石可镂”。'), 'ctext.org'],
-  ['https://ctext.org/mengzi/gaozi-i', o('ctext: Mencius, Gaozi I', 'ctext：《孟子·告子上》'), o('Includes 鱼我所欲也 — a classic argument by analogy (Grade 9).', '含《鱼我所欲也》——九年级经典的比喻论证。'), 'ctext.org'],
+  ['https://www.nobelprize.org/prizes/medicine/2015/tu/facts/', o('Nobel Prize: Tu Youyou', '诺贝尔奖官网：屠呦呦'), o('Check details of her award on the Nobel Prize website.', '可在诺贝尔奖官网核对她的获奖信息。'), 'nobelprize.org'],
+  ['https://ctext.org/xunzi/quan-xue', o('ctext: Xunzi “Encouraging Learning”', 'ctext：《荀子·劝学》'), o('Read 《劝学》 in Chinese and English, and find the line 锲而不舍，金石可镂.', '对照《劝学》原文和英译，找出“锲而不舍，金石可镂”。'), 'ctext.org'],
+  ['https://ctext.org/mengzi/gaozi-i', o('ctext: Mencius, Gaozi I', 'ctext：《孟子·告子上》'), o('Read 鱼我所欲也 from the Grade 9 textbook for an example of argument by analogy.', '含九年级课文《鱼我所欲也》，可读其中的比喻论证。'), 'ctext.org'],
   ['https://basic.smartedu.cn/', o('National Smart Education Platform', '国家中小学智慧教育平台'), o('Official Grade 9 lessons on argumentative essays.', '教育部平台，有九年级议论文单元的名师课。'), 'basic.smartedu.cn'],
   ['https://owl.purdue.edu/owl/general_writing/academic_writing/essay_writing/argumentative_essays.html', o('Purdue OWL: argumentative essays', '普渡写作实验室：议论文写作'), o('Thesis, evidence and counter-arguments in English writing.', '英文议论文的论点、论据和反驳。'), 'owl.purdue.edu'],
-  ['https://www.khanacademy.org/ela', o('Khan Academy ELA', '可汗学院英语阅读'), o('Free lessons on claims and evidence — the same skills in English.', '免费英文课：观点与证据，同样的阅读能力。'), 'khanacademy.org']
+  ['https://www.khanacademy.org/ela', o('Khan Academy ELA', '可汗学院英语阅读'), o('Free lessons in English on identifying claims and evidence.', '讲解怎样读出观点和证据的免费英文课。'), 'khanacademy.org']
 ];
 register(...LINKS.flatMap(([, title, description]) => [title, description]));
 Lab.$('#links').innerHTML = LINKS.map(([u, t, d, s]) => `<a class="linkcard" href="${u}" target="_blank" rel="noopener"><b data-zh="${t.zh}">${t.en}</b><span data-zh="${d.zh}">${d.en}</span><small data-noread>${s} ↗</small></a>`).join('');
@@ -680,7 +680,7 @@ const QUIZ = [
  { q:o('What type of evidence is Confucius’s quotation about trust?', '用孔子的“人而无信，不知其可也”来证明观点，属于____。'), options:[o('a principle or quotation', '道理论据'), o('factual evidence', '事实论据'), o('the thesis', '中心论点'), o('a description', '描写')], answer:0, explain:o('The writer uses Confucius’s words to support a claim about trust.', '引用孔子的话来说明守信的重要，这里属于道理论据。') },
  { q:o('“Sima Guang spent 19 years on 《资治通鉴》” is…', '“司马光编写《资治通鉴》，前后用了19年”属于____。'), options:[o('fact evidence', '事实论据'), o('reason evidence', '道理论据'), o('a sub-claim', '分论点'), o('a conclusion', '结论')], answer:0, explain:o('A historical fact.', '这是史实，属于事实论据。') },
  { q:o('Which method sets two approaches side by side?', '把正反两方面的事例放在一起论证，这种论证方法是____。'), options:[o('contrast', '对比论证'), o('analogy', '比喻论证'), o('example', '举例论证'), o('reasoning', '道理论证')], answer:0, explain:o('Contrast draws attention to the difference between two sides.', '正反对照是对比论证。') },
- { q:o('The effect of analogy (比喻论证) is mainly…', '比喻论证的作用主要是____。'), options:[o('vivid and easy to understand', '生动形象、通俗易懂'), o('adds authority', '增强权威性'), o('concrete and factual', '具体真实'), o('makes the point stand out by contrast', '鲜明突出')], answer:0, explain:o('A picture makes reasoning easy.', '用打比方讲道理，生动形象、通俗易懂。') },
+ { q:o('The effect of analogy (比喻论证) is mainly…', '比喻论证的作用主要是____。'), options:[o('vivid and easy to understand', '生动形象、通俗易懂'), o('adds authority', '增强权威性'), o('concrete and factual', '具体真实'), o('makes the point stand out by contrast', '鲜明突出')], answer:0, explain:o('An analogy uses something familiar to explain an idea.', '打比方能借熟悉的事物说明道理。') },
  { q:o('Where does a thesis usually NOT appear?', '论点一般不会出现在____。'), options:[o('inside a piece of quoted evidence', '论据的引文里'), o('the title', '标题'), o('the opening', '开头'), o('the ending', '结尾')], answer:0, explain:o('Title, opening, ending (sometimes the middle).', '论点常在标题、开头、结尾（有时在文中）。') },
  { q:o('In 《贵在坚持》, “坚持，还能让人在失败中找到出路” is…', '《贵在坚持》中“坚持，还能让人在失败中找到出路”是____。'), options:[o('a sub-claim', '分论点'), o('the main thesis', '中心论点'), o('fact evidence', '事实论据'), o('the conclusion', '结论')], answer:0, explain:o('It supports the main thesis from one angle.', '它从一个角度支持中心论点。') },
  { q:o('Which is NOT a requirement for good evidence?', '下列不属于论据要求的一项是____。'), options:[o('it should be exciting even if invented', '可以虚构，只要精彩'), o('it must be true', '真实可靠'), o('it must be typical', '典型，有代表性'), o('it must support the thesis', '紧扣论点')], answer:0, explain:o('Evidence must never be made up.', '论据必须真实，不能编造。') },
@@ -693,7 +693,7 @@ const SORT = { bins:[{ id:'e', en:'Example', zh:'举例论证' }, { id:'r', en:'
   items:[ { en:"Legend says Wang Xizhi practiced until washing his brush darkened a pond.", zh:'王羲之苦练书法，传说洗笔把池水都染黑了。', bin:'e' }, { en:"Tu Youyou’s team kept testing after setbacks and discovered artemisinin.", zh:'屠呦呦经过多次失败，终于发现了青蒿素。', bin:'e' },
     { en:"Confucius links study with reflection in the Analects.", zh:'《论语》说：“学而不思则罔，思而不学则殆。”', bin:'r' }, { en:"As the proverb says, “Time is worth its weight in gold.”", zh:'俗话说：“一寸光阴一寸金。”', bin:'r' },
     { en:"One student practices regularly; another rarely practices. Their progress differs.", zh:'一人经常练习，另一人很少练习。两人的进步不同。', bin:'c' }, { en:"One group reads daily; another reads rarely. The groups gain different amounts of practice.", zh:'一组每天读书，另一组很少读书。两组获得的练习量不同。', bin:'c' },
-    { en:"Knowledge is an ocean, and we are sailors exploring it.", zh:'知识就像大海，我们要做勇敢的水手。', bin:'a' }, { en:"Youth is like a book. Each day writes a new page.", zh:'青春如同一本书，每天都在写新的一页。', bin:'a' },
+    { en:"Learning a new skill is like learning to ride a bike. At first you think about every move. With practice, it gets easier.", zh:'学一种新本领就像学骑车。刚开始要想每一步，练熟了就能顺着做下去。', bin:'a' }, { en:"Solving a problem with a group is like doing a jigsaw puzzle. Each person notices a different piece. Together they can see the whole picture.", zh:'几个人一起解题就像拼拼图。每个人注意到的部分不同，放在一起才看得到全图。', bin:'a' },
     { en:"Xunzi says that a long journey takes many small steps.", zh:'荀子说：“不积跬步，无以至千里。”', bin:'r' }, { en:"Sima Qian endured setbacks and completed the Records of the Grand Historian.", zh:'司马迁忍辱负重，最终写成了《史记》。', bin:'e' } ] };
 
 

@@ -36,7 +36,7 @@
       name:t('Door','木门'), quote:'“请进！”', gloss:'“Come in!”',
       alt:t('Two hikers approach a dark hut. A flashlight picks out the invitation on its door.','两名赶路人走近漆黑的小屋，手电筒照亮了门上的“请进”。'),
       line:t('We might have to sleep outside. Then Yu’s flashlight caught two words on a door. “Come in!”','眼看就要露宿山林了。老余的手电光一晃，木门上写着“请进”！'),
-      note:t('The hut is dark and silent. A stranger’s invitation turns a closed door into a place to rest.','屋里没有灯，也没有人声。门上这两个字让赶路人知道，可以进去歇脚了。'),
+      note:t('The hut is dark and silent. The words on the door tell the hikers they can go inside and rest.','屋里没有灯，也没有人声。门上这两个字让赶路人知道，可以进去歇脚了。'),
       evidence:t('A charcoal invitation on a wooden door','木门上用黑炭写的邀请')
     },
     {
@@ -147,7 +147,7 @@
       aim:t('Let readers feel worry give way to relief.','让读者跟着赶路人，从担心露宿到安心歇脚。'),
       lead:[
         t('The cold wind makes us worry. The invitation lets us breathe again.','冷风吹得人发愁。读到“请进”，才松了一口气。'),
-        t('The visitor’s return takes center stage. Our own relief now gets less space.','老人再访成了重点。“我们”松一口气的过程写得少了。'),
+        t('The draft focuses on the man’s return and gives less space to the hikers’ relief.','老人再访成了重点。“我们”松一口气的过程写得少了。'),
         t('The digging draws attention away from the relief of finding shelter.','挖沟的动作写得细，读者就更关注清晨的劳动。安心借宿的感受反倒淡了。')
       ],
       hint:t('Start just before the hikers see the door.','可以从看见木门前的那一刻写起。')
@@ -158,17 +158,17 @@
       lead:[
         t('The prepared bed and water show care before we arrived. Our own turn as helpers gets less room.','铺好的床和备好的水写出了前人的用心。轮到“我们”帮忙时，笔墨就少了。'),
         t('The flashback explains his return. The man who needed food now carries it up the mountain.','插叙点明了老人再来的原因。上回他吃了这里的米，这回他扛米上山。'),
-        t('The ditch shows work done for people the guests may never meet.','挖深排水沟，受益的是还没到来的陌生人。这个动作让好意有了去处。')
+        t('They deepen the ditches for the next people who need the shelter.','他们挖深排水沟，是为了让后来借宿的人也能用上小屋。')
       ],
       hint:t('Try starting with the sack on the man’s shoulder.','可以先让读者看见老人肩上的米袋。')
     }
   ];
   const cuts = [
-    t('“Inside the hut” gets us indoors quickly. We miss the moment the hikers read the sign.','“进了小屋”四个字就把人带进了屋。读者看不到赶路人读到“请进”的一刻。'),
+    t('“Inside the hut” skips the moment when the hikers read “Come in!” on the door.','“进了小屋”只交代赶路人进了门，省掉了他们看见“请进”的经过。'),
     t('The delivery links night and morning. We lose the reason the man came back.','送米连起了夜晚和清晨。老人为什么回来，文中没有展开。'),
     t('Repairs make a brief ending. We learn that the guests helped, but never see them adding thatch.','修屋成了简短的收尾。读者知道他们帮了忙，却看不见加草的动作。')
   ];
-  const cutBed=t('“Inside the hut” gets us to the visitor quickly. We miss the bedding someone prepared.','“进了小屋”四个字就引出了来客。读者看不到别人铺好的床。');
+  const cutBed=t('Moving straight from “Inside the hut” to the visitor skips the bedding someone prepared.','从“进了小屋”直接写到来客，就省掉了别人铺好的床。');
   const sizes = [null,t('Link','过渡'),t('Brief','略写'),t('Full','详写')];
   const original = () => [[3,2,1],[1,2,3]];
   let project=0, weights=original(), compare=false;
@@ -395,7 +395,7 @@
     {
       q:t('A dog finally trusts a stranger. Which action shows the change most clearly?','小狗终于信任了陌生人。哪个动作最能表现变化？'),
       options:[t('The stranger wore a blue coat.','陌生人穿着蓝外套。'),t('The dog ran past a bench.','小狗跑过一张长椅。'),t('This time the dog rested its chin on her hand.','这回，小狗把下巴搁在她手心里。'),t('The wind lifted a leaf.','风卷起了一片树叶。')],
-      answer:2, explain:t('“This time” hints at earlier hesitation. Choosing to touch her hand makes trust visible.','“这回”暗示从前有过迟疑。小狗主动靠近，把信任写得看得见。')
+      answer:2, explain:t('“This time” hints at earlier hesitation. Resting its chin in the stranger’s hand shows that the dog is starting to trust her.','“这回”暗示从前有过迟疑。小狗肯把下巴放在陌生人的手心里，说明它开始信任她了。')
     },
     {
       q:t('Which detail best explains the hikers’ relief outside the hut?','哪处细节最能说明屋外的赶路人为什么松了口气？'),

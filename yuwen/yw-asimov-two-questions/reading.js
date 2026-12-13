@@ -20,12 +20,12 @@ const trails=[
    '另一个','another',o('“Another” places the find beside other evidence for plate tectonics, the theory of moving plates.','“另一个”说明已有别的证据。南极的发现又为板块构造理论添了一条。')]
  ],
  [
-  [o('Grains','矿粒'),o('Tiny grains preserve a pattern','小小的矿粒里藏着规律'),
+  [o('Grains','矿粒'),o('A stishovite pattern in the Raton sample','拉顿样品中的斯石英结构'),
    o('In 1989, McHone’s team reported a pattern of atoms in samples from Raton, New Mexico. It matched stishovite, a dense form of silica. Silica is the main ingredient in many sands. The layer dates to the extinction.','1989年，麦克霍恩等人报告了检测结果。样品取自美国新墨西哥州拉顿。它的原子排列符合斯石英的结构。斯石英是一种致密的二氧化硅。许多沙粒的主要成分也是二氧化硅。样品所在岩层的年代与灭绝相合。'),
-   '确实检测到了','did detect',o('“Did” stresses what the instruments detected. The cause of extinction still needs an argument.','“确实”强调仪器检测的结果。要说明灭绝原因，还得往下推。')],
-  [o('Pressure','高压'),o('A violent squeeze can change silica','极大的压力能改变二氧化硅的结构'),
+   '确实检测到了','did detect',o('“Did” stresses what the instruments detected. To explain the extinction, Asimov still has to work out what caused the high pressure.','“确实”强调仪器检测的结果。要解释灭绝原因，还要判断是什么产生了高压。')],
+  [o('Pressure','高压'),o('High pressure can change the structure of silica','极大的压力能改变二氧化硅的结构'),
    o('Stishovite forms under extreme pressure. A big impact can create that pressure. Asimov argues that the heat of an eruption would undo the change.','超高压下能形成斯石英。巨大的撞击能产生这种压力。阿西莫夫认为，火山喷发的高温会使这种结构难以保留。'),
-   '然而','however',o('The turn matters. The author considers how a volcano might carry the mineral up, then raises an objection.','“然而”让解释转了弯。作者先设想火山能带出斯石英，再指出高温会带来的问题。')],
+   '然而','however',o('“However” introduces a problem with the eruption explanation. The author considers how a volcano might carry the mineral up, then raises an objection.','“然而”引出火山说遇到的问题。作者先设想火山能带出斯石英，再指出高温会带来的问题。')],
   [o('Impact','撞击'),o('The essay favors an impact','作者更倾向于撞击说'),
    o('The pressure clue and the age of the layer work together. In Asimov’s comparison, an impact explains the surviving mineral better. The grains alone cannot tell the whole extinction story.','要把高压线索和岩层年代合起来看。在作者的比较中，撞击说更能解释斯石英为何留了下来。仅凭矿粒无法还原灭绝的全过程。'),
    '应该是撞击','it was most likely an impact',o('Here “应该” expresses a reasoned judgment. Translating it as a duty would miss the point.','这里的“应该”表示有根据的推断。译成英语时，用表示可能性较大的说法。')]
@@ -52,7 +52,7 @@ const reel=[
 const play=o('Play steps','播放步骤'),again=o('Replay','重播'),pause=o('Pause','暂停'),resume=o('Resume','继续');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const scenes=[
- [o('A bone in Antarctica','南极的骨骼化石'),o('One stretch of land','陆地曾经相连'),o('Fossils now an ocean apart','化石如今隔海相望')],
+ [o('A bone in Antarctica','南极的骨骼化石'),o('One stretch of land','陆地曾经相连'),o('Fossils on continents now separated by oceans','化石出现在如今隔海的大陆上')],
  [o('A grain in a rock layer','岩层中的矿粒'),o('Pressure packs atoms closer','高压使原子靠得更近'),o('An impact could supply the pressure','撞击能产生这样的高压')]
 ];
 function intro(){
@@ -181,8 +181,8 @@ const paper=[
   o('Dinosaurs could spread over joined land before moving plates carried the continents apart.','恐龙能在相连的陆地上扩散，后来板块运动使大陆分离。'),
   o('The pattern supports continental drift.','这样的分布支持大陆漂移的解释。'),
   o('The location matters because land that once joined could later separate.','地点是关键。如今隔海的陆地，过去可能连在一起。'),
-  o('We have a location. How could land animals reach continents now separated by oceans?','有了地点，还缺一步。陆生动物怎样到达如今隔海相望的大陆？'),
-  o('The grain records pressure. It gives no map of where dinosaurs lived.','矿粒能记录压力。它没有告诉我们恐龙生活在哪些大陆。')],
+  o('The location alone can’t explain how dinosaurs got there. How could land animals reach continents now separated by oceans?','光知道发现地点还不够。陆生动物怎样到达如今隔海相望的大陆？'),
+  o('The grain’s structure shows the mineral formed under high pressure. Fossil sites tell us which continents dinosaurs lived on.','矿粒的结构说明这种矿物曾在高压下形成。要知道恐龙生活在哪些大陆，得看化石发现在哪里。')],
  [o('Extinction · Why all dinosaurs except birds died out','灭绝 · 除鸟类外的恐龙为何消失'),
   o('The Raton layer dates to the extinction. Researchers reported the atomic pattern of stishovite there.','拉顿岩层的年代与灭绝相合。研究人员报告发现了斯石英特有的原子排列。'),
   o('Impact pressure can form stishovite. Asimov argues that volcanic heat would destroy its structure.','撞击产生的高压能形成斯石英。作者认为火山高温会破坏这种结构。'),
@@ -193,7 +193,7 @@ const paper=[
 ];
 const insert=o('＋ Insert this sentence','＋ 放入这句话'),lift=o('− Lift out the link','− 抽出连接句');
 const complete=o('Both explanations have a link.','两段说明都接上了。'),restored=o('Both explanations rebuilt.','两段说明都接回去了。');
-const one=o('One link remains open.','还有一段缺少连接句。'),none=o('Both need a connecting idea.','两段都缺少连接句。');
+const one=o('One explanation still needs a connecting sentence.','还有一段缺少连接句。'),none=o('Both need a connecting idea.','两段都缺少连接句。');
 const crossed=o('The reports are reversed. Swap them back to match each claim.','两份报告放反了。再交换一次，让证据对上推论。');
 const crossedGap=o('The reports are reversed and a link is missing. Swap back and restore the link.','报告放反了，还少一句。换回报告，再补上连接句。');
 const crossedBoth=o('The reports are reversed and both links are missing. Swap back and restore both links.','报告放反了，还少两句。换回报告，再补上两句。');
@@ -304,7 +304,7 @@ const questions=[
   o('Two explanations → mineral properties → sample report → judgment','两种解释 → 矿物性质 → 样品报告 → 作出判断'),
   o('Sample report → judgment → mineral properties → two explanations','样品报告 → 作出判断 → 矿物性质 → 两种解释'),
   o('Judgment → sample report → two explanations → mineral properties','作出判断 → 样品报告 → 两种解释 → 矿物性质'),
-  o('We learn why pressure and heat matter before we hear what the team detected.','先讲压力和温度的作用，再写检测结果。读者这时就明白发现的意义了。')],
+  o('The essay explains pressure and heat first so readers can tell which explanation the test result supports.','先讲压力和温度的作用，再写检测结果。读者这时就能判断检测结果支持哪种解释。')],
  [o('What did the team actually detect, according to Asimov?','文中的“确实检测到了”说的是哪一项？'),
   o('An atomic arrangement associated with stishovite','斯石英中的一种原子排列'),o('The complete chain of events behind extinction','导致灭绝的全部过程'),o('The absence of every volcanic eruption','当时没有发生任何火山喷发'),
   o('The verb describes an instrument reading. The author then interprets what it means.','这个动词描述的是仪器检测结果。作者接下来才解释它意味着什么。')],

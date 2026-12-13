@@ -7,11 +7,11 @@ const words={
   less:pair('Decrease by one square kilometer','减少 1 平方千米'), more:pair('Increase by one square kilometer','增加 1 平方千米'),
   rise:pair('Grow the selected bloom','让选中这天的水华扩大'),shrink:pair('Shrink the selected bloom','让选中这天的水华缩小'),
   standard:pair('PEP Geography · Grade 8, Book 1, Building a Beautiful China · Book 2, Yangtze River Delta','人教版地理 · 八上《建设美丽中国》· 八下《长江三角洲地区》'),
-  undo:pair('See original','对照起点'), back:pair('Back to my lake','返回我的湖面'),
+  undo:pair('See original','对照起点'), back:pair('Back to your values','返回我的数据'),
   top:pair('This day sets the peak. Each extra square kilometer adds just ¼ km² to the mean.','这一天的面积最大。它每增加 1 平方千米，平均面积只增加 ¼ 平方千米。'),
   tie:pair('Several days share the peak. Lower just this one and the maximum stays put.','有几天并列最大。只调低这一天，最大面积不变。'),
   low:pair('Another day sets the peak. Below that mark, changing this day moves only the mean.','另一天的面积更大。只要不超过它，调节这一天就只会改变平均面积。'),
-  zero:pair('No surface bloom on any day. Raise one day to give it the lead.','四天都没有水华。任选一天调高，它的面积就最大。'),
+  zero:pair('There is no surface bloom on any of the four days. If you increase one day’s area, that day will have the largest area.','四天都没有水华。任选一天调高，它的面积就最大。'),
   bare:pair('No bloom on this day. Its zero still counts when you divide by four.','这一天没有水华。算平均面积时，零也算一天。'),
   show:pair('Show dates','显示日期'), hide:pair('Hide dates','遮住日期'),
   photo:pair('Satellite view of Lake Taihu with pale green swirls beside islands.','太湖卫星影像，岛屿旁有浅绿色的条纹。'),
@@ -175,7 +175,7 @@ $('#hear').onclick=()=>{
 const views=[
   [0,0,1,pair('The lake stretches about 70 km. Look for the island near the middle of its eastern shore.','太湖长约 70 千米。沿东岸找一找湖中的大岛。')],
   [39,39,5,pair('At five times the scale, look just north of the large island. Green threads curl together like strands of silk.','放大到原来的 5 倍，看大岛北边。细细的绿色条纹像丝线一样绕在一起。')],
-  [28,14,3,pair('Wuxi lies north of Taihu. Follow the bays where the city meets the green water.','无锡在太湖北岸。沿着湖湾，找找城区和绿色湖水相接的地方。')]
+  [28,14,3,pair('Wuxi lies on the north shore of Taihu. Look along the bays for places where green water reaches the shore near the city.','无锡在太湖北岸。沿着湖湾，找找城区和绿色湖水相接的地方。')]
 ];
 let view=0;
 function showView(i){

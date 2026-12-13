@@ -8,7 +8,7 @@ const cues=[
   {
     tab:T('Doubt','起疑'),title:T('Beyond the pass','山口那边'),
     zh:'不信这声音就是怒江。',key:'不信',en:'I can’t believe that sound is the Nu River.',
-    note:T('“Can’t believe” lets us share the doubt. It sounded like distant thunder. But it went on too long.','“不信”把我们带进疑惑里。“我”原以为远处在打雷。可这雷怎么老不停呢？'),
+    note:T('“Can’t believe” shows the narrator still has doubts. The sound seemed like distant thunder, but it went on too long.','“不信”表明“我”还在怀疑。“我”以为远处在打雷，可这声音持续得太久了。'),
     story:T('A muffled rumble beyond the ridge.','山后传来隐隐的闷响。'),
     both:T('The low rush sounds like thunder.','低沉的江声听来像闷雷。'),
     art:T('A traveler in red approaches a cliff. An eagle glides above the Nu River.','红衣旅人走向崖边，鹰在怒江上空滑翔。')
@@ -16,7 +16,7 @@ const cues=[
   {
     tab:T('Echo','回声'),title:T('At the edge','崖边转身'),
     zh:'又远远荡回来',key:'荡',en:'It swings back from far away.',
-    note:T('The traveler looks down, cries out and turns. The cry strikes the far wall. “Swings” stretches the return.','“我”俯望，惊叫，急转身。叫声撞向对岸又返回来。“荡”把归来的声音拉长了。'),
+    note:T('The traveler looks down, cries out and turns. The cry strikes the far wall. “Swings” describes the echo coming back from far away.','“我”俯望，惊叫，急转身。叫声撞向对岸又返回来。“荡”写出回声从远处传来。'),
     story:T('A cry, then its distant echo.','一声惊叫，远处传回余音。'),
     both:T('A cry echoes above the rushing water.','江声上方，惊叫声来回激荡。'),
     art:T('The traveler stays at the brink. The cry travels across the gorge and back.','人留在崖边，叫声越过峡谷，又返回崖边。')
@@ -24,7 +24,7 @@ const cues=[
   {
     tab:T('Bell','牛铃'),title:T('Closer to the rope','走向索头'),
     zh:'一步一响',key:'一响',en:'One step, one ring.',
-    note:T('Each step gets its own beat. The bell seems to strike the traveler’s heart. We feel the slow approach.','两个“一”把脚步和铃声扣在一起。牛铃仿佛敲在心上，连走近绳索都让人紧张。'),
+    note:T('The bell rings once per step. The repeated sounds show how tense the narrator is while walking slowly toward the rope.','两个“一”写出每走一步就响一声。铃声一声接一声，写出“我”慢慢走近绳索时的紧张。'),
     story:T('Three spaced bell strokes.','三声牛铃，间隔分明。'),
     both:T('Three bell strokes over a steady rush.','江水声中，牛铃响了三下。'),
     art:T('The traveler approaches the rope. A bell hangs from an ox’s neck.','旅人走近绳索，牛颈下挂着铃铛。')
@@ -48,7 +48,7 @@ const cues=[
   {
     tab:T('Return','又闻'),title:T('After a long breath','长出一口气'),
     zh:'原来一直响着',key:'一直',en:'It had been rumbling all along.',
-    note:T('“All along” fills the gap behind us. The traveler notices the roar again. It never stopped, even while the crossing left no room to hear it.','“原来”写此刻才察觉，“一直”把前后连起来。过索时叙述里没有江声，江其实一直在响。'),
+    note:T('The narrator notices the river again at the end. “All along” tells us it kept roaring during the crossing.','“原来”说明“我”到这里才察觉，“一直”说明过索时江水也在响。'),
     story:T('A long breath. The rumble rises again.','长出一口气，闷响渐渐清晰。'),
     both:T('A breath. The same river comes forward.','一声长气，原有的江声变得清晰。'),
     art:T('The traveler moves on above the winding river.','旅人继续赶路，江水在谷底蜿蜒。')
@@ -281,19 +281,19 @@ const opening=T('They called it a river. To me it sounded like thunder.','他们
 const discovery=T('That roar had been the river all along.','那轰隆声，原来从头到尾都是江声。');
 const variants=[
   {tab:cues[2].tab,line:T('The bell struck my chest like a hammer. I counted the steps.','一下，又一下。牛铃敲在胸口，我跟着数起了步子。'),
-   model:T('At first I shared the traveler’s doubt about the rumble. Near the rope, each bell stroke seems to hit the heart. The ending shows how fear could crowd out a river that kept roaring.','开头我也疑心那是雷。走近索头，牛铃声声像敲在心上。读到末尾才懂，江声没断。紧张的“我”也许只顾听铃了。')},
+   model:T('At first I shared the traveler’s doubt about the rumble. Near the rope, each bell stroke seems to hit the heart. The ending tells us the river kept roaring. The traveler may have been too tense to notice anything besides the bell.','开头我也疑心那是雷。走近索头，牛铃声声像敲在心上。读到末尾才懂，江声没断。“我”当时很紧张，可能只留意了铃声。')},
   {tab:cues[3].tab,line:T('Wind brushed my ears. I gripped the rope. Everything went quiet.','风扑到耳边。我死死抓住索，四周一下静了。'),
-   model:T('The traveler first mistakes the river for thunder. On the rope even that rumble disappears from the account. The ending makes me read the gap as fear narrowing the traveler’s attention.','起先，“我”把江声错当成雷声。过索时连这雷声也从叙述中消失了。结尾让我读懂了这片静，害怕让“我”只顾得上抓索。')},
+   model:T('At first the narrator mistakes the river for thunder. During the crossing, the narrator stops mentioning the rumble. The ending tells us it never stopped. I think the narrator was too scared to pay attention to anything besides holding on to the rope.','起先，“我”把江声错当成雷声。过索时，叙述里没再提到闷响。结尾说江声一直都在。我想，“我”当时太害怕，只顾抓紧绳索。')},
   {tab:cues[4].tab,line:T('I was safely across when a whistle startled me. I spun around.','脚已落地，空中一声哨响，惊得我扭过身去。'),
    model:T('At first the rumble seems to come from far away. On land a single whistle makes the traveler flinch. The ending reveals that even then the river kept roaring.','开头的闷响像是远雷。落地后，一声呼哨就让“我”浑身一颤。末段再提江声，我才明白。只留意那声哨时，江也一直在响。')}
 ];
 const order=[
-  {button:T('Move discovery first','把发现移到开头'),title:T('We find out together','跟着“我”一起发现'),
-  why:T('The first line leaves room for doubt. We follow the traveler’s shifting attention. Only at the end do we learn that the roar continued.','第一句留着疑惑。我们的注意力跟着“我”转移。读到结尾再回想，才发觉江声一直都在。')},
-  {button:T('Move discovery back','把发现放回结尾'),title:T('We know before the traveler','读者先知道了'),
+  {button:T('Move discovery first','把发现移到开头'),title:T('We learn at the end that the river kept roaring','结尾才知道江声没停'),
+  why:T('At first the narrator thinks the sound is thunder. During the crossing, the narrator stops mentioning it. Only at the end do we learn that the river kept roaring.','开头的“我”还以为那是闷雷。过索时，叙述暂时没提到江声。到结尾，读者才知道江一直在响。')},
+  {button:T('Move discovery back','把发现放回结尾'),title:T('We learn at the beginning that the river kept roaring','开头就知道江声没停'),
   why:T('We already know the river kept roaring. We hear the earlier doubt as a memory. We can watch the traveler miss a sound we expect.','开头就点明声源，也交代江声从没断过。疑惑成了回忆。我们早有准备，能留意“我”什么时候忽略了江声。')}
 ];
-const choiceLabel=T('Choose a detail from the journey','选择过江细节');
+const choiceLabel=T('Choose a sound from the crossing','选择过江时的声音');
 let early=0, middle=0;
 const drafts={en:'',zh:''};
 const choices=buttons('choices',variants.map(v=>v.tab),i=>{middle=i;edit()});
@@ -367,13 +367,13 @@ const quiz=[
    explain:T('The traveler stays near the edge. The path of the sound lets us imagine the space between cliffs.','“我”还在崖边。声音一去一回，写出了两崖之间的空间。')},
   {q:T('What effect does one bell stroke per step create?','把牛铃声和脚步一一对应，有什么效果？'),
    options:[T('We feel each hesitant step.','让人感到步步迟疑。'),T('We know the exact distance.','让人知道准确路程。'),T('We hear the river speed up.','让人听出江水加速了。')],answer:0,
-   explain:T('The short, balanced beats slow our reading. Each step toward the rope feels heavy.','两个短节拍对得很齐。读着读着，仿佛每一步都走得沉重。')},
+   explain:T('The two short phrases have the same rhythm, one for each slow step toward the rope.','两个短语读起来节奏相同，写出“我”一步一步走向索头。')},
   {q:T('What does the gap during the crossing suggest?','过索时，叙述中江声的缺席说明什么？'),
    options:[T('The river has slowed to a trickle.','江水真的变成了细流。'),T('Fear may leave little attention for the river.','恐惧可能让“我”无暇留意江声。'),T('Everyone in the gorge hears silence.','峡谷里所有人都听不到声音。')],answer:1,
    explain:T('The narrator describes one person’s experience. The closing recognition tells us the roar continued.','这里写的是一个人的感受。末段的发现说明，江声一直都在。')},
-  {q:T('Which detail puts us inside the traveler’s experience of the whistle?','哪一处描写最能让我们体会“我”听见呼哨时的感受？'),
+  {q:T('Which detail shows how the narrator reacts to the whistle?','哪一处描写最能让我们体会“我”听见呼哨时的感受？'),
    options:[T('The river runs through a gorge.','江水流过峡谷。'),T('The rope connects the cliffs.','绳索连着两岸。'),T('The sound makes the traveler flinch.','哨声让“我”腰背一颤。')],answer:2,
-   explain:T('A bodily reaction gives us the shock from inside. That choice of perspective is focalization.','身体的反应让我们感到这一惊。叙述聚焦在“我”的体验上。')},
+   explain:T('The flinch shows how startled the narrator is. The scene focuses on what the narrator experiences.','腰背一颤写出“我”受了惊。这里写的是“我”的感受。')},
   {q:T('Why does “all along” matter at the end?','结尾的“一直”为什么重要？'),
    options:[T('It links the opening rumble to the gap in the middle.','它把开头的闷雷和中间的空白连起来。'),T('It dates the building of the crossing.','它说明溜索是什么时候建的。'),T('It means the volume never changed.','它证明音量从没变过。')],answer:0,
    explain:T('The sound continued while the telling turned elsewhere. A detail at the end changes the opening.','叙述转向别处，江声依然在。结尾回扣开头，让人重新理解那阵闷响。')},

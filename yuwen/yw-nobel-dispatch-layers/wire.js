@@ -56,10 +56,10 @@ const ui={
  pause:B('Pause','暂停'),resume:B('Continue','继续'),inspect:B('See clue','看线索'),
  looseCard:B('Tap a row to place this strip.','点一行，把这张纸条放上去。'),
  ok:B('The time clue fits this row.','这行与时间线索相符。'),
- move:B('The dashed strip and its time clue point to different rows. Choose “Follow the clue” to compare.','虚线纸条所在的行与上方时间不同。点“按线索归位”，看看它移到哪里。'),
- watch:B('Other dashed strips still need a second look.','其他虚线框里的纸条还值得再读。'),
- finish:B('All four clues line up. The dateline stays separate as the source.','四条线索各就各位。电头单列，标明来源。'),
- pinNext:B('All four clues line up. Pin the dateline to keep the source with them.','四条线索各就各位。钉住电头，把来源也留下。'),
+ move:B('The strip is in a different row from the one shown above. Select “Follow the clue” to see where it belongs.','虚线纸条所在的行与上方时间不同。点“按线索归位”，看看它移到哪里。'),
+ watch:B('Check the dates or time words on the other dashed strips.','再核对其他虚线纸条上的日期或时间词。'),
+ finish:B('All four strips are in the right rows. The dateline above them names the source.','四张纸条都放对了。上方的电头标明了来源。'),
+ pinNext:B('All four strips are in the right rows. Pin the dateline so the source is visible too.','四张纸条都放对了。钉住电头，让读者也能看到来源。'),
  audio:B('Listen to the Chinese dispatch','听中文课文朗读')
 };
 const state={placed:[], selected:0, pinned:false, playing:false, step:0};
@@ -261,7 +261,7 @@ const notes=[
  B('Two clues are missing. A reader needs the date and the source.','少了两条线索。读者还得找日期和来源。'),
  B('The date is clear. The reader still needs a source to check.','日期清楚了。读者还得找消息来源，才能核对。'),
  B('Reuters gives a source. “Today” still needs a date.','路透社交代了来源。“今天”还得有个日期。'),
- B('Both clues travel with the sentence. The list of winners stays in the longer report.','日期和来源都跟着句子走。获奖名单留给长稿。')
+ B('The sentence gives the date and the source. The longer report lists the winners.','这句话交代了日期和来源。获奖名单见原报道。')
 ];
 const dateActions=[B('Write the date','写全日期'),B('Use “today”','换成“今天”')];
 const creditActions=[B('Name the source','补入来源'),B('Cut the source','删去来源')];
@@ -285,12 +285,12 @@ const missing=B('Unstated here','这段未交代'), foundation=B('Nobel Foundati
 const endings=[
  [B('Fold away','折起末段'),B('PARAGRAPH 4　/　FOLDED','第四段　/　已折起'),
   B('Only the source of the money remains in view.','眼前只留下了奖金的出处。'),missing,missing,
-  B('A tempting shortcut','容易产生的猜想'),
+  B('Does managing the money include judging?','管钱的人也负责评奖吗？'),
   B('It’s tempting to assume the people managing the money also judge. The visible line gives only the source of the money. Neither role has a name yet.','读者可能以为，谁管钱，谁就评奖。眼前这句话只交代了钱的来处。两项工作由谁负责，都还没说。')],
  [B('Restore one job','补回管理一句'),B('PARAGRAPH 4　/　ONE JOB','第四段　/　一项职责'),
   B('The Nobel Foundation manages the investments.','诺贝尔基金会管理这笔资金的投资。'),foundation,missing,
   B('One job explained','只说明了一项职责'),
-  B('Now we know who manages the money. Giving that same name to the second arrow would still be a guess.','现在知道谁管钱了。要是说基金会也负责评奖，依据仍然不足。')],
+  B('The sentence names the Foundation as the fund manager. We still need to check who judges the prizes.','这句话说明基金会管钱。谁负责评奖，还要往下看。')],
  [B('Add just “but…”','只补“但……”'),B('PARAGRAPH 4　/　A LIMIT','第四段　/　限定职责'),
   B('The Nobel Foundation manages the investments but has no part in choosing winners.','诺贝尔基金会管理这笔资金的投资，但不参与评奖。'),foundation,B('Foundation ruled out','已排除基金会'),
   B('One possibility ruled out','先排除一种可能'),
@@ -329,7 +329,7 @@ const files=[
   B('Confirmed. The year, prize, name and discovery match.','可以核实。年份、奖项、姓名和发现一一对应。'),summaryLabel,summary],
  [B('Money','奖金来源'),moneyClaim,B('1901　/　SAME PHYSICS RECORD','1901　/　仍查物理学奖档案'),
   B('This entry gives the recipient and the reason. It gives no rule about interest.','这页写明了得主和授奖理由。它没有写利息怎么用。'),
-  B('Still open. Switch to the will to find a funding rule.','证据还不够。翻到遗嘱，查找资金安排。'),summaryLabel,summary],
+  B('Check the will to see how Nobel intended the interest to be used.','查一查遗嘱，看诺贝尔怎样安排利息的用途。'),summaryLabel,summary],
  [B('Will','遗嘱'),moneyClaim,B('1895　/　NOBEL’S WILL','1895　/　诺贝尔的遗嘱'),
   B('Paris, November 27, 1895. Nobel directed that his remaining assets form a fund. Each year, its interest would be divided into five equal parts.','1895 年 11 月 27 日，巴黎。诺贝尔要求把剩余财产设为基金。每年把利息平均分成五份，用来发奖。'),
   B('Confirmed as a plan. A will alone cannot prove that a later payment happened.','可以核实当时的安排。仅凭遗嘱，不能证明后来哪笔钱已经发出。'),

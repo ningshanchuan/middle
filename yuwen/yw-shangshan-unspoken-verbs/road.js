@@ -27,15 +27,15 @@ const fields=[
  {
  source:B('Wen Tingyun · Lines 3–4','温庭筠 · 第三、四句'),
  alt:B('Moon over a thatched inn. Sound waves at the roof. Footprints cross a frosty plank bridge.','月挂茅店上空，屋旁有声波。结霜的板桥上留着脚印。'),
- intro:B('Footprints without a walker','桥上有人迹，画里无人'),
- hint:B('The frost holds a trace. Add “I leave” to put a traveler on the bridge.','霜上留着脚印。试着添上“我留下”，让脚印有个主人。'),
+ intro:B('Footprints on a plank bridge','板桥上的脚印'),
+ hint:B('The frost holds a trace. Add “I leave” to say who crossed the bridge.','霜上留着脚印。试着添上“我留下”，交代是谁走过那座桥。'),
  items:[
- ['鸡声','Rooster’s call',114,215,B('声 means sound. You can hear the rooster without seeing it. The gold arcs stand for sound.','“声”是听觉线索。听得见鸡叫，未必看得见鸡。金色弧线表示声音。')],
+ ['鸡声','Rooster’s call',114,215,B('声 means sound. You can hear the rooster without seeing it. The gold arcs stand for sound.','“声”指鸡叫。听得见鸡叫，未必看得见鸡。金色弧线表示声音。')],
  ['茅店','Thatched inn',196,233,B('茅 names the material on the roof. The lamp is the illustrator’s guess.','“茅”写屋顶用的茅草。窗里的灯光是画者想象的。')],
  ['月','Moon',559,107,B('The moon is still out at departure. Wen gives no shape or exact height for it.','出发时月亮还在。月是圆是缺，挂得多高，诗中都没有说。')],
  ['人迹','Footprints',456,417,B('迹 is a mark left behind. We see the result of walking. We cannot identify the walker.','“迹”是留下的痕迹。我们看见走过的结果，认不出走过的人。')],
- ['板桥','Plank bridge',289,411,B('Wooden planks give the frost a surface. We imagine how the tracks, planks and frost fit together.','木板给霜一个落脚处。人迹、板桥、霜怎样连在一起，要靠读者想象。')],
- ['霜','Frost',570,462,B('We see a pale surface and imagine the cold. Frost alone cannot tell us the hour.','眼睛看到一片白，身体仿佛感到冷。只凭霜，还说不准是几点。')]
+ ['板桥','Plank bridge',289,411,B('Frost forms on the bridge’s wooden planks. We imagine how the tracks, planks and frost fit together.','霜结在桥面的木板上。人迹、板桥、霜怎样连在一起，要靠读者想象。')],
+ ['霜','Frost',570,462,B('The white frost suggests cold weather. Frost alone cannot tell us the hour.','霜是白的，也让人想到天气冷。只凭霜，还说不准是几点。')]
  ],
  edits:[B('I hear','我听见'),B('I leave','我留下')],
  lines:[
@@ -45,20 +45,20 @@ const fields=[
  reasons:[
  B('Six images, no stated action linking them. The English fragments keep the gaps.','六组意象之间，没有明写连接它们的动作。简译也保留这些空白。'),
  B('“I hear” gives the call a listener. 鸡声 names only the sound.','“我听见”给鸡声添了一个听者。“鸡声”本身只说声音。'),
- B('“I leave” tells us who made the prints. 人迹 leaves that a mystery.','“我留下”认定脚印属于说话人。“人迹”却没有点明是谁的。'),
+ B('“I leave” tells us who made the prints. 人迹 leaves the walker unnamed.','“我留下”认定脚印属于说话人。“人迹”没点明是谁的。'),
  B('The same person hears the call and leaves the prints. “Then” adds an order the poem leaves open.','“我”既听见鸡叫，又留下脚印。译文还用 then（然后）排出了先后。')]
  },
  {
  source:B('Ma Zhiyuan · Lines 1–3','马致远 · 开头三句'),
  alt:B('Vines on a tree, crows at dusk, a bridge over water, homes and a thin horse on a road.','枯藤绕老树，暮色中有鸦。小桥、流水、人家旁，古道上有匹瘦马。'),
- intro:B('Nine images before sunset','九组意象铺到夕阳下'),
+ intro:B('Nine images before sunset','写夕阳前的九组意象'),
  hint:B('Tap “trudges.” A thin horse can stand still. Now the translator makes it move.','点一下“吃力地走”。瘦马也可以站着。让它迈步，是译者的选择。'),
  items:[
- ['枯藤','Dry vines',148,165,B('枯 gives the vine a dry, lifeless texture. It sets a mood before anyone speaks.','“枯”让人仿佛摸到干硬的藤。人还没开口，萧瑟的感觉已经来了。')],
+ ['枯藤','Dry vines',148,165,B('枯 describes a dried vine. It’s an early sign of plants dying back in autumn.','“枯”写的是藤已经干了，开头便有了秋天草木凋零的景象。')],
  ['老树','Old tree',130,253,B('老 gives the tree age. The bare branches are one way to picture it.','“老”写树的年岁。画成光秃的枝丫，只是一种想象。')],
- ['昏鸦','Dusk crows',303,155,B('昏 points to dusk. We can imagine crows landing, calling or sitting quietly.','“昏”点出黄昏。鸦可以刚落下，也可以在叫，还可以静静栖着。')],
+ ['昏鸦','Dusk crows',303,155,B('昏 points to dusk. The phrase leaves the crows’ actions open. They might already be perched in a tree.','“昏”点出黄昏。词里没说鸦在做什么，也许已经栖在树上。')],
  ['小桥','Small bridge',344,273,B('小 sets a scale. Wen’s 板桥 specifies wood. Ma leaves the material open.','“小”写桥的大小。温诗的“板”还写出了桥的材料。')],
- ['流水','Flowing water',405,324,B('流 already suggests motion. The direction of that flow is ours to imagine.','“流”已经带着动感。水往哪儿流，却要靠我们想象。')],
+ ['流水','Flowing water',405,324,B('流 tells us the water is moving. The poem leaves its direction open.','“流”说明水在动。水往哪儿流，曲中没说。')],
  ['人家','Village homes',628,239,B('人家 means homes here. They suggest shelter to a traveler far from home.','“人家”指住户。对远行的人来说，别人的家也许让人更想家。')],
  ['古道','Old road',464,463,B('古 makes the road feel long used. It gives no distance to the destination.','“古”让人想到这条路已有许多年。离目的地多远，曲中没说。')],
  ['西风','West wind',661,139,B('The autumn wind can be felt. The curved strokes make that invisible touch visible.','秋风吹在身上，能感觉到。画里的曲线把看不见的风画了出来。')],
@@ -93,11 +93,11 @@ for(const [w,f] of fields.entries()){
  for(const t of f.edits)clips.push([t.zh+' '+t.en,'zh']);
 }
 const changed=[
- [B('Someone hears the call','有人听见了鸡鸣'),B('The dotted line shows the sound reaching a listener. Add “I leave” to claim the tracks too.','虚线表示鸡声传到了耳边。再加上“我留下”，脚印也有了主人。')],
+ [B('Someone hears the call','有人听见了鸡鸣'),B('The dotted line shows the sound reaching a listener. Add “I leave” to say the same person made the footprints.','虚线表示鸡声传到了耳边。再加上“我留下”，就说明脚印也是这个人留下的。')],
  [B('A walker appears','留下脚印的人出现了'),B('Take “I leave” away. The walker disappears, but the footprints stay.','撤去“我留下”。人会消失，脚印却还在。')],
- [B('One traveler, two actions','一个旅人，两个动作'),B('Read the added “Then.” Hearing comes first, walking second. Try reversing that order aloud.','读一读补上的 then（然后）。先听，后走。也试着倒过来说。')]
+ [B('Which comes first, hearing the rooster or crossing the bridge?','听鸡鸣和走过板桥的先后'),B('Read the added “Then.” Hearing comes first, walking second. Try reversing that order aloud.','读一读补上的 then（然后）。先听，后走。也试着倒过来说。')]
 ];
-const autumnEdit=B('Dusk in motion','动起来的黄昏');
+const autumnEdit=B('Actions added in the translation','译文添上的动作');
 const duskClues=[
  B('Follow the dotted arcs. They give the crows a flight path.','沿虚线看看鸦落下的路线。这里添了飞行的轨迹。'),
  B('The bright line traces the water’s path under the arch.','亮线穿过桥洞，画出了流水的路线。'),
@@ -200,9 +200,9 @@ cols.forEach((t,i)=>{
  B([t.en,a,b,c,d].join(' '),[t.zh,a,c].join(' '));
 });
 const pairs=[
- B('鸡声 reaches your ears. 人迹 catches your eye. Both hint at lives beyond the frame.','“鸡声”入耳，“人迹”入眼。鸡和人都没露面，却都留下了线索。'),
+ B('鸡声 is a sound. 人迹 means footprints you can see. The lines don’t describe what the rooster or the traveler looks like.','“鸡声”是听见的声音，“人迹”是看见的脚印。诗句只写了鸡鸣和脚印，没有写鸡和人长什么样。'),
  B('茅 tells us what covers the inn. 板 tells us what the bridge is made of.','“茅”写客店的屋顶，“板”写桥面。两处都用材料写地点。'),
- B('Moonlight and frost can both look white. The frost also hints at the cold.','月光和霜都让人想到白色。一个在天，一个在地。还有一个“冷”字藏在霜里。')
+ B('Moonlight and frost can both look white. The frost also tells us it’s cold.','月光和霜都让人想到白色。霜还说明天气冷。')
 ];
 let column=0;
 function compare(i){
@@ -232,7 +232,7 @@ const poems=[
  ['人迹/板桥/霜。','rén jì bǎn qiáo shuāng','木板桥的霜上留着人的脚印。','Footprints, a plank bridge, frost.',B('人迹 means human tracks. This English line leaves their owner unnamed.','人迹指人的足迹。简译保留了脚印主人的不确定性。')],
  ['槲叶/落/山路，','hú yè luò shān lù','槲树的叶子落在山路上。','Oak leaves fall on the mountain path.',B('槲 is a kind of oak. 落 supplies “fall.”','槲是一种栎树（橡树）。译文的 fall 对应原句的“落”。')],
  ['枳花/明/驿墙。','zhǐ huā míng yì qiáng','白色的枳花映亮了驿站的墙。','Trifoliate orange blossoms brighten the post station wall.',B('枳 is trifoliate orange. Couriers could rest or change horses at a 驿.','枳开白花。驿站供传递公文的人休息、换马。')],
- ['因思/杜陵/梦，','yīn sī dù líng mèng','我由此想起了梦中的杜陵。','This brings back my dream of Duling.',B('Duling lies southeast of central Xi’an. Here it stands for home. 思 turns us toward memory.','杜陵在今陕西西安东南。这里借指故乡。“思”把眼前景引向回忆。')],
+ ['因思/杜陵/梦，','yīn sī dù líng mèng','我由此想起了梦中的杜陵。','This brings back my dream of Duling.',B('Duling lies southeast of central Xi’an. Here it stands for home. Here, 思 means “remember.”','杜陵在今陕西西安东南。这里借指故乡。“思”在这里是“想起”的意思。')],
  ['凫雁/满/回塘。','fú yàn mǎn huí táng','梦里，野鸭和大雁挤满了岸线曲折的池塘。','Wild ducks and geese fill a winding pond.',B('凫 means wild duck. 回 refers to bends in the shore.','凫是野鸭。回塘是岸边曲折的池塘。')]
  ]},
  {
@@ -277,7 +277,7 @@ $('stop').onclick=()=>{Lab.stopSpeech();audioNote.remove()};
 
 const dreams=[
  B('The path and the lit wall belong to the morning journey. 落 and 明 give each line a clear action.','山路、驿墙是清早眼前的景物。“落”和“明”各写一个动作。'),
- B('因思 means “this brings to mind.” 梦 places the crowded pond inside a remembered dream. The quiet bridge and the full pond make home feel far away.','“因思”是“由此想起”。“梦”把满塘水鸟放在回忆里。冷清的板桥与热闹的池塘相映，家仿佛更远了。')];
+ B('因思 means “this brings to mind.” The pond full of birds is part of a dream about home. Compare it with the frosty bridge on the road to see why the traveler misses home.','“因思”是“由此想起”。写满塘水鸟的是梦中的故乡。把它和眼前结霜的板桥对照着读，可以体会旅人的思乡之情。')];
 const views=[B('Leaves on a mountain road and white blossoms.','山路上有落叶，路边开着白花。'),B('Wild ducks and geese crowd a curving pond.','野鸭和大雁挤满了曲折的池塘。')];
 const vision= [4,6].map(i=>poems[0].lines.slice(i,i+2).map(a=>raw(a[0])).join(''));
 vision.forEach(t=>clips.push([t,'zh',{style:'verse',work:'商山早行'}]));
@@ -302,8 +302,8 @@ const longing=B('I miss home.','我想家了。');
 const placements=[1,2,3].map(n=>({en:'Line '+n+' of 3',zh:'第 '+n+' 句，共 3 句'}));
 const effects=[
  B('You know the feeling before you see the light. Even the first window can look like home.','先知道想家，再看灯光。第一扇窗就可能像自家的窗。'),
- B('The feeling arrives between the two details. Now the extra bowl might seem meant for someone.','想家的话插在两景之间。再看那只碗，就会猜它在等谁。'),
- B('You see the bowls before you hear the feeling. The last line invites you to look back and imagine who is missing.','先看灯和碗，末句才说想家。回头再看，仿佛少了一个人。')];
+ B('“I miss home” comes between the light and the bowls. When you read about the two bowls, you might wonder who the other one is for.','“我想家了”放在灯光和碗之间。读到两只碗时，你可能会想，另一只碗是给谁准备的。'),
+ B('You see the bowls before you hear the feeling. The last line may make you wonder who the speaker misses.','先看灯和碗，末句才说想家。回头再看，你可能会想说话的人在想念谁。')];
 const order=i=>{const v=cueLines.slice();v.splice(i,0,longing);return v};
 const joined=i=>{const v=order(i);return B(v.map(t=>t.en).join(' '),v.map(t=>t.zh).join(''))};
 const readings=[0,1,2].map(joined);
@@ -446,10 +446,10 @@ const bank=[
  B('人 already tells us these are human tracks. “I leave” identifies a particular walker.','“人”已说明是人的足迹。“我留下”还认定了具体是谁。')],
  [B('Which verb has direct support in 枳花明驿墙?','“枳花明驿墙”直接支持哪个动词？'),
  B('Brighten','映亮'),B('Plant','栽种'),B('Climb','攀爬'),
- B('明 gives the blossoms an effect on the wall. The pale flowers make it look brighter.','“明”写花对墙的作用。白花把墙映得更亮。')],
+ B('Here 明 is a verb. It tells us that the white flowers make the wall look brighter.','“明”在这里是动词，写白花把驿墙映亮了。')],
  [B('Where does Wen place the crowded pond?','温庭筠笔下，满塘的水鸟出现在哪里？'),
  B('In a dream he remembers','在回想的梦里'),B('Beside the inn that morning','在当天清晨的茅店旁'),B('Below the plank bridge','在木板桥下'),
- B('因思 starts the turn inward. 杜陵梦 sets the next image inside that memory.','“因思”引出回想。“杜陵梦”点明下句写的是梦中景。')],
+ B('因思 introduces a memory. 杜陵梦 sets the next image inside that memory.','“因思”引出回想。“杜陵梦”点明下句写的是梦中景。')],
  [B('What does “trudges” add to 瘦马?','把“瘦马”写成“瘦马吃力地走”，多说了什么？'),
  B('Slow, heavy steps','行走的动作和费力的样子'),B('The animal’s thin build','马的瘦弱外形'),B('The road’s age','道路的年代'),
  B('瘦 names a visible feature. Tired steps are one way a translator might picture it.','“瘦”写外形。脚步沉重是译者根据外形作出的推想。')],
@@ -485,7 +485,7 @@ Lab.readAll(()=>clips);
 if(window.Lab && Lab.collectAll && Lab.registerPool){
  Lab.registerPool(bank.flatMap(q=>[q.q,...q.options,q.explain]).flatMap(t=>[[t.en,'en'],[t.zh,'zh']]));
 }
-const pageTitle=B('The Verbs a Translator Adds at Dawn · Genius Classroom','《商山早行》与《天净沙·秋思》里的动作 · 天才课堂');
+const pageTitle=B('What Actions Do Translators Add to the Two Poems? · Genius Classroom','《商山早行》和《天净沙·秋思》的译文添了哪些动作？ · 天才课堂');
 let opening=true;
 Lab.onLang(()=>{
  each('.lab-nav .home,.lab-nav .crumb a',a=>a.setAttribute('aria-label',a.querySelector('span').textContent));

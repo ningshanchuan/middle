@@ -7,17 +7,17 @@ const set=(id,pair)=>$(id).textContent=L(pair);
 const pressed=(id,on)=>$(id).setAttribute('aria-pressed',String(on));
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const chapters = [
- [t('01 · The journey','01 · 出发'),t('A cliff crumbles into grains','一座山崖，碎成泥沙'),
+ [t('01 · Rock breaks apart','01 · 岩石破碎'),t('A cliff crumbles into grains','山崖怎样碎成泥沙'),
  t('A crack widens. Fragments fall and wear down. Flowing water can carry the smaller grains far away.','裂缝扩大，石块崩落，越磨越小。流水能把细小的颗粒带到很远的地方。')],
- [t('02 · The process','02 · 过程'),t('Grains become a page','一粒粒泥沙，叠成书页'),
+ [t('02 · The process','02 · 过程'),t('How grains form rock layers','泥沙怎样形成岩层'),
  t('Grains settle in layers. Buried grains pack closer together. Minerals can bind them into rock.','泥沙一层层沉积，下面的颗粒逐渐压紧。矿物质能把颗粒胶结在一起，形成岩石。')],
- [t('03 · The record','03 · 记录'),t('A page becomes evidence','翻开一页，读出往事'),
- t('A trilobite fossil tells us about ancient sea life. Ripples preserve a moment of motion. Now Tao is reading the rock.','三叶虫化石记录了古代海洋里的生命。波痕留住了水波起伏的一瞬。写到这里，陶世龙开始从岩石中读历史。')]
+ [t('03 · The record','03 · 记录'),t('What do trilobite fossils and ripple marks tell us?','三叶虫化石和波痕说明了什么'),
+ t('A trilobite fossil tells us about ancient sea life. Ripple marks can give clues about how water once moved. At this point Tao starts explaining what traces like these can tell us.','三叶虫化石记录了古代海洋里的生命。波痕能帮助人们判断水曾怎样流动。写到这里，陶世龙开始解释这些痕迹能说明什么。')]
 ];
 const edges=[
- t('Follow the grains into the story','顺着泥沙读下去'),
- t('Read the layers like pages','顺着一页页岩层读下去'),
- t('Follow the words “far more traces”','顺着“多得多的历史痕迹”读下去')
+ t('Try placing the transition after breakup','试把过渡段放在破碎后'),
+ t('Try placing the transition after layer order','试把过渡段放在层序后'),
+ t('See what “far more traces” introduces','看“多得多的历史痕迹”引出了什么')
 ];
 const pause=t('Pause','暂停'), play=t('Open','翻开'), replay=t('Replay','重播');
 const english=t('English','英语'),chinese=t('Chinese','中文');
@@ -95,7 +95,7 @@ const links=[
 const positions=[t('After breakup','破碎后'),t('After layer order','层序后'),t('After examples','例子后')];
 const preview=[
  t('Breakup → more traces → new rock. The turn interrupts a process.','破碎 → 更多痕迹 → 成岩。过渡段插进了还没讲完的过程。'),
- t('Layer order → more traces → pebbles. The first new clue follows the turn.','层序 → 更多痕迹 → 鹅卵石。转过来就能读到新例子。'),
+ t('Layer order → more traces → pebbles. The first new example follows the transition.','层序 → 更多痕迹 → 鹅卵石。新例子紧接在过渡段后面。'),
  t('Examples → more traces → end. The promise comes after the examples.','举例 → 更多痕迹 → 结束。例子讲完了，才说还有更多。')
 ];
 const captions=[t('Trilobite fossil · A clue to ancient sea life.','三叶虫化石 · 古代海洋生物的线索。'),t('Ripple marks · A clue to moving water or wind.','波痕 · 水或风留下的运动痕迹。')];
@@ -315,7 +315,7 @@ const bank=[
    t('Traces let us follow the past like a trail.','过去留下痕迹，像脚印一样可以追寻。'),
    t('Only tracks made by feet count as records.','只有脚踩出的印子才算记录。'),
    t('Each rock layer records a single footstep.','每一层岩石都记录了人走的一步。'),
-   t('Even a ripple counts. The image gives invisible time a visible trail.','波痕也算时间的脚印。这个比喻让看不见的时间有迹可循。')),
+   t('Ripple marks, like footprints, are traces left behind. People can use them to work out what may have happened in the past.','波痕像脚印一样，是留下来的痕迹。人们可以根据波痕推测过去发生了什么。')),
  q(t('Which pair needs to stay in process order?','哪一组要按形成过程的先后来写？'),
    t('Grains settle, then the layers above press them closer.','泥沙先沉积，再被上层的泥沙压紧。'),
    t('A trilobite, then a surface ripple.','先出现三叶虫，再出现波痕。'),
@@ -350,7 +350,7 @@ const bank=[
    t('People can follow traces to look for minerals.','人们能循着痕迹寻找矿藏。'),
    t('Water drips between two containers.','水从一个壶滴到另一个壶。'),
    t('A cliff begins to crack.','山崖开始出现裂缝。'),
-   t('The ending returns to footprints and gives readers a reason to follow them.','结尾重提脚印，还写出了读懂岩石记录的用处：寻找地下的宝藏。'))
+   t('The ending mentions footprints again and explains how traces in rocks can help people look for minerals.','结尾重提脚印，说明人们可以根据岩石留下的痕迹寻找矿藏。'))
 ];
 const quiz=$('#questions');
 Lab.quiz(quiz,bank,{count:bank.length});

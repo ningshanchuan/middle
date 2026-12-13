@@ -33,27 +33,27 @@ const labels = {
   original:B('First read · Same detail','初读 · 留意这一处'),
   changed:B('Reread · Same detail','重读 · 还是这一处'),
   first:B('Flower','野花'),water:B('Stream','溪水'),moon:B('Moon','月亮'),
-  photoError:B('Imagine the blue Earth against a black sky. The photograph is unavailable.','照片暂时无法显示。想象一下，黑色天幕衬着蓝色的地球。')
+  photoError:B('The photograph is unavailable. It shows the blue Earth against the black of space.','照片暂时无法显示。图中是黑色太空背景下的蓝色地球。')
 };
 const scenes = [
   {
     title:labels.first, x:420,y:280,
     first:B('I crouch down. Then I lie on the grass to smell the flower.','我先蹲下，又趴到草地上去闻花香。'),
     second:B('“Could we look a little closer at that flower?”','“能近些看看那朵花吗？”'),
-    note:B('She wants to smell the flower but asks the narrator to leave it growing. She gets the scent. The narrator gets a faceful of grass.','她想闻花香，又舍不得把花拔下来。她闻到了清香，“我”却得趴在草地上。'),
+    note:B('She wants to smell the flower but asks the narrator to leave it growing. The narrator lies on the grass so she can smell the flower through the glasses.','她想闻花香，又舍不得把花拔下来。“我”趴到草地上，她就能通过眼镜闻到花香。'),
     again:B('She can keep the flower in memory. Even at the end, she still sees it when she closes her eyes.','她能把花留在记忆里。直到最后，闭上眼睛，她依然看得见小花。')
   },{
     title:labels.water,x:691,y:310,
     first:B('I dip my hand in. A breeze cools my wet skin.','我把手伸进水里。风一吹，湿漉漉的手凉丝丝的。'),
     second:B('“I’d love to put my hand in that stream.”','“我真想把手伸到小河里。”'),
     note:B('She asks the narrator to hold both hands in the breeze until they dry. The narrator remembers her heavily insulated suit.','她还要“我”把双手举在风里，一直吹到干。“我”想起她那身隔热性能特别好的太空服。'),
-    again:B('In her hot cabin, she cannot dip her own hand in a stream. Now even the time it takes to dry matters.','她在闷热的舱里，没法亲手去摸溪水。这一次，连风吹干双手的那点时间也显得珍贵。')
+    again:B('In her hot cabin, she cannot dip her own hand in a stream. With the glasses, she can feel the breeze until the narrator’s hands are dry.','她在闷热的舱里，没法亲手去摸溪水。借着眼镜，她能感受凉风，直到“我”的手吹干。')
   },{
     title:labels.moon,x:808,y:93,
     first:B('I’ve barely fallen asleep. I drag myself outside.','我刚睡着，又不情愿地爬起来，走到屋外。'),
     second:B('“Let’s go see the moon. It should be rising now!”','“我们去看月亮，月亮该升起来了！”'),
     note:B('The narrator expects her to see the moon from her ship. Listen for the gap between that guess and her request.','“我”以为她从飞船上也能看见月亮。对照她的请求，留意这个猜想中说不通的地方。'),
-    again:B('The narrator loses a little sleep. She gets a view of the sky that her cabin can never give her.','“我”少睡了一会儿。她却因此看到了在舱里永远看不到的夜空。')
+    again:B('The narrator loses a little sleep by going outside so she can see the sky through the glasses. She cannot see it from her cabin.','“我”少睡了一会儿，出门让她借眼镜看夜空。她在舱里看不见夜空。')
   }
 ];
 // Short quotes use the CNR school text. Unquoted details are paraphrases.
@@ -64,7 +64,7 @@ const clues = [
   known:B('The narrator sees the pencil and a spacesuit. That combination suggests space.','“我”看见铅笔和太空服，自然联想到太空。'),
   guess:B('She seems to be weightless. That alone cannot tell us where she is.','她似乎处在失重状态。仅凭这一点，还说不出她在哪里。'),
   later:B('The director names her ship. In the story, the craft at Earth’s center is weightless too.','主任说出了飞船的名字。按小说的设定，地心的飞船里也会失重。'),
-  now:B('We had a good observation and a shaky conclusion. The pencil still floats. Its possible explanation has changed.','观察没错，原先的结论却不可靠。铅笔仍然浮着，我们却有了另一种解释。')
+  now:B('The narrator saw the pencil floating. On a reread, weightlessness at Earth’s center also explains what the narrator saw.','铅笔悬空是“我”看到的。重读时，这个细节也能用地心失重来解释。')
  },{
   title:B('Flower','野花'),scene:0,
   fact:B('She wants to smell the flower and keep it in the ground.','她想闻花香，又要把花留在地上。'),
@@ -83,7 +83,7 @@ const clues = [
   title:B('Moonrise','月升'),scene:2,
   fact:B('Asked for her ship’s position, she hums a tune instead of answering.','“我”问飞船的方位，她没有回答，轻轻哼起曲子。'),
   known:B('The narrator searches the night sky and hears her hum. She gives no direction.','“我”望着夜空，听见她在哼唱。她没说该往哪个方向看。'),
-  guess:B('Her humming leaves the question open. Perhaps she simply wants to enjoy the view. We cannot know her reason yet.','她这一哼，方位就成了谜。也许她只想静静赏月。此刻还不能断定原因。'),
+  guess:B('She does not say where the ship is. She may just want to look at the Moon. We cannot tell yet.','她没说飞船在哪里。也许她只想赏月，此时还说不准。'),
   later:B('The ship lies far beneath the meadow. Looking up could never find it.','飞船在草原下方很深的地方。仰头寻找，当然找不到。'),
   now:scenes[2].again
  },{
@@ -92,7 +92,7 @@ const clues = [
   known:B('The narrator hears her sigh and then notice a bird. The trip is ending.','“我”听见她先是叹息，随即留意到鸟叫。假期快结束了。'),
   guess:B('She may be finding something to enjoy in a disappointment. Another sunrise seems possible.','她似乎在失望中找到了乐趣。日出，似乎还能下次再看。'),
   later:B('The connection failed on the journey home. She never saw the surface again.','返程途中，通信中断。她再也看不到地面了。'),
-  now:B('The missed sunrise is final. Her quick delight in one small sound feels all the more striking.','这次错过了日出，就再没有下一次了。可她转眼又为一声鸟鸣而欢喜，更让人动容。')
+  now:B('This was her last chance to see a sunrise on the surface. She missed it that morning and was glad to hear a bird call.','这是她最后一次有机会看地面的日出。那天早晨，她错过了日出，听见鸟鸣又高兴起来。')
  }
 ];
 const beats = [
@@ -104,7 +104,7 @@ const secret = B('She is at Earth’s center.','她在地心。');
 const readings = [
  [B('We know more than the narrator','读者先知道了'),
  B('Even the pencil has an explanation from the start. When the narrator looks up, we already know to look down. That gap is dramatic irony.','开篇就能解释铅笔。等“我”抬头找飞船，读者早知道该往下看了。读者比人物多知道一步，这里就有了戏剧性反讽。')],
- [B('One clue gets a quick answer','谜底紧跟铅笔'),
+ [B('Her location comes just after the pencil scene','铅笔出现后就交代地点'),
  B('The pencil briefly suggests space. By the stream, we already know how far she is from the water. The narrator still pictures her in space.','铅笔刚把人引向太空，地点就揭晓了。读到溪水时，我们已知道她离水面有多远。“我”却还以为她在太空。')],
  [B('A surprise between water and moonlight','在溪水和月光之间揭晓'),
  B('The wet hands get a second meaning right away. At moonrise we wait for the narrator to catch up with us.','湿手的描写马上有了另一层意思。到了月升时，我们等着“我”也发现真相。')],
@@ -466,7 +466,7 @@ const quiz=[
   B('Sensor glasses and her way of noticing ordinary things','传感眼镜和她留心日常事物的目光'),
   B('A camera and a map of the journey','照相机和旅途地图'),
   B('Her spacesuit and the narrator’s wish to travel','她的太空服和“我”旅行的愿望'),
-  B('The glasses transmit sensations. Later the narrator notices the evening breeze without her prompting.','眼镜传递感觉。后来不用她提醒，“我”也能感受到晚风的诗意。')
+  B('The glasses transmit sensations. Later the narrator notices the evening breeze without her prompting.','眼镜传递感觉。后来不用她提醒，“我”也会留意晚风。')
  ],[
   B('Why does the narrator’s guess about space feel convincing at first?','为什么初读时，“我”对太空的猜想很有说服力？'),
   B('The suit and pencil fit a familiar picture, and we share a limited view.','太空服和铅笔让人联想到熟悉的画面，读者的视角也受限。'),

@@ -14,22 +14,22 @@ const scenes=[
     art:'mushroom', name:t('The market','菜市场'),
     words:t('Silky, tender, fresh, fragrant','滑，嫩，鲜，香'),
     note:t('Even the university dining hall serves a bowl of mushrooms. Four one-syllable words in Chinese make us pause and savor each bite.', '连西南联大食堂也能端出一碗牛肝菌。“滑，嫩，鲜，香”一字一顿，读着像在细品。'),
-    lead:t('The mushrooms at the lower left of the picture now fill a market. A painted shape becomes a taste.', '左下角的几朵菌子，牵出了满市场的菌子。画上看得到的形状，成了嘴里尝得到的滋味。')
+    lead:t('There are mushrooms in the lower left of the picture. In the market passage, Wang describes how mushrooms taste.', '画的左下角有几朵菌子。写到菜市场时，作者又写了菌子的口感。')
   },{
     art:'berry', name:t('Bayberries','杨梅'),
     words:t('Berries for sale…','卖杨梅——'),
-    note:t('A young seller calls from a doorstep. The long dash lets her last syllable hang in the damp air.', '卖杨梅的姑娘坐在阶石一角。破折号把尾音拉长，叫卖声仿佛还在湿润的空气里回荡。'),
-    lead:t('The picture hints at a season. A street call brings someone into that picture.', '画里藏着一个雨季。听到叫卖声，雨季里就有了人。')
+    note:t('A young seller calls from a doorstep. The dash in the Chinese tells readers to draw out the last syllable.', '卖杨梅的姑娘坐在阶石一角。末尾的破折号提示读者拉长“梅”字的尾音。'),
+    lead:t('The inscription mentions the rainy season. When Wang writes about bayberries, he recalls a girl selling them during that season.', '题字写到雨季。写杨梅时，作者想起雨季里叫卖的姑娘。')
   },{
     art:'flower', name:t('A gift','赠花'),
     words:t('Dotted with rain','带着雨珠'),
     note:t('His landlady sends a plate of white magnolias. Water still clings to them. Wang feels his heart soften.', '房东送来一盘缅桂花，也就是白兰花。水珠还挂在花上，作者的心也软了。'),
-    lead:t('The picture suggests damp air. Drops on a gift make that dampness something we can almost touch.', '题画时写到空气湿润。送来的花上还有雨珠，湿润变得触手可及。')
+    lead:t('The picture suggests damp air. There are still raindrops on the flowers the landlady sends.', '题画时写到空气湿润。房东送来的花上还挂着雨珠。')
   },{
     art:'shelter', name:t('Lotus Pond','莲花池'),
     words:t('Perfectly still','一动也不动'),
     note:t('Chickens stand on one leg under the eaves. Nearby, Wang and a friend wait out the rain until afternoon.', '檐下的鸡单脚站着，头藏在翅膀里。汪曾祺和朋友在小店避雨，一直坐到午后。'),
-    lead:t('The picture suggests moisture. Here the rain slows a whole day. Still birds make the long wait visible.', '画中暗示的湿润，到了这里成了留人的雨。鸡站着不动，衬出等待的漫长。')
+    lead:t('The inscription mentions damp air. Here Wang and his friend take shelter in a shop. The chickens under the eaves stand still, adding to the sense of a long wait.', '题字写到空气湿润，这一段写汪曾祺和朋友在小店避雨。檐下的鸡一动也不动，衬出他们等得久。')
   },{
     art:'painting',name:t('A picture','一幅画'),
     words:t('I miss the rain in Kunming.','我想念昆明的雨。'),
@@ -38,12 +38,12 @@ const scenes=[
   }
 ];
 const links={
-  '01':t('A bite and a street call bring the rainy season to life. Wang moves from texture to sound.', '一口菌子，一声吆喝，都有雨季的市井气息。原文从口感写到声音。'),
-  '02':t('A bowl of mushrooms and a plate of flowers both arrive full of the season’s abundance.', '一碗菌子，一盘鲜花，装的都是雨季的丰盛。'),
-  '03':t('A lively market and a motionless bird give the season two speeds. Rain makes room for both.', '一边是热闹的菜市场，一边是静立的鸡。同一个雨季，有动也有静。'),
-  '12':t('The voice softens the air. The flowers soften a heart. The same feeling moves from street to room.', '叫卖声让空气柔和，鲜花让心变软。同一种温柔，从街头走进了屋里。'),
+  '01':t('The mushroom passage describes texture. The bayberry passage records the sound of the seller’s call.', '写菌子的一段说到口感，写杨梅的一段记下了姑娘叫卖的声音。'),
+  '02':t('During the rainy season, the university dining hall serves porcini, and the landlady gives her tenants a full plate of magnolias.', '雨季里，联大食堂能吃到牛肝菌，房东也摘了一满盘缅桂花送给房客。'),
+  '03':t('Both passages take place during the rainy season. One describes the market, and the other describes Wang and his friend taking shelter in a shop.', '这两段都写雨季：一段写菜市场，另一段写汪曾祺和朋友在小店避雨。'),
+  '12':t('Compare “softer,” which describes the effect of the call, with “soften,” which describes how Wang feels about the flowers.', '读叫卖和送花两段，留意写声音的“柔和”和写心情的“软软的”。'),
   '13':t('The long call and the still birds both stretch a moment. Try drawing out that final syllable.', '拖长的尾音和静立的鸡，都把一瞬间拉长了。试着把“梅”字读得长一点。'),
-  '23':t('Drops cling to magnolias at home. At the shop, rain soaks climbing roses. Different flowers carry the same wetness.', '住处的缅桂花挂着雨珠，店里的木香花又被淋透。花不同，湿意相通。')
+  '23':t('Drops cling to magnolias at home. At the shop, rain soaks climbing roses. Both passages describe rainwater on flowers.', '住处的缅桂花挂着雨珠，店里的木香花又被淋透。两段都写了花上的雨水。')
 };
 const pause=t('Pause rain','暂停落雨'), resume=t('Resume rain','继续落雨');
 const replay=t('Replay in order','按原文重播'), stop=t('Pause replay','暂停重播'), onward=t('Continue replay','继续重播');
@@ -249,18 +249,18 @@ $('#diction').onclick=()=>{vivid=!vivid;drawPair()};
 const first=t('First “I miss”','初说想念'), poem=t('A poem','写诗'), last=t('Return','再说想念');
 const frames=[
   [4,scenes[4].name,t('A puzzle in the picture','画里藏着雨'),t('The upside-down cactus can still bloom. The words on the painting link that flower to damp air.', '仙人掌倒挂着还能开花。题字点出空气湿润，画就这样和雨连起来了。')],
-  [5,first,t('A feeling before the stories','故事还没讲，感情先到了'),t('Wang tells us he misses the rain. We read on to discover what he means by rain.', '作者先说想念雨。带着这份想念往下读，我们才慢慢明白，这雨里还有什么。')],
+  [5,first,t('The first time Wang says he misses the rain','开头第一次说想念'),t('Wang tells us he misses the rain. We read on to discover what he means by rain.', '作者先说想念雨。带着这份想念往下读，我们才慢慢明白，这雨里还有什么。')],
   [0,scenes[0].name,t('From a drawing to a meal','从画上到饭桌'),t('After describing the rainy season and the cactus, Wang returns to the mushrooms. They were there in the picture all along.', '写了雨季和仙人掌，笔锋转向菌子。看似跳得远，回头一看，画里本来就有菌子。')],
-  [1,scenes[1].name,t('New subject, same season','换了事物，没换季节'),t('From mushrooms to fruit, the topic jumps. The words about rainy-season fruit tell us what holds them together.', '从菌子突然转到水果。段首先点明是雨季的果子，换了物，没换季节。')],
+  [1,scenes[1].name,t('Bayberries in the rainy season','雨季的杨梅'),t('From mushrooms to fruit, the topic jumps. The words about rainy-season fruit tell us what holds them together.', '从菌子突然转到水果。段首先点明是雨季的果子，换了物，没换季节。')],
   [2,scenes[2].name,t('Two matching openings','段首的呼应'),t('Rainy-season fruit gives way to rainy-season flowers. Repeating the opening rhythm makes the turn sound natural.', '刚写雨季的果子，又说雨季的花。段首用相似的句式，读起来顺势就转过去了。')],
   [3,scenes[3].name,t('A change of feeling','心绪转了个弯'),t('The flowers soften his heart without making him homesick. Rain sometimes does stir homesickness. That shift leads to an outing with a friend.', '看着花，心软了，作者却说此刻并不思乡。下一段又说雨有时会惹起乡愁，接着想起和朋友出游。')],
-  [5,poem,t('Forty years in one turn','一转眼，四十年'),t('One morning stretches past noon. The next leap spans forty years. Wang writes a poem because the day still stays with him.', '一个早晨拖到午后，下一笔却跨过了四十年。那天的情味一直留着，后来他为此写了首诗。')],
-  [5,last,t('The sentence has grown','一句话里，多了许多东西'),t('The words are unchanged. Now we can hear the seller and picture two friends waiting. The rain holds a whole life in the city.', '字没变。可现在，读者听得见吆喝，也看得见避雨的两位朋友。想念的还有在昆明度过的日子。')]
+  [5,poem,t('The poem Wang wrote forty years later','四十年后写下的诗'),t('One morning stretches past noon. The next leap spans forty years. Wang writes a poem because the day still stays with him.', '一个早晨拖到午后，下一笔却跨过了四十年。那天的情味一直留着，后来他为此写了首诗。')],
+  [5,last,t('Wang says again that he misses the rain','结尾再次说想念'),t('The ending repeats the opening line. By then Wang has described the seller’s call and taking shelter with his friend, parts of the life he misses in Kunming.', '结尾重复开头那句话。中间写了姑娘叫卖和朋友一同避雨等往事，这些都是汪曾祺想念的昆明生活。')]
 ];
 const essay=[0,1,2,3,4,5,6,7], time=[2,3,4,5,0,1,6,7];
 const before=t('Earlier','当年'),later=t('Later','后来');
 const schemes=[
-  t('The picture opens a door. Two lines about missing the rain frame the memories.', '一幅画打开回忆。两次想念，一前一后，收住了这些往事。'),
+  t('The essay starts with a picture. The line “I miss the rain in Kunming.” appears near the beginning and again at the end.', '文章从一幅画写起。“我想念昆明的雨。”这句话在开头和结尾各出现一次。'),
   t('The market comes first. The picture now looks back on scenes we already know.', '先逛菜市场，再回头看画。画里的菌子成了对往事的回顾。'),
   t('The essay now ends with wet roses in a poem. We leave with an image instead of hearing his longing again.', '试着收在诗里的湿木香上。眼前留下了画面，耳边却少了一次想念的回声。'),
   t('The market opens this version. The poem closes it with a single remembered day.', '这一版从菜市场写起，最后用诗收在某一天的回忆里。')
@@ -269,11 +269,11 @@ const removeEnd=t('Try without the last line','试着删去末句'),restoreEnd=t
 const timeReading=t('The student days come first. In this version, we meet the mushrooms before seeing them in the picture.', '时间版先写学生时代的生活。我们先到市场见到菌子，后来才在画上认出它们。');
 const timeFrame=t('Here the painting gathers up earlier experiences. It loses its job of quietly introducing the mushrooms.', '画放在往事后面，能收拢前文，却失去了提前埋下菌子这条线索的作用。');
 const timeLonging=t('Here the first statement of longing comes after the scenes. It sums them up instead of inviting us into them.', '第一次说想念已经在几段往事之后。它成了小结，少了引人走进回忆的作用。');
-const quietEnd=t('Ending in the poem leaves us under the rain-soaked flowers. The first statement of longing no longer has a matching last line.', '停在诗的末尾，我们仿佛还坐在湿漉漉的花下。第一次说的想念少了结尾的回应。');
+const quietEnd=t('If the essay ends with the poem, the last detail is the rain-soaked climbing roses. The opening line about missing the rain does not return.', '如果以诗收尾，最后写的是被雨淋湿的木香花。开头那句想念就不会在结尾重复。');
 const timeTitles={
   0:t('A picture that gathers memories','画里收拢了往事'),
   1:t('Longing after the stories','讲完往事，再说想念'),
-  2:t('A taste before the drawing','先尝滋味，再看画'),
+  2:t('Mushrooms in Wang’s memories','回忆里的菌子'),
   6:t('A day remembered in verse','用诗记下一天')
 };
 const timePoem=t('Forty years after the outing, Wang writes about that day. Here we reach the poem by way of the drawing and his longing.', '出游四十年后，作者写诗记下那天的情味。时间版把画和想念放在中间，隔开了出游和写诗。');
@@ -320,7 +320,7 @@ const quiz=[
   t('Fruit and flowers belong to one season. Similar sentence openings make us hear the connection.', '果子和花同属雨季。相似的段首句式，让人听出联系。')),
  question(t('What does the dash at the end of the seller’s call suggest?','叫卖声末尾的破折号有什么作用？'),
   t('It lets us hear a lingering note.','让人听出拖长的尾音。'),t('It shows the girl forgot a word.','说明姑娘忘了一个词。'),t('It moves the scene to a later year.','把时间推到后来某一年。'),
-  t('The dash draws out the last syllable. A street voice seems to float in the air.', '破折号把声音拉长。街头的叫卖声仿佛还在空中回荡。')),
+  t('The dash tells the reader to draw out the last syllable of the call.', '破折号提示读者拉长叫卖声的最后一个字。')),
  question(t('Which pair connects distant passages through color?','哪两个细节用颜色照应了相隔较远的段落？'),
   t('The cactus and the rooms tinted by leaves','仙人掌的浓绿和树叶映绿的房间'),t('The university meal and the afternoon wait','联大的一碗菜和午后的等待'),t('The street call and the still chickens','街头叫卖和静立的鸡'),
   t('Green spreads from the drawing to the rooms around the courtyard. The echo suggests how richly plants grow.', '绿从画中一角铺到院子里的房间，照应雨季草木的旺盛。')),

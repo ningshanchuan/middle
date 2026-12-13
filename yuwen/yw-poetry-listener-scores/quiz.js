@@ -14,9 +14,9 @@ const quiz=[
    ['Follow the meaning and try different timings.','看词语之间的意思，试读不同的节奏。'],
    ['Take a full breath at every line ending.','每到行尾就换一口长气。'],
    ['Ignore every printed break.','把所有分行都略过。']
- ],['A break guides the eye. Syntax and the effect you want help guide your voice.','分行引导视线。词语之间的关系和表达需要决定怎么停。']),
+ ],['When words on either side of a line break belong together, try reading them without stopping. Then try a pause there and listen to the difference.','行尾前后的词如果意思相连，可以先连着读，再试着在行尾停一下，听听两种读法的区别。']),
  item(['Mu Dan begins lines 1 and 3 with “I see.” What can stressing both openings do?','穆旦在第 1、3 行都用“我看”开头。重读这两处，有什么作用？'],[
-   ['Make the speaker’s returning gaze audible','让人听出说话者一次次把目光投向景物'],
+   ['Make the speaker’s repeated act of looking stand out','突出说话者一次次看向景物'],
    ['Make the two lines rhyme at the end','让两行的末尾押韵'],
    ['Introduce a second speaker','引出另一位说话者']
  ],['The repeated words create a recurring beat as attention shifts from wind to grass.','目光从春风移到青草。反复的词语让人听到熟悉的节拍。']),
@@ -33,10 +33,10 @@ const quiz=[
    ['Cut a word and move the line break.','删掉一个词，再调整分行。']
  ],['Keeping the other choices fixed makes it easier to hear what one change does.','只改一处，才容易听清这一处的作用。原诗的字词和分行都保留。']),
  item(['The curve peaks high as “murmur” lights up. What does that tell you?','“呢喃”亮起时，曲线上出现高峰。能看出什么？'],[
-   ['This score gives that phrase extra weight.','这份朗诵谱把重音放在这里。'],
+   ['The score marks the word “murmur” for stress.','这份朗诵谱把重音放在这里。'],
    ['Every listener will picture the same bird.','每位听者都会想到同一只燕子。'],
    ['The poet always read it this way.','诗人每次都这样朗读。']
- ],['The score shows a performance choice. Ask a listener which image stayed with them.','曲线标出一种朗读选择。想知道听者记住了什么，还得听听他们的感受。'])
+ ],['The curve shows where the reader stresses a word. Ask the listener what they pictured.','曲线标出重读的词。听者想到什么画面，可以问问他们。'])
 ];
 Lab.ready(()=>{
   const host=document.getElementById('quiz');

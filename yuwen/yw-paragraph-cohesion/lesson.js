@@ -13,7 +13,7 @@
 
   const drafts = [
     {
-      title: pair('From two strips to a kite', '从两根竹条到一只风筝'),
+      title: pair('Make a kite with two bamboo strips', '用两根竹条做风筝'),
       jobs: [pair('Make the frame', '扎骨架'), pair('Cover the frame', '糊纸面'), pair('Finish with tails', '系尾带')],
       opening: pair(
         'The maker lays a paper pattern on the table. She ties two bamboo strips together to make a <g>frame</g>.',
@@ -40,8 +40,8 @@
             name: pair('Repeat the key word', '沿用关键词'),
             carry: pair('the frame', '骨架'),
             line: pair('She covers <g>the frame</g> with <n>thin paper</n>.', '她在<g>骨架</g>上糊了一层<n>薄纸</n>。'),
-            note: pair('“Frame” travels from the first ending to the next opening. The paper sail is the new detail.',
-              '“骨架”从第一段末尾接到第二段开头。然后，文章讲到新内容：糊纸面。')
+            note: pair('Both paragraphs mention the frame. The second explains how to cover it with paper.',
+              '两段都提到“骨架”。第二段接着讲怎样糊纸面。')
           },
           {
             gap: .22,
@@ -106,8 +106,8 @@
             name: pair('Name the spool', '直接写“线轮”'),
             carry: pair('the spool', '线轮'),
             line: pair('As the kite rose, <g>the spool</g> spun in her hand and <n>let out the line</n>.', '风筝升起来时，<g>线轮</g>在她手里转动，<n>风筝线一点点放了出去</n>。'),
-            note: pair('The word “spool” takes the reader back to Mei’s hand. The paragraph can move straight to what happened.',
-              '“线轮”接住了上文手里的物件，接下来就能顺势写它怎样放线。')
+            note: pair('The previous paragraph says Mei is holding the spool. This one names the spool again and describes how it lets out the line.',
+              '上段写小梅拿着线轮。这一段沿用“线轮”，接着写它怎样放线。')
           },
           {
             gap: .65,
@@ -193,7 +193,7 @@
         '一篇指南有三段：选种、播种、照料幼苗。第二段的任务是什么？'),
       options: [pair('Explain how to plant the chosen seeds', '说明怎样播下选好的种子'), pair('Introduce a new topic', '另起一个新话题'), pair('Describe how to water the sprouts', '说明怎样给幼苗浇水')],
       answer: 0,
-      explain: pair('Planting is one step in the larger growing process. That step gives paragraph two its own job.', '播种是种植过程中的一个环节。第二段集中说明这一步。')
+      explain: pair('Planting is one step in growing plants. The second paragraph explains that step.', '播种是种植过程中的一个环节。第二段集中说明这一步。')
     },
     {
       q: pair('One paragraph ends with “A mesh screen covers the tray.” The next starts “The mesh keeps insects out.” Which idea is already given?',
@@ -228,7 +228,7 @@
         '上段说怎样做盒子。下段开头是“此外，做好的盒子还需要一个盖子。”怎样修改能保住线索，同时删去多余的词？'),
       options: [pair('The finished box needs a lid.', '做好的盒子还需要一个盖子。'), pair('Furthermore, it needs one.', '此外，它还需要一个。'), pair('In contrast, the finished box needs a lid.', '相比之下，做好的盒子还需要一个盖子。')],
       answer: 0,
-      explain: pair('“The finished box” already carries the idea across. The new part is the lid.', '“做好的盒子”已经接住了上文。下段的新内容是盒盖。')
+      explain: pair('The first paragraph explains how to make the box. The next adds information about its lid.', '上段写了怎样做盒子。下段接着写盒盖。')
     },
     {
       q: pair('A paragraph introduces rainwater tanks. The next jumps straight to watering plants. Which sentence carries the old idea into the new one?',

@@ -195,7 +195,7 @@
           : o('FAST’s 500-metre dish is the reference length.', '以FAST整个反射面的500米为比较基准。');
         return `<p>${text(copy)}</p>`;
       }).join('')}</div>
-      <details class="ex-details"><summary>${text(o('Go deeper · What the 500 metres measure', '深入阅读 · 500米量的是什么'))}</summary>
+      <details class="ex-details"><summary>${text(o('What do the 500 metres measure?', '500米量的是哪一段？'))}</summary>
         <p>${text(o('The chart shows the full dish width. At any moment, FAST shapes a section about 300 metres across for observing.', '图中比较的是整个反射面的宽度。FAST观测时，会调整其中约300米宽的区域。'))}</p>
         <p>${text(o('The dish is about 28 pitches in plan area. People often round that to 30.', '从上方看，反射面约相当于28个球场的面积，通常约说成30个。'))}</p></details>`;
     const choices = $$('[data-scale]', host);
@@ -318,8 +318,8 @@
         </article>`).join('')}</div>
       </div></div>
       <div class="ex-word-control"><button type="button" class="ex-button ex-toggle" id="workshopToggle" aria-pressed="true">${text(o('Use the method', '用上说明方法'))}</button>
-      <p class="ex-hint">${text(o('Flip between two versions. Notice what the detailed one lets you picture.', '切换两个版本，留意用上方法后多看到了什么。'))}</p></div>
-      <label class="ex-select-label" for="workshopCase">${text(o('Example to explore', '选择一个示例'))}</label>
+      <p class="ex-hint">${text(o('Switch between the two versions. Which feature is clearer when the method is used?', '切换两个版本，看看用上说明方法后，哪个特点说得更清楚。'))}</p></div>
+      <label class="ex-select-label" for="workshopCase">${text(o('Choose an example', '选择一个示例'))}</label>
       <select id="workshopCase">${WORKSHOP.map((item, i) => `<option value="${i}">${text(item.title)}</option>`).join('')}</select>`;
     const panels = $$('[data-workshop-panel]', host);
     const visuals = $$('[data-example-visual]', host);

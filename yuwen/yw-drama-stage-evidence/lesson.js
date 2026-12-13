@@ -10,7 +10,7 @@
     }
   };
 
-  const title = pair('Carry a Clue From Scene to Scene', '让一条线索穿过两场戏');
+  const title = pair('When Does Qiao Find Out They Were Invited?', '小乔什么时候知道自己受邀？');
   const site = pair('Genius Classroom', '天才课堂');
   const textbook = pair('Grade 9 Chinese, Book 2, Unit 5 · Reading and staging drama', '统编语文九年级下册第五单元 · 活动·探究：戏剧阅读与排演');
   const sceneNames = [pair('Scene One', '第一场'), pair('Scene Two', '第二场')];
@@ -53,15 +53,15 @@
     lin: pair('Lin · offstage', '小林 · 已经下场')
   };
   const comparisons = {
-    blocked: pair('Both versions leave a gap. The audience knows Qiao was invited, and Qiao still feels left out.', '两版都有信息差。观众知道小乔受到了邀请，小乔却以为没人记得自己。'),
-    visible: pair('In rehearsal, the envelope gives Qiao a clue. Its recipient is still a mystery to Qiao.', '试排中，能看见的信封给了小乔一条线索。收信人是谁，小乔还不知道。'),
-    heard: pair('The early entrance closes the gap. Qiao can deliver the same line as a joke.', '小乔提前上场，知道了观众知道的事。同一句台词就可以说得像在开玩笑。'),
-    audience: pair('The audience gets the clue in Scene One and carries it into Scene Two.', '观众在第一场得到了线索，到了第二场仍记得。'),
+    blocked: pair('In both versions, Qiao missed Lin’s line and can’t see the envelope. The audience knows Qiao was invited, and Qiao still feels left out.', '两版中，小乔都没听见小林说话，也没看见信封。观众知道小乔受到了邀请，小乔却以为没人记得自己。'),
+    visible: pair('In this rehearsal, Qiao can see the envelope from the door and can read the name after walking to the table.', '这版试排中，小乔在门边能看见信封，走到桌边才能读到收信人的名字。'),
+    heard: pair('When Qiao enters early, Qiao hears Lin say who the invitation is for. Qiao can deliver the same line as a joke.', '小乔提前上场，听见小林说请柬是给自己的。同一句台词就可以说得像在开玩笑。'),
+    audience: pair('In Scene Two, the audience still remembers that Lin said the invitation was for Qiao.', '观众在第二场仍记得小林说过请柬是给小乔的。'),
     lin: pair('Lin leaves in Scene One in both versions. The envelope stays behind as evidence.', '两版里，小林都在第一场下场。留下的请柬成了第二场的线索。')
   };
   const bookNotes = [
     pair('Open the book to act out Quince’s search for the date.', '翻开道具书，演一演昆斯查日期的动作。'),
-    pair('A page, a pointing finger, and a line of dialogue turn an ordinary book into a prop almanac.', '翻开书页，手指一点，再念一句台词，普通的书就能在台上当历书。')
+    pair('An actor can use an ordinary book as the almanac. Point to the date on a page and say the line.', '演员可以用普通的书当历书。用手指出书里的日期，再念出台词。')
   ];
   const playLabel = pair('Play', '播放');
   const pauseLabel = pair('Pause', '暂停');
@@ -93,7 +93,7 @@
       explain: pair('Lin speaks, sets down the invitation, and leaves in Scene One. Qiao enters in Scene Two.', '第一场，小林说完台词，放下请柬，随后下场。小乔到第二场才上场。')
     },
     {
-      q: pair('Which detail keeps the prop’s story continuous across the scene change?', '哪项安排让这件道具的线索在换场时接得上？'),
+      q: pair('Which detail shows the audience that it’s the same invitation in both scenes?', '哪项安排能让观众看出两场戏用的是同一封请柬？'),
       options: [
         pair('The invitation stays where Lin left it.', '请柬留在小林放下它的地方。'),
         pair('The envelope disappears when the light changes.', '灯光一变，信封就消失了。'),
@@ -134,7 +134,7 @@
         pair('Lin exits before the lights change.', '小林在灯光变化前下场。')
       ],
       answer: 0,
-      explain: pair('Qiao hears the key fact firsthand. An actor can use that knowledge to give the line a playful tone.', '小乔亲耳听到了关键信息。演员可以据此用俏皮的语气说出台词。')
+      explain: pair('Qiao hears Lin say the invitation is for Qiao. An actor can use that knowledge to give the line a playful tone.', '小乔亲耳听见小林说请柬是给自己的。演员可以据此用俏皮的语气说出台词。')
     },
     {
       q: pair('Why do the Folger editors have Quince take out a book?', '福尔杰版的编者为什么写昆斯拿出一本书？'),

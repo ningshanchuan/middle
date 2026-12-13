@@ -25,7 +25,7 @@ const scenes = [
     title:B('An invented reply · denial','改写 · 否认'),
     quote:'日月星宿不坠，故不能伤人。',
     translation:B('“The sun, moon and stars won’t fall, so they won’t hurt anyone.”','“太阳、月亮和星星不会掉下来，当然不会伤人。”'),
-    reason:B('This reply depends on “won’t fall.” Imagine a fall and the reason disappears.','这句把“不会掉下来”当作理由。一旦假设星星真的掉下来，这个理由就站不住了。'),
+    reason:B('This reply depends on “won’t fall.” If they do fall, the reply gives no reason why nobody would get hurt.','这句把“不会掉下来”当作理由。如果星星真掉下来，这句话就没说明它们会不会伤人。'),
     action:B('Let the paper star fall','让纸星星落下')
   },
   {
@@ -146,9 +146,9 @@ const strips=[
 ];
 const gaps=[
  B('The first reply now starts with “sky” out of nowhere. The narrator’s opening worry gave the helper a reason to speak.','开导者一上来就谈“天”，显得突然。开头写出杞人的担忧，才有了开导的缘由。'),
- B('The leap from air to falling now sounds sudden. The missing question named the stars and supplied the idea of a fall.','刚说到“气”，怎么就说到“坠”了？抽掉的追问点出了日月星宿，还提出了坠落的可能。'),
+ B('Without the question, the reply brings up falling stars without any lead-in. The missing question named the stars and supplied the idea of a fall.','少了提问，答话就突然说到了坠落。抽掉的追问点出了日月星宿，还提出了坠落的可能。'),
  B('The helper suddenly talks about soil. The short question moved the conversation from the stars to the ground.','开导者突然说起土块。原来是“奈地坏何”把话题从天上转到了脚下。'),
- B('Follow 积气 from the first reply into the next question. The man uses the helper’s own words to raise a new worry.','顺着“积气”读下去。杞人接住开导者的话，又生出一层担心。')
+ B('Follow 积气 from the first reply into the next question. The man uses the helper’s words for “gathered air” to ask whether the stars could fall.','顺着“积气”读下去。杞人用开导者说的“积气”来追问星星会不会掉下来。')
 ];
 const labels=[
  B('Lift the opening worry','抽出开头的担忧'),B('Lift the star question','抽出关于星星的追问'),B('Lift the earth question','抽出关于大地的追问'),
@@ -186,7 +186,7 @@ $('restore').onclick=()=>edit(-1);
 
 const actions=[B('若屈伸呼吸 · You bend, stretch and breathe.','若屈伸呼吸 · 你屈伸四肢，吸气呼气。'),B('若躇步跐蹈 · You tread on the ground.','若躇步跐蹈 · 你迈步踩踏。')];
 const matched=[
- B('The original pairs breathing with air and footsteps with soil. You can feel the connection every time you breathe or walk.','原文把呼吸配给气，把脚步配给土。吸一口气，迈出一步，就能体会到两者的联系。'),
+ B('The original pairs breathing with air and footsteps with soil. The man from Qi can breathe the air and feel the ground under his feet.','原文把呼吸配给气，把脚步配给土。杞人自己就能呼吸，也能踩到脚下的土。'),
  B('These swapped lines still make sense. We breathe on land, too. Yet a foot pressing down reminds us of the ground more directly.','对调后也能讲通，人站在地上也会呼吸。可是说到脚下的土，踩一脚更能让人感到它的存在。')
 ];
 let swapped=false;
@@ -358,7 +358,7 @@ $('allNotes').onclick=()=>{
 };
 const mapAlt=B('Dots linked by fine lines form star groups on the Dunhuang chart.','敦煌星图上，细线把星点连成星群。');
 const mapNotes=[
-  B('Zoom toward the six dark dots in the upper left. Follow the zigzag of ink between them.','放大左上方的六个黑点。试着沿着墨线，走过一道道弯。'),
+  B('Zoom toward the six dark dots in the upper left. Follow the ink line that joins the six dots.','放大左上方的六个黑点。看看墨线怎样把六个点连起来。'),
   B('The gold line traces the six dots. The same zigzag shines above the man from Qi in our theater.','金线描出六颗星的连线。回到小剧场，杞人头顶也有这道折线。')
 ];
 let tracing=false;
@@ -383,7 +383,7 @@ $('trace').onclick=()=>chartMode(!tracing,tracing?undefined:5);
 $('whole').onclick=()=>chartMode(false,1);
 const retellings=[
  [B('“The sky will clear. We’ll see the stars.”','“云会散的，咱们能看见星星。”'),B('This promise depends on a change in the weather.','这句保证要靠天气好转才能兑现。')],
- [B('“Even if the clouds stay, we can trace the stars on this chart.”','“即使云不散，我们也能对着这张图找星星。”'),B('The clouds may stay. The word “even” prepares us for a plan that still works.','云可以不散。“即使”让我们想到另一种可能，“也”接着给出了办法。')]
+ [B('“Even if the clouds stay, we can trace the stars on this chart.”','“即使云不散，我们也能对着这张图找星星。”'),B('The clouds may stay. “Even if” allows for that possibility and the rest of the sentence gives a plan that will still work: using the star chart.','云可以不散。“即使”承认云可能不散，“也”引出仍然可行的办法：看星图。')]
 ];
 let clouds=1;
 function write(index){

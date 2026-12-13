@@ -20,7 +20,7 @@ const scenes = [
   [pair('Blossoms','杨树花'),pair('Back to childhood','说回小时候'),
    pair('He used to call the poplar blossoms caterpillars. She keeps talking.','他小时候偏把杨树花叫作毛毛虫。母亲还在往下说。')],
   [pair('Running','跑着'),pair('The child runs','小时候的他跑了起来'),
-   pair('We can almost see him running. Mother is still seated beside her son.','听着这句话，仿佛能看见孩子在跑。说话的母亲还坐在儿子身边。')],
+   pair('Mother describes how he used to run. Mother is still seated beside her son.','母亲说起儿子小时候跑起来的样子。说话的母亲还坐在儿子身边。')],
   [pair('Silence','忽然停'),pair('She breaks off','她忽然不说了'),
    pair('She gets as far as stamping the blossoms flat. The leaves keep moving.','母亲说到一脚踩扁一朵杨树花，声音停了。窗外的树叶还在落。')],
   [pair('Exit','悄悄走'),pair('The window comes back into view','窗户又露出来了'),
@@ -28,7 +28,7 @@ const scenes = [
 ];
 const stops = [
   [pair('Trial stop · Before either movement','试读 · 两个动作都没说到'),
-   pair('The hand falls at “caterpillars.” The playful comparison hangs in the air.','说完“毛毛虫”，手就放下了。听的人还想着这个有趣的比喻。'),
+   pair('Her hand goes down after “caterpillars.” This reading ends with the comparison to caterpillars.','说完“毛毛虫”，手就放下了。这种读法停在杨树花像毛毛虫的比喻上。'),
    pair('An early stop keeps the joke in focus. We miss both verbs the son will single out.','提前停在比喻后，趣味更突出。儿子后来点出的两个动词都还没出现。'),
    pair('My mark comes after “caterpillars.”','我的标记在“毛毛虫”后。')],
   [pair('Trial stop · One movement','试读 · 只说到一个动作'),
@@ -36,24 +36,24 @@ const stops = [
    pair('“Ran” now stands out. In the essay the comma gives her room for one more action.','这样停，“跑”就很突出。原文这里用逗号，后面还跟着一个动作。'),
    pair('My mark comes after “ran along.”','我的标记在“跑着”后。')],
   [scenes[5][1],scenes[5][2],
-   pair('Original stop · Both “run” and “stamp” reach us before the silence. The dots leave the memory unfinished.','原文停处 · “跑”和“踩”都说出口了。省略号让回忆停在半途。'),
+   pair('Original stop · Mother says both “run” and “stamp” before the ellipsis, where she breaks off.','原文停处 · 母亲说完“跑”和“踩”，在省略号处停下。'),
    pair('My mark comes after “stamped one flat,” where Mother stops.','我的标记在“一个”后，正是母亲停下的地方。')]
 ];
 const layers = [
   [pair('A familiar movement','一个熟悉的动作'),pair('Earlier she quietly left and quietly returned. “Once again” makes another return feel possible.','前文母亲曾悄悄出去，又悄悄回来。读到“又”，我们很容易等她再进门。')],
-  [pair('Two times on one page','一页里有两个时间'),pair('His sister told him later. He tells us early. Now we watch an exhausted person planning an outing.','妹妹是后来才告诉他的，他却先讲给读者听。我们看见一个整夜难眠的人，正忙着安排出游。')],
+  [pair('Two times on one page','一页里有两个时间'),pair('His sister told him later. He tells us early. By the time she plans the outing, we know that pain often kept her awake all night.','妹妹是后来才告诉他的，他却先讲给读者听。读到母亲安排出游时，我们已经知道她常常疼得整夜睡不着。')],
   [pair('A change of voice','换了一个声音'),pair('Mother’s speech ends at the dots. Her son supplies the comparison. It helps explain the stop.','省略号前是母亲的话。比较两人感受的是儿子。这句评说为停顿提供了线索。')],
   [pair('The return we expected','这次，她没有再进门'),pair('“Once again” points to a habit. The next paragraph breaks that pattern. She will never come home again.','“又”让人想起往常。下一段却打破了这个期待。母亲再也没能回家。')]
 ];
 const practice = [
-  pair('Pause after “caterpillars.” Go straight to the son’s short sentence. The joke still hangs in the air. Both actions are missing.','读完“毛毛虫”停一拍，直接接儿子的短句。耳边还留着童趣。两个动作都没读出来。'),
-  pair('Stop just after “ran along.” Let the son take over before the foot lands. One verb carries the whole memory.','读到“跑着”停一拍，轻声接儿子的叙述。脚还没落地，画面就停住了。只剩一个动词带出回忆。'),
+  pair('Pause after “caterpillars.” Go straight to the son’s short sentence. The last thing listeners hear from Mother is the comparison to caterpillars. Both actions are missing.','读完“毛毛虫”停一拍，直接接儿子的短句。听众最后听到母亲说的是毛毛虫的比喻。两个动作都没读出来。'),
+  pair('Stop just after “ran along.” Continue softly with her son’s narration. Listeners hear “run” from Mother at this pause.','读到“跑着”停一拍，轻声接儿子的叙述。这样停，听众只听到母亲说“跑”。'),
   pair('Read all three phrases in one flow. Wait one beat at the dots. Say the son’s short sentence softly. The change in pace makes the silence stand out.','像聊天一样，一口气读到“一个”。在省略号处停一拍，再轻声读儿子的短句。一长一短，节奏变了，停顿就更明显了。')
 ];
 const petals = [
   pair('He calls the yellow flowers delicate. Let the word settle before moving to white.','他写黄色的菊花“淡雅”。把这个词轻轻读完，再读白色。'),
   pair('He calls the white flowers pure and noble. We hear his admiration as well as seeing the color.','白花是“高洁”的。作者写了颜色，还写出了自己的赞美。'),
-  pair('The purplish red flowers are both fiery and deep. Give the two qualities equal weight.','紫红色的花“热烈而深沉”。试着把两种看似不同的感受都读出来。')
+  pair('The purplish red flowers are both fiery and deep. Try to bring out both qualities as you read.','紫红色的花“热烈而深沉”。试着把这两种感受都读出来。')
 ];
 const ui = {
   freeze:pair('Pause scene','暂停分镜'),go:pair('Continue scene','继续播放分镜'),
@@ -332,14 +332,14 @@ const quiz=[
     pair('The sister reports the sleepless nights. We know more about Mother’s illness than her son did then.','妹妹说起母亲难眠的夜晚。对母亲的病，读者比当时的儿子多知道一些。')),
   question(pair('What does “blocked” add to “stood at the window”?','与“站在窗前”相比，“挡”多写出了什么？'),
     pair('His view of the leaves changes.','儿子眼前的景象变了。'),pair('We know how long she stood there.','写清了她站了多久。'),pair('We know she disliked autumn.','证实她不喜欢秋天。'),
-    pair('The verb connects her position to his line of sight. Her precise intention remains open.','这个动词把母亲的位置和儿子的视线连在一起。她的具体用意仍要推想。')),
+    pair('“Blocked” tells us that Mother is in the boy’s line of sight and he can no longer see the leaves. Her precise intention remains open.','“挡”写出了母亲挡住儿子的视线，他看不见落叶了。她的具体用意仍要推想。')),
   question(pair('Which sentence keeps a possible meaning separate from a quotation?','哪种写法能分清推想和引文？'),
     pair('Perhaps she feared the memory would hurt him.','她也许怕这段回忆会让儿子难过。'),pair('She said, “I fear the memory will hurt you.”','她说：“我怕你听了难过。”'),pair('His sister confirmed the reason for the pause.','妹妹证实了母亲停下的原因。'),
     pair('“Perhaps” signals an inference. The son names the verbs, but Mother never states her reason.','“也许”提示这是推想。儿子点明了动词，母亲没有说出原因。')),
   question(pair('Why might “once again” make the next line especially painful?','为什么读到下一句，再看“又”字会格外难过？'),
     pair('She used to return. This time she never comes home.','往常她会回来，这次却再也没回家。'),pair('He has just refused the trip again.','儿子刚刚又拒绝了邀请。'),pair('He already knows she will never return.','儿子当时已经知道她不会回来。'),
     pair('“Once again” makes us expect her to return. Later, a neighbor carries him to see her. She never comes home.','“又”字让人以为她还会回来。后来，邻居背着儿子去看她。她却没能再回家。')),
-  question(pair('Which reading lets the change in pace do the most work?','怎样读，最能让人听出节奏的变化？'),
+  question(pair('Which reading makes the change in pace easiest to hear?','怎样读，最能让人听出节奏的变化？'),
     pair('Chat naturally, stop at the dots, then quietly narrate.','像聊天一样说，到省略号停住，再轻声叙述。'),pair('Pause equally after every word.','每个字后都停同样长。'),pair('Rush from the memory straight into the comment.','一口气从童年往事冲到评说。'),
     pair('A flowing memory makes the sudden stop audible. A new tone helps us hear the narrator.','先读出话语的连贯，停顿才明显。换一种语气，也能让人听出叙述者的声音。'))
 ];

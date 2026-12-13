@@ -51,13 +51,13 @@
   // Index bits: 1 = use the transcription, 2 = use the physical features.
   const inferences = [
     [
-      pair('Ink survives. The purpose stays open.', '只看墨迹，用途待考'),
+      pair('Can we tell what the paper was used for from the ink alone?', '只看墨迹能判断用途吗？'),
       pair('Ink strokes show that someone wrote on the paper. They cannot establish a use by themselves.', '墨迹说明有人在纸上写过字。只凭这一点，还没有理由认定它是包装纸。'),
       pair('A note and a labeled wrapper could both carry ink.', '便条上可以写字，包装纸上也可以写字。')
     ],[
       pair('An herb name, but no clear evidence of a packet', '读出了药名，包没包过还难说'),
       pair('The name could label a packet. Without the folds, we lose the physical clue to wrapping.', '这个药名可以用来标明包里的东西。去掉折痕，就少了支持包裹说法的实物线索。'),
-      pair('Someone might simply have written a name on a note. The reading still stands.', '也可能有人只是在便条上记了一个药名。对字的释读仍然成立。')
+      pair('Someone might have written the herb name on a note. The museum’s reading still applies.', '也可能有人只是在便条上记下药名。博物馆的释文仍然适用。')
     ],[
       pair('Possible wrapping, unknown contents', '可能包过东西，内容不明'),
       pair('The shape and creases fit a wrapper. They cannot tell us what was inside.', '纸的形状和折痕像是包过东西。没有释文，就很难推测包了什么。'),
@@ -412,7 +412,7 @@
       pair('The text refers to a letter. Its own use remains unclear.', '文字提到了信，这片纸的用途还不清楚。'),
       pair('It must be the original letter.', '这一定就是那封信。'),
       pair('It must have wrapped that letter.', '这一定包过那封信。')
-    ],pair('Mentioning an object leaves several uses for the paper possible.', '提到某件东西，不能证明这张纸和它有什么具体关系。')),
+    ],pair('The words refer to a letter. They leave open whether the fragment was part of the letter or its wrapper.', '这几个字提到了信，不能确定残纸是信的一部分，还是包信的纸。')),
     question(pair('Which came earlier?', '哪一项发生得更早？'),[
       pair('Writing on the Western Han paper', '人们在西汉纸上写字'),
       pair('Cai Lun’s report in 105 CE', '蔡伦在公元 105 年奏报'),

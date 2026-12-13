@@ -202,7 +202,7 @@ const zoomText=[B('Zoom in on the inscription · 3×','放大看“礼让” · 
 const imageDescription=B('The characters 礼让 above two gray walls at Six-Chi Alley.','六尺巷两面青砖墙上方，牌坊题有“礼让”二字。');
 const sourceNotes=[
  B('千里 suggests a long journey. 修书 means to write a letter. The distance makes the quarrel over one wall seem small.','“千里”写路远，“修书”就是写信。信走了那么远，争的却只是一堵墙。'),
- B('一纸 brings a single sheet into view. Xinhua introduces the account with 相传. The different openings give us a reason to name our version.','“一纸”让人看见薄薄一张纸。报道用“相传”引出故事。两个开头有差别，引用时就更要交代版本。')
+ B('一纸 describes the letter as a sheet of paper. Xinhua introduces the account with 相传. Name the version you use when quoting the line.','“一纸”点明送来的是一封信。报道用“相传”引出故事。引用时请注明用的是哪个版本。')
 ];
 const cue=B('At about 26:44, brush writing fills the screen. You can see how the opera presents the letter. The screen alone cannot establish who wrote it.','约在 26 分 44 秒，画面上出现一行行毛笔字。我们能看出戏里怎样呈现家书。单凭这个特写，无法认定是谁的手迹。');
 let zoomed=false, source=0;
@@ -242,7 +242,7 @@ const turns=[
     B('I can fit one line in the sentence, as long as we name the source first.','我可以在正文里引一句，只要先说清出处。')],
    [B('Ask where to put it','追问位置'),B('Could the verse sit below the caption? What would it need there?','把诗放在正文下方行吗？还得加点什么？'),
     B('Yes. A separate panel gives the line a pause. Put its source beside it.','行。单列一栏，读到诗句时就能停一停。旁边要写明出处。'),
-    B('I can give the verse its own panel, as long as the source travels with it.','我可以给诗句单列一栏，只要把出处也一起移过去。')]
+    B('I can give the verse its own panel, as long as we list the source there too.','我可以给诗句单列一栏，只要把出处也写在那一栏里。')]
   ]
  }
 ];
@@ -333,7 +333,7 @@ const third=[
 ];
 const layouts=[
  B('The question is back in the sentence. It sounds like someone talking to family.','反问回到了正文里，读着就像在跟家人商量。'),
- B('I like the pause before the quote. Now I can picture the alley and hear the advice.','引语前有个停顿。既能看见小巷，又能听见劝说。')
+ B('I like the pause before the quote. Readers can take a moment to read the advice from the letter.','引语前有个停顿，读者可以单独读一读家书里的劝说。')
 ];
 const reasons=[
  [B('The storyteller kept the gentle question, and the editor named CCTV’s synopsis.','讲述人保留了委婉的反问，编辑写明了央视节目简介这个出处。'),
@@ -457,13 +457,13 @@ const quiz=[
   B('A faithful restatement keeps the reason and lets the speaker correct you.','准确复述要保留对方的理由，也给对方补充的机会。')],
  [B('A writer says, “Keep the gentle tone.” Which follow-up helps you edit?','同伴说“想留下委婉的语气”。怎样追问有助于改稿？'),
   B('Which words make the advice sound gentle?','哪几个字让劝说显得委婉？'),B('Do you often read poems?','你经常读诗吗？'),B('Shall we print it today?','今天就印出来好吗？'),
-  B('Asking for words turns a feeling into an edit. Here, “why not” leaves room for choice.','追问具体用词，才能动笔改。“又何妨”给人选择的余地。')],
+  B('Asking which words sound gentle helps you decide what to keep. Here, “why not” leaves room for choice.','追问哪几个字显得委婉，就知道改稿时要保留什么。“又何妨”给人选择的余地。')],
  [B('You quote the opening 千里修书. Which credit fits the materials here?','引用“千里修书”这个开头，根据本页材料应注明什么？'),
   B('CCTV’s opera synopsis','央视黄梅戏节目简介'),B('The words carved on the arch','牌坊上的题字'),B('The paragraph in Xinhua’s report','新华社报道中的那一段'),
   B('The synopsis uses 千里修书. The report uses 一纸书来. Credit the version you quote.','节目简介写“千里修书”，报道写“一纸书来”。引哪一版，就标哪一版。')],
  [B('Which offer keeps the poem and makes the source clear?','哪项提议既保留诗句，又说清出处？'),
   B('Use a quote panel with the source beside the verse.','把诗句单列一栏，旁边标明出处。'),B('Print the poem alone in larger type.','只把诗句放大印出来。'),B('Keep only a list of sources.','只留下资料目录。'),
-  B('The panel gives the poem space. The nearby credit tells readers which version they see.','引语栏给诗句留了空间。旁边的出处交代了版本。')],
+  B('Readers can read the verse on its own. The nearby credit tells readers which version they see.','另列一栏就能单独读诗句。旁边的出处交代了版本。')],
  [B('What makes a useful revision record?','哪种修改记录方便后来的人看懂决定？'),
   B('Before and after wording, plus the reason for the change','改前和改后的文字，还有改动的理由'),B('Only the number of meetings','只记商量了几次'),B('Only the final font size','只记定稿的字号'),
   B('A reader can trace what changed and whose concern it addressed.','这样既能看出改了哪里，也能看出回应了谁的顾虑。')],

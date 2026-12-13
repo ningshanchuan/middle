@@ -17,7 +17,7 @@ const artNames=[
 
 const scenes=[
  [B('Seven days of thought','对竹苦想七天'),B('In Ting’s story, Wang thinks until his head aches. Seven days tell us how hard he tried. They tell us nothing about the plant’s growth.','丁肇中讲到，王阳明对着竹子想得头疼。七天，足见他下了功夫。可竹子到底长了多少，故事里并没有说。')],
- [B('One stalk, two ways to learn','一竿竹子，两种求知法'),B('Wang Yangming thinks about bamboo for seven days. Samuel Ting imagines a leaf under a microscope. Then the scientist admits he once felt stuck, too.','王阳明对竹苦想七天。丁肇中却设想把竹叶放到显微镜下。讲着讲着，科学家也说起了自己的窘境。')],
+ [B('Two ways to study bamboo','研究竹子的两种方法'),B('Wang Yangming thinks about bamboo for seven days. Samuel Ting imagines a leaf under a microscope. Then the scientist admits he once felt stuck, too.','王阳明对竹苦想七天。丁肇中却设想把竹叶放到显微镜下。讲着讲着，科学家也说起了自己的窘境。')],
  [B('A leaf fills the lens','一片叶子占满镜头'),B('Ting imagines studying a leaf under a microscope. Listeners can picture a next step. The drawing illustrates his idea. The veins are stylized.','丁肇中设想用显微镜观察竹叶。听众能想象出下一步怎么做。插图表现的是这种设想，叶脉没有按比例绘制。')]
 ];
 let view=1;
@@ -43,22 +43,22 @@ const words=[
  tag:B('Opening · Address','开头 · 招呼听众'),role:B('A roomful of listeners','先和听众打个招呼'),
  note:B('“Everyone” reaches out to the room. “Speak to” makes an award speech feel like a conversation about learning science.','“大家”把在场的人都招呼进来。“谈谈”语气亲切，像是要同听众聊聊怎样学科学。')},
  {word:B('He','他'),phrase:B('he decided','他决定'),key:'他',
- tag:B('Courtyard · Anecdote','庭院 · 名人故事'),role:B('Look at someone else','请大家看一个人'),
- note:B('“He” refers to Wang Yangming. Ting retells someone else’s choice. We can judge the method from a comfortable distance.','“他”指王阳明。丁肇中转述古人的选择。听到这里，我们可以站在故事外面，评一评这种做法。')},
+ tag:B('Courtyard · Anecdote','庭院 · 名人故事'),role:B('Ting tells Wang Yangming’s story','丁肇中讲王阳明的故事'),
+ note:B('“He” refers to Wang Yangming. Ting retells someone else’s choice. Listeners can consider what this method would tell them about bamboo.','“他”指王阳明。丁肇中转述古人的选择。听众可以想一想，用这个办法能知道竹子的什么情况。')},
  {word:B('Probe','探测'),phrase:B('active investigation','积极的探测'),key:'探测',
  tag:B('Bamboo leaf · Explanation','竹叶 · 说明方法'),role:B('The scientist explains a method','科学家讲方法'),
  note:B('No personal pronoun here. “Active investigation” means choosing a goal and seeking evidence. Growing bamboo to track its growth gives the phrase a concrete meaning.','这个短语里没有人称代词。“积极的探测”是带着目标主动求证。比如，为了了解竹子怎样生长，就特地去种竹子。')},
  {word:B('I','我'),phrase:B('I can offer my own experience as evidence','我有个人的经验为证'),key:'我',
- tag:B('Physics studies · Testimony','学物理 · 自述'),role:B('The expert becomes a witness','讲方法的人也成了例子'),
+ tag:B('Physics studies · Testimony','学物理 · 自述'),role:B('Ting recalls his student days','丁肇中回忆求学经历'),
  note:B('“I” now introduces evidence from Ting’s life. He needed ideas of his own. He remembers trying to solve everything by reading harder. We hear a learner admit a mistake.','这里的“我”引出亲身经历。研究需要自己出主意，他却只知道埋头读书。刚才讲方法的专家，现在以学生的身份反思自己。')},
  {word:B('We','我们'),phrase:B('we must judge for ourselves','我们要自己有判断力'),key:'我们',
- tag:B('Closing · Appeal','结尾 · 呼吁'),role:B('Make room for the listener','让听众也走进来'),
+ tag:B('Closing · Appeal','结尾 · 呼吁'),role:B('Ting includes the listeners in “we”','丁肇中用“我们”指自己和听众'),
  note:B('“We” includes the speaker in the work ahead. After his admission, a student might hear an invitation to practice judgment together.','“我们”把讲者自己也包括在内。听过他的反思，学生可能会觉得，他在邀请大家一起练习独立判断。')}
 ];
 const pinLabel=B('Pin excerpt','钉住片段'),unpinLabel=B('Unpin excerpt','取下片段');
 const pinNotes=[
- B('“I” makes the difficulty personal. “We” makes the next step a shared task.','“我”说出了自己的难处。“我们”把下一步变成共同的事。'),
- B('The method becomes personal. Now the speaker’s own habits come under examination.','从解释方法到反思自己，讲者也成了被审视的人。'),
+ B('With “I,” Ting explains what he struggled with. With “we,” he asks everyone, including himself, to judge for themselves.','丁肇中用“我”讲自己的难处，用“我们”提醒听众和自己都要独立判断。'),
+ B('After explaining the method, Ting recalls how much he relied on books as a student.','讲完方法，丁肇中回忆自己求学时怎样依赖书本。'),
  B('“He” points to Wang’s mistake. With “I,” Ting admits a difficulty of his own.','“他”让我们看古人的不足。“我”让我们听见讲者也曾遇到类似的难题。'),
  B('Read the strips in order. Notice who acts and who listens.','顺着读一遍，留意谁在行动，谁在听。')
 ];
@@ -167,10 +167,10 @@ const outline=new Map([
  [4,B('We can judge for ourselves.','我们可以自己判断。')]
 ]);
 const edits=[
- [B('The memory leads into “we”','从自述走向“我们”'),B('The story shows a problem. The leaf offers a method. Ting then admits his own struggle. His advice may feel like something he still asks of himself.','故事摆出难题，竹叶引出方法。丁肇中接着承认自己也遇到过困难。听众可能觉得，结尾的话他也说给自己听。')],
- [B('A method leads into “we”','从方法走向“我们”'),B('The leaf example now leads straight to the appeal. Listeners still have a model to follow. They lose the moment when Ting admits he needed it too.','竹叶的例子直接连着呼吁。听众仍知道可以怎么做，却听不到丁肇中承认自己也曾需要这种提醒。')],
+ [B('Ting’s account comes right before the appeal','呼吁前是丁肇中的自述'),B('The story shows a problem. The leaf offers a method. Ting then admits his own struggle. His advice may feel like something he still asks of himself.','故事摆出难题，竹叶引出方法。丁肇中接着承认自己也遇到过困难。听众可能觉得，结尾的话他也说给自己听。')],
+ [B('The bamboo study comes right before the appeal','呼吁前是研究竹子的设想'),B('The leaf example now leads straight to the appeal. Listeners still have a model to follow. They lose the moment when Ting admits he needed it too.','竹叶的例子直接连着呼吁。听众仍知道可以怎么做，却听不到丁肇中承认自己也曾需要这种提醒。')],
  [B('Wang gets the last example','最后一个例子变成了王阳明'),B('An early admission may put listeners at ease. Now someone else’s mistake sits just before “we.” The appeal may sound more like a warning.','早些说出自己的难处，也许更让人放松。但紧挨着“我们”的是古人的失误，呼吁听起来可能更像一句告诫。')],
- [B('The story becomes a warning','让故事接上呼吁'),B('The proposed study comes first, then Wang’s story. A failed attempt leads to “we.” Without Ting’s memory, all the criticism falls on someone else.','先说研究设想，再讲格竹的故事。失败的例子紧接着呼吁。少了自述，听众只听见讲者指出别人的不足。')]
+ [B('Wang’s story comes right before the appeal','呼吁前是王阳明的故事'),B('The proposed study comes first, then Wang’s story. A failed attempt leads to “we.” Without Ting’s memory, all the criticism falls on someone else.','先说研究设想，再讲格竹的故事。失败的例子紧接着呼吁。少了自述，听众只听见讲者指出别人的不足。')]
 ];
 const start=B('Play from here','从这段播放'),stop=B('Stop','停止'),again=B('Play again','再听一遍');
 const audioOn=B('Voice on','朗读已开'),audioOff=B('Voice off','朗读已关');
@@ -325,7 +325,7 @@ window.addEventListener('pagehide',halt);
 
 const detail=B('Zoom to 2×','放大到两倍'),full=B('Zoom out','缩小');
 const alt=B('Dark rings mark the joints of tall bamboo stems beneath a green canopy.','绿叶下，修长的竹秆上有一圈圈深色竹节。');
-const missingImage=B('Photo unavailable. A single glance shows no change over time.','照片暂时无法显示。只看一个瞬间，看不出随时间发生的变化。');
+const missingImage=B('Photo unavailable.','照片暂时无法显示。');
 let zoomed=false;
 function photo(){
  const pic=$('photo');
@@ -394,7 +394,7 @@ const pool=[
  B('He gives evidence from his student days. The other examples are a story and a proposal.','他用自己求学时的经历作证。另两项分别是转述的故事和研究设想。')],
  [B('What changes from “he” to “I” to “we” in these excerpts?','这几处从“他”到“我”再到“我们”，角度有何变化？'),
  B('Ting moves from an earlier thinker to himself, then includes the listeners.','先说古人，再反思自己，最后把听众也包括进来。'),B('Three speakers take turns telling their stories.','三位讲者轮流上台讲故事。'),B('Ting gradually stops including himself in the advice.','丁肇中渐渐把自己排除在建议之外。'),
- B('The pronouns change who comes into view. Ting stays at the microphone throughout.','人称代词变了，被谈到的人也变了。讲者始终是丁肇中。')],
+ B('Ting is the speaker throughout. Each pronoun refers to a different person or group.','讲者始终是丁肇中。几个代词指的是不同的人。')],
  [B('What could the speech lose if an editor cuts Ting’s admission?','如果编辑删掉丁肇中的自我反思，演讲可能失去什么？'),
  B('The chance to hear an expert admit a familiar struggle.','听众少了听专家说起相似困惑的机会。'),B('The only example of how to study bamboo.','听众再也听不到研究竹子的例子。'),B('The invitation to judge for ourselves.','结尾有关独立判断的呼吁也随之消失。'),
  B('The method and appeal remain. A student may miss the sense of a difficulty shared.','方法和呼吁都还在。学生却可能少了那份“他也有过这样的难处”的感受。')],

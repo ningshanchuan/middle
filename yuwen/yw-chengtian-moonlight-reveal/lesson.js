@@ -15,7 +15,7 @@ const labels = {
   weeds:B('Crisscrossing water plants appear in the pool.','池水中浮现出交错的水草。'),
   shade:B('Bamboo and cypress shadows cross the moonlit paving.','竹柏影交错，落在月光照亮的石板上。'),
   wipe:B('Moonlit paving and shadows on the left, imagined water on the right.','左边是月光下的石板和树影，右边是想象中的池水。'),
-  overlay:B('A pool of light appears over the paving. The shadows are still visible.','石板上叠出一池清光，竹柏影仍然可见。'),
+  overlay:B('Moonlight spreads across the paving. The bamboo and cypress shadows are still visible.','月光照在石板上，竹柏影仍然可见。'),
   compare:B('Water and plants appear over the paving as comparisons for light and shadows.','想象中的水和水草叠在石板上，与月光和树影相对照。'),
 
 };
@@ -32,7 +32,7 @@ const lines = [
  ['月色入户，','月光从门口照进来，','Moonlight came in through the door,','Moonlight streamed in through the doorway.',1,
  B('户 means “door.” With 入, moonlight seems to come in like a visitor.','“户”指门。一个“入”字，写得月光仿佛来访的客人。')],
  ['欣然起行。','我高兴地起身出门。','I gladly rose and set out.','I got up happily and went out.',1,
- B('欣然 tells us how he feels. The quick verbs 起 and 行 turn delight into action.','“欣然”写喜悦。“起”“行”两个动作紧跟着，写出他兴致正浓。')],
+ B('欣然 tells us he is pleased to see the moonlight. The verbs 起 and 行 tell us he gets up and goes out.','“欣然”写他见到月色的喜悦。“起”和“行”写他接着就起身出门。')],
  ['念无与为乐者，','想到没有人和我一起赏月取乐，','I thought I had no one to share this joy with,','There was no one here to enjoy the moonlight with me.',2,
  B('念 means “to think.” The missing companion gives him a reason to go farther.','“念”是想到。眼前缺个同游的人，才有了下文的“寻”。')],
  ['遂至承天寺寻张怀民。','于是就到承天寺去找张怀民。','so I went to Chengtian Temple to seek Zhang Huaimin.','So I went to Chengtian Temple to find my friend Zhang Huaimin.',2,
@@ -50,7 +50,7 @@ const lines = [
  ['何夜无月？','哪一夜没有月亮呢？','What night has no moon?','Isn’t there a moon every night?',5,
  B('A rhetorical question suggests its own answer. Su is stressing how familiar the moon is.','反问把答案含在问句里。这句强调月色常见。')],
  ['何处无竹柏？','什么地方没有竹子和柏树呢？','What place has no bamboo or cypress?','Aren’t bamboo and cypress everywhere?',5,
- B('The second question echoes the first. 夜 takes us through time. 处 takes us across places.','第二问照应第一问。“夜”从时间说，“处”从地点说。')],
+ B('The second question echoes the first. 夜 refers to nights, and 处 refers to places.','第二问照应第一问。“夜”问的是哪个夜晚，“处”问的是哪个地方。')],
  ['但少闲人如吾两人者耳。','只是少有像我们两个这样的闲人罢了。','Only a few people have leisure like us two, that is all.','It’s just that few people have time to spare like the two of us.',5,
  B('但 means “only.” 耳 softens the ending like “that’s all.” 如 now compares people.','“但”是只是。“耳”相当于“罢了”，收得很轻。这里的“如”用来比人。')]
 ];
@@ -72,13 +72,13 @@ const effects = [
  ],[
   B('This rewrite names the shadows immediately. You already know what makes the dark lines.','改写开头就点出竹柏影。交错的暗纹一开始就有了来历。'),
   B('The pool now describes light around shadows you already recognize.','已经认出了影子，再说“一池清水”，读到的是影子周围的月光。'),
-  B('The plants help you picture a shape. There is no mystery left for the last clause.','水草帮你想象影子的形状。末句不再有揭开谜底的惊喜。')
+  B('In the last clause, the plants show what the shadows look like.','改写的末句用水草来写影子的形状。')
  ]
 ];
 const echoes = [
- B('A rhetorical question suggests its own answer. 何夜 widens this one night into every night. The moon can be hidden. Su’s point is how familiar moonlight feels.','反问把答案含在问句里。“何夜”把眼前这一晚推向许多个夜晚。月亮并非夜夜可见，苏轼是在强调月色常见。'),
+ B('A rhetorical question suggests its own answer. With 何夜, Su Shi asks about any night. The moon can be hidden. Su’s point is how familiar moonlight feels.','反问把答案含在问句里。“何夜”问的是哪一个夜晚，问的范围不限于当晚。月亮并非夜夜可见，苏轼是在强调月色常见。'),
  B('Keep the rhythm of 何…无… from the first question. The repeated pattern makes another ordinary sight feel familiar.','再读一遍“何……无……”的节奏。两个反问句式相同，把竹柏也写成了寻常之景。'),
- B('After two questions about common sights, 少 means “few.” The surprise is finding someone with time and attention to share.','两问都说景物常见。“少”字一转，难得的却是有闲情、肯一起欣赏的人。')
+ B('The questions describe familiar sights. 少 tells us that few people have the time and interest to enjoy those sights together.','两问都说景物常见。下句用“少”字说有空也有兴致一起赏景的人很少。')
 ];
 const staticCopy = [...document.querySelectorAll('header [data-zh],main [data-zh]')].map(e=>B(e.textContent,e.dataset.zh));
 const clauses = [...$('clauses').children], orders = [...$('order').children];
@@ -366,7 +366,7 @@ const quiz=[
   B('The light suggests clear water. Dark lines suggest plants. The last clause identifies those lines as shadows.','清亮的月光像水，交错的暗纹像水草。末句点明暗纹是竹柏影。')],
  [B('Why does the writer wait until 盖 to explain the scene?','把“盖竹柏影也”放在末尾，有什么效果？'),
   B('Readers can picture a pool before recognizing the shadows.','让人先想象清水，再认出竹柏影。'),B('Readers learn how the water got into the courtyard.','交代庭院里为什么有积水。'),B('It explains why the friends started walking.','解释两人为什么出门散步。'),
-  B('盖 means “probably” here. It introduces the explanation after the water image has taken shape.','“盖”在这里是“大概是”。先让水景浮现，再用它领出解释。')],
+  B('盖 means “probably” here. It introduces the explanation after readers have pictured the water.','“盖”在这里是“大概是”。读者先想到水景，再读到“盖”引出的解释。')],
  [B('What changes when the rewrite names the shadows first?','改写先点明竹柏影，读起来有什么不同？'),
   B('We know what makes the lines before we picture plants.','还没想到水草，就知道暗纹的来历。'),B('The two friends walk at different times.','两人散步的时间错开了。'),B('The comparison to water disappears.','水的比喻消失了。'),
   B('Both versions compare the scene to water. Only the original holds back the name of the shadows.','两种写法都用了水的比喻。原文把“影”留在后面才说。')],

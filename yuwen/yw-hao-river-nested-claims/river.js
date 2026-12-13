@@ -82,8 +82,8 @@ const acts=[
  B('The claim','庄子说鱼乐'),B('The challenge','惠子发问'),B('The question turns','庄子反问'),B('A point granted','惠子让步'),B('Back to the start','循其本')
 ];
 const comments=[
- B('You can watch the glide. Calling it joy is Zhuangzi’s claim, an idea he puts forward.','游姿看得见。“快乐”是庄子从游姿中读出的意思。这就是他提出的主张。'),
- B('The fish keep swimming. Huizi asks how Zhuangzi can know. He never says the fish are sad.','鱼照样在游。惠子追问的是“知”。他没说鱼不快乐。'),
+ B('Zhuangzi sees the fish swim freely. He claims that the fish are happy.','庄子看鱼游得从容，便说鱼很快乐。这是他提出的主张。'),
+ B('Huizi asks what makes Zhuangzi think the fish are happy.','惠子问庄子凭什么说鱼很快乐。'),
  B('“You aren’t a fish” becomes “you aren’t me.” Now Huizi must explain what he knows about Zhuangzi.','“子非鱼”转成“子非我”。这回轮到惠子说明，他凭什么了解庄子。'),
  B('At the first 固, Huizi grants a point. At the second, he turns it back on Zhuangzi.','第一个“固”让了一步。第二个“固”又把同样的理由用在庄子身上。'),
  B('Zhuangzi answers with a place. Listen for the shift from how he could know to where he knew.','庄子用地点作答。留意“怎么能知道”是怎样转到“在哪里知道”的。')
@@ -149,7 +149,7 @@ $('landscape').onclick=$('next').onclick=()=>turn===4?$('replay').click():jump(t
 $('say').onclick=()=>speak(lines[turn+1].words,'zh');
 
 const depths=[
- B('Start with the fish. This small claim fits inside both speakers’ questions.','先看鱼。两个人的问句都包着“鱼很快乐”这个意思。'),
+ B('Start with “the fish are happy.” Both speakers refer to this idea in their questions.','先看“鱼很快乐”。两个人的问题都提到了这层意思。'),
  B('The inner bracket holds the claim Huizi implies. Zhuangzi is the one who supposedly doesn’t know.','内层装着惠子暗示的判断。按这个说法，不知道鱼乐的是庄子。'),
  B('The outer question challenges Huizi. It contains a whole claim about what Zhuangzi doesn’t know.','外层追问惠子有什么把握。里面包着一整个判断，说庄子不知道鱼快乐。')
 ];
@@ -252,7 +252,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){cancelDrag();stopAudi
 // The two aligned lines retain their original punctuation in the reader.
 const hinge=[
  B('The first 固 means “indeed.” Huizi admits he cannot know Zhuangzi’s mind because they are different people.','前一个“固”有“的确”的意思。惠子先承认自己不是庄子，的确不了解庄子的心思。'),
- B('The second 固 stresses a fact. Zhuangzi certainly isn’t a fish. Huizi assumes only a fish could know a fish’s joy.','后一个“固”有“本来”的意思。惠子认定，要知道对方的感受，自己就得是对方。')
+ B('The second 固 means “certainly.” Zhuangzi certainly isn’t a fish. Huizi assumes you have to be someone else to know how that person feels.','后一个“固”有“本来”的意思。惠子认定，要知道对方的感受，自己就得是对方。')
 ];
 const stackLabels=[B('Overlay the lines','叠合两句'),B('Separate the lines','分开两句')];
 const overlayTitles=[B('Turn 2 · Huizi asks','第二轮 · 惠子原问'),B('Turns 2 + 5 · Changes in the retelling','第二轮与第五轮 · 转引的变化')];
@@ -316,7 +316,7 @@ $('stopAudio').onclick=()=>stopAudio();
 
 const description=B('A pale ink fish curves its tail down and turns its head to the right.','淡墨画的鱼，尾巴向下弯，头朝右。');
 const details=[
- B('Look at the space ahead of the fish. Your eye can carry it farther than the ink goes.','看鱼头前的空白。笔画停了，目光还会跟着鱼向前游。'),
+ B('Look at which way the fish is facing and how much space is in front of it.','看看鱼头朝向哪里，再看看前面有多少空白。'),
  B('The tail bends below the body. The pale strokes spread apart like the ribs of a fan.','鱼尾弯到身子下方。淡淡的笔画散开，像一根根扇骨。'),
  B('Find the dark eye. A tiny dot helps us follow the direction of the whole fish.','找一找深色的鱼眼。小小一点，就能把目光引向鱼游的方向。')
 ];
@@ -367,7 +367,7 @@ $('drafts').querySelectorAll('textarea').forEach(box=>{
 const questions=[
  [B('Which words make a claim about a feeling?','哪几个字对鱼的心情作出了判断？'),
  B('是鱼之乐也 · This is the joy of fish.','是鱼之乐也。'),B('游于濠梁之上 · They walk on a bridge.','游于濠梁之上。'),B('子非鱼 · You aren’t a fish.','子非鱼。'),
- B('从容 describes the easy movement. With 乐, Zhuangzi gives that movement a meaning.','“从容”写悠闲的游姿。庄子再用“乐”字，说出他从游姿中读出的心情。')],
+ B('从容 describes how freely the fish swim. With 乐, Zhuangzi says what he thinks the fish feel.','“从容”形容鱼游得自在。“乐”是庄子根据游姿对鱼的心情作出的判断。')],
  [B('In Zhuangzi’s 子非我, who are 子 and 我, in that order?','庄子说“子非我”。子和我依次指谁？'),
  B('Huizi, then Zhuangzi','惠子、庄子'),B('Zhuangzi, then Huizi','庄子、惠子'),B('Huizi, then the fish','惠子、鱼'),
  B('Zhuangzi is speaking, so 我 is Zhuangzi. He addresses Huizi as 子.','开口的是庄子，所以我指庄子。子是对听话人惠子的称呼。')],

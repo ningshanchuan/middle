@@ -11,7 +11,7 @@
   const lionLine = T('“But he was generous and finally let the Mouse go.”', '“可是狮子很宽厚，最后还是放了老鼠。”');
   const scenes = {
     mouse: T('At the end, the mouse frees the lion and reminds him what a mouse can do.', '结尾，老鼠救出狮子，提醒他小小的老鼠也能帮上忙。'),
-    lion: T('Earlier, the lion laughs at the idea that a tiny mouse might help him someday.', '故事开头，狮子听说小老鼠日后要报答他，忍不住笑了。')
+    lion: T('Earlier, the lion laughs at the idea that a tiny mouse might help him someday.', '故事开头，狮子听说小老鼠日后要报答他，就笑了。')
   };
   const cards = {
     quote: [
@@ -32,7 +32,7 @@
     ],
     thought: [
       {
-        id: 'skill', quote: 'mouse', title: T('A small skill', '小本事，大作用'),
+        id: 'skill', quote: 'mouse', title: T('The mouse chews through the rope', '老鼠咬断绳子'),
         body: T(
           'I used to think the strongest person would always be the most useful. The word “even” made me notice what tiny teeth could do that strong paws couldn’t.',
           '我原以为力气大的人最能帮上忙。“连……也能”让我留意到，老鼠的牙齿虽小，却能咬断狮子挣不开的绳子。'
@@ -57,8 +57,8 @@
       {
         id: 'bridge', thought: 'skill', title: T('The paper bridge', '一座纸桥'),
         body: T(
-          'Once, our paper bridge sagged. My friend folded a ridge into the paper, and the bridge held. One small fold fixed the whole problem.',
-          '有一次，我们搭的纸桥中间向下弯。朋友把薄纸折出一道棱，桥就撑住了。原来，一道小折痕也能解决大问题。'
+          'Once, our paper bridge sagged. My friend folded a ridge into the paper, and the bridge held.',
+          '有一次，我们搭的纸桥中间向下弯。朋友把薄纸折出一道棱，桥就撑住了。'
         )
       },
       {
@@ -85,7 +85,7 @@
       lion: T('This line shows the lion letting the mouse go. Try a thought about why he does it.', '这句话写狮子放走老鼠。试着想想他为什么这样做。')
     },
     life: {
-      skill: T('Try a moment when a small skill helped solve a big problem.', '试试写一个靠小本事解决大问题的经历。'),
+      skill: T('Write about a time someone helped by using a skill people often overlook.', '写一次有人用容易被忽略的本领帮上忙的经历。'),
       see: T('Try a moment when you changed your mind about someone.', '试试写一件让你改变对某个人看法的小事。'),
       give: T('Try a moment when someone helped without expecting anything back.', '试试写一次不求回报的帮助。')
     },
@@ -103,7 +103,7 @@
     {
       title: T('First draft', '初稿'),
       line: T('I was moved by the story.', '读完这个故事，我很感动。'),
-      note: T('The feeling is there. The reader still needs a specific moment from the story.', '有感受了。再加一处具体的情节，让读者知道你是读到哪里有了这种感受。')
+      note: T('Name the event in the story that moved you.', '写明故事里的哪件事让你感动。')
     },
     {
       title: T('Find a detail', '找细节'),
@@ -133,7 +133,7 @@
       explain: T('A plot summary tells what happened. The other sentences describe thoughts prompted by the story.', '情节概述交代发生了什么。其他句子写的是读故事时产生的想法。')
     },
     {
-      q: T('Which detail best supports the idea that a small skill can solve a big problem?', '哪个细节最能说明“小本事也能解决大问题”？'),
+      q: T('Which detail best shows that a skill people overlook can come in handy?', '哪个细节最能说明容易被忽略的本领也能派上用场？'),
       options: [
         T('The lion sleeps with his head on his paws.', '狮子头枕着爪子睡觉。'),
         T('The mouse runs over the lion’s nose.', '老鼠从狮子鼻尖跑过。'),

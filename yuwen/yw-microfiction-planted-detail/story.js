@@ -29,7 +29,7 @@ const labels = {
   replay:pair('Replay','重播'), turn:pair('Show ending','看结尾'), again:pair('Replay ending','重播结尾'),
   track:pair('Jump to a story line','跳到故事中的一行'),
   solo:pair('Hide the reply','遮住回礼'), together:pair('Bring back the reply','再看回礼'),
-  call:pair('Two small dips and one deep dip. The red fish could be dancing.','两下浅，一下深。只看红鱼，像是在跳舞。'),
+  call:pair('The red fish nods twice and bows deeply. On its own, the gesture could be part of a dance.','红鱼点了两下头，又深深鞠了一躬。单看这个动作，像是在跳舞。'),
   echo:pair('Two nods and a bow on each side. The blue fish repeats the rhythm like a greeting.','两边都是两次点头，一次鞠躬。蓝鱼重复了红鱼的节奏，像在回礼。'),
   portrait:pair('Portrait of Saki','萨基肖像'),
   scan52:pair('Page 52 with the words about a white coat over an arm highlighted.','第52页，标出白雨衣搭在胳膊上的原文。'),
@@ -41,16 +41,16 @@ const labels = {
   zoom:pair('Full page','看整页'), crop:pair('Enlarge lines','放大原句'),
   trim:pair('Trim the explanation','剪去解释'), undo:pair('Restore the explanation','放回解释'),
   long:pair('15 words · We hear her intention before we see her move.','19个汉字 · 先说心意，再写动作。'),
-  short:pair('10 words · The gesture carries the meaning.','12个汉字 · 用一个动作传达心意。'),
+  short:pair('10 words · Sliding the bread over suggests she wants to share.','12个汉字 · “推”这个动作暗示她愿意分享。'),
   cover:pair('Cover the ending','遮住结尾'), reveal:pair('Reveal the ending','展开结尾'),
   missing:pair('The bow first appears in the last line. “One fish short” still hints at a missing fish.','鞠躬到末行才出现。“还差一条”仍暗示有一条鱼没到。'),
-  told:pair('The secret is out. We wait to see the reply we already expect.','暗号已经说破。接下来，我们只等预料中的回应出现。')
+  told:pair('This line tells readers that Che is waiting for the blue fish to answer.','这一行已经交代了阿澈在等蓝鱼回礼。')
 };
 const lines = {
   open:[
     pair('The lantern parade had started. Che was still on the balcony, dangling his red paper fish.','鱼灯队出发了。阿澈还在阳台上，挑着他的红纸鱼。'),
     pair('Already late','起笔就晚了一步'),
-    pair('“Still” puts Che behind the parade. We feel the narrator’s impatience before anyone speaks.','一个“还”字，把阿澈落在了队伍后头。还没人开口，我们先听出了“我”的着急。')
+    pair('“Still” tells us that Che is on the balcony after the parade has started. It also suggests the narrator is impatient.','“还”说明鱼灯队已经出发，阿澈仍在阳台上。这个字也让人读出“我”等得着急。')
   ],
   hint:[
     pair('The red fish nodded twice, then took a deep bow.','红鱼点了两下头，又深深鞠了一躬。'),
@@ -70,7 +70,7 @@ const lines = {
   shoes:[
     pair('I tied my shoelaces for the third time and tugged his sleeve. “Come on!”','我第三次系紧鞋带，拽了拽他的袖口，催他：“快走呀！”'),
     pair('Show the wait','把等待写出来'),
-    pair('“Third time” lets us watch time pass. It also keeps us inside the impatient narrator’s view.','“第三次”让时间看得见。读者也容易跟着“我”着急。')
+    pair('The narrator has tied a shoelace three times and is getting impatient.','鞋带已经系了三次，“我”等得有些着急了。')
   ],
   one:[
     pair('“One fish short,” Che said. I counted the paper fish below and lost count.','“还差一条。”阿澈说。我低头数起街上的鱼灯，数着数着就乱了。'),
@@ -80,17 +80,17 @@ const lines = {
   sound:[
     pair('The drums faded. A breeze slipped past us. My shoelace tickled my ankle.','鼓声一点点远了。一阵风钻过栏杆，鞋带头轻轻扫着我的脚脖子。'),
     pair('A quiet beat','静下来的一拍'),
-    pair('From distant drums to a tiny touch, the focus narrows. That quiet makes room for the last image.','从远处的鼓声写到脚边的一点痒，眼前静了下来。最后的画面就更显眼了。')
+    pair('The drums fade, and the narrator feels a shoelace brush an ankle. The blue fish stands out when it appears in the window.','鼓声远了，“我”感觉到鞋带扫过脚脖子。接下来，窗里的蓝鱼就格外显眼。')
   ],
   end:[
     pair('Across the alley, a blue fish lit up in a dark window. Two nods. One deep bow.','巷子对面的黑窗里，亮起一条蓝鱼。点两下头，深深鞠了一躬。'),
     pair('The turn','结尾的翻转'),
-    pair('The matching bow looks like a greeting. “One fish short” now points across the alley, away from the parade.','这套动作像在回礼。再读“还差一条”，目光就从街上的灯队移到了对面那扇窗。')
+    pair('The matching bow looks like a reply. When Che says “One fish short,” he may mean the blue fish in the window across the alley.','这套动作像在回礼。再读“还差一条”，阿澈说的可能是对面窗里的蓝鱼。')
   ]
 };
 const endNotes = {
   hint:lines.end[2],
-  tell:pair('The blue fish gives the expected reply. The pleasure here is seeing a promise kept.','蓝鱼如约回礼。读者先知道了暗号，现在能看到期待的事发生了。'),
+  tell:pair('The story has already explained the signal. Readers know why the blue fish repeats the red fish’s gesture.','这里已经交代了暗号。蓝鱼照着红鱼的动作回礼时，读者知道它为什么这样做。'),
   off:pair('The blue fish may be the missing one. Without a matching bow, a secret greeting is harder to infer.','蓝鱼可能就是差的那一条。前面没有相同的动作，读者就不容易想到这是在回礼。')
 };
 const endTitles={hint:lines.end[1],tell:pair('The expected reply','意料之中的回礼'),off:pair('The missing fish','少的那条鱼')};
@@ -391,7 +391,7 @@ const quiz=[
     pair('A child saves a seat on one ride. The last stop reveals why.','孩子一路留着一个座位。到了终点，原因才揭晓。'),
     pair('Three families each tell the story of a different summer.','三个家庭分别回忆不同的暑假。'),
     pair('A traveler lists every station on a route.','旅客逐一介绍沿途车站。'),
-    pair('The seat gives the ride a single focus. The last stop can change what we think of the child.','留座把一次乘车串了起来。终点发生的事可以改变我们对孩子的看法。')),
+    pair('The story covers one ride. Readers learn why the child saves the seat at the last stop.','故事只写一次乘车。孩子为什么留座，读者要到终点才知道。')),
   item(pair('A violinist is secretly practicing for her brother. Which line hints without naming the surprise?','姐姐偷偷为弟弟练琴。哪句既有暗示，又没说破？'),
     pair('She played the first four notes of his favorite cartoon’s theme song again.','她又拉起弟弟最爱的动画片主题曲，只拉了开头四个音。'),
     pair('The surprise concert was for her brother.','她要给弟弟办一场惊喜音乐会。'),
@@ -421,7 +421,7 @@ const quiz=[
     pair('A returning man matches a detail in Vera’s account.','回来的人有一处特征和薇拉的描述吻合。'),
     pair('Everything Vera said about the past is true.','薇拉讲的往事句句属实。'),
     pair('The visitor and the man have met before.','客人以前见过那个人。'),
-    pair('A storyteller can weave a real object into an invented tale. The coat confirms only one detail.','讲故事的人可以把真实物件编进虚构情节。雨衣只能印证一处细节。')),
+    pair('Vera uses the white raincoat in a story she makes up. It confirms only one detail.','薇拉把白雨衣写进编造的往事。它只能印证一处细节。')),
   item(pair('Which ending makes us reread “Grandpa saved every stub of chalk”?','哪句结尾最能让人回头重读“爷爷把每一截粉笔头都收起来”？'),
     pair('By dawn, a whole chalk zoo stretched from my door to the bus stop.','天一亮，粉笔画的动物园从我家门口一直铺到了车站。'),
     pair('Grandpa liked keeping things.','爷爷喜欢收藏东西。'),

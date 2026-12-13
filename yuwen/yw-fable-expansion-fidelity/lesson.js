@@ -40,10 +40,10 @@ const ui={
   own:B('Restore my line','找回我的句子'),
   mark:B('Can be cut','缩写时可删'),keep:B('Keep in outline','提纲中保留'),
   request:B('Read past this line to the catch. If the surprise still works without it, try folding it away.','跳过这句，直接读到落网。若前因后果没变，试着把它收起来。'),
-  marked:B('This line will disappear when you fold the draft.','缩成提纲时，这句会收起来。'),
-  hidden:B('This line is folded away. Unfold to see it in context.','这句已收起。展开草稿就能读到它。'),
+  marked:B('This line will be hidden in the outline.','缩成提纲时，会隐藏这句话。'),
+  hidden:B('This line is hidden in the outline. Open the draft to read it in context.','提纲里隐藏了这句。展开草稿就能读到它。'),
   empty:B('Only the fixed events remain. Restore a line or write one of your own.','只剩原来的情节了。放回一句，或自己写一句。'),
-  clean:B('The lion loses, the mosquito celebrates, then the web catches him. Read the sharp turn aloud.','狮子落败，蚊子庆功，接着落网。读出这一转的突然。'),
+  clean:B('The lion loses, the mosquito celebrates, then the web catches him. Read it aloud and try pausing before “but.”','狮子落败，蚊子庆功，接着落网。朗读时试着在“可”字前停一下。'),
   turn:B('The turn','故事的转折'),
   photo:B('Droplets outline a hammock of silk between leafy branches.','枝叶间，露珠勾出吊床般下垂的蛛网。'),
   zoom:B('Zoom 2×','放大两倍'),back:B('Full photo','看全图'),
@@ -67,8 +67,8 @@ const lines=[
    B('“That web ahead will catch me in a moment,” he thought.','他想，前面那张网马上就要粘住我了。')]
 ];
 const comments=[
-  B('The quick turn puts victory and defeat side by side.','一句紧接一句，刚赢就输，反差一下子就出来了。'),
-  B('The long note stretches a moment that the source passes over quickly.','把尾音拉长，原文一笔带过的瞬间就慢了下来。'),
+  B('The fable moves straight from the mosquito’s victory to his capture.','原文写完蚊子得胜，紧接着就写它落网。'),
+  B('The long note gives readers more time with the mosquito’s song.','加上拖长的尾音，读者会多读一会儿蚊子唱歌这一段。'),
   B('The twirl lets us see his delight before the sudden stop.','打旋儿写出得意。飞得正欢，突然停住，反差更大。'),
   B('He thinks only of his audience. The reader can already see the web.','他一心想着让谁听见。读者却已经从画面中看见了网。')
 ];
@@ -211,7 +211,7 @@ document.addEventListener('visibilitychange',suspended);
 reduced.addEventListener('change',()=>seek(elapsed,false));
 const gloss=[
   [B('Victory song · 凯歌','凯歌'),B('A song of triumph. The trumpet first sounded the charge. Now it celebrates a win.','凯歌是胜利的歌。喇叭响了两次，先是冲锋，后来是庆功。')],
-  [B('But · 却','却'),B('A reversal flips the situation. “But” turns the winner into the one in trouble.','转折让事情转向另一面。“却”字前还是胜者，后面就身陷困境。')],
+  [B('But · 却','却'),B('“But” marks a reversal. The mosquito beats the lion and then gets caught in a web.','“却”字提示情节有转折：前面蚊子赢了狮子，后面它被蛛网粘住了。')],
   [B('Caught · 粘住','粘住'),B('The web holds him fast. Even a new action must leave him in its grip at the end.','“粘住”读作“zhān zhù”，指被黏住，脱不开身。加了动作，也得让蚊子最终落网。')]
 ];
 const angles=[
@@ -265,7 +265,7 @@ const anchor=[
 const issues=[
   null,
   [B('The missing web','蛛网不见了'),B('He has torn down the very web that catches him later. Try a twirl instead.','蚊子扯掉了整张网，后面就没法落网了。可以把扯网改成打旋儿。')],
-  [B('A thought too soon','想得太早了'),B('He knows he will be caught. His surprised sigh no longer fits. Cut the prediction or let him boast.','他已经知道自己要落网了。后面再说“哪想到”，就说不通了。删去预言，或让他继续夸口。')]
+  [B('The mosquito expects to get caught','蚊子已经料到会落网'),B('He knows he will be caught. His surprised sigh no longer fits. Cut the prediction or let him boast.','他已经知道自己要落网了。后面再说“哪想到”，就说不通了。删去预言，或让他继续夸口。')]
 ];
 const hints=[
   [B('The stretched vowel holds the note.','拖长了“嗡”声，读起来也慢了。'),
@@ -444,7 +444,7 @@ const quiz=[
  B('The song must be longer.','凯歌得唱得久一些。'),
  B('The lion needs another speech.','狮子得再说一段话。'),
  B('Every action needs a sound.','每个动作都要配声音。')],
- B('An invented action has removed the cause of the ending. Cut or replace it.','新动作删掉了结局成立的条件。可以删掉或换掉这个动作。')),
+ B('If the mosquito tears down the web, it cannot catch him later. Cut or replace that action.','蚊子把网扯掉了，后面就无法落网。可以删去扯网的动作，或换个动作。')),
  q(B('Which outline preserves both the cause and the reversal?','哪份提纲既保留了因果，又保留了转折？'),[
  B('The lion hurts himself. The winner sings, gets trapped and sighs.','狮子抓伤自己。蚊子得胜唱歌，却落网叹息。'),
  B('The mosquito sings, then the lion learns to sing.','蚊子唱歌，狮子也学会了唱歌。'),

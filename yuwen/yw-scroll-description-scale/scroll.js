@@ -15,7 +15,7 @@ const root='yw-scroll-description-scale/';
 const views=[
  {at:[34200,900,3600],n:134,name:t('Fields','城郊'),kind:t('Opening · Wide view','开卷 · 远景'),
  title:t('A path into town','一条进城的小路'),start:'画面开卷处',cue:'画面开卷处',gloss:t('At the opening of the scroll','“开卷处”点明从哪里看起。'),
- note:t('A path winds through sparse trees. Mao describes villagers driving donkeys toward town. The verb “drive” gives our eyes a direction.','疏疏的树枝间，露出一条路。毛宁写乡人赶着驴队进城。一个“驱赶”，让目光沿着路向前走。')},
+ note:t('A path winds through sparse trees. Mao describes villagers driving donkeys toward town. The verb “drive” tells us how the villagers get the donkeys to move toward town.','疏疏的树枝间，露出一条路。毛宁写乡人赶着驴队进城。“驱赶”写出了乡人怎样让驴队往城里走。')},
  {at:[24550,900,3360],n:86,name:t('River','汴河'),kind:t('Middle · Both banks','中段 · 两岸'),
  title:t('The river carries grain','汴河运粮忙'),start:'画面中段',cue:'画面中段',gloss:t('In the middle of the picture','“中段”把目光移到汴河两岸。'),
  note:t('Boats line the river. Mao describes two jobs. Some workers unload grain. Others haul boats upstream from the bank.','船只一艘接一艘。船工卸下粮包，纤夫在岸上拖船逆水而行。“卸”和“拖”让人看懂汴河怎样运粮。')},
@@ -24,7 +24,7 @@ const views=[
  note:t('Look through the arch. No pier divides the water. Mao compares the span to a rainbow. Its two ends lead our eyes back to the markets.','顺着桥弧看，水面上没有桥墩。“架”写木梁横跨两岸。“飞虹”让人看见桥的弧度。再看桥两端，街市连了起来。')},
  {at:[19810,556,932],n:103,name:t('Boat','漕船'),kind:t('Middle · Hands on deck','中段 · 船上特写'),
  title:t('Hands on deck','拱桥下的漕船'),start:'一艘准备',cue:'握篙盘索',gloss:t('Grip the pole, coil the rope.','“握”和“盘”写船夫怎样用手。'),
- note:t('A grain boat approaches the arch. The crew lowers the mast to fit underneath. “Grip” and “coil” bring us right up to their hands.','这艘漕船运的是粮食。船夫要放倒桅杆，船才能从桥下通过。两个动词，把目光拉到船夫手上。')},
+ note:t('A grain boat approaches the arch. The crew lowers the mast to fit underneath. “Grip” and “coil” show how the crew handles the poles and rope.','这艘漕船运的是粮食。船夫要放倒桅杆，船才能从桥下通过。“握”和“盘”写出了船夫怎样拿篙、收绳。')},
  {at:[6120,892,3500],n:115,name:t('Streets','街市'),kind:t('Final stretch · City streets','后段 · 城内街市'),
  title:t('Beyond the gate','穿过城门'),start:'后段描写',cue:'后段描写',gloss:t('The final section depicts…','“后段”提示我们跟着画卷进城。'),
  note:t('The view opens again. Streets cross and houses line them. Mao lists teahouses, butchers and cart repair shops. The list shows how many trades flourished here.','视野又打开了。街道交错，房屋密密排开。毛宁列举茶坊、肉铺和修理大车的铺子。这串清单让人看出行当之多。')}
@@ -188,8 +188,8 @@ $('review').onplay=()=>{cancelVoice();$('reading').pause();};
 // Percent positions refer to the same 3600 × 1800 tile used in the opening.
 const actions=[
  [57,33,t('On deck','船上'),t('The crew calls out, grips poles and coils rope.','船夫喊起来，握紧长篙，盘起绳索。'),t('Look for the long poles. “Grip” holds one steady. “Coil” winds loose rope into loops.','找找斜伸的长篙。“握”是抓牢长篙，“盘”是把绳索一圈圈收好。')],
- [43,14,t('On the bridge','桥上'),t('People on the bridge call back.','桥上的人高声回应。'),t('An answer points back to a call. The voices carry our attention up from the deck.','有了船上的呼喊，才有桥上的回应。声音把视线从船上引到桥面。')],
- [59,60,t('On the bank','岸边'),t('People wave from the bank.','岸边的人挥起手臂。'),t('Look for an outstretched arm near the water. Mao describes a wave of encouragement. The gesture links the bank to the boat.','看水边伸出的手臂。毛宁写岸上的人挥臂助阵。一个“挥”字，就把河岸和漕船连了起来。')],
+ [43,14,t('On the bridge','桥上'),t('People on the bridge call back.','桥上的人高声回应。'),t('“Answer” tells us that the people on the bridge are responding to the crew’s call.','“回应”说明桥上的人在回答船夫的呼喊。')],
+ [59,60,t('On the bank','岸边'),t('People wave from the bank.','岸边的人挥起手臂。'),t('Look for an outstretched arm near the water. Mao describes a wave of encouragement. The wave shows how people on the bank encourage the crew.','看水边伸出的手臂。毛宁写岸上的人挥臂助阵。“挥”写出了岸上的人怎样给船夫助阵。')],
  [21,57,t('Near the bridge','桥头'),t('Some stop. A porter hurries past.','有人停下围看，挑担人还在赶路。'),t('Mao sets watchers beside workers who hurry past. The painting alone cannot tell us what anyone was thinking.','围观的人停住脚，忙着干活的人却顾不上看。仅凭画面，我们无法断定每个人在想什么。')]
 ];
 const playChain=t('Follow all four','连看四处动作'),stopChain=t('Pause here','停在这里');
@@ -246,7 +246,7 @@ const effects=[
  t('“An arched bridge” introduces the crossing. “That bridge” now points to a place we know.','“一座拱桥”先介绍地点。“那座桥”就有了明确的所指。'),
  t('“This bridge” now comes first. The river line names no bridge. Move the boat ahead to introduce it.','“这座桥”跑到了前面。上一句只提到汴河。把船句提前，就能先交代桥。'),
  t('“That bridge” arrives before any bridge has appeared. Try naming the bridge in the boat line.','“那座桥”出现时，上文还没写桥。试着在船句中先点明是哪座桥。'),
- t('Now the boat line introduces an arched bridge. “This bridge” carries our eyes from the crew to the markets.','现在船句先点出汴河上的拱桥。“这座桥”接着把目光从船夫引向街市。')
+ t('Now the boat line introduces an arched bridge. The next sentence uses “this bridge” to refer to the same bridge and then describes the markets on both banks.','现在船句先点出汴河上的拱桥。下句用“这座桥”指同一座桥，再接着介绍两岸的街市。')
 ];
 let earlier=false,named=false;
 function tile(i,pair){
@@ -270,7 +270,7 @@ $('repair').onclick=()=>{named=!named;renderCut();};
 $('restore').onclick=()=>{earlier=false;named=false;renderCut();};
 const guide=[
  t('A path slips between the trees toward town.','小路从树间穿过，向城里伸去。'),
- t('I pause at the boat because a single wave draws my eye back to the bank.','我在漕船旁停一停，因为一只挥动的手把目光引回了岸边。'),
+ t('I’m stopping at the grain boat so we can see someone on the bank waving to encourage the crew.','我在漕船旁停一停，好让大家看看岸上的人怎样挥手给船夫助阵。'),
  t('Through the gate, rooftops crowd the street.','穿过城门，街两旁的屋顶挤在一起。')
 ];
 // Undo only untouched examples. Switching languages never replaces a student's words.
@@ -362,7 +362,7 @@ $('save').onclick=()=>{
  a.download='qingming.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
  if(status===4){status=clip?2:0;updateMic();}
 };
-const pageTitle=t('Where the Description Slows Down','读《梦回繁华》，在桥头放慢脚步');
+const pageTitle=t('How Does Mao Ning Describe the Bridge and the Boat?','《梦回繁华》怎样写桥和船？');
 function render(){
  cancelVoice();renderView();renderAction();renderCut();updateMic();
  label(document.querySelector('.lab-nav .home'),Lab.UI.home);
@@ -380,7 +380,7 @@ Lab.ready(()=>{
  const crumb=document.querySelector('.lab-nav .crumb');
  if(crumb&&!Lab.topic){
   const title=document.createElement('span');title.className='t';
-  title.innerHTML='/ <span data-zh="读《梦回繁华》，在桥头放慢脚步">Where the Description Slows Down</span>';
+  title.innerHTML='/ <span data-zh="《梦回繁华》怎样写桥和船？">How Does Mao Ning Describe the Bridge and the Boat?</span>';
   crumb.append(title);
  }
  select(2,!motion.matches,true);
@@ -389,7 +389,7 @@ const question=(q,...answers)=>({q,explain:answers.pop(),options:answers,answer:
 const quiz=[
  question(t('Which route follows Mao’s description of the painting?','哪条路线符合毛宁介绍画面的顺序？'),
  t('Outskirts → river → streets','城郊 → 汴河 → 街市'),t('River → outskirts → streets','汴河 → 城郊 → 街市'),t('Gate → river → fields','城门 → 汴河 → 田野'),
- t('The opening, middle and final section mark a spatial route into the city.','开卷处、中段、后段是路标。作者按空间顺序带我们进城。')),
+ t('Mao describes the outskirts first, then the Bian River and finally the city streets.','毛宁先写城郊，再写汴河，最后写城里的街市。')),
  question(t('In “that bridge has no piers,” what does “that” point back to?','“其桥无柱”的“其”回指什么？'),
  t('The arch just introduced over the Bian River','刚介绍的汴河拱桥'),t('The grain boat below','桥下的漕船'),t('The city gate ahead','前方的城门'),
  t('The earlier noun names the bridge. The next clause describes its structure.','前面先说汴河上有一座拱桥，后面接着说这座桥的结构。')),
@@ -398,7 +398,7 @@ const quiz=[
  t('Each step singles out a smaller part of the previous scene.','从两岸选出一座桥，再聚焦桥下的手。范围越来越小。')),
  question(t('Why keep both “grip” and “coil” in the boat description?','写船夫时，为什么要保留“握”和“盘”？'),
  t('Each shows a different action with a different object.','两个动作各有对象，让人看见手怎样忙。'),t('They tell us how heavy the boat is.','可以说明船有多重。'),t('They prove that the boat passed safely.','可以证明船已平安过桥。'),
- t('A pole needs a grip. A rope can be coiled. The verbs give “busy” a visible shape.','篙要握，索要盘。两个具体动作把“忙”写得看得见。')),
+ t('The two verbs show how the crew grips the poles and coils the rope.','两个动词分别写船夫怎样握住长篙、怎样收起绳索。')),
  question(t('What does comparing the scroll to music explain?','把长卷比作乐章，说明了什么？'),
  t('Changes in the density and pace of scenes','画面疏密和节奏的变化'),t('The song the crew sang','船夫唱的曲子'),t('The exact speed for unrolling the silk','展开手卷的准确速度'),
  t('A slow opening and quicker beats help us imagine a change in visual rhythm.','由舒缓到急促的节拍，能让人感受到画面节奏的变化。')),
@@ -410,7 +410,7 @@ const quiz=[
  t('Giving the bridge a name and location helps readers follow the next sentence.','先交代拱桥和它的位置，下一句就能顺着写下去。')),
  question(t('Which guide line uses a detail to explain why the crossing feels crowded?','哪句导览词用细节说明了桥头的拥挤？'),
  t('Onlookers stop as porters press past them.','看客停下脚步，挑担人从身边挤过。'),t('This is the busiest bridge in the world.','这是世上最热闹的桥。'),t('Everyone is afraid the boat will sink.','人人都害怕船会沉。'),
- t('Two movements share a narrow space. We can picture the crowd without guessing what everyone feels.','两种动作挤在一处，拥挤就有了画面。我们也不用猜每个人的心思。'))
+ t('The onlookers and the porters squeezing past them share a small space at the bridge.','停下围观的人和从他们身边挤过的挑担人，都在桥头这一小块地方。'))
 ];
 Lab.quiz($('questions'),quiz);
 const quizBox=$('questions');

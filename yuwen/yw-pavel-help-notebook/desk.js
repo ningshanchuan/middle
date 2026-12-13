@@ -58,7 +58,7 @@
       url:'https://doosho.com/yi/419/2/2'
     },{
       label:pair('Part II · Chapter 9 · The lost draft','第二部第九章 · 失稿'),
-      title:pair('Six months in one envelope','信封里的六个月'),
+      title:pair('Pavel loses six months of writing','保尔写了六个月的手稿丢了'),
       story:pair('Pavel has lost his sight. He sends three chapters of his novel to old friends in Odesa for comments. Their reply praises his work. His only copy goes missing in the return mail.','此时保尔已经失明。他把小说的前三章寄给敖德萨的老战友征求意见。大家回信称赞他，唯一的底稿却在寄回途中丢了。'),
       notes:[
         pair('Those chapters took six months. Pavel is furious. He tells Ledenev what happened.','这三章花了他六个月的心血。保尔气极了，把事情告诉列杰涅夫。'),
@@ -67,9 +67,9 @@
       ],
       edges:[pair('Lost draft','看信封'),pair('Fresh paper','看纸笔')],
       views:[pair('A sealed envelope lies beneath a dotted postal route.','一条虚线标出信封寄送的路线。'),
-        pair('A sealed envelope gives way to fresh paper, pencil and revision marks.','封好的信封渐渐让位给纸笔和修改的痕迹。'),
+        pair('The illustration switches from a sealed envelope to a pencil and marked-up pages.','画面从封好的信封切换到铅笔和改过的稿纸。'),
         pair('A pencil rests on pages with crossed-out lines.','铅笔放在稿纸上，几行字被划掉了。')],
-      context:pair('Three chapters, six months of work, vanish on the way back. Ledenev finds paper and arranges typing. Pavel writes Chapter 1 again in a month and a half. Later Galya reads aloud. Pavel revises by ear.','三章底稿在寄回途中丢了。六个月的心血就这样没了。列杰涅夫找纸，帮忙送稿打字。保尔用一个半月重写了第一章。后来，加莉亚读，保尔听了再改。'),
+      context:pair('Pavel spent six months writing the three chapters that went missing in the return mail. Ledenev finds paper and arranges typing. Pavel writes Chapter 1 again in a month and a half. Later Galya reads aloud. Pavel revises by ear.','保尔写了六个月的三章底稿在寄回途中丢了。列杰涅夫找纸，帮忙送稿打字。保尔用一个半月重写了第一章。后来，加莉亚读，保尔听了再改。'),
       link:pair('Read Chapter 9 in Chinese','核对第九章原文'),
       turn:pair('← Return to the railway','← 翻回筑路一页'),
       url:'https://doosho.com/yi/419/2/9'
@@ -81,7 +81,7 @@
     [
       pin(false,'捡起那片靴底','Picks up the sole · Pavel','保尔 · 捡靴底',
         pair('Pavel picks the sole out of the mud.','保尔从泥里捡起靴底。'),
-        pair('“Picks up” makes the damage visible. He can hold the sole separately from the boot.','一个“捡”字让破损有了形状。靴底已经能单独拿在手里了。')),
+        pair('“Picks up” tells us the sole has come off the boot and can be held on its own.','“捡”说明靴底已经和靴子分开，可以单独拿在手里。')),
       pin(true,'她拿来一只高统套鞋','She brings one high overshoe · Odarka','奥达尔卡 · 送套鞋',
         pair('Odarka brings him one high overshoe.','奥达尔卡给他拿来一只高筒套鞋。'),
         pair('“She” refers to Odarka. An overshoe usually goes over a shoe. Here it replaces a ruined boot.','“她”指奥达尔卡。套鞋通常罩在鞋外。这里，保尔用它顶替了破靴。')),
@@ -107,10 +107,10 @@
     ]
   ];
   const models=[
-    [pair('What cloth and paper make possible','一块布，几张纸'),
-     pair('The cloth lets Pavel protect his foot. With fresh paper, he can begin his novel again. In both scenes, someone gives him a practical way to keep going.','有了奥达尔卡送的布，保尔能裹住脚。有了列杰涅夫找来的纸，他又能动笔。两件小东西，让他的坚持有了着落。'),
-     pair('Pairing each gift with an action shows how support and effort work together.','把物件和动作配成对，就能看见帮助和努力怎样接在一起。')],
-    [pair('From a grateful look to a frown','从感激的一眼到皱起的眉头'),
+    [pair('Odarka brings cloth and Ledenev finds paper','奥达尔卡送布和列杰涅夫找纸'),
+     pair('The cloth lets Pavel protect his foot. With fresh paper, he can begin his novel again.','有了奥达尔卡送的布，保尔能裹住脚。有了列杰涅夫找来的纸，他又能动笔。'),
+     pair('Say who gave Pavel each item, then explain how he used it.','先写谁给了保尔什么，再写保尔怎样使用它。')],
+    [pair('Pavel’s expressions when he thanks Odarka and listens to his draft','保尔道谢时和听稿时的神态'),
      pair('Pavel thanks Odarka with a look. Later, he frowns as Galya reads. He revises weak passages himself. He accepts help and still decides what to change.','保尔感激地看了奥达尔卡一眼。后来听加莉亚读稿，他时而皱眉，亲手改写。他接受了帮助，也保留了自己的判断。'),
      pair('A look can mean many things. Read what Pavel does next to understand the frown.','两处神态写出了不同的反应。联系改稿的动作，才读得懂皱眉的意思。')]
   ];
@@ -122,7 +122,7 @@
   ];
   const looks=[
     pair('A sheet curls above the typewriter. Ledenev helps arrange typing in the novel. The photo cannot tell us what is on this sheet.','一张纸从打字机上方卷出来。小说中，列杰涅夫帮忙送稿打字。照片不能告诉我们纸上写了什么。'),
-    pair('Notice the open pages on the right. The photograph records a book in someone’s hands. We cannot hear whether anyone is reading aloud.','看右边摊开的书页。照片能留下手捧书本的样子。至于有没有人在朗读，照片没有声音，无法判断。')
+    pair('Notice the open pages on the right. The photo shows someone holding a book. It cannot tell us whether anyone is reading aloud.','看右边摊开的书页。照片拍到了有人拿着书，但单凭照片无法判断有没有人在朗读。')
   ];
   const pause=pair('Pause','暂停'), resume=pair('Resume','继续'), replay=pair('Replay','重播');
   const fold=pair('Fold help','折起帮助栏'), show=pair('Restore help','展开帮助栏');

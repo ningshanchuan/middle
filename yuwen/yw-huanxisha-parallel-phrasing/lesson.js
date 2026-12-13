@@ -9,10 +9,10 @@ const staticTexts = all('header [data-zh],main [data-zh]').map(n=>B(n.textConten
 const style={style:'verse',work:'浣溪沙·漠漠轻寒上小楼'};
 const lines=[
  ['漠漠轻寒上小楼，','mò mò qīng hán shàng xiǎo lóu',
-  B('A faint chill steals upstairs, spreading everywhere.','薄薄的寒意弥漫开来，悄悄爬上小楼。'),
+  B('A slight chill spreads through the upper floor.','微微的凉意漫上小楼。'),
   B('Upstairs · A touch of cold','小楼 · 触到微寒'),
   B('漠漠 suggests something spreading all around. 轻寒 is just a slight chill.','“漠漠”写寒意弥漫的样子。“轻寒”是微微的凉意。'),
-  B('Try making the chill the subject of 上, “climbs.” Even before anyone appears, something is moving.','把“轻寒”当作“上”的主语来读。人还没出场，寒意倒先上楼了。')],
+  B('Try reading “the slight chill” as the subject of 上, the verb that describes it spreading upstairs.','把“轻寒”当作“上”的主语来读，看看凉意是怎样到了楼上的。')],
  ['晓阴无赖似穷秋。','xiǎo yīn wú lài sì qióng qiū',
   B('This dreary dawn feels like the last days of autumn.','清晨阴沉得叫人心烦，仿佛已到深秋。'),
   B('At dawn · A hint of autumn','清晨 · 恍如秋末'),
@@ -22,22 +22,22 @@ const lines=[
   B('On the painted screen, mist hangs over a quiet stream.','屏风上薄烟笼着流水，画境清幽。'),
   B('Indoors · A painted landscape','室内 · 画中山水'),
   B('A 画屏 is a decorated room divider. 幽 suggests a deep quiet.','“画屏”是绘有图画的屏风，能隔开室内空间。“幽”写画境的清静深远。'),
-  B('At first the stream seems real. In this reading, characters five and six reveal a painting.','读到“流水”，仿佛真有水声。按这种读法，读到“画屏”才发现水在画里。')],
+  B('At first the stream seems real. In this reading, characters five and six, 画屏, tell us that it is on a painted screen.','读到“流水”，容易以为真能听见水声。按这种读法，第五、六字“画屏”点明水是在画里。')],
  ['自在飞花轻似梦，','zì zài fēi huā qīng sì mèng',
   B('Petals drift free, light as a dream.','花瓣自在飘飞，轻得像梦。'),
-  B('Outside · Something almost weightless','帘外 · 几乎没有重量'),
+  B('Outside · Drifting petals','帘外 · 飘飞的花瓣'),
   B('自在 describes how the petals float. 轻 tells us what petals and dreams share.','“自在”写飞花飘舞时无拘无束。“轻”点出飞花和梦的相似之处。'),
-  B('Hold 飞花 together. We can see the petals. The last three characters let us feel how easily they slip away.','把“飞花”连起来读。花瓣看得见。再读“轻似梦”，仿佛一伸手，花和梦都会飘走。')],
+  B('Read 飞花 as a unit. The last three characters compare the lightness of the drifting petals to a dream.','把“飞花”连起来读。“轻似梦”写花瓣飘得轻，比作梦。')],
  ['无边丝雨细如愁。','wú biān sī yǔ xì rú chóu',
   B('Threads of rain stretch on, fine as sorrow.','雨丝无边无际，细得像愁。'),
-  B('Outside · One thread, then thousands','帘外 · 一丝又一丝'),
+  B('Outside · Fine rain','帘外 · 细雨'),
   B('丝雨 is rain like silk threads. 无边 stretches it across the view. 细 brings us close to one strand.','“丝雨”是细得像丝的雨。“无边”把雨铺满眼前。“细”又把目光引到一根雨丝上。'),
-  B('A single drop barely registers. A whole sky of them can suggest a quiet sadness that stays.','一丝雨轻得让人几乎觉察不到。满天都是这样的雨，淡淡的愁也像散不尽了。')],
+  B('A light drizzle can be hard to notice, yet it can fill the sky. The poet compares the rain to a quiet sadness that lingers.','细雨不易察觉，却下得无边无际。词人把丝雨比作挥之不去的淡淡愁绪。')],
  ['宝帘闲挂小银钩。','bǎo lián xián guà xiǎo yín gōu',
   B('A jeweled curtain hangs idly on a tiny silver hook.','华美的帘子闲闲地挂在小银钩上。'),
-  B('Back inside · A glint of silver','回到室内 · 一点银光'),
-  B('宝帘 is a fine curtain. Read 闲 with 挂. It gives the hanging curtain an unhurried air.','“宝帘”指华美的帘子。“闲”修饰“挂”，让人仿佛看见帘子松松地垂着。'),
-  B('The drifting stops here. That stillness can suggest someone lingering by the curtain. The poem never says why.','花在飞，雨在落，帘子却静了下来。仿佛有人在帘边久久停留。词里没有说出缘由。')]
+  B('Inside · The curtain and the silver hook','室内 · 帘子和银钩'),
+  B('宝帘 is a fine curtain. 闲 describes how the curtain hangs loosely.','“宝帘”指华美的帘子。“闲”修饰“挂”，写帘子松松地垂着。'),
+  B('The first two lines of the stanza describe falling petals and fine rain. The last one describes the hanging curtain. You might picture someone lingering by the curtain. The poem leaves the reason open.','前两句写飞花和细雨，末句写垂着的帘子。可以把这句读成有人在帘边停留，词中没有交代缘由。')]
 ];
 const pairs=[
  [B('Description','修饰语'),B('自在 means “free.” 无边 means “boundless.” Both describe the image that follows.','“自在”写花飘得自由，“无边”写雨铺得远。像这样描述景物的词，叫修饰语。')],
@@ -65,11 +65,11 @@ const copy={
  hear:B('Hear pauses','听停顿'),trace:B('Watch beats','看节奏'),stop:B('Stop','停止'),sample:B('Hear this version','听这版示范'),
  whole:B('Hear all six','听全词'),silent:B('Voice unavailable. Follow the highlights or use the Guwendao link below.','当前无法播放语音。可以跟着亮起的字读，也可打开下方的古文岛链接。'),
  wall:B('The round gate frames a path. Slide toward the trees and watch the edges of the wall.','圆圆的门洞框住一条小路。把镜头推近树丛，留意白墙的边缘。'),
- middle:B('The path grows wider in the picture. Notice how much of the curved wall you can still see.','画面里的小路变宽了。留意起伏的墙头还剩下多少。'),
+ middle:B('The path grows wider in the picture. How much of the curved wall can you still see?','画面里的小路变宽了。留意起伏的墙头还剩下多少。'),
  path:B('Now the path draws the eye. Pull back to see its frame again. In the poem, the tiny hook brings the curtain back into view.','目光落在小路上。拉远镜头，门框又显出来了。词里的小银钩也让人重新留意眼前的帘子。'),
  split:B('Mark the shared pattern','标出相同的句式'),plain:B('Read without marks','去掉标记'),
  exampleA:B('Example · I kept 自在飞花 and 无边丝雨 together. I paused before 轻 and 细 so each comparison had room.','示例　我把“自在飞花”和“无边丝雨”各连成一组。在“轻”和“细”前停一停，让人听清后面的比喻。'),
- exampleB:B('Example · I paused after 自在 and 无边, then again after 飞花 and 丝雨. I could hear each image arrive.','示例　我在“自在”和“无边”后稍停，再停在“飞花”和“丝雨”后。这样一来，两样景物像是依次亮了出来。'),
+ exampleB:B('Example · I paused after 自在 and 无边, then again after 飞花 and 丝雨. This made it easier to hear 飞花 and 丝雨 as separate phrases.','示例　我在“自在”和“无边”后稍停，再停在“飞花”和“丝雨”后。这样读，“飞花”和“丝雨”都能单独听清。'),
  record:B('Record','录音'),waiting:B('Cancel request','取消请求'),finish:B('Finish recording','结束录音'),listen:B('Play take','回听录音'),
  denied:B('Recording is unavailable. Read the lines aloud and jot down where you paused.','当前无法录音。试着读出声，再记下停顿的位置。'),
  active:B('Recording in this tab…','正在本页录音……'),ready:B('Take ready. Delete it to make a new one.','录音已就绪。删除后可以重录。'),
@@ -405,7 +405,7 @@ const quiz=[
   B('The new pause comes after character two. Both images stay intact and both endings still have three characters.','新停顿加在第二字后。“飞花”和“丝雨”仍各自连读，末三字也没拆开。')],
  [B('What changes as the eye moves from 无边 to 小银钩?','从“无边”到“小银钩”，目光发生了什么变化？'),
   B('It returns from wide rain to a small, still object.','从漫天的雨回到近处静止的小物件。'),B('It leaves the room to follow a river.','离开屋子，沿河远去。'),B('It discovers exactly why the speaker feels sad.','看清了词人发愁的具体原因。'),
-  B('The curtain brings the reader back inside. Its stillness can carry the mood without giving a cause.','帘子把目光引回室内。静静垂着的帘子留住愁意，词里并未交代愁的具体缘由。')]
+  B('The last line returns indoors to the hanging curtain. The poem leaves the reason for the sorrow open.','末句把景物移回室内，只写垂着的帘子，没有交代愁的缘由。')]
 ];
 const bank=quiz.map(([q,a,b,c,explain])=>({q,options:[a,b,c],answer:0,explain}));
 Lab.quiz($('quiz'),bank,{count:bank.length});

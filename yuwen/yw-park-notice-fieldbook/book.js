@@ -44,7 +44,7 @@ function speak(btn, text) {
   if (!window.speechSynthesis) Lab.whenSpoken().then(() => finish(false));
 }
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const title = t('A Sign for Two Lawns', '我的语文生活，给草坪改一块牌');
+const title = t('Rewrite a Sign for the Tent Areas', '改写搭帐篷的提示牌');
 const std = t('Chinese, Grade 7, Book 2 · My Chinese Language Life　/　Georgia 7.T.SS.2',
  '统编语文七年级下册 · 专题学习活动《我的语文生活》　/　美国佐治亚州 7.T.SS.2');
 const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
@@ -204,10 +204,10 @@ const readings = [
 ];
 const effects = [
  t('The strip sits beside the lawn name. Its five days match the source. The grove still needs its two days.', '时间紧挨着草坪，五天都与原文相符。林下那一行还缺两天。'),
- t('A shared heading can give both places the same five days. The notice assigns those days only to the lawn.', '标题在两行上方，像是两处共用这五天。公告却只把这五天分给了草坪。'),
+ t('A shared heading can make both places look open for tents on the same five days. The notice lists those days for the lawn only.', '标题在两行上方，容易让人以为两处都在这五天开放搭帐篷。按公告，这五天只能在围墙边草坪搭帐篷。'),
  t('The grove now appears to get five days. The source gives it Monday and Tuesday. The lawn has no dates.', '这五天看起来归了林下。原文写的是周一、周二。草坪那行却没了日期。'),
  t('Two separate lines keep all seven days with their places. Slide the five-day strip to compare the reverse arrangement.', '分成两行，七天各有去处，都与公告相符。再移动五天的纸条，看看对调后的效果。'),
- t('The layout looks tidy, but the two schedules have traded places. Slide the five-day strip back to the lawn.', '两行排得整齐，时段却对调了。把五天的纸条移回草坪那行试试。')
+ t('The two schedules have traded places. Slide the five-day strip back to the lawn.', '两处的时段对调了。把五天的纸条移回草坪那行试试。')
 ];
 const split = t('Add both schedules','分两行，补全日期');
 const unpair = t('Remove Mon–Tue','取下“周一至周二”');
@@ -215,8 +215,8 @@ const positions = [t('Lawn line','草坪行'),t('Shared heading','共用标题')
 const destinations = [zones[0],zones[1],t('either place','两处都行'),t('no spot for this day','当天没有标明可去的地点')];
 // Keep the second strip in reserve while the first is in the heading.
 let position = 1, paired = false;
-const parked = t('The heading covers both places. Move the strip to either line to bring back Mon–Tue.',
- '标题像是管着两处。把纸条移到任意一行，“周一至周二”就会回来。');
+const parked = t('The heading makes the dates look as if they apply to both places. Move the strip to either line to show Mon–Tue.',
+ '标题上的时间看起来适用于两处。把纸条移到任意一行，就会显示“周一至周二”。');
 const signPairs = zones.map(z => schedule.map(s => t(z.en+' · '+s.en,z.zh+' · '+s.zh)));
 function strips() {
   if (position === 1) return [0,0];
@@ -382,7 +382,7 @@ const quiz = [
   t('A heading often covers everything below. Its position gives a clue to the modifier’s scope.','标题往往管到下面各行。位置会提示修饰语的范围。')),
  question(t('Which layout helps a passing visitor find a tent area quickly?','哪种排法方便路过的人迅速找到搭帐篷的地点？'),
   [t('Put each place beside its own days.','一行一处，地名紧挨着对应的星期。'),t('List days at the top and places at the bottom without a key.','上面列星期，下面列地点，不标对应关系。'),t('List only the daily hours.','只写每天的开放钟点。')],
-  t('Someone scanning one line can carry away a complete place and day pair.','扫一眼就能把地点和对应的星期一起记住。')),
+  t('Each line gives one place and the days tents are allowed there.','读一行就能查到一处地点和对应的星期。')),
  question(t('Which spoken version keeps the overnight rule?','哪句口头说明保留了对留宿的限制？'),
   [t('“Pack up by ten tonight. We can’t leave the tent here overnight.”','“晚上十点前得收好，帐篷不能在这儿过夜。”'),t('“As long as we arrive by ten, we can sleep here.”','“十点前到，就能在这儿过夜。”'),t('“Ten is just a suggested time.”','“十点只是建议时间。”')],
   t('The area closed at 22:00. The notice also banned keeping tents there overnight.','晚上十点是结束时间。公告还明说禁止帐篷过夜。')),

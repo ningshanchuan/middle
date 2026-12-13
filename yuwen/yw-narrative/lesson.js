@@ -73,18 +73,18 @@ async function playPassage(passage, target){
 }
 
 const SIX = {
-  时间:{ en:'When (时间)', zh:'时间', def:o('when it happens — a season, a day, a moment.', '事情发生在什么时候。') },
+  时间:{ en:'When (时间)', zh:'时间', def:o('when the story happens, such as a particular season or day.', '事情发生在什么时候。') },
   地点:{ en:'Where (地点)', zh:'地点', def:o('where it happens.', '事情发生在什么地方。') },
   人物:{ en:'Who (人物)', zh:'人物', def:o('the people in the story.', '故事里有谁。') },
   起因:{ en:'Cause (起因)', zh:'起因', def:o('the problem or reason that starts the event.', '事情为什么会发生——引出故事的问题或原因。') },
-  经过:{ en:'Development (经过)', zh:'经过', def:o('what happens step by step — usually the longest part.', '事情是怎样一步步发展的，一般篇幅最长。') },
+  经过:{ en:'Development (经过)', zh:'经过', def:o('what happens as the story unfolds. This is usually the longest part.', '事情是怎样一步步发展的，一般篇幅最长。') },
   结果:{ en:'Result (结果)', zh:'结果', def:o('how it ends.', '事情最后怎么样了。') }
 };
 const elements = { labels:SIX,
   passages:[
     { t:o('The old umbrella', '一把旧伞'), src:o('Original passage written for this site', '本站原创短文'),
       segs:[['去年冬天的一个傍晚，', '时间'], ['我和刚转学来的同桌小林', '人物'], ['在学校门口的公交站', '地点'],
-        ['被一场突如其来的大雨困住了。我没带伞，最后一班车还要二十分钟才到。', '起因', o('No umbrella, a long wait — that’s the problem that starts it all.', '没带伞、车还没来——这是引出故事的问题。')],
+        ['被一场突如其来的大雨困住了。我没带伞，最后一班车还要二十分钟才到。', '起因', o('The story starts when the narrator has to wait for the bus without an umbrella.', '故事从“我”没带伞又得等车写起。')],
         ['小林从书包里翻出一把旧伞，伞骨还断了一根。他把伞几乎全撑在我头顶，自己的半边肩膀却淋得透湿。我想把伞推回去，他笑着说：“我家近，跑两步就到。”', '经过', o('The longest part: what Xiao Lin does, step by step.', '篇幅最长，写小林一步步怎样做。')],
         ['车来了，我上了车，回头看见他抱着书包冲进了雨里。从那以后，我们成了最好的朋友。', '结果']],
       words:[['突如其来', 'tūrú-qílái', 'sudden'], ['伞骨', 'sǎngǔ', 'umbrella rib'], ['透湿', 'tòushī', 'soaked through']],
@@ -101,9 +101,9 @@ const elements = { labels:SIX,
   ] };
 
 const DESC = {
-  外貌:{ en:'Appearance (外貌)', zh:'外貌', def:o('looks, clothes, body — what you could see in a photo.', '人物的容貌、衣着、体形——照片里能看到的样子。') },
-  动作:{ en:'Action (动作)', zh:'动作', def:o('what the body does — look for verbs.', '人物做了什么——找动词。') },
-  语言:{ en:'Speech (语言)', zh:'语言', def:o('what someone says — usually in quotation marks.', '人物说的话，一般有引号。') },
+  外貌:{ en:'Appearance (外貌)', zh:'外貌', def:o('what a person looks like, including their build and clothing.', '人物的容貌、衣着、体形。') },
+  动作:{ en:'Action (动作)', zh:'动作', def:o('what a person does. Look for verbs as you read.', '人物做了什么。读的时候可以留意动词。') },
+  语言:{ en:'Speech (语言)', zh:'语言', def:o('what someone says, usually in quotation marks.', '人物说的话，一般有引号。') },
   心理:{ en:'Thoughts (心理)', zh:'心理', def:o('what someone thinks, worries or feels inside.', '人物心里想什么、担心什么、感受如何。') },
   神态:{ en:'Expression (神态)', zh:'神态', def:o('the face and manner: smiling, frowning, staring.', '人物脸上的表情和神情：笑、皱眉、发愣。') },
   环境:{ en:'Setting (环境)', zh:'环境', def:o('nature or surroundings: weather, plants, sounds, a room.', '自然景物或社会环境：天气、草木、声音、房间。') }
@@ -115,7 +115,7 @@ const descriptions = { labels:DESC,
       segs:[['我说道，“爸爸，你走吧。”', '语言'], ['他望车外看了看，', '动作'], ['说，“我买几个橘子去。你就在此地，不要走动。”', '语言', o('Few words, but every one is about the son.', '话很简单，却处处为儿子着想。')],
         ['我看见他戴着黑布小帽，穿着黑布大马褂，深青布棉袍，', '外貌', o('Plain, dark clothes — the family has fallen on hard times.', '朴素的衣着暗示家境的艰难。')],
         ['蹒跚地走到铁道边，慢慢探身下去，尚不大难。', '动作', o('蹒跚 pánshān = hobbling.', '“蹒跚”写出父亲步履艰难。')], ['可是他穿过铁道，要爬上那边月台，就不容易了。', '', o('Plain narration that links the two actions.', '这是叙述，承上启下。')],
-        ['他用两手攀着上面，两脚再向上缩；他肥胖的身子向左微倾，显出努力的样子。', '动作', o('攀 climb, 缩 pull up, 倾 lean — the struggle shows his love.', '“攀、缩、倾”写出爬月台的艰难，表现深沉的父爱。')],
+        ['他用两手攀着上面，两脚再向上缩；他肥胖的身子向左微倾，显出努力的样子。', '动作', o('攀 means climb, 缩 means pull up, and 倾 means lean. These actions show how hard Father works to buy oranges for his son.', '“攀、缩、倾”写出父亲爬月台的动作。为了给儿子买橘子，他得费很大力气。')],
         ['这时我看见他的背影，我的泪很快地流下来了。', '', o('The boy’s tears let us feel how deeply he is moved.', '儿子落泪，写出了他此刻的感动。')],
         ['我赶紧拭干了泪，怕他看见，也怕别人看见。', '心理|动作', o('怕他看见 shows his thoughts: he doesn’t want his father to worry.', '“怕他看见”是心理：不想让父亲难过，体贴父亲。')]],
       words:[['蹒跚', 'pánshān', 'hobble'], ['马褂', 'mǎguà', 'jacket worn over a gown'], ['月台', 'yuètái', 'platform'], ['攀', 'pān', 'climb'], ['缩', 'suō', 'pull up'], ['倾', 'qīng', 'lean'], ['拭', 'shì', 'wipe']],
@@ -139,7 +139,7 @@ const descriptions = { labels:DESC,
 const backWork = '背影';
 const CLUE = [
   { i:'💭', n:o('Remember', '思背影'), q:'我与父亲不相见已二年余了，我最不能忘记的是他的背影。', where:o('Opening line', '开头'),
-    role:o('The image from the title leads us into the son’s memory.', '开篇点题，总领全文，引出下文的回忆。'), en:'I have not seen Father for over two years. The one thing I can’t forget is his back.' },
+    role:o('The son begins by saying he can’t forget Father’s back. The rest of the essay explains why.', '开头点明“我”忘不了父亲的背影，接下来写为什么忘不了。'), en:'I have not seen Father for over two years. The one thing I can’t forget is his back.' },
   { i:'🍊', n:o('Watch', '望背影'), q:'这时我看见他的背影，我的泪很快地流下来了。', where:o('The climb for oranges', '车站买橘子'),
     role:o('Father strains to climb the platform. The son sees the effort it takes to buy a few oranges.', '详写父亲穿过铁道、爬上月台买橘子的背影，是全文的重点和情感高潮。'), en:'Then I saw his back, and my tears flowed at once.' },
   { i:'👋', n:o('Part', '别背影'), q:'等他的背影混入来来往往的人里，再找不着了，我便进来坐下，我的眼泪又来了。', where:o('Saying goodbye', '分别'),
@@ -166,21 +166,21 @@ const ROUNDS = [
     ans:[['“背影”是贯穿全文的线索', '背影 is the thread through the whole essay'], ['集中体现了父亲对儿子深沉的爱', 'it sums up the father’s love'], ['寄托了作者对父亲的思念与愧疚', 'it carries the writer’s longing and regret']],
     bad:[['交代了故事发生的时间', 'it tells us when it happened'], ['父亲的背影比正面更好看', 'his back looks better than his face'], ['说明父亲不愿面对儿子', 'the father avoids his son']], tip:o('Title: structure (thread) + content (character, theme) + feeling (+ hooks the reader).', '标题作用：结构（线索）＋内容（形象、主旨）＋情感（＋吸引读者）。') },
   { q:o('“The old umbrella” opens with finding the umbrella ten years later. Which order is this, and why?', '《一把旧伞》开头先写十年后翻出旧伞，用了什么顺序？有什么作用？'),
-    ans:[['运用了倒叙', 'flashback'], ['先写十年后翻出旧伞，再回忆雨中的往事', 'first the umbrella ten years on, then the memory'], ['设置悬念，吸引读者，使文章波澜起伏', 'creates suspense and hooks the reader']],
-    bad:[['运用了插叙', 'insertion'], ['按事情发展的先后顺序来写', 'tells events in time order'], ['补充交代了小林转学的原因', 'explains why Xiao Lin changed school']], tip:o('Flashback: suspense, hooks the reader, makes the story rise and fall.', '倒叙作用：设置悬念，吸引读者；使文章波澜起伏。') },
+    ans:[['运用了倒叙', 'flashback'], ['先写十年后翻出旧伞，再回忆雨中的往事', 'first the umbrella ten years on, then the memory'], ['让读者想知道这把旧伞为什么留了十年', 'makes readers wonder why the umbrella was kept for ten years']],
+    bad:[['运用了插叙', 'insertion'], ['按事情发展的先后顺序来写', 'tells events in time order'], ['补充交代了小林转学的原因', 'explains why Xiao Lin changed school']], tip:o('What question might readers ask at the start? See how the later events answer it.', '先读开头找一找读者会问什么，再看看后面怎样回答。') },
   { q:o('What does the “不必说……也不必说……” setting passage in Lu Xun’s essay do?', '《从百草园到三味书屋》“不必说……也不必说……”一段环境描写有什么作用？'),
     ans:[['运用了环境（景物）描写', 'setting description'], ['从颜色、声音、动静等方面描绘了百草园生机勃勃的景象', 'paints the lively garden in colour, sound and motion'], ['表现了“我”童年的乐趣，与下文三味书屋的生活形成对比', 'shows childhood joy, contrasting with the Study later']],
     bad:[['运用了外貌描写', 'appearance description'], ['写出了百草园荒凉冷清', 'shows the garden is bleak'], ['表现了“我”讨厌三味书屋的先生', 'shows I hate the teacher']], tip:o('Setting: paints a scene, sets a mood, reflects feelings, prepares what follows.', '环境描写作用：描绘……的景象，渲染……的气氛，烘托人物心情，为下文作铺垫。') },
   { q:o('Why tell “The exam” in the 1st person?', '《考场》用第一人称“我”来叙述有什么好处？'), slots:[o('Narrator', '人称'), o('Effect', '效果'), o('Feeling', '抒情')],
     ans:[['以第一人称“我”的亲身经历来叙述', 'told as “my” own experience'], ['使文章真实可信、亲切自然', 'feels real and close'], ['便于直接写出“我”紧张的心理活动', 'lets us show my nerves directly']],
     bad:[['以第三人称来叙述', 'told in the 3rd person'], ['使叙述不受时间和空间的限制', 'free of time and place (that’s 3rd person!)'], ['说明作者一定参加过这场考试', 'proves the author sat this exam']], tip:o('1st person: real and close; easy to show thoughts and feelings directly.', '第一人称：真实可信、亲切自然；便于直接抒情、展示心理。') },
-  { q:o('Inserting Xiao Lin’s lonely first days — why?', '《一把旧伞》插叙小林刚转学时没人理他的经历，有什么作用？'),
+  { q:o('Why does “The Old Umbrella” include a memory of Xiao Lin’s first days at school?', '《一把旧伞》插叙小林刚转学时没人理他的经历，有什么作用？'),
     ans:[['运用了插叙', 'insertion'], ['补充交代了“我”和小林友谊的由来', 'explains where our friendship began'], ['丰富了人物形象，使情节更完整', 'enriches the character and completes the plot']],
     bad:[['运用了倒叙', 'flashback'], ['把结局提到开头，设置悬念', 'moves the ending to the start for suspense'], ['说明小林的学习成绩很差', 'shows Xiao Lin has bad grades']], tip:o('Insertion: fills in background, enriches characters, prepares what follows.', '插叙作用：补充交代……；丰富人物形象；为下文作铺垫；使情节更完整。') },
   { q:o('What does 我赶紧拭干了泪，怕他看见，也怕别人看见 show?', '“我赶紧拭干了泪，怕他看见，也怕别人看见。”表现了什么？'),
     ans:[['运用了动作和心理描写', 'action + thought description'], ['写出“我”怕父亲看见自己流泪而难过', 'I don’t want Father to see me cry and be upset'], ['表现了“我”对父亲的体贴和深深的感动', 'shows my care for him and how moved I am']],
     bad:[['运用了语言描写', 'speech description'], ['写出“我”觉得流泪很丢脸', 'I think crying is shameful'], ['表现了“我”对父亲的不满', 'shows I’m annoyed with Father']], tip:o('Thought description: method + what the person thinks + character / feeling.', '心理描写：方法＋人物想什么＋表现人物性格、情感。') },
-  { q:o('Grandma’s last words “你看，慢慢来，就成了” — their role?', '《奶奶的饺子》结尾奶奶说“你看，慢慢来，就成了。”有什么作用？'),
+  { q:o('What does Grandma’s last line, “你看，慢慢来，就成了”, add to the story?', '《奶奶的饺子》结尾奶奶说“你看，慢慢来，就成了。”有什么作用？'),
     ans:[['运用了语言描写', 'speech description'], ['写出了奶奶对“我”的鼓励', 'shows Grandma encouraging me'], ['点明了做事要有耐心的道理，深化主题', 'states the lesson (be patient), deepens the theme']],
     bad:[['运用了神态描写', 'expression description'], ['写出了奶奶在批评“我”', 'shows Grandma scolding me'], ['交代了故事发生的地点', 'tells us the place']], tip:o('A closing line of speech: method + content + states / deepens the theme.', '结尾语言描写：方法＋内容＋点明中心、深化主题。') }
 ];
@@ -190,9 +190,9 @@ const YT = (yt, en, zh, ch) => ({ type:'youtube', yt, en, zh, kind:o('Video', '�
 const PHOTOS = [
   { src:CU + 'd/d9/ZhuZiqing.jpg', en:'Zhu Ziqing (朱自清, 1898–1948) in 1929 — four years after he wrote 《背影》.', zh:'1929年的朱自清（1898—1948），此时距他写《背影》已有四年。', kind:o('Writer', '作家'), credit:'Unknown', license:'Public domain', page:CP + 'ZhuZiqing.jpg' },
   { src:CT + '4/4d/Pukou_Railway_Station.jpg/960px-Pukou_Railway_Station.jpg', en:'Pukou Railway Station, Nanjing — the station where the father in 《背影》 sees his son off and climbs the platform for oranges.', zh:'南京浦口火车站——《背影》中父亲送别儿子、爬月台买橘子的车站。', kind:o('The setting', '故事发生地'), credit:'Zhou Guanhuai', license:'CC BY-SA 4.0', page:CP + 'Pukou_Railway_Station.jpg' },
-  { src:CU + 'd/d3/%E9%93%81%E8%BD%A8%28Railway%2C_NanJing_Pukou_Station%29_-_panoramio.jpg', en:'Tracks at Pukou Station. Imagine a heavy man in a long cotton gown climbing down here and up the far platform.', zh:'浦口站的铁轨。想象一位穿着棉袍的胖胖的父亲，从这里下去，再爬上对面的月台。', kind:o('Railway', '铁轨'), credit:'GongKai_tommy', license:'CC BY 3.0', page:CP + '%E9%93%81%E8%BD%A8(Railway,_NanJing_Pukou_Station)_-_panoramio.jpg' },
+  { src:CU + 'd/d3/%E9%93%81%E8%BD%A8%28Railway%2C_NanJing_Pukou_Station%29_-_panoramio.jpg', en:'Tracks at Pukou Station. In 《背影》 Father, a heavy man in a long cotton gown, climbs down, crosses the tracks, and climbs up the far platform.', zh:'浦口站的铁轨。《背影》里，身材胖胖的父亲穿着棉袍下月台、过铁轨，再爬上对面的月台。', kind:o('Railway', '铁轨'), credit:'GongKai_tommy', license:'CC BY 3.0', page:CP + '%E9%93%81%E8%BD%A8(Railway,_NanJing_Pukou_Station)_-_panoramio.jpg' },
   { src:CT + '3/36/Sanwei_Study_Room.jpg/960px-Sanwei_Study_Room.jpg', en:'The Three-Flavour Study (三味书屋), the old-style private school where young Lu Xun studied.', zh:'三味书屋，少年鲁迅读书的私塾。', kind:o('School', '私塾'), credit:'Yiwen122', license:'CC BY-SA 4.0', page:CP + 'Sanwei_Study_Room.jpg' },
-  { src:CT + 'f/f2/Citrus_reticulata.jpg/960px-Citrus_reticulata.jpg', en:'Mandarin oranges (橘子). In 《背影》 the father climbs over the station platform to buy “朱红的橘子” for his son — one small detail that carries the whole essay.', zh:'橘子。《背影》里，父亲爬过月台去给儿子买“朱红的橘子”——一个小小的细节撑起了整篇文章。', kind:o('《背影》', '《背影》'), credit:'ZooFari', license:'Public domain', page:CP + 'Citrus_reticulata.jpg' },
+  { src:CT + 'f/f2/Citrus_reticulata.jpg/960px-Citrus_reticulata.jpg', en:'Mandarin oranges (橘子). In 《背影》 the father climbs over the station platform to buy “朱红的橘子” for his son.', zh:'橘子。《背影》里，父亲爬过月台去给儿子买“朱红的橘子”。', kind:o('《背影》', '《背影》'), credit:'ZooFari', license:'Public domain', page:CP + 'Citrus_reticulata.jpg' },
   { src:CT + 'f/f0/Morus_alba_%28white_mulberry%29%2C_fruit_%28SaatPilot%29.jpg/960px-Morus_alba_%28white_mulberry%29%2C_fruit_%28SaatPilot%29.jpg', en:'Mulberries ripening on the branch. Lu Xun remembers “紫红的桑椹” (purple-red mulberries) in the Hundred-Plant Garden.', zh:'枝头渐渐成熟的桑椹。鲁迅回忆百草园时写到了“紫红的桑椹”。', kind:o('百草园', '百草园'), credit:'Steffen Bauer (saatpilot.de)', license:'CC BY 4.0', page:CP + 'Morus_alba_(white_mulberry),_fruit_(SaatPilot).jpg' },
   YT('RGKPwP9uAq0', 'Listen for the recurring image of the father’s back and how it connects moments across the essay (Mandarin).', '听朗读时留意反复出现的“背影”，看看它怎样把文章中的几件事串联起来。', 'CCTV中国中央电视台'),
   YT('RSoRzTtwgP4', 'Pick a sensory detail from the clip and compare its effect with a detail from Lu Xun’s garden scene.', '选一个感官细节，和鲁迅描写百草园的一处细节比较，看看各有什么效果（英文）。', 'TED-Ed')
@@ -218,7 +218,7 @@ const QUIZ = [
  { q:o('Best summary of “The Old Umbrella”?', '概括《一把旧伞》的主要内容，最恰当的一项是____。'), options:[o('Xiao Lin shared his umbrella with me in a downpour. He got wet, and we became best friends.', '放学遇雨，小林把旧伞撑在“我”头顶，自己淋湿了，两人成了好朋友。'), o('Xiao Lin had an old umbrella with a broken rib.', '小林有一把旧伞，伞骨断了一根。'), o('The rain was heavy and the bus took 20 minutes.', '那天雨很大，车二十分钟才来。'), o('I took the bus home one winter evening.', '冬天的一个傍晚“我”坐车回家。')], answer:0, explain:o('Who + situation + did what + result.', '谁＋什么情况＋做了什么＋结果。') },
  { q:o('Which is NOT an effect of insertion (插叙)?', '下列不属于插叙作用的一项是____。'), options:[o('telling everything strictly in time order', '按事情发展的先后顺序叙述，条理清楚'), o('filling in background', '补充交代相关情况'), o('enriching the character', '丰富人物形象'), o('preparing for what follows', '为下文作铺垫')], answer:0, explain:o('That describes 顺叙.', '这是顺叙的作用。') },
  { q:o('Bar chart “Description methods in the three texts”: which is most common?', '读“上面三段文字中各种描写出现的次数”图：次数最多的是____描写。'), options:[o('action', '动作'), o('appearance', '外貌'), o('setting', '环境'), o('thoughts', '心理')], answer:0, explain:o('Action appears 4 times.', '动作描写出现4次。') },
- { q:o('The ending of 《背影》 sees the back again “in glistening tears”, echoing line 1. This structure is…', '《背影》结尾“在晶莹的泪光中，又看见那……背影”，与开头“我最不能忘记的是他的背影”构成____。'), options:[o('首尾呼应 opening and ending echo', '首尾呼应'), o('设置悬念 suspense', '设置悬念'), o('欲扬先抑 criticise before praising', '欲扬先抑'), o('托物言志 object stands for an ideal', '托物言志')], answer:0, explain:o('Opening and ending echo each other.', '开头和结尾都写背影，首尾呼应，结构严谨。') }
+ { q:o('The ending of 《背影》 sees the back again “in glistening tears”, echoing line 1. This structure is…', '《背影》结尾“在晶莹的泪光中，又看见那……背影”，与开头“我最不能忘记的是他的背影”构成____。'), options:[o('首尾呼应 opening and ending echo', '首尾呼应'), o('设置悬念 suspense', '设置悬念'), o('欲扬先抑 criticise before praising', '欲扬先抑'), o('托物言志 object stands for an ideal', '托物言志')], answer:0, explain:o('At the start the son says he can’t forget Father’s back. At the end he pictures it again after reading Father’s letter.', '开头说这个背影忘不了，结尾又写读信时想起它。这就是首尾呼应。') }
 ];
 
 const SORT = { bins:[{ id:'a', en:'Appearance 外貌', zh:'外貌描写' }, { id:'d', en:'Action 动作', zh:'动作描写' }, { id:'s', en:'Speech 语言', zh:'语言描写' }, { id:'t', en:'Thoughts 心理', zh:'心理描写' }],

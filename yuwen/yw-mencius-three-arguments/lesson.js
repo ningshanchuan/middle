@@ -22,9 +22,9 @@ const lines = MenciusTexts.map((rows,i) => rows.map(([marked,py,zh,en,cn,gloss])
 }));
 const tabs=[bi('Unity','人和'),bi('Character','气节'),bi('Adversity','忧患')];
 const leads=[
- bi('The walls stand tall. The defenders walk away. Follow the gold thread to see why.','城墙高高耸立，守城的人却走了。沿着金线读回去，看看城里发生了什么。'),
- bi('Two voices, two ideas of greatness. Follow the jade thread to hear Jing Chun and Mencius.','两人说的都是“大丈夫”，衡量的标准却不同。沿着碧线听景春和孟子的对话。'),
- bi('Six lanterns for six lives. Follow the coral thread from the fields to a great task.','六盏灯，六段人生。沿着红线，读一读从田间到身担重任的故事。')
+ bi('Why do the defenders leave a city with high walls? Select the numbers on the map to read Mencius’s explanation.','城墙高，守城的人为什么还是走了？点图上的数字，看看孟子怎样解释。'),
+ bi('How do Jing Chun and Mencius each judge what makes a great man? Select the numbers on the map to hear their conversation.','景春和孟子各用什么标准判断“大丈夫”？点图上的数字，听两人的对话。'),
+ bi('The six lanterns stand for six people. Read about their lives before they were chosen to serve. Then see what Mencius says about hardship.','图上的六盏灯代表六个人。读读他们被任用前的经历，再看孟子怎样谈磨炼。')
 ];
 const orders=[bi('Trace back','从后往前'),bi('Original order','原文顺序'),bi('Ending first','结尾提前')];
 const routes=[[4,3,2,1,0],[0,1,2,3,4],[4,0,1,2,3]];
@@ -35,10 +35,10 @@ const step = (line,en,zh,why,note,short,brief,cn) => {
 };
 const chapters=[
  [
- step(0,'Opening claim','开门见山','The phrase 地利, “advantage of place,” appears twice. That middle link makes two comparisons out of three ideas.','“地利”出现了两次。它居中承接，把三个条件连成两组比较。','天时不如地利，地利不如人和。','Timing yields to place, place to unity.','天时比不上地利，地利比不上人和。'),
+ step(0,'Opening claim','开门见山','The phrase 地利, “advantage of place,” appears twice. Mencius compares it first with timing and then with unity.','“地利”出现了两次。第一次和天时比，第二次和人和比。','天时不如地利，地利不如人和。','Timing yields to place, place to unity.','天时比不上地利，地利比不上人和。'),
  step(2,'Outside the walls','从城外看','Mencius assumes the attackers had good timing. They still failed. He gives place the edge over timing.','孟子推定攻方得了天时，却没取胜。第一例说明地利胜过天时。','然而不胜者，是天时不如地利也。','Good timing, yet no victory.','攻方有天时，仍未取胜。'),
  step(4,'Inside the walls','从城内看','Four double negatives stress what the city has. The defenders still leave. Mencius ranks unity above place.','四个“非不”写尽有利条件，守方却弃城。第二例说明人和胜过地利。','委而去之，是地利不如人和也。','Strong position, yet people leave.','守方占地利，却弃城而去。'),
- step(6,'From city to ruler','从守城到治国','After 故曰, Mencius asks what wins support. He connects humane rule to the unity a wall cannot supply.','“故曰”之后转到治国。城墙换不来人心，孟子把施行仁政和得到支持连起来。','得道者多助，失道者寡助。','Humane rule draws support.','行仁政的人得到更多支持。'),
+ step(6,'From city to ruler','从守城到治国','After 故曰, Mencius asks what wins support. He argues that rulers gain support by governing with care for their people.','“故曰”之后转到治国。孟子认为施行仁政才能赢得人心。','得道者多助，失道者寡助。','Humane rule draws support.','行仁政的人得到更多支持。'),
  step(8,'Two extremes','推到两端','One ruler has everyone behind him. Even relatives abandon the other. This contrast drives the confident final claim.','一方天下归顺，一方众叛亲离。孟子把差别推到两端，才有了末句的断言。','故君子有不战，战必胜矣。','Mencius predicts victory.','孟子断言君子战必胜。')
  ],
  [
@@ -63,10 +63,10 @@ const pivots=[
  [['发','Called to serve'],['举','Chosen'],['故','Therefore'],['恒','Often'],['然后知','Only then']]
 ].map(row=>row.map(([zh,en])=>{remember(zh,'zh');remember(en,'en');return {zh,en};}));
 const maps=[
- [bi('Two comparisons, one hinge','“地利”把两次比较接起来'),
+ [bi('How Mencius ranks timing, place and unity','孟子怎样比较天时、地利和人和'),
   [bi('Timing','天时'),bi('Place','地利'),bi('Unity','人和')],
   bi('Each step to the right weighs more for Mencius. A good season helps. A strong position counts for more. People standing together matter most.','在孟子看来，越往右越重要。时机虽好，比不上地势有利。地势再好，也比不上人心团结。')],
- [bi('A different test of greatness','同说“大丈夫”，标准变了'),
+ [bi('Mencius’s test of greatness','孟子评判“大丈夫”的标准'),
   [bi('Rulers fear','诸侯惧'),bi('Advisers obey','一味顺从'),bi('Principles hold','坚守道义')],
   bi('Jing Chun sees power. Mencius sees advisers bending to rulers. He offers a new test. Watch how a person acts under pressure.','景春看到两人的威势。孟子却指出，他们也在迎合君主。判断一个人有没有气节，要看他在压力下能否坚守道义。')],
  [bi('Six names lead to one inference','从六个人的经历推出一个道理'),
@@ -74,9 +74,9 @@ const maps=[
   bi('The six lives give examples of people chosen from humble beginnings. Mencius then suggests how trials might develop ability. That second step is his inference.','六个事例写的是从平凡处被起用。孟子又提出，磨炼能增长才干。从事例中推出的这个看法，就是推论。')]
 ];
 const bracketLeads=[
- bi('Outside, the city holds. Inside, the defenders walk away. Read the two scenes side by side.','城外没攻下，城里却没人守。把这两处圈在一起读。'),
- bi('Two advisers frighten rulers. Mencius replies with a wedding story. Put the two voices together.','两位纵横家让诸侯害怕。孟子却讲起了婚礼。把这段对话放在一起读。'),
- bi('A farmer, a builder, a trader. Six very different lives share the same rhythm.','种田的，筑墙的，贩卖鱼盐的。六段人生，读起来却有相同的节奏。')
+ bi('Use the bracket to select the lines where the attack fails and the defenders leave.','用括号圈出攻方没能取胜和守方弃城的两处文字。'),
+ bi('Use the bracket to select Jing Chun’s claim and the wedding instruction Mencius uses to answer him.','用括号圈出景春的看法和孟子用来反驳他的婚礼训诫。'),
+ bi('Select the six examples at the start. Read the lines that use 发 and 举.','圈出开头六个人的经历，读读“发”和“举”所在的句子。')
 ];
 function drawMap(){
  const [title,terms,example]=maps[book];
@@ -90,7 +90,7 @@ function drawMap(){
 }
 const missing=[
  bi('One ruler has everyone’s support. Mencius predicts victory. We still lack the reason people follow that ruler.','先听见“战必胜”，也听到了双方的对比。可一方为什么能赢得天下人心，还没有解释。'),
- bi('“This” points into empty space. We have yet to hear a single test of character.','“此”落了空。听者还没听到大丈夫要经受什么考验。'),
+ bi('Listeners have yet to hear what tests a great man faces, so they don’t know what “this” refers to.','听者还没听到大丈夫要经受什么考验，所以不知道“此”指什么。'),
  bi('“Only then” arrives before any examples. The listener has no idea what came before “then.”','“然后知”先到了。听者还没听到任何事例，“这样”指什么还不清楚。')
 ];
 // With the ending moved, distinguish the evidence already heard from what is still missing.
@@ -490,7 +490,7 @@ function refresh(){
  });
 }
 Lab.onLang(()=>{
- if(!Lab.topic)document.title=Lab.lang==='zh'?'《孟子》三章，结论从哪里来 · 天才课堂':'Three Ways Mencius Reaches a Conclusion · Genius Classroom';
+ if(!Lab.topic)document.title=Lab.lang==='zh'?'《孟子》三章怎样说理 · 天才课堂':'How Mencius Makes His Case · Genius Classroom';
  if(lang!==Lab.lang){
   if(visible[3]!==visible[4]){visible[3]=Lab.lang==='zh';visible[4]=!visible[3];}
   lang=Lab.lang;

@@ -66,7 +66,7 @@
     updated: pair('The paragraph now uses your new detail for this date.', '段落已换用当天新选的细节。'),
     reordered: pair('The order changed. Read it again to hear the difference.', '顺序变了。再读一遍，听听有什么不同。'),
     sample: pair('The missing visits are now in the paragraph.', '缺少的观察已补进段落。'),
-    done: pair('Three visits are now on the page.', '三次观察都写进段落了。'),
+    done: pair('The paragraph now includes all three visits.', '三次观察都写进段落了。'),
     photoPrompt: pair('Select either marker for a close look at a detail.', '点按照片上的编号，细看叶片。'),
     fullScreen: pair('Full screen', '全屏'),
     exitFullScreen: pair('Exit full screen', '退出全屏'),
@@ -110,7 +110,7 @@
       q: pair('Which sequence makes the bud opening easiest to follow?', '哪种顺序最容易让读者看清叶芽怎样舒展？'),
       options: [pair('Open leaves, green tips, closed bud.', '叶片张开、叶尖露出、叶芽紧闭。'), pair('Closed bud, open leaves, green tips.', '叶芽紧闭、叶片张开、叶尖露出。'), pair('Closed bud, green tips, open leaves.', '叶芽紧闭、叶尖露出、叶片张开。'), pair('Pale notch, open leaves, pale notch.', '浅色短痕、叶片张开、浅色短痕。')],
       answer: 2,
-      explain: pair('These three observations follow one change in time order, from a closed bud to open leaves.', '这三条记录按时间写同一处变化，从叶芽紧闭一路写到叶片张开。')
+      explain: pair('The three notes show how the bud opened, in the order you saw it happen.', '这三条记录按时间写出了叶芽舒展的过程。')
     },
     {
       q: pair('On April 7, two green tips show between brown scales. Which line best captures that detail?', '4月7日，褐色芽鳞间露出两点嫩绿。哪句话最准确地写出了这一细节？'),
@@ -128,7 +128,7 @@
       q: pair('What is the best use for the unchanged notch in a scene about opening leaves?', '写叶芽舒展时，怎样用那道一直没变的浅痕最合适？'),
       options: [pair('Mention it once if it helps locate the bud.', '如果能帮读者找到叶芽，可以交代一次。'), pair('Repeat it after every sentence.', '每句话后都提一次。'), pair('Say it proves what made the leaves open.', '说它能证明叶芽打开的原因。'), pair('Change its color to make the ending stand out.', '换一种颜色，让结尾更醒目。')],
       answer: 0,
-      explain: pair('A detail earns its place by helping the reader locate the scene or follow its change.', '能帮读者找到位置、看清变化的细节，才值得写进这段话。')
+      explain: pair('Mention the notch once if it helps readers locate the bud.', '如果那道浅痕能帮读者认出叶芽，提一次就够了。')
     },
     {
       q: pair('The bud was closed April 4. On April 7, tips were visible. What does that tell you?', '4月4日芽还紧闭，4月7日能看见叶尖。这两条记录能说明什么？'),

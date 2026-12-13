@@ -132,14 +132,14 @@
     {
       tab:pair('Signs','现象'),where:pair('Paragraph 2','第2段'),quote:'杏花开了',
       gloss:pair('“The apricot blossoms have opened.” Zhu imagines the tree telling people to plow.','“开了”写眼前的变化。接着，作者把花开想象成催人耕地的口信。'),
-      job:pair('An example makes the title concrete','举例子，把题目写活'),
-      why:pair('Anyone can check whether a flower is open. Reading that flower as a message takes experience. The title uses “language” as a metaphor for the clues people learn to read.','花开没开，一看便知。由花开想到该耕地了，靠的是多年经验。题目用“语言”作比喻，把自然界传递的信息写活了。'),
+      job:pair('Apricot blossoms explain what “language” means in the title','用杏花解释题目里的“语言”'),
+      why:pair('Anyone can check whether a flower is open. Reading that flower as a message takes experience. In the title, “language” is a metaphor for signs of seasonal change, such as flowers opening.','花开没开，一看便知。由花开想到该耕地了，靠的是多年经验。题目里的“语言”是个比喻，指花开这类能提示季节变化的现象。'),
       pin:pair('Give an example · An apricot blossom can signal plowing time.','举例子 · 杏花开了，提醒人们留意耕地的时节。')
     },{
       tab:pair('Definition','概念'),where:pair('Paragraph 3','第3段'),quote:'植物的生长荣枯',
       gloss:pair('“The growth, flourishing and fading of plants.” Zhu also mentions animals raising young and migrating.','荣，指草木茂盛。枯，指草木干枯。作者还写到动物繁育和迁徙。'),
-      job:pair('A definition gathers the examples','释概念，把零散的例子归到一起'),
-      why:pair('Flowers and returning birds seem quite different. Both mark the seasons. Zhu names these events, then introduces phenology as the science that studies them.','花开和燕归看似不同，却都能指示时节。作者先把这类现象称为物候，再介绍研究它们的学问——物候学。'),
+      job:pair('A definition for these seasonal events','给这类季节现象下定义'),
+      why:pair('Flowers opening and swallows returning are signs of seasonal change. Zhu names these events, then introduces phenology as the science that studies them.','花开和燕归都是季节变化的信号。作者先把这类现象称为物候，再介绍研究它们的学问——物候学。'),
       pin:pair('Define · Seasonal events are the subject of phenology.','释概念 · 物候是现象，物候学研究这些现象。')
     },{
       tab:pair('Value','价值'),where:pair('Paragraphs 4–5','第4至5段'),quote:'活的仪器',
@@ -156,7 +156,7 @@
     },{
       tab:pair('Uses','用途'),where:pair('Paragraphs 11–12','第11至12段'),quote:'预报农时',
       gloss:pair('“Forecast the timing of farm work.” Forecasting uses earlier observations to anticipate a suitable time.','预报，指事先推测。农时，指适宜进行某项农活的时节。'),
-      job:pair('The ending returns to the farm','谈用途，照应开头的农事'),
+      job:pair('How phenology records help farmers','谈物候记录对农业的用处'),
       why:pair('At the start, a farmer reads a blossom. At the end, researchers compare many records to guide planting. They can also look for places where a new crop might grow well.','开头写农民看花安排农活。结尾写研究人员怎样利用多地、多年的记录选择播种日期，还能为引种寻找合适的地方。'),
       pin:pair('Apply · Local records can guide when and where to plant.','谈用途 · 用本地记录帮助选择播种时间和引种地点。')
     }
@@ -205,7 +205,7 @@
     pair('Elevation and year both changed. A warmer year could partly offset cooler mountain conditions.','海拔和年份都变了。若那年春天偏暖，就可能抵消一部分高处偏冷的影响。'),
     pair('All three settings changed. The dates show a gap, but several explanations fit.','三项条件都变了。花期确实有差距，却有好几种可能的解释。')
   ];
-  const same=pair('Change one setting to find a useful comparison.','切换一项条件，找一组有用的对照。');
+  const same=pair('Change one setting and see whether the two records show different first bloom dates.','切换一项条件，看看两条记录的初花日是否不同。');
   const single=pair('Two records cannot prove a cause. Compare more sites and check local temperature records.','两条记录无法证明因果关系。还要对照更多地点，查阅当地气温记录。');
   const years=pair('Check more years before claiming a trend.','要判断长期趋势，还得看更多年份。');
   const mixed=pair('Match all but one setting to focus the comparison.','只保留一项差异，比较就更有针对性。');
@@ -307,8 +307,8 @@
       pair('Flowers open in sequence.','各种花有先有后地开放。'),
       pair('All flowers open on one day.','所有花都在同一天开放。'),
       pair('Each flower has a fixed size.','每朵花的大小固定不变。'),
-      pair('The word lets us see time passing within the spring scene.','“次第”是依次的意思。读者从花开的先后感受到时光流动。'));
-  ask(pair('Why does Zhu begin with a tour of the seasons?','作者为什么先写四季景象？'),
+      pair('次第 means “in order.” It tells us that the flowers open one after another.','“次第”是依次的意思，写的是各种花有先有后地开放。'));
+  ask(pair('Why does Zhu begin by describing the four seasons?','作者为什么先写四季景象？'),
       pair('Familiar examples give meaning to a new term.','用熟悉的现象帮助读者理解新概念。'),
       pair('He plans to organize every paragraph by month.','为了让每一段都按月份排列。'),
       pair('The seasons prove that every region blooms together.','用四季证明各地花期相同。'),

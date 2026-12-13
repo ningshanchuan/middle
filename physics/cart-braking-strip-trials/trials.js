@@ -29,11 +29,11 @@ const words = {
   linear:pair('Both brakes remove 2 J per meter. At equal speed, the stopping distance scales directly with mass.','两个制动器每米都使动能减少 2 焦。速度相同，停车距离就与质量成正比。'),
   mixed:pair('Two changes at once','同时改变了两个条件'),
   combined:pair('Equal brakes let us compare starting energies. Both mass and speed changed, so we cannot isolate either effect.','制动力相同，可以用停车距离比较初动能。质量和速度都变了，无法单独判断其中一个因素的影响。'),
-  sameStop:pair('Same stop, different energies','停车点相同，初动能不同'),
+  sameStop:pair('How can you compare entry energy when stopping distances match?','停车距离相同时怎样比较初动能？'),
   trick:pair('B has twice the mass at the same speed. Its brake also pulls twice as hard. Both stop at 1 m. A starts with 2 J and B with 4 J.','两车的过门速度相同。B 车的质量和制动力都是 A 车的两倍。两车都滑行 1 米。A 车的初动能是 2 焦，B 车的是 4 焦。'),
-  unequal:pair('Different brakes change the comparison','制动力不同，比较条件变了'),
+  unequal:pair('The carts have different brake forces','两车的制动力不同'),
   confound:pair('Each meter removes a different amount of energy from each cart. Compare force times stopping distance instead of distance alone.','两车每滑行一米，减少的动能不同。只看距离就不够了。要比较制动力大小与停车距离的乘积。'),
-  brakeOnly:pair('Same energy, different distances','初动能相同，停车距离不同'),
+  brakeOnly:pair('How does brake force affect stopping distance at the same entry energy?','初动能相同时，制动力怎样影响停车距离？'),
   forceOnly:pair('Only the brake changed. A stronger brake removes more energy per meter, shortening the trail.','只改变了制动力。制动力越大，每米减少的动能越多，光痕就越短。'),
   pin:pair('Trail pinned','已叠加轨迹'), clear:pair('Pins cleared','记录已清空'), restore:pair('Restore run','恢复车次'),
   restored:pair('Run restored','已恢复该次设置'),
@@ -410,7 +410,7 @@ const questions=[
     answer:0,explain:pair('The force points backward while the cart moves forward. It takes kinetic energy from the cart. The rectangle shows the amount removed.','制动力向后，车向前，所以制动力做负功。长方形面积表示动能减少了多少。')
   },
   {
-    q:pair('Speed rises from 2 to 4 m/s. Mass and brake force stay fixed. What happens to a 1 m stop?','速度从每秒 2 米增至每秒 4 米。质量和制动力不变。原来的 1 米停车距离变成多少？'),
+    q:pair('Speed rises from 2 to 4 m/s. Mass and brake force stay fixed. If the original stopping distance was 1 m, what is the new distance?','速度从每秒 2 米增至每秒 4 米。质量和制动力不变。原来的 1 米停车距离变成多少？'),
     options:[pair('2 m','2 米'),pair('4 m','4 米'),pair('8 m','8 米')],
     answer:1,explain:pair('Kinetic energy scales with speed squared. Twice the speed gives four times the energy and distance.','动能与速度的平方成正比。速度加倍，动能和停车距离都变成原来的四倍。')
   },

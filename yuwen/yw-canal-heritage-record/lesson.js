@@ -32,13 +32,13 @@ const details = [
    limit:pair('The stone makes a smooth curve. Ripples break up the lower curve. Together they almost form a circle.','石头砌成上半圈，水面映出下半圈。细看下半圈，水波把弧线分成了一段段。'),
    pinned:pair('Line 1 · The arch and its reflection','第一行已选 · 桥洞和倒影'),
    label:pair('Arch ↗','回看桥洞 ↗'),
-   note:pair('“Rippled” describes the reflection. The Chinese caption compares the two curves to a circle. Both guide the eye to the water.','中文用“几乎围成一个圆”描写形状。英文用“rippled”写出倒影里的波纹。')},
+   note:pair('“Rippled” describes the reflection. The Chinese caption compares the two curves to a circle.','中文用“几乎围成一个圆”描写形状。英文用“rippled”写出倒影里的波纹。')},
   {x:18.8,y:77.6,
    line:pair('In the photo, ripples spread behind the birds at the lower left.','照片左下角，水鸟身后漾开一道道波纹。'),
    limit:pair('Follow one pale line across the dark water. A still photo cannot tell us how fast the bird swam.','顺着暗色水面上的一道亮纹看过去。单凭这一刻的画面，算不出水鸟游得多快。'),
    pinned:pair('Line 1 · Ripples behind the birds','第一行已选 · 水鸟身后的波纹'),
    label:pair('Birds ↗','回看水鸟 ↗'),
-   note:pair('“At the lower left” guides the eye. In Chinese, putting “照片左下角” first gives the location before the action.','中文把“照片左下角”放在句首，先指路。英文把位置接在水鸟后面，读者也能找到它们。')},
+   note:pair('The English puts “at the lower left” after “birds.” The Chinese puts the location first.','中文把“照片左下角”放在句首。英文把位置接在“birds”（水鸟）后面。')},
   {x:65.7,y:38.7,
    line:pair('In the photo, roof corners curve upward above red posts.','照片中，红柱上方的檐角向上翘起。'),
    limit:pair('Trace the edge against the sky. The shape is visible. Dating the roof would take another source.','顺着屋檐和天空交界的地方看。檐角的形状看得见，要确定修建年代还得查资料。'),
@@ -80,7 +80,7 @@ const captions = [
   [pair('Draft · This photo shows all fifteen openings.','初稿 · 这张照片拍到了全部十五个桥洞。'),
    pair('The guide counts the whole bridge. Willow branches and stonework block parts of this view.','资料说的是全桥的数量。柳枝和桥身挡住了一部分视线。')],
   [pair('Revision · From here, a small arch and its reflection almost form a circle.','修改稿 · 从这里看，小桥洞和倒影几乎围成一个圆。'),
-   pair('“From here” limits the claim to this view. “Almost” leaves room for the ripples.','“从这里看”限定了观察角度。“几乎”给水波造成的变化留了余地。')]
+   pair('“From here” limits the claim to this view. “Almost” shows that the ripples keep the circle from being complete.','“从这里看”限定了观察角度。“几乎”说明水波让圆形变得不完整。')]
 ];
 const versions=[pair('See the revision','看看修改稿'),pair('Return to the draft','回看初稿')];
 const tips = [
@@ -101,7 +101,7 @@ const saved = pair('Caption file prepared.','图注文件已生成。');
 const restored = pair('Both model lines restored.','已恢复这两句示例。');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 let detail = 0, pinned = 0, place = 0, fact = 0, attached = 0, revised = false;
-const exploreName=pair('Explore the photo. Arrow keys move the lens. Enter advances one view.','探索照片。方向键移动放大镜，回车键切换到下一处。');
+const exploreName=pair('View the photo. Arrow keys move the lens. Enter advances one view.','查看照片。方向键移动放大镜，回车键切换到下一处。');
 const frame=$('#frame'), explore=$('#explore'), glass=$('#glass'), original=$('#original');
 let ready=false, running=!motion.matches, whole=false, failed=false, visible=true;
 const startPoint=[51.5,48];
@@ -419,8 +419,8 @@ const messages={
   finalizing:pair('Preparing your take…','正在整理录音……'),
   practice:pair('Timer only. Read your tour, then answer the visitor.','只计时，不录音。读完讲解稿，再回答追问。'),
   denied:pair('Recording unavailable. Try the practice timer instead.','暂时无法录音。可以用计时器练习。'),
-  ready:pair('Listen for the pause before you name the source.','听听看，说到出处前有没有稍作停顿。'),
-  stopped:pair('Practice finished. Start again to try a different order.','练习结束。换个顺序再讲一遍吧。')
+  ready:pair('Listen to check whether you paused before naming the source.','听录音，检查自己说到出处前有没有停顿。'),
+  stopped:pair('Practice finished. You can change the order and practice again.','练习结束。可以换个顺序再讲一遍。')
 };
 let status='',request=0,clock=0,start=0,takeURL='',recorder;
 const micBusy=()=>['waiting','recording','finalizing'].includes(status);
@@ -568,7 +568,7 @@ const quiz=[
     pair('A pause proves the speaker took the picture.','证明讲解人拍了这张照片。'),
     pair('It makes the source name optional.','从此可以省略出处。')],
     pair('A pause separates ideas. Naming the source tells visitors where to check the new claim.','停顿能分清层次。说出来源，游客才知道去哪里查证。')),
-  q(pair('Which caption leaves room for openings hidden behind the bridge?','哪句话考虑到了被桥身挡住的桥洞？'),[
+  q(pair('Which caption describes just one detail visible from here?','哪句图注只写从这个角度能看见的一处细节？'),[
     pair('From here, a small arch meets its reflection.','从这里看，一个小桥洞和倒影接在一起。'),
     pair('The bridge has exactly three openings.','全桥恰好有三个桥洞。'),
     pair('All the openings are visible from here.','从这里能看清全部桥洞。')],
