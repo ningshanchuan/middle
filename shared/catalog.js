@@ -71,7 +71,8 @@ window.LAB_CATALOG = [
    {id:'moth-predation-field-evidence', std:'人教八下 生物的进化：自然选择的证据和实验比较', en:'The Moths on the Branches', zh:'树枝上的飞蛾留下了什么证据', d:{en:'Distinguish the released groups; compare rates using appropriate denominators.',zh:'树枝上的飞蛾留下了什么证据'}},
    {id:'habitat-evidence-capstone', std:'人教八上 生态系统和生态安全；人教七上 生物的类群；跨学科实践', en:'Two Habitats, One Defensible Survey', zh:'两处生境，一份有证据的调查报告', d:{en:'Define a matched observation unit; identify records using observable traits.',zh:'两处生境，一份有证据的调查报告'}},
    {id:'independent-evolution-evidence', std:'生物学2022课标 生物的进化，化石和分子证据', en:'Two Clues to a Whale’s Family Tree', zh:'用两种证据读鲸类的亲缘树', d:{en:'Read a branching diagram from its nodes; compare a fossil anatomical feature across two specimens.',zh:'用两种证据读鲸类的亲缘树'}},
-   {id:'dog-hair-growth-portfolio', std:'人教生物学 七上 细胞与生物体的结构层次，八年级 遗传与变异', en:'How a Coat Grows from a Follicle to a Family Trait', zh:'犬毛为何有长短，从毛囊追到家系', d:{en:'Locate living cells at the hair root; place a follicle in skin tissue and an organ system.',zh:'犬毛为何有长短，从毛囊追到家系'}}
+   {id:'dog-hair-growth-portfolio', std:'人教生物学 七上 细胞与生物体的结构层次，八年级 遗传与变异', en:'How a Coat Grows from a Follicle to a Family Trait', zh:'犬毛为何有长短，从毛囊追到家系', d:{en:'Locate living cells at the hair root; place a follicle in skin tissue and an organ system.',zh:'犬毛为何有长短，从毛囊追到家系'}},
+   {id:'nested-trait-groups', std:'人教生物学 生物的分类，联系生物进化的证据', en:'Group Fossils by Shared Traits', zh:'用共同性状给化石分组', d:{en:'Record an observed feature in a small matrix; separate absent from unknown.',zh:'从性状表搭出嵌套类群'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -418,7 +419,9 @@ window.LAB_CATALOG = [
    {id:'changbai-vegetation-profile', std:'人教地理八上 地形与气候，八下 北方地区的东北三省', en:'From Forest to Tundra on Changbai', zh:'沿长白山北坡读植被带', d:{en:'Locate a profile on one slope; separate rise from horizontal travel.',zh:'沿长白山北坡读植被带'}},
    {id:'taihu-bloom-measures', std:'人教地理八上 建设美丽中国，八下 长江三角洲地区', en:'A Lake Seen Three Ways', zh:'太湖水华，平均面积和最大面积', d:{en:'Locate lake and inflow observations separately; read a fixed march to october window.',zh:'太湖水华，平均面积和最大面积'}},
    {id:'xuanquan-paper-folds', std:'统编历史七上 秦汉时期的科技与文化，从出土文物获取信息', en:'What Was the Paper Wrapped Around?', zh:'悬泉置残纸，墨迹与折痕', d:{en:'Distinguish a fragment from an intact sheet; place western han evidence before the eastern han account.',zh:'悬泉置残纸，墨迹与折痕'}},
-   {id:'hetao-salt-cross-sections', std:'人教地理八下 西北地区的农业，联系八上水土资源', en:'How salt levels change after irrigation in Hetao', zh:'河套灌区灌水前后盐分怎样变化', d:{en:'Read horizontal distance and soil depth separately; use conductivity as an indicator of dissolved salts.',zh:'河套灌区灌水前后盐分怎样变化'}}
+   {id:'hetao-salt-cross-sections', std:'人教地理八下 西北地区的农业，联系八上水土资源', en:'How salt levels change after irrigation in Hetao', zh:'河套灌区灌水前后盐分怎样变化', d:{en:'Read horizontal distance and soil depth separately; use conductivity as an indicator of dissolved salts.',zh:'河套灌区灌水前后盐分怎样变化'}},
+   {id:'hanghuang-service-calendar', std:'人教地理八上 交通运输，八下 长江三角洲地区的联系', en:'How Train Service Changed After the Hangzhou–Huangshan Railway Opened', zh:'杭黄高铁开通后的车次变化', d:{en:'Trace the named endpoints of an actual service; distinguish a track from a scheduled train.',zh:'杭黄高铁，通车后还有一次调图'}},
+   {id:'ding-bowl-firing-clues', std:'统编历史七下 辽宋夏金元时期经济的繁荣，制瓷业与实物史料', en:'Bare Rims and How Ding Bowls Were Fired', zh:'定窑碗的涩边和烧法', d:{en:'Read the date on each object record; locate glaze on the foot and rim.',zh:'定窑碗口的一圈涩边'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -489,7 +492,8 @@ window.LAB_CATALOG = [
    {id:'sahel-restoration-evidence', std:'人教七下 非洲区域探究；干旱区环境变化与治理', en:'When Greener Land Tells Two Stories', zh:'土地变绿，背后可能有两种原因', d:{en:'Locate the Sahel as a semiarid belt; compare vegetation observations in the same season.',zh:'土地变绿，背后可能有两种原因'}},
    {id:'congo-river-market-access', std:'人教七下 非洲区域地理；河流、聚落与交通', en:'A Market Journey on the Congo River', zh:'沿刚果河赶集', d:{en:'Locate the Congo River and the Democratic Republic of the Congo; read a settlement and river overlay.',zh:'沿刚果河赶集'}},
    {id:'forest-soil-recovery-evidence', std:'人教七下 撒哈拉以南非洲：人地关系、土地利用与环境证据', en:'What Returns Beneath the Cocoa Trees', zh:'可可树下，哪些土壤特征在恢复', d:{en:'Locate the humid cocoa belt; compare canopy and soil observations.',zh:'可可树下，哪些土壤特征在恢复'}},
-   {id:'malawi-learning-space-recovery', std:'人教地理七下 非洲，联系自然环境与生活，公共服务资料阅读，只对接服务可达性，治理成因另需证据', en:'When a Building Has Two Jobs', zh:'风灾过后，一处空间有两种需要', d:{en:'Read an affected-site caption; separate damaged space from temporary shelter use.',zh:'风灾过后，一处空间有两种需要'}}
+   {id:'malawi-learning-space-recovery', std:'人教地理七下 非洲，联系自然环境与生活，公共服务资料阅读，只对接服务可达性，治理成因另需证据', en:'When a Building Has Two Jobs', zh:'风灾过后，一处空间有两种需要', d:{en:'Read an affected-site caption; separate damaged space from temporary shelter use.',zh:'风灾过后，一处空间有两种需要'}},
+   {id:'punjab-smoke-sampling', std:'人教地理七下 印度的农业与环境，区域读图迁移', en:'How Satellites Observe Field Fires and Haze in Northern India', zh:'Genius Classroom', d:{en:'Locate Punjab and Haryana relative to the plain; trace one possible source of smoke.',zh:'印度北部，卫星两次过境之间的烟'}}
  ]},
  { id:'ela', icon:'📖', color:'#7a4cc2', en:'English Language Arts', zh:'英语语言艺术',
    blurb:{en:'Reading stories and nonfiction, writing arguments and narratives, grammar, vocabulary and media literacy (Georgia ELA, grades 6–8).',zh:'阅读文学与非虚构文本，写议论文和记叙文，语法、词汇与媒介素养（佐治亚州 ELA，6–8 年级）。'},
@@ -712,7 +716,13 @@ window.LAB_CATALOG = [
    {id:'yw-park-notice-fieldbook', std:'统编语文七下 专题学习活动 我的语文生活，记录与口头说明', en:'A Sign for Two Lawns', zh:'我的语文生活，给草坪改一块牌', d:{en:'Copy the published wording accurately; record place and date with the source.',zh:'我的语文生活，给草坪改一块牌'}},
    {id:'yw-song-lian-reverse-order', std:'统编语文九下《送东阳马生序》，赠序中的叙议关系', en:'Why Does Song Lian Reverse the Order of Four Details About the Academy?', zh:'《送东阳马生序》为什么倒过来写太学的四项条件？', d:{en:'Distinguish a farewell preface from a book preface; mark access to books, mentors, travel and provisions.',zh:'《送东阳马生序》为什么倒过来写太学的四项条件？'}},
    {id:'yw-spring-winter-viewpoints', std:'统编语文七上 四季散文《春》《济南的冬天》，观察与朗读', en:'Viewpoints in Spring and Winter in Jinan', zh:'《春》和《济南的冬天》是从哪里看景物的？', d:{en:'Locate a near-ground observation; follow a shift through branches and sky.',zh:'《春》和《济南的冬天》是从哪里看景物的？'}},
-   {id:'yw-poetry-listener-scores', std:'统编语文九上 诗歌朗诵与鉴赏，口语互评', en:'What the Listener Hears', zh:'《我看》和《你是人间的四月天》朗诵听评', d:{en:'Hear repeated openings in Mu Dan; locate a phrase crossing a line break in lin huiyin.',zh:'《我看》和《你是人间的四月天》朗诵听评'}}
+   {id:'yw-poetry-listener-scores', std:'统编语文九上 诗歌朗诵与鉴赏，口语互评', en:'What the Listener Hears', zh:'《我看》和《你是人间的四月天》朗诵听评', d:{en:'Hear repeated openings in Mu Dan; locate a phrase crossing a line break in lin huiyin.',zh:'《我看》和《你是人间的四月天》朗诵听评'}},
+   {id:'yw-tang-narrative-voices', std:'统编语文八下 唐诗三首中的两首叙事诗，朗读与比较', en:'Who Speaks in The Officer at Shíháo and The Charcoal Seller?', zh:'《石壕吏》和《卖炭翁》里谁在说话？', d:{en:'Trace the traveller’s hearing and sight; bracket the woman’s extended speech.',zh:'《石壕吏》《卖炭翁》，谁的话写出来了'}},
+   {id:'yw-du-xiaokang-agency', std:'统编语文九上 小说《孤独之旅》，环境、人物和情节', en:'How Du Xiaokang Makes His Own Decisions in A Lonely Journey', zh:'《孤独之旅》里的杜小康怎样自己拿主意', d:{en:'Identify who initiates the journey; distinguish landscape description from the boy’s judgment.',zh:'《孤独之旅》，从跟着走到自己去找'}},
+   {id:'yw-green-trips-briefing', std:'统编语文八下 专题学习活动 绿水青山，低碳生活，口头图解', en:'Results and Goals on a Green Travel Chart', zh:'绿色出行图上的实绩和目标', d:{en:'Identify the area covered by the report; name trips as the counting unit.',zh:'绿色出行图解，“达到”和“力争达到”'}},
+   {id:'yw-two-rainy-night-clocks', std:'统编语文七上课外古诗词诵读《夜雨寄北》，对读七下《约客》', en:'Two Clocks on Rainy Nights', zh:'两个雨夜的时间', d:{en:'Identify the present uncertainty in the reply; locate the imagined future conversation.',zh:'《夜雨寄北》《约客》，两个雨夜的时间'}},
+   {id:'yw-wang-speech-double-labels', std:'统编语文八下 学习演讲《我一生中的重要抉择》', en:'Contrast and Humor in Wang Xuan’s Speech', zh:'《我一生中的重要抉择》里的对照与幽默', d:{en:'Locate the choice concerning younger colleagues; identify the action held constant in a humorous pair.',zh:'《我一生中的重要抉择》，笑声之后'}},
+   {id:'yw-exhibit-claim-revision', std:'统编语文九上 第五单元写作 论证要合理', en:'How to Revise an Argument Using a Counterexample', zh:'怎样用反例修改议论文', d:{en:'Identify an absolute claim about original artworks; separate viewing detail from protecting a fragile work.',zh:'学会深入思考，一条例外改动三段'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
