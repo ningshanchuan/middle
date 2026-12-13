@@ -73,7 +73,8 @@ window.LAB_CATALOG = [
    {id:'independent-evolution-evidence', std:'生物学2022课标 生物的进化，化石和分子证据', en:'Two Clues to a Whale’s Family Tree', zh:'用两种证据读鲸类的亲缘树', d:{en:'Read a branching diagram from its nodes; compare a fossil anatomical feature across two specimens.',zh:'用两种证据读鲸类的亲缘树'}},
    {id:'dog-hair-growth-portfolio', std:'人教生物学 七上 细胞与生物体的结构层次，八年级 遗传与变异', en:'Why do some dog hairs grow longer?', zh:'为什么有的犬毛长得更长？', d:{en:'Locate living cells at the hair root; place a follicle in skin tissue and an organ system.',zh:'为什么有的犬毛长得更长？'}},
    {id:'nested-trait-groups', std:'人教生物学 生物的分类，联系生物进化的证据', en:'Group Fossils by Shared Traits', zh:'用共同性状给化石分组', d:{en:'Record an observed feature in a small matrix; separate absent from unknown.',zh:'从性状表搭出嵌套类群'}},
-   {id:'masked-leaf-starch-controls', std:'义务教育生物学课标 植物的光合作用与探究实践', en:'Light and Starch in a Leaf', zh:'遮光叶片的淀粉检验', d:{en:'Explain why stored starch is reduced first; match covered and exposed areas of one leaf.',zh:'遮光叶片的淀粉检验'}}
+   {id:'masked-leaf-starch-controls', std:'义务教育生物学课标 植物的光合作用与探究实践', en:'Light and Starch in a Leaf', zh:'遮光叶片的淀粉检验', d:{en:'Explain why stored starch is reduced first; match covered and exposed areas of one leaf.',zh:'遮光叶片的淀粉检验'}},
+   {id:'fruit-fly-reciprocal-inheritance', std:'中国初中生物 遗传和变异；染色体与性状拓展', en:'Reciprocal Crosses and Fruit Fly Eye Color', zh:'果蝇眼色的正交与反交', d:{en:'Read sex and eye color together; swap the parental phenotypes.',zh:'果蝇眼色的正交与反交'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -437,7 +438,9 @@ window.LAB_CATALOG = [
    {id:'xishuangbanna-rubber-elevation', std:'人教地理八上 中国的经济发展与农业，联系八下南方地区', en:'Rubber Plantations Along Xishuangbanna’s Elevation Bands', zh:'西双版纳橡胶种植的海拔分布', d:{en:'Locate Xishuangbanna in Yunnan; compare three years of mapped rubber area.',zh:'西双版纳橡胶种植的海拔分布'}},
    {id:'dunhuang-star-scroll-panels', std:'统编中国历史七下 隋唐文化的延伸，联系传统天文', en:'Reading the Panels of the Dunhuang Star Atlas', zh:'敦煌星图的分幅与定位', d:{en:'Locate the polar panel and adjacent strips; follow panel order on the scroll.',zh:'敦煌星图的分幅与定位'}},
    {id:'yellow-river-ice-jam-observations', std:'人教地理八上 中国的自然环境；八下西北地区迁移', en:'Tracking Ice Jams on the Yellow River', zh:'黄河凌汛的冰情观测', d:{en:'Locate the Ningxia–Inner Mongolia reach; follow downstream direction.',zh:'黄河凌汛的冰情观测'}},
-   {id:'banpo-house-pit-evidence', std:'统编中国历史七上 史前时期', en:'House and Storage Evidence at Banpo', zh:'半坡遗址的房址与储藏证据', d:{en:'Locate the Banpo site near Xi’an; identify house, pit and pottery evidence.',zh:'半坡遗址的房址与储藏证据'}}
+   {id:'banpo-house-pit-evidence', std:'统编中国历史七上 史前时期', en:'House and Storage Evidence at Banpo', zh:'半坡遗址的房址与储藏证据', d:{en:'Locate the Banpo site near Xi’an; identify house, pit and pottery evidence.',zh:'半坡遗址的房址与储藏证据'}},
+   {id:'east-route-yellow-river-crossing', std:'人教地理八上 中国的自然资源', en:'The Eastern Route’s Yellow River Crossing', zh:'南水北调东线怎样穿过黄河', d:{en:'Locate Dongping Lake and the crossing in the route; trace separate paths for the yellow river and transferred water.',zh:'南水北调东线怎样穿过黄河'}},
+   {id:'han-granary-model-evidence', std:'统编中国历史七上 秦汉时期', en:'Grain Storage in Eastern Han Tomb Models', zh:'东汉陶仓模型的储粮线索', d:{en:'Identify the object as a burial model; compare storage forms across two objects.',zh:'东汉陶仓模型的储粮线索'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -765,7 +768,9 @@ window.LAB_CATALOG = [
    {id:'yw-new-friend-conversation', std:'统编语文七上 综合性学习《有朋自远方来》', en:'Introducing Yourself and Asking a Follow-up', zh:'初次见面时的自我介绍与接话', d:{en:'Select a relevant detail for an introduction; identify a partner’s conversational opening.',zh:'初次见面时的自我介绍与接话'}},
    {id:'yw-three-gorges-season-order', std:'统编语文八上《三峡》', en:'Seasonal Order in The Three Gorges', zh:'《三峡》为什么先写夏水', d:{en:'Find the geographical frame; group spring and winter scenes.',zh:'《三峡》为什么先写夏水'}},
    {id:'yw-stroll-parallel-sentences', std:'统编语文七上《散步》', en:'Parallel Sentences in A Walk', zh:'《散步》的对称句和人物视角', d:{en:'Follow the family’s two proposed paths; locate paired clauses.',zh:'《散步》的对称句和人物视角'}},
-   {id:'yw-fu-lei-letter-responses', std:'统编语文原版八下 名著导读《傅雷家书》；旧版延伸', en:'Advice and Reassurance in Fu Lei’s Letters', zh:'《傅雷家书》里的劝勉和安慰', d:{en:'Keep sender, recipient and date together; locate the occasion for each letter.',zh:'《傅雷家书》里的劝勉和安慰'}}
+   {id:'yw-fu-lei-letter-responses', std:'统编语文原版八下 名著导读《傅雷家书》；旧版延伸', en:'Advice and Reassurance in Fu Lei’s Letters', zh:'《傅雷家书》里的劝勉和安慰', d:{en:'Keep sender, recipient and date together; locate the occasion for each letter.',zh:'《傅雷家书》里的劝勉和安慰'}},
+   {id:'yw-peach-spring-who-knows', std:'统编语文八下《桃花源记》', en:'What Each Person Knows in Peach Blossom Spring', zh:'《桃花源记》里消息传给了谁', d:{en:'Identify what the fisherman sees; assign the villagers’ account to its speaker.',zh:'《桃花源记》里消息传给了谁'}},
+   {id:'yw-puliu-names-and-narrator', std:'统编语文修订九上及已出版九下《蒲柳人家》（节选）', en:'Names and Nicknames in Willow Village', zh:'《蒲柳人家》的称谓与人物描写', d:{en:'Distinguish personal name and nickname; locate the narrator’s descriptive clue.',zh:'《蒲柳人家》的称谓与人物描写'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
