@@ -421,7 +421,9 @@ window.LAB_CATALOG = [
    {id:'xuanquan-paper-folds', std:'统编历史七上 秦汉时期的科技与文化，从出土文物获取信息', en:'Ink and Folds on Paper from Xuanquan', zh:'悬泉置残纸上的墨迹和折痕', d:{en:'Distinguish a fragment from an intact sheet; place western han evidence before the eastern han account.',zh:'悬泉置残纸上的墨迹和折痕'}},
    {id:'hetao-salt-cross-sections', std:'人教地理八下 西北地区的农业，联系八上水土资源', en:'How salt levels change after irrigation in Hetao', zh:'河套灌区灌水前后盐分怎样变化', d:{en:'Read horizontal distance and soil depth separately; use conductivity as an indicator of dissolved salts.',zh:'河套灌区灌水前后盐分怎样变化'}},
    {id:'hanghuang-service-calendar', std:'人教地理八上 交通运输，八下 长江三角洲地区的联系', en:'How Train Service Changed After the Hangzhou–Huangshan Railway Opened', zh:'杭黄高铁开通后的车次变化', d:{en:'Trace the named endpoints of an actual service; distinguish a track from a scheduled train.',zh:'杭黄高铁，通车后还有一次调图'}},
-   {id:'ding-bowl-firing-clues', std:'统编历史七下 辽宋夏金元时期经济的繁荣，制瓷业与实物史料', en:'Bare Rims and How Ding Bowls Were Fired', zh:'定窑碗的涩边和烧法', d:{en:'Read the date on each object record; locate glaze on the foot and rim.',zh:'定窑碗口的一圈涩边'}}
+   {id:'ding-bowl-firing-clues', std:'统编历史七下 辽宋夏金元时期经济的繁荣，制瓷业与实物史料', en:'Bare Rims and How Ding Bowls Were Fired', zh:'定窑碗的涩边和烧法', d:{en:'Read the date on each object record; locate glaze on the foot and rim.',zh:'定窑碗口的一圈涩边'}},
+   {id:'letter-postage-timeline', std:'统编历史八下 社会生活变化，通信实物与纵向联系', en:'Letter Postage Changes in 2006', zh:'2006年信函邮资调整', d:{en:'Date the rate change and the later stamps separately; distinguish a local from a nonlocal letter.',zh:'2006年信函邮资调整'}},
+   {id:'kubuqi-solar-footprints', std:'人教地理八上 土地资源与工业，八下 西北地区的自然条件', en:'Solar Arrays in Two December Images', zh:'库布齐两幅冬季影像里的光伏阵列', d:{en:'Register two winter views; recognize a solar array by its repeating pattern.',zh:'库布齐两幅冬季影像里的光伏阵列'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -722,7 +724,9 @@ window.LAB_CATALOG = [
    {id:'yw-green-trips-briefing', std:'统编语文八下 专题学习活动 绿水青山，低碳生活，口头图解', en:'Results and Goals on a Green Travel Chart', zh:'绿色出行图上的实绩和目标', d:{en:'Identify the area covered by the report; name trips as the counting unit.',zh:'绿色出行图解，“达到”和“力争达到”'}},
    {id:'yw-two-rainy-night-clocks', std:'统编语文七上课外古诗词诵读《夜雨寄北》，对读七下《约客》', en:'Two Clocks on Rainy Nights', zh:'两个雨夜的时间', d:{en:'Identify the present uncertainty in the reply; locate the imagined future conversation.',zh:'《夜雨寄北》《约客》，两个雨夜的时间'}},
    {id:'yw-wang-speech-double-labels', std:'统编语文八下 学习演讲《我一生中的重要抉择》', en:'Contrast and Humor in Wang Xuan’s Speech', zh:'《我一生中的重要抉择》里的对照与幽默', d:{en:'Locate the choice concerning younger colleagues; identify the action held constant in a humorous pair.',zh:'《我一生中的重要抉择》，笑声之后'}},
-   {id:'yw-exhibit-claim-revision', std:'统编语文九上 第五单元写作 论证要合理', en:'How to Revise an Argument Using a Counterexample', zh:'怎样用反例修改议论文', d:{en:'Identify an absolute claim about original artworks; separate viewing detail from protecting a fragile work.',zh:'学会深入思考，一条例外改动三段'}}
+   {id:'yw-exhibit-claim-revision', std:'统编语文九上 第五单元写作 论证要合理', en:'How to Revise an Argument Using a Counterexample', zh:'怎样用反例修改议论文', d:{en:'Identify an absolute claim about original artworks; separate viewing detail from protecting a fragile work.',zh:'学会深入思考，一条例外改动三段'}},
+   {id:'yw-scholars-art-and-work', std:'统编语文九下 名著导读《儒林外史》，跨回联读', en:'The Painter and the Tailor in The Scholars', zh:'《儒林外史》里的画家与裁缝', d:{en:'Find the early painting and late music scenes; trace how wang mian learns and earns.',zh:'《儒林外史》里的画家与裁缝'}},
+   {id:'yw-ansai-refrain-cuts', std:'统编语文八下 民俗散文《安塞腰鼓》，朗读与篇章节奏', en:'Refrains and Rhythm in “Ansai Waist Drums”', zh:'《安塞腰鼓》的反复句和节奏', d:{en:'Identify the still opening; group the images before each refrain.',zh:'《安塞腰鼓》的反复句和节奏'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
@@ -836,7 +840,8 @@ window.LAB_CATALOG = [
    {id:'exhibition-label-studio', std:'义务教育艺术 美术：策划小型展览、展示与评述', en:'Write the Labels That Guide an Exhibition', zh:'给三件展品写一条参观路线', d:{en:'Select an exhibition theme that connects three objects; organize objects into a route with a purpose.',zh:'给三件展品写一条参观路线'}},
    {id:'frame-by-frame-motion', std:'艺术 第四学段 影视与数字媒体：动画表现与创作', en:'Make a Drawing Take a Step', zh:'让一幅画迈出一步', d:{en:'Distinguish successive drawings from separate camera shots; use key poses to establish a clear movement.',zh:'让一幅画迈出一步'}},
    {id:'audio-description-storyboards', std:'义务教育艺术 第四学段 影视（含数字媒体艺术）：分镜、创作与无障碍表达拓展', en:'Tell What the Camera Shows', zh:'把镜头里的动作说出来', d:{en:'Identify story-critical visual information; describe an action with precise language.',zh:'把镜头里的动作说出来'}},
-   {id:'kesi-colour-boundaries', std:'义务教育艺术第四学段 美术，传统工艺的欣赏与表现，联系明清手工业', en:'Where the Silk Shuttle Turns', zh:'缂丝花瓣的颜色怎样停在边缘', d:{en:'Recognize a continuous warp; follow a coloured weft across one region.',zh:'缂丝花瓣的颜色怎样停在边缘'}}
+   {id:'kesi-colour-boundaries', std:'义务教育艺术第四学段 美术，传统工艺的欣赏与表现，联系明清手工业', en:'Where the Silk Shuttle Turns', zh:'缂丝花瓣的颜色怎样停在边缘', d:{en:'Recognize a continuous warp; follow a coloured weft across one region.',zh:'缂丝花瓣的颜色怎样停在边缘'}},
+   {id:'cloisonne-gourd-band', std:'义务教育艺术第四学段 传统工艺与装饰设计，联系明清手工业', en:'Gourd Pattern in Cloisonné Enamel', zh:'掐丝珐琅葫芦纹', d:{en:'Locate the main motif and border on the vessel; trace a wire partition.',zh:'掐丝珐琅葫芦纹'}}
  ]}
 ];
 /* Topics flagged soon:1 are not built yet: the hub shows them as greyed "coming soon" cards,
