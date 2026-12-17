@@ -234,7 +234,8 @@
   const rec = { state: '', waits: [], buckets: [] };
   window.LabAudioManifest = m => {
     if (!m) return;
-    const b = rec.buckets.find(x => x.id === m.lesson); if (!b) return;
+    // the zh and en stand-in buckets of a lesson share one id: each manifest fills the bucket of its language
+    const b = rec.buckets.find(x => x.id === m.lesson && (!x.lang || m[x.lang] != null)); if (!b) return;
     REC_LANGS.forEach(l => { if (m[l] != null) b.keys[l] = new Set(String(m[l] || '').split(/\s+/).filter(Boolean)); });
   };
   const addScript = (src, done) => {
@@ -243,7 +244,7 @@
     (document.head || document.documentElement).appendChild(s);
   };
   async function loadManifest(bucket){
-    const src = bucket.base + 'manifest.js';
+    const src = bucket.manifest || bucket.base + 'manifest.js';
     if (src.startsWith('file:') || !window.fetch) return new Promise(done => addScript(src, done));
     // The recording host allows CORS. Treat an absent manifest as an empty bucket,
     // without injecting a failing script or executing the remote response.
@@ -266,6 +267,12 @@
       const repoUrl = id => S.repos[id === '_shared' ? S.shared : (S.subjects[id.split('/')[0]] || S.fallback)];
       const ids = [Lab.lessonId, '_shared'].filter(Boolean);
       rec.buckets = ids.map(id => ({ id, base: (repoUrl(id) || '') + id + '/', keys: {} })).filter(b => /^https?:|^file:/.test(b.base));
+      // stand-in recordings (Microsoft Edge voice): after every Serena bucket, so Serena wins
+      const group = id => id === '_shared' ? S.shared : (S.subjects[id.split('/')[0]] || S.fallback);
+      Object.entries(S.edge || {}).forEach(([l, v]) => ids.forEach(id => {
+        const url = (v || {})[group(id)];   // one repo per language and subject group
+        if (/^https?:/.test(url || '')) rec.buckets.push({ id: 'edge:' + id, lang: l, base: url, manifest: url + id + '/manifest.js', keys: {} });
+      }));
       Promise.all(rec.buckets.map(loadManifest)).then(finish);
     };
     if (window.LAB_AUDIO_SOURCES || !siteBase) go(); else addScript(siteBase + 'shared/audio-sources.js', go);
