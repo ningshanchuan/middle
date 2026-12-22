@@ -311,12 +311,12 @@
         return;
       }
       const head = state.capacity
-        ? '<div class="manifest-metrics"><span class="pline">' + L(cargo().units(state.load)) + '</span></div>'
-        : '<div class="manifest-metrics"><span class="pline">' + L(words.modelTime) + ' · ' + L(hoursText(routeHours(route))) +
-          '</span><span class="pline">' + L(words.modelCost) + ' · ' + L(moneyText(routeCost(route,state.load))) + '</span></div>';
+        ? '<div class="manifest-metrics"><span class="pline" data-read-live>' + L(cargo().units(state.load)) + '</span></div>'
+        : '<div class="manifest-metrics"><span class="pline" data-read-live>' + L(words.modelTime) + ' · ' + L(hoursText(routeHours(route))) +
+          '</span><span class="pline" data-read-live>' + L(words.modelCost) + ' · ' + L(moneyText(routeCost(route,state.load))) + '</span></div>';
       $('manifestBody').innerHTML = head + '<ul class="manifest-rows">' + route.map(edge =>
         '<li><div>' + modeLabel(edge.mode) + '<span class="pline manifest-leg">' + L(edge.name) +
-          '</span></div><span class="pline">' + L(state.capacity ? capacityText(edge,state.load,cargo()) :
+          '</span></div><span class="pline" data-read-live>' + L(state.capacity ? capacityText(edge,state.load,cargo()) :
           metricsText(edge.hours,tripCost(edge,state.load))) + '</span></li>').join('') + '</ul>';
     }
     function renderCompare() {
@@ -666,7 +666,7 @@
     $('timeView').addEventListener('click',() => { state.capacity = false; renderManifest(); });
     $('capacityView').addEventListener('click',() => { state.capacity = true; renderManifest(); });
     $('compareRoutes').innerHTML = ['road','rail'].map(id => '<article class="compare-route" data-comparison="' + id +
-      '"><h3></h3><small class="pline"></small><p></p><div class="compare-track" aria-hidden="true"><span data-mode="' + id +
+      '"><h3></h3><small class="pline"></small><p data-read-live></p><div class="compare-track" aria-hidden="true"><span data-mode="' + id +
       '"></span></div><div class="cargo-cells" aria-hidden="true">' + '<span></span>'.repeat(12) +
       '</div><small class="compare-slots pline"></small></article>').join('');
     $('crewButtons').innerHTML = Object.keys(crew).map(mode => '<button type="button" class="freight-button" data-crew="' + mode +
@@ -712,25 +712,6 @@
         ...Object.values(crew).flatMap(person => [person.title,person.story]),
         ...Object.values(loads).flatMap(load => [load.name,load.note,load.startText]),
         ...Object.values(edges).flatMap(edge => [edge.name,edge.story,choiceLabel(edge)])];
-      for (const [id,load] of Object.entries(loads)) {
-        const knownRoutes = Object.values(routes[id]).flat();
-        for (let n=1;n<=load.max;n++) {
-          read.push(load.units(n));
-          for (const route of knownRoutes) {
-            route.forEach((edge,i) => {
-              read.push(capacityText(edge,n,load),metricsText(edge.hours,tripCost(edge,n)));
-              const partial = route.slice(0,i+1);
-              const hours = routeHours(partial), cost = routeCost(partial,n);
-              read.push(metricsText(hours,cost),
-                t(words.modelTime.en + ' · ' + hoursText(hours).en, words.modelTime.zh + ' · ' + hoursText(hours).zh),
-                t(words.modelCost.en + ' · ' + moneyText(cost).en, words.modelCost.zh + ' · ' + moneyText(cost).zh));
-            });
-          }
-        }
-      }
-      for (let n=1;n<=loads.bikes.max;n++) {
-        read.push(compareText(routeCost(roadRoute,n),routeCost(railRoute,n)),comparisonSlots('road',n),comparisonSlots('rail',n));
-      }
       return [...new Set(read.map(L))].map(value => [value,Lab.lang]);
     }
     Lab.readAll(readRows);
@@ -744,6 +725,7 @@
       '[data-freight-read]',
       '.lab-footer p'
     ].join(','))]
+      .filter(node => !node.closest('[data-read-live]'))
       .flatMap(node => {
         const spoken = Lab.readUnits(node);
         return spoken ? spoken.parts.map(part => [part,spoken.lang]) : [[node.textContent.trim(),Lab.lang]];

@@ -84,7 +84,7 @@
   const panel = $('#landRead');
   panel.innerHTML = series.map(line => `<div class="sc-field-card" data-series="${line.key}">
     <span class="sc-field-tile" aria-hidden="true"><i></i></span>
-    <div><p><span aria-hidden="true">${keySymbol[line.key]}</span> <b></b></p><p class="sc-hectares"></p><p class="sc-conversion"></p></div>
+    <div><p><span aria-hidden="true">${keySymbol[line.key]}</span> <b></b></p><p class="sc-hectares" data-read-live></p><p class="sc-conversion" data-read-live></p></div>
   </div>`).join('');
   function read() {
     const year = +slider.value;

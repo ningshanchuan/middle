@@ -618,12 +618,14 @@
       document.body.append(copy);
       try {
         const labels = $$('[data-zh], [data-zh-html]', copy)
-          .filter(node => !node.closest('[data-noread]'))
+          .filter(node => !node.closest('[data-noread], [data-read-live]'))
           .map(node => [node.textContent, lang]);
-        const blocks = $$('p,li,h1,h2,h3,figcaption,.pline', copy).flatMap(node => {
-          const units = Lab.readUnits(node);
-          return units ? units.parts.map(part => [part, units.lang]) : [];
-        });
+        const blocks = $$('p,li,h1,h2,h3,figcaption,.pline', copy)
+          .filter(node => !node.closest('[data-read-live]'))
+          .flatMap(node => {
+            const units = Lab.readUnits(node);
+            return units ? units.parts.map(part => [part, units.lang]) : [];
+          });
         return [...labels, ...blocks];
       } finally {
         copy.remove();

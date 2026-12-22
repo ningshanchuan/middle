@@ -851,19 +851,11 @@
     const rows = texts => texts.flatMap(({ en, zh }) => [[en, 'en'], [zh, 'zh']]);
     const exhibitText = [workedExample, filmTitle, navVoice, Lab.UI.theme, ...Object.values(playText),
       ...cellStages.flatMap(stage => [stage.title, stage.note])];
-    const progressText = Array.from({ length: 101 }, (_, value) => pair(`${value}%`, `${value}%`));
-    const timeText = Array.from({ length: 61 }, (_, value) => hourText(value / 10));
-    const zoomReadouts = Array.from({ length: 21 }, (_, value) => {
-      const scale = `${(1 + value / 10).toFixed(1)}×`;
-      return pair(scale, scale);
-    });
-    const bandStarts = Array.from({ length: 22 }, (_, value) => startText((value + 1) / 4));
     const stageLabels = [...'ABCD1234'].map(label => pair(label, label));
     Lab.readAll(() => {
       const staticText = $$('main [data-zh], .root-hero [data-zh], .lab-nav [data-zh]')
         .map(element => pair(element.dataset.en ?? element.textContent, element.dataset.zh));
-      const currentMeasurements = $$('.root-table td').map(element => [element.textContent, Lab.lang]);
-      return [...rows([...staticText, ...exhibitText, ...progressText, ...timeText, ...zoomReadouts, ...bandStarts, ...stageLabels]), ...currentMeasurements];
+      return rows([...staticText, ...exhibitText, ...stageLabels]);
     });
     if (window.Lab && Lab.collectAll && Lab.registerPool) {
       const { q, done, right, wrong, nextQ, again } = Lab.UI;

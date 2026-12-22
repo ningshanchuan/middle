@@ -219,7 +219,7 @@
     renderHunt();
   });
 
-  const oxygenLevels = Array.from({ length: 21 }, (_, i) => words(`${i * 5}%`, `${i * 5}%`));
+  const oxygenLevels = Array.from({ length: 21 }, (_, i) => pair(`${i * 5}%`, `${i * 5}%`));
   const bloodLabels = {
     fibers: words("Fibers form in the model. The red cell bends into a crescent.", "模型中的分子聚成纤维，红细胞弯成镰刀形。"),
     apart: words("The molecules stay apart at this oxygen level. The cell stays rounded.", "在这个氧气水平下，分子保持分散，细胞仍是圆盘状。"),

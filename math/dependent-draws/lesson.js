@@ -260,7 +260,7 @@
       <h3 data-copy="bag${index ? 'B' : 'A'}"></h3><p class="dds-trial-rule"></p>
       <p class="dds-trial-event"></p>
       <div class="dds-meter" aria-hidden="true"><div></div><i></i></div>
-      <p class="dds-trial-exact"></p><p class="dds-observed"></p><p class="dds-trial-count"></p>
+      <p class="dds-trial-exact" data-read-live></p><p class="dds-observed" data-read-live></p><p class="dds-trial-count" data-read-live></p>
     </article>`;
   }
 

@@ -688,11 +688,12 @@
       const button = Object.assign(document.createElement('button'), {type: 'button', className: 'bridge-btn bridge-listen'});
       narratorButtons.push(button);
       put(button, l(listen));
-      button.onclick = () => {
+      button.onclick = event => {
         if (reading === button) { setNarrator(null); Lab.stopSpeech(); return; }
         const clips = [];
         for (const selector of selectors) {
           for (const el of all(readSelectors, document.querySelector(selector))) {
+            if (!event.isTrusted && el.closest('[data-read-live]')) continue;
             if (el.closest('[hidden],.lab-hsay,.bridge-listen,.lp-credit') || el.style.display === 'none') continue;
             const details = el.closest('details');
             if (details && !details.open && el.tagName !== 'SUMMARY') continue;
@@ -727,10 +728,8 @@
         quizUI.push(t(Lab.UI.done.en.replace('{s}', i).replace('{t}', quiz.length), Lab.UI.done.zh.replace('{s}', i).replace('{t}', quiz.length)));
       }
       return rows([...staticText, ...quizUI, listen, stop, jumpLabel, curriculum, ...Object.values(builderText), ...partNames, ...Object.values(materialNames),
-        ...missions.flatMap(({weight, budget}) => [weightText(weight), ...Array.from({length: 31}, (_, cost) => costText(cost, budget))]),
+        ...missions.map(({weight}) => weightText(weight)),
         ...[95, 97, 100].map(percentText), // Model test results.
-        ...Array.from({length: 101}, (_, i) => travelText(i)),
-        ...Array.from({length: 21}, (_, i) => pushText(i * 5)),
         ...Object.values(frameText), ...archStages, ...Object.values(archText),
         ...examples.flatMap(item => [item.type, item.place, item.alt, item.why, item.fact, ...galleryStages(item)])]);
     });

@@ -336,6 +336,7 @@
       plot.append(name, track);
       const summary = document.createElement('p');
       summary.className = 'fi-plot-summary';
+      summary.dataset.readLive = '';
       if (!table) plot.append(summary);
       chart.append(plot);
       const cells = [];
@@ -345,6 +346,7 @@
         heading.scope = 'row';
         record.append(heading);
         cells.push(heading, record.insertCell(), record.insertCell());
+        for (const cell of cells.slice(1)) cell.dataset.readLive = '';
       }
       return { light, name, marks, cells, summary };
     });

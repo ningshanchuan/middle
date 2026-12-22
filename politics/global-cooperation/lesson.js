@@ -388,12 +388,12 @@
     next(true);
   }
 
-  readRound.addEventListener('click', () => read(readRound, [
+  readRound.addEventListener('click', event => read(readRound, [
     $('#round-title'), $('#round-brief'), ...$$('#delegations :is(h4,p)'),
     ...clauseViews.flatMap(({ label, select, description }) => [label, select.selectedOptions[0], description]),
     $('#funds'), $('#coverage'), status, ...responseLines.filter(node => !responses.hidden && !node.hidden),
     ...(!comparisons.hidden ? [compareHeading, ...compareLines, compareHint] : [])
-  ]));
+  ].filter(node => event.isTrusted || !node.hasAttribute('data-read-live'))));
   readQuiz.addEventListener('click', () => {
     const score = $('span[data-noread]', currentQuestion);
     const counter = $('small[data-noread]', currentQuestion);
@@ -466,7 +466,7 @@
       })))
     ));
     const scenarioText = trialResults.flatMap(({ index, result }) => [
-      fmt(copy.funds, result), fmt(copy.coverage, result), ...result.votes.map(voteText),
+      fmt(copy.coverage, result), ...result.votes.map(voteText),
       result.pledged < result.cost ? shortfallText(result.cost - result.pledged) : '',
       result.accepted ? comparisonText(result, index) : ''
     ]);

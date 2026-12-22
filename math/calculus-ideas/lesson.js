@@ -808,9 +808,9 @@
       if (state.height === 6) sliceStar = true;
       scheduleDraw();
     });
-    $$('[data-read-metrics]').forEach(button => button.addEventListener('click', () => {
+    $$('[data-read-metrics]').forEach(button => button.addEventListener('click', event => {
       draw();
-      Lab.speak(measurementText(button.dataset.readMetrics, Lab.lang));
+      if (event.isTrusted) Lab.speak(measurementText(button.dataset.readMetrics, Lab.lang));
     }));
     const resize = new ResizeObserver(scheduleDraw);
     $$('.calc-cockpit canvas, main canvas').forEach(canvas => resize.observe(canvas));
@@ -850,7 +850,6 @@
       .filter(node => !node.closest('[data-noread]'))
       .map(node => pair(node.dataset.en || node.textContent, node.dataset.zh));
     const fixed = readings([...staticText, ...Object.values(labels), Lab.UI.theme]);
-    const live = Object.keys(metricGroups).flatMap(group => ['en', 'zh'].map(lang => [measurementText(group, lang), lang]));
     const score = [];
     for (let i = 0; i <= quiz.length; i++) {
       for (const lang of ['en', 'zh']) {
@@ -863,7 +862,7 @@
       .flatMap(text => readings([pair(text, text)]));
     const numbers = [0, 3, 6, 9, 12, 10, 20, 30, 40, 70, 140, 210, 280]
       .flatMap(value => readings([pair(String(value), String(value))]));
-    return [...fixed, ...live, ...score, ...invariable, ...numbers, ['EN', 'en'], ['中文', 'zh']];
+    return [...fixed, ...score, ...invariable, ...numbers, ['EN', 'en'], ['中文', 'zh']];
   });
   if (Lab.collectAll) {
     Lab.registerPool(readings([Lab.UI.right, Lab.UI.nextQ, Lab.UI.again, ...quiz.flatMap(question => [

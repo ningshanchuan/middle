@@ -432,27 +432,6 @@
   ]));
   Lab.readAll(() => Lab.blockTexts(el('chaos-main')));
 
-  function meterReading(id, value) {
-    const label = el(id).querySelector('[data-zh]').dataset;
-    return words(label.en + ' ' + value.en, label.zh + ' ' + value.zh);
-  }
-
-  const countLabels = time => countsAt(time).map((count, i) =>
-    words(lanes[i].en + ' ' + count, lanes[i].zh + ' ' + count));
-
-  Lab.readAll(() => {
-    const swingTime = seconds(swing.time.toFixed(1));
-    const frame = Math.round(swing.time * SWING_HZ);
-    const gap = centimeters(gapLabel(offset ? gaps[frame] : 0));
-    const week = FIRST_WEEK + Math.floor(pond.time);
-    return readings([
-      meterReading('swing-clock-reading', swingTime), meterReading('swing-gap-reading', gap),
-      swingTime, number(offset.toFixed(3) + '°'), seconds(forecast.time.toFixed(1)), ...countLabels(forecast.time),
-      progress(lorenz.time), angleInDegrees(), pondLabel(week, series[week]), number(week),
-      number(rate.toFixed(3)), pondLabel(step, series[step])
-    ]);
-  });
-
   if (Lab.collectAll) {
     const total = quiz.length;
     const counter = i => words(

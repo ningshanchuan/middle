@@ -153,7 +153,7 @@
       });
       $('marble-total').textContent = number(total);
       if (updateTable) $('bin-data').innerHTML = counts.map((count, bin) =>
-        `<tr><th scope="row">${bin}</th><td>${number(count)}</td><td>${expected(bin, total).toFixed(1)}</td>${paths ? `<td>${triangle[rows][bin]}</td>` : ''}</tr>`).join('');
+        `<tr><th scope="row">${bin}</th><td data-read-live>${number(count)}</td><td data-read-live>${expected(bin, total).toFixed(1)}</td>${paths ? `<td>${triangle[rows][bin]}</td>` : ''}</tr>`).join('');
     }
 
     function ui() {
@@ -890,8 +890,7 @@
     fillQuizText(fillQuizText(Lab.UI.q, '{n}', i + 1), '{t}', quiz.length));
   const quizScores = Array.from({ length: quiz.length + 1 }, (_, score) =>
     fillQuizText(fillQuizText(Lab.UI.done, '{s}', score), '{t}', quiz.length));
-  const numberClips = Array.from({ length: 257 }, (_, value) => words(String(value), String(value)));
-  Lab.readAll(() => rowsFor([...staticText, ...labels, Lab.UI.nextQ, Lab.UI.again, ...quizFrames, ...quizScores, ...numberClips]));
+  Lab.readAll(() => rowsFor([...staticText, ...labels, Lab.UI.nextQ, Lab.UI.again, ...quizFrames, ...quizScores]));
   if (Lab.collectAll) {
     Lab.registerPool(rowsFor(quiz.flatMap(({ q, options, explain }) => [q, ...options, explain])));
   }
@@ -927,7 +926,7 @@
   const saySelector = '[data-zh], [data-zh-html], .gal-feedback, figcaption, output, #coin-last, #token-last, .qtext, .opt, .feedback, .explain, .qnext, #bin-data th, #bin-data td, .gal-payout strong, .gal-bin b, .gal-bin-routes, #path-counts span, .gal-chart-labels span';
   const isReadable = node => node.getClientRects().length && !node.closest('[hidden], [aria-hidden="true"], .photo-credit, .gal-link [data-noread]') &&
     !node.closest('details:not([open]) :not(summary, summary *)');
-  Lab.readAll(() => all('.gal-main :is(output, .gal-bin b, .gal-bin-routes, .gal-chart-labels span, #bin-data th, #bin-data td)')
+  Lab.readAll(() => all('.gal-main :is(.gal-bin b, .gal-bin-routes, .gal-chart-labels span, #bin-data th, #bin-data td):not([data-read-live])')
     .filter(isReadable)
     .map(node => cleanSpeech(node.textContent))
     .filter(text => text && text !== '—')

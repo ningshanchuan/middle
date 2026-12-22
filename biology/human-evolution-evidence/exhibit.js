@@ -81,6 +81,9 @@
     $('ranges').style.setProperty('--cursor', `${100 * (1 - age / scale)}%`);
     const date = ageText(age);
     say('timeValue', date);
+    const readout = $('timeValue');
+    readout.lang = Lab.lang;
+    readout.dataset.readPara = JSON.stringify([Lab.L(date)]);
     time.setAttribute('aria-valuetext', Lab.L(date));
     say('axisStart', scaleLabels[scale]);
     species.forEach((entry, index) => {

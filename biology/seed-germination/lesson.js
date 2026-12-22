@@ -619,7 +619,6 @@
           [label, condition, note, ...plotDays.map((_, date) => firstRoots(days, date))]),
         ...plotDays.map((_, date) => dayText(date)),
         ...numericLabels.map((_, count) => trayCount(count)), ...numericLabels,
-        ...Array.from({ length: 101 }, (_, value) => percent(value)),
         templates.right, templates.nextQ, templates.again
       ].map(pair => [Lab.L(pair), Lab.lang]);
       for (let i = 0; i <= quiz.length; i++) {

@@ -537,11 +537,6 @@
   const htmlText = html => new DOMParser().parseFromString(html, 'text/html').body.textContent.trim();
   const heading = document.querySelector('.pump-intro h1');
   staticCopy.push(text(htmlText(heading.dataset.enHtml), htmlText(heading.dataset.zhHtml)));
-  const volumeStates = Array.from({ length: 101 }, (_, i) => cupAmount(i * 10));
-  const heights = Array.from({ length: 23 }, (_, i) => 1 + i / 2);
-  const travelStates = Array.from({ length: 15 }, (_, i) => i + 2);
-  const levelReadouts = heights.flatMap(n => [meters(n), pressure(n * pressurePerMeter)]);
-  const benchReadouts = travelStates.flatMap(n => [centimeters(n), milliliters(12 * n), milliliters(24 * n)]);
   const quizText = (item, values) => text(...['en', 'zh'].map(lang => Object.entries(values)
     .reduce((message, [key, value]) => message.replace(`{${key}}`, value), item[lang])));
   const quizControls = [
@@ -555,7 +550,7 @@
   const unit = text('Textbook unit: Grade 8, Volume 2 · Pressure · Piston water pumps', '对应教材：人教版八年级下册第九章《压强》· 制作简易活塞式抽水机');
   Lab.readAll(() => pairs([
     ...staticCopy, ...Object.values(copy), ...trace.flatMap(part => [part.name, part.note]),
-    ...volumeStates, ...levelReadouts, meters(idealLift), ...benchReadouts, ...quizControls, unit
+    meters(idealLift), ...quizControls, unit
   ]));
   Lab.registerPool(pairs(quiz.flatMap(item => [item.q, ...item.options, item.explain])));
 

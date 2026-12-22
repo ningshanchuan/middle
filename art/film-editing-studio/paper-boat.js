@@ -757,10 +757,6 @@
     const samples = [text.windCaption, text.slipCaption].map(cue =>
       words(`${text.musicCaption.en} ${cue.en}`, `${text.musicCaption.zh} ${cue.zh}`));
     const lengths = [1.5, 2.5, 4].map(value => words(`${value} s`, `${value} 秒`));
-    const clockText = Array.from({length: 2 * (4 * order.length + creditLength) + 1}, (_, tick) => {
-      const time = clock(tick / 2);
-      return words(time, time);
-    });
     const quizUI = ['right', 'nextQ', 'again'].map(key => Lab.UI[key]);
     function quizCount(pair, name, value) {
       const fill = lang => pair[lang].replace(`{${name}}`, value).replace('{t}', quiz.length);
@@ -772,7 +768,7 @@
     }
     Lab.readAll(() => rows([
       ...staticText, title, words(captionInput.dataset.enPh, captionInput.dataset.zhPlaceholder),
-      ...Object.values(text), ...clipText, ...lengths, ...clockText, ...samples, ...quizUI,
+      ...Object.values(text), ...clipText, ...lengths, ...samples, ...quizUI,
       ...Object.values(cuts).flatMap(draft => draft.clips.map(clip => clip.captions))
     ]));
     if (Lab.collectAll) Lab.registerPool(rows(quiz.flatMap(item => {

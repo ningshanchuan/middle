@@ -650,14 +650,6 @@ Lab.ready(() => {
     const c = (d * Math.PI).toFixed(2);
     readings.push(tr(d + ' cm', d + ' 厘米'), tr(c + ' cm', c + ' 厘米'), tr(d + ' cm → ' + c + ' cm', d + ' 厘米 → ' + c + ' 厘米'));
   }
-  for (let i = 0; i <= 9; i++) {
-    const n = 6 * 2 ** i, a = Math.PI / n;
-    const low = n * Math.sin(a), high = n * Math.tan(a);
-    const count = fmt.format(n);
-    readings.push(tr(`${count} sides`, `${count} 条边`));
-    for (const v of [count, bound(low, Math.floor), bound(high, Math.ceil), (high - low).toFixed(8)]) readings.push(tr(v, v));
-  }
-  for (let places = 0; places <= 15; places++) readings.push(...Object.values(spaceReadings(places)));
   for (const count of [8, 16, 32]) readings.push(tr(count + ' slices', count + ' 片'));
   Lab.readAll(() => rows([
     ...fixed, ...Object.values(wheelCopy), ...Object.values(pizzaCopy), ...Object.values(polygonCopy),

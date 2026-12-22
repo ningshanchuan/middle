@@ -439,7 +439,6 @@
       ...records, ...timeNotes, ...Object.values(words).flat(),
       pair(`${words.recordSource.en} · ${words.recordLink.en}`, `${words.recordSource.zh} · ${words.recordLink.zh}`),
       ...brushTemplates.flatMap(template => words.brushes.map(layer => brushText(template, layer))),
-      ...Array.from({ length: 86 }, (_, i) => rangeLabel(i)),
       ...Array.from({ length: 7 }, (_, i) => [surveyLabel(i), surveyNote(i)]).flat()
     ].filter(item => !brushTemplates.includes(item));
     Lab.readAll(() => readRows([...staticLabels, ...sections, ...dynamicLabels]));

@@ -528,12 +528,6 @@
   ];
 
   const bothLanguages = ({en, zh}) => [[en, 'en'], [zh, 'zh']];
-  const rangeValues = (input) => Array.from(
-    {length: (input.max - input.min) / input.step + 1}, (_, index) => Number(input.min) + index * input.step
-  );
-  const widths = rangeValues(gate);
-  const depths = rangeValues(depthInput);
-  const unitCounts = Array.from({length: incomingUnits + bedUnits + 1}, (_, count) => pair(String(count), String(count)));
   const authored = [...document.querySelectorAll('.yr-hero [data-zh], .yr-section [data-zh]')]
     .map(element => pair(element.textContent.trim(), element.dataset.zh));
   const title = document.querySelector('.yr-hero h1');
@@ -580,13 +574,6 @@
     Lab.readAll(() => [
       ...authored, ...chrome, playCopy, pauseCopy, photoAlt, spotLabel, ...phaseCopy, ...depthCopy, ...Object.values(spotCopy),
       pair('Full screen', '全屏'), pair('Exit full screen', '退出全屏'),
-      ...unitCounts, ...Array.from({length: 101}, (_, percent) => pair(`${percent}%`, `${percent}%`)),
-      ...depths.flatMap(depth => [meters(depth), dimensions(depth), depthEquation(depth), speed(discharge / (2 * depth))]),
-      ...widths.flatMap(width => [meters(width), speed(discharge / width)]),
-      ...widths.flatMap(width => [false, true].map(isFine => {
-        const run = makeRun(width, isFine);
-        return finalSummary(finalBins.map(({key}) => finalGrains(run, key).length));
-      })),
       ...quizStates, Lab.UI.right, Lab.UI.nextQ, Lab.UI.again
     ].flatMap(bothLanguages));
     if (Lab.collectAll) {

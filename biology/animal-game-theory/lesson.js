@@ -411,13 +411,6 @@
       .map(el => el.dataset.nav ? pair(el.dataset.nav, el.dataset.navZh) :
         pair(el.textContent, el.dataset.zh ?? el.dataset.zhHtml));
     const numbers = [
-      ...Array.from({length: 37}, (_, n) => pair(String(n), String(n))),
-      ...Array.from({length: 101}, (_, n) => pair(`${n}%`, `${n}%`)),
-      ...Array.from({length: 12}, (_, i) => pair(`${105 + i * 5}%`, `${105 + i * 5}%`)),
-      ...Array.from({length: 35}, (_, i) => i / 2 - 7).flatMap(n => [
-        points(n), format(labels.left, {n: signed(n)}), format(labels.right, {n: signed(n)})
-      ]),
-      ...Array.from({length: 101}, (_, p) => format(labels.balance, {p})),
       ...Array.from({length: 5}, (_, i) => format(labels.level, {n: i + 1})),
       ...Array.from({length: 13}, (_, n) => format(labels.sample, {n})),
       mealLabel(0), mealLabel(1), mealLabel(2)

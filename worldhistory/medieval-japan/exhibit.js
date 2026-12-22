@@ -589,7 +589,6 @@
     ...eras.flatMap(era => [era.name, era.date, stopLabel(era), era.object, era.clue,
       era.objectDate, era.inference, era.alt, era.credit, era.event, era.story, era.card]),
     ...Array.from({length:eras.length}, (_, i) => countText(i)),
-    ...Array.from({length:101}, (_, i) => blendText(i)),
     ...[100, 125, 150, 175, 200].map(zoomText),
     pair('CC BY 4.0', 'CC BY 4.0'), pair('CC BY-SA 3.0', 'CC BY-SA 3.0'),
     ...eras.map(era => pair(era.year, era.year))

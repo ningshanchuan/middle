@@ -390,7 +390,7 @@
     for (const [key, config] of Object.entries(ranges)) {
       const row = document.createElement('label');
       row.htmlFor = 'env-' + key;
-      row.innerHTML = '<span id="envLabel-' + key + '"></span><output id="envValue-' + key + '" for="env-' + key +
+      row.innerHTML = '<span id="envLabel-' + key + '"></span><output data-read-live id="envValue-' + key + '" for="env-' + key +
         '"></output><input type="range" id="env-' + key + '" aria-labelledby="envLabel-' + key + '">';
       $('envelopeSliders').append(row);
       const input = $('env-' + key);
@@ -572,7 +572,7 @@
       }
       $('guessField').append(row);
     } else {
-      $('guessField').innerHTML = '<label for="caseRange"><span id="caseLabel"></span><output id="guessValue" for="caseRange"></output></label><input id="caseRange" type="range" aria-labelledby="caseLabel">';
+      $('guessField').innerHTML = '<label for="caseRange"><span id="caseLabel"></span><output data-read-live id="guessValue" for="caseRange"></output></label><input id="caseRange" type="range" aria-labelledby="caseLabel">';
       put($('caseLabel'), item.field);
       const range = $('caseRange');
       for (const prop of ['min','max','step']) range[prop] = item[prop];

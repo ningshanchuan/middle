@@ -505,15 +505,9 @@
     );
     const staticNumbers = many('[data-year], .case-document strong, .segmented [data-agreement]:not([data-zh]), .photo small a:not([data-zh])')
       .map(el => t(el.textContent,el.textContent));
-    const statePairs = [];
-    for (let rate=0; rate<=5; rate++) {
-      for (let part=0; part<=100; part+=25) statePairs.push(...Object.values(harborWords(harborModel(rate,part),part)));
-    }
-    for (let rate=0; rate<=24; rate++) statePairs.push(percent(rate),caseReport(rate));
-    for (let year=1995; year<=2020; year++) statePairs.push(t(String(year),String(year)),worldValue(year));
     const axisNumbers = ['0','10','20','30','40'].map(label => t(label,label));
     const readPairs = [
-      ...staticPairs, ...staticNumbers, ...axisNumbers, ...statePairs, pauseText, playText, filed, ...Object.values(evidence), ...Object.values(stories), defaultStory,
+      ...staticPairs, ...staticNumbers, ...axisNumbers, pauseText, playText, filed, ...Object.values(evidence), ...Object.values(stories), defaultStory,
       ...Object.values(agreements).flatMap(group => [
         group.name, group.intro, group.caption, group.members,
         ...group.steps.flatMap(point => [point.year,point.number,point.detail,...(point.bars || []).map(percent)])

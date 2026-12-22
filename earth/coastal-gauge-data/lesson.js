@@ -313,9 +313,9 @@
     byId('worked-jump').addEventListener('click', () => seek(example));
     byId('late-jump').addEventListener('click', () => seek(receding));
     byId('weather-example').addEventListener('click', () => seek(example));
-    byId('read-moment').addEventListener('click', () => {
+    byId('read-moment').addEventListener('click', event => {
       pause();
-      Lab.speak(momentCopy(index));
+      if (event.isTrusted) Lab.speak(momentCopy(index));
     });
     playButtons.forEach(button => button.addEventListener('click', () => {
       if (playing) { pause(); return; }

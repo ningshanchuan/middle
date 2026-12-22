@@ -172,13 +172,6 @@
     const suffix = [...node.querySelectorAll('a')].map(link => link.textContent).join(' · ');
     return words(`Photo ${suffix}`, `摄影 ${suffix}`);
   });
-  const counts = [];
-  for (let total = 1; total <= maxPairs; total += 1) {
-    for (let rooted = 0; rooted <= total; rooted += 1) {
-      const values = { rooted, total };
-      counts.push(words(format(text.count, values, 'en'), format(text.count, values, 'zh')));
-    }
-  }
   const numbers = Array.from({ length: maxPairs + 1 }, (_, number) => number);
   const axisAndLog = [...new Set([...numbers, ...weeks])].map(number => words(String(number), String(number)));
   const { q, right, wrong, nextQ, done, again } = Lab.UI;
@@ -200,10 +193,8 @@
   const dynamicText = [
     ...Object.values(text).filter(entry => entry !== text.day && entry !== text.count),
     ...stages.flatMap(stage => [stage.title, stage.copy]),
-    ...originStages.flatMap(Object.values), ...Object.values(photoNotes), ...credits, ...counts, ...axisAndLog,
-    ...Object.values(treatments).flatMap(treatment => [treatment.label, treatment.note]),
-    ...Array.from({ length: lastDay + 1 }, (_, day) =>
-      words(format(text.day, { day }, 'en'), format(text.day, { day }, 'zh')))
+    ...originStages.flatMap(Object.values), ...Object.values(photoNotes), ...credits, ...axisAndLog,
+    ...Object.values(treatments).flatMap(treatment => [treatment.label, treatment.note])
   ];
   Lab.readAll(() => [
     ...bothLanguages([...staticText, ...sectionLinks, ...dynamicText]),

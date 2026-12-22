@@ -201,6 +201,7 @@
       room.replaceChildren(...people.map(day => {
         const date = calendar[day];
         const tile = document.createElement('li');
+        tile.setAttribute('data-read-live', '');
         const match = frequencies.get(day) > 1;
         tile.classList.toggle('match', match);
         tile.textContent = date.tile;
@@ -380,6 +381,7 @@
         teamRates(near, distance).forEach((result, team) => {
           totals[team] += result.made;
           const cell = cells[team + 1];
+          cell.toggleAttribute('data-read-live', true);
           cell.textContent = result.made + '/' + result.shots;
           cell.setAttribute('aria-label', L(shotCell(result)));
         });

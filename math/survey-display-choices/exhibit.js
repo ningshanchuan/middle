@@ -271,7 +271,7 @@
     $('#survey-tickets').innerHTML = state.rows.map(row => `<span class="survey-ticket ${cls(row)}" data-cat="${row.activity}">${matchIds.has(row.id) ? '✓' : activities[row.activity].icon}</span>`).join('');
     $('#survey-rows').innerHTML = state.rows.map(row => {
       const prefix = matchIds.has(row.id) ? '<span aria-hidden="true">✓ </span>' : (!includedIds.has(row.id) ? '<span aria-hidden="true">— </span>' : '');
-      return `<tr class="${cls(row)}"><th scope="row">${prefix}${row.id}</th><td>${L(activities[row.activity].name)}</td><td>${fit('minutes', { number: row.minutes })}</td><td>${dayText(row.day)}</td></tr>`;
+      return `<tr class="${cls(row)}"><th scope="row"${row.id > original.length ? ' data-read-live' : ''}>${prefix}${row.id}</th><td>${L(activities[row.activity].name)}</td><td>${fit('minutes', { number: row.minutes })}</td><td>${dayText(row.day)}</td></tr>`;
     }).join('');
     $$('#survey-rows :is(th,td)').forEach(cell => {
       registerControl(cell, cell.textContent.replace(/^[✓—]\s*/, ''));

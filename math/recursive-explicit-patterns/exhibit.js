@@ -81,8 +81,8 @@
       const built = moves <= state.moves;
       const value = count(moves);
       return `<div class="tile-row${current ? ' current' : ''}${value > 9999n ? ' long' : ''}">
-        <span class="row-number">${state.index + moves}</span><span class="tile-track">${built ? rowTiles(moves) : ''}</span>
-        <span class="row-total">${built ? shortCount(value) : ''}</span>
+        <span class="row-number" data-read-live>${state.index + moves}</span><span class="tile-track">${built ? rowTiles(moves) : ''}</span>
+        <span class="row-total" data-read-live>${built ? shortCount(value) : ''}</span>
       </div>`;
     }).join('');
     byId('light-board').dataset.pattern = state.kind;
@@ -113,7 +113,7 @@
       const x = (moves - first + 0.5) * 12.5;
       const y = Number(count(moves)) / top * 100;
       dots.push(`<i class="plot-dot${moves === state.moves ? ' selected' : ''}" style="left:${x}%;bottom:${y}%"></i>`);
-      labels.push(`<span class="plot-label" style="left:${x}%">${state.index + moves}</span>`);
+      labels.push(`<span class="plot-label" data-read-live style="left:${x}%">${state.index + moves}</span>`);
     }
     byId('plot-field').innerHTML = guides + dots.join('');
     byId('plot-x').innerHTML = labels.join('');
@@ -341,11 +341,11 @@
       renderDepth();
     });
     for (const [id, read] of [['listen-studio', readState], ['listen-blueprint', readBlueprint]]) {
-      byId(id).addEventListener('click', () => {
+      byId(id).addEventListener('click', event => {
         state.playing = false;
         schedule();
         renderControls();
-        Lab.speak(read());
+        if (event.isTrusted) Lab.speak(read());
       });
     }
     if ('IntersectionObserver' in window) {
@@ -441,10 +441,9 @@
     }
     const wrong = quiz.map(({options, answer}) => pair(ui.wrong.en + options[answer].en, ui.wrong.zh + options[answer].zh));
     Lab.readAll(() => [
-      ...rows([...Object.values(copy), ...staticCopy, ...quizLabels, ...liveCopy.values()]),
-      ...rows([pair(readState('en'), readState('zh')), pair(readBlueprint('en'), readBlueprint('zh'))]),
+      ...rows([...Object.values(copy), ...staticCopy, ...quizLabels, ...[...liveCopy].filter(([id]) => !byId(id).closest('[data-read-live]')).map(([, message]) => message)]),
       ...Array.from(document.querySelectorAll(
-        '.pattern-formula, .live-equation, .range-label output, .row-number, .row-total, .plot-tick, .plot-label, .index-cell span, .index-cell b, .index-arrow, .race-cell span, .race-cell b, .triangle-diagram span'
+        '.plot-tick, .index-cell span, .index-cell b, .index-arrow, .race-cell span, .race-cell b, .triangle-diagram span'
       ), el => [el.textContent, Lab.lang])
     ]);
     Lab.registerPool(rows(quiz.flatMap(item => [item.q, ...item.options, item.explain]).concat(wrong)));

@@ -542,36 +542,6 @@
     }
   ];
 
-  function recipeClips(chinese, all) {
-    const clips = new Set();
-    const add = recipe => {
-      const display = modelText(recipe, quantities(recipe), chinese);
-      for (const value of [display.batch, display.total, display.portion, display.result, ...display.lines]) {
-        clips.add(value);
-        clips.add(spokenMath(value, chinese));
-      }
-    };
-    add(state);
-    if (!all) return clips;
-    // Mix keeps the scoops in the order they were added. Enumerate every sequence up to 1 L.
-    function collectMix(scoops, remaining, removed) {
-      add({stage:'mix', scoops, scale:4, jars:4, removed});
-      for (let n = 1; n <= Math.min(4, remaining); n++) {
-        add({stage:'mix', scoops, scale:4, jars:4, removed:n});
-        collectMix([...scoops, n], remaining - n, 0);
-      }
-    }
-    collectMix([], 8, 0);
-    for (let n = 0; n <= 8; n++) {
-      for (let scale = 1; scale <= 6; scale++) {
-        for (let jars = 2; jars <= 5; jars++) {
-          for (const stage of ['scale', 'share']) add({stage, scoops:[n], scale, jars, removed:0});
-        }
-      }
-    }
-    return clips;
-  }
-
   function registerReadAloud() {
     const strip = html => {
       const template = document.createElement('template');
@@ -597,7 +567,7 @@
     });
     Lab.readAll(() => ['en', 'zh'].flatMap(lang => {
       const chinese = lang === 'zh';
-      const clips = recipeClips(chinese, Lab.collectAll);
+      const clips = new Set();
       for (let n = 0; n <= 8; n++) {
         const terms = [fraction(n, 8).label + L(chinese), decimal(n, 8) + L(chinese)];
         terms.forEach(term => clips.add(term));
@@ -614,13 +584,6 @@
         const {mark, label, equation, gap} = estimate(interval, chinese);
         [mark, label, equation, gap].forEach(value => clips.add(value));
       }
-      for (let mark = 25; mark <= 500; mark += 25) {
-        const [amount, converted] = photoLabels(mark, chinese);
-        clips.add(amount);
-        clips.add(`${amount} = ${converted}`);
-      }
-      for (let n = 1; n <= 6; n++) clips.add(`${n / 2}×`);
-      for (let n = 2; n <= 5; n++) clips.add(String(n));
       clips.add((chinese ? ['0 升','0.25 升','0.5 升'] : ['0 L','0.25 L','0.5 L']).join(' '));
       for (let n = 0; n <= quiz.length; n++) {
         const format = (entry, fields) => Object.entries(fields).reduce((result, [key, value]) => result.replace(`{${key}}`, value), entry[lang]);

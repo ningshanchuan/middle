@@ -403,7 +403,7 @@
     ...$$('[data-alt-zh]').map(el => pair(el.alt, el.dataset.altZh)),
     ...$$('[data-video]').map(el => pair(el.dataset.videoEn, el.dataset.videoZh)),
     ...$$('[data-nav]').map(el => pair(el.dataset.nav, el.dataset.navZh)),
-    ...$$('.res-y-axis span, .res-x-axis span, .res-spectrum-axis span, output')
+    ...$$('.res-y-axis span, .res-x-axis span, .res-spectrum-axis span, output:not([data-read-live])')
       .map(el => pair(el.textContent, el.textContent)),
     pair('Full screen', '全屏'),
     pair('Exit full screen', '退出全屏'),
@@ -411,15 +411,6 @@
   ];
   function dynamicSpeech(lang) {
     const values = [];
-    for (let i = 25; i <= 95; i++) {
-      const f = i / 100;
-      values.push(Lab.fmt(copy.curve[lang], { a:Math.round(M.swingResponse(f)) }), hz(f,2));
-    }
-    for (let i = 20; i <= 70; i++) {
-      const f = i / 100;
-      values.push(hz(f,2), cm(magnitude(M.towerResponse(f,true).right).toFixed(1), lang));
-    }
-    values.push(cm(magnitude(M.towerResponse(.40,false).left).toFixed(1), lang));
     for (let i = 1; i <= 6; i++) values.push(hz(i * 110), hz((2*i-1)*110));
     for (let i = 1; i <= 4; i++) values.push(Lab.fmt(copy.energy[lang], { a:i, n:i ** 2 }), cm(i, lang));
     for (let i = 0; i <= 10; i++) {

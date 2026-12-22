@@ -289,6 +289,7 @@
     show("#activeTakePlay", !liveSong && !liveTake && recording.notes.length > 0);
     put("#activeTakeStatus", target && song.message === "follow" ?
       nextBellLabel(target.index, target.spot) : liveSong ? rackText[song.message] : noteStatus());
+    $("#activeTakeStatus").toggleAttribute("data-read-live", !liveSong && recording.active);
     put("#activeTakeStop", rackText[liveSong ? "stopSong" : recording.active ? "stopRecord" : "stopPlay"]);
     renderNotation();
     renderSong();
@@ -1036,15 +1037,12 @@
       ...Object.values(rackText), ...Object.values(modeText), ...Object.values(tuneText),
       ...Object.values(history).flat(), ...strikeMarks, curriculum,
       ...$$(".bz [data-nav]").map(el => o(el.dataset.nav, el.dataset.navZh)),
-      ...Array.from({ length: 25 }, (_, i) => recordingCount(i)),
       ...Array.from({ length: melody.length }, (_, i) => songCount(i)),
       ...[0, 1].map(pairNote),
       ...bells.flatMap((pair, index) => pair.flatMap((midi, spot) => [readNote(midi), bellLabel(index, spot)])),
       ...melody.map(({ index, spot }) => nextBellLabel(index, spot)),
       ...["almond", "round"].flatMap(shape => strikeNames.map((_, spot) => modeNote(shape, spot))),
       ...degrees.map(degreeLabel),
-      ...Array.from({ length: 41 }, (_, i) => [lengthText(41 + i), stringPitch(41 + i)]).flat(),
-      ...Array.from({ length: 101 }, (_, i) => strengthText(100 + i)),
       ...Array.from({ length: 4 }, (_, i) => bridgeStep(i + 1)),
       ...pitchClasses.flatMap(key => [pianoNote(key), deltaText(key), o(pitchNames[key], pitchNames[key])]),
       ...[...new Set(bells.flat())].map(midi => o(noteName(midi), noteName(midi))),

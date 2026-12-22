@@ -599,9 +599,7 @@
     const captions = tideStages.map(stageCaption);
     const labels = revisions.reduce((variants, item) => variants.flatMap(parts =>
       [item.before, item.after].map(line => [...parts, L(line)])), [[]]).map(joinCopy);
-    const values = Array.from({ length: 101 }, (_, value) =>
-      [`${value}%`, format(copy.progress, value), format(copy.wipe, value)]).flat();
-    return speechRows([...staticCopy, ...navigation, ...dynamic, ...targets, ...moved, ...captions, ...labels, ...values].filter(Boolean));
+    return speechRows([...staticCopy, ...navigation, ...dynamic, ...targets, ...moved, ...captions, ...labels].filter(Boolean));
   });
   if (Lab.collectAll) {
     const quizCount = quiz.length;

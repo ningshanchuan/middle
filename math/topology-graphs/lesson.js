@@ -132,7 +132,7 @@
         label.textContent = L(audio.start);
         notice.textContent = L(audio.unavailable);
       });
-      button.addEventListener('click', () => {
+      button.addEventListener('click', event => {
         notice.hidden = true;
         const wasActive = speaking === button;
         stop();
@@ -140,7 +140,8 @@
         if (wasActive) return;
         const selector = 'h1,h2,h3,figcaption,p,summary,label,output,button:not(.topo-listen,.lab-fs-btn),.topo-stat > *,#metro-segments li,.topo-key li,.topo-reading a,.topo-media a[data-zh],#topo-video-play [data-zh]';
         const active = $$(selector, section).filter(node =>
-          !node.closest('[aria-hidden="true"],[data-noread],.topo-audio-notice') && node.getClientRects().length);
+          (event.isTrusted || !node.closest('[data-read-live]')) &&
+        !node.closest('[aria-hidden="true"],[data-noread],.topo-audio-notice') && node.getClientRects().length);
         const unique = [...new Set(active.flatMap(node => [
           node.getAttribute('aria-label') || plain(node),
           node.getAttribute('aria-description'),

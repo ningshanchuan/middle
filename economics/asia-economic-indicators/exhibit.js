@@ -70,7 +70,7 @@
   const posY = (value, index) => (1 - value / series[index].max) * 100;
   const notes = () => state.chartNote || (state.lens === 2 ? labels.schoolChart : labels.defaultChart);
   const plotTemplate = side => `<div class="chart-series${side ? ' side' : ''}">
-    <p class="chart-stat"><output aria-live="off"></output><span></span></p>
+    <p class="chart-stat" data-read-live><output aria-live="off"></output><span></span></p>
     <div class="plot" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
       <div class="plot-cursor"></div><div class="plot-dot"></div></div>
     <span class="zero" aria-hidden="true">0</span>
@@ -365,7 +365,7 @@
       <h3></h3>${Array.from({ length: 2 }, () => `<div class="evidence-row">
         <p class="evidence-metric"></p>
         <div class="evidence-track" aria-hidden="true"><i class="track-dot start"></i><i class="track-dot finish"></i><i class="track-span"></i></div>
-        <p class="evidence-values"></p>
+        <p class="evidence-values" data-read-live></p>
       </div>`).join('')}
     </article>`).join('');
   }
@@ -512,8 +512,6 @@
   const bilingualRows = strings => strings.flatMap(({ en, zh }) => [[en, 'en'], [zh, 'zh']]);
 
   function readAll() {
-    const numericSpeech = [0, 1, 2].flatMap(index => Object.keys(countries).flatMap(code =>
-      years.map(year => yearLine(code, index, year))));
     const baskets = Array.from({ length: 6 }, (_, i) => [basketLine('a', (i + 1) * 10), basketLine('b', (i + 1) * 20)]).flat();
     const rates = [6, 8, 10].flatMap(n => [shopText.cut(n), shopText.sew(n),
       ...Object.values(shopText.pace).map(step => shopText.output(n, step))]);
@@ -532,7 +530,7 @@
       ...series.flatMap(s => [s.name, s.axis]), compareGroup,
       ...receipts.flatMap(r => [r.name, r.detail, receiptRemoved(r), ...[labels.installed, labels.onShelf].map(status =>
         pair(r.name.en + ' ' + status.en, r.name.zh + ' ' + status.zh))]),
-      ...[...years, 0, 1, 2, 3, 4, 5, 6].map(n => pair(String(n), String(n))), ...numericSpeech, ...baskets, ...rates
+      ...[0, 1, 2, 3, 4, 5, 6].map(n => pair(String(n), String(n))), ...baskets, ...rates
     ]);
   }
 

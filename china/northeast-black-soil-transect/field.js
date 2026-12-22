@@ -315,6 +315,7 @@ function stormLabels(){
  $('treated').setAttribute('aria-label',L(dry?copy.dryTreated:copy.treated));
  const text=L(dry?copy.startHint:!finished?copy.stormHint:hint);
  if($('report').textContent!==text)$('report').textContent=text;
+ $('myNote').toggleAttribute('data-read-live',finished);
  $('myNote').textContent=!finished?text:Lab.lang==='zh'?
   '在模型中，我把草带中心放在距坡顶 '+p+'% 坡长处。草带占地 '+w+'%。一场雨后，多留下约 '+retained+' 份土。':
   'I placed the strip '+p+'% down the model slope. It used '+w+'% of the field. After the storm, it saved about '+retained+' extra soil '+(retained===1?'unit.':'units.');
@@ -375,7 +376,9 @@ settings.forEach(k=>{$(k).oninput=experiment;drag($(k),stormSnapshot)});
 $('reset').onclick=()=>{settings.forEach(k=>$(k).value=$(k).defaultValue);experiment()};
 $('pulse').onclick=replay;
 reduce.addEventListener('change',experiment);
-$('hear').onclick=()=>Lab.speak($('myNote').textContent);
+$('hear').onclick=event=>{
+ if(event.isTrusted||!$('myNote').hasAttribute('data-read-live'))Lab.speak($('myNote').textContent);
+};
 drag($('treated'),stormSnapshot,(x,v)=>{
  const rise=26+5*$('slope').value;
  const t=(480*x-57+67*(286*v-80)/110)/(380+67*rise/110);

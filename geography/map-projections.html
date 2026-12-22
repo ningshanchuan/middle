@@ -329,7 +329,7 @@ function renderInfo(){
     box.innerHTML = countryPanel(f, c.lon, p) + `
       <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
       <div class="nav"><button id="pBack">${T('◀ Back to ','◀ 返回')}${Lab.L(PROJ[p].name)}</button></div>`;
-    Lab.$('#speakBtn').onclick = () => speakPanel(box);
+    Lab.$('#speakBtn').onclick = event => speakPanel(box, event.isTrusted);
     Lab.$('#pBack').onclick = () => App.select(p, true);
     return;
   }
@@ -337,7 +337,7 @@ function renderInfo(){
   box.innerHTML = projectionPanel(k, i) + `
     <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
     <div class="nav"><button id="pPrev">${T('◀ Previous','◀ 上一个')}</button><button id="pNext">${T('Next ▶','下一个 ▶')}</button></div>`;
-  Lab.$('#speakBtn').onclick = () => speakPanel(box);
+  Lab.$('#speakBtn').onclick = event => speakPanel(box, event.isTrusted);
   Lab.$('#pPrev').onclick = () => App.select(ORDER[(i - 1 + ORDER.length) % ORDER.length]);
   Lab.$('#pNext').onclick = () => App.select(ORDER[(i + 1) % ORDER.length]);
 }
@@ -353,12 +353,12 @@ function projectionPanel(k, i){
 // the panel's texts as recorded clips: name, short job, each fact, memory tip, mix-up (the Listen button used to join
 // them into one long string, which has no recording)
 const PANEL_PARTS = 'h3,p,.job,li,.memory,.mix,.pline';
-function panelUnits(el){ const out = []; if (!Lab.readUnits) return out;
+function panelUnits(el, readLive = false){ const out = []; if (!Lab.readUnits) return out;
   const nodes = el.matches(PANEL_PARTS) ? [el] : el.querySelectorAll(PANEL_PARTS);
-  nodes.forEach(n => { const u = Lab.readUnits(n); if (u) u.parts.forEach(t => out.push([t, u.lang])); });
+  nodes.forEach(n => { if (!readLive && n.closest('[data-read-live]')) return; const u = Lab.readUnits(n); if (u) u.parts.forEach(t => out.push([t, u.lang])); });
   return out; }
-function speakPanel(el){
-  const parts = panelUnits(el); let i = 0;
+function speakPanel(el, readLive){
+  const parts = panelUnits(el, readLive); let i = 0;
   const next = ok => { if (ok === false || i >= parts.length) return; const [t, l] = parts[i++]; Lab.speak(t, { lang: l, inner: true, onend: next }); };
   next();
 }
@@ -385,7 +385,6 @@ Lab.readAll(() => {
   if (items.length) items.push({...items[0], projection:'peters'});
   const units = collectPanels(infoHost, items, (tmp, {f, lon, projection = 'globe'}) => {
     tmp.innerHTML = countryPanel(f, lon, projection);
-    tmp.querySelectorAll('[data-read-live]').forEach(node => node.remove());
   });
   return [...new Map(units.map(unit => [JSON.stringify(unit), unit])).values()];
 });

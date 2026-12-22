@@ -667,18 +667,12 @@
       "years-out", "rate-out", "compound-value", "linear-value", "bubble-out", "bubble-price", "bubble-value",
       "bid-price", "ask-price", "bid-out", "ask-out"
     ];
-    const modelNumbers = new Set([
-      ...Array.from({ length: 41 }, (_, i) => String(i)),
-      ...Array.from({ length: 7 }, (_, i) => i + " / 10"),
-      ...Array.from({ length: 4 }, (_, i) => i + 1 + " / 4"),
-      ...Array.from({ length: 121 }, (_, i) => (i / 10).toFixed(1) + "%"),
-      ...Array.from({ length: 21 }, (_, i) => i * 5 + "%"),
-      ...[...bubblePrices, ...bubbleValues, 0, 25, 50, 75, 100].map(value => money(value))
-    ]);
+    readouts.forEach(id => {
+      const node = byId(id);
+      (node.closest("dd, p") || node).setAttribute("data-read-live", "");
+    });
     const cards = headlines.flatMap(item => [item.kind, item.title, item.story, item.impact]);
     Lab.readAll(() => textRows(fixed));
-    Lab.readAll(() => textRows([...modelNumbers, ...readouts.map(id => byId(id).textContent)]
-      .map(value => pair(value, value))));
     if (Lab.collectAll) {
       const answers = quiz.flatMap(item => {
         const answer = item.options[item.answer];

@@ -564,10 +564,6 @@
       return [...acreValues, rainText, irrigationText];
     });
     const integers = max => Array.from({ length: max + 1 }, (_, n) => n);
-    const spokenValues = [...integers(100).map(n => `${n}%`), ...integers(72).map(n => `${n * 5}°`),
-      ...integers(10).slice(1), ...integers(10).slice(1).map(n => n * 10)]
-      .map(value => pair(String(value), String(value)));
-    const equations = integers(10).slice(1).flatMap(a => integers(10).slice(1).map(y => equation(a, y * 10)));
     const { right, wrong, nextQ, again, q, done } = Lab.UI;
     const quizFormat = (text, values) => Object.fromEntries(Object.entries(text).map(([lang, line]) => [lang,
       line.replace(/\{([a-z])\}/g, (_, key) => values[key])]));
@@ -575,7 +571,7 @@
       ...staticText, pair('America’s crop belts', '美国的农业带'), textbook, ...photos.map(item => item.alt),
       pair('CC BY-SA 3.0', 'CC BY-SA 3.0'), pair('A', 'A'), pair('B', 'B'), ...Object.values(words),
       ...Object.values(counties), ...countyStats, ...crops.map(crop => crop.name), ...acreLabels, ...rainLabels,
-      ...spokenValues, ...equations, right, nextQ, again,
+      right, nextQ, again,
       ...integers(quiz.length).slice(1).map(n => quizFormat(q, { n, t: quiz.length })),
       ...integers(quiz.length).map(s => quizFormat(done, { s, t: quiz.length })),
     ]));

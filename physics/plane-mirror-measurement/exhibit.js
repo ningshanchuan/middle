@@ -467,7 +467,11 @@
         cell.scope = 'row';
         cell.textContent = index + 1;
         row.append(cell);
-        for (const value of trial ? [trial.object, trial.depth, trial.gap].map(v => cm(v)) : ['—', '—', '—']) row.insertCell().textContent = value;
+        for (const value of trial ? [trial.object, trial.depth, trial.gap].map(v => cm(v)) : ['—', '—', '—']) {
+          const measurement = row.insertCell();
+          measurement.setAttribute('data-read-live', '');
+          measurement.textContent = value;
+        }
         if (trial && trial === largest) {
           row.dataset.largest = '';
           const badge = document.createElement('small');
@@ -670,10 +674,7 @@
       return words(data.altEn ?? data.en ?? strip(data.enHtml ?? element.innerHTML),
         data.altZh ?? data.zh ?? strip(data.zhHtml ?? ''));
     });
-    const measurements = Array.from({ length: 85 }, (_, i) => (i - 24) / 2)
-      .map(value => words(cm(value, 'en'), cm(value, 'zh')));
     const trialNumbers = ['1', '2', '3'].map(number => words(number, number));
-    const rulers = Array.from({ length: 25 }, (_, i) => words(rulerText(i + 6, 'en'), rulerText(i + 6, 'zh')));
     const sectionLinks = [...document.querySelectorAll('section[data-nav]')]
       .map(section => words(section.dataset.nav, section.dataset.navZh));
     const inBoth = fn => words(fn('en'), fn('zh'));
@@ -685,10 +686,9 @@
       inBoth(lang => format(done, { s: i, t: quiz.length }, lang))
     ]);
     const perfect = inBoth(lang => format(done, { s: quiz.length, t: quiz.length }, lang));
-    const gapLabels = Array.from({ length: 24 }, (_, i) => inBoth(lang => cm(i + 1, lang) + ' ' + copy.largest[lang]));
     const fullscreen = [words('Full screen', '全屏'), words('Exit full screen', '退出全屏')];
-    Lab.readAll(() => both([...staticCopy, ...sectionLinks, ...Object.values(copy), ...trialNumbers, ...measurements, ...rulers,
-      ...gapLabels, ...fullscreen, right, nextQ, again, perfect, ...rounds]));
+    Lab.readAll(() => both([...staticCopy, ...sectionLinks, ...Object.values(copy), ...trialNumbers,
+      ...fullscreen, right, nextQ, again, perfect, ...rounds]));
     Lab.registerPool(both(quiz.flatMap(item => [item.q, ...item.options, item.explain])));
   });
 })();

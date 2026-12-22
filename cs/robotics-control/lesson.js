@@ -811,10 +811,7 @@
     });
     const slots = ['emptyBlock', ...Object.values(blockLabels)].flatMap(key =>
       [1, 2, 3].map(n => B(n + ' · ' + text[key].en, n + ' · ' + text[key].zh)));
-    const exampleCopy = Object.values(examples).flatMap(example => [
-      example.caption, example.label,
-      ...Array.from({ length: example.max - example.min + 1 }, (_, i) => example.response(example.min + i))
-    ]);
+    const exampleCopy = Object.values(examples).flatMap(example => [example.caption, example.label]);
     const counters = Array.from({ length: questions.length }, (_, i) =>
       B(ui.q.en.replace('{n}', i + 1).replace('{t}', questions.length),
         ui.q.zh.replace('{n}', i + 1).replace('{t}', questions.length)));
@@ -822,7 +819,7 @@
       B(ui.done.en.replace('{s}', i).replace('{t}', questions.length),
         ui.done.zh.replace('{s}', i).replace('{t}', questions.length)));
     return both([
-      ...staticPairs, ...diagramPairs, ...Object.values(text), ...exampleCopy, ...liveCopy.values(),
+      ...staticPairs, ...diagramPairs, ...Object.values(text), ...exampleCopy, ...[...liveCopy].filter(([id]) => !$(id).closest('[data-read-live]')).map(([, label]) => label),
       ...slots, ...counters, ...scores, ui.right, ui.nextQ, ui.again, title, voice, ui.theme, ...fullScreen
     ]).concat(runs.flatMap(readingsForRun), Lab.blockTexts(document.querySelector('.robotics-main')));
   });

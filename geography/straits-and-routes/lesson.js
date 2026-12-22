@@ -332,6 +332,7 @@
     });
     function showStatus() {
       $('voyage-status').textContent = L(status);
+      $('voyage-status').toggleAttribute('data-read-live', Boolean(trip && !trip.moving && trip.position === 1));
       button.textContent = L(trip?.moving ? words.cancel : words.sail);
       setCaption(motion,moving);
     }
@@ -343,14 +344,14 @@
       });
       $('route-results').innerHTML = routes.map((r,i) => {
         const m = voyageModel(r);
-        const result = m ? `<span>${L(dayText(m.time))}</span><span>${L(fuelText(Math.round(m.fuel/10)*10))}</span>` : `<span>${L(words.closed)}</span>`;
+        const result = m ? `<span class="pline" data-read-live>${L(dayText(m.time))}</span><span class="pline" data-read-live>${L(fuelText(Math.round(m.fuel/10)*10))}</span>` : `<span>${L(words.closed)}</span>`;
         const bar = m ? `<div class="route-meter" aria-hidden="true"><i style="width:${m.time/45*100}%"></i></div>` : '';
         return `<article class="route-tile" style="--route-edge:${edges[i]};--route-style:${styles[i]}"${r===route?' aria-current="true"':''}>
           <h3>${L(r.label)}</h3><div class="route-metrics"><span>${L(distanceText(r.nm))}</span>${result}</div>${bar}<p>${L(r.risk)}</p></article>`;
       }).join('');
       showStatus(); draw();
     }
-    $('weather-controls').innerHTML = weather.map(w=>`<div class="weather-control"><label class="scrub" for="${w.id}-input"><span id="${w.id}-label"></span><output id="${w.id}-value" for="${w.id}-input"></output></label><input id="${w.id}-input" type="range" min="0" max="${w.max}" value="${w.value}"></div>`).join('');
+    $('weather-controls').innerHTML = weather.map(w=>`<div class="weather-control"><label class="scrub" for="${w.id}-input"><span id="${w.id}-label"></span><output ${w.id === 'ice' ? '' : 'data-read-live '}id="${w.id}-value" for="${w.id}-input"></output></label><input id="${w.id}-input" type="range" min="0" max="${w.max}" value="${w.value}"></div>`).join('');
     weather.forEach(w=>$(w.id+'-input').addEventListener('input',e=>{
       w.value = Number(e.target.value); trip=null; status=words.model; showConditions(); kick();
     }));
@@ -610,19 +611,13 @@
       }
       return [];
     };
-    const outcomes = routes.flatMap((r,i) => Array.from({length:weather[i].max+1},(_,n) => {
-      const conditions=[0,0,0]; conditions[i]=n;
-      const value=voyageModel(r,conditions);
-      return value ? [dayText(value.time),fuelText(Math.round(value.fuel/10)*10),arrivalText(value.time)] : [];
-    }));
     const {q, right, wrong, nextQ, done, again} = Lab.UI, count = S.quiz.length;
     const quizText = (template,n,key) => pair(...['en','zh'].map(lang=>template[lang].replace(`{${key}}`,n).replace('{t}',count)));
     Lab.readAll(()=>[
-      ...bilingual([words,places,routes,history,lockSteps,sources,media,outcomes,routes.map(r=>distanceText(r.nm)),
-        places.map(p=>transitText(p.transits)),Array.from({length:15},(_,n)=>dayText(n)),
+      ...bilingual([words,places,routes,history,lockSteps,sources,media,routes.map(r=>distanceText(r.nm)),
+        places.map(p=>transitText(p.transits)),
         right,nextQ,again,Array.from({length:count},(_,i)=>quizText(q,i+1,'n')),
         Array.from({length:count+1},(_,i)=>quizText(done,i,'s'))]),
-      ...Array.from({length:101},(_,i)=>[[`${i}%`,'en'],[`${i}%`,'zh']]).flat(),
       ...history.flatMap(item=>['en','zh'].flatMap(lang=>item.stopText[lang].split(' → ').map(stop=>[stop,lang]))),
       ...[...document.querySelectorAll('main [data-zh]')].flatMap(el=>[[el.dataset.en??el.textContent,'en'],[el.dataset.zh,'zh']]),
       ...[...document.querySelectorAll('main [data-title-en]')].flatMap(el=>[[el.dataset.titleEn,'en'],[el.dataset.titleZh,'zh']])

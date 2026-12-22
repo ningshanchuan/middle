@@ -763,7 +763,7 @@
   });
   moveZoom(Number(zoom.value));
 
-  // Include closed drawers and every interactive readout in the recording inventory.
+  // Include closed drawers and fixed teaching examples in the recording inventory.
   const speechRows = messages => messages.flatMap(({ en, zh }) => [[en, 'en'], [zh, 'zh']]);
   const staticTexts = $$('main [data-zh]').filter(node => !node.closest('[data-noread]'))
     .map(node => words((node.dataset.en ?? node.textContent).trim(), node.dataset.zh));
@@ -777,7 +777,7 @@
     ...series(quizCount + 1, score => quizLine(Lab.UI.done, { s:score, t:quizCount }))];
   const interactionTexts = [
     ...heroStops.flatMap(sample => [sample.type, sample.name, sample.fact, sample.scale]),
-    ...series(91, widthAt), ...comparisons, ...Object.values(zoomText),
+    ...milestones.map(widthAt), ...comparisons, ...Object.values(zoomText),
     scaleUnit, ...scaleCounts, ...scaleWidths,
     ...instruments.flatMap(instrument => [instrument.name, instrument.label]), ...gaps, ...Object.values(scopeText),
     ...series(7, i => magnification(1 + i / 4)),

@@ -77,7 +77,7 @@
   };
   const gridHints = Array.from({ length:6 }, (_, row) =>
     Array.from({ length:6 }, (_, col) =>
-      line(`Row ${row + 1} and column ${col + 1} are odd.`, `第 ${row + 1} 行和第 ${col + 1} 列的黑牌数是奇数。`)));
+      pair(`Row ${row + 1} and column ${col + 1} are odd.`, `第 ${row + 1} 行和第 ${col + 1} 列的黑牌数是奇数。`)));
   const gridAxis = Array.from({ length:2 }, (_, axis) => Array.from({ length:6 }, (_, i) => {
     const tag = document.createElement('span');
     tag.className = 'ec-axis';
@@ -163,6 +163,7 @@
     const note = !grid.border ? gridCopy.bare : grid.fixed ? gridCopy.fixed :
       crossing >= 0 ? gridHints[rows[0]][cols[0]] : rows.length || cols.length ? gridCopy.multi :
       grid.cornerFlip ? gridCopy.corners : gridCopy.even;
+    $('#grid-status').toggleAttribute('data-read-live', grid.border && !grid.fixed && crossing >= 0);
     status('#grid-status', note, grid.fixed ? 'good' : '');
     $('#grid-fix').disabled = !fixable;
     $('#grid-corners').disabled = !grid.border;
@@ -313,7 +314,7 @@
     split:line('Some moves changed along the way.', '有些动作在路上变了。')
   };
   const sliderValues = Array.from({ length:46 }, (_, chance) =>
-    line(`Chance each bit flips ${chance}%`, `每位翻转的概率 ${chance}%`));
+    pair(`Chance each bit flips ${chance}%`, `每位翻转的概率 ${chance}%`));
   const noiseInput = $('#noise');
   let noiseSample = null;
   function updateSignal() {

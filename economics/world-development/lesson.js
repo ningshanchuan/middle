@@ -413,7 +413,7 @@
     let message = villageHint;
     const readouts = indicators.map(entry => {
       const element = document.createElement('div');
-      element.innerHTML = '<dt></dt><dd class="wd-meter" aria-hidden="true"><span></span></dd><dd></dd>';
+      element.innerHTML = '<dt></dt><dd class="wd-meter" aria-hidden="true"><span></span></dd><dd data-read-live></dd>';
       $('#village-indicators').append(element);
       return { entry, label: $('dt', element), meter: $('span', element), value: $('dd:last-child', element) };
     });

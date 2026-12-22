@@ -264,9 +264,6 @@
     play.addEventListener('click',() => { if (progress === 1) progress = 0; running = !running; sync(); });
     Lab.onLang(() => { value.lang = Lab.lang; lastScene = -1; render(); sync(); });
     const read = [...scenes.flatMap(item => [item,item.story]),...Object.values(actions)];
-    Lab.readAll(() => [
-      ...read.map(item => [Lab.L(item),Lab.lang]),
-      ...Array.from({length:101},(_,percent) => [percent + '%',Lab.lang])
-    ]);
+    Lab.readAll(() => read.map(item => [Lab.L(item),Lab.lang]));
   });
 })();

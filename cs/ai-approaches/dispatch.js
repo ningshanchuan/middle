@@ -224,7 +224,7 @@
     const sourceButtons = DAYS.map(d => button('source', d, trainingName(d), d === run.data)).join('');
     let feedback = '';
     if (result) {
-      const proof = `<p>${L(trainingProof(result))}</p><p>${L(F(T.guessRecorded, { guess: minutes(result.guess) }))}</p>`;
+      const proof = `<p>${L(trainingProof(result))}</p><p data-read-live>${L(F(T.guessRecorded, { guess: minutes(result.guess) }))}</p>`;
       const verify = result.tested
         ? `<h4 tabindex="-1">${L(F(T.actual, { n: minutes(result.observed) }))}</h4>
            <p>${L(errorText(result.error))}</p>
@@ -496,7 +496,6 @@
       if (i) dynamicCopy.push(F(Lab.UI.q, { n: i, t: QUIZ.length }));
       dynamicCopy.push(F(Lab.UI.done, { s: i, t: QUIZ.length }));
     }
-    for (let i = 0; i <= 20; i++) dynamicCopy.push(minutes(i), pair(String(i), String(i)), F(T.guessRecorded, { guess: minutes(i) }));
     for (const key of DAYS) {
       const alertTime = F(T.logAlert, { arrival: clock(ARRIVAL), cutoff: clock(DATA[key].cutoff) });
       const alertDecision = ARRIVAL > DATA[key].cutoff ? T.yes : T.no;

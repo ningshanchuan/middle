@@ -399,7 +399,7 @@
     harmonicNames.forEach(({ en, zh }, i) => {
       const host = i === 2 ? $('#quick-harmonic') : $('#harmonics');
       host.insertAdjacentHTML('beforeend', `
-      <label class="fq-range"><span data-zh="${zh}">${en}</span><output id="amplitude-${i + 1}" for="harmonic-${i + 1}"></output>
+      <label class="fq-range"><span data-zh="${zh}">${en}</span><output id="amplitude-${i + 1}" for="harmonic-${i + 1}" data-read-live></output>
       <input id="harmonic-${i + 1}" type="range" min="0" max="100" step="1"></label>`);
       $(`#harmonic-${i + 1}`).oninput = event => {
         manualLevels[i] = +event.target.value / 100;
@@ -426,8 +426,8 @@
     $('#wave-zoom').onchange = paintWave;
     $('#mix-play').onclick = () => playTone('mix');
     $('#tone-play').onclick = () => playTone('tone');
-    $('#mix-read').onclick = () => readSpectrum(mixLevels());
-    $('#tone-read').onclick = () => readSpectrum(toneLevels());
+    $('#mix-read').onclick = event => readSpectrum(mixLevels(), event.isTrusted);
+    $('#tone-read').onclick = event => readSpectrum(toneLevels(), event.isTrusted);
     $$('#tone-modes [data-tone]').forEach(b => b.onclick = () => {
       toneId = b.dataset.tone;
       syncTone();
@@ -457,14 +457,17 @@
     next();
   }
 
-  function readSpectrum(levels) {
+  function readSpectrum(levels, readLive) {
     const peak = Math.max(...levels.map(Math.abs));
     if (!peak) speakParts([copy.muted]);
-    else speakParts([
-      pair('Tallest bar.', '最高的柱。'),
-      frequencyText(BASE_HZ * (levels.findIndex(level => Math.abs(level) === peak) + 1)),
-      amplitudeText(peak.toFixed(2))
-    ]);
+    else {
+      const parts = [pair('Tallest bar.', '最高的柱。')];
+      if (readLive) parts.push(
+        frequencyText(BASE_HZ * (levels.findIndex(level => Math.abs(level) === peak) + 1)),
+        amplitudeText(peak.toFixed(2))
+      );
+      speakParts(parts);
+    }
   }
 
   const SAMPLE_COUNT = 128;
@@ -722,9 +725,11 @@
       drawState.phase = +event.target.value / 100;
       syncDrawing();
     };
-    $('#draw-read').onclick = () => {
+    $('#draw-read').onclick = event => {
       const { count, phase } = drawState;
-      speakParts([shapeTitles[drawState.shape], circleText(count), progressText(Math.round(phase * 100))]);
+      const parts = [shapeTitles[drawState.shape]];
+      if (event.isTrusted) parts.push(circleText(count), progressText(Math.round(phase * 100)));
+      speakParts(parts);
     };
     $('#use-drawing').onclick = () => {
       const bounds = drawCanvas.getBoundingClientRect();

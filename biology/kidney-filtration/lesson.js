@@ -785,8 +785,9 @@
       try {
         for (const item of dynamic) add(Lab.L(item), Lab.lang);
         for (const control of all(readLabels)) {
+          if (control.closest('[data-read-live]')) continue;
           const clean = control.cloneNode(true);
-          clean.querySelectorAll('[aria-hidden="true"],rt,rp,.py').forEach(node => node.remove());
+          clean.querySelectorAll('[aria-hidden="true"],[data-read-live],rt,rp,.py').forEach(node => node.remove());
           add(clean.textContent.trim(), Lab.lang);
         }
         for (const scale of Object.values(scales)) {
@@ -795,7 +796,6 @@
             add(`${label.textContent} ${Lab.L(route)}`, Lab.lang);
           }
         }
-        for (let percent = 0; percent <= 100; percent++) add(`${percent}%`, Lab.lang);
       } finally { probe.remove(); }
       return rows;
     });

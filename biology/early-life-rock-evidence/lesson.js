@@ -321,6 +321,7 @@
     $('timeView').style.setProperty('--time', `${position / 454 * 100}%`);
     $('timeView').dataset.stop = stop ?? '';
     timeRange.setAttribute('aria-valuetext', Lab.L(age));
+    $('timeNumber').toggleAttribute('data-read-live', stop === undefined);
     speakText('timeNumber', age);
     speakText('timeName', name);
     speakText('timeCaption', caption);
@@ -424,9 +425,7 @@
   Lab.readAll(() => spokenPairs([
     ...staticSpeech, ...growthLabels, ...Object.values(comparison), ...Object.values(events).flat(),
     betweenName, betweenCaption, nearToday, ...timePositions.map(position => timelineAge(position)),
-    ...Array.from({ length: 45 }, (_, index) => timelineAge(444 - index * 10, false)),
     slotEmpty, ...boardMessages, ...loupeCaptions, speechUnavailable,
-    ...Array.from({ length: 101 }, (_, index) => both(`${index}%`)),
     ...Array.from({ length: 9 }, (_, index) => layerCount(index, 8)),
     ...Array.from({ length: 10 }, (_, index) => layerCount(index, 9)),
     ...Array.from({ length: 11 }, (_, index) => widthInCm(50 + 5 * index)),

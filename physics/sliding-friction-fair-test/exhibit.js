@@ -690,7 +690,8 @@
       reportStamp('cleared');
       $('stamp').focus();
     });
-    $('readLive').addEventListener('click', () => {
+    $('readLive').addEventListener('click', event => {
+      if (!event.isTrusted) return;
       const state = motion(time, guide);
       const [a, b] = shapes.map((_, i) => forces(i, time, state).pull.toFixed(2));
       const speed = state.speed.toFixed(2);

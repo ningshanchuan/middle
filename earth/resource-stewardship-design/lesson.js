@@ -123,8 +123,6 @@
       element, attribute, text: pair(element.getAttribute(attribute), element.dataset[dataKey])
     }))
   );
-  const layouts = stripSteps.flatMap(cover => stripSteps.flatMap(trees => stripSteps.map(caught => ({cover, trees, catch: caught}))));
-  const possibleAreas = new Set(layouts.map(layout => model(layout, defaultWeather).area));
   const quizStates = Array.from({length: quiz.length + 1}, (_, count) => pair(
     Lab.UI.done.en.replace("{s}", count).replace("{t}", quiz.length),
     Lab.UI.done.zh.replace("{s}", count).replace("{t}", quiz.length)
@@ -141,29 +139,10 @@
     ...fields.flatMap(field => [field.name, field.unit]),
     ...weatherSteps.flatMap(value => [rainfall(value), windSpeed(value)]),
     ...stripSteps.flatMap(value => [stripValue(value), pair(String(value), String(value))]),
-    ...Array.from(possibleAreas, areaStatus),
     ...quizStates, Lab.UI.right, Lab.UI.nextQ, Lab.UI.again
   ]));
   if (Lab.collectAll) {
     Lab.registerPool(clipRows(quiz.flatMap(item => [item.q, ...item.options, item.explain])));
-    Lab.registerPool(() => {
-      const texts = new Map();
-      const add = (en, zh) => texts.set(en, pair(en, zh));
-      for (const layout of layouts) {
-        for (const rain of weatherSteps) {
-          for (const wind of weatherSteps) {
-            const result = model(layout, {rain, wind});
-            for (const field of fields) {
-              const value = result[field.key];
-              add(displayValue(value, field, "en"), displayValue(value, field, "zh"));
-            }
-            const dust = dustSummary(result.dust);
-            add(dust.en, dust.zh);
-          }
-        }
-      }
-      return clipRows([...texts.values()]);
-    });
   }
 
   Lab.ready(() => {
@@ -356,14 +335,6 @@
     }));
 
     byId("slope-listen").addEventListener("click", () => Lab.speak(speechSummary(Lab.lang).join(" ")));
-    Lab.readAll(() => clipRows([
-      pair(speechSummary("en").join(" "), speechSummary("zh").join(" ")),
-      dustSummary(values[1].dust),
-      ...values.flatMap(plot => fields.map(field => pair(
-        displayValue(plot[field.key], field, "en"), displayValue(plot[field.key], field, "zh")
-      )))
-    ]));
-
     const quizHost = byId("slope-quiz");
     Lab.quiz(quizHost, quiz, {count: quiz.length, pool: quiz});
     const question = quizHost.querySelector(".qtext");

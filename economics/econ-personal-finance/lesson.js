@@ -628,7 +628,6 @@
       formatPair(BUDGET.gift, { cost: '$15' }),
       ...MODES.map(plan => plan.name), CREDIT.full, CREDIT.model, CREDIT.stalled, CREDIT.horizon, CREDIT.unpaid,
       formatPair(CREDIT.difference, { amount: interestSaved }),
-      ...G19.v.map((rate, i) => formatPair(CREDIT.yearRate, { year: G19.y0 + i, rate: rate.toFixed(2) })),
       SCAN.noClues, SCAN.found, ...[1, 2, 3].map(n => formatPair(SCAN.clue, { n })),
       ROCKET.pause, ROCKET.resume, ROCKET.zero, formatPair(ROCKET.double, { rate: 6, years: 12 }),
       ...[12, 22].map(age => formatPair(ROCKET.compare, { age })),

@@ -393,8 +393,7 @@
     }
     Lab.readAll(() => {
       const staticCopy = $$('main [data-zh], .lab-nav .links [data-zh]').map(el => pair(el.dataset.en, el.dataset.zh));
-      const percentages = Array.from({ length: 101 }, (_, value) => pair(`${value}%`, `${value}%`));
-      return pairsToRows([...staticCopy, ...stateCopy, ...quizReadouts, ...percentages]);
+      return pairsToRows([...staticCopy, ...stateCopy, ...quizReadouts]);
     });
     if (Lab.collectAll) {
       Lab.registerPool(pairsToRows(quiz.flatMap(({ q, options, explain }) => [q, ...options, explain])));

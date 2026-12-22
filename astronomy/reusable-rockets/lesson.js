@@ -895,7 +895,7 @@
       ...all(visibleControls).filter(node => !node.closest("[data-noread], [inert]") &&
         node.getClientRects().length && getComputedStyle(node).visibility === "visible").map(node => {
         const copy = node.cloneNode(true);
-        copy.querySelectorAll("rt,rp,.py,[data-noread]").forEach(el => el.remove());
+        copy.querySelectorAll("rt,rp,.py,[data-noread],[data-read-live]").forEach(el => el.remove());
         const content = copy.innerText || [...copy.childNodes].map(child => child.textContent.trim()).join(" ");
         return [content.replace(/\s+/g, " ").trim(), Lab.lang];
       })

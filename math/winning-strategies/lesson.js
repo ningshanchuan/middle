@@ -677,11 +677,8 @@
     });
     const proofSizes = range(7).map(i => (i + 1) * 4);
     const amounts = range(6).map(i => i + 1);
-    const numbers = range(31).map(n => pair(String(n), String(n)));
     const changing = [
-      ...numbers, ...range(31).map(counters),
       ...[1, 2, 3, ...proofSizes].map(counterAmount),
-      ...proofSizes.flatMap(n => [1, 2, 3].flatMap(take => [firstProof(n, take), replyProof(n, take)])),
       ...['you', 'computer'].flatMap(who => [1, 2, 3].map(i => took(who, i))),
       ...amounts.flatMap(n => [coinCount(n), nimTake(n)]), ...range(8).map(nimPreview),
       ...range(3).flatMap(i => [
@@ -689,14 +686,7 @@
         ...amounts.flatMap(n => [nimClue(i, n), nimTook('you', i, n), nimTook('computer', i, n)])
       ]),
       ...['X', 'O'].map(treeChoose), ...[-1, 0, 1].map(bestOutcome),
-      ...range(4).map(i => stepNumber(i + 1)),
-      ...range(13).flatMap(i => {
-        const cut = i + 1;
-        const p = Math.round(cut / 14 * 100);
-        const mei = cakeScore(cut, 7, 3);
-        const alex = cakeScore(cut, 3, 7);
-        return [cutWidth(p, 100 - p), ...[mei, 70 - mei, alex, 70 - alex].map(points), cakePicked(alex > 35, alex > 35 ? 70 - mei : mei)];
-      })
+      ...range(4).map(i => stepNumber(i + 1))
     ];
     const randomCopy = [flipSingle(0), flipSingle(1), ...range(11).map(n => flipBatch(n, 10 - n))];
     Lab.readAll(() => spokenRows([...staticCopy, ...credits, ...words, ...changing, ...randomCopy, ...quizFeedback]));

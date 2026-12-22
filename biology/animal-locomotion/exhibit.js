@@ -845,19 +845,11 @@
       const label = $('[data-zh]', button);
       return bilingual(`${index + 1}. ${label.dataset.en ?? label.textContent}`, `${index + 1}. ${label.dataset.zh}`);
     });
-    const distances = Array.from({ length: 21 }, (_, index) => index + minDistance);
-    const weights = [2, 3, 4, 5, 6];
-    const unitLabels = Array.from({ length: 81 }, (_, index) => index + 40);
-    const gripLabels = Array.from({ length: 21 }, (_, index) => index * 5);
     const numberedSteps = [1, 2, 3, 4];
     const same = value => bilingual(value, value);
     Lab.readAll(() => spokenPairs([
       ...staticSpeech, ...markerSpeech, ...Object.values(copy),
       ...signalSteps.flatMap(step => [step.title, step.note]),
-      ...distances.map(centimeters), ...weights.map(newtons),
-      ...weights.flatMap(force => distances.map(length => torques(force * length / 100))),
-      ...unitLabels.flatMap(value => [angles(value), same(`${value}°`)]),
-      ...gripLabels.flatMap(value => [percentages(value), same(`${value}%`)]),
       ...numberedSteps.flatMap(value => [steps(value), same(`${value} / 4`)]),
       same('CC BY 3.0'), same('CC BY-SA 4.0'),
       right, nextQ, again,

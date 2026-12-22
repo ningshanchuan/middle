@@ -328,6 +328,7 @@
   const plotName = index => index === 0 ? controlName : pair(trayLetter(index), trayLetter(index));
 
   function showHeight(node, value) {
+    node.toggleAttribute('data-read-live', true);
     const label = phi(value);
     readout(node, label, Lab.L(heightText(label)));
   }
@@ -674,22 +675,11 @@
     const creditPairs = [...document.querySelectorAll('[data-read-links]')].map(group =>
       pair(...['en', 'zh'].map(lang => [...group.querySelectorAll('a')]
         .map(link => link.dataset[lang] ?? link.textContent).join(' · '))));
-    const dayPairs = Array.from({length: lastDay}, (_, index) => dayText(index + 1));
     const phValues = Array.from({length: 9}, (_, index) => 4.5 + index / 2);
     const phPairs = phValues.flatMap(ph => [phText(ph), humidityPH(ph), probeText(ph)]);
-    const measurements = new Set();
-    variation.forEach((pots, tray) => pots.forEach((_, pot) => {
-      for (const ph of tray === 0 ? [6.5] : phValues) {
-        for (let time = 1; time <= lastDay; time++) {
-          measurements.add(phi(specimen(tray, pot, time, ph, false).height));
-          if (tray === 3) measurements.add(phi(specimen(tray, pot, time, ph, true).height));
-        }
-      }
-    }));
     const states = [
-      ...staticPairs, ...creditPairs, ...Object.values(copy), ...dayPairs, ...phPairs, ...samples,
+      ...staticPairs, ...creditPairs, ...Object.values(copy), ...phPairs, ...samples,
       ...spots.map((_, index) => spotText(index)),
-      ...[...measurements].map(heightText),
       ...trays.flatMap((_, index) => [trayTitle(index), trayName(index), plotName(index)]),
       ...Array.from({length: 4}, (_, index) => [countText(index + 1), potText(index + 1)]).flat(),
       ...nutrients.map(nutrient => nutrient.name), pair('Select a tray', '选择育苗盘')

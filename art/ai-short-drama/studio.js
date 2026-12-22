@@ -298,7 +298,9 @@
   const clock = $('#board-clock');
   const boardTool = $('#board-tool');
   const realTime = $('#real-time');
-  const clockLabels = Array.from({ length: 61 }, (_, s) => pair(`${s} / 60 seconds`, `第 ${s} 秒 / 共 60 秒`));
+  const clockLabels = Array.from({ length: 61 }, (_, s) => ({
+    en: `${s} / 60 seconds`, zh: `第 ${s} 秒 / 共 60 秒`
+  }));
   const copyShots = () => Object.fromEntries(Object.entries(beats).map(([id, beat]) => [id, { ...beat.options }]));
   let boardOptions = copyShots();
   let panel = 0;
@@ -686,7 +688,9 @@
     close: pair('A cropped drawing centered on Gertie at the water', '裁切后的原画突出水边的葛蒂')
   };
   const cropWidth = $('#crop-width');
-  const cropWords = Array.from({ length: 59 }, (_, i) => pair((42 + i) + ' percent', '百分之' + (42 + i)));
+  const cropWords = Array.from({ length: 59 }, (_, i) => ({
+    en: (42 + i) + ' percent', zh: '百分之' + (42 + i)
+  }));
   const cropPreset = () => cropWidth.value === '100' ? 'full' : cropWidth.value === '42' ? 'close' : 'between';
   const renderCrop = group($('#archive-choices'), cropLabels, cropPreset, choice => {
     cropWidth.value = choice === 'full' ? 100 : 42;

@@ -482,9 +482,9 @@
     const note = t(hasReading ? (residual === 0 ? words.exact : residual > 0 ? words.low : words.high) : words.blocked);
     if (get('point-note').textContent !== note) put('point-note', note);
     get('model-report').innerHTML = models.map((model, index) => `
-      <tr><th scope="row">${modelName(model)}</th><td>${meanMiss(index, 0, state.fit)}</td>
-      <td>${state.revealed ? meanMiss(index, state.fit + 1, lastRound) : '—'}</td>
-      <td>${format(predicted(index, lastRound))}</td></tr>`).join('');
+      <tr><th scope="row">${modelName(model)}</th><td data-read-live>${meanMiss(index, 0, state.fit)}</td>
+      <td data-read-live>${state.revealed ? meanMiss(index, state.fit + 1, lastRound) : '—'}</td>
+      <td data-read-live>${format(predicted(index, lastRound))}</td></tr>`).join('');
     get('observation-log').innerHTML = observations.map((reading, index) => `
       <tr><th scope="row">${index}</th><td>${seen(index) ? reading : '—'}</td>
       <td>${t(index <= state.fit ? words.fit : words.test)}</td></tr>`).join('');
@@ -810,16 +810,14 @@
         100, 200, 300, 400, 500, 600
       ].map(String).concat([-residualScale, -5, -.1, .1, 5, residualScale].map(signed));
       const mathText = [
-        ...all('.growth-section output, #chart-readout dd, .square-figure span, .number-sequence, #model-report td, #observation-log th, #observation-log td:nth-child(2), [data-round]')
-          .map(el => el.textContent),
-        ...models.map((model, index) => model.formula(state.values[index])),
+        ...all('.growth-section output, .square-figure span, .number-sequence, #model-report td, #observation-log th, #observation-log td:nth-child(2), [data-round]')
+          .filter(el => !el.closest('[data-read-live]')).map(el => el.textContent),
         ...observations.map(String),
         ...axes
       ].filter(value => value && value !== words.hidden.en && value !== words.hidden.zh);
       return spokenRows([
         ...staticText, ...sectionLabels, ...Object.values(words), ...modelText, ...tileText, ...laterText, ...descriptions, ...rounds,
         ...mathText.map(value => bilingual(value, value)),
-        bilingual(spokenReading('en'), spokenReading('zh')),
         bilingual('121 Unbiunium', '121 Unbiunium'),
         bilingual('CC BY-SA 4.0', 'CC BY-SA 4.0')
       ]).filter(([value]) => value);

@@ -413,6 +413,7 @@
     const tile = el('p', 'ip-metric');
     if (verdict !== undefined) tile.dataset.met = verdict;
     tile.append(show(el('span'), label), show(el('strong'), value));
+    if (label === labels.cost) tile.setAttribute('data-read-live', '');
     if (verdict !== undefined) tile.append(show(el('span'), verdict ? labels.met : labels.missed));
     return tile;
   }
@@ -637,7 +638,7 @@
   };
 
   function visibleCopy() {
-    return all('[data-localized]').filter(node => node.getClientRects().length).map(node => liveCopy.get(node)).filter(Boolean);
+    return all('[data-localized]').filter(node => !node.closest('[data-read-live]') && node.getClientRects().length).map(node => liveCopy.get(node)).filter(Boolean);
   }
 
   const sequence = {
@@ -731,7 +732,7 @@
     ...tilts.flatMap((n, i) => [degree(n), replayMessage(i, true), replayMessage(i, false)]),
     ...features.flatMap(key => parts[key].flatMap((_, before) => parts[key].flatMap((_, after) =>
       before === after ? [] : [revisionChange(key, before, after)]))),
-    ...[[0, 1, 2, 3].map(revisionCount), costs, fitResults].flatMap(values => values.flatMap(before => values.map(after => direction(before, after)))),
+    ...[[0, 1, 2, 3].map(revisionCount), fitResults].flatMap(values => values.flatMap(before => values.map(after => direction(before, after)))),
     ...[0, 1, 2].flatMap(changes => [revisionClaim(changes, true), revisionClaim(changes, false)])
   ];
   Lab.readAll(() => inventory([

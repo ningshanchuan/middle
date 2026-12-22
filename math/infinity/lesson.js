@@ -699,17 +699,18 @@
     for (const [id, selectors] of Object.entries(groups)) {
       const button = $(id);
       button.setAttribute('aria-pressed', 'false');
-      button.addEventListener('click', () => {
+      button.addEventListener('click', event => {
         const repeat = active?.button === button;
         unpress();
         Lab.stopSpeech();
         if (repeat) return;
-        const parts = selectors.flatMap(sel => $$(sel).filter(el => !el.closest('[hidden]')).map(el => {
+        const parts = selectors.flatMap(sel => $$(sel).filter(el => !el.closest('[hidden]') &&
+          (event.isTrusted || !el.closest('[data-read-live]'))).map(el => {
           const clean = el.cloneNode(true);
           $$('rt,rp,.py', clean).forEach(annotation => annotation.remove());
           return clean.textContent.trim();
         }));
-        if (id === '#diagonalListen') {
+        if (id === '#diagonalListen' && event.isTrusted) {
           const list = rows;
           parts.push(L(diagonalValue(list, diagonal.n).copy), ...list.map((_, i) => L(diagonalLine(i, list, i < diagonal.n))));
         }

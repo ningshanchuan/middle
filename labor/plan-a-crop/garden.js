@@ -216,7 +216,7 @@
   }
   function metric(label, value, limit) {
     return `<div class="crop-metric${limit === WATER && !value ? ' is-used' : ''}">
-      <strong data-crop-read>${value}${limit === undefined ? '' : `<span> / ${limit}</span>`}</strong>
+      <strong data-crop-read data-read-live>${value}${limit === undefined ? '' : `<span> / ${limit}</span>`}</strong>
       ${reading(label)}
     </div>`;
   }
@@ -403,14 +403,10 @@
     const progress = Object.values(crops).flatMap(({ turns }) =>
       Array.from({ length: turns }, (_, n) => localized(copy.progress, { n, total: turns })));
     const maxYield = Math.max(...Object.values(crops).map(crop => crop.yield));
-    const maxSeasonYield = beds.length * Math.max(...Object.values(crops).map(crop => Math.floor(weather.length / crop.turns) * crop.yield));
     const transfers = [
       ...Array.from({ length: CAPACITY + 1 }, (_, n) => localized(copy.delivered, { n })),
       ...Array.from({ length: beds.length * maxYield - CAPACITY + 1 }, (_, n) => localized(copy.unused, { n }))
     ];
-    const totals = [TARGET, WASTE_LIMIT, WATER].flatMap(limit =>
-      Array.from({ length: (limit === WATER ? WATER : maxSeasonYield) + 1 }, (_, n) => t(`${n} / ${limit}`, `${n} / ${limit}`)));
-    const quantities = Array.from({ length: Math.max(maxSeasonYield, WATER * weather.length) + 1 }, (_, n) => t(String(n), String(n)));
     const perBed = [
       ...[0, 1, 2].flatMap(n => [localized(copy.watered, { n }), localized(copy.allocation, { n })]),
       ...Array.from({ length: maxYield }, (_, i) => localized(copy.harvested, { n: i + 1 }))
@@ -424,7 +420,7 @@
       topic, crumbTitle, ...statics, ...descriptions, ...beds, ...soil,
       ...Object.values(crops).flatMap(({ name, season, timing, spacing }) => [name, season, timing, spacing]),
       ...Object.values(copy).filter(pair => !pair.en.includes('{')),
-      ...reportText, ...progress, ...transfers, ...totals, ...quantities, ...perBed, ...quizText, ...quizFeedback
+      ...reportText, ...progress, ...transfers, ...perBed, ...quizText, ...quizFeedback
     ]), ...(Lab.blockTexts?.() ?? [])]);
     if (window.Lab && Lab.collectAll && Lab.registerPool) Lab.registerPool(readingPairs([...quizText, ...quizFeedback]));
   }

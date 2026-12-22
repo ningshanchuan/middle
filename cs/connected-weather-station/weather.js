@@ -291,7 +291,7 @@
     $('tbody').innerHTML = run.times.map((hour, index) => `<tr><th scope="row">${hours[hour]}</th>${
       run.data.map(series => {
         const s = series[index];
-        return `<td>${s.flagged ? flaggedCell(shown(s)) : shown(s)}</td>`;
+        return `<td data-read-live>${s.flagged ? flaggedCell(shown(s)) : shown(s)}</td>`;
       }).join('')
     }</tr>`).join('');
     $('summary').innerHTML = performance(run);
@@ -453,7 +453,7 @@
     const samples = run.data[lead];
     const rows = samples.map(sample => {
       const value = sample.value === null && !quality ? '—' : shown(sample, context);
-      return `<tr><th scope="row">${hours[sample.hour]}</th><td>${quality && sample.flagged ? flaggedCell(value) : value}</td></tr>`;
+      return `<tr><th scope="row">${hours[sample.hour]}</th><td data-read-live>${quality && sample.flagged ? flaggedCell(value) : value}</td></tr>`;
     }).join('');
     const notes = [];
     if (samples.some(sample => sample.value === null)) notes.push(text.gaps);
@@ -594,18 +594,6 @@
           clips.push([name[lang] + ' · ' + site.name[lang],lang], [dashboardContext(i, key, lang),lang]);
         });
       }
-      for (const measure of Object.keys(model)) for (let hour = 0; hour < hours.length; hour++) {
-        for (const spike of [false,true]) {
-          const {value, flagged} = valueAt(key, measure, 0, hour, spike);
-          for (const withUnit of [true, false]) {
-            const reading = readout(value, measure, withUnit);
-            for (const lang of languages) {
-              clips.push([reading,lang]);
-              if (flagged) clips.push([`${reading} ${text.fault[lang]}`,lang]);
-            }
-          }
-        }
-      }
     }
     for (const [key, rows] of Object.entries(reference)) for (const row of rows) {
       const value = readout(row,key);
@@ -627,18 +615,6 @@
     }
     for (const node of buttons('.ws-step')) {
       for (const lang of languages) clips.push([node.textContent,lang]);
-    }
-    for (const key of Object.keys(model)) for (const site of Object.keys(sites)) for (const step of [1,2]) {
-      const times = schedule(step);
-      for (const excluded of [[],[6],[4,6]]) {
-        const usable = times.filter(i => !excluded.includes(i));
-        const gap = usable.reduce((sum, i) => sum + Math.abs(valueAt(site,key,0,i,false).value - reference[key][i]), 0) / usable.length;
-        for (const lang of languages) {
-          clips.push([averageGap(gap, 1, key, lang),lang], [runDescription(key, times.length, lang),lang]);
-          clips.push([flatten(reportCounts(times.length, times.length, usable.length, lang)),lang]);
-          if (excluded.length === 2) clips.push([flatten(reportCounts(usable.length, times.length, usable.length, lang)),lang]);
-        }
-      }
     }
     return [...new Map(clips.map(clip => [clip.join('\n'),clip])).values()];
   }

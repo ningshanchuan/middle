@@ -464,7 +464,8 @@
     trace = button.dataset.trace;
     renderBench();
   }));
-  $('#speak-bench').addEventListener('click', () => {
+  $('#speak-bench').addEventListener('click', event => {
+    if (!event.isTrusted) return;
     const goal = target();
     const salt = vessels.salt.delivered / 10;
     const water = vessels.water.delivered / 10;
@@ -554,7 +555,8 @@
     repair = 'none';
     renderErrors();
   });
-  $('#speak-errors').addEventListener('click', () => {
+  $('#speak-errors').addEventListener('click', event => {
+    if (!event.isTrusted) return;
     const lost = lostTrial();
     const extra = extraTrial();
     read(Lab.fmt(pair(

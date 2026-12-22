@@ -11,7 +11,7 @@
   const tr = words => Lab.L(words);
   const put = (id, words) => { $(id).textContent = tr(words); };
   const series = limit => Array.from({length: limit + 1}, (_, i) => i);
-  const table = (limit, en, zh) => series(limit).map(i => pair(en(i), zh(i)));
+  const table = (limit, en, zh) => series(limit).map(i => ({en: en(i), zh: zh(i)}));
   const coinCount = n => `${n} ${n === 1 ? 'coin' : 'coins'}`;
   const coins = table(30, coinCount, n => `${n} 枚硬币`);
   const tokens = table(4, n => `${n} ${n === 1 ? 'token' : 'tokens'}`, n => `${n} 枚筹码`);
@@ -231,13 +231,15 @@
       rows.push([sample.label, mean ? sample.mean : Math.round(100 * sample.rejected / sample.total),
         mean ? percentages[sample.mean] : fractions[sample.total][sample.rejected]]);
     }
-    $('chart-rows').replaceChildren(...rows.map(([label, value, caption]) => {
+    $('chart-rows').replaceChildren(...rows.map(([label, value, caption], index) => {
       const row = node('div', null, 'chart-row');
       const track = node('span', null, 'chart-track');
       track.setAttribute('aria-hidden', 'true');
       track.style.setProperty('--bar', `${value || 0}%`);
       track.append(node('i'));
-      row.append(node('span', label), track, node('strong', caption));
+      const reading = node('strong', caption);
+      if (index === 0) reading.setAttribute('data-read-live', '');
+      row.append(node('span', label), track, reading);
       return row;
     }));
   }
@@ -274,7 +276,11 @@
       renderTrust();
     }, 'primary']]);
     const messages = !result ? [] : amount ? [PARTNERS[partner].rule, keep[10 - amount + result.back], partnerKeep[3 * amount - result.back]] : [T.noBoat];
-    $('trust-feedback').replaceChildren(...messages.map(words => node('p', words)));
+    $('trust-feedback').replaceChildren(...messages.map((words, index) => {
+      const line = node('p', words);
+      if (index > 0) line.setAttribute('data-read-live', '');
+      return line;
+    }));
     $('trust-history').hidden = history.length === 0;
     $('trust-log').replaceChildren(...history.map(words => node('li', words)));
     progress();
@@ -517,7 +523,8 @@
       zh: el.dataset.zhHtml ? plain(el.dataset.zhHtml) : el.dataset.zh
     }));
     const rows = texts => texts.flatMap(({en, zh}) => [[en.trim(), 'en'], [zh.trim(), 'zh']]);
-    Lab.readAll(() => rows([...staticText, ...readings]));
+    const publishedValues = PUBLISHED.flatMap(({mean, total, rejected}) => [percentages[mean], fractions[total][rejected]]);
+    Lab.readAll(() => rows([...staticText, ...readings, ...publishedValues]));
     if (Lab.collectAll) {
       const ui = Lab.UI;
       const counters = QUIZ.map((_, i) => ({
@@ -536,9 +543,9 @@
     }
   }
 
-  function readStation(id) {
+  function readStation(id, readLive) {
     const selector = '.fair-scene p, .split-status, figcaption, .garden-row b, .garden-row output, .garden-score > *, .fair-controls h2, .fair-controls p, .fair-controls label, .fair-controls output';
-    const excerpts = [...$(id).querySelector('.fair-station').querySelectorAll(selector)].filter(el => !el.closest('[hidden]')).map(el => {
+    const excerpts = [...$(id).querySelector('.fair-station').querySelectorAll(selector)].filter(el => !el.closest('[hidden]') && (readLive || !el.closest('[data-read-live]'))).map(el => {
       const copy = el.cloneNode(true);
       copy.querySelectorAll('rt, rp, [aria-hidden="true"]').forEach(item => item.remove());
       return copy.textContent.trim();
@@ -600,7 +607,7 @@
       renderProject();
     };
     document.querySelectorAll('[data-listen]').forEach(button => {
-      button.onclick = () => readStation(button.dataset.listen);
+      button.onclick = event => readStation(button.dataset.listen, event.isTrusted);
     });
     $('split-reset').onclick = () => { split = freshSplit(); renderSplit(); };
     $('trust-reset').onclick = () => {

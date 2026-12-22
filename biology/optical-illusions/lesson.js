@@ -225,6 +225,7 @@
     $('#line-history-empty').hidden = lineHistory.length > 0;
     $('#line-history').replaceChildren(...lineHistory.map(value => {
       const item = document.createElement('li');
+      item.dataset.readLive = '';
       item.textContent = L(lineLog(value));
       return item;
     }));

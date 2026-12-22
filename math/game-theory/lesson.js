@@ -434,7 +434,7 @@
       box.innerHTML = `${icon(rpsIcons[move])}<span>${L(remember(throws[move]))}</span>`;
       if (animate) box.dataset.animate = 'true';
     });
-    $('#rps-score').innerHTML = rps.wins.map((n, i) => `<p aria-label="${L(rpsScore(n, i))}">${L(rpsScores[i])}<b>${n}</b></p>`).join('');
+    $('#rps-score').innerHTML = rps.wins.map((n, i) => `<p data-read-live aria-label="${L(rpsScore(n, i))}">${L(rpsScores[i])}<b>${n}</b></p>`).join('');
     put('rps-result', rps.last ? reportDuel(rps.last, end) : rpsStart);
     put('rps-caption', rps.last ? rpsPlaying : rpsPreview);
   }
@@ -476,8 +476,8 @@
     $('#mix-result').hidden = !sample;
     if (sample) {
       const { draws, outcomes, robot } = sample;
-      $('#mix-tally').innerHTML = draws.map((n, i) => `<p>${L(sampleLabels(n, i))}</p>`).join('');
-      $('#mix-outcome').innerHTML = `<p>${L(sampleCounter(robot))}</p>${outcomes.map((n, i) => `<p>${L(counterSummary(n, i))}</p>`).join('')}`;
+      $('#mix-tally').innerHTML = draws.map((n, i) => `<p data-read-live>${L(sampleLabels(n, i))}</p>`).join('');
+      $('#mix-outcome').innerHTML = `<p>${L(sampleCounter(robot))}</p>${outcomes.map((n, i) => `<p data-read-live>${L(counterSummary(n, i))}</p>`).join('')}`;
     }
   }
   rpsRange.oninput = () => { rps.sample = null; renderMix(); };

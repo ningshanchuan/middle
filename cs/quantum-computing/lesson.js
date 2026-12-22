@@ -72,7 +72,7 @@
         const row = document.createElement('div');
         row.className = 'q-bin';
         row.setAttribute('role', 'img');
-        row.innerHTML = '<span class="q-bin-label"></span><span class="q-bin-track"><i class="q-bin-bar"></i></span><b class="q-bin-count"></b>';
+        row.innerHTML = '<span class="q-bin-label"></span><span class="q-bin-track"><i class="q-bin-bar"></i></span><b class="q-bin-count" data-read-live></b>';
         return row;
       }));
     }
@@ -995,11 +995,7 @@
     Lab.speechNorm(copy[lang].replace(/★/g, ' ')), lang
   ]));
   const numberLabels = [
-    ...repeat(65, i => i), ...repeat(8, i => binary(i, 3)), ...repeat(4, i => binary(i, 2)),
-    ...repeat(73, i => `${(i - 36) * 5}°`),
-    ...repeat(37, i => percentage(Math.cos(i * Math.PI / 72) ** 2)),
-    ...repeat(33, i => percentage(i / 32)),
-    ...repeat(11, i => `${+(100 * (i / 20) ** 2 * (3 - 2 * i / 20)).toFixed(1)}%`),
+    ...repeat(8, i => binary(i, 3)), ...repeat(4, i => binary(i, 2)),
     '1,024', '2,048'
   ].map(value => t(String(value), String(value)));
   const navigationCopy = $$('[data-nav]').map(section => t(section.dataset.nav, section.dataset.navZh));
@@ -1013,7 +1009,7 @@
   ]));
   Lab.readAll(() => [
     ...['.q-hero', 'main'].flatMap(selector => Lab.blockTexts?.($(selector)) || []),
-    ...$$('.q-bin-count, #noise-clock, #globe-count, #quantum-quiz .qtext [data-noread]')
+    ...$$('#quantum-quiz .qtext [data-noread]')
       .map(node => [Lab.speechNorm(node.textContent), Lab.lang])
   ]);
   if (Lab.collectAll) {
@@ -1022,8 +1018,7 @@
     const quizScores = repeat(quiz.length + 1, score => t(
       `🎉 Finished! You got ${score} of ${quiz.length} right.`, `🎉 完成！你答对了 ${score} / ${quiz.length} 题。`));
     const quietMoves = ['both', 'vote', 'single', 'lost'].map(key => joinCopy(noiseCopy.held, noiseCopy[key]));
-    const counts = repeat(65, i => t(`${common.shots.en} · ${i}`, `${common.shots.zh} · ${i}`));
-    Lab.registerPool(asRows([...pairPool, ...noisePool, ...quietMoves, ...counts, ...quizPool, ...quizProgress, ...quizScores]));
+    Lab.registerPool(asRows([...pairPool, ...noisePool, ...quietMoves, ...quizPool, ...quizProgress, ...quizScores]));
   }
 
   Lab.ready(() => {

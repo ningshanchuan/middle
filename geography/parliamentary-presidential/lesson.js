@@ -633,8 +633,6 @@
         ...Array.from({ length: seatTotal + 1 }, (_, n) => seatCountText(n)),
         ...Array.from({ length: 4 }, (_, n) => confidenceTally(5 + n)),
         ...Array.from({ length: majority }, (_, i) => seatsNeededText(i + 1)),
-        ...Array.from({ length: voteTotal + 1 }, (_, n) => voteText(n)),
-        ...Array.from({ length: voteTotal + 1 }, (_, n) => pair(String(n), String(n))),
         Lab.UI.nextQ, Lab.UI.again, Lab.UI.right,
         ...quiz.map((_, i) => pair(`Question ${i + 1} of ${quiz.length}`, `第 ${i + 1} 题 / 共 ${quiz.length} 题`)),
         ...Array.from({ length: quiz.length + 1 }, (_, n) => pair(

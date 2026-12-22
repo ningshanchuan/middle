@@ -788,7 +788,6 @@
   const speech = [
     ...Object.values(words), ...Object.values(bodyParts), ...targets.flatMap(({name, prompt}) => [name, prompt]),
     ...targets.map((_, i) => poseCount(i)),
-    ...Array.from({length: 101}, (_, i) => progressLabel(i / 10)),
     ...Object.entries(bodyParts).filter(([key]) => key !== '0').flatMap(([, part]) => Object.values(directions).map(hint => hint(part))),
   ].flatMap(text => [[text.en, 'en'], [text.zh, 'zh']]);
   Lab.readAll(() => speech);

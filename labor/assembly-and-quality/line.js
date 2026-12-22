@@ -258,7 +258,7 @@
     return `<article class="assembly-record">
       <h4>${L(title)}</h4>
       <p class="assembly-batch-settings">${fill(batch.guided ? text.guided : text.unguided, { a: batch.assembly, i: batch.inspection })}</p>
-      <dl class="assembly-metrics">${metrics.map(([label, value]) => `<div><dt>${L(label)}</dt><dd>${value}</dd></div>`).join('')}</dl>
+      <dl class="assembly-metrics">${metrics.map(([label, value]) => `<div><dt>${L(label)}</dt><dd data-read-live>${value}</dd></div>`).join('')}</dl>
     </article>`;
   }
 
@@ -363,11 +363,9 @@
   const denominator = counts.slice(1);
   const dynamicSpeech = [
     ...Object.values(text).filter(item => !item.en.includes('{')),
-    ...variants(text.piece, denominator.flatMap(t => counts.slice(1, t + 1).map(n => ({ n, t })))),
     ...variants(text.width, [...new Set(kits.flatMap(kit => [kit.width, kit.guidedWidth]))].map(n => ({ n }))),
     ...variants(text.finishTime, [...new Set(comparisons.map(({ a, i }) => a + i))].map(n => ({ n }))),
     ...variants(text.guided, comparisons), ...variants(text.unguided, comparisons),
-    ...variants(text.percent, denominator.flatMap(t => counts.slice(0, t + 1).map(n => ({ n: Math.round(n / t * 100) })))),
     ...[...counts, 15, 30, 45, 60].map(n => pair(String(n), String(n)))
   ];
   const quizSpeech = [

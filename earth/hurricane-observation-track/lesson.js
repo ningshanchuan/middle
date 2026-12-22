@@ -486,7 +486,7 @@
   const stateText = [
     ...Object.values(words),
     ...surfaces.flatMap(({position, note}) => [position, note]),
-    ...track.flatMap(row => [dateText(row), unitText(row.wind), row.place, summaryText(row), category(row.wind)]),
+    ...track.flatMap(row => [dateText(row), unitText(row.wind), row.place, category(row.wind)]),
     ...[0, 1, 2].map(pinCountText),
     unitText(115), curriculum
   ];

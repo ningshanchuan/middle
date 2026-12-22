@@ -224,6 +224,7 @@
     const wrapper = node('label', 'ce-field');
     wrapper.htmlFor = id;
     const output = node('output');
+    output.dataset.readLive = '';
     output.htmlFor = id;
     output.id = id + '-out';
     output.textContent = value + '%';

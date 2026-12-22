@@ -138,7 +138,7 @@
         node.textContent = next;
         node.dataset.rendered = next;
       }
-      if (phrase) translated.set(id, phrase);
+      if (phrase && !node.closest('[data-read-live]')) translated.set(id, phrase);
       else translated.delete(id);
     };
     const cash = amount => `¥${Math.abs(amount).toLocaleString('en-US')}`;
@@ -212,6 +212,7 @@
     function renderPlan() {
       const full = log.length === length;
       const period = preview.period;
+      el('shop-day').toggleAttribute('data-read-live', !full);
       rendered('shop-day',full ? copy.complete : value(copy.nextDay,preview));
       const dayWeather = weather[period.weather];
       const bulletin = period.rival ? pair(`${dayWeather.news.en} ${copy.rival.en}`,`${dayWeather.news.zh}${copy.rival.zh}`) : dayWeather.news;
@@ -239,6 +240,7 @@
     function renderReceipt() {
       const actual = selected !== null;
       const data = actual ? log[selected] : preview;
+      el('till-title').toggleAttribute('data-read-live', actual);
       rendered('till-title',actual ? value(copy.receipt,data) : forecastTitle());
       const context = value(copy.receiptContext,{ site: sites[data.plan.location].name, weather: weather[data.period.weather].name,
         price: cash(data.plan.price), batch: data.plan.batch });
@@ -451,7 +453,8 @@
       selected = selected === null ? log.length-1 : null;
       renderReceipt();
     });
-    el('listen-receipt').addEventListener('click',() => {
+    el('listen-receipt').addEventListener('click', event => {
+      if (!event.isTrusted) return;
       const row = selected === null ? preview : log[selected];
       const title = selected === null ? forecastTitle() : value(copy.receipt,row);
       const lang = Lab.lang;
@@ -523,13 +526,8 @@
     });
     const known = [...staticCopy,...finiteCopy,...bulletins,...photos.map(({img,en}) => pair(en,img.dataset.altZh)),
       ...Object.values(sites).map(site => site.name),...Object.values(weather).map(day => day.name),
-      ...['1','2','3','¥264','¥240','¥24'].map(text => pair(text,text)),
-      ...Array.from({length:19},(_,n) => value(copy.lateResult,afternoon(n))),
-      ...Array.from({length},(_,i) => [value(copy.day,{ day:i+1 }), value(copy.nextDay,{day:i+1}), value(copy.receipt,{day:i+1}), value(copy.repeat,{day:i+1})]).flat()];
-    Lab.readAll(() => bilingual([...known,...translated.values(),...Array.from(graphTicks,count),
-      ...receiptUnits(preview,forecastTitle()),...log.flatMap(row => [
-        value(copy.entry,{ day:row.day,...saleStatus(row.profit) }), ...receiptUnits(row,value(copy.receipt,row))
-      ])]));
+      ...['1','2','3','¥264','¥240','¥24'].map(text => pair(text,text))];
+    Lab.readAll(() => bilingual([...known, ...translated.values(), ...Array.from(graphTicks, count)]));
     if (window.Lab && Lab.collectAll && Lab.registerPool) {
       const quizCopy = quiz.flatMap(item => [item.q,...item.options,item.explain,
         pair(Lab.UI.wrong.en+item.options[item.answer].en,Lab.UI.wrong.zh+item.options[item.answer].zh)]);

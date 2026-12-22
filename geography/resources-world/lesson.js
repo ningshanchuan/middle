@@ -387,7 +387,11 @@
     const name = document.createElement('th');
     name.scope = 'row';
     row.append(name);
-    return [name,...Object.keys(regions).map(()=>row.insertCell())];
+    return [name,...Object.keys(regions).map(() => {
+      const cell = row.insertCell();
+      cell.setAttribute('data-read-live', '');
+      return cell;
+    })];
   });
   for (const region of Object.keys(regions)) {
     const row = document.createElement('div');
@@ -464,6 +468,7 @@
     const node = document.createElement('div');
     const name = document.createElement('dt');
     const value = document.createElement('dd');
+    value.setAttribute('data-read-live', '');
     node.append(name,value);
     $('waterTotals').append(node);
   }

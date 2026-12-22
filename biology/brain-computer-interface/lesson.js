@@ -568,7 +568,7 @@
   Lab.readAll(() => pairs([
     ...staticCopy.values(), ...navCopy, ...quizStatus, voiceLabel, referencesLabel,
     Lab.UI.home, Lab.UI.theme, ...collectCopy([
-      listenCopy, spikeCounts, decoderCopy, fireflyScores, testScores, directions, sampleLabels, sensorCopy, storyCopy, forumCases
+      listenCopy, decoderCopy, fireflyScores, testScores, directions, sampleLabels, sensorCopy, storyCopy, forumCases
     ])
   ]));
   if (Lab.collectAll) {
@@ -588,7 +588,7 @@
       ...$$('.opt, .feedback, .explain, .qnext', host).filter(element => element.getClientRects().length).map(element => spokenText(element))
     ].filter(Boolean);
   }
-  $$('[data-read-section]').forEach(button => button.onclick = () => {
+  $$('[data-read-section]').forEach(button => button.onclick = event => {
     const section = document.getElementById(button.dataset.readSection);
     if (activeReader === button && Lab.speaking()) {
       activeReader = null;
@@ -598,6 +598,7 @@
     const entries = new Map([...staticCopy, ...visibleCopy]);
     const lines = $$('*', section)
       .filter(element => entries.has(element) && element !== button && element.getClientRects().length &&
+        (event.isTrusted || !element.closest('[data-read-live]')) &&
         !element.closest('details:not([open]) > :not(summary)'))
       .map(element => L(entries.get(element)));
     if (section.id === 'check') lines.push(...quizLines());

@@ -76,11 +76,6 @@
       round.confirmed = pair(`${name.en} is confirmed at ${times[current]} minutes.`, `确认到${name.zh}最少要 ${times[current]} 分钟。`);
       round.changes = updates.length ? pair(`New times (minutes) · ${en}`, `更新用时（分钟）· ${zh}`)
         : pair('No shorter times from here.', '从这一站出发，没有找到更省时的走法。');
-      round.times.forEach((time, i) => {
-        if (!Number.isFinite(time)) return;
-        const label = `${time}${round.fixed.has(i) ? ' ✓' : ''}`;
-        pair(label, label);
-      });
     }
     tracks.forEach(({ minutes }) => pair(String(minutes), String(minutes)));
     return { tracks, rounds, route, path, end, itinerary, segments, result };

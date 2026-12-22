@@ -198,6 +198,7 @@
 
     function change(text, { index = -1, top = 'blank', highlight = false } = {}) {
       messageText = () => index < 0 ? format(text) : cellLabel(text, index, top);
+      status.toggleAttribute('data-read-live', index >= 0);
       flagged = highlight ? index : -1;
       render();
     }
@@ -261,7 +262,9 @@
       setCursor(index, true);
     });
     $('#weave-print').addEventListener('click', () => window.print());
-    $('#weave-speak').addEventListener('click', () => Lab.speak(messageText()));
+    $('#weave-speak').addEventListener('click', event => {
+      if (event.isTrusted || !status.hasAttribute('data-read-live')) Lab.speak(messageText());
+    });
 
     Lab.quiz(quiz, questions, { count: questions.length, pool: questions });
     $('.qtext', quiz).tabIndex = -1;
@@ -319,15 +322,10 @@
       return ['en', 'zh'].flatMap(lang => {
         const simple = [copy.ready, copy.switched, copy.clear, copy.alreadyClear, copy.sample, copy.undo, copy.match, footerPair];
         const text = simple.map(item => item[lang]);
-        for (let count = 0; count <= total; count++) text.push(format(copy.progress, { count }, lang));
-        for (const [top, label] of Object.entries(states)) {
-          text.push(label[lang]);
-          for (const index of indexes) text.push(cellLabel(copy.location, index, top, lang));
-        }
+        for (const label of Object.values(states)) text.push(label[lang]);
         for (const draft of Object.values(drafts)) {
           text.push(draft.name[lang], draft.rule[lang]);
           for (let row = 0; row < width; row++) text.push(rowLabel(draft.guide, row, lang));
-          for (const index of indexes) text.push(cellLabel(copy.issue, index, draft.guide[index], lang));
         }
         return [...new Set(text)].map(line => [line, lang]);
       });

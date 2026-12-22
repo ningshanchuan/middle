@@ -129,12 +129,6 @@
     ...Object.values(notes), photoAlt, ...speeds, ...streamNotes, ...Object.values(streamControls),
     ...original.flatMap((_, i) => Object.keys(surfaces).flatMap(type => [blockName(i, type), blockNote(i, type)])),
     ...Object.keys(surfaces).map(brushNote), copyNote, presetNote, footerStandard,
-    ...Array.from({ length: duration + 1 }, (_, i) => minutes(i)),
-    ...Array.from({ length: duration + 1 }, (_, i) => peakAt(i)),
-    ...Array.from({ length: 7 }, (_, i) => mm(12 + i * 6)),
-    ...Array.from({ length: 7 }, (_, i) => cubic((12 + i * 6) * blockArea * original.length / 1000)),
-    ...Array.from({ length: 17 }, (_, i) => cubic(i)),
-    ...Array.from({ length: duration + 1 }, (_, i) => pair(String(i), String(i))),
     pair('A', 'A'), pair('B', 'B'),
     Lab.UI.right, Lab.UI.nextQ, Lab.UI.again,
     ...quiz.map(q => pair(Lab.UI.wrong.en + q.options[q.answer].en, Lab.UI.wrong.zh + q.options[q.answer].zh)),
@@ -242,11 +236,6 @@
       });
       return items;
     }
-    Lab.readAll(() => clipRows([
-      ...resultSpeech(), ...[baseline, redesign].flatMap(run => [rate(run.peak), rate(run.flow[Math.floor(time)])]),
-      ...budget.flat().map(cell => pair(cell.textContent, cell.textContent))
-    ]));
-
     function drawMaps() {
       drawA(original, baseline, time, phase, null, depth);
       drawB(blocks, redesign, time, phase, selected, depth);

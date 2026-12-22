@@ -466,8 +466,6 @@
     ...Object.values(ui).flat(),
     ...Object.values(branchWords),
     comparison,
-    ...[110, 120, 130, 140, 150, 160, 170, 180, 190, 200].map(zoom => w(`${zoom}%`, `${zoom}%`)),
-    ...Array.from({ length: 101 }, (_, i) => w(`${i}%`, `${i}%`)),
     ...Object.values(specimens).flatMap(s => [
       s.name, s.group, s.alt, s.text, s.evidence, s.conclusion, s.photo.credit,
       ...s.labels.flatMap((label, i) => [label, w(`${i + 1} ${label.en}`, `${i + 1}${label.zh}`)])

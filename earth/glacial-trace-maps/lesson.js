@@ -502,8 +502,6 @@
   if (Lab.collectAll) Lab.registerPool(pairs(quizStatus));
   Lab.readAll?.(() => pairs([
     ...Object.values(copy), ...[...staticText, ...navigationText].map(readoutPair), headlinePair,
-    ...localText.map(([, , pair]) => pair),
-    ...Array.from({length: 36}, (_, i) => degrees(i * 5)),
-    ...Array.from({length: 101}, (_, i) => percent(i))
+    ...localText.map(([, , pair]) => pair)
   ]));
 })();

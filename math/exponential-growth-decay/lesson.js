@@ -636,48 +636,14 @@
 
     const languages = ['en', 'zh'];
     const readPairs = pairs => pairs.flatMap(item => languages.map(lang => [item[lang], lang]));
-    function raceClips(run, n, lang) {
-      const row = run.rows[n];
-      return [
-        fmt(text.time, { n, limit: run.n }, lang), fmt(text.row, { n }, lang),
-        number(row.fixed), number(row.percent), row.change === null ? '' : signed(row.change),
-        run.a, signed(run.pct) + '%', run.n, n, '× ' + run.b.toFixed(2),
-        graphText(n, run, lang), stepNarration(n, run, lang), stepMessage(n, run, lang),
-        leadMessage(n, run, lang), leadDetail(n, run, lang), equation(n, run)
-      ];
-    }
-    function modelClips(run, lang) {
-      const { unit, top } = graphBounds(600, run);
-      const ticks = Array.from({ length: Math.round(top / unit) + 1 }, (_, i) => number(i * unit));
-      return [
-        ...ticks, factorRule(run, lang),
-        fmt(text.percent, { rate: signed(run.pct) }, lang),
-        fmt(text.scale, { unit: run.scale }, lang),
-        ...run.rows.flatMap((_, n) => raceClips(run, n, lang))
-      ];
-    }
     Lab.readAll(() => {
-      // Add controls, closed disclosures and live values to the shared block reader.
+      // Add fixed controls and closed disclosures to the shared block reader.
       const labels = Lab.$$('.percent-hero [data-zh], main [data-zh], .lab-nav [data-zh]').map(el =>
         pair(el.dataset.en || el.textContent, el.dataset.zh)
       );
       const fixedLabels = [text.play, text.pause, text.replay, text.steady, text.graphControl, text.libbyAlt, text.treeAlt,
         text.showTable, text.hideTable, text.showQuiz, text.hideQuiz, text.generalEquation, voiceLabel, Lab.UI.theme];
-      const clips = languages.flatMap(lang => {
-        const presets = [20, -20].map(pct => buildModel(100, pct, 10));
-        const lines = [model, ...presets].flatMap(run => modelClips(run, lang));
-        for (let pct = +rate.min; pct <= +rate.max; pct += +rate.step) {
-          lines.push(fmt(text.percent, { rate: signed(pct) }, lang),
-            factorRule({ pct, b: (100 + pct) / 100 }, lang));
-        }
-        for (let quarters = 0; quarters <= 24; quarters++) {
-          const n = quarters / 4;
-          lines.push(n, number(100 / 2 ** n) + '%', carbonSummary(n, lang), carbonYears(n, lang),
-            carbonSummary(n, lang) + ' ' + carbonYears(n, lang));
-        }
-        return Array.from(new Set(lines.map(String)), clip => [clip, lang]);
-      });
-      return [...readPairs([...labels, ...fixedLabels]), ...clips];
+      return readPairs([...labels, ...fixedLabels]);
     });
     if (Lab.collectAll) {
       const ui = Lab.UI;

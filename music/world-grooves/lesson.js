@@ -955,25 +955,19 @@
     staticLabels.push(t('World Grooves', '环球节奏之旅'));
     const safety = Array.from(document.querySelectorAll('.wg-note > [data-zh]'), el => t(el.dataset.en, el.dataset.zh));
     staticLabels.push(join(...safety));
-    const sizes = [8, 12, 16];
-    const numbers = sizes.flatMap(steps => Array.from({length: steps + 1}, (_, hits) =>
-      fill(hits === 1 ? copy.singleCount : copy.count, {steps, hits})));
     const spots = Array.from({length: 16}, (_, i) => fill(copy.spot, {n: i + 1}));
     const hitCounts = Array.from({length: 16}, (_, i) => hitLabel(i + 1));
-    const gaps = sizes.flatMap(steps => Array.from({length: steps}, (_, i) =>
-      join(spreadGapLabel(steps, i + 1), copy.euclid)));
     const labelsWithMix = wgStops.flatMap(stop => stop.layers.flatMap(([name]) => [
       fill(copy.mutedLane, {name}), fill(copy.unmutedLane, {name}), fill(copy.soloLane, {name})
     ]));
-    const rates = new Set([...Array.from({length: 39}, (_, i) => 56 + i * 2), ...wgStops.map(stop => stop.bpm)]);
-    const tempos = Array.from(rates, n => fill(copy.tempo, {n}));
+    const tempos = [...new Set(wgStops.map(stop => stop.bpm))].map(n => fill(copy.tempo, {n}));
     const quizUI = [Lab.UI.right, Lab.UI.nextQ, Lab.UI.again, ...wgQuestions.map(q => {
       const answer = q.options[q.answer];
       return t(Lab.UI.wrong.en + answer.en, Lab.UI.wrong.zh + answer.zh);
     }), ...Array.from({length: wgQuestions.length + 1}, (_, n) =>
       fill(Lab.UI.done, {s: n, t: wgQuestions.length})),
     ...Array.from({length: wgQuestions.length}, (_, i) => fill(Lab.UI.q, {n: i + 1, t: wgQuestions.length}))];
-    const labels = [...staticLabels, ...allLabels, ...numbers, ...spots, ...hitCounts, ...gaps,
+    const labels = [...staticLabels, ...allLabels, ...spots, ...hitCounts,
       ...labelsWithMix, ...tempos, ...quizUI, ...equations];
     return both(labels.filter(label => label.en && label.zh && !label.en.includes('{')));
   });

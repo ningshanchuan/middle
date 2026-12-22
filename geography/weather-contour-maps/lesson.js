@@ -269,8 +269,6 @@
   ];
   Lab.readAll(() => [
     ...rows([...staticText, ...navigationText, imageAlt, photoAlt, unitLabel, gaugeGroup, textbook, voice, Lab.UI.theme]),
-    ...[...new Set(pins.flatMap(pin => [pin.low + ' °C', (pin.low + 8) + ' °C',
-      ...Array.from({ length: 101 }, (_, i) => temperatureAt(pin, i))]))].flatMap(value => [[value, 'en'], [value, 'zh']]),
     ...['en', 'zh'].flatMap(lang => [
       ...gauges.flatMap((gauge, index) => [[gaugeName(gauge, index, lang), lang], [String.fromCharCode(65 + index), lang]]),
       ...Object.keys(units).flatMap(currentUnit => [

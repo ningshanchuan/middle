@@ -691,7 +691,7 @@
     });
     const readRows = values => values.flatMap(value => [[value.en,'en'],[value.zh,'zh']]);
     const panelText = [
-      pause,resume,showPlatform,hidePlatform,textbook,...angles,...progress,...Object.values(mapCopy),...yearText,...yearNotes,...clues,...Object.values(claimCopy),
+      pause,resume,showPlatform,hidePlatform,textbook,...progress,...Object.values(mapCopy),...yearText,...yearNotes,...clues,...Object.values(claimCopy),
       ...sheets.flatMap(({name,record,hint}) => [name,record,hint]),
       ...claims.flatMap(({tab,claim,links,combined,limit}) => [tab,claim,...links,combined,limit])
     ];

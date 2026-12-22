@@ -27,10 +27,10 @@
   const gainLabel = copy('Net benefit', '净收益');
   const winnerLabel = copy('Winner', '赢家');
   const roundLabel = copy('Round', '轮次');
-  const token = n => ({ en:n + (Math.abs(n) === 1 ? ' token' : ' tokens'), zh:n + ' 枚代币' });
+  const token = n => ({ en:n + (Math.abs(n) === 1 ? ' token' : ' tokens'), zh:n + ' 枚代币', live:true });
   const votes = n => ({ en:n + (n === 1 ? ' vote' : ' votes'), zh:n + ' 票' });
   const candies = n => ({ en:n + ' candies', zh:n + ' 颗糖' });
-  const metric = (label, pair) => '<p><strong>' + t(label) + '</strong> · ' + t(pair) + '</p>';
+  const metric = (label, pair) => (pair.live ? '<p data-read-live>' : '<p>') + '<strong>' + t(label) + '</strong> · ' + t(pair) + '</p>';
   const action = (id, pair, { primary = false, pressed } = {}) =>
     '<button type="button" class="btn ' + (primary ? '' : 'ghost') + '" data-action="' + id + '"' +
       (pressed == null ? '' : ' aria-pressed="' + pressed + '"') + '>' + t(pair) + '</button>';
@@ -681,10 +681,7 @@
   copy('Play again ↺', '再来一轮 ↺');
   const quizBank = quiz.flatMap(q => [q.q, ...q.options, q.explain, quizCorrect, join(quizWrong, q.options[q.answer], '')]);
   const labelsAndValues = (labels, values) => labels.flatMap(label => values.map(value => join(label, value)));
-  const auctionValues = numbers(0, 11).map(n => token(n * 2));
   const auctionNames = labelsAndValues([winnerLabel, aText.lead], people);
-  const auctionLedger = labelsAndValues([valueLabel, paidLabel, aText.bidAt, aText.buyAt, ...people], auctionValues);
-  const auctionGains = labelsAndValues([gainLabel], numbers(-5, 8).map(n => token(n * 2)));
   const electionTally = comparisons.flatMap(({ rounds }) => rounds.flatMap(({ totals }) =>
     totals.map((n, i) => join(destinations[i].title, votes(n), ' '))));
   const electionWinners = labelsAndValues([winnerLabel], destinations.map(dest => dest.title));
@@ -694,15 +691,10 @@
     const [a, b] = majority.map(groupName);
     return join(cycleText.majority, { en:a.en + ' and ' + b.en, zh:a.zh + '和' + b.zh });
   });
-  const truthValues = labelsAndValues([truthText.tested, truthText.honest], numbers(-8, 8).map(signedTokens));
   const counts = numbers(0, 15).map(votes);
-  const prices = numbers(-12, 72).map(token);
   const currentMetrics = [
-    ...counts, ...prices, ...numbers(1, 3).map(roundName), ...numbers(1, 12).map(rivalName), ...duelTitles,
-    ...numbers(0, 2).map(groupName), candies(candyCount), ...auctionNames, ...auctionLedger, ...auctionGains, ...truthValues,
-    ...labelsAndValues([paidLabel], numbers(0, 20).map(token)),
-    ...labelsAndValues([jarText.high], numbers(42, 72).map(token)),
-    ...labelsAndValues([jarText.gain, jarText.loss], numbers(1, 24).map(token)),
+    ...counts, ...numbers(1, 3).map(roundName), ...numbers(1, 12).map(rivalName), ...duelTitles,
+    ...numbers(0, 2).map(groupName), candies(candyCount), ...auctionNames,
     ...electionTally, ...electionWinners, ...spokenRankings, ...matchGroups,
     ...cycleGroups.flatMap((ranking, i) => [join(groupName(i), votes(5)),
       ranking.map(id => destinations[id].title).reduce((a, b) => join(a, b, ' → '))]),

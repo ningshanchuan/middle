@@ -157,7 +157,7 @@
     const original = row.insertCell();
     original.textContent = duration(start).en;
     original.dataset.zh = duration(start).zh;
-    row.insertCell();
+    row.insertCell().setAttribute('data-read-live', '');
     if (!fixed) {
       for (const select of [from, to]) {
         const option = new Option(label.en, id);
@@ -322,9 +322,10 @@
     return [counter, prompt, ...$$('.opt', quizHost), feedback, explanation, next].filter(el => el && el.style.display !== 'none')
       .map(plain).filter(Boolean).map(value => [value, Lab.lang]);
   }
-  function planReadRows() {
+  function planReadRows(includeLive = true) {
     return [moveResult, ...$$('#eye-plan-rows th, #eye-plan-rows td:last-child'), $('.eye-time dt'), $('#eye-bedtime'),
-      ...$$('#eye-goals li'), $('#eye-deadline-note'), $('#eye-habit-result')].map(el => [plain(el), Lab.lang]);
+      ...$$('#eye-goals li'), $('#eye-deadline-note'), $('#eye-habit-result')]
+      .filter(el => includeLive || !el.closest('[data-read-live]')).map(el => [plain(el), Lab.lang]);
   }
   function deskReadRows() {
     return [...$$('.eye-desk-option button, .eye-desk-option p'), deskStatus].map(el => [plain(el), Lab.lang]);
@@ -411,7 +412,7 @@
       sources.open = true;
       try {
         return [...Lab.blockTexts($('.eye-hero')), ...Lab.blockTexts($('#lesson-main')),
-          ...planReadRows(), ...deskReadRows(), ...quizReadRows()];
+          ...planReadRows(false), ...deskReadRows(), ...quizReadRows()];
       } finally {
         sources.open = wasOpen;
       }
@@ -421,8 +422,6 @@
       ...Object.values(messages), ...Object.values(checks), ...habits.flat(), ...deskProgress,
       ...Object.values(transfers).flatMap(Object.values),
       ...desk.flatMap(({ label, on, off }) => [label, on, off]),
-      ...Array.from({ length: 29 }, (_, blocks) => duration(blocks)),
-      ...Array.from({ length: 29 }, (_, blocks) => sleepStart(blocks)),
       voiceLabel, Lab.UI.theme, ...quizTranslations
     ]).concat([['EN', 'en'], ['中文', 'zh'], ['拼', 'zh']]));
     if (Lab.collectAll && Lab.registerPool) Lab.registerPool(rows(quizTranslations));

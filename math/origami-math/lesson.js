@@ -30,6 +30,11 @@
   const localized = (id, pair) => {
     const node = $(id);
     const content = pair ? L(pair) : '';
+    if (node.matches('output[data-read-live]')) {
+      node.lang = Lab.lang;
+      const paragraph = JSON.stringify(content ? [content] : []);
+      if (node.dataset.readPara !== paragraph) node.dataset.readPara = paragraph;
+    }
     if (node.dataset.origamiText !== content) {
       node.textContent = content;
       node.dataset.origamiText = content;

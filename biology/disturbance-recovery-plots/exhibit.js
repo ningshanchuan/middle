@@ -332,7 +332,7 @@
 
   function renderPins() {
     const pinned = [...state.pins].sort((a, b) => a - b);
-    const rows = pinned.map(year => `<tr><th scope="row">${year}</th><td>${modelA.cover[year]}%</td><td>${modelB.cover[year]}%</td></tr>`);
+    const rows = pinned.map(year => `<tr><th scope="row">${year}</th><td data-read-live>${modelA.cover[year]}%</td><td data-read-live>${modelB.cover[year]}%</td></tr>`);
     el('pins-table').innerHTML = rows.join('') || `<tr><td colspan="3">${Lab.L(copy.noPins)}</td></tr>`;
     el('clear-pins').setAttribute('aria-disabled', String(!pinned.length));
     show('pin-status', state.pinMessage || pair('', ''));
@@ -487,18 +487,11 @@
       };
       const staticCopy = [...document.querySelectorAll('[data-static-copy]')]
         .map(node => node.dataset.enHtml ? pair(plain(node.dataset.enHtml), plain(node.dataset.zhHtml)) : pair(node.dataset.en, node.dataset.zh));
-      const numbers = Array.from({ length: 101 }, (_, n) => [
-        pair(String(n), String(n)), fill(copy.percent, { cover: n }),
-        fill(copy.points, { gap: n }), fill(copy.split, { left: n, right: 100 - n })
-      ]).flat();
       const years = Array.from({ length: lastYear + 1 }, (_, year) => [fill(copy.year, { year }), fill(copy.pinned, { year })]).flat();
-      const roots = Array.from({ length: 13 }, (_, count) => [fill(copy.roots, { count }), fill(copy.factsRoots, { count })]).flat();
-      const distance = Array.from({ length: 10 }, (_, k) => [fill(copy.distance, { distance: 20 * (k + 1) }), fill(copy.factsDistance, { distance: 20 * (k + 1) })]).flat();
-      const zoom = Array.from({ length: 10 }, (_, k) => fill(copy.percent, { cover: 110 + 10 * k }));
       return spoken([
         ...staticCopy, ...Object.values(copy).filter(text => !text.en.includes('{')),
         ...dates.flatMap(([year, date]) => [date, fill(copy.elapsed, { year: year - 1980 })]),
-        ...years, ...roots, ...distance, ...numbers, ...zoom, ...quizFeedback, ...spokenFeedback
+        ...years, ...quizFeedback, ...spokenFeedback
       ]);
     });
   }

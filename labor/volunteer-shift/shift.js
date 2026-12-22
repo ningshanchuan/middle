@@ -10,7 +10,7 @@
     return label;
   };
   const textByNumber = (max, format) =>
-    Array.from({ length: max + 1 }, (_, n) => text(...format(n)));
+    Array.from({ length: max + 1 }, (_, n) => pair(...format(n)));
 
   const boxSize = 8;
   const packingRate = 6;
@@ -18,7 +18,7 @@
   const boxCounts = textByNumber(boxSize, n => [n + ' / 8', n + ' / 8']);
   const positionLabels = new Map(Array.from({ length: 21 }, (_, i) => {
     const n = i * 5;
-    return [n, text(n + '%', n + '%')];
+    return [n, pair(n + '%', n + '%')];
   }));
   const routeLabels = {
     ready: text('To packing', '送去装箱'),
@@ -216,7 +216,7 @@
     sorted.innerHTML = routeOptions.map(([id, label]) =>
       '<div class="shift-shelf" data-destination="' + id + '">' +
         '<div class="shift-shelf-head"><span aria-hidden="true">' + routeIcons[id] + '</span>' +
-          bilingual('h3', label) + '<output class="lab-readout"></output></div>' +
+          bilingual('h3', label) + '<output class="lab-readout" data-read-live></output></div>' +
         '<div class="shift-shelf-spines" aria-hidden="true">' + books(donationCount) + '</div></div>'
     ).join('');
     let index = 0;
@@ -247,11 +247,11 @@
           ' shift-volunteer-' + round + '-' + i + '">' + options(roleOptions) + '</select></label>'
         ).join('') + '</div><dl class="shift-round-metrics">' +
         ['capacity', 'packed', 'waiting'].map(key =>
-          '<div>' + bilingual('dt', T[key]) + '<dd class="lab-readout" data-metric="' + key + '"></dd></div>'
+          '<div>' + bilingual('dt', T[key]) + '<dd class="lab-readout" data-read-live data-metric="' + key + '"></dd></div>'
         ).join('') + '</dl><p class="shift-coverage"></p></div>'
     ).join('');
     pickup.innerHTML = boxNames.map(label => '<div class="shift-pickup-box">' +
-      bilingual('h4', label) + '<output class="lab-readout"></output>' +
+      bilingual('h4', label) + '<output class="lab-readout" data-read-live></output>' +
       '<div class="shift-pickup-spines" aria-hidden="true">' + books(boxSize) + '</div></div>'
     ).join('');
   }
@@ -405,7 +405,8 @@ const lesson = document.querySelector('body[data-topic="volunteer-shift"]');
     ...[...lesson.querySelectorAll('.shift-hero [data-zh], main [data-zh]')]
       .filter(el => !el.closest('[data-noread]'))
       .flatMap(el => [[el.dataset.en ?? el.textContent, 'en'], [el.dataset.zh, 'zh']]),
-    ...speech
+    ...speech,
+    ...batches.flatMap(batch => [[bookCounts[batch.count].en, 'en'], [bookCounts[batch.count].zh, 'zh']])
   ]);
   if (Lab.collectAll) Lab.registerPool(quizSpeech);
 

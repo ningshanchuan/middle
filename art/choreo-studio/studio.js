@@ -434,6 +434,7 @@
     const crossing = crossings[editor.count] ? editor.count : crossings.findIndex(Boolean);
     $('#repairPath').hidden = !(editor.challenge === 'paths' && crossings[0] && !editor.phrase[1].shape);
     $('#findCrossing').hidden = crossing < 0;
+    $('#routeNote').toggleAttribute('data-read-live', crossing >= 0);
     if (crossing >= 0) {
       const [first, second] = crossings[crossing].pair.map(index => index + 1);
       words($('#routeNote'), copy.routeWarning, {first, second, a:crossing + 1, b:mod(crossing + 1) + 1});
@@ -922,12 +923,10 @@
   const altText = $$('img[data-alt-zh]').map(el => t(el.alt, el.dataset.altZh));
   const expand = (pair, values) => t(...['en','zh'].map(lang =>
     pair[lang].replace(/\{(\w+)\}/g, (_, k) => values[k]?.[lang] ?? values[k])));
-  const pairs = allDancers(6).flatMap(first => allDancers(6).slice(first + 1).map(second => [first + 1, second + 1]));
   const variableText = allCounts.flatMap(i => [
     expand(copy.count, {n:i + 1}),
     expand(copy.editCount, {n:i + 1}),
     expand(copy.spaceCount, {n:i + 1}),
-    ...pairs.map(([first, second]) => expand(copy.routeWarning, {first, second, a:i + 1, b:mod(i + 1) + 1})),
     ...Object.values(M).flatMap(move => [
       expand(copy.countMove, {n:i + 1, move:move.name}),
       expand(copy.countCue, {n:i + 1, cue:move.cue})

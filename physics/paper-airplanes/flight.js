@@ -588,42 +588,11 @@
   const variableTexts = Object.keys(variables).flatMap(id => [variables[id].name, settingLabel(id)]);
   const navigation = $$('[data-nav]').map(el => pair(el.dataset.nav, el.dataset.navZh));
   const narrated = [...Object.values(T), ...staticPairs, ...foldTexts, ...variableTexts, ...navigation];
-  const numericRows = (number, unit) => rowsFor([pair(number + units[unit].en, number + units[unit].zh)]);
-  function sliderReadings(id, reading) {
-    const { min, max, step } = $('#' + id);
-    const count = Math.round((+max - +min) / (+step || 1)) + 1;
-    return Array.from({ length:count }, (_, i) => reading(+min + i * (+step || 1))).flat();
-  }
-  const fixedReadings = [
-    ...sliderReadings('recordSlide', m => numericRows(m, 'm')),
-    ...[1, 2, 3].flatMap(n => rowsFor([sampleDescription(n), pair(String(n), String(n))])
-      .concat(groupRows(shownSample(n)).flatMap(g => numericRows(g.distance, 'm')))),
-    ...sliderReadings('balanceSlide', cm => [...numericRows(cm, 'cm'), ...numericRows(balancePoint(cm).toFixed(2), 'cm')]),
-    ...sliderReadings('clips', n => numericRows(n, n === 1 ? 'oneClip' : 'clips')),
-    ...sliderReadings('speed', speed => numericRows(speed, 'speed')),
-    ...sliderReadings('angle', angle => numericRows(angle, 'deg')),
-    ...sliderReadings('dihedral', angle => numericRows(angle, 'deg')),
-    ...sliderReadings('trim', trim => numericRows(trim > 0 ? '+' + trim : trim, 'deg')),
-    ...sliderReadings('area', area => {
-      const percent = Math.round(area * 100) + '%';
-      return rowsFor([pair(percent, percent)]);
-    })
-  ];
-  Lab.readAll(() => {
-    const metrics = [...numericRows(current.end.x.toFixed(2), 'm'),
-      ...numericRows(current.end.t.toFixed(2), 's'), ...numericRows(current.peak.toFixed(2), 'm')];
-    const trialRows = Object.values(logs).flat();
-    return [
-      ...rowsFor(narrated),
-      ...metrics,
-      ...numericRows(current.points[visible].t.toFixed(2), 's'),
-      ...fixedReadings,
-      ...Array.from({ length:19 }, (_, i) => numericRows(i * 2, 'm')).flat(),
-      ...trialRows.flatMap(row => rowsFor([row.setting, trialNumber(row.distance), trialNumber(row.time)]
-        .map(value => pair(String(value), String(value))))),
-      ...Object.values(logs).flatMap(rows => groupRows(rows).flatMap(g => [[meanLine(g,'en'),'en'],[meanLine(g,'zh'),'zh']]))
-    ];
-  });
+  const distanceRows = value => rowsFor([pair(value + units.m.en, value + units.m.zh)]);
+  const sampleReadings = [1, 2, 3].flatMap(n => rowsFor([sampleDescription(n), pair(String(n), String(n))])
+    .concat(groupRows(shownSample(n)).flatMap(g => distanceRows(g.distance))));
+  const scaleLabels = Array.from({ length: 19 }, (_, i) => i * 2).flatMap(distanceRows);
+  Lab.readAll(() => [...rowsFor(narrated), ...sampleReadings, ...scaleLabels]);
   if (Lab.collectAll) {
     const { q, nextQ, done, again } = Lab.UI;
     const quizProgress = quiz.map((_, i) => pair(q.en.replace('{n}', i + 1).replace('{t}', quiz.length),

@@ -139,25 +139,13 @@
       return data.zhHtml !== undefined ? pair(clean(data.enHtml || node.innerHTML), clean(data.zhHtml))
         : pair((data.en ?? node.textContent).trim(), data.zh.trim());
     });
-    const scenarios = [];
-    for (const size of [null, ...Object.keys(PRODUCTS)]) {
-      for (const stickers of [false, true]) {
-        for (const deal of [false, true]) {
-          const totals = estimate(size, stickers, deal);
-          scenarios.push(receiptNote(totals, deal));
-          if (totals.total) scenarios.push(printReceipt({ size, stickers, total: totals.total }));
-          scenarios.push(...[totals.subtotal, totals.fee, totals.total, BUDGET - totals.total].map(readMoney));
-        }
-      }
-    }
-    const allGains = Array.from({ length: 26 }, (_, gain) => [readMoney(gain), coinGain(gain), coinAverage(gain)]).flat();
     Lab.readAll(() => {
-      const readings = rows([...bilingualMarkup, ...Object.values(COPY), ...scenarios, ...allGains]);
+      const readings = rows([...bilingualMarkup, ...Object.values(COPY)]);
       const unique = new Map(readings.map(row => [`${row[1]}|${row[0]}`, row]));
       return [...unique.values()];
     });
     if (Lab.collectAll) {
-      const flips = [coinText(false, 0), ...Array.from({ length: 26 }, (_, gain) => coinText(true, gain))];
+      const tails = coinText(false, 0);
       const questions = QUIZ.flatMap(({ q, options, answer, explain }) => [q, ...options, explain,
         pair(`${Lab.UI.wrong.en}${options[answer].en}`, `${Lab.UI.wrong.zh}${options[answer].zh}`)]);
       const fill = (template, field, count) => {
@@ -166,7 +154,7 @@
       };
       const progress = QUIZ.map((_, index) => fill(Lab.UI.q, '{n}', index + 1));
       const scores = Array.from({ length: QUIZ.length + 1 }, (_, score) => fill(Lab.UI.done, '{s}', score));
-      Lab.registerPool(rows([...flips, ...questions, ...progress, ...scores, Lab.UI.right, Lab.UI.nextQ, Lab.UI.again]));
+      Lab.registerPool(rows([tails, ...questions, ...progress, ...scores, Lab.UI.right, Lab.UI.nextQ, Lab.UI.again]));
     }
   }
 

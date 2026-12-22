@@ -444,23 +444,26 @@
     stop:pair('Stop reading','停止朗读')
   };
   const readTargets = 'h1,h2,h3,p,figcaption,dt,dd,li,summary,button,label,.qtext,.qtext > [data-noread],.feedback,.explain,.metrics > div,.power-metric,.graph-unit,.city-plaque > span,.video-cover small,.choice-row > a,.source-links > a,.ct-readout';
-  function plainText(el) {
+  function plainText(el, readLive) {
     const copy = el.cloneNode(true);
     $$('rt,rp,.py,[aria-hidden="true"],[data-noread]',copy).forEach(node => node.remove());
+    if (!readLive) $$('[data-read-live]',copy).forEach(node => node.remove());
     return copy.textContent.trim().replace(/\s+/g,' ');
   }
-  function readSection(section) {
+  function readSection(section, readLive = false) {
     return $$(readTargets,section).filter(el => !el.matches('[data-section-listen]') &&
+      (readLive || !el.closest('[data-read-live]')) &&
       !el.closest('[aria-hidden="true"], [hidden]') && !el.parentElement.closest('[data-noread]') && el.getClientRects().length &&
       $$('details:not([open])',section).every(details => !details.contains(el) || details.firstElementChild.contains(el))).flatMap(el => {
-      const units = el.matches('[data-noread]') ? null : Lab.readUnits(el);
+      const units = el.matches('[data-noread]') || (!readLive && el.querySelector('[data-read-live]'))
+        ? null : Lab.readUnits(el);
       if (units) return units.parts.map(line => [line,units.lang]);
-      const line = plainText(el);
+      const line = plainText(el, readLive);
       return line ? [[line,Lab.lang]] : [];
     });
   }
   let reading;
-  async function listen(section,button) {
+  async function listen(section,button,readLive) {
     const wasReading = reading?.button === button;
     Lab.stopSpeech();
     if (reading) reading.button.textContent=L(listenCopy.start);
@@ -470,7 +473,7 @@
     reading=session;
     Lab.unhalt();
     button.textContent=L(listenCopy.stop);
-    for (const [line,lang] of readSection(section)) {
+    for (const [line,lang] of readSection(section, readLive)) {
       if (reading !== session) return;
       Lab.speak(line,{ lang, inner:true });
       await Lab.whenSpoken();
@@ -493,18 +496,13 @@
     ...Object.values(motionCopy), ...Object.values(listenCopy), ...Object.values(quizFeedback), Lab.UI.again, Lab.UI.nextQ,
     pair('Full screen','全屏'), pair('Exit full screen','退出全屏'),
     ...records.map(([year,value]) => pair(`${year}, ${value} ppm`,`${year} 年，${value} ppm`)),
-    ...Array.from({length:7},(_,i) => busAmount(100+i*50)),
-    ...Array.from({length:21},(_,i) => pair(String(2030+i),String(2030+i)))
+    ...Array.from({length:7},(_,i) => busAmount(100+i*50))
   ];
   const spokenRows = texts => texts.flatMap(({en,zh})=>[[en,'en'],[zh,'zh']]);
 
   Lab.readAll(() => spokenRows(narration));
-  Lab.readAll(() => $$('.climate-hero, .climate-main > section').flatMap(readSection));
+  Lab.readAll(() => $$('.climate-hero, .climate-main > section').flatMap(section => readSection(section)));
   Lab.readAll(() => Lab.blockTexts());
-  Lab.readAll(() => ['city-emissions','city-budget','map-year','year-value','city-status','project-effect',
-    'timeline-description','heat-value','sun-angle-value','clouds-value','solar-power','wind-speed-value','pitch-value','wind-power',
-    'record-value','record-year-value','bus-grid-value','bus-meter-value',
-    ...Object.keys(ledgerNames).map(key=>`ledger-value-${key}`)].map(id=>[$(`#${id}`).textContent,Lab.lang]));
   if (Lab.collectAll) {
     Lab.registerPool(spokenRows(quiz.flatMap(q=>[
       q.q,...q.options,q.explain,
@@ -549,7 +547,7 @@
       button.type='button';
       button.dataset.sectionListen='';
       button.className='ct-btn subtle section-listen';
-      button.onclick=() => listen(section,button);
+      button.onclick=event => listen(section,button,event.isTrusted);
       section.append(button);
     });
     Lab.onLang(() => { reading=undefined; });

@@ -406,7 +406,7 @@
     pendingPlan: words('Search · In progress', '逐层搜索 · 进行中'),
     waitingPlan: words('Search · Waiting', '逐层搜索 · 等待中'),
     calls: template('Checking {n} moves from the start', '正在查离起点 {n} 步的格子', Array.from({ length: 16 }, (_, n) => ({ n }))),
-    moves: template('{n} moves', '{n} 步', Array.from({ length: 11 }, (_, n) => ({ n }))),
+    moves: template('{n} moves', '{n} 步', []),
     greedyScore: template('Greedy · {n} moves', '贪心走法 · {n} 步', [{ n: 6 }]),
     planScore: template('Search · {n} moves', '逐层搜索 · {n} 步', [{ n: 6 }, { n: 10 }])
   };
@@ -545,6 +545,7 @@
     $('#rover-terrain').setAttribute('aria-valuetext', L(terrain.label));
     setText('#terrain-value', terrain.label);
     setText('#rover-prompt', prompt);
+    $('#rover-prompt').toggleAttribute('data-read-live', !initial && !finished);
     setText('#rover-title', greedy ? c.greedy : c.plan);
     setText('#rover-feedback', feedback);
     if (!roverTimer || ['greedyDone', 'drive'].includes(r.phase)) announce('#rover-announcement', prompt, greedy ? c.greedy : c.plan, feedback);

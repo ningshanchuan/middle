@@ -520,14 +520,10 @@
       ...Object.values(presets).flat().map(item => item.name)];
     const pinText = Object.keys(names).flatMap(solid => Object.keys(shapes)
       .map(kind => pinTitle({ solid, section: { kind } })));
-    const settingsText = Array.from({ length: 71 }, (_, i) => {
-      const height = (i - 35) / 10;
-      return [spokenHeight(height), spokenTilt(i), pair(signed(height), signed(height)), pair(i + '°', i + '°')];
-    }).flat();
     const radii = Array.from({ length: 11 }, (_, i) => radiusLabel(i / 10));
     const captions = [pair('A Corner cut', 'A 切角'), pair('B Sliding cut', 'B 平移切面')];
     Lab.readAll(() => speechRows([...staticText, ...accessibilityText, ...navText, ...dynamicText,
-      ...pinText, ...settingsText, ...radii, ...captions]));
+      ...pinText, ...radii, ...captions]));
     Lab.readAll(() => [...document.querySelectorAll('.slice-lesson figcaption, .slice-lesson li, .slice-lesson h3')]
       .flatMap(el => {
         const reading = Lab.readUnits(el);

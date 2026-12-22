@@ -450,8 +450,9 @@
     function changeSetup() { scoopMessage = copy.scoopHint; adjust(); }
     [salt, solute, water, stir, room].forEach(input => input.addEventListener('input', changeSetup));
     compare.forEach(tile => tile.addEventListener('click', () => { water.value = tile.dataset.water; changeSetup(); }));
-    $('cup-read').addEventListener('click', () => Lab.speak(Lab.L(measurements())));
-    Lab.readAll(() => readTexts([measurements()]));
+    $('cup-read').addEventListener('click', event => {
+      if (event.isTrusted) Lab.speak(Lab.L(measurements()));
+    });
     $('cup-reset').addEventListener('click', () => {
       stop();
       t = 0;
@@ -692,7 +693,7 @@
     setupQuiz();
     const staticCopy = [...document.querySelectorAll('main [data-zh], .heat-hero [data-zh]')]
       .map(node => pair(node.dataset.en ?? node.textContent, node.dataset.zh));
-    const values = [...document.querySelectorAll('main output, .graph-scale span')];
+    const graphTicks = [...document.querySelectorAll('.graph-scale span')];
     Lab.onLang(() => {
       const title = pair('Why Dissolving Can Cool or Warm Water', '溶解为什么会使水变冷或变热');
       document.title = Lab.L(title) + ' · ' + Lab.L(Lab.UI.home);
@@ -707,10 +708,9 @@
         }
       }
     });
-    Lab.readAll(() => {
-      const currentValues = values.filter(node => node.getClientRects().length)
-        .map(node => [node.textContent, Lab.lang]);
-      return [...readTexts([...Object.values(copy), ...staticCopy, pair('Qurren · CC BY-SA 4.0', 'Qurren · CC BY-SA 4.0')]), ...currentValues];
-    });
+    Lab.readAll(() => [
+      ...readTexts([...Object.values(copy), ...staticCopy, pair('Qurren · CC BY-SA 4.0', 'Qurren · CC BY-SA 4.0')]),
+      ...graphTicks.filter(node => node.getClientRects().length).map(node => [node.textContent, Lab.lang])
+    ]);
   });
 })();

@@ -360,18 +360,7 @@
     parts.forEach(part => words.push(part.title, part.route, part.detail));
     stops.forEach(stop => words.push(stop.name, stop.place, stop.story, stop.next));
     metrics.forEach(metric => words.push(metric.name, metric.detail));
-    for (let value = 0; value <= 100; value += 5) words.push(percent(value));
-    for (let value = 0; value <= 36; value++) words.push(days(value), dayOfVoyage(value));
-    for (let value = 0; value <= 6; value++) words.push(cargoText(value));
     Object.keys(port).forEach((_, index) => words.push(pair(String(index + 1), String(index + 1))));
-    const costs = [105, ...Array.from({length:11}, (_, value) => 80 + value * 2)];
-    costs.forEach(cost => {
-      words.push(credits(cost));
-      for (let count = 1; count <= 6; count++) words.push(credits(Math.round(cost / count * 10) / 10));
-    });
-    for (let daysClosed = 0; daysClosed <= 10; daysClosed++) {
-      words.push(...infoFrom({queue:2 * daysClosed, delay:daysClosed, empty:daysClosed}));
-    }
     const htmlText = html => {
       const template = document.createElement('template');
       template.innerHTML = html;

@@ -410,17 +410,17 @@ function massStats(){
 }
 // Use the same read-aloud units for the live panel and the crawler.
 const PANEL_PARTS = 'h3,h4,p,li,.job,.memory,.mix,.pline,figcaption';
-function panelUnits(panel){
+function panelUnits(panel, readLive = false){
   const nodes = [...panel.querySelectorAll(PANEL_PARTS)];
   if (panel.matches(PANEL_PARTS)) nodes.unshift(panel);
   return nodes.flatMap(node => {
-    if (node.closest('[data-noread]')) return [];
+    if (node.closest('[data-noread]') || (!readLive && node.closest('[data-read-live]'))) return [];
     const units = Lab.readUnits(node);
     return units ? units.parts.map(text => [text, units.lang]) : [];
   });
 }
-function speakPanel(panel){
-  const parts = panelUnits(panel);
+function speakPanel(panel, readLive){
+  const parts = panelUnits(panel, readLive);
   let i = 0;
   const next = ok => {
     if (ok === false || i >= parts.length) return;
@@ -481,7 +481,7 @@ function starMarkup(k, isSun, mass, i, stats = ''){
   let extra = '';
   if (mass && mass.m < .8 && i >= 3) extra = `<div class="mix"><b>⏳</b><span>${Lab.L(o('A star this small lives longer than the universe has existed (13.8 billion years), so no star like it has reached this stage yet.','这么小的恒星寿命比宇宙现在的年龄（138 亿年）还长，所以还没有这样的恒星走到这个阶段。'))}</span></div>`;
   if (mass && k === 'main') extra += `<div class="memory"><b>${Lab.L(o('⏱ This star’s main-sequence life','⏱ 这颗恒星的主序寿命'))}</b>${Lab.L(mass.life)}</div>`;
-  return `<span class="tag pline">${Lab.L(tag)}</span>
+  return `<span class="tag pline"${isSun ? '' : ' data-read-live'}>${Lab.L(tag)}</span>
     <h3><span class="dot" style="background:${mass && k === 'main' ? mass.col : d.color}"></span>${Lab.L(d.name)}</h3>
     <div class="job">${Lab.L(d.job)}</div>
     ${stats}
@@ -509,7 +509,7 @@ function renderInfo(){
   box.innerHTML = starMarkup(k, isSun, isSun ? null : MASSES[App.massIdx], i, isSun ? '' : massStats()) + `
     <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
     <div class="nav"><button id="pPrev">${Lab.L(o('◀ Previous','◀ 上一个'))}</button><button id="pNext">${Lab.L(o('Next ▶','下一个 ▶'))}</button></div>`;
-  Lab.$('#speakBtn').onclick = () => speakPanel(box);
+  Lab.$('#speakBtn').onclick = event => speakPanel(box, event.isTrusted);
   const go = j => isSun ? App.select(list[(j + list.length) % list.length]) : App.setStage((j + 6) % 6);
   Lab.$('#pPrev').onclick = () => go(i - 1); Lab.$('#pNext').onclick = () => go(i + 1);
 }

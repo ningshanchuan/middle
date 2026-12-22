@@ -54,6 +54,10 @@
     const element = $(selector);
     const text = L(value);
     if (element.textContent !== text) element.textContent = text;
+    if (element.matches('output[data-read-live]')) {
+      element.lang = Lab.lang;
+      element.dataset.readPara = JSON.stringify([text]);
+    }
   };
   const press = (selector, value, key) => {
     $$(selector).forEach(node => node.setAttribute('aria-pressed', String(node.dataset[key] === String(value))));
@@ -942,8 +946,6 @@
     ...cycleChoices.flatMap(a => predatorChoices.map(b => clockMatch(a, b))),
     ...clues.flatMap(([group, target]) => integers(0, group - 1).map(r => crtRowText(group, target, r))),
     ...integers(0, clues.length - 1).map(crtPartial),
-    ...integers(1, 140).map(troopValue),
-    ...gears.flatMap(left => gears.map(right => gearProduct(left, right))),
     ...integers(1, quiz.length).map(quizCount), ...integers(0, quiz.length).map(quizScore)
   ];
   Lab.readAll(() => speechRows([...staticCopy, ...panelCopy]).map(([text, lang]) => [spoken(text), lang]));

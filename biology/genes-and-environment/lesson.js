@@ -458,20 +458,8 @@
       if (d.readInvariant != null) return pair(element.textContent.trim(), element.textContent.trim());
       return pair(d.en ?? plain(element.innerHTML), d.zh);
     });
-    const means = [...new Set(['A', 'B'].flatMap(line => lightLevels.map(light => meanHeight(line, light))))];
-    const numeric = new Set(lightLevels.map(light => `${light}%`));
     const dynamic = Object.values(copy).filter(text => text !== copy.overlap);
-    for (let n = 0; n <= maxHeight; n++) numeric.add(String(n));
-    for (const mean of means) numeric.add(spanText(mean - 4, mean + 4));
-    const overlaps = new Set();
-    for (const a of means) for (const b of means) {
-      const low = Math.max(a, b) - 4;
-      const high = Math.min(a, b) + 4;
-      if (low <= high) overlaps.add(spanText(low, high));
-    }
-    overlaps.forEach(range => dynamic.push(pair(format(copy.overlap.en, {range}), format(copy.overlap.zh, {range}))));
-    for (let day = 1; day <= lastDay; day++) numeric.add(`${day} / ${lastDay}`);
-    return spoken([...labels, ...dynamic, ...[...numeric].map(value => pair(value, value))]);
+    return spoken([...labels, ...dynamic]);
   }
 
   function readQuiz() {

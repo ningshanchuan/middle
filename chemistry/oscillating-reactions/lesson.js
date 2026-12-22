@@ -99,17 +99,6 @@
     let time = 0;
     let running = !reduced.matches;
     let star = false;
-    const knownTimes = new Set(Array.from({ length: 25 }, (_, i) => i));
-    for (let make = .5; make <= 2.5; make += .25) {
-      readPairs.push(multiplier(make));
-      for (let remove = .5; remove <= 2; remove += .25) {
-        const seconds = 6 * remove / make;
-        readPairs.push(timingText(seconds));
-        knownTimes.add(seconds);
-      }
-    }
-    readPairs.push(...[...knownTimes].map(elapsed));
-
     function updateSettings() {
       b = { maker: Number(maker.value) / 100, remover: Number(remover.value) / 100 };
       b.delay = 6 * b.remover / b.maker;
@@ -237,9 +226,7 @@
     const colorAt = i => i < clear || i >= blue ? 'blue' : i < amber ? 'clear' : 'amber';
     const colorAtPosition = p => colorAt((Math.floor(p) + clear) % cycle.length);
     const percentText = percent => pair(`${percent}%`, `${percent}%`);
-    readPairs.push(...Array.from({ length: 101 }, (_, i) => percentText(i)));
     const meterText = amount => amount.toFixed(1);
-    readPairs.push(...[...new Set(cycle.flatMap(sample => sample.map(meterText)))].map(value => pair(value, value)));
 
     function paint() {
       const [x, y] = cycle[(Math.floor(position) + clear) % cycle.length];
@@ -813,7 +800,7 @@
         return pair(el.dataset.en || el.textContent, el.dataset.zh);
       });
       const invariant = ['I', 'I⁻', ...Array.from({ length: 25 }, (_, i) => String(i))].map(text => pair(text, text));
-      const current = $$('[data-live-text]', byId('reaction-lesson')).filter(el => !el.closest('[data-noread]')).map(el => [el.dataset.liveText, Lab.lang]);
+      const current = $$('[data-live-text]', byId('reaction-lesson')).filter(el => !el.closest('[data-noread], [data-read-live]')).map(el => [el.dataset.liveText, Lab.lang]);
       return rows(staticText.concat(invariant, readPairs)).concat(current, Lab.blockTexts?.(byId('reaction-lesson')) || []);
     });
 

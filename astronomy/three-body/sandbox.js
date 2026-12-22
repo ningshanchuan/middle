@@ -1198,7 +1198,8 @@
     refresh();
   };
   // A snapshot is always live. It is never part of the recording inventory.
-  el('readMetrics').onclick = () => {
+  el('readMetrics').onclick = event => {
+      if (!event.isTrusted) return;
     const metrics = document.querySelector('.orbit-metrics').cloneNode(true);
     metrics.querySelectorAll('rt,rp').forEach(node=>node.remove());
     const readings = [...metrics.querySelectorAll('dt,dd')].map(node=>node.textContent.trim());

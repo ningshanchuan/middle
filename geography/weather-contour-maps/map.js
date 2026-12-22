@@ -471,20 +471,11 @@
 
   Lab.readAll(() => {
     const values = Array.from({ length: 26 }, (_, i) => String(i + 9));
-    const contourLabels = [...new Set(intervals.flatMap(step => values.filter(value => +value < 34 && (+value - 20) % step === 0)))];
-    const percent = Array.from({ length: 101 }, (_, i) => i + '%');
-    const estimates = Array.from({ length: 251 }, (_, i) => temperature(9 + i / 10));
-    const textValues = [...values, ...stationCols, ...percent, ...estimates, ...contourLabels.map(value => value + '°'),
-      ...intervals.map(value => value + unit), ...rows.map((_, i) => String(i + 1))];
     return [
       ...Object.values(routeHelp).flatMap(item => [[item.en, 'en'], [item.zh, 'zh']]),
       ...[mapLabel, mapNorth, scaleLabel, routeLabel, stationCaption].flatMap(item => [[item.en, 'en'], [item.zh, 'zh']]),
-      ...['en', 'zh'].flatMap(lang => {
-        const ranges = new Set(intervals.flatMap(step =>
-          values.flatMap(value => [+value, +value + .5].filter(sample => sample <= 34).map(sample => temperatureRange(sample, step, lang)))
-        ));
-        return [...textValues, ...ranges].map(value => [value, lang]);
-      })
+      ...['en', 'zh'].flatMap(lang => [...values, ...stationCols, ...rows.map((_, i) => String(i + 1))]
+        .map(value => [value, lang]))
     ];
   });
 })();

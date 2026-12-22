@@ -581,10 +581,8 @@
     });
     const recordTexts = Object.values(records).flatMap(Object.values);
     const dynamic = [...Object.values(copy).filter(item => item !== copy.photoCoverage && item !== copy.elapsed), ...momentTexts, ...recordTexts];
-    const percentages = Array.from({ length: 101 }, (_, value) => coverage(value));
-    const durations = Array.from({ length: 60 }, (_, value) => elapsed(value));
     const sectionLinks = $$('main [data-nav]').map(node => Lab.lang === 'zh' ? node.dataset.navZh : node.dataset.nav);
-    return [...staticText, ...dynamic.map(L), ...percentages, ...durations, ...sectionLinks]
+    return [...staticText, ...dynamic.map(L), ...sectionLinks]
       .map(value => [Lab.speechNorm(value), Lab.lang]);
   });
   Lab.registerPool(() => {

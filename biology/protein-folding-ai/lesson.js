@@ -899,13 +899,7 @@
       ...Object.values(modelInfo).flatMap(({title, caption, fact}) => [title, caption, fact]),
       ...Object.values(orbitText), ...Object.values(foldMessage), ...tiltLabels, ...initialFold.map((_, i) => beadLabel(i)),
       ...Array.from({length:4}, (_, i) => [energyLabel(i), contactLabel(i), words(`${i} / 3`, `${i} / 3`)]).flat(),
-      ...Array.from({length:19}, (_, i) => [angleLabel(i * 5), words(`${i * 5}°`, `${i * 5}°`)]).flat(),
-      ...Array.from({length:25}, (_, i) => {
-        const point = [i % 5, Math.floor(i / 5)];
-        return [gridLabel(point), targetLabel(point)];
-      }).flat(),
       ...confidenceRegions,
-      ...Array.from({length:21}, (_, i) => words(i * 5 + '%', i * 5 + '%')),
       ...timeline.flatMap(({time, title, detail}) => [time, title, detail]),
       ...Object.values(dockMessages), ...[0, 90, 180, 270].flatMap(angle => [angleLabel(angle), words(angle + '°', angle + '°')]),
       ...designStarts, ...designMessages

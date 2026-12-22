@@ -3,9 +3,11 @@
 
   const $ = Lab.$;
   const spoken = new Map();
+  const pair = (en, zh) => ({en, zh});
   function words(en, zh) {
-    spoken.set(en + '\0' + zh, {en, zh});
-    return {en, zh};
+    const label = pair(en, zh);
+    spoken.set(en + '\0' + zh, label);
+    return label;
   }
   const L = Lab.L;
   const join = (a, b) => ({en:a.en + ' · ' + b.en, zh:a.zh + ' · ' + b.zh});
@@ -437,14 +439,14 @@
   }
 
   const percents = new Map();
-  for (let value = 0; value <= 100; value += 5) percents.set(value, words(value + '%', value + '%'));
+  for (let value = 0; value <= 100; value += 5) percents.set(value, pair(value + '%', value + '%'));
   const pans = new Map([[0, text.center]]);
   for (let value = 5; value <= 100; value += 5) {
-    pans.set(-value, words(value + '% left', '左 ' + value + '%'));
-    pans.set(value, words(value + '% right', '右 ' + value + '%'));
+    pans.set(-value, pair(value + '% left', '左 ' + value + '%'));
+    pans.set(value, pair(value + '% right', '右 ' + value + '%'));
   }
   const tempos = new Map();
-  for (let value = 72; value <= 144; value += 4) tempos.set(value, words(value + ' beats/min', value + ' 拍/分钟'));
+  for (let value = 72; value <= 144; value += 4) tempos.set(value, pair(value + ' beats/min', value + ' 拍/分钟'));
   function drawMix() {
     pickerButtons.forEach((node, index) => {
       say(node, tracks[index].name);

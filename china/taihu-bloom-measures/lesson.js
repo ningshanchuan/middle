@@ -156,9 +156,10 @@ function edit(n){stop();values[day]=n;render()}
 bindSlider(range,edit,()=>{stop();render()});
 $('#less').onclick=()=>edit(values[day]-1);
 $('#more').onclick=()=>edit(values[day]+1);
-$('#hear').onclick=()=>{
+$('#hear').onclick=event=>{
   if(playing){playing=false;schedule();render()}
   endValues();
+  if(!event.isTrusted)return;
   const {mean,max}=stats();
   const spoken=n=>n+' square kilometer'+(n===1?'':'s');
   const line=zh()?days.map((d,i)=>d.zh+unit(values[i])).join('，')+'。平均面积'+unit(mean)+'，最大面积'+unit(max)+'。':

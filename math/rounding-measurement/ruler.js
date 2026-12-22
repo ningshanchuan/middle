@@ -547,31 +547,8 @@
       if (zhHtml) return pair(asText(enHtml), asText(zhHtml));
       return pair((en ?? el.textContent).trim(), zh);
     });
-    const heroExamples = reports.flatMap((_, place) => {
-      const step = stepFor(place);
-      return [12994, initial, middle, middle - step / 2, middle + step / 2].map(reading =>
-        rulerDetails({ reading, place, center: middle }));
-    });
-    const bandExamples = [0, 1, 2].map(zoom => comparisonDetails({ zoom, sample: initial }));
-    const instrumentExamples = Array.from({ length: 13 }, (_, i) => measurement(i - 6));
-    const rulerSpeech = words => [
-      ...words.spoken, ...words.tests, ...[words.raw, words.result, ...words.marks, ...words.edges].map(n => pair(n, n))
-    ];
-    const bandSpeech = words => [
-      ...words.spoken, ...words.rows.map(row => row.current),
-      ...[words.raw, concise(words.min), '13', concise(words.max)].map(n => pair(n, n))
-    ];
-    const instrumentSpeech = words => [
-      ...words.spoken,
-      pair(`${words.band.en} ${words.note.en}`, words.band.zh + words.note.zh),
-      ...[words.signed, fixed(words.screen, 2), fixed(words.rounded, 1)].map(n => pair(n, n))
-    ];
-    // Free sliders use current-state speech. Collect the worked states plus each discrete caliper setting.
     Lab.readAll(() => speechRows([
       ...staticSpeech(), ...Object.values(fields),
-      ...heroExamples.flatMap(rulerSpeech), ...rulerSpeech(rulerDetails(hero)),
-      ...bandExamples.flatMap(bandSpeech), ...bandSpeech(comparisonDetails(comparison)),
-      ...instrumentExamples.flatMap(instrumentSpeech),
       ...'0123456789'.split('').map(digit => pair(digit, digit)),
       pair('cm', 'cm'), pair('mm', 'mm'),
       ...[...lesson.querySelectorAll('.place-value, .band-row-foot > span, .caliper-figure .band-axis-labels span, .band-row-head strong')]

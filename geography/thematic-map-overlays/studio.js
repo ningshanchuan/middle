@@ -242,7 +242,7 @@
       const marks = id === 'flood' ? ['flood', 'gap', 'clear'] : [id];
       row.innerHTML =
         '<div class="layer-heading"><i class="glyph ' + id + '" aria-hidden="true"></i>' +
-        '<label for="opacity-' + id + '"></label><output aria-live="off" id="value-' + id + '" for="opacity-' + id + '"></output></div>' +
+        '<label for="opacity-' + id + '"></label><output data-read-live aria-live="off" id="value-' + id + '" for="opacity-' + id + '"></output></div>' +
         marks.map(key => '<p><i class="glyph ' + key + '" aria-hidden="true"></i><span data-legend="' + key + '"></span></p>').join('') +
         '<input id="opacity-' + id + '" type="range" min="0" max="100" step="1" value="' + state.opacity[id] + '">';
       $('#layer-list').append(row);
@@ -586,7 +586,6 @@
     return bilingualRows([
       ...staticText, ...sectionNames, ...Object.values(labels), ...Object.values(legends), ...Object.values(layerNames),
       ...followUp, ...followUp.slice(1).map((_, i) => followUpText(i + 1)), ...siteTexts,
-      ...Array.from({ length: 101 }, (_, i) => percent(i)),
       ...Array.from({ length: 5 }, (_, i) => words(meters(i * 500, 'en'), meters(i * 500, 'zh'))),
       worked, detour, words('finnish eye', 'finnish eye'), words('CC BY-SA 2.0', 'CC BY-SA 2.0')
     ]);
