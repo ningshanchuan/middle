@@ -74,7 +74,8 @@ window.LAB_CATALOG = [
    {id:'dog-hair-growth-portfolio', std:'人教生物学 七上 细胞与生物体的结构层次，八年级 遗传与变异', en:'Why do some dog hairs grow longer?', zh:'为什么有的犬毛长得更长？', d:{en:'Locate living cells at the hair root; place a follicle in skin tissue and an organ system.',zh:'为什么有的犬毛长得更长？'}},
    {id:'nested-trait-groups', std:'人教生物学 生物的分类，联系生物进化的证据', en:'Group Fossils by Shared Traits', zh:'用共同性状给化石分组', d:{en:'Record an observed feature in a small matrix; separate absent from unknown.',zh:'从性状表搭出嵌套类群'}},
    {id:'masked-leaf-starch-controls', std:'义务教育生物学课标 植物的光合作用与探究实践', en:'Light and Starch in a Leaf', zh:'遮光叶片的淀粉检验', d:{en:'Explain why stored starch is reduced first; match covered and exposed areas of one leaf.',zh:'遮光叶片的淀粉检验'}},
-   {id:'fruit-fly-reciprocal-inheritance', std:'中国初中生物 遗传和变异；染色体与性状拓展', en:'Reciprocal Crosses and Fruit Fly Eye Color', zh:'果蝇眼色的正交与反交', d:{en:'Read sex and eye color together; swap the parental phenotypes.',zh:'果蝇眼色的正交与反交'}}
+   {id:'fruit-fly-reciprocal-inheritance', std:'中国初中生物 遗传和变异；染色体与性状拓展', en:'Reciprocal Crosses and Fruit Fly Eye Color', zh:'果蝇眼色的正交与反交', d:{en:'Read sex and eye color together; swap the parental phenotypes.',zh:'果蝇眼色的正交与反交'}},
+   {id:'germinating-seed-respiration-controls', std:'中国初中生物 绿色植物的呼吸作用；萌发种子的实验观察', en:'Carbon Dioxide from Germinating Seeds', zh:'用对照观察萌发种子的呼吸作用', d:{en:'Compare carbon dioxide in a jar of sprouting peas with a jar of air, and see what each control rules out.',zh:'比较装有萌发豌豆的瓶子和空瓶里的二氧化碳，看看每个对照能排除什么。'}}
  ]},
  { id:'health', icon:'🩺', color:'#d14d72', en:'Health Education', zh:'健康教育',
    blurb:{en:'Safety, mental health and healthy habits for teens (China 体育与健康 health knowledge; US National Health Education Standards).',zh:'安全应急、心理健康与健康生活方式（体育与健康课程的健康教育部分；对应美国国家健康教育标准）。'},
@@ -442,7 +443,9 @@ window.LAB_CATALOG = [
    {id:'banpo-house-pit-evidence', std:'统编中国历史七上 史前时期', en:'House and Storage Evidence at Banpo', zh:'半坡遗址的房址与储藏证据', d:{en:'Locate the Banpo site near Xi’an; identify house, pit and pottery evidence.',zh:'半坡遗址的房址与储藏证据'}},
    {id:'east-route-yellow-river-crossing', std:'人教地理八上 中国的自然资源', en:'The Eastern Route’s Yellow River Crossing', zh:'南水北调东线怎样穿过黄河', d:{en:'Locate Dongping Lake and the crossing in the route; trace separate paths for the yellow river and transferred water.',zh:'南水北调东线怎样穿过黄河'}},
    {id:'han-granary-model-evidence', std:'统编中国历史七上 秦汉时期', en:'Grain Storage in Eastern Han Tomb Models', zh:'东汉陶仓模型的储粮线索', d:{en:'Identify the object as a burial model; compare storage forms across two objects.',zh:'东汉陶仓模型的储粮线索'}},
-   {id:'census-mobility-categories', std:'人教地理八上 从世界看中国；人口', en:'Residence and Migration in China’s Census', zh:'人口普查里的居住地与流动人口', d:{en:'Read the census reference date; distinguish urban and rural residence.',zh:'人口普查里的居住地与流动人口'}}
+   {id:'census-mobility-categories', std:'人教地理八上 从世界看中国；人口', en:'Residence and Migration in China’s Census', zh:'人口普查里的居住地与流动人口', d:{en:'Read the census reference date; distinguish urban and rural residence.',zh:'人口普查里的居住地与流动人口'}},
+   {id:'huzhou-mulberry-pond-landscape', std:'人教地理八上 中国的经济发展；八下南方地区', en:'Mulberry Dykes and Fish Ponds in Huzhou', zh:'湖州桑基鱼塘的土地利用', d:{en:'Change the width of the mulberry bank, watch a storm fill the pond, and follow leaves, silkworm waste and mud around the farm.',zh:'调整桑基宽度，看一场雨怎样流进鱼塘，再看桑叶、蚕沙和塘泥送到哪里。'}},
+   {id:'tibet-development', std:'历史 八下 民族大团结；地理 八下 青藏地区', en:'Life in Old Tibet and the Development of Tibet Today', zh:'旧藏区与西藏的发展进程', d:{en:'Estates and labor duties before 1959, public services on a high plateau today, and what exile organizations propose.',zh:'民主改革前的庄园和差役，高原上的公共服务，以及流亡组织的主张。'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -775,7 +778,9 @@ window.LAB_CATALOG = [
    {id:'yw-puliu-names-and-narrator', std:'统编语文修订九上及已出版九下《蒲柳人家》（节选）', en:'Names and Nicknames in Willow Village', zh:'《蒲柳人家》的称谓与人物描写', d:{en:'Distinguish personal name and nickname; locate the narrator’s descriptive clue.',zh:'《蒲柳人家》的称谓与人物描写'}},
    {id:'yw-zuiweng-scene-syntax', std:'统编语文九上《醉翁亭记》', en:'Scene Patterns in The Old Drunkard’s Pavilion', zh:'《醉翁亭记》的句式和场景转换', d:{en:'Recognize a scene-identifying sentence; link the preceding list to its closing label.',zh:'《醉翁亭记》的句式和场景转换'}},
    {id:'yw-tolstoy-portrait-focus', std:'统编语文修订七下《列夫·托尔斯泰》（节选）', en:'Portrait Focus in Zweig’s Leo Tolstoy', zh:'《列夫·托尔斯泰》的描写顺序', d:{en:'Outline the movement from face to eyes; distinguish physical observation from appraisal.',zh:'《列夫·托尔斯泰》的描写顺序'}},
-   {id:'yw-ai-qing-speaker-and-image', std:'统编语文原版九上 名著导读《艾青诗选》；旧版延伸', en:'Speakers and Images in Selected Poems of Ai Qing', zh:'《艾青诗选》的说话人与意象', d:{en:'Identify the speaker’s position in each poem; select a recurring image to track across readings.',zh:'《艾青诗选》的说话人与意象'}}
+   {id:'yw-ai-qing-speaker-and-image', std:'统编语文原版九上 名著导读《艾青诗选》；旧版延伸', en:'Speakers and Images in Selected Poems of Ai Qing', zh:'《艾青诗选》的说话人与意象', d:{en:'Identify the speaker’s position in each poem; select a recurring image to track across readings.',zh:'《艾青诗选》的说话人与意象'}},
+   {id:'yw-bamboo-grove-reading', std:'统编语文七下 课外古诗词诵读《竹里馆》', en:'Sound and Pauses in Bamboo Grove', zh:'《竹里馆》的声音与停连', d:{en:'Hear Wang Wei’s four lines with qin and a long call, and try different pauses.',zh:'听琴声和长啸，给王维的四句诗试不同的停连，看明月怎样照到独坐的人。'}},
+   {id:'yw-geladaindong-walk-view', std:'统编语文八下《在长江源头各拉丹冬》', en:'Viewpoints in Ma Lihua’s Glacier Travelogue', zh:'《在长江源头各拉丹冬》的日期与视点', d:{en:'Follow Ma Lihua from the gravel mound to the ice wall over two days, and see what she notices up close.',zh:'跟着马丽华从砾石堆走到冰壁前，分清两天的行程，看她在远处和近处各写了什么。'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
@@ -891,7 +896,8 @@ window.LAB_CATALOG = [
    {id:'audio-description-storyboards', std:'义务教育艺术 第四学段 影视（含数字媒体艺术）：分镜、创作与无障碍表达拓展', en:'Tell What the Camera Shows', zh:'把镜头里的动作说出来', d:{en:'Identify story-critical visual information; describe an action with precise language.',zh:'把镜头里的动作说出来'}},
    {id:'kesi-colour-boundaries', std:'义务教育艺术第四学段 美术，传统工艺的欣赏与表现，联系明清手工业', en:'How Do You Weave the Edge of a Kesi Petal?', zh:'缂丝花瓣的边缘是怎么织出来的？', d:{en:'Recognize a continuous warp; follow a coloured weft across one region.',zh:'缂丝花瓣的边缘是怎么织出来的？'}},
    {id:'cloisonne-gourd-band', std:'义务教育艺术第四学段 传统工艺与装饰设计，联系明清手工业', en:'Gourd Pattern in Cloisonné Enamel', zh:'掐丝珐琅葫芦纹', d:{en:'Locate the main motif and border on the vessel; trace a wire partition.',zh:'掐丝珐琅葫芦纹'}},
-   {id:'nantong-indigo-stencil-resist', std:'义务教育艺术第四学段 传统工艺与设计', en:'Stencilling Nantong Blue Printed Cloth', zh:'南通蓝印花布的镂版防染', d:{en:'Identify a stencil opening; predict where paste will block dye.',zh:'南通蓝印花布的镂版防染'}}
+   {id:'nantong-indigo-stencil-resist', std:'义务教育艺术第四学段 传统工艺与设计', en:'Stencilling Nantong Blue Printed Cloth', zh:'南通蓝印花布的镂版防染', d:{en:'Identify a stencil opening; predict where paste will block dye.',zh:'南通蓝印花布的镂版防染'}},
+   {id:'shadow-puppet-rod-joints', std:'中国初中艺术 戏剧与传统工艺实践', en:'Rod and Joint Movement in Chinese Shadow Puppetry', zh:'中国皮影的操纵杆与关节', d:{en:'Move the rods to make a shadow puppet wave, then look for the joints on a real Shaanxi puppet.',zh:'拉动操纵杆让影人招手，再到陕西皮影《仕女》的照片上找关节。'}}
  ]}
 ];
 /* Topics flagged soon:1 are not built yet: the hub shows them as greyed "coming soon" cards,
