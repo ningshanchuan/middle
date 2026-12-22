@@ -445,6 +445,7 @@ window.LAB_CATALOG = [
    {id:'han-granary-model-evidence', std:'统编中国历史七上 秦汉时期', en:'Grain Storage in Eastern Han Tomb Models', zh:'东汉陶仓模型的储粮线索', d:{en:'Identify the object as a burial model; compare storage forms across two objects.',zh:'东汉陶仓模型的储粮线索'}},
    {id:'census-mobility-categories', std:'人教地理八上 从世界看中国；人口', en:'Residence and Migration in China’s Census', zh:'人口普查里的居住地与流动人口', d:{en:'Read the census reference date; distinguish urban and rural residence.',zh:'人口普查里的居住地与流动人口'}},
    {id:'huzhou-mulberry-pond-landscape', std:'人教地理八上 中国的经济发展；八下南方地区', en:'Mulberry Dykes and Fish Ponds in Huzhou', zh:'湖州桑基鱼塘的土地利用', d:{en:'Change the width of the mulberry bank, watch a storm fill the pond, and follow leaves, silkworm waste and mud around the farm.',zh:'调整桑基宽度，看一场雨怎样流进鱼塘，再看桑叶、蚕沙和塘泥送到哪里。'}},
+   {id:'qing-export-armorial-porcelain', std:'统编中国历史七下 明清时期；商贸和手工业', en:'Reading a Qing Export Porcelain Order', zh:'清代外销瓷上的定制纹章', d:{en:'Look closely at two Qing dishes made for a family overseas, then send a coat of arms to be painted on a dinner set.',zh:'细看两件清代外销瓷盘上的盾徽和小鸟，再把纹章图样送去，定制一套餐具。'}},
    {id:'tibet-development', std:'历史 八下 民族大团结；地理 八下 青藏地区', en:'Life in Old Tibet and the Development of Tibet Today', zh:'旧藏区与西藏的发展进程', d:{en:'Estates and labor duties before 1959, public services on a high plateau today, and what exile organizations propose.',zh:'民主改革前的庄园和差役，高原上的公共服务，以及流亡组织的主张。'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
@@ -646,7 +647,8 @@ window.LAB_CATALOG = [
    {id:'credit-offer-comparison', std:'人教初中数学 百分数、有理数运算、统计表；生活理财应用', en:'Two Loans, One Purchase', zh:'同一件商品，两种分期方案', d:{en:'Identify the common principal; distinguish payment size from total cost.',zh:'同一件商品，两种分期方案'}},
    {id:'africa-mixed-economies-evidence', std:'人教七下 地理：撒哈拉以南非洲的经济；产业与公共服务比较拓展', en:'Who Runs the Power Grids in Three African Countries?', zh:'非洲三个国家的电网由谁负责？', d:{en:'Distinguish generation from transmission; classify documented provider ownership.',zh:'非洲三个国家的电网由谁负责？'}},
    {id:'asia-service-financing-shares', std:'跨学科 地理七下 亚洲区域比较与统计图阅读', en:'Health Funding in India and Japan in 100 Tiles', zh:'一百格图里的印度和日本卫生支出来源', d:{en:'Use a common year and denominator; separate domestic government and private sources.',zh:'一百格图里的印度和日本卫生支出来源'}},
-   {id:'tea-export-mix', std:'人教地理七下 印度，联系八上 农业与产业分工', en:'Comparing Tea Exports from China and India', zh:'比较中国和印度的茶叶出口', d:{en:'Fix reporter, year and destination; read the two hs product groups for packs over 3 kg.',zh:'比较中国和印度的茶叶出口'}}
+   {id:'tea-export-mix', std:'人教地理七下 印度，联系八上 农业与产业分工', en:'Comparing Tea Exports from China and India', zh:'比较中国和印度的茶叶出口', d:{en:'Fix reporter, year and destination; read the two hs product groups for packs over 3 kg.',zh:'比较中国和印度的茶叶出口'}},
+   {id:'asia-passenger-rail-operators', std:'中国初中地理 亚洲区域经济与交通的迁移', en:'Passenger Rail Providers in India and Japan', zh:'印度与日本客运铁路的运营主体', d:{en:'Move a train on the timetable, then find out who runs, oversees and counts passengers on railways in India and Japan.',zh:'调整一班车的发车时间，再查一查印度和日本的铁路由谁开行、谁监督、谁统计客流。'}}
  ]},
  { id:'yuwen', icon:'🖌️', color:'#9f1239', en:'Chinese Language Arts (语文)', zh:'初中语文',
    blurb:{en:'Mainland China’s middle-school Chinese (统编版 七—九年级): characters, classical poems and prose, reading and writing.',zh:'依据统编版初中语文（七—九年级）：汉字、古诗词、文言文、现代文阅读与写作。'},
@@ -780,7 +782,10 @@ window.LAB_CATALOG = [
    {id:'yw-tolstoy-portrait-focus', std:'统编语文修订七下《列夫·托尔斯泰》（节选）', en:'Portrait Focus in Zweig’s Leo Tolstoy', zh:'《列夫·托尔斯泰》的描写顺序', d:{en:'Outline the movement from face to eyes; distinguish physical observation from appraisal.',zh:'《列夫·托尔斯泰》的描写顺序'}},
    {id:'yw-ai-qing-speaker-and-image', std:'统编语文原版九上 名著导读《艾青诗选》；旧版延伸', en:'Speakers and Images in Selected Poems of Ai Qing', zh:'《艾青诗选》的说话人与意象', d:{en:'Identify the speaker’s position in each poem; select a recurring image to track across readings.',zh:'《艾青诗选》的说话人与意象'}},
    {id:'yw-bamboo-grove-reading', std:'统编语文七下 课外古诗词诵读《竹里馆》', en:'Sound and Pauses in Bamboo Grove', zh:'《竹里馆》的声音与停连', d:{en:'Hear Wang Wei’s four lines with qin and a long call, and try different pauses.',zh:'听琴声和长啸，给王维的四句诗试不同的停连，看明月怎样照到独坐的人。'}},
-   {id:'yw-geladaindong-walk-view', std:'统编语文八下《在长江源头各拉丹冬》', en:'Viewpoints in Ma Lihua’s Glacier Travelogue', zh:'《在长江源头各拉丹冬》的日期与视点', d:{en:'Follow Ma Lihua from the gravel mound to the ice wall over two days, and see what she notices up close.',zh:'跟着马丽华从砾石堆走到冰壁前，分清两天的行程，看她在远处和近处各写了什么。'}}
+   {id:'yw-geladaindong-walk-view', std:'统编语文八下《在长江源头各拉丹冬》', en:'Viewpoints in Ma Lihua’s Glacier Travelogue', zh:'《在长江源头各拉丹冬》的日期与视点', d:{en:'Follow Ma Lihua from the gravel mound to the ice wall over two days, and see what she notices up close.',zh:'跟着马丽华从砾石堆走到冰壁前，分清两天的行程，看她在远处和近处各写了什么。'}},
+   {id:'yw-red-cliffs-conditional-reading', std:'统编语文八上 杜牧《赤壁》', en:'The Imagined Outcome in Du Mu’s Red Cliffs', zh:'杜牧《赤壁》的假设与诗意', d:{en:'Slide through Du Mu’s four lines, from a broken halberd in the sand to an ending he only imagines.',zh:'拖动滑块逐句读杜牧的《赤壁》，从沙里的断戟读到诗人设想的结局。'}},
+   {id:'yw-spoken-clarification-repair', std:'统编语文八上《表达要得体》；修订写作、原版口语交际', en:'Clarifying a Misunderstood Request', zh:'口头请求被误会时怎样澄清', d:{en:'Two blue maps are on the library desk. Change your words and see which one the listener picks up.',zh:'还书台上有两份蓝色地图。换一种说法，看看对方会拿起哪一份。'}},
+   {id:'yw-oral-memory-editing', std:'统编语文已出版九下 综合性学习《岁月如歌——我们的初中生活》', en:'Editing Accounts of a Shared Memory', zh:'《岁月如歌》的口述回忆编校', d:{en:'Two volunteers remember the same day differently. Check the records and write a label that is fair to both.',zh:'两位志愿者对同一天的记忆不一样。核对材料，写一段照顾到两种说法的展签。'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
