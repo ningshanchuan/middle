@@ -206,7 +206,8 @@ window.LAB_CATALOG = [
    {id:'solenoid-compass-map', std:'人教九年级 电与磁；2022物理课标 学生必做实验 探究通电螺线管外部磁场的方向', en:'Draw a Coil’s Field From Compass Readings', zh:'用磁针观测画出螺线管磁场', d:{en:'Zero the background orientation; log the north end of the compass at fixed positions.',zh:'用磁针观测画出螺线管磁场'}},
    {id:'cart-braking-strip-trials', std:'人教物理八下 功和机械能，探究动能大小的影响因素', en:'How Far the Cart Slides', zh:'小车滑到哪里才停', d:{en:'Read the entry speed at a gate; change mass at fixed entry speed.',zh:'小车滑到哪里才停'}},
    {id:'sound-speed-two-sensors', std:'人教物理八上 声现象，联系速度测量', en:'Measuring Sound Speed With Two Sensors', zh:'用两个传感器测量声速', d:{en:'Identify the same pulse in two traces; measure the relevant sensor distance.',zh:'用两个传感器测量声速'}},
-   {id:'pendulum-period-repeated-timing', std:'中国初中物理 测量时间与运动证据；周期运动拓展', en:'Measuring a Pendulum’s Period', zh:'用多次摆动测量单摆周期', d:{en:'Define one complete cycle; set a timing reference crossing.',zh:'用多次摆动测量单摆周期'}}
+   {id:'pendulum-period-repeated-timing', std:'中国初中物理 测量时间与运动证据；周期运动拓展', en:'Measuring a Pendulum’s Period', zh:'用多次摆动测量单摆周期', d:{en:'Define one complete cycle; set a timing reference crossing.',zh:'用多次摆动测量单摆周期'}},
+   {id:'cart-coast-drag-calibration', std:'人教物理八下《运动和力》；八上机械运动测量迁移', en:'Measuring Drag on a Coasting Cart', zh:'用滑行数据估算小车阻力', d:{en:'Read a coasting cart’s position frame by frame, draw its speed line, and work out the drag on it.',zh:'逐帧读出滑行小车的位置，画出速度直线，算一算它受到多大阻力。'}}
  ]},
  { id:'chemistry', icon:'⚗️', color:'#c23b7a', en:'Chemistry', zh:'化学',
    blurb:{en:'Atoms, the periodic table, states of matter and chemical reactions.',zh:'原子、元素周期表、物质状态与化学反应。'},
@@ -446,7 +447,8 @@ window.LAB_CATALOG = [
    {id:'census-mobility-categories', std:'人教地理八上 从世界看中国；人口', en:'Residence and Migration in China’s Census', zh:'人口普查里的居住地与流动人口', d:{en:'Read the census reference date; distinguish urban and rural residence.',zh:'人口普查里的居住地与流动人口'}},
    {id:'huzhou-mulberry-pond-landscape', std:'人教地理八上 中国的经济发展；八下南方地区', en:'Mulberry Dykes and Fish Ponds in Huzhou', zh:'湖州桑基鱼塘的土地利用', d:{en:'Change the width of the mulberry bank, watch a storm fill the pond, and follow leaves, silkworm waste and mud around the farm.',zh:'调整桑基宽度，看一场雨怎样流进鱼塘，再看桑叶、蚕沙和塘泥送到哪里。'}},
    {id:'qing-export-armorial-porcelain', std:'统编中国历史七下 明清时期；商贸和手工业', en:'Reading a Qing Export Porcelain Order', zh:'清代外销瓷上的定制纹章', d:{en:'Look closely at two Qing dishes made for a family overseas, then send a coat of arms to be painted on a dinner set.',zh:'细看两件清代外销瓷盘上的盾徽和小鸟，再把纹章图样送去，定制一套餐具。'}},
-   {id:'tibet-development', std:'历史 八下 民族大团结；地理 八下 青藏地区', en:'Life in Old Tibet and the Development of Tibet Today', zh:'旧藏区与西藏的发展进程', d:{en:'Estates and labor duties before 1959, public services on a high plateau today, and what exile organizations propose.',zh:'民主改革前的庄园和差役，高原上的公共服务，以及流亡组织的主张。'}}
+   {id:'tibet-development', std:'历史 八下 民族大团结；地理 八下 青藏地区', en:'Life in Old Tibet and the Development of Tibet Today', zh:'旧藏区与西藏的发展进程', d:{en:'Estates and labor duties before 1959, public services on a high plateau today, and what exile organizations propose.',zh:'民主改革前的庄园和差役，高原上的公共服务，以及流亡组织的主张。'}},
+   {id:'sichuan-basin-winter-inversion', std:'人教地理八上《中国的自然环境》；八下南方地区', en:'Winter Inversions in the Sichuan Basin', zh:'四川盆地的冬季逆温', d:{en:'Cool the basin floor overnight and see how high the air can rise. Then compare satellite photos of low cloud and haze.',zh:'给盆底降温，看空气能升多高，再比较低云和霾的卫星图。'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -785,7 +787,10 @@ window.LAB_CATALOG = [
    {id:'yw-geladaindong-walk-view', std:'统编语文八下《在长江源头各拉丹冬》', en:'Viewpoints in Ma Lihua’s Glacier Travelogue', zh:'《在长江源头各拉丹冬》的日期与视点', d:{en:'Follow Ma Lihua from the gravel mound to the ice wall over two days, and see what she notices up close.',zh:'跟着马丽华从砾石堆走到冰壁前，分清两天的行程，看她在远处和近处各写了什么。'}},
    {id:'yw-red-cliffs-conditional-reading', std:'统编语文八上 杜牧《赤壁》', en:'The Imagined Outcome in Du Mu’s Red Cliffs', zh:'杜牧《赤壁》的假设与诗意', d:{en:'Slide through Du Mu’s four lines, from a broken halberd in the sand to an ending he only imagines.',zh:'拖动滑块逐句读杜牧的《赤壁》，从沙里的断戟读到诗人设想的结局。'}},
    {id:'yw-spoken-clarification-repair', std:'统编语文八上《表达要得体》；修订写作、原版口语交际', en:'Clarifying a Misunderstood Request', zh:'口头请求被误会时怎样澄清', d:{en:'Two blue maps are on the library desk. Change your words and see which one the listener picks up.',zh:'还书台上有两份蓝色地图。换一种说法，看看对方会拿起哪一份。'}},
-   {id:'yw-oral-memory-editing', std:'统编语文已出版九下 综合性学习《岁月如歌——我们的初中生活》', en:'Editing Accounts of a Shared Memory', zh:'《岁月如歌》的口述回忆编校', d:{en:'Two volunteers remember the same day differently. Check the records and write a label that is fair to both.',zh:'两位志愿者对同一天的记忆不一样。核对材料，写一段照顾到两种说法的展签。'}}
+   {id:'yw-oral-memory-editing', std:'统编语文已出版九下 综合性学习《岁月如歌——我们的初中生活》', en:'Editing Accounts of a Shared Memory', zh:'《岁月如歌》的口述回忆编校', d:{en:'Two volunteers remember the same day differently. Check the records and write a label that is fair to both.',zh:'两位志愿者对同一天的记忆不一样。核对材料，写一段照顾到两种说法的展签。'}},
+   {id:'yw-youzhou-time-and-space', std:'统编语文七下《登幽州台歌》', en:'Time and Space in Song of Youzhou Terrace', zh:'《登幽州台歌》的时间词和空间词', d:{en:'Slide through Chen Zi’ang’s poem and watch the figure on the terrace grow small as it reaches heaven and earth.',zh:'拖动时间标尺读陈子昂的诗，读到“天地”时，看台上的人变得多小。'}},
+   {id:'yw-rain-four-seasons-details', std:'统编语文七上第一单元《雨的四季》', en:'Sensory Details in Rain of the Four Seasons', zh:'《雨的四季》的感官细节', d:{en:'Open two rain paintings from different seasons and find what Liu Zhanqiu saw, heard, touched and smelled.',zh:'打开两个季节的雨景，找出刘湛秋看到、听到、触到和闻到的细节。'}},
+   {id:'yw-red-rock-festival-scenes', std:'统编语文修订八上整本书阅读《红岩》', en:'The New Year Gathering in Red Crag', zh:'《红岩》的新年联欢场景', d:{en:'Watch the New Year gathering at Zhazidong, then find one person in the crowd and see how the novel shows both.',zh:'看渣滓洞的新年联欢，再从人群里找到许云峰，看小说怎样写全场和个人。'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
