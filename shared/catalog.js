@@ -454,7 +454,8 @@ window.LAB_CATALOG = [
    {id:'sichuan-basin-winter-inversion', std:'人教地理八上《中国的自然环境》；八下南方地区', en:'Winter Inversions in the Sichuan Basin', zh:'四川盆地的冬季逆温', d:{en:'Cool the basin floor overnight and see how high the air can rise. Then compare satellite photos of low cloud and haze.',zh:'给盆底降温，看空气能升多高，再比较低云和霾的卫星图。'}},
    {id:'han-brine-brick-workflow', std:'统编中国历史七上秦汉时期的手工业与考古证据', en:'Salt Making on an Eastern Han Brick', zh:'东汉盐井画像砖上的制盐工序', d:{en:'Follow the brine on a rubbing of an Eastern Han brick, from the well through the bamboo pipe to the stove.',zh:'在东汉画像砖的拓片上跟着卤水走，从盐井经过竹笕，一直到灶上。'}},
    {id:'pearl-estuary-intake-salinity', std:'人教地理八上《中国的自然资源》水资源；八下南方地区', en:'Saltwater Intrusion at Pearl River Intakes', zh:'珠江口的咸潮和取水时段', d:{en:'Add river water, turn up the tide and watch the salty layer move past a drinking-water intake.',zh:'增加淡水、调大潮汐，看底部的咸水层怎样移过取水口。'}},
-   {id:'qinghai-lake-sand-spits', std:'人教地理八下青藏地区；八上河湖与自然环境迁移', en:'Changing Sand Spits in Qinghai Lake', zh:'青海湖沙嘴和水域的变化', d:{en:'Slide between satellite images from 2010 and 2022 and see where lake water has covered the sand.',zh:'左右拖动 2010 年和 2022 年的卫星影像，看湖水淹过了哪些沙地。'}}
+   {id:'qinghai-lake-sand-spits', std:'人教地理八下青藏地区；八上河湖与自然环境迁移', en:'Changing Sand Spits in Qinghai Lake', zh:'青海湖沙嘴和水域的变化', d:{en:'Slide between satellite images from 2010 and 2022 and see where lake water has covered the sand.',zh:'左右拖动 2010 年和 2022 年的卫星影像，看湖水淹过了哪些沙地。'}},
+   {id:'tang-kaiyuan-coin-reading', std:'统编中国历史七下隋唐时期的商业和物质文化', en:'Reading a Tang Kaiyuan Coin', zh:'怎样辨认唐代开元通宝', d:{en:'Move a magnifier over a Tang coin, trace its four characters in order, and compare dates from a shipwreck.',zh:'移动放大镜看清钱文，按顺序连出四个字，再对照一艘沉船上的年代线索。'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
@@ -565,7 +566,8 @@ window.LAB_CATALOG = [
    {id:'parallel-correlative-pairs', std:'跨语种写作迁移，八上 语言要连贯，检查并列成分', en:'Where Do the Paired Words Belong?', zh:'成对连词把哪两部分连在一起', d:{en:'Recognize three correlative pairs; identify the phrase each half introduces.',zh:'成对连词把哪两部分连在一起'}},
    {id:'compound-modifier-captions', std:'英语写作迁移，联系统编语文七下语言要简明，双语图注消歧', en:'Hyphens in Picture Captions', zh:'图注里的连字符', d:{en:'Find the head noun; group a compound before the noun.',zh:'图注里的连字符'}},
    {id:'titles-within-collections', std:'义务教育语文第四学段 信息整理与作品出处，迁移至英文编辑', en:'How to write titles in an English review', zh:'英文短评里的题名怎么写', d:{en:'Identify the work actually discussed; name the collection from the credit line.',zh:'英文短评里的题名怎么写'}},
-   {id:'chart-alt-text-editing', std:'义务教育跨学科表达迁移，统计图阅读与说明', en:'Writing an Accessible Description of a Chart', zh:'给统计图写清楚的文字说明', d:{en:'Identify the chart\'s purpose; name its span and units.',zh:'给统计图写清楚的文字说明'}}
+   {id:'chart-alt-text-editing', std:'义务教育跨学科表达迁移，统计图阅读与说明', en:'Writing an Accessible Description of a Chart', zh:'给统计图写清楚的文字说明', d:{en:'Identify the chart\'s purpose; name its span and units.',zh:'给统计图写清楚的文字说明'}},
+   {id:'stream-gage-claim-sources', std:'义务教育跨学科学习与资料阅读迁移', en:'Checking a River Claim Against Two Sources', zh:'用两种资料核对河流水位说法', d:{en:'Move through a river’s rise and fall, compare water height with estimated flow, and find the source behind each claim.',zh:'拖动时间看河水涨落，比较水位和流量估计，给每句说法找到出处。'}}
  ]},
  { id:'georgia', icon:'🍑', color:'#c2410c', en:'Georgia Studies', zh:'佐治亚州研究',
    blurb:{en:'Georgia’s geography, history, government and economy (Georgia Social Studies, grade 8).',zh:'佐治亚州的地理、历史、政府与经济（佐治亚州社会研究，8 年级）。'},
@@ -805,7 +807,9 @@ window.LAB_CATALOG = [
    {id:'yw-red-star-observation-attribution', std:'统编语文八上整本书阅读《红星照耀中国》', en:'Observation and Attribution in Red Star Over China', zh:'《红星照耀中国》里的亲见和转述', d:{en:'Tap details in Edgar Snow’s notes from Bao’an and sort what he saw himself from what others told him.',zh:'点开斯诺在保安记下的细节，分一分哪些是他亲眼所见，哪些是听别人说的。'}},
    {id:'yw-stone-pool-route-evidence', std:'统编语文八下《小石潭记》', en:'Mapping Liu Zongyuan’s Little Stone Pool', zh:'《小石潭记》里的方位和所见', d:{en:'Follow Liu Zongyuan west from the hill, through bamboo to the pool, and mark what he hears and what he sees.',zh:'跟着柳宗元从小丘向西走，穿过竹林来到潭边，标出他听到和看到的。'}},
    {id:'yw-moon-origin-evidence-order', std:'统编语文修订八下第二单元《月亮是从哪里来的》', en:'Evidence in Where Did the Moon Come From?', zh:'《月亮是从哪里来的》的证据顺序', d:{en:'Turn a model Moon rock, then follow how Bian Yulin tests four explanations of where the Moon came from.',zh:'转动一块月岩模型，再看卞毓麟怎样逐一讨论月球来源的四种解释。'}},
-   {id:'yw-feature-based-field-guide', std:'统编语文八上第五单元写作《说明事物要抓住特征》', en:'Writing a Field Guide Entry', zh:'写一则能辨认对象的说明', d:{en:'Compare two brown finches part by part, then write a description that fits only one of them.',zh:'逐个部位比较两种棕色的朱雀，写一段只符合其中一种的说明。'}}
+   {id:'yw-feature-based-field-guide', std:'统编语文八上第五单元写作《说明事物要抓住特征》', en:'Writing a Field Guide Entry', zh:'写一则能辨认对象的说明', d:{en:'Compare two brown finches part by part, then write a description that fits only one of them.',zh:'逐个部位比较两种棕色的朱雀，写一段只符合其中一种的说明。'}},
+   {id:'yw-li-bai-farewell-gestures', std:'统编语文八下课外古诗词诵读《送友人》', en:'Images and Gestures in Li Bai’s Farewell to a Friend', zh:'《送友人》的景物和送别动作', d:{en:'Move through Li Bai’s farewell scene, place the hills and water, and mark where to pause in the poem.',zh:'跟着诗句走过送别的画面，摆放青山和流水，再给诗句标停顿。'}},
+   {id:'yw-creation-declaration-objections', std:'统编语文修订九上第二单元《创造宣言》', en:'Objections and Examples in A Declaration of Creativity', zh:'《创造宣言》怎样回应不同理由', d:{en:'Move examples between the objections Tao Xingzhi answers, look closely at an ink painting, and write a missing reply.',zh:'把事例移到不同的“有人说”下面，细看一幅水墨画，再补写一条回应。'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
@@ -922,7 +926,8 @@ window.LAB_CATALOG = [
    {id:'kesi-colour-boundaries', std:'义务教育艺术第四学段 美术，传统工艺的欣赏与表现，联系明清手工业', en:'How Do You Weave the Edge of a Kesi Petal?', zh:'缂丝花瓣的边缘是怎么织出来的？', d:{en:'Recognize a continuous warp; follow a coloured weft across one region.',zh:'缂丝花瓣的边缘是怎么织出来的？'}},
    {id:'cloisonne-gourd-band', std:'义务教育艺术第四学段 传统工艺与装饰设计，联系明清手工业', en:'Gourd Pattern in Cloisonné Enamel', zh:'掐丝珐琅葫芦纹', d:{en:'Locate the main motif and border on the vessel; trace a wire partition.',zh:'掐丝珐琅葫芦纹'}},
    {id:'nantong-indigo-stencil-resist', std:'义务教育艺术第四学段 传统工艺与设计', en:'Stencilling Nantong Blue Printed Cloth', zh:'南通蓝印花布的镂版防染', d:{en:'Identify a stencil opening; predict where paste will block dye.',zh:'南通蓝印花布的镂版防染'}},
-   {id:'shadow-puppet-rod-joints', std:'中国初中艺术 戏剧与传统工艺实践', en:'Rod and Joint Movement in Chinese Shadow Puppetry', zh:'中国皮影的操纵杆与关节', d:{en:'Move the rods to make a shadow puppet wave, then look for the joints on a real Shaanxi puppet.',zh:'拉动操纵杆让影人招手，再到陕西皮影《仕女》的照片上找关节。'}}
+   {id:'shadow-puppet-rod-joints', std:'中国初中艺术 戏剧与传统工艺实践', en:'Rod and Joint Movement in Chinese Shadow Puppetry', zh:'中国皮影的操纵杆与关节', d:{en:'Move the rods to make a shadow puppet wave, then look for the joints on a real Shaanxi puppet.',zh:'拉动操纵杆让影人招手，再到陕西皮影《仕女》的照片上找关节。'}},
+   {id:'shayan-kite-bridle', std:'义务教育艺术课标美术第三学段传统工艺；北京扎燕风筝', en:'The Bridle on a Beijing Swallow Kite', zh:'北京沙燕风筝的骨架和提线', d:{en:'Adjust a Beijing swallow kite’s bridle, look at the frame under the paper, and draw a matching pattern on both wings.',zh:'调节沙燕风筝的提线，看清纸面下的骨架，再给两边翅膀画上对称的纹样。'}}
  ]}
 ];
 /* Topics flagged soon:1 are not built yet: the hub shows them as greyed "coming soon" cards,
