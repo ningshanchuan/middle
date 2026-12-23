@@ -788,7 +788,7 @@
   const videoTitle = words('Perseverance AutoNav Avoids a Boulder', '毅力号自动导航绕开岩石');
   const videoFallback = words('The clip could not load. Try the NASA or YouTube link.', '视频加载失败。可以试试 NASA 或 YouTube 的链接。');
   const voiceLabel = words('Read-aloud voice', '朗读声音');
-  const footerLabel = words('Enrichment · Information Technology', '课外拓展 · 信息科技');
+  const footerLabel = words('Information Technology', '信息科技');
   const photo = $('.field-photo img');
   const photoAlt = words(photo.alt, photo.dataset.zhAlt);
   const readWithSymbolsRemoved = rows => readingRows(rows).flatMap(([text, lang]) => {

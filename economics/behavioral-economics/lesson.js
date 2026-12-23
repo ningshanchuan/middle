@@ -47,7 +47,7 @@
     refunded: pair('You get a walk and ¥10 back. You spent ¥15 overall.', '你去散步，还拿回了 10 元。最后一共花了 15 元。'),
     quizStar: pair('Exhibit complete!', '展览探索完成！'),
     voiceLabel: pair('Read-aloud voice', '朗读声音'),
-    enrichment: pair('Enrichment: consumer decisions and percentages', '课外拓展：消费选择和百分数'),
+    enrichment: pair('Consumer decisions and percentages', '消费选择和百分数'),
     photoCredit: pair('Richard Thaler in Stockholm, 2017. Photo: Bengt Nyman (cropped) · Wikimedia Commons · CC BY 2.0', '理查德·塞勒，斯德哥尔摩，2017 年。 摄影：Bengt Nyman（画面有裁切） · 维基共享资源 · CC BY 2.0 许可'),
     frontFruit: pair('Fruit · front', '水果在前'),
     backFruit: pair('Fruit · back', '水果在后'),

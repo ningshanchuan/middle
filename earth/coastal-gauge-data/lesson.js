@@ -315,7 +315,7 @@
     byId('weather-example').addEventListener('click', () => seek(example));
     byId('read-moment').addEventListener('click', event => {
       pause();
-      if (event.isTrusted) Lab.speak(momentCopy(index));
+      speakLiveValue(momentCopy(index));
     });
     playButtons.forEach(button => button.addEventListener('click', () => {
       if (playing) { pause(); return; }
@@ -459,3 +459,22 @@
     });
   });
 })();
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

@@ -13,7 +13,7 @@
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const T = {
-    curriculum: pair('Physics enrichment', '物理课外拓展'),
+    curriculum: pair('Physics', '物理'),
     readVoice: pair('Read-aloud voice', '朗读声音'),
     nasaLift: pair('How wings create lift · NASA', '机翼怎样产生升力 · NASA'),
     demoTrail: pair('Solid line: current flight. Dashed: 35° throw at 5.5 m/s.', '实线：当前航线。虚线：以 5.5 米/秒、35° 出手。'),

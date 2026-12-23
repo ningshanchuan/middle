@@ -678,8 +678,8 @@
     Lab.onLang(updateFeedback);
   }
 
-  const footerText = bilingual('Math enrichment · Introductory probability, statistics, and logical reasoning.',
-    '数学课外拓展 · 联系概率初步、数据分析与逻辑推理。');
+  const footerText = bilingual('Math · Introductory probability, statistics, and logical reasoning.',
+    '数学 · 联系概率初步、数据分析与逻辑推理。');
 
   function registerSpeech() {
     const staticTexts = $$('[data-zh]', $('#paradox-lesson'))

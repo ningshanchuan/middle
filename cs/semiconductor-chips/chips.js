@@ -419,7 +419,7 @@
   const invariantText = $$('.chip-notes a:not([data-zh])').map(el => pair(el.textContent, el.textContent));
   const altText = $$('[data-alt-zh]').map(img => pair(img.alt, img.dataset.altZh));
   const navText = $$('[data-nav]').map(section => pair(section.dataset.nav, section.dataset.navZh));
-  const footerText = pair('Enrichment · Computing systems, circuits, and materials', '课外拓展 · 信息科技（计算机系统）、物理（电路）、化学（材料）');
+  const footerText = pair('Computing systems, circuits, and materials', '信息科技（计算机系统）、物理（电路）、化学（材料）');
   const voiceText = pair('Read-aloud voice', '朗读声音');
   Lab.readAll(() => readingRows([
     ...staticText, ...invariantText, ...altText, ...navText, ...heroText.flatMap(Object.values),

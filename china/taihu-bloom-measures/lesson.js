@@ -159,7 +159,6 @@ $('#more').onclick=()=>edit(values[day]+1);
 $('#hear').onclick=event=>{
   if(playing){playing=false;schedule();render()}
   endValues();
-  if(!event.isTrusted)return;
   const {mean,max}=stats();
   const spoken=n=>n+' square kilometer'+(n===1?'':'s');
   const line=zh()?days.map((d,i)=>d.zh+unit(values[i])).join('，')+'。平均面积'+unit(mean)+'，最大面积'+unit(max)+'。':
@@ -167,7 +166,7 @@ $('#hear').onclick=event=>{
   $('#silent').hidden=true;
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){$('#silent').hidden=false;return}
   const token=readingValues={};
-  Lab.speak(line,{inner:true,onend:ok=>{
+  speakLiveValue(line,{inner:true,onend:ok=>{
     if(readingValues!==token)return;
     readingValues=null;
     if(!ok&&!Lab.speechHalted()&&!Lab.speaking())$('#silent').hidden=false;
@@ -335,3 +334,22 @@ Lab.onLang(()=>{
 site(true);
 reset(!reduce.matches);
 })();
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

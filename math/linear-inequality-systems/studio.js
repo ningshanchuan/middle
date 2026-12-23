@@ -8,7 +8,7 @@
     fairPhoto: pair('An illuminated blue tiger and glowing red flowers at night.', '夜色中，发光的蓝色虎图旁亮着红色花灯。'),
     voice: pair('Read-aloud voice', '朗读声音'),
     curriculum: pair('Curriculum extension · PEP Grade 7 inequalities and Grade 8 linear functions.',
-      '教材拓展 · 人教版七年级下册“不等式与不等式组”与八年级下册“一次函数”的衔接。'),
+      '教材 · 人教版七年级下册“不等式与不等式组”与八年级下册“一次函数”的衔接。'),
     fits: pair('✓ Fits', '✓ 符合'), full: pair('= Exactly full', '= 刚好用满'), over: pair('× Over limit', '× 超出上限'),
     both: pair('This design fits both limits.', '这个方案同时符合两项限制。'),
     budgetOnly: pair('It fits the budget but needs more slots.', '费用在预算内，但挂杆格数不够。'),

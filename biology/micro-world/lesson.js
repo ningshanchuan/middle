@@ -725,7 +725,7 @@
   $('#rulerLabels').append(...labels);
   const englishTitle = 'Powers of Ten: Zooming from You to Atoms';
   const chineseTitle = '微观之旅：从人体到原子';
-  const alignment = words('Middle-school enrichment · NGSS MS-LS1-1 and MS-PS1-1', '初中拓展 · 显微镜与细胞、分子与原子');
+  const alignment = words('Middle-school · NGSS MS-LS1-1 and MS-PS1-1', '初中 · 显微镜与细胞、分子与原子');
   Lab.ready(() => {
     // The shared catalog can still mark this page as coming soon before publication.
     const breadcrumb = $('.lab-nav .crumb');

@@ -585,7 +585,7 @@
   const accessibleCopy = {
     photo: pair('Steam rising from the Olkaria V geothermal power station in Kenya', '肯尼亚奥尔卡里亚五号地热电站上方升起蒸汽'),
     comparison: pair('Choose the role to compare', '选择要比较的职责'),
-    course: pair('Grade 7 Geography · Sub-Saharan Africa (enrichment)', '人教版七年级下册地理 · 撒哈拉以南非洲（拓展）'),
+    course: pair('Grade 7 Geography · Sub-Saharan Africa', '人教版七年级下册地理 · 撒哈拉以南非洲'),
     voice: pair('Read-aloud voice', '朗读声音')
   };
   function pinnedLabel(card) {

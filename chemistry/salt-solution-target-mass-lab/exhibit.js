@@ -465,7 +465,6 @@
     renderBench();
   }));
   $('#speak-bench').addEventListener('click', event => {
-    if (!event.isTrusted) return;
     const goal = target();
     const salt = vessels.salt.delivered / 10;
     const water = vessels.water.delivered / 10;
@@ -479,7 +478,7 @@
       'Target {target} at {goal}. Salt balance {saltReading}. Water balance {waterReading}. In the bottle, {salt} of salt and {water} of water. Total {total}.',
       '目标总质量 {target}，质量分数 {goal}。盐的天平读数 {saltReading}。水的天平读数 {waterReading}。瓶里有 {salt} 盐和 {water} 水，总质量 {total}。'
     ), units);
-    read(summary + (percent ? Lab.fmt(pair(' Solution mass percent {percent}.', ' 溶质质量分数 {percent}。'), { percent }) : ' ' + L(copy.waitForDissolve)));
+    speakLiveValue(summary + (percent ? Lab.fmt(pair(' Solution mass percent {percent}.', ' 溶质质量分数 {percent}。'), { percent }) : ' ' + L(copy.waitForDissolve)));
   });
 
   // Each error starts from the same 5 g + 95 g reference.
@@ -556,10 +555,9 @@
     renderErrors();
   });
   $('#speak-errors').addEventListener('click', event => {
-    if (!event.isTrusted) return;
     const lost = lostTrial();
     const extra = extraTrial();
-    read(Lab.fmt(pair(
+    speakLiveValue(Lab.fmt(pair(
       'Salt loss trial. {s1} of salt and {w1} of water. Mass percent {p1}. Extra water trial. {s2} of salt and {w2} of water. Mass percent {p2}.',
       '损失盐的试验。盐 {s1}，水 {w1}，质量分数 {p1}。多加水的试验。盐 {s2}，水 {w2}，质量分数 {p2}。'
     ), {
@@ -685,3 +683,22 @@
     updateFeedbackReading();
   });
 })();
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

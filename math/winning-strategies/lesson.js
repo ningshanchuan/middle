@@ -726,7 +726,7 @@
     const lessonName = pair('Winning Strategies', '必胜策略');
     const themeLabel = pair('Toggle light or dark theme', '切换浅色或深色主题');
     const voiceLabel = pair('Read-aloud voice', '朗读声音');
-    const footerText = pair('Math enrichment · Multiples, remainders, patterns and binary', '数学课外拓展 · 倍数、余数、找规律和二进制');
+    const footerText = pair('Math · Multiples, remainders, patterns and binary', '数学 · 倍数、余数、找规律和二进制');
     Lab.readAll(() => spokenRows([lessonName, themeLabel, voiceLabel, footerText]));
     Lab.onLang(() => {
       allowScoreReading();

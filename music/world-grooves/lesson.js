@@ -57,7 +57,7 @@
     tryLoop: t('Try the practice loop', '试试节奏示范'),
     credit: t('Photo ·', '照片 ·'),
     commons: t('Wikimedia Commons', '维基共享资源'),
-    footer: t('Music enrichment · World rhythms and Chinese opera percussion', '音乐课外拓展 · 世界节奏与京剧锣鼓')
+    footer: t('Music · World rhythms and Chinese opera percussion', '音乐 · 世界节奏与京剧锣鼓')
   };
 
   function feedback(id, label) {

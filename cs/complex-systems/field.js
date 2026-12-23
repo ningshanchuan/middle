@@ -65,7 +65,7 @@
   const siteText = {
     theme: o('Switch theme', '切换明暗模式'),
     voice: o('Read-aloud voice', '朗读声音'),
-    footer: o('Enrichment · Algorithms, systems, and ecosystems', '课外拓展 · 算法、系统与生态系统'),
+    footer: o('Algorithms, systems, and ecosystems', '算法、系统与生态系统'),
     title: o('Complex Adaptive Systems: Ants, Flocks and Crowds', '复杂自适应系统：蚁群、鸟群与人群')
   };
   const aria = {

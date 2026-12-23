@@ -100,7 +100,7 @@ Lab.onLang(() => {
     if (el.matches('button')) el.title = label;
   });
   const footerNote = document.querySelector('.lab-footer > p');
-  if (footerNote) footerNote.textContent = Lab.L(words('Math enrichment', '数学拓展'));
+  if (footerNote) footerNote.textContent = Lab.L(words('Math', '数学'));
   window.LabPinyin?.refresh();
 });
 

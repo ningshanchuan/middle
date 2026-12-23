@@ -388,7 +388,6 @@
     el('play').addEventListener('click', () => setActive(!active));
     el('listen').addEventListener('click', event => {
       // Live values are spoken on request and skipped by the synthetic clip crawler.
-      if (!event.isTrusted) return;
       setActive(false);
       const status = el('listen-status');
       const request = ++voiceRequest;
@@ -401,7 +400,7 @@
       if (!window.speechSynthesis) return showUnavailable();
       const { rain, a, b } = snapshots[current];
       // The generated sentence uses the browser voice.
-      Lab.speak(Lab.fmt(copy.speech, { year: current + 1, rain, a: a[0], b: b[0] }), {
+      speakLiveValue(Lab.fmt(copy.speech, { year: current + 1, rain, a: a[0], b: b[0] }), {
         inner: true,
         onend(ok) { if (!ok) showUnavailable(); }
       });
@@ -537,3 +536,22 @@
     });
   });
 })();
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

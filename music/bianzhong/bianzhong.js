@@ -1030,8 +1030,8 @@
     renderPiano();
     renderHistory();
   }
-  const curriculum = o("Enrichment · Traditional Chinese instruments, Warring States culture, and sound.",
-    "课外拓展 · 中国传统乐器、战国文化与声音。");
+  const curriculum = o("Traditional Chinese instruments, Warring States culture, and sound.",
+    "中国传统乐器、战国文化与声音。");
   function setupReadAloud() {
     const states = [
       ...Object.values(rackText), ...Object.values(modeText), ...Object.values(tuneText),

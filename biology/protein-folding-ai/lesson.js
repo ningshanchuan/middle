@@ -813,7 +813,7 @@
   }
 
   Lab.ready(() => {
-    const footerText = words('Biology and AI enrichment', '生物学与人工智能拓展');
+    const footerText = words('Biology and AI', '生物学与人工智能');
     const footer = document.querySelector('.lab-footer > p');
     if (footer) {
       footer.dataset.en = footerText.en;

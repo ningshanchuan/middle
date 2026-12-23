@@ -626,7 +626,7 @@
   const listen = t('Read this section aloud', '朗读这一节');
   const stop = t('Stop reading', '停止朗读');
   const jumpLabel = t('More to try', '接着玩');
-  const curriculum = t('Enrichment · forces, pressure, and simple machines', '课外拓展 · 力、压强和简单机械');
+  const curriculum = t('Forces, pressure, and simple machines', '力、压强和简单机械');
   const readSelectors = 'h1 > span,h2,h3,p,figcaption[data-zh],button:not(.bridge-part),a,summary,output,.bridge-key span,.bridge-meter :is(span,strong),.bridge-part :is(span,small),.bridge-frame-grid b,.bridge-log li span,#bridge-bar-name,.qtext small,.qtext,.explain,.feedback';
   const listening = new Map([
     ['crossing', ['.bridge-hero', '#crossing']], ['frames', ['#frames']], ['arches', ['#arches']], ['gallery', ['#gallery']], ['check', ['#check']]
@@ -690,15 +690,15 @@
       put(button, l(listen));
       button.onclick = event => {
         if (reading === button) { setNarrator(null); Lab.stopSpeech(); return; }
-        const clips = [];
+        const clips = [], liveTexts = new Set();
         for (const selector of selectors) {
           for (const el of all(readSelectors, document.querySelector(selector))) {
-            if (!event.isTrusted && el.closest('[data-read-live]')) continue;
             if (el.closest('[hidden],.lab-hsay,.bridge-listen,.lp-credit') || el.style.display === 'none') continue;
             const details = el.closest('details');
             if (details && !details.open && el.tagName !== 'SUMMARY') continue;
             if (el.parentElement.closest('details:not([open])') && el.tagName === 'SUMMARY') continue;
             const text = readText(el);
+            if (text && el.closest('[data-read-live]')) liveTexts.add(text);
             if (text && !clips.includes(text)) clips.push(text);
           }
         }
@@ -706,7 +706,10 @@
         setNarrator(button);
         const next = ok => {
           if (reading !== button) return;
-          if (ok !== false && clips.length) Lab.speak(clips.shift(), {onend: next});
+          if (ok !== false && clips.length) {
+            const text = clips.shift();
+            (liveTexts.has(text) ? speakLiveValue : Lab.speak)(text, {onend: next});
+          }
           else setNarrator(null);
         };
         next(true);
@@ -765,3 +768,22 @@
     Lab.onLang(render);
   });
 })();
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

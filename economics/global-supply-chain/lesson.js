@@ -20,7 +20,7 @@
   const dayOfVoyage = value => pair(`Day ${value}`, `第 ${value} 天`);
   const percent = value => pair(`${value}%`, `${value}%`);
   const lessonTitle = pair('A Phone’s Trip Around the World: Global Supply Chains', '一部手机的环球旅行：全球供应链');
-  const footerText = pair('Economics enrichment · Geography, transport and world trade', '经济学课外拓展 · 地理、交通与世界贸易');
+  const footerText = pair('Economics · Geography, transport and world trade', '经济学 · 地理、交通与世界贸易');
   const labels = {
     play: pair('Play voyage', '播放航程'),
     pauseTrip: pair('Pause voyage', '暂停航程'),

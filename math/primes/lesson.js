@@ -931,7 +931,7 @@
     wrong: words('❌ Not quite. Answer: ', '❌ 不对，正确答案：'),
     next: words('Next question ▶', '下一题 ▶'),
     again: words('Play again ↺', '再来一轮 ↺'),
-    footer: words('Enrichment · Common Core connection 6.NS.B.4', '课外拓展 · 联系美国共同核心标准 6.NS.B.4')
+    footer: words('Common Core connection 6.NS.B.4', '联系美国共同核心标准 6.NS.B.4')
   };
   const quizCount = n => words('Question ' + n + ' of ' + quiz.length, '第 ' + n + ' 题 / 共 ' + quiz.length + ' 题');
   const quizScore = n => words(

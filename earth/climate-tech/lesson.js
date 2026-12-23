@@ -68,7 +68,7 @@
     next:pair('Try pairing clean power with electric buses or warmer walls.', '试试用清洁电力给公交充电，或给建筑加一层保温。')
   };
   const lessonTitle = pair('Climate Tech: Inventions That Cut Carbon','应对气候变化的新科技');
-  const footerCopy = pair('Earth science enrichment · Climate, energy and the carbon cycle', '地球科学拓展 · 气候、能源和碳循环');
+  const footerCopy = pair('Earth science · Climate, energy and the carbon cycle', '地球科学 · 气候、能源和碳循环');
   const ledgerNames = {
     grid:pair('Electricity generation','发电'), heating:pair('On-site heating fuel','建筑用燃料供暖'), transit:pair('Bus tailpipes','公交尾气'),
     industry:pair('Factory after capture','工厂排放（扣除捕集量）'), uptake:pair('CO₂ taken up by trees','树木吸收的二氧化碳'), net:pair('Annual net emissions','年净排放量')
@@ -457,9 +457,9 @@
       $$('details:not([open])',section).every(details => !details.contains(el) || details.firstElementChild.contains(el))).flatMap(el => {
       const units = el.matches('[data-noread]') || (!readLive && el.querySelector('[data-read-live]'))
         ? null : Lab.readUnits(el);
-      if (units) return units.parts.map(line => [line,units.lang]);
+      if (units) return units.parts.map(line => [line,units.lang, !!(el.closest('[data-read-live]') || el.querySelector('[data-read-live]'))]);
       const line = plainText(el, readLive);
-      return line ? [[line,Lab.lang]] : [];
+      return line ? [[line,Lab.lang, !!(el.closest('[data-read-live]') || el.querySelector('[data-read-live]'))]] : [];
     });
   }
   let reading;
@@ -473,10 +473,15 @@
     reading=session;
     Lab.unhalt();
     button.textContent=L(listenCopy.stop);
-    for (const [line,lang] of readSection(section, readLive)) {
+    for (const [line,lang,live] of readSection(section, readLive)) {
       if (reading !== session) return;
-      Lab.speak(line,{ lang, inner:true });
-      await Lab.whenSpoken();
+      if (live) {
+        const ok = await new Promise(resolve => speakLiveValue(line,{ lang, inner:true, onend:resolve }));
+        if (!ok) break;
+      } else {
+        Lab.speak(line,{ lang, inner:true });
+        await Lab.whenSpoken();
+      }
       if (Lab.speechHalted()) break;
     }
     if (reading === session) {
@@ -547,10 +552,29 @@
       button.type='button';
       button.dataset.sectionListen='';
       button.className='ct-btn subtle section-listen';
-      button.onclick=event => listen(section,button,event.isTrusted);
+      button.onclick=() => listen(section,button,true);
       section.append(button);
     });
     Lab.onLang(() => { reading=undefined; });
     Lab.onLang(translateScene);
   });
 })();
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

@@ -542,7 +542,7 @@
 
 
   const chromeCopy = {
-    footer: pair('Math enrichment · Rational and real numbers', '数学拓展 · 有理数与实数'),
+    footer: pair('Math · Rational and real numbers', '数学 · 有理数与实数'),
     voice: pair('Read-aloud voice', '朗读声音')
   };
   function renderPageChrome() {
@@ -704,23 +704,23 @@
         unpress();
         Lab.stopSpeech();
         if (repeat) return;
-        const parts = selectors.flatMap(sel => $$(sel).filter(el => !el.closest('[hidden]') &&
-          (event.isTrusted || !el.closest('[data-read-live]'))).map(el => {
+        const parts = selectors.flatMap(sel => $$(sel).filter(el => !el.closest('[hidden]')).map(el => {
           const clean = el.cloneNode(true);
           $$('rt,rp,.py', clean).forEach(annotation => annotation.remove());
-          return clean.textContent.trim();
+          return { text: clean.textContent.trim(), live: !!el.closest('[data-read-live]') };
         }));
-        if (id === '#diagonalListen' && event.isTrusted) {
+        if (id === '#diagonalListen') {
           const list = rows;
-          parts.push(L(diagonalValue(list, diagonal.n).copy), ...list.map((_, i) => L(diagonalLine(i, list, i < diagonal.n))));
+          parts.push(...[L(diagonalValue(list, diagonal.n).copy), ...list.map((_, i) => L(diagonalLine(i, list, i < diagonal.n)))].map(text => ({ text, live: true })));
         }
         const session = active = { button };
         button.setAttribute('aria-pressed', 'true');
-        const queue = parts.filter(Boolean);
+        const queue = parts.filter(part => part.text);
         const play = ok => {
           if (active !== session) return;
           if (!ok || !queue.length) return unpress();
-          Lab.speak(queue.shift(), { onend: play });
+          const part = queue.shift();
+          (part.live ? speakLiveValue : Lab.speak)(part.text, { onend: play });
         };
         play(true);
       });
@@ -756,3 +756,22 @@
     if (e.target.closest('.qnext')) $('.qtext', host).focus();
   });
 })();
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

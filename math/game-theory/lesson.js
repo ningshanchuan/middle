@@ -593,11 +593,11 @@
     if (button && button.dataset.rule !== pond.rule) resetPond(button.dataset.rule);
   };
 
-  const enrichment = t('Enrichment · Game theory', '课外拓展 · 博弈论');
+  const enrichment = t('Game theory', '博弈论');
   const voiceLabel = t('Read-aloud voice', '朗读声音');
   Lab.onLang(() => {
     const footer = $('.lab-footer > p');
-    if (footer) footer.textContent = L(enrichment);
+    if (footer) footer.textContent = L;
     const voice = $('.lab-voice');
     if (voice) {
       voice.title = L(voiceLabel);

@@ -70,7 +70,7 @@
   pair('Exit full screen', '退出全屏');
   copy.push(Lab.UI.theme);
   const videoTitle = pair('TED-Ed: How the Königsberg bridge problem changed mathematics', 'TED-Ed：柯尼斯堡七桥问题怎样改变了数学');
-  const curriculum = pair('Enrichment · Introductory geometry and one-stroke puzzles', '课外拓展 · 几何图形初步和一笔画');
+  const curriculum = pair('Introductory geometry and one-stroke puzzles', '几何图形初步和一笔画');
 
   function quizCopy() {
     const { q, done, nextQ, again, right, wrong } = Lab.UI;
@@ -140,8 +140,8 @@
         if (wasActive) return;
         const selector = 'h1,h2,h3,figcaption,p,summary,label,output,button:not(.topo-listen,.lab-fs-btn),.topo-stat > *,#metro-segments li,.topo-key li,.topo-reading a,.topo-media a[data-zh],#topo-video-play [data-zh]';
         const active = $$(selector, section).filter(node =>
-          (event.isTrusted || !node.closest('[data-read-live]')) &&
         !node.closest('[aria-hidden="true"],[data-noread],.topo-audio-notice') && node.getClientRects().length);
+        const liveTexts = new Set(active.filter(node => node.closest('[data-read-live]')).flatMap(node => [node.getAttribute('aria-label') || plain(node), node.getAttribute('aria-description')]).filter(Boolean));
         const unique = [...new Set(active.flatMap(node => [
           node.getAttribute('aria-label') || plain(node),
           node.getAttribute('aria-description'),
@@ -153,7 +153,7 @@
         const next = i => {
           if (session !== playback) return;
           if (!unique[i]) { stop(); return; }
-          Lab.speak(unique[i], { onend: ok => {
+          (liveTexts.has(unique[i]) ? speakLiveValue : Lab.speak)(unique[i], { onend: ok => {
             if (ok) next(i + 1);
             else if (session === playback) {
               stop();
@@ -238,3 +238,22 @@
     if (Lab.collectAll) Lab.registerPool(readRows(quizCopy()));
   });
 })(window.TopoGraphs);
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

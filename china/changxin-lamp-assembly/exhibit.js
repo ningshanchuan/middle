@@ -367,12 +367,12 @@
   $("#cx-hear").addEventListener("click", event => {
     const status = $("#cx-audio-status");
     status.hidden = Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
-    // The crawler clicks buttons programmatically. Only a visitor's activation voices live angles.
-    if (!status.hidden || !event.isTrusted) return;
+    // The crawler clicks buttons programmatically. Live angles use the browser voice.
+    if (!status.hidden) return;
     const sentence = Lab.lang === "zh"
       ? "照射方向 " + model.aim + " 度。开口角度 " + model.gap + " 度。"
       : "Beam direction " + model.aim + " degrees. Opening angle " + model.gap + " degrees.";
-    Lab.speak(sentence, { inner: true, onend: ok => { if (ok === false) status.hidden = false; } });
+    speakLiveValue(sentence, { inner: true, onend: ok => { if (ok === false) status.hidden = false; } });
   });
   $("#cx-smoke").addEventListener("click", () => { model.smoke = !model.smoke; renderModel(); });
   $("#cx-play").addEventListener("click", () => { model.playing = !model.playing; renderMotion(); });
@@ -485,3 +485,22 @@
     Lab.registerPool(() => copyRows(quiz.flatMap(q => [q.q, ...q.options, q.explain])));
   }
 })();
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

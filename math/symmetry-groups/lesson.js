@@ -1024,7 +1024,7 @@
     Lab.onLang(update);
   }
 
-  const footerCopy = words('Math enrichment · Symmetry, rotation and translation', '数学拓展 · 轴对称、旋转与平移');
+  const footerCopy = words('Math · Symmetry, rotation and translation', '数学 · 轴对称、旋转与平移');
   const voiceLabel = words('Read-aloud voice', '朗读声音');
   function translateSharedControls() {
     show('.lab-footer > p', footerCopy);

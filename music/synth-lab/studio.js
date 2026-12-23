@@ -649,7 +649,7 @@
   };
   let loopText = loopTexts.empty;
   const recordedCount = o('Notes in loop', '循环中的音符数');
-  const footerTopic = o('Music and physics enrichment', '音乐与物理课外拓展');
+  const footerTopic = o('Music and physics', '音乐与物理');
   const clock = () => performance.now() / 1000;
 
   function updateLoopButtons() {

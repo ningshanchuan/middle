@@ -598,10 +598,9 @@
     const entries = new Map([...staticCopy, ...visibleCopy]);
     const lines = $$('*', section)
       .filter(element => entries.has(element) && element !== button && element.getClientRects().length &&
-        (event.isTrusted || !element.closest('[data-read-live]')) &&
         !element.closest('details:not([open]) > :not(summary)'))
-      .map(element => L(entries.get(element)));
-    if (section.id === 'check') lines.push(...quizLines());
+      .map(element => ({ text: L(entries.get(element)), live: !!element.closest('[data-read-live]') }));
+    if (section.id === 'check') lines.push(...quizLines().map(text => ({ text, live: false })));
     const lang = Lab.lang;
     activeReader = button;
     const speakNext = index => {
@@ -610,7 +609,7 @@
         activeReader = null;
         return;
       }
-      Lab.speak(lines[index], { lang, onend: ok => {
+      (lines[index].live ? speakLiveValue : Lab.speak)(lines[index].text, { lang, onend: ok => {
         if (ok) speakNext(index + 1);
         else if (activeReader === button) activeReader = null;
       } });
@@ -638,7 +637,7 @@
     Lab.readAll(() => pairs([Lab.subject, Lab.topic].filter(Boolean)));
     const footer = $('.lab-footer > p');
     if (footer) {
-      const summary = o('Enrichment · Nervous system regulation and AI · NGSS MS-LS1-8 extension · AI4K12', '课外拓展 · 神经调节与人工智能 · NGSS MS-LS1-8 拓展 · AI4K12');
+      const summary = o('Nervous system regulation and AI · NGSS MS-LS1-8 extension · AI4K12', '神经调节与人工智能 · NGSS MS-LS1-8  · AI4K12');
       footer.textContent = summary.en;
       footer.dataset.zh = summary.zh;
       footer.dataset.en = summary.en;
@@ -692,3 +691,22 @@
     }
   });
 })();
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

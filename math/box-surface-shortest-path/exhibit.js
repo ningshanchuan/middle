@@ -467,7 +467,6 @@
   });
   $('#listen-measure').addEventListener('click', event => {
     // Measurement speech is requested by the learner and stays out of the clip collector.
-    if (!event.isTrusted) return;
     const seen = route(state.route);
     const read = Lab.fmt(title.readout, { x: seen.seam, y: seen.rise, d: number(Math.sqrt(seen.square)), p: number(via(seen)) });
     const status = $('#speech-status');
@@ -481,7 +480,7 @@
       showUnavailable();
       return;
     }
-    Lab.speak(state.inside ? `${read} ${Lab.fmt(title.insideReadout, { d: number(Math.hypot(...state.lengths)) })}` : read, {
+    speakLiveValue(state.inside ? `${read} ${Lab.fmt(title.insideReadout, { d: number(Math.hypot(...state.lengths)) })}` : read, {
       onend(ok) {
         if (!ok && request === speechRequest) showUnavailable();
       }
@@ -621,3 +620,22 @@
   });
   Lab.onLang(syncLanguage);
 })();
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

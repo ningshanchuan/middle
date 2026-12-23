@@ -30,7 +30,7 @@
     sketch: t('Galileo’s sketches showing disks and crescents of Venus alongside other planetary drawings.', '伽利略的草图，画有金星的圆面、弯月形及其他行星。'),
     hubble: t('Hubble’s photograph of the orange disk of Mars against black space.', '哈勃拍下的火星，橙红色的圆面衬在黑色太空中。'),
     related: t('Related astronomy lessons', '相关天文课程'),
-    curriculum: t('Grade 7 Earth and Maps enrichment · Georgia S6E1a', '人教版七年级上册《地球和地图》科学史拓展 · 美国佐治亚州 S6E1a'),
+    curriculum: t('Grade 7 Earth and Maps · Georgia S6E1a', '人教版七年级上册《地球和地图》科学史 · 美国佐治亚州 S6E1a'),
     description: t('Follow Mars as it loops through the stars, then use Venus’s phases to test historical models of the solar system.', '跟随火星在星空中折返，再用金星的位相检验历史上的太阳系模型。'),
     voice: t('Read-aloud voice', '朗读声音'),
     fullScreen: t('Full screen', '全屏'),

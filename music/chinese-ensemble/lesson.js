@@ -897,7 +897,7 @@
 
   const qinAlt = {en: 'A lacquered seven-string guqin held by the Metropolitan Museum of Art.', zh: '纽约大都会艺术博物馆收藏的一张七弦漆面古琴。'};
   const readerLabel = pair('Read-aloud voice', '朗读声音');
-  const curriculumLabel = pair('Music and sound enrichment', '音乐与声学拓展');
+  const curriculumLabel = pair('Music and sound', '音乐与声学');
   const shortTopic = pair('Play a Chinese Orchestra', '民乐坊');
   const muteState = [
     pair('Sound is on. Play a note to hear it.', '声音已开启。奏个音听一听。'),

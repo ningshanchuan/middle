@@ -27,7 +27,7 @@
     return clone.textContent.replace(/\s+/g, ' ').trim();
   };
   const sharedCopy = {
-    footer: pair('Enrichment · Electricity, energy and chemical energy', '课外拓展 · 电能与能源、化学能与电能'),
+    footer: pair('Electricity, energy and chemical energy', '电能与能源、化学能与电能'),
     voice: pair('Read-aloud voice', '朗读声音'),
     theme: pair('Toggle dark mode', '切换深色模式'),
     home: pair('Genius Classroom home', '天才课堂首页'),

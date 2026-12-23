@@ -19,6 +19,10 @@
 <link rel="stylesheet" href="../shared/lab.css">
 <script src="../shared/catalog.js"></script>
 <script src="../shared/lab.js"></script>
+<script>
+Lab.UI.adv = {en:"More variables",zh:"更多变量"};
+Lab.UI.advTip = Lab.UI.adv;
+</script>
 <script src="../shared/lab3d.js"></script>
 <script src="../shared/photos.js"></script>
 <style>
@@ -93,7 +97,7 @@
   <div class="chips" id="chips"></div>
   <div class="track" id="lifeTrack"></div>
   <div class="adv adv-box" style="margin-top:12px">
-    <b data-zh="🚀 进阶：星光背后的物理（斯特藩–玻尔兹曼定律、维恩定律、平方反比定律）">🚀 Advanced: the physics of starlight (Stefan–Boltzmann law, Wien’s law, inverse-square law)</b>
+    <b data-zh="🚀 星光背后的物理（斯特藩–玻尔兹曼定律、维恩定律、平方反比定律）">🚀 The physics of starlight (Stefan–Boltzmann law, Wien’s law, inverse-square law)</b>
     <div class="advgrid">
       <div class="advcol">
         <label class="ctl"><span><span data-zh="🌡 表面温度 T">🌡 Surface temperature T</span>: <b id="aTv"></b></span><input id="aT" type="range" min="0" max="1000" value="0" aria-label="surface temperature"></label>
@@ -416,7 +420,7 @@ function panelUnits(panel, readLive = false){
   return nodes.flatMap(node => {
     if (node.closest('[data-noread]') || (!readLive && node.closest('[data-read-live]'))) return [];
     const units = Lab.readUnits(node);
-    return units ? units.parts.map(text => [text, units.lang]) : [];
+    return units ? units.parts.map(text => [text, units.lang, !!node.closest('[data-read-live]')]) : [];
   });
 }
 function speakPanel(panel, readLive){
@@ -424,8 +428,8 @@ function speakPanel(panel, readLive){
   let i = 0;
   const next = ok => {
     if (ok === false || i >= parts.length) return;
-    const [text, lang] = parts[i++];
-    Lab.speak(text, { lang, inner:true, onend:next });
+    const [text, lang, live] = parts[i++];
+    (live ? speakLiveValue : Lab.speak)(text, { lang, inner:true, onend:next });
   };
   next();
 }
@@ -509,7 +513,7 @@ function renderInfo(){
   box.innerHTML = starMarkup(k, isSun, isSun ? null : MASSES[App.massIdx], i, isSun ? '' : massStats()) + `
     <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
     <div class="nav"><button id="pPrev">${Lab.L(o('◀ Previous','◀ 上一个'))}</button><button id="pNext">${Lab.L(o('Next ▶','下一个 ▶'))}</button></div>`;
-  Lab.$('#speakBtn').onclick = event => speakPanel(box, event.isTrusted);
+  Lab.$('#speakBtn').onclick = () => speakPanel(box, true);
   const go = j => isSun ? App.select(list[(j + list.length) % list.length]) : App.setStage((j + 6) % 6);
   Lab.$('#pPrev').onclick = () => go(i - 1); Lab.$('#pNext').onclick = () => go(i + 1);
 }
@@ -1321,6 +1325,26 @@ ctx.onFrame((dt, t) => {
     const n = Math.max(1, Math.floor(pathN)); pathLine.geometry.setDrawRange(0, n); photon.position.copy(PATH[Math.min(n, PATH.length) - 1]); }
 });
 setLabels(); texts();
+</script>
+<script>
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}
 </script>
 </body>
 </html>

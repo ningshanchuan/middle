@@ -329,7 +329,7 @@ function renderInfo(){
     box.innerHTML = countryPanel(f, c.lon, p) + `
       <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
       <div class="nav"><button id="pBack">${T('◀ Back to ','◀ 返回')}${Lab.L(PROJ[p].name)}</button></div>`;
-    Lab.$('#speakBtn').onclick = event => speakPanel(box, event.isTrusted);
+    Lab.$('#speakBtn').onclick = () => speakPanel(box, true);
     Lab.$('#pBack').onclick = () => App.select(p, true);
     return;
   }
@@ -337,7 +337,7 @@ function renderInfo(){
   box.innerHTML = projectionPanel(k, i) + `
     <button class="speak" id="speakBtn">${Lab.L(Lab.UI.listen)}</button>
     <div class="nav"><button id="pPrev">${T('◀ Previous','◀ 上一个')}</button><button id="pNext">${T('Next ▶','下一个 ▶')}</button></div>`;
-  Lab.$('#speakBtn').onclick = event => speakPanel(box, event.isTrusted);
+  Lab.$('#speakBtn').onclick = () => speakPanel(box, true);
   Lab.$('#pPrev').onclick = () => App.select(ORDER[(i - 1 + ORDER.length) % ORDER.length]);
   Lab.$('#pNext').onclick = () => App.select(ORDER[(i + 1) % ORDER.length]);
 }
@@ -355,11 +355,11 @@ function projectionPanel(k, i){
 const PANEL_PARTS = 'h3,p,.job,li,.memory,.mix,.pline';
 function panelUnits(el, readLive = false){ const out = []; if (!Lab.readUnits) return out;
   const nodes = el.matches(PANEL_PARTS) ? [el] : el.querySelectorAll(PANEL_PARTS);
-  nodes.forEach(n => { if (!readLive && n.closest('[data-read-live]')) return; const u = Lab.readUnits(n); if (u) u.parts.forEach(t => out.push([t, u.lang])); });
+  nodes.forEach(n => { if (!readLive && n.closest('[data-read-live]')) return; const u = Lab.readUnits(n); if (u) u.parts.forEach(t => out.push([t, u.lang, !!n.closest('[data-read-live]')])); });
   return out; }
 function speakPanel(el, readLive){
   const parts = panelUnits(el, readLive); let i = 0;
-  const next = ok => { if (ok === false || i >= parts.length) return; const [t, l] = parts[i++]; Lab.speak(t, { lang: l, inner: true, onend: next }); };
+  const next = ok => { if (ok === false || i >= parts.length) return; const [t, l, live] = parts[i++]; (live ? speakLiveValue : Lab.speak)(t, { lang: l, inner: true, onend: next }); };
   next();
 }
 function collectPanels(host, items, render){
@@ -759,6 +759,26 @@ ctx.onFrame(dt => {
   if (st.m < .02 && !story.active) map.rotation.y = (map.rotation.y + dt * .08) % (Math.PI * 2); else map.rotation.y = (map.rotation.y > Math.PI ? map.rotation.y - Math.PI * 2 : map.rotation.y) * .9;
 });
 renderInfo(); renderChips(); renderProjName();
+</script>
+<script>
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}
 </script>
 </body>
 </html>

@@ -450,7 +450,7 @@
 
   const topicTitle = say('Optical Illusions: How Your Brain Builds What You See', '视错觉：大脑如何构建你看到的世界');
   const siteName = say('Genius Classroom', '天才课堂');
-  const curriculum = say('Enrichment · Eyes and vision · Neural regulation', '课外拓展 · 眼和视觉 · 神经调节');
+  const curriculum = say('Eyes and vision · Neural regulation', '眼和视觉 · 神经调节');
   const eyeAlt = say('Numbered cross-section of a human eye', '带编号的人眼剖面图');
   const photoAlt = say('Richard Gregory beside a wall of staggered dark and light tiles', '理查德·格雷戈里站在深浅瓷砖交错排列的墙边');
   const mediaText = [eyeAlt, photoAlt, topicTitle, curriculum];

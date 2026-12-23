@@ -621,7 +621,7 @@
   const lessonChrome = {
     voice:pair('Read-aloud voice','朗读声音'),
     theme:pair('Switch light or dark theme','切换浅色或深色主题'),
-    footer:pair('Computer science enrichment · computer systems','信息科技课外拓展 · 计算机系统')
+    footer:pair('Computer science · computer systems','信息科技 · 计算机系统')
   };
   const quizText = {
     right:pair('★ That fits!', '★ 答对了！'),

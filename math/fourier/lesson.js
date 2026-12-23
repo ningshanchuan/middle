@@ -55,7 +55,7 @@
     micUnavailable: pair('The microphone is unavailable. Try opening the lesson on a secure web page with a microphone connected.', '当前无法使用麦克风。请接好麦克风，并在安全的网页上打开本课。'),
     micDenied: pair('Microphone permission was declined or blocked. You can still use the three synthesized sounds above.', '麦克风权限被拒绝或屏蔽了。你仍然可以使用上面的三个合成音。'),
     micStopped: pair('Microphone off.', '麦克风已关闭。'),
-    footer: pair('Math enrichment · Sound, waves, and early trigonometry', '数学课外拓展 · 声音、波与三角函数初步')
+    footer: pair('Math · Sound, waves, and early trigonometry', '数学 · 声音、波与三角函数初步')
   };
 
   const tones = {
@@ -426,8 +426,8 @@
     $('#wave-zoom').onchange = paintWave;
     $('#mix-play').onclick = () => playTone('mix');
     $('#tone-play').onclick = () => playTone('tone');
-    $('#mix-read').onclick = event => readSpectrum(mixLevels(), event.isTrusted);
-    $('#tone-read').onclick = event => readSpectrum(toneLevels(), event.isTrusted);
+    $('#mix-read').onclick = () => readSpectrum(mixLevels(), true);
+    $('#tone-read').onclick = () => readSpectrum(toneLevels(), true);
     $$('#tone-modes [data-tone]').forEach(b => b.onclick = () => {
       toneId = b.dataset.tone;
       syncTone();
@@ -447,12 +447,15 @@
   const circleText = count => pair(`${count} rotating ${count === 1 ? 'circle' : 'circles'}.`, `${count} 个转动的圆。`);
   const progressText = percent => pair(`The pen has traced ${percent} percent of one lap.`, `笔尖已画完一圈的百分之 ${percent}。`);
 
-  function speakParts(parts) {
+  function speakParts(parts, liveFrom = parts.length) {
     stopTone();
     const lang = Lab.lang;
     let i = 0;
     function next(ok = true) {
-      if (ok && i < parts.length) Lab.speak(parts[i++][lang], { lang, onend: next });
+      if (ok && i < parts.length) {
+        const speak = i >= liveFrom ? speakLiveValue : Lab.speak;
+        speak(parts[i++][lang], { lang, onend: next });
+      }
     }
     next();
   }
@@ -466,7 +469,7 @@
         frequencyText(BASE_HZ * (levels.findIndex(level => Math.abs(level) === peak) + 1)),
         amplitudeText(peak.toFixed(2))
       );
-      speakParts(parts);
+      speakParts(parts, 1);
     }
   }
 
@@ -728,8 +731,8 @@
     $('#draw-read').onclick = event => {
       const { count, phase } = drawState;
       const parts = [shapeTitles[drawState.shape]];
-      if (event.isTrusted) parts.push(circleText(count), progressText(Math.round(phase * 100)));
-      speakParts(parts);
+      parts.push(circleText(count), progressText(Math.round(phase * 100)));
+      speakParts(parts, 1);
     };
     $('#use-drawing').onclick = () => {
       const bounds = drawCanvas.getBoundingClientRect();
@@ -1109,3 +1112,22 @@
     });
   });
 })();
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

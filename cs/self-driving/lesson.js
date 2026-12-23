@@ -739,7 +739,7 @@
     const zh=parts.map(child=>child.dataset.zh);
     return [pair(en,zh.join('')),pair(en,zh.join(' '))];
   });
-  const footerText=pair('Computer science enrichment · AI and the Internet of Things','初中信息科技拓展 · 人工智能与物联网');
+  const footerText=pair('Computer science · AI and the Internet of Things','初中信息科技 · 人工智能与物联网');
   const levelCaptions=levels.map(([name,role])=>[name,role])
     .map(([name,role])=>pair(name.en+' '+role.en,name.zh+role.zh));
   Lab.readAll(()=>toRows([...staticWords,...words,...mediaCaptions,...sectionNames,...compoundWords,...levelCaptions,

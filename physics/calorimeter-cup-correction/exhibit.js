@@ -280,7 +280,7 @@
     const degreeUnit = L(pair('degrees Celsius', '摄氏度'));
     const energyUnit = L(pair('joules', '焦'));
     const line = (label, number, unit) => `${label} ${number} ${unit}`;
-    Lab.speak([
+    speakLiveValue([
       line(L(pair('Predicted mixing temperature', '预测混合温度')), decimal.format(result.final), degreeUnit),
       line(L(pair('Difference from ignoring the cup', '忽略杯壁造成的温差')), decimal.format(corrected.ideal - corrected.final), degreeUnit),
       line(L(pair('Warm water loses', '热水放出')), integer.format(latestHeat.warm), energyUnit),
@@ -293,7 +293,7 @@
     const time = integer.format(room.roomTime.valueAsNumber);
     const cooling = decimal.format(roomTempAt(room.roomTime.valueAsNumber));
     const insulated = decimal.format(roomStart);
-    Lab.speak(L(pair(`After ${time} minutes. Heat escapes to the room, ${cooling} degrees Celsius. Perfect insulation, ${insulated} degrees Celsius.`,
+    speakLiveValue(L(pair(`After ${time} minutes. Heat escapes to the room, ${cooling} degrees Celsius. Perfect insulation, ${insulated} degrees Celsius.`,
       `混合后 ${time} 分钟。热量散到室内，${cooling} 摄氏度。完全隔热，${insulated} 摄氏度。`)));
   }
 
@@ -303,7 +303,7 @@
       `Cup ${calibrationCup}. Warm water releases ${integer.format(warm)} joules. Cool water gains ${integer.format(cool)} joules. The wall gains ${integer.format(cup)} joules and warms by ${rise} degrees Celsius. Its heat capacity is ${decimal.format(capacity)} joules per degree Celsius.`,
       `${calibrationCup} 杯。热水放出 ${integer.format(warm)} 焦。凉水吸收 ${integer.format(cool)} 焦。杯壁吸收 ${integer.format(cup)} 焦，升温 ${rise} 摄氏度。杯壁热容为 ${decimal.format(capacity)} 焦每摄氏度。`));
     const prediction = decimal.format(mix(secondMix, capacity).final);
-    Lab.speak(spoken + L(pair(` The fresh mix reaches ${prediction} degrees Celsius.`, `下一次的预测混合温度为 ${prediction} 摄氏度。`)));
+    speakLiveValue(spoken + L(pair(` The fresh mix reaches ${prediction} degrees Celsius.`, `下一次的预测混合温度为 ${prediction} 摄氏度。`)));
   }
 
   const quiz = [
@@ -500,7 +500,7 @@
     });
     // The read-aloud collector clicks buttons programmatically. Live values use browser speech on demand.
     for (const [id, read] of [['readBench', sayBench], ['readRoom', sayRoom], ['readCal', sayCalibration]]) {
-      $(`#${id}`).addEventListener('click', event => { if (event.isTrusted) read(); });
+      $(`#${id}`).addEventListener('click', () => read());
     }
     const roomFigure = $('.room-figure');
     const cancelAutoCooling = onceInView(roomFigure, () => { if (!lessMotion.matches) startCooling(); });
@@ -533,3 +533,22 @@
     } else drawPour(0);
   });
 })();
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

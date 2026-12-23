@@ -34,7 +34,7 @@
     startAxis: pair("Start", "起点"),
     endAxis: pair("After the rush", "热潮过后"),
     subject: pair("Economics", "经济学"),
-    curriculum: pair("Curriculum connections · Percentages, statistical graphs and economic life.", "课程拓展 · 百分数、统计图与经济生活。"),
+    curriculum: pair("Curriculum connections · Percentages, statistical graphs and economic life.", "课程联系 · 百分数、统计图与经济生活。"),
     unmatched: pair("Orders waiting · The offer is below the asking price.", "等待成交 · 买家出价低于卖家要价。")
   };
 

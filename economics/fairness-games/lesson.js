@@ -548,11 +548,14 @@
     const excerpts = [...$(id).querySelector('.fair-station').querySelectorAll(selector)].filter(el => !el.closest('[hidden]') && (readLive || !el.closest('[data-read-live]'))).map(el => {
       const copy = el.cloneNode(true);
       copy.querySelectorAll('rt, rp, [aria-hidden="true"]').forEach(item => item.remove());
-      return copy.textContent.trim();
-    }).filter(Boolean);
+      return { text: copy.textContent.trim(), live: !!el.closest('[data-read-live]') };
+    }).filter(part => part.text);
     let next = 0;
     function speak(ok) {
-      if (ok && next < excerpts.length) Lab.speak(excerpts[next++], {onend: speak});
+      if (ok && next < excerpts.length) {
+        const part = excerpts[next++];
+        (part.live ? speakLiveValue : Lab.speak)(part.text, {onend: speak});
+      }
     }
     speak(true);
   }
@@ -607,7 +610,7 @@
       renderProject();
     };
     document.querySelectorAll('[data-listen]').forEach(button => {
-      button.onclick = event => readStation(button.dataset.listen, event.isTrusted);
+      button.onclick = () => readStation(button.dataset.listen, true);
     });
     $('split-reset').onclick = () => { split = freshSplit(); renderSplit(); };
     $('trust-reset').onclick = () => {
@@ -618,7 +621,7 @@
     $('project-reset').onclick = () => { project = freshProject(); renderProject(); };
 
     const footer = document.querySelector('.lab-footer > p');
-    const footerText = pair('Economics enrichment · C3 Economics and CASEL social awareness', '经济学课外拓展 · 联系《道德与法治》中的维护公平正义与诚实守信');
+    const footerText = pair('Economics · C3 Economics and CASEL social awareness', '经济学 · 联系《道德与法治》中的维护公平正义与诚实守信');
     const voice = document.querySelector('.lab-voice');
     const theme = document.querySelector('.lab-theme');
     const voiceLabel = pair('Read-aloud voice', '朗读声音');
@@ -679,3 +682,22 @@
     }
   });
 })();
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

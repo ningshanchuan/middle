@@ -2,7 +2,7 @@
   'use strict';
   const { pair, bank, rows, readouts, say, el } = NeuralLesson;
   const copy = bank({
-    footer: pair('Enrichment for middle school information technology', '初中信息科技课外拓展'),
+    footer: pair('Middle school information technology', '初中信息科技'),
     voice: pair('Read-aloud voice', '朗读声音')
   });
   const quiz = [

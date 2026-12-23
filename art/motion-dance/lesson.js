@@ -76,7 +76,7 @@
   const bilingual = texts => texts.flatMap(({en, zh}) => [[en, 'en'], [zh, 'zh']]);
   const languageLabel = pair('Lesson language', '课程语言');
   const voiceLabel = pair('Read-aloud voice', '朗读声音');
-  const enrichment = pair('Enrichment · Dance and computing', '课外拓展 · 舞蹈与信息科技');
+  const enrichment = pair('Dance and computing', '舞蹈与信息科技');
   const substitute = (label, values) => Object.fromEntries(Object.entries(label)
     .map(([lang, text]) => [lang, text.replace(/\{(\w+)\}/g, (_, key) => values[key])]));
   Lab.registerPool(() => {
@@ -132,7 +132,7 @@
       drawVision();
       drawDepth();
       const footerNote = document.querySelector('.lab-footer > p');
-      if (footerNote) footerNote.textContent = Lab.L(enrichment);
+      if (footerNote) footerNote.textContent = Lab.L;
       const language = document.querySelector('.lab-lang');
       if (language) {
         language.setAttribute('role', 'group');

@@ -777,7 +777,7 @@
     ['.lab-theme', Lab.UI.theme]
   ];
   const pageTitle = words('How Things Fly: Wings, Rotors and Drones', '飞行器是怎样飞起来的');
-  const footerText = words('Physics enrichment', '物理 · 课外拓展');
+  const footerText = words('Physics', '物理');
   const paperFallback = words('Fly a paper airplane with NASA ↗', '跟 NASA 一起试飞纸飞机 ↗');
   const description = words('Watch air bend around a wing, fly a quadcopter, and follow the forces behind flight.', '看气流怎样绕过机翼，试飞四旋翼无人机，认识飞行中的力。');
   const formatPair = (pair, values) => words(...['en', 'zh'].map(lang => Object.entries(values).reduce(

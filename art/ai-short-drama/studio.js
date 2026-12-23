@@ -764,7 +764,7 @@
     Lab.UI.q.en.replace('{n}', i + 1).replace('{t}', quiz.length),
     Lab.UI.q.zh.replace('{n}', i + 1).replace('{t}', quiz.length)
   ));
-  const footerStandard = pair('Enrichment · Film and AI media literacy', '课外拓展 · 影视与人工智能媒体素养');
+  const footerStandard = pair('Film and AI media literacy', '影视与人工智能媒体素养');
   const voiceLabel = pair('Read-aloud voice', '朗读声音');
   function getPlain(node) {
     const copy = node.cloneNode(true);

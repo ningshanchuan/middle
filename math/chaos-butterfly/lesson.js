@@ -29,7 +29,7 @@
     branchOverview: words('Slide right to move past the splits in the branches.', '向右拖动，经过分支分开的地方。'),
     branchZoom: words('The lower branch splits again at a smaller scale.', '放大后能看到，下方的分支又分开了。'),
     branchLoop: words('At r = 3.830, the pond repeats three late-week values.', 'r = 3.830 时，后期覆盖率在三个值之间循环。'),
-    footer: words('Math enrichment', '数学课外拓展'),
+    footer: words('Math', '数学'),
     voice: words('Read-aloud voice', '朗读声音')
   };
 

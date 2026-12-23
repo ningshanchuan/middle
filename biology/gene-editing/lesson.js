@@ -364,7 +364,7 @@
   const photoSource = pair("Wikimedia Commons", "维基共享资源");
   const description = words("Find a target, compare DNA repairs, and explore real uses of gene editing.", "寻找目标，比较 DNA 修复结果，再探索基因编辑的真实应用。");
   const voiceLabel = words("Read-aloud voice", "朗读声音");
-  const curriculumLabel = words("Biology enrichment · DNA, heredity, and biotechnology", "生物学拓展 · DNA、遗传与生物技术");
+  const curriculumLabel = words("Biology · DNA, heredity, and biotechnology", "生物学 · DNA、遗传与生物技术");
   const imageUnavailable = words("Image unavailable. Open the source to see it.", "图片暂时无法加载。可以打开来源页面查看。");
   const licenseUrl = "https://creativecommons.org/licenses/by-sa/4.0/";
   const dialog = $("specimen-dialog");

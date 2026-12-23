@@ -454,13 +454,12 @@
       renderReceipt();
     });
     el('listen-receipt').addEventListener('click', event => {
-      if (!event.isTrusted) return;
       const row = selected === null ? preview : log[selected];
       const title = selected === null ? forecastTitle() : value(copy.receipt,row);
       const lang = Lab.lang;
       const parts = receiptUnits(row,title);
       const next = index => {
-        if (parts[index]) Lab.speak(parts[index][lang],{lang,inner:true,onend:ok => { if (ok) next(index+1); }});
+        if (parts[index]) speakLiveValue(parts[index][lang],{lang,inner:true,onend:ok => { if (ok) next(index+1); }});
       };
       next(0);
     });
@@ -543,3 +542,22 @@
     });
   });
 })();
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

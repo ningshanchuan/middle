@@ -348,7 +348,7 @@
 
   function readMeasurements(event) {
     // The recorder clicks all reading controls. These changing values belong to browser speech.
-    if (!event.isTrusted || Lab.collectAll || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    if (Lab.collectAll || window.__cap || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
     const current = $("table-now-a").textContent;
     const blank = $("table-now-b").textContent;
     const percent = $("loss-percent").textContent;
@@ -364,7 +364,8 @@
     if (voice) utterance.voice = voice;
     utterance.rate = Lab.speakRate();
     Lab.stopSpeech();
-    speechSynthesis.speak(utterance);
+    const speak = window.SpeechSynthesis?.prototype.speak || speechSynthesis.speak;
+    speak.call(speechSynthesis, utterance);
   }
 
   function labels() {

@@ -36,7 +36,7 @@
     quizYes: b('✦ You got it!', '✦ 答对了！'),
     quizTry: b('Good try. Here’s the answer.', '继续加油。来看正确答案。'),
     language: b('Language', '语言'), voice: b('Read-aloud voice', '朗读声音'),
-    footer: b('Enrichment · World music and Silk Road history', '课外拓展 · 世界音乐与丝绸之路'),
+    footer: b('World music and Silk Road history', '世界音乐与丝绸之路'),
     relatedRhythm: b('Rhythm & Beat', '节奏与节拍'), relatedOrch: b('Explore two orchestras', '走进两支乐队')
   };
   const counts = stops.map((_, i) => b(`${i + 1} of ${stops.length} stops`, `已探访 ${i + 1} / ${stops.length} 站`));

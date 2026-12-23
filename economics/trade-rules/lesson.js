@@ -13,7 +13,7 @@
 
   const pauseText = t('Pause ships', '暂停货船');
   const playText = t('Play ships', '播放货船动画');
-  const curriculum = t('Curriculum enrichment · International trade', '课外拓展 · 国际贸易');
+  const curriculum = t('Curriculum · International trade', '国际贸易');
 
   function harborModel(rate, share) {
     const paid = rate * 100;

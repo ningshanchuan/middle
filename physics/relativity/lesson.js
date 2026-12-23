@@ -383,7 +383,7 @@
     template.innerHTML = el.dataset.zhHtml;
     return pair(english, template.content.textContent.trim().replace(/\s+/g, ' '));
   }).filter(Boolean);
-  const footerNote = pair('Enrichment · Motion, light, GPS and BeiDou', '课外拓展 · 机械运动、光、GPS 与北斗');
+  const footerNote = pair('Motion, light, GPS and BeiDou', '机械运动、光、GPS 与北斗');
   const voiceLabel = pair('Read-aloud voice', '朗读声音');
   const fullscreenText = [pair('Full screen', '全屏'), pair('Exit full screen', '退出全屏')];
   const navText = Array.from(document.querySelectorAll('[data-nav]'), el => pair(el.dataset.nav, el.dataset.navZh));

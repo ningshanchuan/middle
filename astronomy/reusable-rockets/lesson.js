@@ -64,7 +64,7 @@
     replayEnd: bi("This is the end of the recorded flight.", "这里是本次飞行记录的终点。"),
     quizYes: bi("Nice work!", "答对啦！"),
     quizNo: bi("Here’s the clue that helps.", "看看这条线索。"),
-    footer: bi("Enrichment · Forces and motion · Reusable rockets", "课外拓展 · 力与运动 · 可回收火箭"),
+    footer: bi("Forces and motion · Reusable rockets", "力与运动 · 可回收火箭"),
     voice: bi("Read-aloud voice", "朗读声音")
   };
 

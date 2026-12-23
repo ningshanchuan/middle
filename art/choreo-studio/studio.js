@@ -78,7 +78,7 @@
     voiceUnavailable:t('Spoken counts are unavailable here. Follow the numbers on screen.','这里暂时无法语音数拍。可以跟着屏幕上的数字练习。'),
     countCue:t('{n}. {cue}','第 {n} 拍。{cue}')
   };
-  const enrichment = t('Arts enrichment · Dance creation and performance','课外拓展 · 艺术 · 舞蹈编创与表演');
+  const enrichment = t('Arts · Dance creation and performance','艺术 · 舞蹈编创与表演');
   const retryAnswer = t('Look for this idea: {answer}','可以这样想：{answer}');
   const arrows = {
     ArrowLeft:{glyph:'←', dx:-1, dy:0, text:t('Move left','向左移')},

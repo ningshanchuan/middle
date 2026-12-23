@@ -376,14 +376,14 @@
   function read(button, nodes) {
     if (reading?.button === button) { stopReading(); return; }
     stopReading();
-    const sequence = { button, lang: Lab.lang, parts: nodes.map(textOf).filter(Boolean).flatMap(speechParts) };
+    const sequence = { button, lang: Lab.lang, parts: nodes.flatMap(node => speechParts(textOf(node)).filter(Boolean).map(text => ({ text, live: !!node.closest('[data-read-live]') }))) };
     reading = sequence;
     setReadLabels();
     function next(played) {
       if (reading !== sequence) return;
       const line = sequence.parts.shift();
       if (!played || !line) { reading = null; setReadLabels(); return; }
-      Lab.speak(line, { lang: sequence.lang, inner: true, onend: next });
+      (line.live ? speakLiveValue : Lab.speak)(line.text, { lang: sequence.lang, inner: true, onend: next });
     }
     next(true);
   }
@@ -393,7 +393,7 @@
     ...clauseViews.flatMap(({ label, select, description }) => [label, select.selectedOptions[0], description]),
     $('#funds'), $('#coverage'), status, ...responseLines.filter(node => !responses.hidden && !node.hidden),
     ...(!comparisons.hidden ? [compareHeading, ...compareLines, compareHint] : [])
-  ].filter(node => event.isTrusted || !node.hasAttribute('data-read-live'))));
+  ]));
   readQuiz.addEventListener('click', () => {
     const score = $('span[data-noread]', currentQuestion);
     const counter = $('small[data-noread]', currentQuestion);
@@ -492,3 +492,22 @@
   if (Lab.collectAll && Lab.registerPool) Lab.registerPool(quizPool);
   else Lab.readAll(quizPool);
 })();
+
+// Live values use the browser voice and never enter the recording inventory.
+function speakLiveValue(text, options = {}) {
+  if (Lab.collectAll || window.__cap) { options.onend?.(true); return null; }
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) { options.onend?.(false); return null; }
+  Lab.stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const lang = options.lang || Lab.lang;
+  const voice = Lab.voiceFor?.(lang);
+  utterance.lang = voice?.lang || (lang === 'zh' ? 'zh-CN' : 'en-US');
+  if (voice) utterance.voice = voice;
+  utterance.rate = (options.rate || .95) * (Lab.speakRate?.() || 1);
+  utterance.onend = () => options.onend?.(true);
+  utterance.onerror = () => options.onend?.(false);
+  const speak = window.SpeechSynthesis?.prototype.speak || synth.speak;
+  speak.call(synth, utterance);
+  return utterance;
+}

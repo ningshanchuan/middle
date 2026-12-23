@@ -32,7 +32,7 @@
     hot: o('At 140 °C, the same change generally shortened the films’ lifetime.', '在 140 °C 下，同一改动通常缩短薄膜寿命。'),
     quizRight: o('You got it!', '答对了！'),
     quizAnswer: o('Here’s the answer', '正确答案'),
-    curriculum: o('Enrichment · molecules and atoms, properties of matter, and AI', '课外拓展 · 分子和原子、物质的性质、人工智能'),
+    curriculum: o('Molecules and atoms, properties of matter, and AI', '分子和原子、物质的性质、人工智能'),
     voice: o('Read-aloud settings', '朗读设置')
   };
   const degrees = value => o(`${value} °C`, `${value} 摄氏度`);

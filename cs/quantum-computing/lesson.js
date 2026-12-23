@@ -982,7 +982,7 @@
     again: t('Play again', '再来一轮')
   };
   const fullscreenCopy = [t('Full screen', '全屏'), t('Exit full screen', '退出全屏')];
-  const footerCopy = t('Enrichment · Computing systems and introductory quantum physics', '课外拓展 · 计算机系统与量子物理初步');
+  const footerCopy = t('Computing systems and introductory quantum physics', '计算机系统与量子物理初步');
 
   // Include both languages and unopened branches in the read-aloud collection.
   const staticCopy = $$(':is(.q-hero, main) [data-zh]').filter(element => !element.closest('[data-noread]'))
