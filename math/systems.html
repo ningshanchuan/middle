@@ -367,7 +367,20 @@ function drawLine(ctx, S, p, q, col, w, dash){
 }
 function dragPoints(Sc, getPts, setPt, snap){               // generic pointer dragging of handles
   const cv = Sc.cv, toW = e => { const r = cv.getBoundingClientRect(); return [Sc.wx(e.clientX - r.left), Sc.wy(e.clientY - r.top)]; };
-  let drag = null; cv.style.touchAction = 'none'; cv.style.cursor = 'grab';
+  let drag = null, keyPoint = 0; cv.style.touchAction = 'none'; cv.style.cursor = 'grab';
+  cv.tabIndex = 0;
+  const keyLabel = () => cv.setAttribute('aria-label', Lab.L({ en:'Press a number key to select a point, then use the arrow keys to move it.', zh:'按数字键选择一个点，再用方向键移动。' }));
+  Lab.onLang(keyLabel); keyLabel();
+  cv.addEventListener('keydown', e => {
+    const points = getPts();
+    if (/^[1-9]$/.test(e.key) && Number(e.key) <= points.length){ keyPoint = Number(e.key) - 1; e.preventDefault(); return; }
+    const delta = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,1], ArrowDown:[0,-1]}[e.key];
+    if (!delta) return;
+    e.preventDefault();
+    const p = points[keyPoint]; setPt(keyPoint, snap(p[0] + delta[0], p[1] + delta[1]));
+    if (setPt.end) setPt.end(keyPoint);
+    cv.dispatchEvent(new Event('pointerup'));
+  });
   cv.addEventListener('pointerdown', e => { const [x, y] = toW(e); let best = null, bd = .8;
     getPts().forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd){ bd = d; best = i; } });
     if (best != null){ drag = best; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; } });
@@ -444,9 +457,12 @@ function dragPoints(Sc, getPts, setPt, snap){               // generic pointer d
           + ` \\\\ y = ${pTex(L1.m)}\\cdot ${pTex(cur.x)} + ${pTex(L1.bb)} = ${fTex(cur.y)}`;
       sol = `\\begin{array}{l} ${sol} \\end{array}`;
     }
-    Lab.$('#advSolve').innerHTML = Lab.L({ en:'Set the two y’s equal (substitution): ', zh:'代入消元（令两个 y 相等）：' }) + '<br>' + MathAnim.tex(sol);
+    Lab.$('#advSolve').innerHTML = Lab.L(L1.vertical || L2.vertical ? { en:'Substitution: ', zh:'代入消元：' } : { en:'Set the two y’s equal (substitution): ', zh:'代入消元（令两个 y 相等）：' }) + '<br>' + MathAnim.tex(sol);
     const sl = L => L.vertical ? Lab.L({ en:'undefined', zh:'不存在' }) : MathAnim.tex(fTex(L.m)), ic = L => L.vertical ? '—' : MathAnim.tex(fTex(L.bb));
-    const rule = cur.kind === 'one' ? { en:'different slopes → the lines must cross once', zh:'斜率不同 → 两线必相交于一点' }
+    const vertical = L1.vertical || L2.vertical;
+    const rule = vertical ? (cur.kind === 'one' ? { en:'a vertical and a nonvertical line cross once', zh:'竖直线与非竖直线相交于一点' }
+      : cur.kind === 'par' ? { en:'different vertical lines are parallel', zh:'两条不同的竖直线互相平行' }
+      : { en:'both equations describe the same vertical line', zh:'两个方程表示同一条竖直线' }) : cur.kind === 'one' ? { en:'different slopes → the lines must cross once', zh:'斜率不同 → 两线必相交于一点' }
                : cur.kind === 'par' ? { en:'same slope, different intercept → parallel', zh:'斜率相同、截距不同 → 平行' } : { en:'same slope and same intercept → the same line', zh:'斜率、截距都相同 → 同一条直线' };
     Lab.$('#advCmp').innerHTML = `${Lab.L({ en:'slopes', zh:'斜率' })} m₁ = ${sl(L1)}, m₂ = ${sl(L2)} · ${Lab.L({ en:'intercepts', zh:'截距' })} b₁ = ${ic(L1)}, b₂ = ${ic(L2)}<br>→ ${Lab.L(rule)}`;
     Lab.$('#sChTxt').textContent = Lab.L(CH[chI]);
@@ -467,10 +483,10 @@ function dragPoints(Sc, getPts, setPt, snap){               // generic pointer d
       v.textContent = Lab.L({ en:'✅ The lines cross: exactly one solution', zh:'✅ 两线相交：只有一个解' }); v.style.color = 'var(--good)';
     } else if (cur.kind === 'par'){
       Lab.$('#xOut').textContent = Lab.L({ en:'no intersection', zh:'没有交点' });
-      v.textContent = Lab.L({ en:'∥ Same slope, different intercept: parallel, no solution', zh:'∥ 斜率相同、截距不同：平行，无解' }); v.style.color = 'var(--bad)';
+      v.textContent = Lab.L(L1.vertical ? { en:'∥ Different vertical lines: parallel, no solution', zh:'∥ 两条不同的竖直线平行，无解' } : { en:'∥ Same slope, different intercept: parallel, no solution', zh:'∥ 斜率相同、截距不同：平行，无解' }); v.style.color = 'var(--bad)';
     } else {
       Lab.$('#xOut').innerHTML = MathAnim.tex('\\infty');
-      v.textContent = Lab.L({ en:'♾️ Same slope AND same intercept: one line, infinitely many solutions', zh:'♾️ 斜率和截距都相同：同一条直线，有无数个解' }); v.style.color = '#8a63d2';
+      v.textContent = Lab.L(L1.vertical ? { en:'♾️ Same vertical line: infinitely many solutions', zh:'♾️ 同一条竖直线，有无数个解' } : { en:'♾️ Same slope AND same intercept: one line, infinitely many solutions', zh:'♾️ 斜率和截距都相同：同一条直线，有无数个解' }); v.style.color = '#8a63d2';
     }
     advUpdate();
   }

@@ -139,7 +139,7 @@ select.bsel{font:inherit;font-weight:700;padding:6px 10px;border-radius:10px;bor
         <div style="border-top:1px solid var(--line);padding-top:8px">
           <b data-zh="🎯 挑战">🎯 Challenge</b> <span data-zh="这道题的数太大（还有负数），天平放不下。在纸上解出来，再输入 x：">These numbers are too big (and some are negative) for the scale. Solve it on paper, then type x:</span>
           <div id="bChEq" style="text-align:center;font-size:20px;margin:6px 0"></div>
-          <div class="btnrow" style="align-items:center"><b>x =</b><input id="bChIn" type="number" step="1" aria-label="x" style="width:80px;font:inherit;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"><button class="btn" id="bChCheck" data-zh="检查">Check</button><button class="btn ghost" id="bChNew" data-zh="换一题">New challenge</button></div>
+          <div class="btnrow" style="align-items:center"><b>x =</b><input id="bChIn" type="text" aria-label="x" style="width:80px;font:inherit;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"><button class="btn" id="bChCheck" data-zh="检查">Check</button><button class="btn ghost" id="bChNew" data-zh="换一题">New challenge</button></div>
           <div class="result" id="bChMsg"></div>
         </div>
       </div>
@@ -641,15 +641,46 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
   Lab.$('#bSubX').onclick = () => { const c = s.c; if (!(c.Lx > 0 && c.Rx > 0)) return; const n = { ...c, Lx:c.Lx - 1, Rx:c.Rx - 1 }; push(n, eqTex(n)); };
   Lab.$('#bTry').oninput = plug;
   Lab.$('#bChNew').onclick = newCh;
+  function answerNumber(raw){
+    function parse(text, depth = 0){
+      if (depth > 32) return NaN;
+      text = text.trim();
+      if (!text) return NaN;
+      let level = 0, slash = -1, closing = -1;
+      for (let i = 0; i < text.length; i++){
+        if (text[i] === '(') level++;
+        else if (text[i] === ')'){
+          if (--level < 0) return NaN;
+          if (level === 0 && closing < 0) closing = i;
+        } else if (text[i] === '/' && level === 0){
+          if (slash >= 0) return NaN;
+          slash = i;
+        }
+      }
+      if (level) return NaN;
+      if (text[0] === '(' && closing === text.length - 1) return parse(text.slice(1, -1), depth + 1);
+      if (slash >= 0){
+        const numerator = parse(text.slice(0, slash), depth + 1), denominator = parse(text.slice(slash + 1), depth + 1);
+        return denominator === 0 ? NaN : numerator / denominator;
+      }
+      if (/^[+-]\s*\(/.test(text)) return (text[0] === '-' ? -1 : 1) * parse(text.slice(1), depth + 1);
+      if (!/^[+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) return NaN;
+      return Number(text.replace(/,/g, ''));
+    }
+    const value = parse(raw.replace(/−/g, '-').replace(/[⁄／]/g, '/'));
+    return Number.isFinite(value) ? value : NaN;
+  }
+  Lab.$('#bChIn').addEventListener('keydown', e => { if (e.key === 'Enter') Lab.$('#bChCheck').click(); });
   Lab.$('#bChCheck').onclick = () => {
-    const raw = Lab.$('#bChIn').value.trim(), v = +raw, m = Lab.$('#bChMsg');
-    if (raw === '' || !isFinite(v)){ m.textContent = Lab.L({ en:'Type a number first.', zh:'先输入一个数。' }); m.className = 'result bad'; return; }
-    const l = ch.a * v + ch.b, r = ch.c * v + ch.d;
-    if (v === ch.x) m.textContent = Lab.L({ en:`🎉 Correct! Check: left = ${l}, right = ${r}. Both sides are equal.`, zh:`🎉 正确！检验：左边 = ${l}，右边 = ${r}，两边相等。` });
+    const raw = Lab.$('#bChIn').value.trim(), v = answerNumber(raw), m = Lab.$('#bChMsg');
+    if (raw === '' || !isFinite(v)){ m.textContent = Lab.L({ en:'Enter a number or a fraction with a nonzero denominator.', zh:'请输入一个数，或分母不为零的分数。' }); m.className = 'result bad'; return; }
+    const ok = Math.abs(v - ch.x) < 1e-9, value = ok ? ch.x : v;
+    const l = ch.a * value + ch.b, r = ch.c * value + ch.d;
+    if (ok) m.textContent = Lab.L({ en:`🎉 Correct! Check: left = ${l}, right = ${r}. Both sides are equal.`, zh:`🎉 正确！检验：左边 = ${l}，右边 = ${r}，两边相等。` });
     else { const k = Math.abs(ch.c), kx = (k === 1 ? '' : k) + 'x';
       m.textContent = Lab.L({ en:`Not quite. With x = ${v}: left = ${l}, right = ${r}, not equal. Hint: first ${ch.c > 0 ? 'subtract' : 'add'} ${kx} ${ch.c > 0 ? 'from' : 'to'} both sides.`,
                               zh:`不对。x = ${v} 时：左边 = ${l}，右边 = ${r}，不相等。提示：先移项，两边同时${ch.c > 0 ? '减去' : '加上'} ${kx}。` }); }
-    m.className = 'result ' + (v === ch.x ? 'good' : 'bad');
+    m.className = 'result ' + (ok ? 'good' : 'bad');
   };
   Lab.$('#bSub').onclick = () => { const c = s.c; if (c.Lu < 1 || c.Ru < 1) return; const n = { ...c, Lu:c.Lu - 1, Ru:c.Ru - 1 }; push(n, eqTex(n)); };
   Lab.$('#bDiv').onclick = () => {
@@ -662,6 +693,15 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
   Lab.$('#bUndo').onclick = () => { const h = s.hist.pop(); if (!h) return; s.c = h.c; s.log = h.log; s.msg = null; build(true); };
   Lab.$('#bNew').onclick = fresh;
   const cv = B.cv;
+  cv.tabIndex = 0;
+  const balanceLabel = () => cv.setAttribute('aria-label', Lab.L({ en:'Balance scale. Press L to remove one loose weight from the left pan, or R from the right pan.', zh:'天平。按 L 从左盘拿走一个砝码，按 R 从右盘拿走一个砝码。' }));
+  Lab.onLang(balanceLabel); balanceLabel();
+  cv.addEventListener('keydown', e => {
+    const side = { l:'Lu', r:'Ru' }[e.key.toLowerCase()];
+    if (!side || !s.c[side]) return;
+    e.preventDefault();
+    const c = { ...s.c, [side]:s.c[side] - 1 }; push(c, eqTex(c));
+  });
   cv.addEventListener('pointerdown', e => {
     const r = cv.getBoundingClientRect(), wx = B.wx(e.clientX - r.left), wy = B.wy(e.clientY - r.top), g = panCenters(s.tilt);
     for (const side of ['L', 'R']) for (const it of s[side]){
@@ -784,6 +824,13 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
   Lab.onLang(() => { ichTxt(); Lab.$('#iChMsg').textContent = ''; }); Lab.onMode(update);
   Lab.$$('#iSym button').forEach(b => b.onclick = () => { s.sym = b.dataset.s; Lab.$$('#iSym button').forEach(x => x.classList.toggle('on', x === b)); update(); });
   const cv = I.cv, toT = e => { const r = cv.getBoundingClientRect(); return Math.max(-halfRange(), Math.min(halfRange(), Math.round(I.wx(e.clientX - r.left) / XP(1) * 2) / 2)); };
+  cv.tabIndex = 0;
+  const keyLabel = () => cv.setAttribute('aria-label', Lab.L({ en:'Number line. Use the left and right arrow keys to test a value.', zh:'数轴。用左、右方向键移动检验点。' }));
+  Lab.onLang(keyLabel); keyLabel();
+  cv.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault(); s.t = Math.max(-halfRange(), Math.min(halfRange(), s.t + (e.key === 'ArrowRight' ? .5 : -.5))); update();
+  });
   cv.addEventListener('pointerdown', e => { s.drag = true; cv.setPointerCapture(e.pointerId); s.t = toT(e); update(); });
   cv.addEventListener('pointermove', e => { if (!s.drag) return; s.t = toT(e); update(); });
   cv.addEventListener('lostpointercapture', () => { s.drag = false; });
@@ -1175,6 +1222,15 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
     } else if (r){ ctx.fillStyle = C.grey; ctx.font = `700 ${Math.max(10, S.px(.3))}px Nunito, "Microsoft YaHei", sans-serif`; ctx.fillText(Lab.L(o('Tap to test a value', '点击数轴，代入检验')), S.sx(0), S.sy(2.05)); }
   });
   const inS = makeSolver({ pre:'n', bank:INQ, moves:['frac', 'dist', 'comb', 'movx', 'movc', 'divk', 'divf'], after:(st, r) => { if (nl.p !== st.list[st.i] || !r) nl.test = null; nl.p = st.list[st.i]; nl.res = r; nl.sym = st.cur.rel; } });
+  NS.cv.tabIndex = 0;
+  const testLabel = () => NS.cv.setAttribute('aria-label', Lab.L(o('Solved inequality. Use the left and right arrow keys to test a value.', '已解不等式。用左、右方向键移动检验点。')));
+  Lab.onLang(testLabel); testLabel();
+  NS.cv.addEventListener('keydown', e => {
+    if (!nl.res || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault();
+    const center = nl.res.kind === 'one' ? Math.max(-3, Math.min(3, Math.round(nl.res.v))) : 0;
+    nl.test = Math.max(center - 8, Math.min(center + 8, (nl.test ?? center) + (e.key === 'ArrowRight' ? .5 : -.5)));
+  });
   NS.cv.addEventListener('pointerdown', e => {
     const rc = NS.cv.getBoundingClientRect(), r = nl.res, ctr = r && r.kind === 'one' ? Math.max(-3, Math.min(3, Math.round(r.v))) : 0;
     if (!r) return;

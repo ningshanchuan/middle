@@ -108,6 +108,7 @@
 .yw-recite > summary{padding:8px 0;color:var(--ink-2);cursor:pointer;font-size:.85rem;font-weight:700}
 .yw-recite > iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;border-radius:var(--radius)}
 .yw-recite .yw-recite-source{margin:6px 0 8px;color:var(--ink-2);font-size:.8rem;overflow-wrap:anywhere}
+[role="button"]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 </style>
 <script>
 const recitationNotes = [
@@ -346,6 +347,18 @@ const YW = (() => {
       return `<span class="yc ${cls || ''}" data-i="${i}"><i class="py">${syl[i] || ''}</i><b>${ch}</b></span>`;
     }).join('');
   };
+  Y.keyButton = el => {
+    el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0');
+    el.onkeydown = event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      const parent = el.parentElement, index = [...parent.children].indexOf(el), parentId = parent.id;
+      el.dispatchEvent(new Event('click', {bubbles:true}));
+      const current = parent.isConnected ? parent : parentId ? document.getElementById(parentId) : null;
+      const replacement = current?.children[index];
+      if (el.isConnected) el.focus(); else if (replacement?.getAttribute('role') === 'button') replacement.focus();
+    };
+  };
   Y.hanOnly = s => [...s].filter(Y.isHan).join('');
   /* ---- missions + ranks (科举 ladder) ---- */
   const RANKS = [o('Page (书童)','书童'), o('Scholar (秀才 xiùcai)','秀才'), o('Provincial graduate (举人 jǔrén)','举人'), o('Palace graduate (进士 jìnshì)','进士'), o('Top scholar (状元 zhuàngyuan)','状元')];
@@ -429,7 +442,7 @@ const POEMS = [
         jd:{w:'绝顶',n:o('绝顶 — the summit','绝顶：最高峰'),ex:o('会当 = “I must, one day”. Climbing the summit is also a picture of reaching the top in life.','“会当”是终要、一定要。登上绝顶，也象征人生要达到最高境界。'),f:o('Ambition','雄心壮志')},
         zs:{w:'众山小',n:o('众山小 — the other mountains look small','众山小'),ex:o('The most famous line: from the top, every other mountain looks small. Used today for big goals.','从绝顶俯视，群山都显得矮小。这句今天常用来表达远大的志向。'),f:o('Ambition','远大抱负')} } },
  { id:'cw', t:'春望', a:'杜甫', d:o('Tang','唐'), en:'Spring View', form:o('five-character regulated verse (8 lines)','五言律诗'), book:o('Grade 8, vol. 1','八年级上册'),
-   L:[['国破山河在，城春草木深。','guó pò shān hé zài chéng chūn cǎo mù shēn','The country is broken, but mountains and rivers remain; spring in the city — grass and trees grow wild and deep.'],
+   L:[['国破山河在，城春草木深。','guó pò shān hé zài chéng chūn cǎo mù shēn','The capital has fallen, but mountains and rivers remain; spring in the city — grass and trees grow wild and deep.'],
       ['感时花溅泪，恨别鸟惊心。','gǎn shí huā jiàn lèi hèn bié niǎo jīng xīn','Grieving the times, even flowers make my tears fall; hating to be apart, even birdsong startles my heart.'],
       ['烽火连三月，家书抵万金。','fēng huǒ lián sān yuè jiā shū dǐ wàn jīn','Beacon fires have burned for three months on end; one letter from home is worth ten thousand in gold.'],
       ['白头搔更短，浑欲不胜簪。','bái tóu sāo gèng duǎn hún yù bù shèng zān','I scratch my white head and the hair grows thinner — soon it won’t even hold a hairpin.']],
@@ -600,8 +613,8 @@ function poemHTML(p){
 function drawTabs(){ Lab.$('#ptabs').innerHTML = POEMS.map((p, i) => `<button class="tbtn ${i === PS.i ? 'on' : ''}" data-i="${i}" data-nopy>${p.t.length > 6 ? p.t.slice(0, 5) + '…' : p.t}</button>`).join('');
   Lab.$$('#ptabs button').forEach(b => b.onclick = () => { YW.stop(); PS.i = +b.dataset.i; PS.sel = null; PS.now = -1; drawAll(); }); }
 function drawScene(){
-  const p = POEMS[PS.i]; Lab.$('#scene').innerHTML = `<svg class="scene" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${p.t}">${SCENES[p.id]()}</svg>`;
-  Lab.$$('#scene .hs').forEach(g => { g.classList.toggle('sel', g.dataset.k === PS.sel); g.onclick = () => pickIm(g.dataset.k); });
+  const p = POEMS[PS.i]; Lab.$('#scene').innerHTML = `<svg class="scene" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="group" aria-label="${p.t}">${SCENES[p.id]()}</svg>`;
+  Lab.$$('#scene .hs').forEach(g => { g.classList.toggle('sel', g.dataset.k === PS.sel); g.onclick = () => pickIm(g.dataset.k); YW.keyButton(g); });
   const n = Object.keys(p.im).length, f = Object.keys(p.im).filter(k => PS.found.has(p.id + k)).length;
   Lab.$('#foundPill').innerHTML = `<span>${Lab.L(o('Images found','已找到意象'))}: <b>${f}/${n}</b> · ${Lab.L(o('total','总计'))} <b>${PS.found.size}</b></span>`;
 }
@@ -636,7 +649,7 @@ function drawInfo(){
   Lab.$('#pStop').onclick = YW.stop;
   Lab.$('#pPy').onclick = () => { PS.py = !PS.py; drawInfo(); };
   Lab.$('#pEn').onclick = () => { PS.en = !PS.en; drawInfo(); };
-  Lab.$$('#pinfo .yc.im').forEach(c => c.onclick = () => pickIm(c.dataset.k));
+  Lab.$$('#pinfo .yc.im').forEach(c => { c.onclick = () => pickIm(c.dataset.k); YW.keyButton(c); });
   Lab.$('#pPrev').onclick = () => { YW.stop(); PS.i = (PS.i + POEMS.length - 1) % POEMS.length; PS.sel = null; PS.now = -1; drawAll(); };
   Lab.$('#pNext').onclick = () => { YW.stop(); PS.i = (PS.i + 1) % POEMS.length; PS.sel = null; PS.now = -1; drawAll(); };
   drawAppre();
@@ -664,17 +677,17 @@ YW.bars('#figPoems', [
      src:o('Approximate counts of surviving poems as usually cited from the Qing-dynasty Complete Tang Poems (《全唐诗》, 1705). About 40 of Cui Hao’s poems survive. The best known is The Yellow Crane Tower.','数据为通行说法的约数，依据清代《全唐诗》（1705年编成）。崔颢现存约40首诗，其中最有名的是《黄鹤楼》。') });
 
 /* ===== Mission 2: image hunter ===== */
-const FEELS = [o('Homesick / missing someone','思乡、思念'), o('Grief for the country at war','忧国伤时'), o('Ambition, big goals','雄心壮志'), o('A vast, grand frontier','边塞壮阔'), o('Joy in spring','喜爱春光'), o('Sadness of parting','离别伤感'), o('Time passing, the past is gone','时光流逝、怀古')];
+const FEELS = [o('Homesick / missing someone','思乡、思念'), o('Grief for the country at war','忧国伤时'), o('Ambition, big goals','雄心壮志'), o('A vast, grand frontier','边塞壮阔'), o('Joy in spring','喜爱春光'), o('Sadness of parting','离别伤感'), o('Time passing, the past is gone','时光流逝、怀古'), o('Lonely and drifting','飘零孤独')];
 const HUNT = [
   ['我寄愁心与明月','李白《闻王昌龄左迁龙标遥有此寄》','明月',0], ['乡书何处达？归雁洛阳边。','王湾《次北固山下》','归雁',0], ['烽火连三月，家书抵万金。','杜甫《春望》','烽火',1],
   ['大漠孤烟直，长河落日圆。','王维《使至塞上》','大漠孤烟长河落日',3], ['会当凌绝顶，一览众山小。','杜甫《望岳》','绝顶众山',2], ['几处早莺争暖树','白居易《钱塘湖春行》','早莺暖树',4],
   ['日暮乡关何处是？','崔颢《黄鹤楼》','日暮',0], ['黄鹤一去不复返，白云千载空悠悠。','崔颢《黄鹤楼》','黄鹤白云',6], ['杨花落尽子规啼','李白《闻王昌龄左迁龙标遥有此寄》','杨花子规',5],
   ['感时花溅泪，恨别鸟惊心。','杜甫《春望》','花鸟',1], ['举头望明月，低头思故乡。','李白《静夜思》','明月',0], ['渭城朝雨浥轻尘，客舍青青柳色新。','王维《送元二使安西》','柳',5],
-  ['乱花渐欲迷人眼，浅草才能没马蹄。','白居易《钱塘湖春行》','乱花浅草',4], ['夕阳西下，断肠人在天涯。','马致远《天净沙·秋思》','夕阳',0], ['征蓬出汉塞，归雁入胡天。','王维《使至塞上》','征蓬归雁',3]
+  ['乱花渐欲迷人眼，浅草才能没马蹄。','白居易《钱塘湖春行》','乱花浅草',4], ['夕阳西下，断肠人在天涯。','马致远《天净沙·秋思》','夕阳',0], ['征蓬出汉塞，归雁入胡天。','王维《使至塞上》','征蓬归雁',7]
 ].map(([line, src, w, f]) => ({ line, src, w, f }));
 const H = { list:[], i:0, score:0, streak:0, feelRight:0, step:1, opts:[], tapped:null, picked:null };
 function hStart(){ H.list = Lab.shuffle(HUNT).slice(0, 8); H.i = 0; H.score = 0; H.streak = 0; H.feelRight = 0; hLoad(); }
-function hLoad(){ H.step = 1; H.tapped = null; H.picked = null; const q = H.list[H.i]; if (q) H.opts = Lab.shuffle([q.f, ...Lab.shuffle([0,1,2,3,4,5,6].filter(x => x !== q.f)).slice(0, 3)]); hDraw(); }
+function hLoad(){ H.step = 1; H.tapped = null; H.picked = null; const q = H.list[H.i]; if (q) H.opts = Lab.shuffle([q.f, ...Lab.shuffle((q.f === 7 ? [1,2,3,4,6] : [0,1,2,3,4,5,6]).filter(x => x !== q.f)).slice(0, 3)]); hDraw(); }
 Lab.registerPoolBlocks(() => Lab.$('#hSrc'), HUNT, (el, q) => { el.textContent = q.src; });
 function hDraw(){
   const q = H.list[H.i];
@@ -685,6 +698,7 @@ function hDraw(){
   Lab.$('#hSrc').textContent = q.src;
   Lab.$$('#hLine .yc').forEach(c => c.onclick = () => { if (H.step !== 1) return; const i = +c.dataset.i, ch = YW.hanOnly(q.line)[i];
     H.tapped = i; if (q.w.includes(ch)){ H.score += 5; H.step = 2; } else { H.step = 2; H.missImg = true; } hDraw(); });
+  Lab.$$('#hLine .yc').forEach(c => YW.keyButton(c));
   Lab.$('#hStep').className = 'result';
   Lab.$('#hStep').textContent = H.step === 1 ? Lab.L(o('Step 1: tap the image (a thing in the scene).','第一步：点出句中的意象（景物）。')) : (q.w.includes(YW.hanOnly(q.line)[H.tapped]) ? Lab.L(o('✅ Image found! Step 2: what feeling does it carry?','✅ 找到意象！第二步：它寄托了什么感情？')) : Lab.L(o('Not quite — the images are highlighted in green. Step 2: what feeling?','不太对——绿色的才是意象。第二步：它寄托了什么感情？')));
   Lab.$('#hFeel').innerHTML = H.step === 2 ? H.opts.map(k => `<button data-k="${k}" class="${H.picked == null ? '' : k === q.f ? 'right' : k === H.picked ? 'wrong' : ''}" ${H.picked == null ? '' : 'disabled'}>${Lab.L(FEELS[k])}</button>`).join('') : '';

@@ -244,8 +244,8 @@ const STEPS = [
       st.m23 = S.tex(`${col('m','m = \\tfrac{2}{3}')}`, 4.6, -1.4, { size:38, opacity:0 });
       await S.fadeIn(st.m23, .6); await S.flash(st.line, C.yellow, .9);
     } },
-  { en:'A bigger slope makes a steeper line; a slope close to 0 makes a flatter one. Watch the triangle (run 2, rise $2m$) stretch as $m$ changes.',
-    zh:'斜率越大，直线越陡；斜率越接近 0，直线越平。观察这个三角形（前进 2，上升 $2m$）随 $m$ 的变化而伸缩。',
+  { en:'A slope with a larger absolute value makes a steeper line; a slope close to 0 makes a flatter one. Watch the triangle (run 2, rise $2m$) stretch as $m$ changes.',
+    zh:'斜率的绝对值越大，直线越陡；斜率越接近 0，直线越平。观察这个三角形（前进 2，上升 $2m$）随 $m$ 的变化而伸缩。',
     run: async S => {
       await fadeAll([st.grid, st.line, st.def], .5);
       await S.to(st.def, { y:3.4, scale:.8 }, .6);
@@ -397,10 +397,10 @@ function eqTex(mn, md, bn, bd){               // y = (mn/md)x + (bn/bd), colour-
     const xs = [-2, -1, 0, 1, 2], ys = xs.map(x => m * x + b);
     Lab.$('#advTab').innerHTML = MathAnim.tex(`\\begin{array}{c|ccccc} x & ${xs.map(fmt).join(' & ')} \\\\ \\hline y & ${ys.map(fmt).join(' & ')} \\\\ \\Delta y & & ${ys.slice(1).map((y, i) => { const d = y - ys[i]; return '\\textcolor{#e0761b}{' + (d < 0 ? '' : '+') + fmt(d) + '}'; }).join(' & ')} \\end{array}`);
     const xi = m === 0 ? (b === 0 ? o2('every point (the line is the x-axis)', '处处都在 x 轴上（这条线就是 x 轴）') : o2('none (parallel to the x-axis)', '没有（与 x 轴平行）')) : o2(`x = −b ÷ m = ${fmt(-b / m)}`, `x = −b ÷ m = ${fmt(-b / m)}`);
-    const ang = Math.atan(m) * 180 / Math.PI, q = m === 0 ? null : -1 / m;
+    const ang = (Math.atan(m) * 180 / Math.PI + 180) % 180, q = m === 0 ? null : -1 / m;
     Lab.$('#advFacts').innerHTML = Lab.L(o2('Δy is always m: equal steps in x give equal steps in y.', 'Δy 总等于 m：x 每次增加相同的量，y 也增加相同的量。'))
       + '<br>' + Lab.L(o2('x-intercept (where y = 0): ', '与 x 轴的交点（y = 0 处）：')) + Lab.L(xi)
-      + '<br>' + Lab.L(o2(`Angle with the x-axis ≈ ${fmt(Math.round(ang * 10) / 10)}° (tan θ = m, a high-school preview)`, `直线与 x 轴的夹角（倾斜角）≈ ${fmt(Math.round(ang * 10) / 10)}°（k = tan α，高中会学）`))
+      + '<br>' + Lab.L(o2(`Inclination angle from the positive x-axis ≈ ${fmt(Math.round(ang * 10) / 10)}° (tan θ = m, a high-school preview)`, `直线与 x 轴的夹角（倾斜角）≈ ${fmt(Math.round(ang * 10) / 10)}°（k = tan α，高中会学）`))
       + (perp ? '<br>' + Lab.L(q === null ? o2('Perpendicular to a horizontal line: a vertical line x = 0 (slope undefined).', '与水平线垂直的是竖直线 x = 0（斜率不存在）。')
                                      : o2(`Perpendicular slope = −1 ÷ m = ${fmt(q)}; check: m × (−1/m) = −1.`, `垂线的斜率 = −1 ÷ m = ${fmt(q)}；验证：m × (−1/m) = −1。`)) : '');
     Lab.$('#chTxt').textContent = Lab.L(CH[chI]);
@@ -466,6 +466,20 @@ function eqTex(mn, md, bn, bd){               // y = (mn/md)x + (bn/bd), colour-
       ctx.fillStyle = C.white; ctx.textAlign = 'center'; ctx.fillText(`(${fmt(pt[0])}, ${fmt(pt[1])})`, S.sx(pt[0]), S.sy(pt[1] + .5)); });
   });
   const cv = G.cv, toWorld = e => { const r = cv.getBoundingClientRect(); return [G.wx(e.clientX - r.left), G.wy(e.clientY - r.top)]; };
+  let keyPoint = 0;
+  cv.tabIndex = 0;
+  const keyLabel = () => cv.setAttribute('aria-label', Lab.L(o2('Match the line. Press 1 or 2 to select a point, then use the arrow keys to move it.', '直线配对。按 1 或 2 选择一个点，再用方向键移动。')));
+  Lab.onLang(keyLabel); keyLabel();
+  cv.addEventListener('keydown', e => {
+    if (e.key === '1' || e.key === '2'){ keyPoint = Number(e.key) - 1; e.preventDefault(); return; }
+    const delta = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,1], ArrowDown:[0,-1]}[e.key];
+    if (!delta) return;
+    e.preventDefault();
+    const p = pts[keyPoint], other = pts[1 - keyPoint];
+    const next = [Math.max(-5, Math.min(5, p[0] + delta[0])), Math.max(-4, Math.min(4, p[1] + delta[1]))];
+    if (next[0] === other[0] && next[1] === other[1]) return;
+    pts[keyPoint] = next; update();
+  });
   cv.style.touchAction = 'none'; cv.style.cursor = 'grab';
   cv.addEventListener('pointerdown', e => {
     if (drag) return;
@@ -516,7 +530,7 @@ Lab.quiz(Lab.$('#quiz'), [
   { q:o('The slope of a horizontal line is…','水平直线的斜率是……'), options:[o('0','0'),o('1','1'),o('undefined','不存在'),o('infinite','无穷大')], answer:0, explain:o('The rise is 0 for any run, and 0 ÷ run = 0.','无论前进多少，上升都是 0,0 ÷ 前进 = 0。') },
   { q:o('The slope of a vertical line is…','竖直直线的斜率是……'), options:[o('undefined','不存在'),o('0','0'),o('1','1'),o('−1','−1')], answer:0, explain:o('The run is 0, and we cannot divide by 0.','前进量为 0，而 0 不能作除数。') },
   { q:o('Which line is the steepest?','哪条直线最陡？'), options:[o('y = −5x + 1','y = −5x + 1'),o('y = 3x − 1','y = 3x − 1'),o('y = 2x','y = 2x'),o('y = 0.5x + 9','y = 0.5x + 9')], answer:0, explain:o('Steepness depends on the size of m, ignoring the sign: |−5| = 5 is the biggest.','陡峭程度看 m 的绝对值，与正负号无关：|−5| = 5 最大。') },
-  { q:o('Why is the slope the same between ANY two points of a line?','为什么直线上任意两点之间的斜率都相同？'), options:[o('The slope triangles are all similar, so rise/run is the same ratio','所有斜率三角形都相似，所以上升/前进的比值相同'),o('Because all triangles are congruent','因为所有三角形都全等'),o('Because the run is always 1','因为前进量总是 1'),o('It is not; it changes along the line','不相同，它沿着直线变化')], answer:0, explain:o('Steps of different sizes form similar triangles, so the ratio of rise to run is the same.','大小不同的台阶所形成的三角形相似，所以上升 ÷ 前进的比值相同。') },
+  { q:o('Why do slope triangles of different sizes along a line give the same slope?','沿同一条直线画出的大小不同的斜率三角形，为什么给出的斜率相同？'), options:[o('The slope triangles are all similar, so rise/run is the same ratio','所有斜率三角形都相似，所以上升/前进的比值相同'),o('Because all triangles are congruent','因为所有三角形都全等'),o('Because the run is always 1','因为前进量总是 1'),o('It is not; it changes along the line','不相同，它沿着直线变化')], answer:0, explain:o('Steps of different sizes form similar triangles, so the ratio of rise to run is the same.','大小不同的台阶所形成的三角形相似，所以上升 ÷ 前进的比值相同。') },
   { q:o('A taxi costs $3 to start plus $2 per mile. Which equation gives the cost y for x miles?','出租车起步价 3 美元，每英里再加 2 美元。x 英里的费用 y 是……'), options:[o('y = 2x + 3','y = 2x + 3'),o('y = 3x + 2','y = 3x + 2'),o('y = 5x','y = 5x'),o('y = 2x − 3','y = 2x − 3')], answer:0, explain:o('The rate per mile is the slope (2); the starting fee is the intercept (3).','每英里的费用是斜率（2），起步价是截距（3）。') },
   { q:o('Find the equation of the line through (0, 4) and (2, 0).','求经过（0, 4） 和（2, 0） 的直线方程。'), options:[o('y = −2x + 4','y = −2x + 4'),o('y = 2x + 4','y = 2x + 4'),o('y = −½x + 4','y = −½x + 4'),o('y = 4x − 2','y = 4x − 2')], answer:0, explain:o('m = (0 − 4)/(2 − 0) = −2 and the line crosses the y-axis at 4.','m = (0 − 4)/(2 − 0) = −2，与 y 轴交于 4。') },
   { q:o('A line has slope ⅔ and passes through (0, 1). Which point is also on it?','一条直线斜率为 ⅔，经过（0, 1）。下面哪个点也在这条直线上？'), options:[o('(3, 3)','(3, 3)'),o('(2, 3)','(2, 3)'),o('(3, 2)','(3, 2)'),o('(1, 3)','(1, 3)')], answer:0, explain:o('Go 3 right and 2 up from (0, 1): you reach (3, 3).','从（0, 1） 向右 3、向上 2，到达（3, 3）。') },

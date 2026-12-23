@@ -72,10 +72,10 @@ Lab.UI.advTip = Lab.UI.adv;
         <b data-zh="期望次数、误差有多大、大数定律">Expected counts, how big the error is, the law of large numbers</b>
         <div id="pTab" style="text-align:center;overflow-x:auto;overflow-y:hidden;font-size:13px"></div>
         <div id="pErr" style="text-align:center;font-size:17px;overflow-x:auto;overflow-y:hidden;padding:2px 0"></div>
-        <p class="muted" style="margin:0;font-size:14px" data-zh="图中粉色漏斗 = 理论概率 ± 2√(p(1−p)/n)：大约 95% 的时候，频率落在漏斗里。试验次数变成 100 倍，漏斗只窄到 1/10——误差大约按 1/√n 缩小。">Pink funnel on the graph = theoretical p ± 2√(p(1−p)/n): about 95% of the time the experimental probability stays inside it. 100× more trials makes the funnel only 10× narrower: the error shrinks like 1/√n.</p>
+        <p class="muted" style="margin:0;font-size:14px" data-zh="图中粉色漏斗 = 理论概率 ± 2√(p(1−p)/n)。试验次数固定，且成功、失败的期望次数都足够大时，约 95% 的实验频率落在漏斗内。试验次数变成 100 倍，漏斗宽度变为 1/10；频率的标准差按 1/√n 缩小。">Pink funnel on the graph = theoretical p ± 2√(p(1−p)/n). At a fixed trial count, with enough expected successes and failures, about 95% of experimental frequencies fall inside it. With 100 times as many trials, the band is one tenth as wide; the standard deviation shrinks like 1/√n.</p>
         <div style="border-top:1px solid var(--line);padding-top:8px">
           <b data-zh="🎯 挑战：先预测，再实验">🎯 Challenge: predict, then test</b> <span id="pChTxt"></span>
-          <div class="btnrow" style="margin-top:6px;align-items:center"><input id="pChIn" type="number" inputmode="numeric" style="width:96px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:800;background:var(--surface);color:var(--ink)"><button class="btn" id="pChCheck" data-zh="检查">Check</button><button class="btn ghost" id="pChTry" data-zh="▶ 做这个实验">▶ Run it</button><button class="btn ghost" id="pChNew" data-zh="换一题">New challenge</button></div>
+          <div class="btnrow" style="margin-top:6px;align-items:center"><input id="pChIn" type="text" aria-label="Expected count" style="width:96px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:800;background:var(--surface);color:var(--ink)"><button class="btn" id="pChCheck" data-zh="检查">Check</button><button class="btn ghost" id="pChTry" data-zh="▶ 做这个实验">▶ Run it</button><button class="btn ghost" id="pChNew" data-zh="换一题">New challenge</button></div>
           <div class="result" id="pChMsg"></div>
         </div>
       </div>
@@ -441,21 +441,55 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
       + row(`\\text{${Lab.L({ en:'expected', zh:'期望' })}}\\; np`, o => f1(n * o.p)) + ' \\\\ '
       + row(`\\text{${Lab.L({ en:'frequency', zh:'频率' })}}`, (o, i) => n ? (counts[i] / n).toFixed(2) : '–') + ' \\end{array}');
     const sd2 = n ? 2 * Math.sqrt(th * (1 - th) / n) : 0, f = n ? counts[M.track] / n : 0;
+    const enough = n * th >= 10 && n * (1 - th) >= 10;
     Lab.$('#pErr').innerHTML = n
-      ? '<div>' + MathAnim.tex(`\\text{${Lab.L({ en:'error', zh:'误差' })}} = |${f3(f)} - ${f3(th)}| = ${f3(Math.abs(f - th))}`) + '</div><div>'
-        + MathAnim.tex(`\\text{${Lab.L({ en:'funnel', zh:'漏斗' })}} = 2\\sqrt{\\tfrac{${f3(th)}\\,(1-${f3(th)})}{${n}}} \\approx ${f3(sd2)}`) + '</div>'
-        + '<div class="muted" style="font-size:14px">' + Lab.L(Math.abs(f - th) <= sd2
-          ? { en:'✅ The error is inside the 95% funnel, as expected.', zh:'✅ 误差在 95% 漏斗之内，符合预期。' }
-          : { en:'⚠️ Outside the funnel: rare (about 1 time in 20), but it happens. Keep going!', zh:'⚠️ 跑出了漏斗：这种情况少见（约 20 次里 1 次），但会发生。继续试验！' }) + '</div>'
+      ? '<div>' + MathAnim.tex(`\\text{${Lab.L({ en:'error', zh:'误差' })}} = |\\frac{${counts[M.track]}}{${n}} - ${M.frac}| \\approx ${f3(Math.abs(f - th))}`) + '</div><div>'
+        + MathAnim.tex(`\\text{${Lab.L({ en:'funnel', zh:'漏斗' })}} = 2\\sqrt{\\tfrac{${M.frac}\\,(1-${M.frac})}{${n}}} \\approx ${f3(sd2)}`) + '</div>'
+        + '<div class="muted" style="font-size:14px">' + Lab.L(!enough
+          ? { en:'Too few expected successes or failures for the normal approximation. The band shows two standard errors.', zh:'成功或失败的期望次数太少，正态近似不可靠。图中带状区域表示两个标准误差的范围。' }
+          : Math.abs(f - th) <= sd2
+            ? { en:'✅ Inside the two-standard-error band. For a fixed large trial count, about 95% of runs fall inside.', zh:'✅ 在两个标准误差的范围内。试验次数固定且足够大时，约 95% 的实验结果落在这个范围内。' }
+            : { en:'⚠️ Outside the two-standard-error band. For a fixed large trial count, about 5% of runs fall outside.', zh:'⚠️ 在两个标准误差的范围外。试验次数固定且足够大时，约 5% 的实验结果落在这个范围外。' }) + '</div>'
       : MathAnim.tex(`\\text{${Lab.L({ en:'error', zh:'误差' })}} = |\\text{${Lab.L({ en:'experimental', zh:'频率' })}} - p| \\lesssim 2\\sqrt{\\tfrac{p(1-p)}{n}}`);
     Lab.$('#pChTxt').textContent = Lab.L(CH[chI]);
+    Lab.$('#pChIn').setAttribute('aria-label', Lab.L({ en:'Expected count', zh:'期望次数' }));
   }
   Lab.$('#pChNew').onclick = () => { chI = (chI + 1) % CH.length; Lab.$('#pChIn').value = ''; const m = Lab.$('#pChMsg'); m.textContent = ''; m.className = 'result'; advUpdate(); };
+  function answerNumber(raw){
+    function parse(text, depth = 0){
+      if (depth > 32) return NaN;
+      text = text.trim();
+      if (!text) return NaN;
+      let level = 0, slash = -1, closing = -1;
+      for (let i = 0; i < text.length; i++){
+        if (text[i] === '(') level++;
+        else if (text[i] === ')'){
+          if (--level < 0) return NaN;
+          if (level === 0 && closing < 0) closing = i;
+        } else if (text[i] === '/' && level === 0){
+          if (slash >= 0) return NaN;
+          slash = i;
+        }
+      }
+      if (level) return NaN;
+      if (text[0] === '(' && closing === text.length - 1) return parse(text.slice(1, -1), depth + 1);
+      if (slash >= 0){
+        const numerator = parse(text.slice(0, slash), depth + 1), denominator = parse(text.slice(slash + 1), depth + 1);
+        return denominator === 0 ? NaN : numerator / denominator;
+      }
+      if (/^[+-]\s*\(/.test(text)) return (text[0] === '-' ? -1 : 1) * parse(text.slice(1), depth + 1);
+      if (!/^[+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) return NaN;
+      return Number(text.replace(/,/g, ''));
+    }
+    const value = parse(raw.replace(/−/g, '-').replace(/[⁄／]/g, '/'));
+    return Number.isFinite(value) ? value : NaN;
+  }
+  Lab.$('#pChIn').addEventListener('keydown', e => { if (e.key === 'Enter') Lab.$('#pChCheck').click(); });
   Lab.$('#pChCheck').onclick = () => {
-    const ch = CH[chI], ex = ch.n * chP(ch), v = parseFloat(Lab.$('#pChIn').value), m = Lab.$('#pChMsg'), ok = Math.abs(v - ex) < .5;
-    m.textContent = Lab.L(isNaN(v) ? { en:'Type a number first.', zh:'请先输入一个数。' }
+    const ch = CH[chI], ex = ch.n * chP(ch), v = answerNumber(Lab.$('#pChIn').value), m = Lab.$('#pChMsg'), ok = Number.isFinite(v) && Math.abs(v - ex) < 1e-9;
+    m.textContent = Lab.L(isNaN(v) ? { en:'Enter a number or a fraction with a nonzero denominator.', zh:'请输入一个数，或分母不为零的分数。' }
       : ok ? { en:`🎉 Yes: n × p = ${ch.n} × ${chFrac(ch)} = ${Math.round(ex)}. Now press ▶ Run it — real results land close, but rarely exactly.`, zh:`🎉 对了：n × p = ${ch.n} × ${chFrac(ch)} = ${Math.round(ex)}。点“▶ 做这个实验”——真实结果会很接近，但很少正好相等。` }
-      : { en:'Not quite. Expected count = number of trials × probability.', zh:'不对。期望次数 = 试验次数 × 概率。' });
+      : { en:`Expected count = ${ch.n} × ${chFrac(ch)} = ${ex}. Your answer is ${v}.`, zh:`期望次数 = ${ch.n} × ${chFrac(ch)} = ${ex}。你输入的是 ${v}。` });
     m.className = 'result ' + (ok ? 'good' : 'bad');
   };
   Lab.$('#pChTry').onclick = () => {
@@ -499,7 +533,7 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
   function roll(k){ for (let i = 0; i < k; i++){ const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6); cnt[a + b]++; n++; last = [a, b]; } update(); }
   function update(){
     const p7 = n ? cnt[7] / n : 0;
-    Lab.$('#dOut').innerHTML = n ? MathAnim.tex(`P(7) \\approx \\frac{${cnt[7]}}{${n}} = ${p7.toFixed(3)} \\quad (\\tfrac16 \\approx 0.167)`) : `<span class="muted" style="font-size:17px">${Lab.L({ en:'Roll the dice to start.', zh:'掷骰子开始吧。' })}</span>`;
+    Lab.$('#dOut').innerHTML = n ? MathAnim.tex(`P(7) \\approx \\frac{${cnt[7]}}{${n}} \\approx ${p7.toFixed(3)} \\quad (\\tfrac16 \\approx 0.167)`) : `<span class="muted" style="font-size:17px">${Lab.L({ en:'Roll the dice to start.', zh:'掷骰子开始吧。' })}</span>`;
     let best = 2; for (let s = 3; s <= 12; s++) if (cnt[s] > cnt[best]) best = s;
     Lab.$('#dLast').textContent = n ? Lab.L({ en:`Most common total so far: ${best}.`, zh:`目前出现最多的和:${best}。` }) : '';
   }
