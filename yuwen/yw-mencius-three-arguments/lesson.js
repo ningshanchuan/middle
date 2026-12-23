@@ -438,7 +438,7 @@ function renderBook(){
  stopVoice();
  choices($('#layers'),layers,visible);
  $('#bookTitle').textContent=L(titles[book]);
- $('#track').href='https://yw.suyang123.com/chuzhong/banianji/'+(20933+book)+'_langdu.html';
+ $('#track').href='https://www.pep.com.cn/products/search/?cid=2,301,440';
  $('#leaves').replaceChildren();
  lines[book].forEach((line,i)=>{
   const leaf=document.createElement('div');leaf.className='leaf';leaf.classList.toggle('target',target===i);

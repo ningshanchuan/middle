@@ -5,7 +5,7 @@
   const pair = (en, zh) => ({ en, zh });
   const say = text => Lab.L(text);
   const missionURL = 'https://www.cmse.gov.cn/fxrw/szwh/jchg_193/200809/t20080917_23552.html';
-  const memoirURL = 'https://yw.suyang123.com/chuzhong/qinianji/20856_langdu.html';
+  const memoirURL = 'https://www.pep.com.cn/products/search/?cid=2,301,440';
   const sources = {
     memoir: { title: pair('First-person account', '第一人称回忆'), credit: pair('A Day in Space · Yang Liwei', '杨利伟《太空一日》'), url: memoirURL },
     mission: { title: pair('Mission record', '任务记录'), credit: pair('Shenzhou 5 mission summary · China Manned Space Agency', '中国载人航天工程网《神舟五号载人航天飞行任务基本情况》'), url: missionURL }
@@ -227,8 +227,9 @@
       node.append(translation);
     }
     const ref = element('p', '', 'panel-ref');
-    const link = element('a', say(source.credit));
+    const link = element('a', kind === 'memoir' ? say(pair('PEP textbook directory', '人教社教材目录')) : say(source.credit));
     link.href = source.url;
+    if (kind === 'memoir') ref.append(document.createTextNode(say(source.credit) + ' · '));
     ref.append(link);
     const read = element('button', say(labels.read), 'flight-button quiet panel-read');
     read.type = 'button';

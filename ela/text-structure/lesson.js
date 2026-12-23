@@ -315,7 +315,7 @@
       mediaReturn = button;
       LabPhotos.open(videos[Number(button.dataset.video)]);
     });
-    $('#links').innerHTML = sources.map(([url, title, note]) => '<a class="linkcard" href="' + escape(url) +
+    $('#links').innerHTML = sources.map(([url, title, note]) => url === 'https://www.pep.com.cn/products/search/?cid=2,301,440' ? '<div class="linkcard"><b>' + t(title) + '</b><span>' + t(note) + '</span><a href="' + escape(url) + '" target="_blank" rel="noopener">' + t(o('PEP textbook directory', '人教社教材目录')) + '</a></div>' : '<a class="linkcard" href="' + escape(url) +
       '" target="_blank" rel="noopener"><b>' + t(title) + '</b><span>' + t(note) + '</span></a>').join('');
   }
   function render() {

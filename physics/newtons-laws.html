@@ -186,8 +186,8 @@ const PARTS = {
     hint:o('Mass in kg, weight in N: “Kilograms of stuff, Newtons of pull.”','质量用 kg，重力用 N：“kg 量物质，N 量拉力”。'),
     mix:o('Bathroom scales show “kg”, but they really measure the force of gravity and convert it. On the Moon the same scale would read about 1/6 as much.','体重秤显示的是 kg，其实它测的是重力再换算。在月球上，同一台秤的读数只有约 1/6。')},
   pair:{color:'#8b5cf6', st:3, name:o('Action–reaction pair (3rd law)','作用力与反作用力（第三定律）'), job:o('Forces always come in equal, opposite pairs','力总是成对出现，大小相等、方向相反'),
-    facts:{en:['Newton’s 3rd law: when object A pushes on object B, B pushes back on A with a force of equal size in the opposite direction.','The spring pushes the left cart left with 40 N and the right cart right with 40 N, at the same time.','Equal forces, but the lighter cart gets the bigger acceleration (a = F ÷ m), so it speeds away faster.'],
-           zh:['牛顿第三定律：物体 A 对物体 B 施力时，B 同时对 A 施加一个大小相等、方向相反的力。','弹簧同时以 40 N 把左车向左推、把右车向右推。','两个力大小相等，但质量小的车加速度更大（a = F ÷ m），所以跑得更快。']},
+    facts:{en:['Newton’s 3rd law: when object A pushes on object B, B pushes back on A with a force of equal size in the opposite direction.','The spring pushes the left cart left with 40 N and the right cart right with 40 N, at the same time. Each cart pushes back on the spring with 40 N.','Equal forces, but the lighter cart gets the bigger acceleration (a = F ÷ m), so it speeds away faster.'],
+           zh:['牛顿第三定律：物体 A 对物体 B 施力时，B 同时对 A 施加一个大小相等、方向相反的力。','弹簧同时以 40 N 把左车向左推、把右车向右推。每辆车也以 40 N 的力反向推弹簧。','两个力大小相等，但质量小的车加速度更大（a = F ÷ m），所以跑得更快。']},
     hint:o('“For every action there is an equal and opposite reaction.”','“有作用力，就有大小相等、方向相反的反作用力。”'),
     mix:o('Action and reaction do NOT cancel out, because they act on DIFFERENT objects. Only forces on the same object can balance.','作用力和反作用力不会互相抵消，因为它们作用在不同的物体上。只有作用在同一个物体上的力才能相互平衡。')},
   balloon:{color:'#ec4899', st:3, name:o('Balloon rocket','气球火箭'), job:o('Push air back → air pushes you forward','把空气向后推 → 空气把你向前推'),
@@ -254,6 +254,7 @@ const C = N.cloth = { a:30, ms:MS, mk:MK, s:0, v:0, run:false, done:false, t:0, 
   {key:'plate', name:o('Plate','盘子'), x0:-.55}, {key:'cup', name:o('Cup','杯子'), x0:.15}, {key:'bowl', name:o('Bowl','碗'), x0:.62}] };
 function resetCloth(){ Object.assign(C, { s:0, v:0, t:0, run:false, done:false, clear:null }); C.dishes.forEach(d => Object.assign(d, { x:d.x0, v:0, y:0, vy:0, state:'table' })); }
 function stepCloth(h){
+  const previousClothVelocity = C.v;
   C.t += h;
   if (C.s < 3.2){ C.v += C.a * h; C.s += C.v * h; }
   const left = -EDGE + C.s;
@@ -262,7 +263,7 @@ function stepCloth(h){
     if (d.state === 'table'){
       if (C.s < 3.2 && d.x > left){
         const rel = C.v - d.v;
-        if (Math.abs(rel) < 1e-6 && C.a <= C.ms * G) d.v = C.v;                       // static friction: dish moves with the cloth
+        if (Math.abs(previousClothVelocity - d.v) < 1e-6 && C.a <= C.ms * G) d.v = C.v;                       // static friction: dish moves with the cloth
         else { d.v += C.mk * G * Math.sign(rel) * h; if (Math.sign(C.v - d.v) !== Math.sign(rel)) d.v = C.v; }  // kinetic friction
       } else if (d.v !== 0){ const dv = MT * G * h; d.v = Math.abs(d.v) <= dv ? 0 : d.v - Math.sign(d.v) * dv; }
       d.x += d.v * h;
@@ -278,7 +279,7 @@ function stepCarts(h){
   K.t += h;
   K.c.forEach((c, i) => {
     if (c.end != null) return;
-    const Fp = K.t <= K.T ? K.F : 0, f = K.mu * K.m[i] * G;        // friction opposes the motion; it holds a resting cart if the push is too small
+    const Fp = K.t <= K.T + 1e-9 ? K.F : 0, f = K.mu * K.m[i] * G;        // friction opposes the motion; it holds a resting cart if the push is too small
     if (c.v <= 0 && Fp <= f){ c.v = 0; c.a = 0; return; }
     c.a = (Fp - f) / K.m[i];
     c.v = Math.max(0, c.v + c.a * h); c.x += c.v * h;
@@ -293,7 +294,7 @@ function stepPair(h){
   P.t += h;
   P.c.forEach((c, i) => {
     if (c.stop) return;
-    const a = P.t <= P.T ? (i ? 1 : -1) * P.F / P.m[i] : 0;
+    const a = P.t <= P.T + 1e-9 ? (i ? 1 : -1) * P.F / P.m[i] : 0;
     c.v += a * h; c.x += c.v * h;
     if (Math.abs(c.x) >= PEND){ c.x = Math.sign(c.x) * PEND; c.v = 0; c.stop = true; }
   });
@@ -333,7 +334,7 @@ function renderBench(){
       <label class="ctl"><span>${Lab.L(o('Mass of back cart','后面小车的质量'))}: <b id="b2m1v"></b></span><input type="range" id="b2m1" min="1" max="5" step="1" value="${K.m[1]}"></label>
       <div class="btnrow"><button class="btn" id="b2go">${Lab.L(o('👉 Push both carts!','👉 同时推两辆车！'))}</button><button class="btn ghost" id="b2rs">${Lab.L(o('↺ Reset','↺ 重置'))}</button></div>
       <div><span class="muted" style="font-size:14px;font-weight:700">${Lab.L(o('Spring scale (1 kg mass) is on:','弹簧秤（挂 1 kg 物体）所在星球：'))}</span><div class="planets" id="b2pl" style="margin-top:6px">${Object.keys(PLANETS).map(k => `<button data-p="${k}" class="${N.planet === k ? 'on' : ''}">${PLANETS[k].icon} ${Lab.L(PLANETS[k].name)}</button>`).join('')}</div></div></div>
-    <div><div class="rgrid">${RD('r2a0', o('front cart: a = F ÷ m','前车：a = F ÷ m'))}${RD('r2a1', o('back cart: a = F ÷ m','后车：a = F ÷ m'))}${RD('r2v0', o('front cart velocity','前车速度'))}${RD('r2v1', o('back cart velocity','后车速度'))}${RD('r2e0', o('front cart reaches the end','前车到达终点'))}${RD('r2e1', o('back cart reaches the end','后车到达终点'))}${RD('r2w', o('weight of the 1 kg mass','1 kg 物体受到的重力'), 1)}</div><div class="result" id="r2msg" style="margin-top:8px"></div></div>`;
+    <div><div class="rgrid">${RD('r2a0', o('front cart acceleration','前车加速度'))}${RD('r2a1', o('back cart acceleration','后车加速度'))}${RD('r2v0', o('front cart velocity','前车速度'))}${RD('r2v1', o('back cart velocity','后车速度'))}${RD('r2e0', o('front cart reaches the end','前车到达终点'))}${RD('r2e1', o('back cart reaches the end','后车到达终点'))}${RD('r2w', o('weight of the 1 kg mass','1 kg 物体受到的重力'), 1)}</div><div class="result" id="r2msg" style="margin-top:8px"></div></div>`;
   if (m === 3) el.innerHTML = `<div class="ctls">
       <h3>${Lab.L(o('3rd law: action and reaction','第三定律：作用与反作用'))}</h3>
       <div class="law">${Lab.L(o('For every action there is an equal and opposite reaction.','有作用力，就有大小相等、方向相反的反作用力。'))}</div>
@@ -373,19 +374,19 @@ function updateBench(){
   }
   if (N.mode === 2){
     set('b2Fv', K.F + ' N'); set('b2m0v', K.m[0] + ' kg'); set('b2m1v', K.m[1] + ' kg');
-    K.c.forEach((c, i) => { set('r2a' + i, f2(Math.max(0, K.F - K.mu * K.m[i] * G) / K.m[i]) + ' m/s²'); set('r2v' + i, f2(c.v) + ' m/s'); set('r2e' + i, c.end != null ? f2(c.end) + ' s' : (K.F === 0 || (K.done && K.mu > 0) ? Lab.L(o('never','不会')) : '–')); });
+    K.c.forEach((c, i) => { set('r2a' + i, f2(!K.run || c.end != null ? 0 : K.t >= K.T - 1e-9 ? (c.v > 0 ? -K.mu * G : 0) : Math.max(0, K.F - K.mu * K.m[i] * G) / K.m[i]) + ' m/s²'); set('r2v' + i, f2(c.v) + ' m/s'); set('r2e' + i, c.end != null ? f2(c.end) + ' s' : (K.F === 0 || (K.done && K.mu > 0) ? Lab.L(o('never','不会')) : '–')); });
     const g = PLANETS[N.planet].g; set('r2w', `W = 1 kg × ${g} N/kg = ${g} N  (${Lab.L(PLANETS[N.planet].name)})`);
     const r = K.m[1] / K.m[0];
     msgSet('r2msg', K.F === 0 ? Lab.L(o('No force → no acceleration. The carts stay at rest (1st law).','没有力 → 没有加速度，小车保持静止（第一定律）。')) : (K.t > K.T ? (K.mu > 0 ? Lab.L(o('Push over: now friction is the only sideways force, so both carts slow down (a = −μg) and stop.','推力结束：现在水平方向只有摩擦力，两辆车都减速（a = −μg）直到停下。')) : Lab.L(o('Push over: net force = 0, so each cart now coasts at a constant velocity.','推力结束：合力为 0，每辆车都以不变的速度向前滑行。'))) : (K.mu > 0 ? Lab.L(o('With friction, each cart’s net force is smaller: F_net = F − μmg, and a = F_net ÷ m.','有摩擦时，每辆车受到的合力变小：F合 = F − μmg，a = F合 ÷ m。')) : r === 1 ? Lab.L(o('Same mass, same force → same acceleration.','质量相同、力相同 → 加速度相同。')) : Lab.L(o(`The front cart has ${f1(r)}× the acceleration of the back cart.`, `前车的加速度是后车的 ${f1(r)} 倍。`)))), K.F ? 'good' : '');
   }
   if (N.mode === 3){
     set('b3m0v', P.m[0] + ' kg'); set('b3m1v', P.m[1] + ' kg');
-    const pushing = P.run && P.t <= P.T;
+    const pushing = P.run && P.t < P.T - 1e-9;
     set('r3f0', (pushing ? '← ' + P.F : 0) + ' N'); set('r3f1', (pushing ? P.F + ' →' : 0) + ' N');
-    set('r3a0', '← ' + f1(P.F / P.m[0]) + ' m/s²'); set('r3a1', f1(P.F / P.m[1]) + ' m/s² →');
+    set('r3a0', (pushing ? '← ' + f1(P.F / P.m[0]) : '0.0') + ' m/s²'); set('r3a1', (pushing ? f1(P.F / P.m[1]) + ' m/s² →' : '0.0 m/s²'));
     set('r3v0', f2(P.c[0].v) + ' m/s'); set('r3v1', f2(P.c[1].v) + ' m/s');
     set('r3b', f2(B.v) + ' m/s · ' + f2(B.x - BX0) + ' m');
-    msgSet('r3msg', P.done || P.t > P.T ? Lab.L(o(`Same ${P.F} N force on each cart, but ${P.m[0] === P.m[1] ? 'equal masses → equal speeds.' : 'the lighter cart moves faster.'} mass × speed: ${f1(P.m[0] * Math.abs(P.c[0].v))} = ${f1(P.m[1] * P.c[1].v)} kg·m/s`, `两车受力都是 ${P.F} N,${P.m[0] === P.m[1] ? '质量相同 → 速度相同。' : '质量小的车跑得更快。'}质量 × 速度:${f1(P.m[0] * Math.abs(P.c[0].v))} = ${f1(P.m[1] * P.c[1].v)} kg·m/s`)) : Lab.L(o('Predict: which cart will move faster after the spring is released?','先预测：弹簧松开后，哪辆车会跑得更快？')), P.t > P.T ? 'good' : '');
+    msgSet('r3msg', P.done || P.t > P.T ? Lab.L(o(`During the push, each cart felt ${P.F} N. Just after the push, ${P.m[0] === P.m[1] ? 'equal masses → equal speeds.' : 'the lighter cart moved faster.'} mass × speed: ${f1(P.F * P.T)} = ${f1(P.F * P.T)} kg·m/s`, `推动期间两车受力都是 ${P.F} N。推动刚结束时，${P.m[0] === P.m[1] ? '质量相同 → 速率相同。' : '质量小的车跑得更快。'}质量 × 速率:${f1(P.F * P.T)} = ${f1(P.F * P.T)} kg·m/s`)) : Lab.L(o('Predict: which cart will move faster after the spring is released?','先预测：弹簧松开后，哪辆车会跑得更快？')), P.t > P.T ? 'good' : '');
   }
   if (Lab.adv()) updateAdvN();
 }
@@ -560,7 +561,7 @@ function updateAdvN(){
   if (m === 2 && Lab.$('#aKF')){
     set('aMuv', K.mu.toFixed(2)); set('aPTv', K.T.toFixed(1) + ' s');
     const nm = [o('Front','前车'), o('Back','后车')];
-    let h = '';
+    let h = `<span class="muted">${Lab.L(o('The calculations below ignore the stage end stops. After the push, the friction formula applies while a cart is still moving.','以下计算不考虑舞台尽头的挡板。推力停止后，摩擦力的加速度公式适用于仍在运动的小车。'))}</span><br>`;
     K.m.forEach((mm, i) => {
       const f = K.mu * mm * G, net = K.F - f, a = net / mm;
       h += `<b>${Lab.L(nm[i])} (${mm} kg)</b>: f = μmg = ${K.mu.toFixed(2)} × ${mm} kg × 9.8 N/kg = ${f2(f)} N<br>`;
@@ -814,7 +815,7 @@ ctx.onFrame((dt, t) => {
   const K = N.carts;
   carts2.forEach((c, i) => {
     const s = K.c[i]; c.position.x = s.x; setBlocks(c, K.m[i]);
-    const pushing = K.run && K.t <= K.T && s.end == null;
+    const pushing = K.run && K.F > 0 && K.t < K.T - 1e-9 && s.end == null;
     setArrow(c.F, tmp.set(s.x - .32 - (pushing ? .2 + K.F * .04 : 0), RAILY + .1, c.position.z), new V(pushing ? .2 + K.F * .04 - .02 : 0, 0, 0));
     setArrow(c.A, tmp.set(s.x - .3, RAILY + .75, c.position.z), new V(K.run && s.end == null ? (s.a || 0) * .08 : 0, 0, 0), .15);
     setArrow(c.Vv, tmp.set(s.x - .3, RAILY + .58, c.position.z), new V(s.v * .12, 0, 0), .15);
