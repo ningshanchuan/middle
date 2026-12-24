@@ -265,6 +265,7 @@
     const tortoise = $('.runner', $('#tortoise-lane'));
     const slices = $$('#race-slices i');
     const track = $('#race-slices');
+    const rows = $$('#race-table tbody tr');
     let frame = 0;
     let observer;
 
@@ -274,6 +275,8 @@
       track.style.setProperty('--fill', time / 8);
       const markedTime = Math.round(time * 8) / 8;
       if (+slider.value !== markedTime) slider.value = markedTime;
+      const reached = raceChecks.filter(check => check <= markedTime).length - 1;
+      rows.forEach((row, i) => row.classList.toggle('on', i === reached));
       const label = L(raceTime(markedTime));
       if (output.textContent !== label) {
         output.textContent = label;
