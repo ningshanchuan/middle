@@ -66,6 +66,7 @@
   const raceLanes = range(3).map(i => {
     const lane = document.createElement('div');
     lane.className = 'gt-race-row';
+    lane.dataset.slot = i;
     lane.innerHTML = `<p class="gt-race-round"></p><div class="gt-race-match"><p></p><p></p></div><div class="gt-track" aria-hidden="true"><div class="gt-horse-path">${range(2).map(() => `<div class="gt-runner">${icon('horse')}</div>`).join('')}</div></div><p class="gt-race-status"></p>`;
     $('#race-tracks').append(lane);
     return lane;
@@ -140,35 +141,47 @@
     if (race.pick !== null && race.pick !== i) swap(race.pick, i);
     else { race.pick = race.pick === i ? null : i; renderRace(); }
   };
+  // A horse card can go onto another card or straight into a race lane. Both have a data-slot number.
+  const raceTracks = $('#race-tracks');
+  const raceSlots = [raceOrder, raceTracks];
+  const slotAt = node => node?.closest?.('#race-order [data-slot], #race-tracks [data-slot]');
+  function markDropTarget(target) {
+    raceSlots.forEach(area => $$('[data-slot]', area).forEach(slot => { slot.dataset.target = String(slot === target); }));
+  }
+  raceTracks.onclick = event => {
+    const lane = slotAt(event.target);
+    if (!lane || race.pick === null) return;
+    const from = race.pick;
+    if (from === +lane.dataset.slot) { race.pick = null; renderRace(); } else swap(from, +lane.dataset.slot);
+  };
   let dragSlot = null;
   raceOrder.ondragstart = event => {
-    const button = event.target.closest('[data-slot]');
+    const button = slotAt(event.target);
     if (!button) { event.preventDefault(); return; }
     dragSlot = +button.dataset.slot;
     event.dataTransfer.setData('text/plain', button.dataset.slot);
     event.dataTransfer.effectAllowed = 'move';
   };
-  function markDropTarget(target) {
-    $$('#race-order button').forEach(button => { button.dataset.target = String(button === target); });
-  }
-  raceOrder.ondragover = event => {
-    const target = event.target.closest('[data-slot]');
-    if (dragSlot === null || !target) return;
-    event.preventDefault();
-    event.dataTransfer.dropEffect = 'move';
-    markDropTarget(target);
-  };
-  raceOrder.ondrop = event => {
-    const target = event.target.closest('[data-slot]');
-    if (dragSlot === null || !target) return;
-    event.preventDefault();
-    swap(dragSlot, +target.dataset.slot);
-    dragSlot = null;
-    markDropTarget(null);
-  };
-  raceOrder.ondragleave = event => {
-    if (!raceOrder.contains(event.relatedTarget)) markDropTarget(null);
-  };
+  raceSlots.forEach(area => {
+    area.ondragover = event => {
+      const target = slotAt(event.target);
+      if (dragSlot === null || !target) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      markDropTarget(target);
+    };
+    area.ondrop = event => {
+      const target = slotAt(event.target);
+      if (dragSlot === null || !target) return;
+      event.preventDefault();
+      swap(dragSlot, +target.dataset.slot);
+      dragSlot = null;
+      markDropTarget(null);
+    };
+    area.ondragleave = event => {
+      if (!area.contains(event.relatedTarget)) markDropTarget(null);
+    };
+  });
   raceOrder.ondragend = () => { dragSlot = null; markDropTarget(null); };
   let touchDrag = null;
   let lastDrag = null;
@@ -179,31 +192,35 @@
     lastDrag = null;
   }, true);
   raceOrder.addEventListener('pointerdown', event => {
-    const button = event.target.closest('[data-slot]');
+    const button = slotAt(event.target);
     if (event.pointerType !== 'touch' || !event.isPrimary || !button) return;
     lastDrag = null;
     touchDrag = { origin: button, x: event.clientX, y: event.clientY, id: event.pointerId, dragging: false };
   });
-  function targetAt(event) {
-    return document.elementFromPoint(event.clientX, event.clientY)?.closest('#race-order [data-slot]');
+  function endTouchDrag() {
+    if (touchDrag) { touchDrag.origin.style.transform = ''; touchDrag.origin.classList.remove('gt-dragging'); }
+    touchDrag = null;
+    markDropTarget(null);
   }
+  const targetAt = event => slotAt(document.elementFromPoint(event.clientX, event.clientY));
   raceOrder.addEventListener('pointermove', event => {
     if (touchDrag?.id !== event.pointerId) return;
-    const horizontal = Math.abs(event.clientX - touchDrag.x);
-    if (horizontal > 14 && horizontal > Math.abs(event.clientY - touchDrag.y)) touchDrag.dragging = true;
-    if (touchDrag.dragging) markDropTarget(targetAt(event));
+    const dx = event.clientX - touchDrag.x, dy = event.clientY - touchDrag.y;
+    if (Math.hypot(dx, dy) > 10) touchDrag.dragging = true;
+    if (!touchDrag.dragging) return;
+    touchDrag.origin.classList.add('gt-dragging');
+    touchDrag.origin.style.transform = `translate(${dx}px, ${dy}px)`;
+    markDropTarget(targetAt(event));
   });
   raceOrder.addEventListener('pointerup', event => {
     if (touchDrag?.id !== event.pointerId) return;
-    if (touchDrag.dragging) {
-      const target = targetAt(event);
-      if (target) swap(+touchDrag.origin.dataset.slot, +target.dataset.slot);
-      lastDrag = { origin: touchDrag.origin, time: event.timeStamp };
-    }
-    touchDrag = null;
-    markDropTarget(null);
+    const { origin, dragging } = touchDrag;
+    const target = dragging && targetAt(event);
+    endTouchDrag();
+    if (target) swap(+origin.dataset.slot, +target.dataset.slot);
+    if (dragging) lastDrag = { origin, time: event.timeStamp };
   });
-  raceOrder.addEventListener('pointercancel', () => { touchDrag = null; markDropTarget(null); });
+  raceOrder.addEventListener('pointercancel', endTouchDrag);
   $('#race-run').onclick = runRace;
   $('#race-reset').onclick = () => {
     race.order = [0, 1, 2];
