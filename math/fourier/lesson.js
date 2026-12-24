@@ -5,6 +5,7 @@
   const pair = (en, zh) => ({ en, zh });
   const TAU = 2 * Math.PI;
   const BASE_HZ = 220;
+  const TONE_HZ = 440;
   const MAX_HARMONIC = 31;
   const MINT = '#9af1d0';
   const GOLD = '#ffd199';
@@ -37,7 +38,8 @@
     drawShort: pair('Try a longer stroke so the circles have a shape to follow.', '请把线画长一些，让圆有一个可沿着画的轮廓。'),
     drawStart: pair('Ready at the start. Trace a lap or move the progress slider.', '已经回到起点。可以画一圈，也可以拖动进度滑块。'),
     starDetail: pair('★ The extra circles bring the sharp points into view.', '★ 加上小圆，星星的尖角更清楚了。'),
-    baseSound: pair('Each model now plays the same 220 Hz sine wave.', '现在三个模型都只播放同一个 220 赫兹正弦波。'),
+    baseSound: pair('Only the 440 Hz sine wave is left, so all three choices sound the same.', '现在只剩 440 赫兹的正弦波，选哪一种声音听起来都一样。'),
+    baseTitle: pair('First bar only · a pure tone', '只剩第一根柱 · 纯音'),
     drawOwn: pair('Your drawing', '你的图案'),
     quizYes: pair('★ You got it.', '★ 答对啦。'),
     quizNo: pair('Good try. The marked answer shows the pattern.', '再想想。标出的答案能帮你看出规律。'),
@@ -53,31 +55,30 @@
     micRequest: pair('Waiting for microphone permission.', '正在等待麦克风授权。'),
     micLive: pair('Microphone on. Try a steady hum.', '麦克风已打开。试着轻轻哼一个持续的音。'),
     micUnavailable: pair('The microphone is unavailable. Try opening the lesson on a secure web page with a microphone connected.', '当前无法使用麦克风。请接好麦克风，并在安全的网页上打开本课。'),
-    micDenied: pair('Microphone permission was declined or blocked. You can still use the three synthesized sounds above.', '麦克风权限被拒绝或屏蔽了。你仍然可以使用上面的三个合成音。'),
+    micDenied: pair('Microphone permission was declined or blocked. You can still use the three sounds above.', '麦克风权限被拒绝或屏蔽了。你仍然可以使用上面的三种声音。'),
     micStopped: pair('Microphone off.', '麦克风已关闭。'),
     footer: pair('Math · Sound, waves, and early trigonometry', '数学 · 声音、波与三角函数初步')
   };
 
+  // Flute and piano are real notes (University of Iowa, Musical Instrument Samples), tuned to 440 Hz.
+  // Their bars are measured: each harmonic's average strength over the first second, relative to the first.
   const tones = {
     flute: {
-      title: pair('Flute-like tone', '模仿长笛的合成音'),
-      note: pair('The first bar stands tall. The quieter higher waves give this model a smoother sound.', '第一根柱最高。较高频率的波比较弱，听起来更柔和。'),
-      levels: [1, .18, .07, .04, .02, .01, 0, 0],
-      seconds: 3.2,
-      build: buildFlute
+      title: pair('Flute · real recording', '长笛 · 真实录音'),
+      note: pair('The first bar is much taller than the rest. The gentle wobble you hear is called vibrato.', '第一根柱比其余的高得多。声音里轻轻的起伏叫颤音。'),
+      levels: [1, .22, .29, .18, .25, .01, .02, .02],
+      file: 'fourier/flute.mp3'
     },
     piano: {
-      title: pair('Piano-like tone', '模仿钢琴的合成音'),
-      note: pair('Several strong harmonics above the base make this model sound brighter.', '除了基频，还有好几个较强的谐波，让这个合成音听起来更明亮。'),
-      levels: [1, .74, .48, .29, .18, .11, .08, .04],
-      seconds: 4.5,
-      build: buildPiano
+      title: pair('Piano · real recording', '钢琴 · 真实录音'),
+      note: pair('The second bar is about half as tall as the first. A hammer strikes the strings, so the note starts suddenly.', '第二根柱大约有第一根的一半高。琴槌敲在琴弦上，所以声音来得很突然。'),
+      levels: [1, .48, .11, .1, .03, .01, .01, 0],
+      file: 'fourier/piano.mp3'
     },
     voice: {
-      title: pair('Vowel-like tone', '模仿元音的合成音'),
-      note: pair('The fourth and fifth bars stand out. This model sounds a bit like “ah.”', '第 4 根和第 5 根柱格外显眼，听起来有点像“啊”。'),
-      levels: [1, .31, .26, .91, .68, .24, .11, .05],
-      seconds: 2.2
+      title: pair('Vowel “ah” · synthesized', '元音“啊” · 合成音'),
+      note: pair('The second and third bars stand out. This synthesized sound is a bit like “ah.”', '第 2 根和第 3 根柱格外显眼。这个合成音听起来有点像“啊”。'),
+      levels: [1, .95, .6, .12, .06, .1, .05, .02]
     }
   };
 
@@ -183,10 +184,10 @@
     return $('#base-only').checked ? manualLevels.map((_, i) => Number(i === 0)) : tones[toneId].levels;
   }
 
-  function harmonicReadout(levels) {
+  function harmonicReadout(levels, base) {
     const items = levels.flatMap((level, i) => {
       if (!level) return [];
-      const hz = BASE_HZ * (i + 1);
+      const hz = base * (i + 1);
       const amplitude = Math.abs(level).toFixed(2);
       return [L(pair(`${hz} hertz: ${amplitude}`, `${hz} 赫兹：${amplitude}`))];
     });
@@ -194,9 +195,9 @@
     return L(pair(`Frequency and relative amplitude. ${items.join(', ')}.`, `频率与相对振幅。${items.join('，')}。`));
   }
 
-  function spectrum(host, levels) {
+  function spectrum(host, levels, base) {
     host.style.setProperty('--bars', levels.length);
-    host.setAttribute('aria-label', harmonicReadout(levels));
+    host.setAttribute('aria-label', harmonicReadout(levels, base));
     if (host.childElementCount !== levels.length) host.replaceChildren(...levels.map((_, i) => {
       const column = document.createElement('div');
       const n = i + 1;
@@ -327,15 +328,13 @@
     voice.gains.forEach((gain, i) => gain.gain.setTargetAtTime((levels[i] || 0) * scale, audio.currentTime, .015));
   }
 
-  // The bars set each harmonic's strength. The builders below add what the bars cannot show: how the note
-  // starts, wavers and fades. Timings follow the University of Iowa recordings of a piano (A3) and an alto flute (A3).
-  const noiseBuffers = {};
-  function noise(id, seconds, shape) {
-    if (noiseBuffers[id]) return noiseBuffers[id];
-    const buffer = audio.createBuffer(1, Math.round(audio.sampleRate * seconds), audio.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * shape(i / audio.sampleRate);
-    return noiseBuffers[id] = buffer;
+  async function loadRecordings() {
+    await Promise.all(Object.values(tones).map(async tone => {
+      if (!tone.file || tone.recording) return;
+      const response = await fetch(tone.file);
+      if (!response.ok) throw new Error(`${tone.file}: ${response.status}`);
+      tone.recording = await audio.decodeAudioData(await response.arrayBuffer());
+    }));
   }
 
   function gainNode(value, output) {
@@ -354,96 +353,61 @@
     return node;
   }
 
-  function hiss(hz, q, output, now, sources) {
+  function playRecording(tone, output, now, sources) {
     const source = audio.createBufferSource();
-    const filter = audio.createBiquadFilter();
-    source.buffer = noise('air', 2, () => 1);
-    source.loop = true;
-    filter.type = 'bandpass';
-    filter.frequency.value = hz;
-    filter.Q.value = q;
-    source.connect(filter).connect(output);
+    source.buffer = tone.recording;
+    source.connect(output);
     source.start(now);
     sources.push(source);
+    return tone.recording.duration + .05;
   }
 
-  function buildPiano(levels, bus, now, sources) {
-    const scale = loudnessScale(levels) * 1.7;
-    levels.forEach((level, i) => {
-      if (!level) return;
-      const n = i + 1;
-      const hz = BASE_HZ * n * Math.sqrt(1 + .00021 * (n * n - 1)); // stiff strings sit slightly sharp of n × 220
-      // Two strings a hair apart: one dies away quickly, the other rings on.
-      for (const [share, tuning, fade] of [[.77, 1, .3], [.23, 1.0006, 2.8]]) {
-        const gain = gainNode(0, bus);
-        gain.gain.setValueAtTime(0, now);
-        gain.gain.linearRampToValueAtTime(level * scale * share, now + .012);
-        gain.gain.setTargetAtTime(0, now + .012, fade / (1 + .07 * i));
-        sine(hz * tuning, gain, now, sources);
-      }
-    });
-    const hammer = gainNode(0, bus);
-    hammer.gain.setValueAtTime(0, now);
-    hammer.gain.linearRampToValueAtTime(scale * .4, now + .003);
-    hammer.gain.setTargetAtTime(0, now + .003, .018);
-    hiss(600, .6, hammer, now, sources);
-  }
-
-  function buildFlute(levels, bus, now, sources) {
+  // A sung note swells in and wavers a little.
+  function buildVowel(levels, output, now, sources) {
+    const seconds = 2.4;
     const scale = loudnessScale(levels);
+    const bus = gainNode(1, output);
+    bus.gain.setTargetAtTime(0, now + seconds - .3, .06);
     const waver = audio.createGain();
-    waver.gain.value = 0;
-    waver.gain.setValueAtTime(0, now + .3);
-    waver.gain.linearRampToValueAtTime(1, now + .9);
-    sine(4.8, waver, now, sources);
-    sine(1.3, gainNode(.4, waver), now, sources);
+    waver.gain.setValueAtTime(0, now + .25);
+    waver.gain.linearRampToValueAtTime(1, now + .8);
+    sine(5.4, waver, now, sources);
     levels.forEach((level, i) => {
-      if (!level) return;
       const gain = gainNode(0, bus);
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.setTargetAtTime(level * scale, now + .012 * i, .045 + .015 * i);
-      const tone = sine(BASE_HZ * (i + 1), gain, now, sources);
-      waver.connect(gainNode(level * scale * (.1 + .05 * i), gain.gain));
-      waver.connect(gainNode(5, tone.detune));
+      gain.gain.setTargetAtTime(level * scale, now, .05);
+      const tone = sine(TONE_HZ * (i + 1), gain, now, sources);
+      waver.connect(gainNode(level * scale * .08, gain.gain));
+      waver.connect(gainNode(18, tone.detune));
     });
-    const breath = gainNode(0, bus);
-    breath.gain.setValueAtTime(0, now);
-    breath.gain.linearRampToValueAtTime(scale * .2, now + .03);
-    breath.gain.setTargetAtTime(scale * .085, now + .06, .06);
-    hiss(2400, .5, breath, now, sources);
+    return seconds;
   }
 
   function startVoice(owner) {
     clearTimeout(audioTimer);
     fadeVoice();
     const isTone = owner === 'tone';
+    const tone = tones[toneId];
     const levels = isTone ? toneLevels() : mixLevels();
-    // With only the first bar left, every model is the same plain sine wave.
-    const build = isTone && !$('#base-only').checked && tones[toneId].build;
-    const seconds = !isTone ? 8 : build ? tones[toneId].seconds : 2.2;
     const now = audio.currentTime + .01;
     const master = gainNode(0, audio.destination);
     const gains = [];
     const sources = [];
-    if (build) {
-      master.gain.setTargetAtTime(1, now - .01, .001);
-      const bus = gainNode(1, master);
-      bus.gain.setTargetAtTime(0, now + seconds - .3, .05);
-      const room = audio.createConvolver();
-      room.buffer = noise('room', .5, t => Math.exp(-t / .1));
-      bus.connect(room).connect(gainNode(.2, master));
-      build(levels, bus, now, sources);
+    let seconds = isTone ? 2.2 : 8;
+    // With only the first bar left, all three sounds are the same plain sine wave.
+    if (isTone && !$('#base-only').checked) {
+      master.gain.setValueAtTime(1, now);
+      seconds = tone.recording ? playRecording(tone, master, now, sources) : buildVowel(levels, master, now, sources);
     } else {
       master.gain.setTargetAtTime(1, now, .028);
-      for (let i = 1; i <= (isTone ? 8 : MAX_HARMONIC); i++) {
+      for (let i = 1; i <= (isTone ? levels.length : MAX_HARMONIC); i++) {
         const gain = gainNode(0, master);
-        sine(BASE_HZ * i, gain, now, sources);
+        sine((isTone ? TONE_HZ : BASE_HZ) * i, gain, now, sources);
         gains.push(gain);
       }
     }
     sources[0].onended = () => master.disconnect();
     voice = { master, gains, sources };
-    if (!build) setGains(levels);
+    if (gains.length) setGains(levels);
     audioTimer = setTimeout(stopTone, seconds * 1000);
   }
 
@@ -465,6 +429,7 @@
       audioOwner = owner;
       syncAudioButtons();
       await resumeAudio();
+      if (owner === 'tone') await loadRecordings();
       if (generation !== audioGeneration) return;
       startVoice(owner);
     } catch {
@@ -494,16 +459,16 @@
       stopTone();
       setAudioStatus('mix', copy.muted);
     }
-    spectrum($('#mix-spectrum'), levels);
+    spectrum($('#mix-spectrum'), levels, BASE_HZ);
     paintWave();
     if (audioOwner === 'mix') setGains(levels);
   }
 
   function syncTone() {
     $$('#tone-modes [data-tone]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tone === toneId)));
-    put('tone-title', tones[toneId].title);
+    put('tone-title', $('#base-only').checked ? copy.baseTitle : tones[toneId].title);
     put('tone-note', $('#base-only').checked ? copy.baseSound : tones[toneId].note);
-    spectrum($('#tone-spectrum'), toneLevels());
+    spectrum($('#tone-spectrum'), toneLevels(), TONE_HZ);
   }
 
   // Each choice strikes a new note, so its start can be heard too.
@@ -543,8 +508,8 @@
     $('#wave-zoom').onchange = paintWave;
     $('#mix-play').onclick = () => playTone('mix');
     $('#tone-play').onclick = () => playTone('tone');
-    $('#mix-read').onclick = () => readSpectrum(mixLevels(), true);
-    $('#tone-read').onclick = () => readSpectrum(toneLevels(), true);
+    $('#mix-read').onclick = () => readSpectrum(mixLevels(), true, BASE_HZ);
+    $('#tone-read').onclick = () => readSpectrum(toneLevels(), true, TONE_HZ);
     $$('#tone-modes [data-tone]').forEach(b => b.onclick = () => {
       toneId = b.dataset.tone;
       changeTone();
@@ -577,13 +542,13 @@
     next();
   }
 
-  function readSpectrum(levels, readLive) {
+  function readSpectrum(levels, readLive, base) {
     const peak = Math.max(...levels.map(Math.abs));
     if (!peak) speakParts([copy.muted]);
     else {
       const parts = [pair('Tallest bar.', '最高的柱。')];
       if (readLive) parts.push(
-        frequencyText(BASE_HZ * (levels.findIndex(level => Math.abs(level) === peak) + 1)),
+        frequencyText(base * (levels.findIndex(level => Math.abs(level) === peak) + 1)),
         amplitudeText(peak.toFixed(2))
       );
       speakParts(parts, 1);
