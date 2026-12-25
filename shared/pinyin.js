@@ -467,7 +467,8 @@ ruby.lpy rt{display:block;position:absolute;inset-block-end:calc(50% + .56em/var
     at.forEach((a, i) => { if (!a) return; const inside = a.w.left > a.f.l - 2 && a.w.right < a.f.r + 2; if (!inside) return;
       if (a.l < a.f.l + 1) a.move = Math.min(a.f.l + 1 - a.l, 1.6 * a.em); else if (a.r > a.f.r - 1) a.move = -Math.min(a.r - a.f.r + 1, 1.6 * a.em);
       a.l += a.move; a.r += a.move; });
-    for (let i = 1; i < all.length; i++){ const a = at[i - 1], b = at[i]; if (a && b && Math.abs(a.t - b.t) < b.h * .8 && b.w.left > a.w.left && a.r - b.l > .5) b.push = a.r - b.l; }
+    const beside = (p, q) => p === q || p.getBoundingClientRect().right <= q.getBoundingClientRect().left + 1;   // not two texts stacked in the same place
+    for (let i = 1; i < all.length; i++){ const a = at[i - 1], b = at[i]; if (a && b && beside(boxOf.get(all[i - 1]), boxOf.get(all[i])) && Math.abs(a.t - b.t) < b.h * .8 && b.w.left > a.w.left && a.r - b.l > .5) b.push = a.r - b.l; }
     // 4. pinyin on a first line needs free space above it
     const first = new Map(), lift = [];
     all.forEach((r, i) => { const a = at[i]; if (!a) return; const e = boxOf.get(r), was = first.get(e); if (!was || a.t < was.t) first.set(e, a); });
