@@ -4,7 +4,7 @@ import { setupComplex, explorerNarration } from './explorer.js?v=15';
 import { setupGallery, galleryNarration } from './gallery.js?v=15.1';
 import { setupMeasure } from './measure.js?v=15';
 import { setupPlants, plantNarration } from './plants.js?v=15.1';
-import { setupSponge } from './sponge.js?v=15';
+import { setupSponge } from './sponge.js?v=16';
 
 setupGallery();
 setupConstruction();

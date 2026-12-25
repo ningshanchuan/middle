@@ -1,5 +1,9 @@
 import { $, animation, background, clamp, listenRange, path, reduced, surface, text, watch, words, playState } from './core.js?v=15';
 
+import { deepSponge } from './sponge-deep.js?v=16';
+
+const MESH_ROUNDS = 3;   // more rounds than this are drawn by sponge-deep.js
+const SIZE = 3.4;
 const home = { yaw: .61, pitch: .45, zoom: 1 };
 const axes = [0,1,2];
 const faces = [
@@ -57,7 +61,7 @@ export function setupSponge() {
   const scene = surface('sponge-view');
   const { canvas, g, w, h } = scene;
   let pose = { ...home }, level = $('sponge-level').valueAsNumber, keep, quads, n;
-  let lab, mesh, loading = false, frame = 0;
+  let lab, mesh, deep, loading = false, frame = 0;
   let interacted = reduced.matches, paintAt = 0;
   const turntable = animation(canvas, (dt, now) => {
     pose.yaw += dt * .00017;
@@ -108,22 +112,33 @@ export function setupSponge() {
   }
   function schedule() { if (!frame) frame = requestAnimationFrame(render); }
 
+  // Step back on tall, narrow stages so the whole cube fits.
+  const homeDistance = () => 9.35 * Math.max(1, .88 * stage.clientHeight / stage.clientWidth);
+
   function syncThree() {
     if (!lab) return;
     const { THREE, scene, controls } = lab;
+    const surfaceColor = new THREE.Color(0x9bd6bb), cavityColor = new THREE.Color(0x5c9b91);
+    const useDeep = level > MESH_ROUNDS;
+    if (useDeep && !deep) scene.add(deep = deepSponge(lab, SIZE, surfaceColor, cavityColor));
+    if (deep) {
+      deep.visible = useDeep;
+      deep.setRounds(level);
+    }
     if (mesh) {
       scene.remove(mesh);
       mesh.traverse(part => { part.geometry.dispose(); part.material.dispose(); });
+      mesh = null;
     }
+    if (useDeep) { lab.invalidate(); return; }
     const positions = [], normals = [], colors = [], indices = [];
-    const surfaceColor = new THREE.Color(0x9bd6bb), cavityColor = new THREE.Color(0x5c9b91);
     for (const { axis, side, interior, corners } of quads) {
       const index = positions.length / 3;
       const normal = [0,0,0];
       normal[axis] = side;
       const color = interior ? cavityColor : surfaceColor;
       for (const corner of corners) {
-        positions.push(...corner.map(value => 3.4 * value));
+        positions.push(...corner.map(value => SIZE * value));
         normals.push(...normal);
         colors.push(color.r, color.g, color.b);
       }
@@ -144,15 +159,21 @@ export function setupSponge() {
     controls.target.set(0, 0, 0);
     lab.invalidate();
   }
+  // The flat drawing can show three rounds, so the slider stops there if 3D is unavailable.
+  function limitRounds() {
+    if (lab) return;
+    $('sponge-level').max = MESH_ROUNDS;
+    range.update();
+  }
   async function startThree() {
     try {
       const probe = document.createElement('canvas').getContext('webgl2');
-      if (!probe) return;
+      if (!probe) { limitRounds(); return; }
       probe.getExtension('WEBGL_lose_context')?.loseContext();
       const { THREE, OrbitControls } = await import('./sponge-three.js');
-      const pos = perspective(pose).eye.map(value => value * 9.35 / pose.zoom);
+      const pos = perspective(pose).eye.map(value => value * homeDistance() / pose.zoom);
       lab = Lab3D.stage(stage, { THREE, OrbitControls, camera: pos, target: [0,0,0],
-        minDistance: 5.3, maxDistance: 21, fov: 40, pan: false, renderOnDemand: true,
+        minDistance: 3.05, maxDistance: 21, fov: 40, pan: false, renderOnDemand: true,
         lights: false, autoRotateSpeed: .48 });
       const key = new THREE.DirectionalLight(0xffedcb, 2.25);
       key.position.set(-3, 8, 7);
@@ -164,7 +185,7 @@ export function setupSponge() {
       syncThree();
       canvas.style.visibility = 'hidden';
     } catch {
-      // The local projection keeps all four levels interactive if WebGL or the CDN is unavailable.
+      limitRounds();
     }
   }
   function changePose(dx, dy, factor = 1) {
@@ -223,7 +244,7 @@ export function setupSponge() {
     stopRotation();
     pose = {...home};
     if (lab) {
-      const pos = perspective(home).eye.map(value => value * 9.35);
+      const pos = perspective(home).eye.map(value => value * homeDistance());
       if (reduced.matches) {
         lab.camera.position.set(...pos); lab.controls.update(); lab.invalidate();
       } else lab.flyToPose(pos,[0,0,0],560);
@@ -231,17 +252,20 @@ export function setupSponge() {
   });
   function setLevel(value) {
     level = value;
-    n = 3 ** level;
-    keep = cells(level);
+    const drawn = Math.min(level, MESH_ROUNDS);
+    n = 3 ** drawn;
+    keep = cells(drawn);
     quads = outsideFaces(keep, n);
+    text('sponge-count',(20 ** level).toLocaleString('en-US'));
     text('sponge-volume',(100 * (20/27) ** level).toFixed(1) + '%');
     if (lab) syncThree();
     else schedule();
   }
-  listenRange('sponge-level', value => {
+  const range = listenRange('sponge-level', value => {
     if (value !== level) stopRotation();
     setLevel(value);
-  }).update();
+  });
+  range.update();
   watch(stage, visible => {
     if (visible && !loading) { loading = true; startThree(); }
   });
