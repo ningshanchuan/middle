@@ -357,8 +357,9 @@
   const BLOCK = 'p,li,h1,h2,h3,h4,h5,h6,td,th,figcaption,summary,blockquote,dd,dt,button,label,.opt,.chip,.qtext,.explain,.feedback,.lp-cap';
   const css = document.createElement('style');
   css.textContent = `ruby.lpy{ruby-position:over;ruby-align:center}
-ruby.lpy rt{font-size:min(.7em,18px);font-weight:700;line-height:1.1;color:color-mix(in srgb,currentColor 75%,var(--brand,#0f9d8a));letter-spacing:0;font-family:Nunito,system-ui,sans-serif;user-select:none}
+ruby.lpy rt{font-size:min(.7em,18px);font-weight:700;line-height:1.1;color:color-mix(in srgb,currentColor 75%,var(--brand,#0f9d8a));letter-spacing:0;text-transform:none;font-family:Nunito,system-ui,sans-serif;user-select:none}
 ruby.lpy rt::before{content:"\\200b"}   /* Chrome centres pinyin by moving its first glyph: without this, the tone mark drifts off a leading Ā */
+ruby.lpy-next rt{padding-left:.45em}   /* two words side by side: keep a gap between their pinyin */
 ruby.lpy{line-height:2}
 :is(p,li,dd,.explain,.qtext,figcaption):has(ruby.lpy){line-height:2.2}   /* room for the bigger pinyin so lines don't touch */
 /* small UI text (chips, labels, captions): keep pinyin from crowding */
@@ -375,7 +376,7 @@ ruby.lpy{line-height:2}
       const w = m[0]; if (seen.has(w) || !DICT[w]) continue;   // '' = a longer word that must stay plain (e.g. 工作坊 contains 作坊 but reads zuò)
       seen.add(w); frag = frag || document.createDocumentFragment();
       if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
-      const r = document.createElement('ruby'); r.className = 'lpy'; r.appendChild(document.createTextNode(w));
+      const r = document.createElement('ruby'); r.className = frag.lastChild?.nodeName === 'RUBY' ? 'lpy lpy-next' : 'lpy'; r.appendChild(document.createTextNode(w));
       const rt = document.createElement('rt'); rt.textContent = DICT[w]; r.appendChild(rt); frag.appendChild(r);
       last = m.index + w.length;
     }
