@@ -299,76 +299,213 @@
     marker(ctx, ...web.at(-1), 4, GOLD);
   }
 
+  // The butterfly. `wings` is a long run of the same model, already settled on the attractor.
   const lorenzCache = new WeakMap();
+  const HUES = 9;
+  let settle = 0, latest = null, loops = null;
+  const blend = (stops, u) => {
+    const at = Math.max(0, Math.min(.9999, u)) * (stops.length - 1), k = Math.floor(at);
+    return stops[k].map((v, c) => Math.round(v + (stops[k + 1][c] - v) * (at - k))).join(',');
+  };
+  // violet hearts, a blue wing and a rose wing; mint and gold stay free for the two light points
+  const WINGS = [
+    [[142, 108, 255], [104, 128, 255], [70, 168, 255], [92, 214, 255]],
+    [[176, 104, 250], [232, 102, 214], [255, 112, 168], [255, 164, 142]]
+  ];
 
-  function lorenzScene(canvas, s, paths, heading) {
+  // Cut the long path into single turns around one wing. Each turn keeps one colour, so the lines have no seams.
+  function turns(wings) {
+    const list = [];
+    let from = 0, reach = 0;
+    for (let i = 1; i < wings.length - 1; i++) {
+      const x = wings[i][0], size = Math.abs(x);
+      reach = Math.max(reach, size);
+      const crossing = x * wings[i + 1][0] <= 0;
+      const inmost = size < Math.abs(wings[i - 1][0]) && size <= Math.abs(wings[i + 1][0]);
+      if (!crossing && !inmost && i < wings.length - 2) continue;
+      list.push({ from, to: i + 1, hue: (x > 0 ? HUES : 0) + Math.max(0, Math.min(HUES - 1, Math.floor((reach - 9) / 9.5 * HUES))) });
+      from = i + 1;
+      reach = 0;
+    }
+    return list;
+  }
+
+  function sheet(old, width, height) {
+    const canvas = old || document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width));   // also clears it
+    canvas.height = Math.max(1, Math.round(height));
+    return canvas;
+  }
+
+  function paintNight(canvas, w, h, d) {
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#0a1030');
+    sky.addColorStop(.62, '#111a44');
+    sky.addColorStop(1, '#0b1a30');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+    for (const [x, y, r, colour] of [[.27, .5, .46, '52,120,235'], [.73, .4, .44, '214,84,160'], [.5, .98, .5, '40,130,150']]) {
+      const haze = ctx.createRadialGradient(x * w, y * h, 0, x * w, y * h, r * w);
+      haze.addColorStop(0, `rgba(${colour},.2)`);
+      haze.addColorStop(1, `rgba(${colour},0)`);
+      ctx.fillStyle = haze;
+      ctx.fillRect(0, 0, w, h);
+    }
+    for (let i = 1; i <= 120; i++) {
+      const x = ((i * 127 + i * i * 3) % 937) / 937 * w, y = ((i * 197 + i * i * 5) % 743) / 743 * h;
+      ctx.fillStyle = `rgba(214,232,255,${.14 + (i * 37 % 50) / 110})`;
+      ctx.beginPath();
+      ctx.arc(x, y, i % 11 === 0 ? 1.3 : .7, 0, TAU);
+      ctx.fill();
+    }
+    return canvas;
+  }
+
+  function lorenzScene(canvas, s, paths, allWings, heading, draft) {
     const { w, h, d } = s;
     const cached = lorenzCache.get(canvas);
-    if (cached?.w === w && cached.h === h && cached.d === d && cached.heading === heading) return cached;
+    if (cached?.w === w && cached.h === h && cached.d === d && cached.heading === heading && (draft || !cached.draft)) return cached;
+    // fewer threads on a small screen, and fewer still while the butterfly is turning
+    const wings = draft || h < 360 ? allWings.slice(0, draft ? 3200 : 5500) : allWings;
 
-    const scale = Math.min((w - 32) / 62, (h - 49) / 52);
+    const scale = Math.min((w - 28) / 52, (h - 40) / 53);
     const ca = Math.cos(heading), sa = Math.sin(heading);
     const project = ([x, y, z]) => {
-      const across = ca * x - sa * y;
       const depth = sa * x + ca * y;
-      return [w / 2 + across * scale, h / 2 + 10 + (24 - z + .21 * depth) * scale];
+      const near = 1 / (1 - depth / 210);
+      return [w / 2 + (ca * x - sa * y) * scale * near, h / 2 + 6 + (25 - z + .2 * depth) * scale * near, depth];
     };
-    const projected = paths.map(path => path.map(project));
-    const layer = document.createElement('canvas');
-    layer.width = canvas.width;
-    layer.height = canvas.height;
-    const ctx = layer.getContext('2d');
-    ctx.scale(d, d);
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    flecks(ctx, w, h, 130);
+    const layer = sheet(cached?.layer, canvas.width, canvas.height);
+    const silk = sheet(cached?.silk, canvas.width, canvas.height);
+    const ctx = layer.getContext('2d'), thread = silk.getContext('2d');
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    thread.setTransform(d, 0, 0, d, 0, 0);
 
-    for (let i = -24; i <= 24; i += 8) {
-      line(ctx, [project([i, -24, 0]), project([i, 24, 0])], GRID);
-      line(ctx, [project([-24, i, 0]), project([24, i, 0])], GRID);
+    const sameSize = cached?.w === w && cached.h === h && cached.d === d;
+    const night = sameSize ? cached.night : paintNight(sheet(cached?.night, canvas.width, canvas.height), w, h, d);
+    ctx.drawImage(night, 0, 0, w, h);
+
+    // floor: a grid that fades with distance, and the shadow of the wings
+    for (let i = -32; i <= 32; i += 8) for (let j = -32; j < 32; j += 4) {
+      const fade = 1 - Math.hypot(i, j + 2) / 34;
+      if (fade <= 0) continue;
+      const colour = `rgba(150,190,255,${(.24 * fade).toFixed(3)})`;
+      line(ctx, [project([i, j, 0]), project([i, j + 4, 0])], colour);
+      line(ctx, [project([j, i, 0]), project([j + 4, i, 0])], colour);
     }
-    const silk = ctx.createLinearGradient(w * .18, h * .73, w * .79, h * .25);
-    silk.addColorStop(0, '#73caf540');
-    silk.addColorStop(.58, '#72f5c244');
-    silk.addColorStop(1, '#ffd69d58');
-    for (const path of projected) {
-      const threads = path.filter((_, i) => i % 3 === 0);
-      line(ctx, threads, '#5ed6de14', 5);
-      line(ctx, threads, silk, 1.1);
+    if (!draft) line(ctx, wings.filter((_, i) => i < 5000 && i % 3 === 0).map(([x, y]) => project([x, y, 0])), 'rgba(120,130,235,.07)', 2);
+
+    // wings
+    loops ||= turns(allWings);
+    const threads = Array.from({ length: HUES * 2 }, () => new Path2D());
+    for (const { from, to, hue } of loops) {
+      if (to >= wings.length) break;
+      const path = threads[hue];
+      let here = project(wings[from]);
+      path.moveTo(here[0], here[1]);
+      for (let i = from + 1; i <= to; i++) {
+        const next = project(wings[i]);
+        if (i === to) path.lineTo(next[0], next[1]);
+        else path.quadraticCurveTo(here[0], here[1], (here[0] + next[0]) / 2, (here[1] + next[1]) / 2);
+        here = next;
+      }
     }
-    const scene = { w, h, d, heading, layer, projected };
+    thread.globalCompositeOperation = 'lighter';
+    thread.lineJoin = 'round';
+    threads.forEach((path, i) => {
+      const u = (i % HUES + .5) / HUES;
+      thread.strokeStyle = `rgba(${blend(WINGS[i < HUES ? 0 : 1], u)},${.27 + .2 * u})`;
+      thread.lineWidth = .8 + .25 * u;
+      thread.stroke(path);
+    });
+
+    // soft glow: the same threads, shrunk and stretched back
+    const small = sheet(cached?.small, w / 5, h / 5), tiny = sheet(cached?.tiny, w / 16, h / 16);
+    small.getContext('2d').drawImage(silk, 0, 0, small.width, small.height);
+    tiny.getContext('2d').drawImage(small, 0, 0, tiny.width, tiny.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = .5;
+    ctx.drawImage(tiny, 0, 0, w, h);
+    ctx.globalAlpha = .3;
+    ctx.drawImage(small, 0, 0, w, h);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(silk, 0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+
+    const edge = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .45, w / 2, h / 2, Math.hypot(w, h) * .56);
+    edge.addColorStop(0, 'rgba(5,8,26,0)');
+    edge.addColorStop(1, 'rgba(5,8,26,.62)');
+    ctx.fillStyle = edge;
+    ctx.fillRect(0, 0, w, h);
+
+    const scene = { w, h, d, heading, draft, night, layer, silk, small, tiny, projected: paths.map(path => path.map(project)) };
     lorenzCache.set(canvas, scene);
     return scene;
   }
 
-  function drawLorenz(canvas, first, second, frame, heading) {
+  // A light point with a tail that thins out behind it. The diamond's tail is dashed.
+  function comet(ctx, path, frame, colour, diamond, size) {
+    const LENGTH = 360, STEPS = 12;
+    frame = Math.max(0, frame);   // the first animation frame can start a hair before time zero
+    const index = Math.min(path.length - 1, Math.floor(frame)), next = path[index + 1] || path[index];
+    const tip = [0, 1].map(axis => path[index][axis] + (next[axis] - path[index][axis]) * (frame - index));
+    const tail = [...path.slice(Math.max(0, index - LENGTH), index + 1), tip];
+    let run = 0;
+    ctx.strokeStyle = colour;
+    ctx.lineCap = diamond ? 'butt' : 'round';
+    ctx.setLineDash(diamond ? [7 * size, 5 * size] : []);
+    for (let part = 0; part < STEPS; part++) {
+      const from = Math.floor(part / STEPS * (tail.length - 1)), to = Math.floor((part + 1) / STEPS * (tail.length - 1));
+      if (to <= from) continue;
+      const age = (part + 1) / STEPS;
+      ctx.lineDashOffset = run;
+      ctx.beginPath();
+      ctx.moveTo(tail[from][0], tail[from][1]);
+      for (let i = from + 1; i <= to; i++) {
+        ctx.lineTo(tail[i][0], tail[i][1]);
+        run += Math.hypot(tail[i][0] - tail[i - 1][0], tail[i][1] - tail[i - 1][1]);
+      }
+      ctx.globalAlpha = .16 * age * age;
+      ctx.lineWidth = (3 + 7 * age) * size;
+      ctx.stroke();
+      ctx.globalAlpha = Math.min(1, .08 + age * age);
+      ctx.lineWidth = (.8 + 2.4 * age) * size;
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.lineDashOffset = 0;
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = 1;
+    const halo = ctx.createRadialGradient(...tip, 0, ...tip, 26);
+    halo.addColorStop(0, colour + 'aa');
+    halo.addColorStop(.35, colour + '3c');
+    halo.addColorStop(1, colour + '00');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(...tip, 26, 0, TAU);
+    ctx.fill();
+    marker(ctx, ...tip, (diamond ? 9 : 6.5) * size, colour, diamond);
+    marker(ctx, ...tip, 2.6, '#fff');
+  }
+
+  function drawLorenz(canvas, first, second, frame, heading, wings) {
     const s = surface(canvas);
     if (!s) return;
     const { ctx, w, h } = s;
-    const { layer, projected } = lorenzScene(canvas, s, [first, second], heading);
+    const last = lorenzCache.get(canvas), turning = Boolean(last) && last.heading !== heading;
+    const { layer, projected } = lorenzScene(canvas, s, [first, second], wings, heading, turning || Boolean(last?.draft && performance.now() - last.turned < 160));
+    if (turning) {
+      const scene = lorenzCache.get(canvas);
+      scene.turned = performance.now();
+      clearTimeout(settle);
+      settle = setTimeout(() => latest?.(), 180);   // full detail once the turn has stopped
+    }
+    latest = () => drawLorenz(canvas, first, second, frame, heading, wings);
     ctx.drawImage(layer, 0, 0, w, h);
-    const index = Math.floor(frame);
-    const fraction = frame - index;
-    projected.forEach((path, i) => {
-      const diamond = i === 1;
-      const color = diamond ? GOLD : MINT;
-      const here = path[index], next = path[index + 1] || here;
-      const tip = here.map((value, axis) => value + (next[axis] - value) * fraction);
-      for (let segment = 0; segment < 4; segment++) {
-        const start = Math.max(0, index - (4 - segment) * 72);
-        const end = Math.max(0, index - (3 - segment) * 72);
-        const tail = [];
-        for (let j = start; j < end; j += 2) tail.push(path[j]);
-        tail.push(segment === 3 ? tip : path[end]);
-        ctx.globalAlpha = .19 + segment * .24;
-        ctx.shadowColor = color;
-        ctx.shadowBlur = segment === 3 ? 11 : 0;
-        line(ctx, tail, color, segment === 3 ? 2.6 : 1.5, diamond ? [5, 4] : []);
-      }
-      ctx.globalAlpha = 1;
-      marker(ctx, ...tip, diamond ? 7 : 5, color, diamond);
-      ctx.shadowBlur = 0;
-    });
+    projected.forEach((path, i) => comet(ctx, path, frame, i ? GOLD : MINT, i === 1, h < 360 ? .72 : 1));
   }
 
   window.ChaosButterfly.draw = Object.freeze({

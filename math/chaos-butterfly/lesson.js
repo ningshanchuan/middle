@@ -146,12 +146,13 @@
   const LORENZ_END = 34, LORENZ_HZ = 100;
   const makeTrail = x => integrate(lorenzRates, [x, 1, 1], 1 / 200, 2, LORENZ_END * LORENZ_HZ + 1);
   const lorenzFirst = makeTrail(.506127), lorenzSecond = makeTrail(.506);
+  const wings = integrate(lorenzRates, lorenzFirst.at(-1), 1 / 200, 2, 11000);   // the backdrop: the same model, run for longer
   const angleInDegrees = () => number(angle + '°');
   const progress = time => number(Math.round(time / LORENZ_END * 100) + '%');
   let angle = 0, heading = 0, turnFrame = 0;
 
   function paintLorenz(time) {
-    drawLorenz(el('lorenz-canvas'), lorenzFirst, lorenzSecond, time * LORENZ_HZ, (heading - 11.5) * Math.PI / 180);
+    drawLorenz(el('lorenz-canvas'), lorenzFirst, lorenzSecond, time * LORENZ_HZ, (heading - 11.5) * Math.PI / 180, wings);
     range('lorenz-time', time, progress(time));
   }
 
