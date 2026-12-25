@@ -90,7 +90,8 @@
       if (time >= end) time = 0;
       let previous = performance.now();
       const tick = now => {
-        time = Math.min(end, time + Math.min(.05, (now - previous) / 1000) * speed);
+        // The first frame can carry a time from just before the click, so never step backwards.
+        time = Math.min(end, time + Math.max(0, Math.min(.05, (now - previous) / 1000)) * speed);
         previous = now;
         render(time);
         if (time < end) request = requestAnimationFrame(tick);
