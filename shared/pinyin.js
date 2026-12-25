@@ -381,11 +381,12 @@
   const BLOCK = 'p,li,h1,h2,h3,h4,h5,h6,td,th,figcaption,summary,blockquote,dd,dt,button,label,.opt,.chip,.qtext,.explain,.feedback,.lp-cap';
   const css = document.createElement('style');
   // The pinyin floats above its word and takes no room in the line, so words, line heights and label rows stay where they are.
-  // --o: how far the pinyin reaches past each side of the word; --m: how far it slides along (both in its own em), set by fit().
+  // --lpy-o: how far the pinyin reaches past each side of the word; --lpy-m: how far it slides along (both in its own em), set by fit().
   css.textContent = `ruby.lpy{display:inline;position:relative;white-space:nowrap;line-height:inherit}
-ruby.lpy rt{display:block;position:absolute;inset-block-end:calc(50% + .56em/var(--s,.64));inset-inline:calc((var(--m,0) - var(--o,1.5))*1em) calc((0 - var(--m,0) - var(--o,1.5))*1em);margin:0;text-align:center;text-indent:0;white-space:nowrap;pointer-events:none;font-size:clamp(var(--lpy-min,10.5px),var(--lpy-size,.64)*1em,max(var(--lpy-mid,18px),.46em));font-weight:700;line-height:1;color:color-mix(in srgb,currentColor 75%,var(--brand,#0f9d8a));letter-spacing:0;text-transform:none;font-family:Nunito,system-ui,sans-serif;user-select:none}
-:is(p,li,dd,blockquote,.explain,.qtext):has(ruby.lpy),:is(#lpy#lpy,[data-lpy-lines]):has(ruby.lpy){line-height:var(--lpy-line,1.9)}   /* every line of a text gets the same room for pinyin; a one-line label keeps its height, so it stays level with the number beside it */
-:is(#lpy#lpy,h1,h2,h3)[data-lpy-lines]:has(ruby.lpy){line-height:1.65}
+ruby.lpy rt{display:block;position:absolute;inset-block-end:calc(50% + .56em/var(--lpy-s,.64));inset-inline:calc((var(--lpy-m,0) - var(--lpy-o,1.5))*1em) calc((0 - var(--lpy-m,0) - var(--lpy-o,1.5))*1em);margin:0;text-align:center;text-indent:0;white-space:nowrap;pointer-events:none;font-size:calc(var(--lpy-k,1)*max(min(10.5px,.95em),min(.87em,.42em + 8.1px)))!important;font-weight:700;line-height:1;color:color-mix(in srgb,currentColor 75%,var(--brand,#0f9d8a));letter-spacing:0;text-transform:none;font-family:Nunito,system-ui,sans-serif;user-select:none}
+ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
+:is(p,li,dd,blockquote,.explain,.qtext):has(ruby.lpy){line-height:2.1} [data-lpy-lines]:has(ruby.lpy){line-height:2.1!important}   /* every line of a text gets the same room for pinyin; a one-line label keeps its height, so it stays level with the number beside it */
+:is(h1,h2,h3)[data-lpy-lines]:has(ruby.lpy){line-height:1.75!important}
 .lab-py{font-weight:800;font-size:15px}.lab-py.off{opacity:.45;text-decoration:line-through}`;
   document.head.appendChild(css);
   const isZh = () => (window.Lab ? Lab.lang === 'zh' : (document.documentElement.lang || '').startsWith('zh'));
@@ -402,20 +403,34 @@ ruby.lpy rt{display:block;position:absolute;inset-block-end:calc(50% + .56em/var
   const pen = document.createElement('canvas').getContext('2d'), wide = {};
   const width = py => { if (!wide[py]){ pen.font = '700 100px Nunito, system-ui, sans-serif'; wide[py] = pen.measureText(py).width / 100; } return wide[py]; };
   const chars = t => { let n = 0; for (const c of t) n += /[\s.,:;'"()|/·“”‘’-]/.test(c) ? .25 : /[ -ɏ–]/.test(c) ? .5 : 1; return n; };   // length of a text in characters (Latin letters and spaces are narrower)
-  // a lesson can ask for larger pinyin in its text: :root{--lpy-size:.86;--lpy-min:14px;--lpy-mid:27px;--lpy-line:2.1} (share of the character size, smallest size, size above headings, line height)
-  const wish = (name, usual) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || usual;
-  function fit(r, size, before){   // before: the pinyin word just before this one; o: reach on its right, gap: characters since then, room: how far its pinyin may slide left
-    const s = Math.max(wish('--lpy-min', 10.5), Math.min(Math.max(wish('--lpy-mid', 18), .46 * size), wish('--lpy-size', .64) * size)) / size, o = (width(r.lastChild.textContent) * s - chars(r.firstChild.nodeValue)) / 2;
-    const slide = (el, by, k) => el.style.setProperty('--m', (by / k).toFixed(2));
-    r.style.setProperty('--s', s.toFixed(3)); r.style.setProperty('--o', (Math.max(0, o) / s + .2).toFixed(2));
-    let need = before ? before.o + o + .22 - before.gap : 0, m = 0;
+  // Size of the pinyin next to its word: 87% in running text, less above large titles, and always a little smaller than the word.
+  // Labels in buttons and on pictures ("low") have less room, so theirs is 72%. Keep in step with the two font-size rules above.
+  const share = (size, low) => Math.max(Math.min(10.5, .95 * size), low ? Math.min(.72 * size, 18) : Math.min(.87 * size, .42 * size + 8.1)) / size;
+  function fit(r, size, before, low){   // before: the pinyin word just before this one; o: reach on its right, gap: characters since then, room: how far its pinyin may slide left
+    const w = width(r.lastChild.textContent), len = chars(r.firstChild.nodeValue), me = { r, w, len, low, full:share(size, low), m:0, gap:0 };
+    const slide = (el, by, k) => el.style.setProperty('--lpy-m', (by / k).toFixed(2));
+    const set = (x, k) => { x.s = x.full * k; x.k = k; x.side = (x.w * x.s - x.len) / 2; x.r.style.setProperty('--lpy-s', x.s.toFixed(3)); x.r.style.setProperty('--lpy-o', (Math.max(0, x.side) / x.s + .2).toFixed(2)); };
+    set(me, 1);
+    // headings: the pinyin stays about as wide as its word, and all words of one heading get the same size
+    if (size >= 23 && !low){
+      me.line = before && before.line ? before.line : []; me.line.push(me);
+      const k = Math.min(before && before.line ? before.k : 1, Math.max(.66, Math.min(1, (len + .1) / (w * me.full))));
+      me.line.forEach(x => { if (x.k === k) return; x.r.style.setProperty('--lpy-k', k.toFixed(3)); set(x, k); if (x.m) slide(x.r, x.m, x.s); });
+      if (before) before.o = before.side + before.m;
+    }
+    else if (before && !low && !before.low && before.o + me.side + .22 - before.gap > .9){   // two long ones side by side: both get a little smaller, so that the words need not move far apart
+      me.r.style.setProperty('--lpy-k', .85); set(me, .85);
+      if (before.k === 1){ before.r.style.setProperty('--lpy-k', .85); set(before, .85); if (before.m) slide(before.r, before.m, before.s); before.o = before.side + before.m; }
+    }
+    const s = me.s, o = me.side;
+    let need = before ? before.o + o + (me.line ? .1 : .22) - before.gap : 0, m = 0;
     const room = before ? Math.max(0, Math.min(.3, -need)) : .15;
     if (need > .02){
       m = Math.min(.35, need); need -= m; slide(r, m, s);
       const back = Math.min(before.room, need); if (back > .02){ need -= back; slide(before.r, before.m - back, before.s); }
       if (need > .02) r.style.marginInlineStart = need.toFixed(2) + 'em';
     }
-    return { r, s, m, room, o:o + m, gap:0 };
+    return Object.assign(me, { m, room, o:o + m });
   }
   function annotateText(node, seen, before){
     const text = node.nodeValue; if (!text || !CJK.test(text)) return;
@@ -433,10 +448,10 @@ ruby.lpy rt{display:block;position:absolute;inset-block-end:calc(50% + .56em/var
       if (!py || seen.has(w)) continue;   // '' = a longer word that must stay plain (e.g. 工作坊 contains 作坊 but reads zuò)
       seen.add(w); frag = frag || document.createDocumentFragment();
       if (at > last) frag.appendChild(document.createTextNode(text.slice(last, at)));
-      const r = document.createElement('ruby'); r.className = 'lpy'; r.appendChild(document.createTextNode(w));
+      const r = document.createElement('ruby'); r.className = small ? 'lpy low' : 'lpy'; r.appendChild(document.createTextNode(w));
       const rt = document.createElement('rt'); rt.textContent = py; r.appendChild(rt); frag.appendChild(r);
       if (before) before.gap += chars(text.slice(last, at));
-      before = fit(r, size, before); last = i;
+      before = fit(r, size, before, small); last = i;
     }
     if (before) before.gap += chars(text.slice(last));
     if (!frag) return before;
@@ -453,15 +468,19 @@ ruby.lpy rt{display:block;position:absolute;inset-block-end:calc(50% + .56em/var
   function settle(root){
     const all = [...root.querySelectorAll('ruby.lpy')], css = e => getComputedStyle(e), num = parseFloat, boxOf = new Map();
     all.forEach(r => { let e = r.parentElement; while (e !== document.body && css(e).display === 'inline') e = e.parentElement; boxOf.set(r, e); });
+    // 0. a lesson's own pinyin that is hard to read grows a little
+    [...root.querySelectorAll('ruby:not(.lpy) > rt')].map(rt => { const has = num(css(rt).fontSize), size = num(css(rt.parentElement).fontSize); return [rt, has, Math.min(.95 * size, Math.max(10.5, .42 * size))]; })
+      .forEach(([rt, has, want]) => { if (has && has < want - .3) nudge(rt, 'fontSize', want); });
     // 1. text that wraps gets room between its lines
     const todo = [...new Set(boxOf.values())].map(e => { const c = css(e), f = num(c.fontSize), h = num(c.lineHeight) || 1.4 * f;
-      return [e, !/flex|grid/.test(c.display) && e.clientHeight - num(c.paddingTop) - num(c.paddingBottom) > 1.7 * h, h < (/^H[123]$/.test(e.tagName) ? 1.6 : 1.8) * f]; });
+      return [e, !/flex|grid/.test(c.display) && e.clientHeight - num(c.paddingTop) - num(c.paddingBottom) > 1.7 * h, h < (/^H[123]$/.test(e.tagName) ? 1.7 : 2) * f]; });
     todo.forEach(([e, wraps, low]) => { if (!wraps) delete e.dataset.lpyLines; else if (low) e.dataset.lpyLines = ''; });
     // 2. measure
     const frames = new Map(), page = { l:0, r:document.documentElement.clientWidth, t:-1e9, e:null };
     const frame = e => { if (!e || e === document.body) return page; if (frames.has(e)) return frames.get(e); const c = css(e); let f;   // the nearest box that crops what sticks out
       if (c.overflowX !== 'visible' || c.overflowY !== 'visible'){ const b = e.getBoundingClientRect(); f = { l:e.scrollLeft > 0 ? -1e9 : b.left, r:e.scrollWidth > e.clientWidth + 1 ? 1e9 : b.right, t:e.scrollTop > 0 ? -1e9 : b.top, e }; }
       else f = c.position === 'fixed' ? page : frame(e.parentElement);
+      if (c.display === 'table-cell'){ const b = e.getBoundingClientRect(); f = { ...f, l:Math.max(f.l, b.left), r:Math.min(f.r, b.right) }; }   // stay out of the next column
       frames.set(e, f); return f; };
     const at = all.map(r => { const rt = r.lastChild, b = rt.getBoundingClientRect(); if (!b.width) return null;
       const em = num(css(rt).fontSize), w = r.getBoundingClientRect(); return { em, k:b.width / (rt.offsetWidth || b.width), l:b.left + .15 * em, r:b.right - .15 * em, t:b.top + .1 * em, h:b.height, w, f:frame(r.parentElement), move:0, push:0 }; });
@@ -469,8 +488,15 @@ ruby.lpy rt{display:block;position:absolute;inset-block-end:calc(50% + .56em/var
     at.forEach((a, i) => { if (!a) return; const inside = a.w.left > a.f.l - 2 && a.w.right < a.f.r + 2; if (!inside) return;
       if (a.l < a.f.l + 1) a.move = Math.min(a.f.l + 1 - a.l, 1.6 * a.em); else if (a.r > a.f.r - 1) a.move = -Math.min(a.r - a.f.r + 1, 1.6 * a.em);
       a.l += a.move; a.r += a.move; });
-    const beside = (p, q) => p === q || p.getBoundingClientRect().right <= q.getBoundingClientRect().left + 1;   // not two texts stacked in the same place
+    const beside = (p, q) => p.contains(q) || q.contains(p) || p.getBoundingClientRect().right <= q.getBoundingClientRect().left + 1;   // not two texts stacked in the same place
     for (let i = 1; i < all.length; i++){ const a = at[i - 1], b = at[i]; if (a && b && beside(boxOf.get(all[i - 1]), boxOf.get(all[i])) && Math.abs(a.t - b.t) < b.h * .8 && b.w.left > a.w.left && a.r - b.l > .5) b.push = a.r - b.l; }
+    // a lesson's own pinyin beside ours: whichever comes second moves over
+    const own = [];
+    all.forEach((r, i) => { const a = at[i]; if (!a) return;
+      [r.previousElementSibling, r.nextElementSibling].forEach((e, after) => { const rt = e && e.matches('ruby:not(.lpy)') && e.querySelector('rt'), b = rt && rt.getBoundingClientRect();
+        if (!b || !b.width || b.bottom < a.t || b.top > a.t + a.h) return;
+        const by = after ? a.r - b.left + 1 : b.right - a.l + 1; if (by <= .5 || by > 6 * a.em) return;
+        if (after) own.push([e, (num(css(e).marginInlineStart) || 0) + by / a.k]); else b.width && (a.push = Math.max(a.push, by)); }); });
     // 4. pinyin on a first line needs free space above it
     const first = new Map(), lift = [];
     all.forEach((r, i) => { const a = at[i]; if (!a) return; const e = boxOf.get(r), was = first.get(e); if (!was || a.t < was.t) first.set(e, a); });
@@ -491,7 +517,8 @@ ruby.lpy rt{display:block;position:absolute;inset-block-end:calc(50% + .56em/var
       if (need > 1 && need < 3 * a.em && e !== document.body) lift.push([e, need, /flex|grid/.test(css(e.parentElement).display) ? num(css(e).marginTop) || 0 : Math.max(num(css(e).marginTop) || 0, gap)]);
     });
     // 5. write
-    at.forEach((a, i) => { if (!a) return; const r = all[i]; if (a.move) r.style.setProperty('--m', ((num(r.style.getPropertyValue('--m')) || 0) + a.move / a.k / a.em).toFixed(2)); if (a.push) r.style.marginInlineStart = (num(css(r).marginInlineStart) || 0) + a.push / a.k + 'px'; });
+    at.forEach((a, i) => { if (!a) return; const r = all[i]; if (a.move) r.style.setProperty('--lpy-m', ((num(r.style.getPropertyValue('--lpy-m')) || 0) + a.move / a.k / a.em).toFixed(2)); if (a.push) r.style.marginInlineStart = (num(css(r).marginInlineStart) || 0) + a.push / a.k + 'px'; });
+    own.forEach(([e, px]) => nudge(e, 'marginInlineStart', px));
     const done = new Set();
     lift.forEach(([e, need, base]) => { if (done.has(e)) return; done.add(e);
       if (base === 'pad'){ const c = css(e), p = num(c.paddingTop) || 0, m = num(c.marginTop) || 0; nudge(e, 'paddingTop', p + need); nudge(e, 'marginTop', m - need); }
