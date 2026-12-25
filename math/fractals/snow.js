@@ -10,32 +10,71 @@
     const MOON = 73;                                      // first step whose edge (10 cm sides) passes 384,400 km
     const SAY = { 0: S('A plain triangle: 3 sides, 30 cm around.', '一个普通的三角形：3 条边，周长 30 厘米。'),
       mid: S('The perimeter grows faster than the area.', '周长增长得比面积快。'),
+      tiny: S('The newest bumps are too small to see here. Zoom in to find them.', '新长出的小尖角太小，这里看不见。放大就能找到。'),
+      again: S('Look closely. The bumps carry smaller copies of themselves.', '仔细看，每个尖角上还有更小的尖角。'),
+      flat: S('Up close, the edge at this step is made of straight lines. Grow more steps to add smaller bumps.', '放大后可以看到，这一步的边是一段段直线。再长几步，会出现更小的尖角。'),
       px: S('The drawing has reached its detail limit. The numbers keep changing.', '图形已经画到显示精度的极限。只有数字还在变。'),
       moon: S('The edge is now longer than the distance to the Moon, 384,400 km. The area is still under 1.6.', '周长已经超过地月距离 384,400 千米。面积仍然小于 1.6。') };
-    // one edge A→B subdivided to depth d; the last level's apex is raised by g
+    /* the view: middle of the picture in snowflake units (dashed circle = radius 1), and how many times it is enlarged */
+    const MAXZ = 1e11, HOME = { x:0, y:0, z:1 }, L3 = Math.log(3);
+    let view = { ...HOME }, box = null, near = null, glideId = 0;
+    // one edge A→B subdivided to depth d; the last level's apex is raised by g. Parts outside the picture stay a plain line.
     function edge(out, ax, ay, bx, by, d, g){
       if (d === 0){ out.push(bx, by); return; }
+      const hx = (ax + bx) / 2, hy = (ay + by) / 2, reach = Math.hypot(bx - ax, by - ay) * .6;
+      if (hx + reach < box.l || hx - reach > box.r || hy + reach < box.t || hy - reach > box.b){ out.push(bx, by); return; }
       const tx = (bx - ax) / 3, ty = (by - ay) / 3, p1x = ax + tx, p1y = ay + ty, p3x = ax + 2 * tx, p3y = ay + 2 * ty;
       const k = d === 1 ? g : 1, mx = (p1x + p3x) / 2, my = (p1y + p3y) / 2;
       const qx = mx + (p1x + tx * .5 + ty * S60 - mx) * k, qy = my + (p1y - tx * S60 + ty * .5 - my) * k;
       edge(out, ax, ay, p1x, p1y, d - 1, g); edge(out, p1x, p1y, qx, qy, d - 1, g); edge(out, qx, qy, p3x, p3y, d - 1, g); edge(out, p3x, p3y, bx, by, d - 1, g);
     }
+    // cut the outline to the box around the picture: far-off corners would be too big for the canvas to place exactly
+    function clip(pts){
+      for (const [k, at, sign] of [[0, box.l, 1], [0, box.r, -1], [1, box.t, 1], [1, box.b, -1]]){
+        const cut = [], m = pts.length; if (!m) break;
+        let px = pts[m - 2], py = pts[m - 1], pin = ((k ? py : px) - at) * sign >= 0;
+        for (let i = 0; i < m; i += 2){
+          const x = pts[i], y = pts[i + 1], inside = ((k ? y : x) - at) * sign >= 0;
+          if (inside !== pin){ const u = k ? (at - py) / (y - py) : (at - px) / (x - px); cut.push(k ? px + (x - px) * u : at, k ? at : py + (y - py) * u); }
+          if (inside) cut.push(x, y);
+          px = x; py = y; pin = inside;
+        }
+        pts = cut;
+      }
+      return pts;
+    }
+    const radius = st => Math.min(st.w, st.h) * .395;
+    const short = v => v < 9.95 ? String(+v.toFixed(1)) : IF.group(v);
+    const zoomText = () => view.z >= 1e6 ? (Lab.lang === 'zh' ? (view.z >= 1e8 ? short(view.z / 1e8) + ' 亿' : short(view.z / 1e4) + ' 万') : view.z >= 1e9 ? short(view.z / 1e9) + ' billion' : short(view.z / 1e6) + ' million') : view.z < 9.95 && Math.abs(view.z - Math.round(view.z)) > .04 ? view.z.toFixed(1) : IF.group(view.z);
     function draw(st){
-      const g = st.ctx, W = st.w, H = st.h;
+      const g = st.ctx, W = st.w, H = st.h, z = view.z;
       g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-      const R = Math.min(W, H) * .395, cx = W / 2, cy = H / 2 + R * .0, side = R * Math.sqrt(3);
-      const maxD = Math.max(1, Math.min(7, Math.floor(Math.log(side / 1.1) / Math.log(3))));
+      const R = radius(st) * z, X = x => W / 2 + (x - view.x) * R, Y = y => H / 2 + (y - view.y) * R, side = R * Math.sqrt(3);
+      const deep = Math.log(z) / L3, maxD = Math.max(1, Math.min(Math.floor(7 + deep), Math.floor(Math.log(side / 1.1) / L3)));
       drawn = Math.min(n, maxD);
-      g.strokeStyle = 'rgba(147,164,204,.55)'; g.lineWidth = 1.5; g.setLineDash([5, 6]); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke(); g.setLineDash([]);
-      const P = [0, 1, 2].map(i => { const a = -Math.PI / 2 + i * 2 * Math.PI / 3; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
-      const pts = [P[0][0], P[0][1]];
+      box = { l:view.x - (W / 2 + 30) / R, r:view.x + (W / 2 + 30) / R, t:view.y - (H / 2 + 30) / R, b:view.y + (H / 2 + 30) / R };
+      // only the part of the dashed circle that is in the picture
+      const reach = Math.min(Math.PI, 1.6 * Math.hypot(W, H) / R), mid = z > 1 ? Math.atan2(view.y, view.x) : 0;
+      g.strokeStyle = 'rgba(147,164,204,.55)'; g.lineWidth = 1.5; g.setLineDash([5, 6]); g.beginPath();
+      for (let i = 0; i <= 180; i++){ const a = mid + reach * (i / 90 - 1); g.lineTo(X(Math.cos(a)), Y(Math.sin(a))); }
+      g.stroke(); g.setLineDash([]);
+      const P = [0, 1, 2].map(i => { const a = -Math.PI / 2 + i * 2 * Math.PI / 3; return [i ? Math.cos(a) : 0, i ? Math.sin(a) : -1]; });
+      let pts = [];
       for (let i = 0; i < 3; i++){ const a = P[i], b = P[(i + 1) % 3]; edge(pts, a[0], a[1], b[0], b[1], drawn, n <= maxD ? grow : 1); }
-      g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.closePath();
-      const shade = g.createLinearGradient(0, cy+R, 0, cy-R);
-      shade.addColorStop(0, '#3661ad'); shade.addColorStop(.58, '#7ccfe0'); shade.addColorStop(1, '#eff8d5');
-      g.fillStyle = shade; g.fill(); g.lineJoin = 'round'; g.strokeStyle = C.gold; g.lineWidth = drawn > 4 ? 1.2 : 2; g.stroke();
-      g.fillStyle = C.dim; g.font = IF.font(14); g.textAlign = 'center'; g.textBaseline = 'bottom';
-      g.fillText(T('Inside the dashed circle', '始终在虚线圆内'), cx, H - 8, W - 12);
+      // the corner nearest to the middle: where the + button heads
+      near = null; let best = Infinity;
+      for (let i = 0; i < pts.length; i += 2){ const d = Math.hypot(pts[i] - view.x, pts[i + 1] - view.y); if (d < best){ best = d; near = [pts[i], pts[i + 1]]; } }
+      pts = clip(pts);
+      if (pts.length){
+        g.beginPath(); for (let i = 0; i < pts.length; i += 2) g.lineTo(X(pts[i]), Y(pts[i + 1])); g.closePath();
+        const shade = g.createLinearGradient(0, Y(1), 0, Y(-1));
+        shade.addColorStop(0, '#3661ad'); shade.addColorStop(.58, '#7ccfe0'); shade.addColorStop(1, '#eff8d5');
+        g.fillStyle = shade; g.fill(); g.lineJoin = 'round'; g.strokeStyle = C.gold; g.lineWidth = drawn - deep > 4 ? 1.2 : 2; g.stroke();
+      }
+      const say = z > 1.01 ? T('Zoom ×', '放大 ×') + zoomText() : T('Inside the dashed circle', '始终在虚线圆内');
+      g.font = IF.font(14, z > 1.01 ? 800 : 600); g.textAlign = 'center'; g.textBaseline = 'middle';
+      if (z > 1.01){ const w = g.measureText(say).width + 22; g.fillStyle = 'rgba(8,21,29,.86)'; g.beginPath(); g.roundRect(W / 2 - w / 2, H - 34, w, 26, 13); g.fill(); }
+      g.fillStyle = z > 1.01 ? C.ink : C.dim; g.fillText(say, W / 2, H - (z > 1.01 ? 20 : 15), W - 12);
     }
     function drawChart(st){
       const g = st.ctx, W = st.w, H = st.h, l = 46, r = 16, t = 30, b = 40, pw = W - l - r, ph = H - t - b;
@@ -66,7 +105,9 @@
       $('kochSides').textContent = IF.big(Math.log10(3) + n * L4);
       $('kochPer').textContent = n >= 26 ? IF.group(.0003 * (4/3) ** n) + ' km' : IF.length(Math.log10(.3) + n * L43);
       $('kochArea').textContent = n >= 18 ? '≈ 1.6×' : (1.6 - .6 * Math.pow(4 / 9, n)).toFixed(6) + '×';
-      $('kochSay').textContent = Lab.L(n === 0 ? SAY[0] : n >= MOON ? SAY.moon : n > drawn ? SAY.px : SAY.mid);
+      const flat = view.z > 1.5 && radius(st) * view.z * Math.sqrt(3) / 3 ** n > 90;       // the straight pieces are long on the screen
+      const say = Lab.L(flat ? SAY.flat : view.z >= 2.9 ? SAY.again : n === 0 ? SAY[0] : n >= MOON ? SAY.moon : n > drawn ? (n <= 28 ? SAY.tiny : SAY.px) : SAY.mid);
+      if ($('kochSay').textContent !== say) $('kochSay').textContent = say;
       nEl.value = n; nEl.setAttribute('aria-valuetext', T('step ' + n, '第 ' + n + ' 步'));
     }
     const rows = Array.from({length:7}, (_,i) => {
@@ -95,7 +136,59 @@
     $('kochReset').onclick = () => seek(0);
     $('kochMoon').onclick = () => seek(MOON);
     set(n);
-    IF.aria(cv, 'The Koch snowflake at the chosen step, inside a dashed circle.', '所选步数的科赫雪花，外面是一个虚线圆。');
+
+    /* ---------- zoom: buttons, wheel, pinch, drag, keys ---------- */
+    const inBtn = $('kochIn'), outBtn = $('kochOut'), allBtn = $('kochAll');
+    function look(x, y, z){                                          // keep the snowflake in the picture; at ×1 it sits in the middle
+      z = Math.max(1, Math.min(MAXZ, z)); if (z < 1.02 && z < view.z) z = 1;
+      const far = Math.hypot(x, y), most = 1.12 * (1 - 1 / z), k = far > most ? most / far : 1;
+      view = { x:x * k, y:y * k, z };
+      inBtn.disabled = z >= MAXZ; outBtn.disabled = z === 1; allBtn.hidden = z === 1; cv.classList.toggle('zoomed', z > 1);
+      st.redraw(); requestAnimationFrame(out);
+    }
+    const stop = () => { cancelAnimationFrame(glideId); glideId = 0; }, free = () => { stop(); aim = null; };
+    const spot = e => { const b = cv.getBoundingClientRect(), R = radius(st) * view.z; return [view.x + (e.clientX - b.left - b.width / 2) / R, view.y + (e.clientY - b.top - b.height / 2) / R]; };
+    const about = (p, f) => { const z = Math.max(1, Math.min(MAXZ, view.z * f)), k = view.z / z; look(p[0] + (view.x - p[0]) * k, p[1] + (view.y - p[1]) * k, z); };   // p stays where it is on the screen
+    function glide(f, to){                                           // to: this point moves to the middle on the way
+      stop(); const from = view, z1 = Math.max(1, Math.min(MAXZ, from.z * f)), t0 = performance.now(), ms = IF.reduced() ? 0 : 520;
+      const step = t => {
+        const u = ms ? Math.min(1, Math.max(0, t - t0) / ms) : 1, e = u * u * (3 - 2 * u), z = from.z * (z1 / from.z) ** e;
+        const k = to ? from.z / z * (1 - e) : 1;
+        look(to ? to[0] + (from.x - to[0]) * k : from.x, to ? to[1] + (from.y - to[1]) * k : from.y, u === 1 ? z1 : z);
+        glideId = u < 1 ? requestAnimationFrame(step) : 0;
+      };
+      glideId = requestAnimationFrame(step);
+    }
+    let aim = null, goal = 1;                                                    // quick presses add up instead of restarting the same step
+    const press = f => { const from = glideId ? goal : view.z; goal = Math.max(1, Math.min(MAXZ, from * f)); if (view.z === 1) aim = [0, -1]; glide(goal / view.z, f > 1 ? (aim ||= near) : null); };
+    inBtn.onclick = () => press(3); outBtn.onclick = () => press(1 / 3);
+    allBtn.onclick = () => { goal = 1; glide(1 / view.z); inBtn.focus({ preventScroll:true }); };
+    cv.addEventListener('wheel', e => {
+      if (e.deltaY > 0 && view.z === 1) return;                       // nothing left to zoom out: let the page scroll
+      e.preventDefault(); free(); const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+      about(spot(e), Math.exp(-Math.max(-240, Math.min(240, d)) * .0032));
+    }, { passive:false });
+    const hands = new Map();
+    const grip = () => { const v = [...hands.values()]; return v.length < 2 ? null : { clientX:(v[0].clientX + v[1].clientX) / 2, clientY:(v[0].clientY + v[1].clientY) / 2, d:Math.max(8, Math.hypot(v[0].clientX - v[1].clientX, v[0].clientY - v[1].clientY)) }; };
+    cv.addEventListener('pointerdown', e => { if (e.button || hands.size > 1) return; free(); hands.set(e.pointerId, { clientX:e.clientX, clientY:e.clientY }); try { cv.setPointerCapture(e.pointerId); } catch(_){} });
+    cv.addEventListener('pointermove', e => {
+      const old = hands.get(e.pointerId); if (!old) return;
+      const two = grip(), was = spot(two || old); hands.set(e.pointerId, { clientX:e.clientX, clientY:e.clientY });
+      const now = grip() || e; if (two) about(was, now.d / two.d);
+      if (view.z === 1) return; const p = spot(now); look(view.x + was[0] - p[0], view.y + was[1] - p[1], view.z);
+    });
+    for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(k, e => hands.delete(e.pointerId));
+    cv.addEventListener('dblclick', e => { const p = spot(e); free(); glide(3, p); });
+    cv.addEventListener('keydown', e => {
+      const by = 40 / (radius(st) * view.z), go = { ArrowLeft:[-by, 0], ArrowRight:[by, 0], ArrowUp:[0, -by], ArrowDown:[0, by] }[e.key];
+      if (go && view.z > 1){ free(); look(view.x + go[0], view.y + go[1], view.z); }
+      else if (e.key === '+' || e.key === '=') press(3); else if (e.key === '-') press(1 / 3); else if (e.key === 'Home' && view.z > 1) glide(1 / view.z); else return;
+      e.preventDefault();
+    });
+    IF.aria(inBtn, 'Zoom in on the snowflake', '放大雪花'); IF.aria(outBtn, 'Zoom out', '缩小雪花');
+    look(0, 0, 1);
+
+    IF.aria(cv, 'The Koch snowflake at the chosen step, inside a dashed circle. Plus and minus zoom, arrow keys move.', '所选步数的科赫雪花，外面是一个虚线圆。加减号缩放，方向键移动。');
     IF.aria(chart, 'Chart: the edge length keeps rising, the area levels off at 1.6 times the first triangle.', '图表：周长不断上升，面积在最初三角形的 1.6 倍处趋于平稳。');
     Lab.onLang(out);
   })();
