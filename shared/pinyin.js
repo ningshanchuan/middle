@@ -350,8 +350,32 @@
   const LP = window.LabPinyin = { dict:DICT };
   const st = (() => { try { return localStorage.getItem('labPinyin'); } catch(e){ return null; } })();
   let on = st !== '0';
-  const words = Object.keys(DICT).sort((a, b) => b.length - a.length);
-  const RE = new RegExp(words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+  // The big word list (pinyin-more.js) loads only when pinyin is shown. DICT above wins over it.
+  const HERE = document.currentScript?.src || '';
+  let MORE = {}, asked = false;
+  function loadMore(){
+    if (asked || !HERE) return; asked = true;
+    const s = document.createElement('script'); s.src = new URL('pinyin-more.js', HERE).href;
+    s.onload = () => {
+      const m = window.LabPinyinMore, usual = {}, out = {};
+      if (m.wait && !/^(127\.|localhost)/.test(location.hostname) && (' ' + m.wait + ' ').includes(' ' + location.pathname.split('/').slice(-2).join('/').replace(/\.html$/, '') + ' ')) return;   // lessons whose layout has not been checked yet
+      m.chars.split(' ').forEach(x => { usual[x[0]] = x.slice(1); });
+      m.words.split(' ').forEach(w => { let p = ''; for (const c of w) p += (p && /^[āáǎàaēéěèeōóǒòo]/.test(usual[c]) ? '’' : '') + usual[c]; out[w] = p; });
+      m.other.split('|').forEach(x => { const k = x.indexOf('='); out[x.slice(0, k)] = x.slice(k + 1); });
+      m.skip.split(' ').forEach(w => { out[w] = ''; });
+      MORE = out; LP.refresh();
+    };
+    document.head.appendChild(s);
+  }
+  // first character -> word lengths, longest first: finds the longest listed word at each position
+  let idxAll = new Map(), idxDict = new Map();
+  function index(...dicts){
+    const ix = new Map();
+    for (const d of dicts) for (const w in d){ const c = w[0]; let l = ix.get(c); if (!l) ix.set(c, l = []); if (!l.includes(w.length)) l.push(w.length); }
+    ix.forEach(l => l.sort((a, b) => b - a)); return ix;
+  }
+  const has = (d, w) => Object.prototype.hasOwnProperty.call(d, w);
+  const SMALL = 'button:not(.opt),label,.chip,.btn,.tag,.badge,.pill,[role="tab"],[role="button"]';   // tight controls get only the short list
   const CJK = /[㐀-鿿]/;
   const SKIP = 'script,style,textarea,input,select,option,code,pre,svg,math,ruby,rt,title,.katex,.ma-label,.lab-nav,.lp-jin,[data-nopy],[contenteditable]';
   const BLOCK = 'p,li,h1,h2,h3,h4,h5,h6,td,th,figcaption,summary,blockquote,dd,dt,button,label,.opt,.chip,.qtext,.explain,.feedback,.lp-cap';
@@ -369,16 +393,31 @@ ruby.lpy{line-height:2}
   const isZh = () => (window.Lab ? Lab.lang === 'zh' : (document.documentElement.lang || '').startsWith('zh'));
   const active = () => on && isZh();
 
+  // labels laid over pictures, 3D scenes and diagrams have no room to grow, so they also get only the short list
+  function tight(el){
+    if (el.closest(SMALL)) return true;
+    for (; el && el !== document.body; el = el.parentElement) if (getComputedStyle(el).position === 'absolute') return true;
+    return false;
+  }
   function annotateText(node, seen){
     const text = node.nodeValue; if (!text || !CJK.test(text)) return;
-    RE.lastIndex = 0; let m, last = 0, frag = null;
-    while ((m = RE.exec(text))){
-      const w = m[0]; if (seen.has(w) || !DICT[w]) continue;   // '' = a longer word that must stay plain (e.g. 工作坊 contains 作坊 but reads zuò)
+    const small = tight(node.parentElement), ix = small ? idxDict : idxAll;
+    let last = 0, frag = null, i = 0;
+    while (i < text.length){
+      const lens = ix.get(text[i]); let w = '', py = '';
+      if (lens) for (const n of lens){
+        const t = text.substr(i, n); if (t.length < n) continue;
+        if (has(DICT, t)){ w = t; py = DICT[t]; break; }
+        if (!small && LP.big !== false && has(MORE, t)){ w = t; py = MORE[t]; break; }
+      }
+      if (!w){ i++; continue; }
+      const at = i; i += w.length;
+      if (!py || seen.has(w)) continue;   // '' = a longer word that must stay plain (e.g. 工作坊 contains 作坊 but reads zuò)
       seen.add(w); frag = frag || document.createDocumentFragment();
-      if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      if (at > last) frag.appendChild(document.createTextNode(text.slice(last, at)));
       const r = document.createElement('ruby'); r.className = frag.lastChild?.nodeName === 'RUBY' ? 'lpy lpy-next' : 'lpy'; r.appendChild(document.createTextNode(w));
-      const rt = document.createElement('rt'); rt.textContent = DICT[w]; r.appendChild(rt); frag.appendChild(r);
-      last = m.index + w.length;
+      const rt = document.createElement('rt'); rt.textContent = py; r.appendChild(rt); frag.appendChild(r);
+      last = i;
     }
     if (!frag) return;
     if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
@@ -406,18 +445,37 @@ ruby.lpy{line-height:2}
   function strip(){
     document.querySelectorAll('ruby.lpy').forEach(r => { const p = r.parentNode; if (!p) return; p.replaceChild(document.createTextNode(r.firstChild.nodeValue), r); p.normalize(); });
   }
-  LP.annotate = root => process(root, isZh());
-  LP.refresh = () => { strip(); if (active()) process(document.body); syncBtn(); };
+  LP.annotate = root => { if (!idxDict.size) idxDict = idxAll = index(DICT); process(root, isZh()); };
+  LP.refresh = () => {
+    strip(); idxDict = index(DICT); idxAll = LP.big === false ? idxDict : index(DICT, MORE);
+    if (active()){ process(document.body); loadMore(); }
+    syncBtn(); mo.takeRecords();
+  };
 
   // re-annotate content that pages render later (quiz questions, info panels, galleries)
   let queue = new Set(), raf = 0;
+  // Live readouts are rewritten many times a second. Wait until a line has been quiet for a moment before adding pinyin.
+  // Some pages rewrite a line whenever it differs from the plain text, which pinyin always does: leave those lines plain.
+  const live = new WeakMap(), QUIET = 400;
+  function busy(el){
+    const s = el.textContent; if (s.length > 400) return false;
+    const now = performance.now(), h = live.get(el) || { t:-1e9, s:'', same:0 }, fast = now - h.t < QUIET;
+    h.same = fast && h.s === s ? h.same + 1 : 0; h.s = s; h.t = now; live.set(el, h);
+    if (h.same >= 3) el.dataset.nopy = '';
+    if (!fast) return false;
+    clearTimeout(h.timer); h.timer = setTimeout(() => { if (el.isConnected && active()){ process(el); mo.takeRecords(); } }, QUIET);
+    return true;
+  }
   const mo = new MutationObserver(ms => {
     if (!active()) return;
+    const checked = new Map();
     for (const m of ms){
-      if (m.type === 'characterData') queue.add(m.target);
-      else m.addedNodes.forEach(n => { if (!(n.nodeType === 1 && n.matches('ruby.lpy'))) queue.add(n); });
+      const text = m.type === 'characterData', nodes = text ? [m.target] : [...m.addedNodes]; if (!nodes.length) continue;
+      const el = text ? m.target.parentElement : m.target; if (!el) continue;
+      if (!checked.has(el)) checked.set(el, busy(el));
+      if (!checked.get(el)) nodes.forEach(n => queue.add(n));
     }
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; const q = [...queue]; queue.clear(); q.forEach(n => { if (n.isConnected) process(n); }); });
+    if (!raf && queue.size) raf = requestAnimationFrame(() => { raf = 0; const q = [...queue]; queue.clear(); q.forEach(n => { if (n.isConnected) process(n); }); mo.takeRecords(); });
   });
 
   // "拼" toggle in the top bar (Chinese mode only)
