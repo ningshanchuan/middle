@@ -92,4 +92,5 @@ export function zoomView({ canvas, w, h, zoomIn, zoomOut, whole, factor, max, re
     event.preventDefault();
   });
   look(home.x, home.y, 1);
+  return { look(x, y, z) { release(); look(x, y, z); } };
 }

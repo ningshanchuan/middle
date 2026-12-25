@@ -1,6 +1,6 @@
 import { $, animation, background, clamp, digits, fit, growth, listenRange, localize, reduced, surface, text, words } from './core.js?v=15';
 import { branchSegments, line } from './geometry.js?v=15';
-import { zoomView } from './zoom-view.js?v=22';
+import { zoomView } from './zoom-view.js?v=23';
 
 const radians = degrees => degrees * Math.PI / 180;
 
@@ -11,48 +11,94 @@ export function setupPlants() {
   setupTree();
 }
 
+// The two squares on top of a square. Each one is [x, y, dx, dy]: where its bottom edge starts, and that edge.
+function nextSquares([x, y, dx, dy], cos, sin) {
+  const left = [x + dy, y - dx], ex = (dx * cos + dy * sin) * cos, ey = (dy * cos - dx * sin) * cos;
+  return [[...left, ex, ey], [left[0] + ex, left[1] + ey, dx - ex, dy - ey]];
+}
+
 function setupPythagoras() {
   const scene = surface('pyth-view');
-  const { g, w, h } = scene;
+  const { canvas, g, w, h } = scene;
   const angle = $('pyth-angle');
   const ratio = $('pyth-ratio');
   const colors = ['#98675d','#b58667','#bda473','#98ad73','#7db990','#69bba3','#6ac6ad','#86d6ae','#a5dfb6','#c8edb3','#e6f3bd'];
-  let depth, lastAngle, shapes;
-  function buildSquares() {
-    const a = radians(angle.valueAsNumber);
-    const squares = [];
-    function square([x, y], [u, v], level) {
-      const dx = u - x, dy = v - y;
-      const left = [x + dy, y - dx], right = [u + dy, v - dx];
-      squares.push({ level, points: [[x, y], [u, v], right, left] });
-      if (level === 10) return;
-      const apex = [left[0] + dx * Math.cos(a) ** 2 + dy * Math.sin(a) * Math.cos(a),
-        left[1] + dy * Math.cos(a) ** 2 - dx * Math.sin(a) * Math.cos(a)];
-      square(left, apex, level + 1);
-      square(apex, right, level + 1);
-    }
-    square([-.5, 0], [.5, 0], 0);
-    const project = fit(squares.flatMap(s => s.points), w, h, 26);
-    // Keep the drawing order where branches overlap. Only the angle changes the paths.
-    return squares.map(({level,points}) => {
-      const outline = new Path2D();
-      outline.moveTo(...project(points[0]));
-      for (let i=1; i<points.length; ++i) outline.lineTo(...project(points[i]));
-      outline.closePath();
-      return {level, outline};
+  // after the lightest green the colors run back again, so the smallest squares do not all look alike
+  const paint = level => colors[10 - Math.abs(10 - level % 20)];
+  const aim = [w / 2, h / 2];
+  let depth, lastAngle, cos, sin, trunk, middle, view = { x: w / 2, y: h / 2, z: 1 }, near = aim, ready = false, eye;
+
+  // Place the whole tree in the picture. Only the angle changes this, so more steps never move the tree.
+  function plant() {
+    cos = Math.cos(radians(angle.valueAsNumber));
+    sin = Math.sin(radians(angle.valueAsNumber));
+    const corners = [];
+    let squares = [[0, 0, 1, 0]];
+    while (squares.length) squares = squares.flatMap(square => {
+      const [x, y, dx, dy] = square;
+      corners.push([x, y], [x + dx, y + dy], [x + dy, y - dx], [x + dx + dy, y + dy - dx]);
+      return Math.hypot(dx, dy) < .025 ? [] : nextSquares(square, cos, sin);
     });
+    const project = fit(corners, w, h, 26), [x, y] = project([0, 0]);
+    trunk = [x, y, project([1, 0])[0] - x, 0];
+    // a circle around the whole tree, measured from its trunk: the same one fits around every branch
+    const xs = corners.map(corner => corner[0]), ys = corners.map(corner => corner[1]);
+    const u = (Math.min(...xs) + Math.max(...xs)) / 2, v = -(Math.min(...ys) + Math.max(...ys)) / 2;
+    middle = { u, v, r: 1.03 * Math.max(...corners.map(corner => Math.hypot(corner[0] - u, corner[1] + v))) };
+    // the end of the curl made by always taking the left branch
+    let square = trunk;
+    for (let i = 0; i < 300; i++) [square] = nextSquares(square, cos, sin);
+    aim[0] = square[0];
+    aim[1] = square[1];
   }
+  // the last step whose squares are still easy to see at this zoom
+  const finest = () => Math.floor(Math.log(trunk[2] * view.z / 2.2) / -Math.log(Math.max(cos, sin)) + 1e-6);
+
   function render() {
     if (angle.value !== lastAngle) {
-      shapes = buildSquares();
+      const x = view.x - aim[0], y = view.y - aim[1];
+      plant();
       lastAngle = angle.value;
+      // Zoomed in, the tree would slide out of the picture: follow the curl, or go back to the whole tree.
+      if (view.z > 1) {
+        if (Math.hypot(x, y) * view.z < w) eye.look(aim[0] + x, aim[1] + y, view.z);
+        else eye.look(w / 2, h / 2, 1);
+      }
     }
+    const { z } = view, smallest = 1.2 + .8 * clamp(z - 1, 0, 1);
     background(scene, '#274646', '#0b1c26');
-    for (const { level, outline } of shapes) {
-      if (level > depth) continue;
-      g.fillStyle = colors[level];
-      g.fill(outline);
-      if (level < 6) { g.strokeStyle = '#23353ea8'; g.lineWidth = .75; g.stroke(outline); }
+    let best = Infinity;
+    let squares = [[(trunk[0] - view.x) * z + w / 2, (trunk[1] - view.y) * z + h / 2, trunk[2] * z, 0]];
+    for (let level = 0; level <= depth && squares.length; level++) {
+      const plain = [], outlined = new Path2D(), next = [];
+      let filled = 0;
+      for (const square of squares) {
+        const [x, y, dx, dy] = square, side = Math.hypot(dx, dy);
+        const cx = x + dx * middle.u + dy * middle.v, cy = y + dy * middle.u - dx * middle.v, r = side * middle.r;
+        if (side < smallest || cx + r < 0 || cx - r > w || cy + r < 0 || cy - r > h) continue;
+        next.push(...nextSquares(square, cos, sin));
+        const mx = x + (dx + dy) / 2, my = y + (dy - dx) / 2;
+        if (Math.abs(mx - w / 2) > w / 2 + side || Math.abs(my - h / 2) > h / 2 + side) continue;
+        let path = outlined;
+        if (side < 11) {   // small piles of squares fill much faster than one big pile
+          if (filled++ % 150 === 0) plain.push(new Path2D());
+          path = plain.at(-1);
+        }
+        path.moveTo(x, y);
+        path.lineTo(x + dx, y + dy);
+        path.lineTo(x + dx + dy, y + dy - dx);
+        path.lineTo(x + dy, y - dx);
+        path.closePath();
+        const away = Math.hypot(mx - w / 2, my - h / 2);
+        if (away < best) { best = away; near = [view.x + (mx - w / 2) / z, view.y + (my - h / 2) / z]; }
+      }
+      g.fillStyle = paint(level);
+      g.fill(outlined);
+      for (const path of plain) g.fill(path);
+      g.strokeStyle = '#23353ea8';
+      g.lineWidth = .75;
+      g.stroke(outlined);
+      squares = next;
     }
     const degrees = angle.value + '°';
     const sides = (ratio.valueAsNumber / 100).toFixed(2);
@@ -60,6 +106,12 @@ function setupPythagoras() {
     text('pyth-ratio-value', sides);
     angle.setAttribute('aria-valuetext', degrees);
     ratio.setAttribute('aria-valuetext', sides);
+    const zoom = $('pyth-zoom');
+    zoom.hidden = z === 1;
+    text(zoom, '×' + (z < 9.95 && Math.abs(z - Math.round(z)) > .04 ? z.toFixed(1) : digits.format(Math.round(z))));
+    // one of three hints
+    const hint = z > 1.5 && depth < Math.min(Number($('pyth-step').max), finest() - 4) ? 'pyth-more' : depth > finest() ? 'pyth-tiny' : 'pyth-look';
+    for (const id of ['pyth-more', 'pyth-tiny', 'pyth-look']) $(id).hidden = id !== hint;
   }
   angle.addEventListener('input', () => {
     ratio.value = Math.round(100 * Math.tan(radians(Math.min(angle.valueAsNumber, 90 - angle.valueAsNumber))));
@@ -70,7 +122,20 @@ function setupPythagoras() {
     angle.value = angle.valueAsNumber > 45 ? 90 - degrees : degrees;
     render();
   });
-  growth('pyth', step => { depth = step; render(); }, 370);
+  plant();
+  const steps = growth('pyth', (step, playing) => {
+    // while playing, start over once new squares are too small to see
+    if (playing && step > finest() && step !== Number($('pyth-step').min)) { steps.set(0); return; }
+    depth = step;
+    if (ready) render();
+  }, 370);
+  ready = true;
+  let queued = 0;
+  eye = zoomView({
+    canvas, w, h, zoomIn: $('pyth-in'), zoomOut: $('pyth-out'), whole: $('pyth-whole'),
+    factor: 2, max: 2 ** 12, reachX: w / 2 - 20, reachY: h / 2 - 20, aim, hold: false, near: () => near,
+    change(next) { view = next; queued ||= requestAnimationFrame(() => { queued = 0; render(); }); }
+  });
 }
 
 export const fernMaps = [

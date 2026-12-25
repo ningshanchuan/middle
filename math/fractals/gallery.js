@@ -1,5 +1,5 @@
 import { $, background, localize, path, rng, words } from './core.js?v=15';
-import { fernMaps } from './plants.js?v=22';
+import { fernMaps } from './plants.js?v=23';
 import { branchSegments, drawSierpinski, koch, line } from './geometry.js?v=15';
 
 const entries = [
