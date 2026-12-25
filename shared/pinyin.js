@@ -346,6 +346,7 @@
   '着陆':'zhuólù','着火':'zháohuǒ','血液':'xuèyè','血管':'xuèguǎn','血细胞':'xuèxìbāo','血压':'xuèyā','畜牧':'xùmù',
   '家畜':'jiāchù','牲畜':'shēngchù','薄膜':'báomó','削弱':'xuēruò','着色':'zhuósè'
   };
+  Object.assign(DICT, window.LabPinyinWords);   // words for one lesson only: the page sets them before lab.js loads
   const LP = window.LabPinyin = { dict:DICT };
   const st = (() => { try { return localStorage.getItem('labPinyin'); } catch(e){ return null; } })();
   let on = st !== '0';
@@ -357,6 +358,7 @@
   const css = document.createElement('style');
   css.textContent = `ruby.lpy{ruby-position:over;ruby-align:center}
 ruby.lpy rt{font-size:min(.7em,18px);font-weight:700;line-height:1.1;color:color-mix(in srgb,currentColor 75%,var(--brand,#0f9d8a));letter-spacing:0;font-family:Nunito,system-ui,sans-serif;user-select:none}
+ruby.lpy rt::before{content:"\\200b"}   /* Chrome centres pinyin by moving its first glyph: without this, the tone mark drifts off a leading Ā */
 ruby.lpy{line-height:2}
 :is(p,li,dd,.explain,.qtext,figcaption):has(ruby.lpy){line-height:2.2}   /* room for the bigger pinyin so lines don't touch */
 /* small UI text (chips, labels, captions): keep pinyin from crowding */
