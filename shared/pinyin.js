@@ -458,7 +458,7 @@ ruby.lpy{line-height:2}
   // Some pages rewrite a line whenever it differs from the plain text, which pinyin always does: leave those lines plain.
   const live = new WeakMap(), QUIET = 400;
   function busy(el){
-    const s = el.textContent; if (s.length > 400) return false;
+    const s = el.textContent; if (s.length > 5000) return false;
     const now = performance.now(), h = live.get(el) || { t:-1e9, s:'', same:0 }, fast = now - h.t < QUIET;
     h.same = fast && h.s === s ? h.same + 1 : 0; h.s = s; h.t = now; live.set(el, h);
     if (h.same >= 3) el.dataset.nopy = '';
