@@ -2,7 +2,7 @@ import { clamp, reduced } from './core.js?v=15';
 
 // Zoom and move a flat drawing: buttons, wheel, pinch, drag, double-click and keys.
 // The view is { x, y, z }: the drawing point in the middle of the picture, and the enlargement.
-export function zoomView({ canvas, w, h, zoomIn, zoomOut, whole, factor, max, reachX, reachY, aim, near, change }) {
+export function zoomView({ canvas, w, h, zoomIn, zoomOut, whole, factor, max, reachX, reachY, aim, hold = true, near, change }) {
   const home = { x: w / 2, y: h / 2, z: 1 };
   let view = home, target = null, gliding = 0, goal = 1;
 
@@ -43,7 +43,7 @@ export function zoomView({ canvas, w, h, zoomIn, zoomOut, whole, factor, max, re
   }
   function press(by) {
     goal = clamp((gliding ? goal : view.z) * by, 1, max);   // quick presses add up
-    if (view.z === 1) target = { point: aim, hold: true };
+    if (view.z === 1) target = { point: aim, hold };
     if (by > 1 && !target) target = { point: near(), hold: false };
     glide(goal / view.z, target?.point, target?.hold);
   }

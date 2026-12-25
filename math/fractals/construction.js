@@ -1,6 +1,6 @@
-import { $, animation, background, clamp, digits, fit, growth, listenRange, path, playState, reduced, surface, text, words } from './core.js?v=15';
+import { $, animation, background, clamp, digits, growth, listenRange, path, playState, reduced, surface, text, words } from './core.js?v=15';
 import { SQRT3, drawSierpinski, line, sierpinski, triangle } from './geometry.js?v=15';
-import { zoomView } from './zoom-view.js?v=18';
+import { zoomView } from './zoom-view.js?v=19';
 
 const mint = '#9ce3bd';
 const gold = '#ffdda3';
@@ -200,25 +200,33 @@ function setupPascal() {
   });
 }
 
-function dragonTurns(level) {
-  let folds = [];
-  for (let i = 0; i < level; i++) folds = [...folds, 1, ...folds.slice().reverse().map(turn => -turn)];
-  return folds;
-}
-function dragonPoints(turns, opening) {
-  let heading = 0;
-  const points = [[0, 0], [1, 0]];
-  for (const turn of turns) {
-    heading += turn * (180 - opening) * Math.PI / 180;
-    const [x, y] = points.at(-1);
-    points.push([x + Math.cos(heading), y + Math.sin(heading)]);
+// A strip folded n times is two halves, each folded n - 1 times, with a crease between them.
+// The creases in the first and second half turn opposite ways. For each number of folds this keeps,
+// for both ways, the arrow from end to end and a circle around the whole piece.
+function dragonParts(folds, turn) {
+  const parts = [[1, -1].map(() => ({ x: 1, y: 0, turn: 0, cx: .5, cy: 0, r: .5 }))];
+  for (let n = 1; n <= folds; n++) {
+    const [a, b] = parts[n - 1];
+    parts.push([1, -1].map(way => {
+      const angle = a.turn + way * turn, c = Math.cos(angle), s = Math.sin(angle);
+      const bx = a.x + b.cx * c - b.cy * s, by = a.y + b.cx * s + b.cy * c, gap = Math.hypot(bx - a.cx, by - a.cy);
+      let circle = { cx: a.cx, cy: a.cy, r: a.r };
+      if (gap + a.r <= b.r) circle = { cx: bx, cy: by, r: b.r };
+      else if (gap + b.r > a.r) {
+        const r = (gap + a.r + b.r) / 2, k = (r - a.r) / gap;
+        circle = { cx: a.cx + (bx - a.cx) * k, cy: a.cy + (by - a.cy) * k, r };
+      }
+      return { x: a.x + b.x * c - b.y * s, y: a.y + b.x * s + b.y * c, turn: angle + b.turn, ...circle };
+    }));
   }
-  return points;
+  return parts;
 }
 function setupDragon() {
   const scene = surface('dragon-view');
   const { canvas, g, w, h } = scene;
-  let folds = 0, opening = 90, elapsed = 0, fitAngle, turns;
+  // Both ends stay in place at every number of folds, so more folds only add detail.
+  const size = 258, start = [381, 94], end = 135 * Math.PI / 180;
+  let folds = 0, opening = 90, elapsed = 0, parts, view = { x: w / 2, y: h / 2, z: 1 }, near = start, ready = false;
   const openingControl = $('dragon-open');
   const unfolding = animation(canvas.parentElement, dt => {
     elapsed += dt;
@@ -227,30 +235,89 @@ function setupDragon() {
     draw();
     if (t >= 1) unfolding.playing = false;
   });
+  // how many folds are still easy to see at this zoom
+  const finest = () => 2 * Math.log2(size * view.z / 5.6);
+
+  // The visible part of the strip, as separate runs of points. Pieces too small to see are drawn as one bend.
+  // Gives up when there would be too much to draw: a half-open strip can lie over itself many times.
+  function trace(depth) {
+    const { z } = view, unit = size * z / 2 ** (folds / 2), pad = 30;
+    const last = folds - Math.ceil(depth), part = 1 - (Math.ceil(depth) - depth);
+    const runs = [];
+    let run, work = 0;
+    function piece(n, way, x, y, angle) {
+      if (++work > 60000) return false;
+      const p = parts[n][way], c = Math.cos(angle) * unit, s = Math.sin(angle) * unit;
+      const cx = x + p.cx * c - p.cy * s, cy = y + p.cx * s + p.cy * c, r = p.r * unit + pad;
+      if (cx + r < 0 || cx - r > w || cy + r < 0 || cy - r > h) { run = null; return true; }
+      if (n > last + 1 || (n === last + 1 && part === 1)) {
+        const a = parts[n - 1][0];
+        return piece(n - 1, 0, x, y, angle)
+          && piece(n - 1, 1, x + a.x * c - a.y * s, y + a.x * s + a.y * c, angle + a.turn + (way ? -1 : 1) * bend);
+      }
+      if (!run) runs.push(run = [[x, y]]);
+      const to = [x + p.x * c - p.y * s, y + p.x * s + p.y * c];
+      if (n === last + 1) {   // the finest bend grows out of a straight line while zooming
+        const a = parts[n - 1][0], mx = x + a.x * c - a.y * s, my = y + a.x * s + a.y * c;
+        run.push([(x + to[0]) / 2 * (1 - part) + mx * part, (y + to[1]) / 2 * (1 - part) + my * part]);
+      }
+      run.push(to);
+      return true;
+    }
+    const bend = (180 - opening) * Math.PI / 180;
+    // the first piece keeps its direction while the strip opens
+    const first = end - folds * Math.PI / 4;
+    return piece(folds, 0, w / 2 + (start[0] - view.x) * z, h / 2 + (start[1] - view.y) * z, first) && runs;
+  }
   function draw() {
+    const { z } = view;
+    parts = dragonParts(folds, (180 - opening) * Math.PI / 180);
+    let depth = Math.min(folds, Math.max(0, finest())), runs;
+    while (!(runs = trace(depth))) depth = Math.ceil(depth) - 1;
     background(scene, '#2b3d60');
-    const points = dragonPoints(turns, opening).map(fitAngle);
-    const shade = g.createLinearGradient(w * .27, h * .7, w * .76, h * .25);
+    const at = (x, y) => [w / 2 + (x - view.x) * z, h / 2 + (y - view.y) * z];
+    const shade = g.createLinearGradient(...at(w * .27, h * .7), ...at(w * .76, h * .25));
     shade.addColorStop(0, '#c38cfe');
     shade.addColorStop(.5, '#b8c9ff');
     shade.addColorStop(1, '#fbe0a4');
     g.lineJoin = g.lineCap = 'round';
-    line(g, points, '#a4aaf04d', folds < 8 ? 10 : 5);
-    line(g, points, shade, folds < 8 ? 4 : 1.75);
-    if (folds <= 5) {
+    const strip = new Path2D();
+    let best = Infinity;
+    for (const run of runs) run.forEach(([x, y], i) => {
+      if (i) strip.lineTo(x, y); else strip.moveTo(x, y);
+      const away = Math.hypot(x - w / 2, y - h / 2);
+      if (away < best) { best = away; near = [view.x + (x - w / 2) / z, view.y + (y - h / 2) / z]; }
+    });
+    const length = size * z / 2 ** (depth / 2), thick = clamp(length * .3, 1.75, 4);
+    g.strokeStyle = '#a4aaf04d';
+    g.lineWidth = thick * 2.6;
+    g.stroke(strip);
+    g.strokeStyle = shade;
+    g.lineWidth = thick;
+    g.stroke(strip);
+    if (depth === folds && length > 45) {   // the creases
+      const tips = [start, [start[0] + size * Math.cos(end), start[1] + size * Math.sin(end)]].map(tip => at(...tip));
       g.fillStyle = '#fff0c3';
-      for (const [x,y] of points.slice(1, -1)) { g.beginPath(); g.arc(x, y, 2.5, 0, Math.PI * 2); g.fill(); }
+      for (const [x, y] of runs.flat()) {
+        if (opening > 89 && tips.some(tip => Math.hypot(x - tip[0], y - tip[1]) < 1)) continue;
+        g.beginPath(); g.arc(x, y, 2.5, 0, Math.PI * 2); g.fill();
+      }
     }
     openingControl.value = Math.round(opening);
     const value = Math.round(opening) + '°';
     openingControl.setAttribute('aria-valuetext', value);
     text('dragon-open-value', value);
+    const zoom = $('dragon-zoom');
+    zoom.hidden = z === 1;
+    text(zoom, '×' + (z < 9.95 && Math.abs(z - Math.round(z)) > .04 ? z.toFixed(1) : digits.format(Math.round(z))));
+    // one of three hints
+    const hint = z > 1.5 && size * z / 2 ** (folds / 2) > 60 ? 'dragon-more' : folds > finest() + .5 ? 'dragon-tiny' : 'dragon-look';
+    for (const id of ['dragon-more', 'dragon-tiny', 'dragon-look']) $(id).hidden = id !== hint;
   }
   const growthControl = growth('dragon', (level, playing) => {
+    // while playing, start over once new folds are too small to see
+    if (playing && level > finest() && level !== Number($('dragon-step').min)) { growthControl.set(0); return; }
     folds = level;
-    turns = dragonTurns(level);
-    const envelopes = [0, 22.5, 45, 67.5, 90].flatMap(angle => dragonPoints(turns, angle));
-    fitAngle = fit(envelopes, w, h, 34);
     if (playing && !reduced.matches && level) {
       elapsed = opening = 0;
       unfolding.playing = true;
@@ -258,9 +325,16 @@ function setupDragon() {
       unfolding.playing = false;
       opening = 90;
     }
-    draw();
+    if (ready) draw();
   }, 690);
   $('dragon-play').addEventListener('click', () => { unfolding.playing = false; });
   listenRange('dragon-open', angle => { growthControl.stop(); unfolding.playing = false; opening = angle; draw(); }, value => value + '°');
   reduced.addEventListener('change', () => { if (reduced.matches) { unfolding.playing = false; opening = 90; draw(); } });
+  ready = true;
+  let queued = 0;
+  zoomView({
+    canvas, w, h, zoomIn: $('dragon-in'), zoomOut: $('dragon-out'), whole: $('dragon-whole'),
+    factor: 2, max: 2 ** 12, reachX: 205, reachY: 160, aim: start, hold: false, near: () => near,
+    change(next) { view = next; queued ||= requestAnimationFrame(() => { queued = 0; draw(); }); }
+  });
 }

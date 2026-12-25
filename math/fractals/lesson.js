@@ -1,5 +1,5 @@
 import { $, words } from './core.js?v=15';
-import { setupConstruction } from './construction.js?v=18';
+import { setupConstruction } from './construction.js?v=19';
 import { setupComplex, explorerNarration } from './explorer.js?v=15';
 import { setupGallery, galleryNarration } from './gallery.js?v=15.1';
 import { setupMeasure } from './measure.js?v=15';
