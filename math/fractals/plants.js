@@ -1,5 +1,6 @@
-import { $, background, clamp, digits, fit, growth, listenRange, localize, rng, surface, text, words } from './core.js?v=15';
+import { $, animation, background, clamp, digits, fit, growth, listenRange, localize, reduced, surface, text, words } from './core.js?v=15';
 import { branchSegments, line } from './geometry.js?v=15';
+import { zoomView } from './zoom-view.js?v=19';
 
 const radians = degrees => degrees * Math.PI / 180;
 
@@ -79,26 +80,17 @@ export const fernMaps = [
   { chance: 7, color: '#71cce6', en: 'Right leaflet', zh: '右侧小叶', coefficients: [-.15,.28,.26,.24,0,.44], note: ['Shrink, flip and turn a copy to make the right leaflet.', '缩小、翻转再转动一份，画出右侧小叶。'] }
 ];
 
+// A rule [a, b, c, d, e, f] moves (x, y) to (ax + by + e, cx + dy + f). This does the inner one first.
+const combine = ([a, b, c, d, e, f], [p, q, r, s, u, v]) => [a*p + b*r, a*q + b*s, c*p + d*r, c*q + d*s, a*u + b*v + e, c*u + d*v + f];
+
 function setupFern() {
   const scene = surface('fern-view');
-  const { g, w, h } = scene;
-  const random = rng(4381);
-  const thresholds = [1, 86, 93, 100];
-  const totals = [90, 650, 2200, 6800, 18000];
-  const samples = fernMaps.map(() => []);
-  const counts = totals.map(() => new Array(4).fill(0));
-  let x = 0, y = 0, batch = 0;
-  for (let i = -24; i < totals.at(-1); i++) {
-    const pick = 100 * random();
-    const map = thresholds.findIndex(threshold => threshold > pick);
-    const [a, b, c, d, e, f] = fernMaps[map].coefficients;
-    [x, y] = [a * x + b * y + e, c * x + d * y + f];
-    if (i < 0) continue;
-    if (i === totals[batch]) { counts[batch + 1] = counts[batch].slice(); batch++; }
-    samples[map].push([w * .48 + x * 30, h - 25 - y * 31]);
-    counts[batch][map]++;
-  }
-
+  const { canvas, g, w, h } = scene;
+  const [, frondRule, leftRule, rightRule] = fernMaps.map(map => map.coefficients);
+  const place = [30, 0, 0, -31, w * .48, h - 25];   // from fern units (10 tall) to the picture
+  // for each of the four parts: leaves on the left, leaves on the right, stalks
+  const paints = [['#ffe1a3','#ecc987','#ffe1a3'], ['#86ecb6','#55bf8c','#c9f6d8'], ['#d2f192','#a3cb62','#eefac9'], ['#85daf2','#4fadcb','#c8effa']];
+  let rounds = 0, goal = 0, view = { x: w / 2, y: h / 2, z: 1 }, ready = false;
   const fmt = value => String(value).replace('-', '−');
   const factor = (n, variable) => n ? (n < 0 ? '− ' : '+ ') + fmt(Math.abs(n)) + variable : '';
   const expression = (m, n, off) => [factor(m, 'x'), factor(n, 'y'), factor(off, '')].filter(Boolean).join(' ').replace(/^\+ /, '').replace(/^− /, '−') || '0';
@@ -106,7 +98,7 @@ function setupFern() {
     const label = document.createElement('label');
     const input = document.createElement('input');
     const mark = document.createElement('span');
-    const caption = localize(document.createElement('span'), info.en + ' · ' + info.chance + '%', info.zh + ' · ' + info.chance + '%');
+    const caption = localize(document.createElement('span'), info.en, info.zh);
     input.type = 'checkbox';
     input.checked = true;
     input.dataset.map = map;
@@ -124,38 +116,136 @@ function setupFern() {
     $('fern-formulas').append(li);
     return input;
   });
-  // Reuse the full 18,000-point view on subsequent loops. Partial maps still redraw independently.
-  let current = 5, fullFern;
-  function draw() {
-    const complete = current === totals.length && controls.every(control => control.checked);
-    if (complete && fullFern) {
-      g.drawImage(fullFern,0,0);
-      text('fern-count', digits.format(totals.at(-1)));
-      return;
-    }
-    background(scene, '#1f4540', '#0c1c25');
-    let visible = 0;
-    controls.forEach((toggle, map) => {
-      if (!toggle.checked) return;
-      const count = counts[current - 1][map];
-      g.fillStyle = fernMaps[map].color + '93';
-      const s = current <= 2 ? 2.3 : 1.35;
-      for (let i = 0; i < count; i++) {
-        const [px, py] = samples[map][i];
-        g.fillRect(px, py, s, s);
-      }
-      visible += count;
-    });
-    if (complete) {
-      fullFern = document.createElement('canvas');
-      fullFern.width = w;
-      fullFern.height = h;
-      fullFern.getContext('2d').drawImage(scene.canvas,0,0);
-    }
-    text('fern-count', digits.format(visible));
+  // A point inside a leaflet of a leaflet of a leaflet ...: however far we zoom in, there is a small fern here.
+  let aim = [0, 5];
+  for (let i = 0; i < 40; i++) {
+    const [a, b, c, d, e, f] = [frondRule, frondRule, frondRule, leftRule].reduce(combine);
+    aim = [a * aim[0] + b * aim[1] + e, c * aim[0] + d * aim[1] + f];
   }
+  aim = [place[0] * aim[0] + place[4], place[3] * aim[1] + place[5]];
+  let near = aim;
+
+  // the last round whose leaves are still easy to see at this zoom
+  const finest = () => 3 + Math.floor(Math.log(view.z) / Math.log(3.1) + 1e-6);
+
+  function draw() {
+    const { z } = view;
+    // A leaf this many pixels long starts to show its own leaflets. Zoomed in, leaves fill the picture, so they are drawn a little larger.
+    const opens = 15 + 8 * clamp(z - 1, 0, 1), smallest = opens * .46;
+    const leaves = paints.map(() => [[], []]), stalks = paints.map(() => new Path2D()), veins = new Path2D();
+    let count = 0, best = Infinity;
+
+    const length = T => 10 * Math.hypot(T[1], T[3]);
+    const at = (T, x, y) => [T[0] * x + T[1] * y + T[4], T[2] * x + T[3] * y + T[5]];
+    function hidden(T, long) {
+      const [x, y] = at(T, .24, 5), r = .57 * long;
+      return x + r < 0 || x - r > w || y + r < 0 || y - r > h;
+    }
+    // One plain leaf, drawn along the bent line that a whole frond follows.
+    function leaf(T, wide, part, side) {
+      const long = length(T);
+      if (hidden(T, long)) return;
+      const pile = leaves[part][side], tip = at(T, 2.66, 9.96), base = at(T, 0, .15);
+      if (!pile.length || pile.at(-1).size === 120) pile.push({ size: 0, path: new Path2D() });   // small piles fill much faster
+      const { path } = pile.at(-1);
+      pile.at(-1).size++;
+      path.moveTo(...base);
+      if (long < 9) {
+        path.lineTo(...at(T, .1 - 2 * wide, 3.6));
+        path.lineTo(...tip);
+        path.lineTo(...at(T, .1 + 2.2 * wide, 3.4));
+      } else {
+        path.bezierCurveTo(...at(T, -3.1 * wide, 1.9), ...at(T, .7 - 2.1 * wide, 7.4), ...tip);
+        path.bezierCurveTo(...at(T, .7 + 2.5 * wide, 6.6), ...at(T, 3.2 * wide, 1.4), ...base);
+      }
+      path.closePath();
+      if (long > 26 && wide > .5) {
+        veins.moveTo(...base);
+        veins.quadraticCurveTo(...at(T, .15, 6), ...at(T, 2.2, 9));
+      }
+      count++;
+      const away = Math.hypot(base[0] - w / 2, base[1] - h / 2);
+      if (away < best) { best = away; near = [view.x + (base[0] - w / 2) / z, view.y + (base[1] - h / 2) / z]; }
+    }
+    // A frond: a stalk with pairs of leaflets. After the first pair, the rest is the same frond, a little smaller.
+    function frond(T, left, part, side, top) {
+      const long = length(T);
+      if (hidden(T, long)) return;
+      const shown = Math.min(left, (long - opens) / 10);
+      if (shown <= 0) { if (!top || controls[1].checked) leaf(T, 1, part, side); return; }
+      const open = Math.min(1, shown);              // between two rounds the leaf narrows while its leaflets come out
+      if (open < 1 && (!top || controls[1].checked)) leaf(T, 1 - open, part, side);
+      let M = T;
+      for (let pair = 0; ; pair++) {
+        const size = length(M), rest = top && pair ? 1 : part;
+        if (top && pair === 1 && !controls[1].checked) return;
+        if (hidden(M, size)) return;
+        if (size < smallest) { leaf(M, 1, rest, side); return; }
+        const own = rule => top && !pair ? rule : rest;
+        if (!top || pair || controls[0].checked) {
+          const thick = Math.max(.075, 3.5 / size), corners = [[-thick, 0], [thick, 0], [thick * .85, 1.62], [-thick * .85, 1.62]];
+          corners.forEach(([x, y], i) => i ? stalks[own(0)].lineTo(...at(M, x, y)) : stalks[own(0)].moveTo(...at(M, x, y)));
+          stalks[own(0)].closePath();
+        }
+        for (const [rule, map] of [[2, leftRule], [3, rightRule]]) {
+          if (top && !pair && !controls[rule].checked) continue;
+          const L = combine(M, map);
+          if (open < 1) for (let i = 0; i < 4; i++) L[i] *= open;
+          frond(L, open < 1 ? 0 : left - 1, own(rule), rule - 2, false);
+        }
+        M = combine(M, frondRule);
+      }
+    }
+    const whole = combine([z, 0, 0, z, w / 2 - view.x * z, h / 2 - view.y * z], place);
+    if (rounds < 0) for (let i = 0; i < 4; i++) whole[i] *= 1 + rounds;   // the very first leaf comes out of the ground
+    if (rounds > -1) frond(whole, rounds, 1, 0, true);
+
+    background(scene, '#1f4540', '#0c1c25');
+    g.lineJoin = 'round';
+    g.strokeStyle = '#0f2b2c66';
+    g.lineWidth = .8;
+    leaves.forEach((sides, part) => sides.forEach((pile, side) => {
+      g.fillStyle = paints[part][side];
+      for (const { path } of pile) { g.fill(path); if (count < 1500) g.stroke(path); }
+    }));
+    g.strokeStyle = '#0f2b2c59';
+    g.lineWidth = 1;
+    g.stroke(veins);
+    stalks.forEach((path, part) => { g.fillStyle = paints[part][2]; g.fill(path); });
+    text('fern-count', digits.format(count));
+    const zoom = $('fern-zoom');
+    zoom.hidden = z === 1;
+    text(zoom, '×' + (z < 9.95 && Math.abs(z - Math.round(z)) > .04 ? z.toFixed(1) : digits.format(Math.round(z))));
+    // one of three hints
+    const hint = z > 1.5 && goal < finest() - 1 ? 'fern-more' : goal > finest() ? 'fern-tiny' : 'fern-look';
+    for (const id of ['fern-more', 'fern-tiny', 'fern-look']) $(id).hidden = id !== hint;
+  }
+
+  let from = 0, elapsed = 0;
+  const unfolding = animation(canvas.parentElement, dt => {
+    elapsed += dt;
+    const u = clamp(elapsed / 1000, 0, 1);
+    rounds = from + (goal - from) * u * u * (3 - 2 * u);
+    if (u === 1) unfolding.playing = false;
+    draw();
+  });
+  const steps = growth('fern', (step, playing) => {
+    // while playing, start over once new leaves are too small to see
+    if (playing && step > finest() && step !== Number($('fern-step').min)) { steps.set(0); return; }
+    goal = step;
+    from = step ? Math.min(rounds, finest() + 1) : playing ? -1 : Math.min(rounds, 1);
+    if (!ready || reduced.matches || Math.min(step, finest() + 1) === from) { rounds = step; unfolding.playing = false; }
+    else { elapsed = 0; rounds = from; unfolding.playing = true; }
+    if (ready) draw();
+  }, 900);
   for (const control of controls) control.addEventListener('change', draw);
-  growth('fern', step => { current = step; draw(); }, 520);
+  ready = true;
+  let queued = 0;
+  zoomView({
+    canvas, w, h, zoomIn: $('fern-in'), zoomOut: $('fern-out'), whole: $('fern-whole'),
+    factor: 2, max: 2 ** 17, reachX: 100, reachY: 165, aim, hold: false, near: () => near,
+    change(next) { view = next; queued ||= requestAnimationFrame(() => { queued = 0; draw(); }); }
+  });
 }
 
 const plants = {
