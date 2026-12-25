@@ -384,7 +384,7 @@
     const shownHeight = precision(comparison.h);
     controls($('compare-height'), $('compare-value'), shownHeight, signed(shownHeight));
     const shape = Lab.L(shapes[compareSection.kind]);
-    if ($('compare-shape').textContent !== shape) $('compare-shape').textContent = shape;
+    if ($('compare-shape').dataset.shown !== shape) $('compare-shape').textContent = $('compare-shape').dataset.shown = shape;
     paintSlidingCut();
   }
   function slideComparison(target) {
@@ -439,7 +439,7 @@
     controls($('curve-height'), $('curve-value'), curve.h, signed(curve.h));
     controls($('curve-angle'), $('curve-angle-value'), curve.tilt, curve.tilt + '°');
     const shape = Lab.L(shapes[curveSection.kind]);
-    if ($('curve-shape').textContent !== shape) $('curve-shape').textContent = shape;
+    if ($('curve-shape').dataset.shown !== shape) $('curve-shape').textContent = $('curve-shape').dataset.shown = shape;
     const tips = curve.tilt === 0
       ? { cylinder: copy.levelCylinder, cone: copy.levelCone }
       : { cylinder: copy.curveCylinder, cone: copy.curveCone };
@@ -470,7 +470,7 @@
     const h = +input.value;
     controls(input, $('orange-value'), h, signed(h));
     const label = Lab.L(radiusLabel(h));
-    if ($('orange-radius').textContent !== label) $('orange-radius').textContent = label;
+    if ($('orange-radius').dataset.shown !== label) $('orange-radius').textContent = $('orange-radius').dataset.shown = label;
     orange($('orange-view'), h);
   }
   $('orange-height').addEventListener('input', updateOrange);

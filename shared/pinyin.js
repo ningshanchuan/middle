@@ -460,7 +460,7 @@ ruby.lpy{line-height:2}
   function busy(el){
     const s = el.textContent; if (s.length > 5000) return false;
     const now = performance.now(), h = live.get(el) || { t:-1e9, s:'', same:0 }, fast = now - h.t < QUIET;
-    h.same = fast && h.s === s ? h.same + 1 : 0; h.s = s; h.t = now; live.set(el, h);
+    h.same = now - h.t < 3 * QUIET && h.s === s ? h.same + 1 : 0; h.s = s; h.t = now; live.set(el, h);
     if (h.same >= 3) el.dataset.nopy = '';
     if (!fast) return false;
     clearTimeout(h.timer); h.timer = setTimeout(() => { if (el.isConnected && active()){ process(el); mo.takeRecords(); } }, QUIET);

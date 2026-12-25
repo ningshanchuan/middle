@@ -18,9 +18,14 @@
   const Lab3D = window.Lab3D = {};
   const q = s => typeof s === 'string' ? document.querySelector(s) : s;
   const asText = value => value == null ? '' : String(value);
+  // The text without the pinyin that pinyin.js adds, so an unchanged label is not written again and again.
+  function plainText(el){
+    if (!el.querySelector('ruby.lpy')) return el.textContent;
+    const c = el.cloneNode(true); c.querySelectorAll('ruby.lpy rt').forEach(r => r.remove()); return c.textContent;
+  }
   function writeText(el, value){
     const text = asText(value);
-    if (el.textContent === text) return false;
+    if (plainText(el) === text) return false;
     el.textContent = text;
     return true;
   }
@@ -36,7 +41,7 @@
       next = asText(value);
       const wait = 250 - (performance.now() - lastWrite);
       if (immediate || wait <= 0){ clearTimeout(timer); flush(); }
-      else if (!timer && el.textContent !== next) timer = setTimeout(flush, wait);
+      else if (!timer && plainText(el) !== next) timer = setTimeout(flush, wait);
     };
   };
 

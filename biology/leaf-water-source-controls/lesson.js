@@ -156,7 +156,7 @@
     });
     $('#clock-line').setAttribute('d',`M${x(t)},25V213`);
     const finding=t<.05?words.start:!state.plant?words.noPlant:!state.seal?words.withGap:state.cold?(a.dew>.06?words.sealedCool:words.beforeDew):words.sealedWarm;
-    if($('#finding').textContent!==L(finding))$('#finding').textContent=L(finding);
+    if($('#finding').dataset.shown!==L(finding))$('#finding').textContent=$('#finding').dataset.shown=L(finding);
     // No future data appears: the table and traces stop at the shared clock.
     const times=[0,15,30,45,60].filter(v=>v<=t);
     if(!times.some(v=>Math.abs(v-t)<.05))times.push(t);

@@ -135,7 +135,7 @@
    $('salinityValue').textContent=`${saltText} g/kg`;
    $('frontValue').textContent=`${len.toFixed(1)} km`;
    const status=L(salinity<threshold?'below':'above');
-   if ($('intakeState').textContent!==status) $('intakeState').textContent=status;
+   if ($('intakeState').dataset.shown!==status) $('intakeState').textContent=$('intakeState').dataset.shown=status;
    const [x,y]=xy(state.t,salinity),p=plot();
    $('cursorLine').setAttribute('d',`M${x} ${p.t}V${p.b}`);$('cursorDot').setAttribute('cx',x);$('cursorDot').setAttribute('cy',y);
    $('boost').textContent=L(boostPrevious!==null?'undo':state.q>=2000?'lowerFlow':'add');$('boost').setAttribute('aria-pressed',String(boostPrevious!==null));
