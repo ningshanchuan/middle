@@ -89,7 +89,7 @@
   '摩擦':'mócā','杠杆':'gànggǎn','楔':'xiē','焦耳':'jiāo’ěr','赫兹':'hèzī','惯性':'guànxìng','折射':'zhéshè',
   '棱镜':'léngjìng','凹':'āo','凸':'tū','频率':'pínlǜ','振幅':'zhènfú','振动':'zhèndòng','磁':'cí','螺线管':'luóxiànguǎn',
   '伏特':'fútè','欧姆':'ōumǔ','砝码':'fǎmǎ','滑轮':'huálún','轴':'zhóu',
-  '伽利略':'Gālìlüè','阿基米德':'Ājīmǐdé','库仑':'Kùlún','安培':'Ānpéi','白炽':'báichì','绝缘':'juéyuán','焊接':'hànjiē',
+  '伽利略':'Jiālìlüè','阿基米德':'Ājīmǐdé','库仑':'Kùlún','安培':'Ānpéi','白炽':'báichì','绝缘':'juéyuán','焊接':'hànjiē',
   '线圈匝数':'xiànquān zāshù','磁感线':'cígǎnxiàn','熔断器':'róngduànqì','负载':'fùzài','阀门':'fámén','力矩':'lìjǔ',
   '压强':'yāqiáng','量筒':'liángtǒng','铅直':'qiānzhí','衍射':'yǎnshè','凸透镜':'tū tòujìng','凹透镜':'āo tòujìng',
   '屈光':'qūguāng','热辐射':'rè fúshè','潜热':'qiánrè','声呐':'shēngnà','纵波':'zòngbō','横波':'héngbō','耳蜗':'ěrwō',
@@ -123,7 +123,7 @@
   '褶皱':'zhězhòu','断层':'duàncéng','震源':'zhènyuán','海啸':'hǎixiào','飓风':'jùfēng','龙卷风':'lóngjuǎnfēng',
   '平流层':'píngliúcéng','对流层':'duìliúcéng','臭氧':'chòuyǎng','霾':'mái','冰雹':'bīngbáo','霜':'shuāng',
   '珊瑚':'shānhú','腐殖质':'fǔzhízhì','化石':'huàshí','琥珀':'hǔpò','三叶虫':'sānyèchóng','菊石':'júshí',
-  '地壳':'dìqiào','地幔':'dìmàn','片麻岩':'piànmáyán','砾岩':'lìyán','黄铁矿':'huángtiěkuàng','白垩纪':'Bái’ějì','侏罗纪':'Zhūluójì',
+  '地壳':'dìqiào','地幔':'dìmàn','片麻岩':'piànmáyán','砾岩':'lìyán','黄铁矿':'huángtiěkuàng','白垩纪':'Bái’èjì','侏罗纪':'Zhūluójì',
   '寒武纪':'Hánwǔjì','腕足动物':'wànzú dòngwù','冰碛':'bīngqì','冻土':'dòngtǔ','孔隙':'kǒngxì','黏土':'niántǔ','珊瑚礁':'shānhújiāo',
   '俯冲':'fǔchōng','深渊':'shēnyuān','硅酸盐':'guīsuānyán','沥青':'lìqīng','残骸':'cánhái','陡崖':'dǒuyá','山脊':'shānjǐ',
   '锢囚锋':'gùqiúfēng','石英':'shíyīng','云母':'yúnmǔ',
@@ -171,7 +171,7 @@
   '社稷坛':'Shèjì Tán','什刹海':'Shíchàhǎi','倒座房':'dàozuòfáng','厢房':'xiāngfáng','钓鱼岛':'Diàoyú Dǎo',
   '庞涓':'Páng Juān','孙膑':'Sūn Bìn','许攸':'Xǔ Yōu','朝歌':'Zhāogē','纣王':'Zhòu wáng','苻坚':'Fú Jiān','洛涧':'Luòjiàn',
   '倒戈':'dǎogē','虎贲':'hǔbēn','辎重':'zīzhòng','诡道':'guǐdào','百战不殆':'bǎi zhàn bú dài','以佚待劳':'yǐ yì dài láo','弩机':'nǔjī',
-  '堂邑父':'Tángyì Fǔ','鄯善':'Shànshàn','莫贺延碛':'Mòhèyán Qì','飒秣建':'Sàmòjiàn','缚喝':'Fúhè','梵衍那':'Fànyǎnnà',
+  '堂邑父':'Tángyì Fǔ','鄯善':'Shànshàn','莫贺延碛':'Mòhèyán Qì','飒秣建':'Sàmòjiàn','缚喝':'Fùhè','梵衍那':'Fànyǎnnà',
   '犍陀罗':'Jiāntuóluó','迦湿弥罗':'Jiāshīmíluó','那烂陀寺':'Nàlàntuó Sì','苏门答剌':'Sūméndálà','苜蓿':'mùxu','粟特':'Sùtè',
   '麒麟':'qílín','于阗':'Yútián','大月氏':'Dà Yuèzhī','邺城':'Yèchéng',
   '伶仃洋':'Língdīng Yáng','格尔木':'Gé’ěrmù','那曲':'Nàqū','当雄':'Dāngxióng','德令哈':'Délìnghā','藏羚羊':'zànglíngyáng',
@@ -220,10 +220,10 @@
   // ---------- Modern literature & language arts ----------
   '蚱蜢':'zhàměng','寓言':'yùyán','佚名':'yìmíng','荀子':'Xúnzǐ','苏轼':'Sū Shì','杜甫':'Dù Fǔ','韩愈':'Hán Yù',
   '陈子昂':'Chén Zǐ’áng','龚自珍':'Gōng Zìzhēn','李商隐':'Lǐ Shāngyǐn','施耐庵':'Shī Nài’ān','吴敬梓':'Wú Jìngzǐ',
-  '水浒传':'Shuǐhǔ Zhuàn','蔺相如':'Lìn Xiàngrú','朱自清':'Zhū Zìqīng','茅盾':'Máo Dùn','彷徨':'pánghuáng','作揖':'zuòyī',
+  '水浒传':'Shuǐhǔ Zhuàn','蔺相如':'Lìn Xiàngrú','朱自清':'Zhū Zìqīng','茅盾':'Máo Dùn','彷徨':'pánghuáng',
   '芭蕉扇':'bājiāoshàn','懿行':'yìxíng','愧怍':'kuìzuò','寒噤':'hánjìn','臃肿':'yōngzhǒng','颧骨':'quángǔ','凫水':'fúshuǐ',
   '蜷伏':'quánfú','芦荻':'lúdí','画舫':'huàfǎng','茴香':'huíxiāng','阔绰':'kuòchuò','咸亨':'Xiánhēng','簌簌':'sùsù',
-  '晌午':'shǎngwǔ','作坊':'zuōfang','工作坊':'','琢磨':'zuómo','雕琢':'diāozhuó','寒暄':'hánxuān','窸窣':'xīsū','趔趄':'lièqie','吝啬':'lìnsè',
+  '晌午':'shǎngwǔ','作坊':'zuōfang','工作坊':'','雕琢':'diāozhuó','寒暄':'hánxuān','窸窣':'xīsū','趔趄':'lièqie','吝啬':'lìnsè',
   '谬误':'miùwù','祈使句':'qíshǐjù','抒情':'shūqíng','主旨':'zhǔzhǐ','欲扬先抑':'yù yáng xiān yì','煽情':'shānqíng',
   '短小精悍':'duǎnxiǎo jīnghàn','戛然而止':'jiárán ér zhǐ','前倨后恭':'qián jù hòu gōng','磅礴':'pángbó','朦胧':'ménglóng',
   '混淆':'hùnxiáo','私塾':'sīshú','镂':'lòu','吴伯箫':'Wú Bóxiāo','刘成章':'Liú Chéngzhāng','杜小康':'Dù Xiǎokāng',
@@ -330,7 +330,7 @@
   '辟患':'bìhuàn','以头抢地':'yǐ tóu qiāng dì','日再食':'rì zài sì','被绮绣':'pī qǐxiù','容臭':'róngxiù','裘葛之遗':'qiú gé zhī wèi',
   '肉食者谋之':'ròu shí zhě móu zhī','又何间焉':'yòu hé jiàn yān','朝服衣冠':'zhāo fú yīguān','谤讥于市朝':'bàngjī yú shìcháo',
   '间进':'jiànjìn','闾左適戍':'lǘ zuǒ zhé shù','数谏':'shuòjiàn','藉第令':'jiè dì lìng','身被坚执锐':'shēn pī jiān zhí ruì',
-  '裨补阙漏':'bìbǔ quēlòu','省得':'xǐngde','屏人促席':'bǐng rén cù xí','晕倒':'yūndǎo','曝光':'bàoguāng','风靡':'fēngmǐ',
+  '裨补阙漏':'bìbǔ quēlòu','屏人促席':'bǐng rén cù xí','晕倒':'yūndǎo','曝光':'bàoguāng','风靡':'fēngmǐ',
   '咽喉':'yānhóu','吞咽':'tūnyàn','呜咽':'wūyè','漂白':'piǎobái','着眼':'zhuóyǎn','着迷':'zháomí','倔强':'juéjiàng',
   '勉强':'miǎnqiǎng','强劲':'qiángjìng','剥落':'bōluò','剥皮':'bāopí','澄清':'chéngqīng','澄江':'Chéngjiāng','头晕':'tóuyūn',
   '称重':'chēngzhòng','称量':'chēngliáng','称心':'chènxīn','空载':'kōngzài','承载':'chéngzài','记载':'jìzǎi','钻孔':'zuānkǒng',
@@ -344,7 +344,7 @@
   // science
   '弹力':'tánlì','弹簧':'tánhuáng','弹性':'tánxìng','色散':'sèsàn','散热':'sànrè','载人':'zàirén','运载':'yùnzài',
   '着陆':'zhuólù','着火':'zháohuǒ','血液':'xuèyè','血管':'xuèguǎn','血细胞':'xuèxìbāo','血压':'xuèyā','畜牧':'xùmù',
-  '家畜':'jiāchù','牲畜':'shēngchù','薄膜':'báomó','削弱':'xuēruò','着色':'zhuósè'
+  '家畜':'jiāchù','牲畜':'shēngchù','薄膜':'bómó','削弱':'xuēruò','着色':'zhuósè'
   };
   Object.assign(DICT, window.LabPinyinWords);   // words for one lesson only: the page sets them before lab.js loads
   const LP = window.LabPinyin = { dict:DICT };
