@@ -383,8 +383,8 @@
   // The pinyin floats above its word and takes no room in the line, so words, line heights and label rows stay where they are.
   // --o: how far the pinyin reaches past each side of the word; --m: how far it slides along (both in its own em), set by fit().
   css.textContent = `ruby.lpy{display:inline;position:relative;white-space:nowrap;line-height:inherit}
-ruby.lpy rt{display:block;position:absolute;inset-block-end:calc(50% + .56em/var(--s,.64));inset-inline:calc((var(--m,0) - var(--o,1.5))*1em) calc((0 - var(--m,0) - var(--o,1.5))*1em);margin:0;text-align:center;text-indent:0;white-space:nowrap;pointer-events:none;font-size:clamp(var(--lpy-min,10.5px),var(--lpy-size,.64)*1em,max(18px,.46em));font-weight:700;line-height:1;color:color-mix(in srgb,currentColor 75%,var(--brand,#0f9d8a));letter-spacing:0;text-transform:none;font-family:Nunito,system-ui,sans-serif;user-select:none}
-:is(p,li,dd,blockquote,.explain,.qtext):has(ruby.lpy),:is(#lpy#lpy,[data-lpy-lines]):has(ruby.lpy){line-height:1.9}   /* every line of a text gets the same room for pinyin; a one-line label keeps its height, so it stays level with the number beside it */
+ruby.lpy rt{display:block;position:absolute;inset-block-end:calc(50% + .56em/var(--s,.64));inset-inline:calc((var(--m,0) - var(--o,1.5))*1em) calc((0 - var(--m,0) - var(--o,1.5))*1em);margin:0;text-align:center;text-indent:0;white-space:nowrap;pointer-events:none;font-size:clamp(var(--lpy-min,10.5px),var(--lpy-size,.64)*1em,max(var(--lpy-mid,18px),.46em));font-weight:700;line-height:1;color:color-mix(in srgb,currentColor 75%,var(--brand,#0f9d8a));letter-spacing:0;text-transform:none;font-family:Nunito,system-ui,sans-serif;user-select:none}
+:is(p,li,dd,blockquote,.explain,.qtext):has(ruby.lpy),:is(#lpy#lpy,[data-lpy-lines]):has(ruby.lpy){line-height:var(--lpy-line,1.9)}   /* every line of a text gets the same room for pinyin; a one-line label keeps its height, so it stays level with the number beside it */
 :is(#lpy#lpy,h1,h2,h3)[data-lpy-lines]:has(ruby.lpy){line-height:1.65}
 .lab-py{font-weight:800;font-size:15px}.lab-py.off{opacity:.45;text-decoration:line-through}`;
   document.head.appendChild(css);
@@ -402,10 +402,10 @@ ruby.lpy rt{display:block;position:absolute;inset-block-end:calc(50% + .56em/var
   const pen = document.createElement('canvas').getContext('2d'), wide = {};
   const width = py => { if (!wide[py]){ pen.font = '700 100px Nunito, system-ui, sans-serif'; wide[py] = pen.measureText(py).width / 100; } return wide[py]; };
   const chars = t => { let n = 0; for (const c of t) n += /[\s.,:;'"()|/·“”‘’-]/.test(c) ? .25 : /[ -ɏ–]/.test(c) ? .5 : 1; return n; };   // length of a text in characters (Latin letters and spaces are narrower)
-  // a lesson can ask for larger pinyin in its text: :root{--lpy-size:.74;--lpy-min:12.5px}
+  // a lesson can ask for larger pinyin in its text: :root{--lpy-size:.86;--lpy-min:14px;--lpy-mid:27px;--lpy-line:2.1} (share of the character size, smallest size, size above headings, line height)
   const wish = (name, usual) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || usual;
   function fit(r, size, before){   // before: the pinyin word just before this one; o: reach on its right, gap: characters since then, room: how far its pinyin may slide left
-    const s = Math.max(wish('--lpy-min', 10.5), Math.min(Math.max(18, .46 * size), wish('--lpy-size', .64) * size)) / size, o = (width(r.lastChild.textContent) * s - chars(r.firstChild.nodeValue)) / 2;
+    const s = Math.max(wish('--lpy-min', 10.5), Math.min(Math.max(wish('--lpy-mid', 18), .46 * size), wish('--lpy-size', .64) * size)) / size, o = (width(r.lastChild.textContent) * s - chars(r.firstChild.nodeValue)) / 2;
     const slide = (el, by, k) => el.style.setProperty('--m', (by / k).toFixed(2));
     r.style.setProperty('--s', s.toFixed(3)); r.style.setProperty('--o', (Math.max(0, o) / s + .2).toFixed(2));
     let need = before ? before.o + o + .22 - before.gap : 0, m = 0;
