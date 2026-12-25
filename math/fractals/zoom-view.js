@@ -11,7 +11,7 @@ export function zoomView({ canvas, w, h, zoomIn, zoomOut, whole, factor, max, re
     if (z < 1.02 && z < view.z) z = 1;
     const free = 1 - 1 / z;   // at 1x the drawing sits in the middle; zoomed in, its edges can reach the middle
     view = { x: home.x + clamp(x - home.x, -reachX * free, reachX * free), y: home.y + clamp(y - home.y, -reachY * free, reachY * free), z };
-    zoomIn.disabled = z >= max;
+    zoomIn.disabled = z >= max * .9999;
     zoomOut.disabled = z === 1;
     whole.hidden = z === 1;
     canvas.classList.toggle('zoomed', z > 1);

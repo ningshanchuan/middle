@@ -1,9 +1,9 @@
 import { $, words } from './core.js?v=15';
-import { setupConstruction } from './construction.js?v=19';
+import { setupConstruction } from './construction.js?v=22';
 import { setupComplex, explorerNarration } from './explorer.js?v=15';
-import { setupGallery, galleryNarration } from './gallery.js?v=21';
+import { setupGallery, galleryNarration } from './gallery.js?v=22';
 import { setupMeasure } from './measure.js?v=15';
-import { setupPlants, plantNarration } from './plants.js?v=21';
+import { setupPlants, plantNarration } from './plants.js?v=22';
 import { setupSponge } from './sponge.js?v=20';
 
 setupGallery();

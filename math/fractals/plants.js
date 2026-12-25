@@ -1,6 +1,6 @@
 import { $, animation, background, clamp, digits, fit, growth, listenRange, localize, reduced, surface, text, words } from './core.js?v=15';
 import { branchSegments, line } from './geometry.js?v=15';
-import { zoomView } from './zoom-view.js?v=19';
+import { zoomView } from './zoom-view.js?v=22';
 
 const radians = degrees => degrees * Math.PI / 180;
 

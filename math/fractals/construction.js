@@ -1,6 +1,6 @@
 import { $, animation, background, clamp, digits, growth, listenRange, path, playState, reduced, surface, text, words } from './core.js?v=15';
 import { SQRT3, drawSierpinski, line, sierpinski, triangle } from './geometry.js?v=15';
-import { zoomView } from './zoom-view.js?v=19';
+import { zoomView } from './zoom-view.js?v=22';
 
 const mint = '#9ce3bd';
 const gold = '#ffdda3';
