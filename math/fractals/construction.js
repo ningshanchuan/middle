@@ -1,5 +1,6 @@
 import { $, animation, background, clamp, digits, fit, growth, listenRange, path, playState, reduced, surface, text, words } from './core.js?v=15';
-import { SQRT3, drawSierpinski, line, triangle } from './geometry.js?v=15';
+import { SQRT3, drawSierpinski, line, sierpinski, triangle } from './geometry.js?v=15';
+import { zoomView } from './zoom-view.js?v=18';
 
 const mint = '#9ce3bd';
 const gold = '#ffdda3';
@@ -77,20 +78,73 @@ function setupCorner() {
 
 function setupCutout() {
   const scene = surface('sier-view');
-  const { g, w, h } = scene;
+  const { canvas, g, w, h } = scene;
   const [x, y, side] = [w / 2, 31, 344];
-  growth('sier', depth => {
+  let depth = 0, view = { x: w / 2, y: h / 2, z: 1 }, near = [x, y], ready = false;
+  // the last step whose triangles are still easy to see at this zoom
+  const finest = () => 7 + Math.floor(Math.log2(view.z) + 1e-6);
+  // Cut a very large triangle to the picture: canvas coordinates lose accuracy far outside it.
+  function trim(points) {
+    for (const [axis, edge, sign] of [[0, -40, 1], [0, w + 40, -1], [1, -40, 1], [1, h + 40, -1]]) {
+      const kept = [];
+      points.forEach((point, i) => {
+        const last = points.at(i - 1), inside = (point[axis] - edge) * sign >= 0;
+        if (inside !== ((last[axis] - edge) * sign >= 0)) {
+          const t = (edge - last[axis]) / (point[axis] - last[axis]), other = last[1 - axis] + (point[1 - axis] - last[1 - axis]) * t;
+          kept.push(axis ? [other, edge] : [edge, other]);
+        }
+        if (inside) kept.push(point);
+      });
+      points = kept;
+    }
+    return points;
+  }
+  function render() {
+    const { z } = view, X = w / 2 + (x - view.x) * z, Y = h / 2 + (y - view.y) * z, size = side * z;
+    const shown = Math.min(depth, finest());
     background(scene, '#234a48');
-    const fill = g.createLinearGradient(0, 30, 0, h);
+    const fill = g.createLinearGradient(0, Y - z, 0, Y - z + (h - 30) * z);
     fill.addColorStop(0, '#f2ffe0');
     fill.addColorStop(.44, mint);
     fill.addColorStop(1, '#43aa94');
     g.fillStyle = fill;
-    drawSierpinski(g, x, y, side, depth);
-    const corners = triangle(x, y, side);
-    line(g, [...corners, corners[0]], '#a4e6c779', 1);
-    text('sier-area', (100 * .75 ** depth).toFixed(2) + '%');
+    let best = Infinity;
+    g.beginPath();
+    sierpinski(X, Y, size, shown, (cx, cy, length) => {
+      let points = triangle(cx, cy, length);
+      for (const [px, py] of points) {
+        const away = Math.hypot(px - w / 2, py - h / 2);
+        if (away < best) { best = away; near = [view.x + (px - w / 2) / z, view.y + (py - h / 2) / z]; }
+      }
+      if (length > 1500) points = trim(points);
+      points.forEach((point, i) => i ? g.lineTo(...point) : g.moveTo(...point));
+      if (points.length) g.closePath();
+    }, { w, h });
+    g.fill();
+    const corners = trim(triangle(X, Y, size));
+    if (corners.length) line(g, [...corners, corners[0]], '#a4e6c779', 1);
+    const left = 100 * .75 ** depth;
+    text('sier-area', (left < .1 ? left.toFixed(4) : left.toFixed(2)) + '%');
     text('sier-count', digits.format(3 ** depth));
+    const zoom = $('sier-zoom');
+    zoom.hidden = z === 1;
+    text(zoom, '×' + (z < 9.95 && Math.abs(z - Math.round(z)) > .04 ? z.toFixed(1) : digits.format(Math.round(z))));
+    // one of three hints
+    const hint = z > 1.5 && size / 2 ** depth > 120 ? 'sier-more' : depth > finest() ? 'sier-tiny' : 'sier-look';
+    for (const id of ['sier-more', 'sier-tiny', 'sier-look']) $(id).hidden = id !== hint;
+  }
+  const steps = growth('sier', (step, playing) => {
+    // while playing, start over once new holes are too small to see
+    if (playing && step > finest() && step !== Number($('sier-step').min)) { steps.set(0); return; }
+    depth = step;
+    if (ready) render();
+  });
+  ready = true;
+  let queued = 0;
+  zoomView({
+    canvas, w, h, zoomIn: $('sier-in'), zoomOut: $('sier-out'), whole: $('sier-whole'),
+    factor: 2, max: 2 ** 24, reachX: side / 2 + 8, reachY: h / 2 - 25, aim: [x, y], near: () => near,
+    change(next) { view = next; queued ||= requestAnimationFrame(() => { queued = 0; render(); }); }
   });
 }
 
