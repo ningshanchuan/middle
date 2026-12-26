@@ -171,6 +171,8 @@
     let selected = 'gun', mode = 'view', message = null, story = patterns.gun.story;
     let showingShift = false, inView = false, hover = null;
     let ages = new Map(), trail = new Map();
+    let litAt = new Map(), darkAt = new Map();   // when a square lit up or went dark, for its flash and afterglow
+    const settle = 1000;
     const sprites = new Map();
     let live = new Set(), old = new Set(), seed = new Set();
     let generation = 0, rate = 8, playing = false, custom = false;
@@ -233,7 +235,7 @@
       custom = false;
       restart();
       if (preview) {
-        for (let i = 0; i < 92; i++) replaceBoard(nextGeneration(live));
+        for (let i = 0; i < 92; i++) replaceBoard(nextGeneration(live), 0);
         old = live;
         generation = 92;
         playing = !reduceMotion.matches;
@@ -246,7 +248,7 @@
       showingShift = false;
       live = new Set(seed);
       old = live;
-      ages = new Map(); trail = new Map();
+      ages = new Map(); trail = new Map(); litAt = new Map(); darkAt = new Map();
       generation = 0;
       seedBounds = bounds(seed);
       if (selected === 'gun' && !custom) fitGun();
@@ -309,6 +311,19 @@
       return stamp;
     }
 
+    // A round burst of light, stamped over a square that has just lit up.
+    let burst = null;
+    function burstOfLight() {
+      if (burst) return burst;
+      burst = document.createElement('canvas');
+      burst.width = burst.height = 128;
+      const paint = burst.getContext('2d'), light = paint.createRadialGradient(64, 64, 0, 64, 64, 64);
+      light.addColorStop(0, '#fffff0'); light.addColorStop(.26, '#fbffd0c0'); light.addColorStop(.55, '#b9ffce3d'); light.addColorStop(1, '#84edb800');
+      paint.fillStyle = light;
+      paint.fillRect(0, 0, 128, 128);
+      return burst;
+    }
+
     function gridLines(w, h, size, x, y, every, color) {
       const gap = size * every;
       if (gap < 7) return;
@@ -348,8 +363,12 @@
         ctx.lineWidth = 1;
       }
 
-      const tween = reduceMotion.matches || !changedAt ? 1 : clamp((time - changedAt) / Math.min(190, 850 / rate), 0, 1);
-      const ease = 1 - (1 - tween) ** 3;
+      const still = reduceMotion.matches;
+      const ease = still || !changedAt ? 1 : clamp((time - changedAt) * rate / 1000, 0, 1);
+      // the faster the board runs, the shorter and gentler the light, so that squares stay easy to tell apart
+      const beat = playing ? 1000 / rate : 1000;
+      const flashTime = Math.min(230, beat * .5), afterglow = Math.min(210, beat * .55), strength = clamp(beat / 420, .3, 1);
+      let moving = !still && !!changedAt && time - changedAt < settle;
       const seen = (px, py) => px + size > 0 && py + size > 0 && px < w && py < h;
       // squares that went dark leave a fading trail
       ctx.fillStyle = '#4fd3b4';
@@ -359,13 +378,26 @@
         if (!seen(px, py)) continue;
         const left = clamp(1 - (since - 1 + ease) / trailLength, 0, 1);
         const edge = size * (.12 + .2 * (1 - left));
-        ctx.globalAlpha = .05 + .27 * left * left + (since === 1 ? .22 * (1 - ease) : 0);
+        ctx.globalAlpha = .05 + .24 * left * left;
         ctx.beginPath();
         ctx.roundRect(px + edge, py + edge, size - edge * 2, size - edge * 2, size * .22);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
+      // the light of a square that has just gone dark dies away slowly
       const crowded = live.size > 4000;
+      if (!still && !crowded) for (const [cell, dark] of darkAt) {
+        const since = time - dark;
+        if (since > settle || live.has(cell)) continue;
+        moving = true;
+        const [cx, cy] = point(cell);
+        const px = x + cx * size, py = y + cy * size;
+        if (!seen(px, py)) continue;
+        const stamp = sprite(2, size);
+        ctx.globalAlpha = (.4 + .4 * strength) * Math.exp(-Math.max(0, since) / afterglow);
+        ctx.drawImage(stamp.image, px - stamp.pad, py - stamp.pad, stamp.full, stamp.full);
+      }
+      ctx.globalAlpha = 1;
       for (const cell of live) {
         const [cx, cy] = point(cell);
         const px = x + cx * size, py = y + cy * size;
@@ -373,9 +405,24 @@
         const band = ageBand(ages.get(cell) || 0);
         if (crowded) { ctx.fillStyle = ageColors[band]; ctx.fillRect(px + .5, py + .5, size - 1, size - 1); continue; }
         const stamp = sprite(band, size);
-        const grown = old.has(cell) ? 1 : .35 + .65 * ease;
-        const full = stamp.full * grown, shift = (size - full) / 2;
-        ctx.drawImage(stamp.image, px + shift, py + shift, full, full);
+        ctx.drawImage(stamp.image, px - stamp.pad, py - stamp.pad, stamp.full, stamp.full);
+      }
+      // new squares flash, then settle to their colour; gentler when the board runs fast
+      if (!still && !crowded) {
+        const light = burstOfLight(), reach = size * (2.2 + 1.2 * strength);
+        ctx.globalCompositeOperation = 'lighter';
+        for (const [cell, lit] of litAt) {
+          const since = Math.max(0, time - lit);
+          if (since > settle || !live.has(cell)) continue;
+          moving = true;
+          const [cx, cy] = point(cell);
+          const px = x + cx * size, py = y + cy * size;
+          if (!seen(px, py)) continue;
+          ctx.globalAlpha = strength * Math.exp(-since / flashTime);
+          ctx.drawImage(light, px + size / 2 - reach / 2, py + size / 2 - reach / 2, reach, reach);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
       }
       if (hover && !pointer && (mode === 'draw' || mode === 'erase')) {
         const erase = mode === 'erase' || live.has(key(...hover));
@@ -403,16 +450,23 @@
         ctx.lineWidth = 2;
         ctx.strokeRect(x + cursor[0] * size + 1, y + cursor[1] * size + 1, size - 2, size - 2);
       }
-      return tween < 1;
+      return moving;
     }
 
     // Keep each square's age, and remember for a while where a square went dark.
-    function replaceBoard(next) {
-      const nextAges = new Map(), nextTrail = new Map();
-      for (const cell of next) nextAges.set(cell, live.has(cell) ? (ages.get(cell) || 0) + 1 : 0);
+    function replaceBoard(next, time) {
+      const nextAges = new Map(), nextTrail = new Map(), nextLit = new Map(), nextDark = new Map();
+      for (const cell of next) {
+        const stays = live.has(cell);
+        nextAges.set(cell, stays ? (ages.get(cell) || 0) + 1 : 0);
+        const lit = stays ? litAt.get(cell) : time;
+        if (lit && time - lit < settle) nextLit.set(cell, lit);
+      }
+      for (const [cell, dark] of darkAt) if (!next.has(cell) && time - dark < settle) nextDark.set(cell, dark);
+      if (time) for (const cell of live) if (!next.has(cell)) nextDark.set(cell, time);
       for (const [cell, since] of trail) if (since < trailLength && !next.has(cell)) nextTrail.set(cell, since + 1);
       for (const cell of live) if (!next.has(cell)) nextTrail.set(cell, 1);
-      old = live; live = next; ages = nextAges; trail = nextTrail;
+      old = live; live = next; ages = nextAges; trail = nextTrail; litAt = nextLit; darkAt = nextDark;
     }
 
     function advance(time) {
@@ -429,7 +483,7 @@
         update();
         return;
       }
-      replaceBoard(next);
+      replaceBoard(next, time);
       generation++;
       showingShift = false;
       changedAt = time;
@@ -461,8 +515,8 @@
     }
 
     function mark(x, y, fill) {
-      if (fill && live.size < maxPopulation) live.add(key(x, y));
-      if (!fill) live.delete(key(x, y));
+      if (fill && live.size < maxPopulation) { if (!live.has(key(x, y))) litAt.set(key(x, y), performance.now()); live.add(key(x, y)); }
+      if (!fill) { if (live.delete(key(x, y))) darkAt.set(key(x, y), performance.now()); litAt.delete(key(x, y)); }
       ages.delete(key(x, y));
     }
 
