@@ -451,9 +451,9 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
   const undo = new Map();
   function nudge(e, prop, px){ const k = undo.get(e) || {}; if (!(prop in k)) k[prop] = e.style[prop]; undo.set(e, k); e.style[prop] = px.toFixed(1) + 'px'; }
   // Text that is hidden when it is written (another tab, a closed panel) cannot be measured: that is done when it first appears.
-  const tried = new WeakMap(), shown = window.ResizeObserver && new ResizeObserver(list => {
-    const now = new Set(list.map(x => x.target).filter(e => e.isConnected && e.offsetWidth)); now.forEach(e => shown.unobserve(e));
-    if (now.size && active()) settle(document.body, now); });
+  const shown = window.IntersectionObserver && new IntersectionObserver(list => {
+    const now = new Set(list.filter(x => x.isIntersecting && x.boundingClientRect.width).map(x => x.target).filter(e => e.isConnected)); now.forEach(e => shown.unobserve(e));
+    if (now.size && active()) settle(document.body, now); }, { rootMargin:'100000px' });
   function settle(root, only){   // only: just the words in these boxes
     let all = [...root.querySelectorAll('ruby.lpy')]; const css = e => getComputedStyle(e), num = parseFloat, boxOf = new Map(), later = new Set();
     all.forEach(r => { let e = r.parentElement; while (e !== document.body && css(e).display === 'inline') e = e.parentElement; boxOf.set(r, e); });
@@ -471,11 +471,14 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
       if (c.overflowX !== 'visible' || c.overflowY !== 'visible'){ const b = e.getBoundingClientRect(); f = { l:e.scrollLeft > 0 ? -1e9 : b.left, r:e.scrollWidth > e.clientWidth + 1 ? 1e9 : b.right, t:e.scrollTop > 0 ? -1e9 : b.top, e }; }
       else f = c.position === 'fixed' ? page : frame(e.parentElement);
       if (c.display === 'table-cell'){ const b = e.getBoundingClientRect(); f = { ...f, l:Math.max(f.l, b.left), r:Math.min(f.r, b.right) }; }   // stay out of the next column
+      else if (c.display !== 'inline'){ const L = num(c.borderLeftWidth) || 0, R = num(c.borderRightWidth) || 0, b = L && R || !/^(transparent|rgba\(.*, 0\))$/.test(c.backgroundColor) || c.backgroundImage !== 'none' ? e.getBoundingClientRect() : null;
+        const gap = p => Math.max(2, Math.min(6, .4 * num(p))); if (b && b.width >= 140) f = { ...f, l:Math.max(f.l, b.left + L + gap(c.paddingLeft)), r:Math.min(f.r, b.right - R - gap(c.paddingRight)) }; }   // and inside the card (small labels are too narrow for that)
       frames.set(e, f); return f; };
+    const text = document.createRange(), seenWidth = rt => { text.selectNodeContents(rt); return text.getBoundingClientRect().width / (num(rt.parentElement.style.getPropertyValue('--lpy-q')) || 1); };   // as it is shown now, whichever font has arrived
     const tops = new Set(), at = all.map(r => { const rt = r.lastChild, b = rt.getBoundingClientRect(); if (!b.width){ later.add(boxOf.get(r)); return null; }
       const em = num(css(rt).fontSize), w = r.getBoundingClientRect(), k = w.width / (r.offsetWidth || w.width), size = num(css(r).fontSize) * k;
       if (b.width > w.width + 2 * (num(r.style.getPropertyValue('--lpy-o')) || 1.5) * em * k + 6){ tops.add(boxOf.get(r)); return null; }   // text in columns: at the top of a column the pinyin is pushed down, and the browser gives a box that spans both
-      return { r, em, k, size, w, f:frame(r.parentElement), c:(w.left + w.right) / 2, half:(width(rt.textContent) / 2 + .15) * em * k, t:b.top + .1 * em, h:b.height, box:boxOf.get(r) }; });
+      return { r, em, k, size, w, f:frame(r.parentElement), c:(w.left + w.right) / 2, half:seenWidth(rt) / 2 + .15 * em * k, t:b.top + .1 * em, h:b.height, box:boxOf.get(r) }; });
     at.forEach(a => { if (a) a.inside = a.w.left > a.f.l - 2 && a.w.right < a.f.r + 2; });
     // 3. The characters never move for the pinyin. Pinyin words that would touch slide apart, each as little as possible;
     //    if that takes them too far from their words, the pinyin of that line gets a little narrower; as a last resort one word goes without.
@@ -524,7 +527,7 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
     lift.forEach(([e, need, base]) => { if (done.has(e)) return; done.add(e);
       if (base === 'pad'){ const c = css(e), p = num(c.paddingTop) || 0, m = num(c.marginTop) || 0; nudge(e, 'paddingTop', p + need); nudge(e, 'marginTop', m - need); }
       else nudge(e, 'marginTop', base + need + 1); });
-    if (shown) later.forEach(e => { const n = tried.get(e) || 0; if (n < 4 && e !== document.body){ tried.set(e, n + 1); shown.observe(e); } });
+    if (shown) later.forEach(e => { if (!e.getBoundingClientRect().width) shown.observe(e); });
   }
   function process(root, enabled = active()){
     if (!enabled || !root) return;
@@ -561,7 +564,11 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
   };
 
   // the first measurements may have used a stand-in font: measure again once the pinyin font is here, and when the page width changes
-  if (document.fonts && !document.fonts.check('700 16px Nunito', 'āǎa')) document.fonts.load('700 16px Nunito', 'āǎa').then(f => { if (!f.length) return; for (const k in wide) delete wide[k]; if (active() && idxDict.size) LP.refresh(); }).catch(() => {});
+  let fonts = 0; const again = () => { clearTimeout(fonts); fonts = setTimeout(() => { for (const k in wide) delete wide[k]; if (active() && idxDict.size) LP.refresh(); }, 120); };
+  if (document.fonts){
+    if (!document.fonts.check('700 16px Nunito', 'āǎa')) document.fonts.load('700 16px Nunito', 'āǎa').then(f => { if (f.length) again(); }).catch(() => {});
+    document.fonts.addEventListener?.('loadingdone', e => { if ([...e.fontfaces || []].some(f => /Nunito/.test(f.family))) again(); });
+  }
   let wasWide = innerWidth, sized = 0;
   addEventListener('resize', () => { if (innerWidth === wasWide) return; clearTimeout(sized); sized = setTimeout(() => { wasWide = innerWidth; if (active()) LP.refresh(); }, 250); });
 
