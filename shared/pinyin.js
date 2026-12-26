@@ -406,15 +406,15 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
   // Size of the pinyin next to its word. It depends only on the size of the characters, so all words in a line match: about 74% in running text (12px or more where that fits), nearer 50% above large titles.
   // Labels in buttons and on pictures ("low") have less room, so theirs is 72%. Keep in step with the two font-size rules above.
   const share = (size, low) => Math.max(Math.min(10.5, .95 * size), low ? Math.min(.72 * size, 18) : Math.max(Math.min(12, .8 * size), Math.min(.74 * size, .42 * size + 5.1))) / size;
-  function fit(r, size, before, low){   // before: the pinyin word just before this one; o: reach on its right, gap: characters since then, room: how far its pinyin may slide left
-    const w = width(r.lastChild.textContent), len = chars(r.firstChild.nodeValue), me = { r, w, len, low, full:share(size, low), m:0, gap:0 };
+  function fit(r, size, before, low, tightness = 0){   // before: the pinyin word just before this one; o: reach on its right, gap: characters since then, room: how far its pinyin may slide left
+    const w = width(r.lastChild.textContent), len = chars(r.firstChild.nodeValue) * (1 + tightness), me = { r, w, len, low, full:share(size, low), m:0, gap:0 };
     const slide = (el, by, k) => el.style.setProperty('--lpy-m', (by / k).toFixed(2));
     const set = (x, k) => { x.s = x.full * k; x.k = k; x.side = (x.w * x.s - x.len) / 2; x.r.style.setProperty('--lpy-s', x.s.toFixed(3)); x.r.style.setProperty('--lpy-o', (Math.max(0, x.side) / x.s + .2).toFixed(2)); };
     set(me, 1);
     // headings: long pinyin gets slightly smaller to stay near its word, and all words of one heading get the same size
     if (size >= 23 && !low){
       me.line = before && before.line ? before.line : []; me.line.push(me);
-      const k = Math.min(before && before.line ? before.k : 1, Math.max(.88, Math.min(1, (len + .1) / (w * me.full))));
+      const k = Math.min(before && before.line ? before.k : 1, Math.max(.8, Math.min(1, (len + .06) / (w * me.full))));
       me.line.forEach(x => { if (x.k === k) return; x.r.style.setProperty('--lpy-k', k.toFixed(3)); set(x, k); if (x.m) slide(x.r, x.m, x.s); });
       if (before) before.o = before.side + before.m;
     }
@@ -431,7 +431,7 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
   function annotateText(node, seen, before){
     const text = node.nodeValue; if (!text || !CJK.test(text)) return;
     const small = tight(node.parentElement), ix = small ? idxDict : idxAll;
-    let last = 0, frag = null, i = 0; const size = parseFloat(getComputedStyle(node.parentElement).fontSize) || 16;
+    let last = 0, frag = null, i = 0; const style = getComputedStyle(node.parentElement), size = parseFloat(style.fontSize) || 16, tightness = (parseFloat(style.letterSpacing) || 0) / size;
     while (i < text.length){
       const lens = ix.get(text[i]); let w = '', py = '';
       if (lens) for (const n of lens){
@@ -447,7 +447,7 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
       const r = document.createElement('ruby'); r.className = small ? 'lpy low' : 'lpy'; r.appendChild(document.createTextNode(w));
       const rt = document.createElement('rt'); rt.textContent = py; r.appendChild(rt); frag.appendChild(r);
       if (before) before.gap += chars(text.slice(last, at));
-      before = fit(r, size, before, small); last = i;
+      before = fit(r, size, before, small, tightness); last = i;
     }
     if (before) before.gap += chars(text.slice(last));
     if (!frag) return before;
@@ -481,7 +481,8 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
     const tops = new Set(), at = all.map(r => { const rt = r.lastChild, b = rt.getBoundingClientRect(); if (!b.width) return null;
       const em = num(css(rt).fontSize), w = r.getBoundingClientRect(), k = b.width / (rt.offsetWidth || b.width);
       if (b.width > w.width + 2 * (num(r.style.getPropertyValue('--lpy-o')) || 1.5) * em * k + 6){ tops.add(boxOf.get(r)); return null; }   // text in columns: at the top of a column the pinyin is pushed down, and the browser gives a box that spans both
-      return { em, k:b.width / (rt.offsetWidth || b.width), l:b.left + .15 * em, r:b.right - .15 * em, t:b.top + .1 * em, h:b.height, w, f:frame(r.parentElement), move:0, push:0 }; });
+      const mid = (b.left + b.right) / 2, half = (width(rt.textContent) / 2 + .1) * em * k;   // the letters themselves, with a little air
+      return { em, k, l:mid - half, r:mid + half, t:b.top + .1 * em, h:b.height, w, f:frame(r.parentElement), move:0, push:0 }; });
     // 3. pinyin that would leave its box slides back in; pinyin that touches its neighbour moves over with its word
     at.forEach((a, i) => { if (!a) return; const inside = a.w.left > a.f.l - 2 && a.w.right < a.f.r + 2; if (!inside) return;
       if (a.l < a.f.l + 1) a.move = Math.min(a.f.l + 1 - a.l, 1.6 * a.em); else if (a.r > a.f.r - 1) a.move = -Math.min(a.r - a.f.r + 1, 1.6 * a.em);
