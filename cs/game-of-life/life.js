@@ -15,7 +15,7 @@
   const key = (x, y) => `${x},${y}`;
   const point = cell => cell.split(',').map(Number);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const palette = { grid: '#24443e', live: '#84edb8', born: '#e4fbb3', frame: '#ffe7ac', faint: '#7b9f89' };
+  const palette = { live: '#84edb8', born: '#e4fbb3', frame: '#ffe7ac', faint: '#7b9f89' };
 
   function write(element, text) {
     const value = text ? L(text) : '';
@@ -130,6 +130,7 @@
   };
 
   const boardText = {
+    gunTitle: say('Watch the glider gun', '观察滑翔机发射器'), ownTitle: say('Your own pattern', '你自己的图案'),
     play: say('Play', '播放'), pause: say('Pause', '暂停'), burst: say('Step ×4', '连走四代'),
     gunCaption: say('Look below the launcher. Five lit squares form a glider that follows the dashed path.', '留意发射器下方。五个亮格拼成一架滑翔机，沿虚线斜着飞。'),
     patternCaption: say('The dashed frame marks the starting pattern. Watch which squares light up.', '虚线框标出起始图案。留意哪些格子亮了。'),
@@ -153,6 +154,12 @@
     view: say('Use Step to watch the pattern change.', '点「走一代」，看看图案怎么变。')
   };
 
+  // Colour shows how long a square has been lit: pale yellow when new, then mint, teal and blue.
+  const ageColors = ['#f9ffc4', '#d3fbae', '#9df5b4', '#74ebbd', '#4fdcc6', '#40c2d3', '#4aa3dd', '#6b8fe0'];
+  const ageLimits = [1, 2, 4, 8, 16, 32, 64];
+  const ageBand = age => { let band = 0; while (band < ageLimits.length && age >= ageLimits[band]) band++; return band; };
+  const trailLength = 9;
+
   function setupGarden() {
     const canvas = $('garden');
     const surface = canvasSurface(canvas);
@@ -162,7 +169,9 @@
     const stepButton = $('board-step');
     const playButton = $('board-play');
     let selected = 'gun', mode = 'view', message = null, story = patterns.gun.story;
-    let showingShift = false, inView = false;
+    let showingShift = false, inView = false, hover = null;
+    let ages = new Map(), trail = new Map();
+    const sprites = new Map();
     let live = new Set(), old = new Set(), seed = new Set();
     let generation = 0, rate = 8, playing = false, custom = false;
     let center = [0, 0], cursor = [0, 0], zoom = 0, pointer = null;
@@ -224,7 +233,7 @@
       custom = false;
       restart();
       if (preview) {
-        for (let i = 0; i < 92; i++) live = nextGeneration(live);
+        for (let i = 0; i < 92; i++) replaceBoard(nextGeneration(live));
         old = live;
         generation = 92;
         playing = !reduceMotion.matches;
@@ -237,6 +246,7 @@
       showingShift = false;
       live = new Set(seed);
       old = live;
+      ages = new Map(); trail = new Map();
       generation = 0;
       seedBounds = bounds(seed);
       if (selected === 'gun' && !custom) fitGun();
@@ -250,7 +260,9 @@
 
     function update() {
       write($('board-story'), story);
-      write($('board-note'), message);
+      write($('board-note'), message || boardText[mode]);
+      write($('board-title'), custom ? boardText.ownTitle : selected === 'gun' ? boardText.gunTitle : patterns[selected].name);
+      playButton.dataset.icon = playing ? 'pause' : 'play';
       write(playButton, playing ? boardText.pause : reduceMotion.matches ? boardText.burst : boardText.play);
       const gun = selected === 'gun' && !custom;
       $('gun-legend').hidden = !gun;
@@ -267,66 +279,111 @@
       $('board-population').textContent = live.size;
     }
 
+    // One glowing square per colour, drawn once and then stamped.
+    function sprite(band, size) {
+      const id = `${band}|${size.toFixed(2)}`;
+      let stamp = sprites.get(id);
+      if (stamp) return stamp;
+      if (sprites.size > 60) sprites.clear();
+      const scale = Math.min(window.devicePixelRatio || 1, 2), pad = Math.ceil(size * .7);
+      const inset = Math.max(.5, size * .07), side = size - inset * 2, round = Math.min(9, size * .26);
+      const image = document.createElement('canvas');
+      image.width = image.height = Math.ceil((size + pad * 2) * scale);
+      const paint = image.getContext('2d');
+      paint.setTransform(scale, 0, 0, scale, 0, 0);
+      paint.beginPath();
+      paint.roundRect(pad + inset, pad + inset, side, side, round);
+      paint.fillStyle = ageColors[band];
+      paint.shadowColor = ageColors[band];
+      paint.shadowBlur = size * (band < 2 ? .75 : .45) * scale;
+      paint.fill();
+      paint.shadowBlur = 0;
+      if (size > 9) {
+        const shine = paint.createLinearGradient(0, pad, 0, pad + size);
+        shine.addColorStop(0, '#ffffff70'); shine.addColorStop(.45, '#ffffff00'); shine.addColorStop(1, '#06201f38');
+        paint.fillStyle = shine;
+        paint.fill();
+      }
+      stamp = { image, pad, full:image.width / scale };
+      sprites.set(id, stamp);
+      return stamp;
+    }
+
+    function gridLines(w, h, size, x, y, every, color) {
+      const gap = size * every;
+      if (gap < 7) return;
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      for (let line = ((x % gap) + gap) % gap; line < w; line += gap) { ctx.moveTo(line, 0); ctx.lineTo(line, h); }
+      for (let line = ((y % gap) + gap) % gap; line < h; line += gap) { ctx.moveTo(0, line); ctx.lineTo(w, line); }
+      ctx.stroke();
+    }
+
     function draw(time) {
       const { w, h } = surface;
       const { size, x, y } = view();
       ctx.clearRect(0, 0, w, h);
-      const glow = ctx.createRadialGradient(w / 2, h * .48, 0, w / 2, h * .48, Math.max(w, h) * .62);
-      glow.addColorStop(0, '#163d38');
-      glow.addColorStop(.55, '#0f2b2a');
-      glow.addColorStop(1, '#081b20');
+      const glow = ctx.createRadialGradient(w * .46, h * .4, 0, w * .46, h * .4, Math.max(w, h) * .72);
+      glow.addColorStop(0, '#17453f');
+      glow.addColorStop(.5, '#0d2a2c');
+      glow.addColorStop(1, '#06141b');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = palette.grid;
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let line = ((x % size) + size) % size; line < w; line += size) {
-        ctx.moveTo(line, 0); ctx.lineTo(line, h);
-      }
-      for (let line = ((y % size) + size) % size; line < h; line += size) {
-        ctx.moveTo(0, line); ctx.lineTo(w, line);
-      }
-      ctx.stroke();
+      gridLines(w, h, size, x, y, 1, '#9fe8cc14');
+      gridLines(w, h, size, x, y, 5, '#9fe8cc1f');
 
       const gun = selected === 'gun' && !custom;
       if (gun) {
-        ctx.strokeStyle = '#96d1b49c';
-        ctx.setLineDash([4, 6]);
+        ctx.strokeStyle = '#ffe7ac7a';
+        ctx.setLineDash([2, 7]);
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(x + size * 7, y + size * 7);
         ctx.lineTo(x + size * 37, y + size * 37);
         ctx.stroke();
         ctx.setLineDash([]);
+        ctx.lineCap = 'butt';
+        ctx.lineWidth = 1;
       }
 
-      const tween = reduceMotion.matches || !changedAt ? 1 : clamp((time - changedAt) / Math.min(165, 850 / rate), 0, 1);
-      const inset = Math.max(.6, Math.min(2.2, size * .1));
-      if (tween < 1) {
-        ctx.fillStyle = '#83ecc2';
-        ctx.globalAlpha = .26 * (1 - tween) ** 2;
-        for (const cell of old) {
-          if (live.has(cell)) continue;
-          const [cx, cy] = point(cell);
-          ctx.fillRect(x + cx * size + inset, y + cy * size + inset, size - 2 * inset, size - 2 * inset);
-        }
-        ctx.globalAlpha = 1;
+      const tween = reduceMotion.matches || !changedAt ? 1 : clamp((time - changedAt) / Math.min(190, 850 / rate), 0, 1);
+      const ease = 1 - (1 - tween) ** 3;
+      const seen = (px, py) => px + size > 0 && py + size > 0 && px < w && py < h;
+      // squares that went dark leave a fading trail
+      ctx.fillStyle = '#4fd3b4';
+      for (const [cell, since] of trail) {
+        const [cx, cy] = point(cell);
+        const px = x + cx * size, py = y + cy * size;
+        if (!seen(px, py)) continue;
+        const left = clamp(1 - (since - 1 + ease) / trailLength, 0, 1);
+        const edge = size * (.12 + .2 * (1 - left));
+        ctx.globalAlpha = .05 + .27 * left * left + (since === 1 ? .22 * (1 - ease) : 0);
+        ctx.beginPath();
+        ctx.roundRect(px + edge, py + edge, size - edge * 2, size - edge * 2, size * .22);
+        ctx.fill();
       }
+      ctx.globalAlpha = 1;
+      const crowded = live.size > 4000;
       for (const cell of live) {
         const [cx, cy] = point(cell);
         const px = x + cx * size, py = y + cy * size;
-        if (px + size < 0 || py + size < 0 || px > w || py > h) continue;
-        const born = !old.has(cell);
-        const grow = born ? (1 - tween) ** 2 * size * .2 : 0;
-        const edge = inset + grow;
-        const launched = gun && cy > 5;
-        if (launched) {
-          ctx.fillStyle = '#86ffc332';
-          ctx.fillRect(px - 1, py - 1, size + 2, size + 2);
-        }
-        ctx.fillStyle = born || launched ? palette.born : palette.live;
+        if (!seen(px, py)) continue;
+        const band = ageBand(ages.get(cell) || 0);
+        if (crowded) { ctx.fillStyle = ageColors[band]; ctx.fillRect(px + .5, py + .5, size - 1, size - 1); continue; }
+        const stamp = sprite(band, size);
+        const grown = old.has(cell) ? 1 : .35 + .65 * ease;
+        const full = stamp.full * grown, shift = (size - full) / 2;
+        ctx.drawImage(stamp.image, px + shift, py + shift, full, full);
+      }
+      if (hover && !pointer && (mode === 'draw' || mode === 'erase')) {
+        const erase = mode === 'erase' || live.has(key(...hover));
+        ctx.fillStyle = erase ? '#ffb5a566' : '#f9ffc455';
+        ctx.strokeStyle = erase ? '#ffb5a5' : '#f9ffc4';
         ctx.beginPath();
-        ctx.roundRect(px + edge, py + edge, size - edge * 2, size - edge * 2, Math.min(6, size * .19));
-        ctx.fill();
+        ctx.roundRect(x + hover[0] * size + 1.5, y + hover[1] * size + 1.5, size - 3, size - 3, size * .24);
+        ctx.fill(); ctx.stroke();
       }
       if (seedBounds && !gun) {
         const { left, right, top, bottom } = seedBounds;
@@ -349,6 +406,15 @@
       return tween < 1;
     }
 
+    // Keep each square's age, and remember for a while where a square went dark.
+    function replaceBoard(next) {
+      const nextAges = new Map(), nextTrail = new Map();
+      for (const cell of next) nextAges.set(cell, live.has(cell) ? (ages.get(cell) || 0) + 1 : 0);
+      for (const [cell, since] of trail) if (since < trailLength && !next.has(cell)) nextTrail.set(cell, since + 1);
+      for (const cell of live) if (!next.has(cell)) nextTrail.set(cell, 1);
+      old = live; live = next; ages = nextAges; trail = nextTrail;
+    }
+
     function advance(time) {
       const next = nextGeneration(live);
       if (!live.size) {
@@ -363,8 +429,7 @@
         update();
         return;
       }
-      old = live;
-      live = next;
+      replaceBoard(next);
       generation++;
       showingShift = false;
       changedAt = time;
@@ -398,6 +463,7 @@
     function mark(x, y, fill) {
       if (fill && live.size < maxPopulation) live.add(key(x, y));
       if (!fill) live.delete(key(x, y));
+      ages.delete(key(x, y));
     }
 
     function startDrawing() {
@@ -406,6 +472,7 @@
       custom = true;
       generation = 0;
       old = live;
+      trail = new Map();
       changedAt = 0;
       message = boardText.edited;
       story = patterns.empty.story;
@@ -438,6 +505,10 @@
       saveDrawing();
     });
     canvas.addEventListener('pointermove', event => {
+      if (!pointer && event.pointerType === 'mouse' && (mode === 'draw' || mode === 'erase')) {
+        const cell = eventCell(event);
+        if (!hover || hover[0] !== cell[0] || hover[1] !== cell[1]) { hover = cell; request(); }
+      }
       if (pointer?.id !== event.pointerId) return;
       if (mode === 'pan') {
         const size = cellSize();
@@ -495,21 +566,59 @@
     });
     canvas.addEventListener('focus', () => { announceCursor(); request(); });
     canvas.addEventListener('blur', request);
+    canvas.addEventListener('pointerleave', () => { if (hover) { hover = null; request(); } });
 
-    function makeThumbnail(cells) {
+    // Small moving pictures. Each one is a short loop worked out in advance with the same rules.
+    const films = [];
+    function makeThumbnail(id, cells) {
       const icon = document.createElement('i');
       icon.setAttribute('aria-hidden', 'true');
-      const width = Math.max(0, ...cells.map(([x]) => x)) + 1;
-      const height = Math.max(0, ...cells.map(([, y]) => y)) + 1;
-      const size = Math.min(6, 50 / width, 21 / height);
-      icon.style.setProperty('--thumb-cell', `${size * .86}px`);
-      for (const [x, y] of cells) {
-        const cell = document.createElement('span');
-        cell.style.left = `${(58 - width * size) / 2 + x * size}px`;
-        cell.style.top = `${(27 - height * size) / 2 + y * size}px`;
-        icon.append(cell);
+      const film = document.createElement('canvas');
+      icon.append(film);
+      const across = Math.max(0, ...cells.map(([x]) => x)) + 1, down = Math.max(0, ...cells.map(([, y]) => y)) + 1;
+      const loop = { glider:[15, 9, 60], block:[8, 5, 1], blinker:[9, 5, 2], pulsar:[23, 15, 3], spaceship:[17, 9, 34], gun:[38, 22, 30], empty:[9, 5, 1] }[id];
+      const [columns, rows, length] = loop;
+      const left = Math.floor((columns - across) / 2), top = id === 'gun' ? 6 : Math.floor((rows - down) / 2);
+      const wraps = id === 'glider' || id === 'spaceship';
+      let board = new Set(cells.map(([x, y]) => key(x + left, y + top)));
+      const frames = [];
+      for (let i = 0; i < length; i++) {
+        frames.push(board);
+        if (!wraps) { board = nextGeneration(board); continue; }
+        // a board whose edges are joined, so that the traveller comes back
+        const copies = new Set();
+        for (const cell of board) {
+          const [x, y] = point(cell);
+          for (const dx of [-columns, 0, columns]) for (const dy of [-rows, 0, rows]) copies.add(key(x + dx, y + dy));
+        }
+        board = new Set([...nextGeneration(copies)].filter(cell => { const [x, y] = point(cell); return x >= 0 && y >= 0 && x < columns && y < rows; }));
       }
+      films.push({ film, frames, columns, rows });
       return icon;
+    }
+
+    let filmStep = 0, filmTimer = 0;
+    function drawFilms() {
+      const scale = Math.min(window.devicePixelRatio || 1, 2);
+      for (const { film, frames, columns, rows } of films) {
+        const w = film.clientWidth, h = film.clientHeight;
+        if (!w || !h) continue;
+        if (film.width !== Math.round(w * scale)) { film.width = Math.round(w * scale); film.height = Math.round(h * scale); }
+        const paint = film.getContext('2d'), size = Math.min(w / columns, h / rows);
+        const now = frames[filmStep % frames.length], before = frames[(filmStep + frames.length - 1) % frames.length];
+        paint.setTransform(scale, 0, 0, scale, 0, 0);
+        paint.clearRect(0, 0, w, h);
+        const x = (w - size * columns) / 2, y = (h - size * rows) / 2, edge = size * .07;
+        const square = cell => { const [cx, cy] = point(cell); paint.beginPath(); paint.roundRect(x + cx * size + edge, y + cy * size + edge, size - edge * 2, size - edge * 2, size * .24); paint.fill(); };
+        paint.fillStyle = '#4fd3b440';
+        for (const cell of before) if (!now.has(cell)) square(cell);
+        for (const cell of now) { paint.fillStyle = frames.length > 1 && !before.has(cell) ? ageColors[0] : ageColors[3]; square(cell); }
+      }
+    }
+    function runFilms(on) {
+      clearInterval(filmTimer);
+      drawFilms();
+      if (on && !reduceMotion.matches) filmTimer = setInterval(() => { if (!document.hidden) { filmStep++; drawFilms(); } }, 260);
     }
 
     for (const [id, pattern] of Object.entries(patterns)) {
@@ -520,7 +629,7 @@
       const label = document.createElement('span');
       label.dataset.zh = pattern.name.zh;
       label.textContent = pattern.name.en;
-      button.append(makeThumbnail(pattern.cells), label);
+      button.append(makeThumbnail(id, pattern.cells), label);
       button.onclick = () => {
         mode = id === 'empty' ? 'draw' : 'view';
         select(id);
@@ -530,8 +639,10 @@
       patternButtons.push(button);
     }
     Lab.translate($('pattern-library'));
+    new ResizeObserver(drawFilms).observe($('pattern-library'));
+    watchStage($('pattern-library'), runFilms);
     modeButtons.forEach(button => {
-      button.onclick = () => { mode = button.dataset.boardMode; message = boardText[mode]; update(); };
+      button.onclick = () => { mode = button.dataset.boardMode; message = boardText[mode]; hover = null; update(); request(); };
     });
     stepButton.onclick = () => { playing = false; advance(performance.now()); update(); request(); };
     playButton.onclick = () => {
