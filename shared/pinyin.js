@@ -478,9 +478,9 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
       else f = c.position === 'fixed' ? page : frame(e.parentElement);
       if (c.display === 'table-cell'){ const b = e.getBoundingClientRect(); f = { ...f, l:Math.max(f.l, b.left), r:Math.min(f.r, b.right) }; }   // stay out of the next column
       frames.set(e, f); return f; };
-    const at = all.map(r => { const rt = r.lastChild, b = rt.getBoundingClientRect(); if (!b.width) return null;
+    const tops = new Set(), at = all.map(r => { const rt = r.lastChild, b = rt.getBoundingClientRect(); if (!b.width) return null;
       const em = num(css(rt).fontSize), w = r.getBoundingClientRect(), k = b.width / (rt.offsetWidth || b.width);
-      if (b.width > w.width + 2 * (num(r.style.getPropertyValue('--lpy-o')) || 1.5) * em * k + 6) return null;   // text in columns: at the top of a column the browser gives a box that spans both
+      if (b.width > w.width + 2 * (num(r.style.getPropertyValue('--lpy-o')) || 1.5) * em * k + 6){ tops.add(boxOf.get(r)); return null; }   // text in columns: at the top of a column the pinyin is pushed down, and the browser gives a box that spans both
       return { em, k:b.width / (rt.offsetWidth || b.width), l:b.left + .15 * em, r:b.right - .15 * em, t:b.top + .1 * em, h:b.height, w, f:frame(r.parentElement), move:0, push:0 }; });
     // 3. pinyin that would leave its box slides back in; pinyin that touches its neighbour moves over with its word
     at.forEach((a, i) => { if (!a) return; const inside = a.w.left > a.f.l - 2 && a.w.right < a.f.r + 2; if (!inside) return;
@@ -517,6 +517,7 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
     // 5. write
     at.forEach((a, i) => { if (!a) return; const r = all[i]; if (a.move) r.style.setProperty('--lpy-m', ((num(r.style.getPropertyValue('--lpy-m')) || 0) + a.move / a.k / a.em).toFixed(2)); if (a.push) r.style.marginInlineStart = (num(css(r).marginInlineStart) || 0) + a.push / a.k + 'px'; });
     own.forEach(([e, px]) => nudge(e, 'marginInlineStart', px));
+    tops.forEach(e => { nudge(e, 'paddingTop', (num(css(e).paddingTop) || 0) + .4 * num(css(e).fontSize)); undo.get(e).breakInside = e.style.breakInside; e.style.breakInside = 'avoid'; });
     const done = new Set();
     lift.forEach(([e, need, base]) => { if (done.has(e)) return; done.add(e);
       if (base === 'pad'){ const c = css(e), p = num(c.paddingTop) || 0, m = num(c.marginTop) || 0; nudge(e, 'paddingTop', p + need); nudge(e, 'marginTop', m - need); }
