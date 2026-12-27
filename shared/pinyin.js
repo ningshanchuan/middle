@@ -384,7 +384,7 @@
   // --lpy-o: how far the pinyin reaches past each side of the word; --lpy-m: how far it slides along (both in its own em), set by fit().
   css.textContent = `ruby.lpy{display:inline;position:relative;white-space:nowrap;line-height:inherit;margin-inline:0!important}
 ruby.lpy.off rt{visibility:hidden}
-ruby.lpy rt{display:block;transform:scaleX(var(--lpy-q,1));position:absolute;inset-block-end:calc(50% + .56em/var(--lpy-s,.64) - var(--lpy-d,0em));inset-inline:calc((var(--lpy-m,0) - var(--lpy-o,1.5))*1em) calc((0 - var(--lpy-m,0) - var(--lpy-o,1.5))*1em);margin:0;text-align:center;text-indent:0;white-space:nowrap;pointer-events:none;font-size:calc(var(--lpy-k,1)*max(min(10.5px,.95em),min(12px,.8em),min(.74em,.42em + 5.1px)))!important;font-weight:700;line-height:1;color:color-mix(in srgb,currentColor 75%,var(--brand,#0f9d8a));letter-spacing:var(--lpy-g,0);text-transform:none;font-family:Nunito,system-ui,sans-serif;user-select:none}
+ruby.lpy rt{display:block;transform:scaleX(var(--lpy-q,1));position:absolute;inset-block-end:calc(50% + .56em/var(--lpy-s,.64) - var(--lpy-d,0em));inset-inline:calc((var(--lpy-m,0) - var(--lpy-o,1.5))*1em) calc((0 - var(--lpy-m,0) - var(--lpy-o,1.5))*1em);margin:0;text-align:center;text-indent:0;white-space:nowrap;pointer-events:none;font-size:calc(var(--lpy-k,1)*max(min(10.5px,.95em),min(12px,.8em),min(.74em,.42em + 5.1px)))!important;font-weight:700;line-height:1;color:color-mix(in srgb,currentColor 75%,var(--brand,#0f9d8a));letter-spacing:0;text-transform:none;font-family:Nunito,system-ui,sans-serif;user-select:none}
 ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
 :is(p,li,dd,blockquote,.explain,.qtext):has(ruby.lpy){line-height:2.1} [data-lpy-lines]:has(ruby.lpy){line-height:2.1!important}   /* every line of a text gets the same room for pinyin; a one-line label keeps its height, so it stays level with the number beside it */
 :is(h1,h2,h3)[data-lpy-lines]:has(ruby.lpy){line-height:1.75!important}
@@ -407,10 +407,9 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
   // Size of the pinyin next to its word. It depends only on the size of the characters, so all words in a line match: about 74% in running text (12px or more where that fits), nearer 50% above large titles.
   // Labels in buttons and on pictures ("low") have less room, so theirs is 72%. Keep in step with the two font-size rules above.
   const share = (size, low) => Math.max(Math.min(10.5, .95 * size), low ? Math.min(.72 * size, 18) : Math.max(Math.min(12, .8 * size), Math.min(.74 * size, .42 * size + 5.1))) / size;
-  function fit(r, size, before, low, tightness = 0){   // before: the pinyin word just before this one
-    const w = width(r.lastChild.textContent), len = chars(r.firstChild.nodeValue) * (1 + tightness), me = { r, w, len, low, full:share(size, low), b:1 };
-    // headings: pinyin made of thin letters (体积 tǐjī) covers little of its word and looks too small beside the others, so it gets up to a third larger and slightly wider
-    if (size >= 23 && !low){ me.b = Math.max(1, Math.min(1.3, .5 * len / (w * me.full))); if (me.b > 1) r.style.setProperty('--lpy-g', (.1 * (me.b - 1)).toFixed(3) + 'em'), r.style.setProperty('--lpy-d', (.24 * (1 - 1 / me.b)).toFixed(3) + 'em'); }
+  function fit(r, size, before, low, tightness = 0, b = 1){   // before: the pinyin word just before this one
+    const w = width(r.lastChild.textContent), len = chars(r.firstChild.nodeValue) * (1 + tightness), me = { r, w, len, low, full:share(size, low), b };
+    if (b > 1) r.style.setProperty('--lpy-d', (.24 * (1 - 1 / b)).toFixed(3) + 'em');   // the larger letters stand on the same line as the others
     const set = (x, k) => { x.s = x.full * k * x.b; x.k = k; if (k * x.b !== 1) x.r.style.setProperty('--lpy-k', (k * x.b).toFixed(3)); else x.r.style.removeProperty('--lpy-k'); x.side = (x.w * x.s - x.len) / 2; x.r.style.setProperty('--lpy-s', x.s.toFixed(3)); x.r.style.setProperty('--lpy-o', (Math.max(0, x.side) / x.s + .2).toFixed(2)); };
     set(me, 1);
     // headings: long pinyin gets slightly smaller to stay near its word, and all words of one heading get the same size
@@ -423,16 +422,20 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
   }
   // A phrase of several words (加百列号角 Jiābǎiliè hàojiǎo): where there is room, each word's pinyin stands over its own characters.
   // One run of vowels is one syllable, so one character; if that does not add up, or a word is too long for its characters, the phrase stays whole.
+  // Titles: a word whose syllables all have room (体积 tǐjī, 加百列 Jiābǎiliè) would look small above its wide characters, so each syllable
+  // stands over its own character and the word is enlarged, up to a third, until it nearly fills them. Gives [characters, pinyin, enlargement].
+  const bare = p => [...p].map(c => c.normalize('NFD')[0]).join('');
   function parts(w, py, size, low, tightness){
-    const whole = [[w, py]]; let ps = py.split(' ');
-    // titles: pinyin of thin letters (体积 tǐjī) covers less than half of its word; each syllable then stands over its own character
-    if (ps.length < 2 && size >= 23 && !low && w.length > 1 && width(py) * share(size, low) < .45 * w.length){
-      const plain = [...py].map(c => c.normalize('NFD')[0]).join(''); ps = [...plain.matchAll(/[^aeiou]*[aeiou]+(?:ng?(?![aeiou])|r(?![aeiou]))?/gi)].map(m => py.substr(m.index, m[0].length)); if (ps.join('') !== py) return whole; }
-    if (ps.length < 2) return whole;
-    const cs = [...w], out = []; let at = 0;
-    for (const p of ps){ const n = (p.normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[aeiou]+/gi) || []).length, t = cs.slice(at, at + n).join('');
-      if (!n || width(p) * share(size, low) > n * (1 + tightness) + .1) return whole; out.push([t, p]); at += n; }
-    return at === cs.length && cs.every(c => CJK.test(c)) ? out : whole;
+    const room = 1 + tightness, s = share(size, low) / room, cs = [...w]; let words = [[w, py]];
+    const ps = py.split(' ');
+    if (ps.length > 1 && cs.every(c => CJK.test(c))){ let at = 0; const out = [];
+      for (const p of ps){ const n = (bare(p).match(/[aeiou]+/gi) || []).length; if (!n || width(p) * s > n + .1){ at = -1; break; } out.push([cs.slice(at, at + n).join(''), p]); at += n; }
+      if (at === cs.length) words = out; }
+    if (size < 23 || low) return words;
+    return words.flatMap(([t, p]) => { const c = [...t]; let sy = [p];
+      if (c.length > 1){ sy = [...bare(p).matchAll(/[^aeiou]*[aeiou]+(?:ng?(?![aeiou])|r(?![aeiou]))?/gi)].map(m => p.substr(m.index, m[0].length));
+        if (sy.length !== c.length || sy.join('') !== p || !c.every(x => CJK.test(x))) return [[t, p]]; sy = sy.map(x => x.replace(/^['’]/, '')); }
+      const most = Math.max(...sy.map(width)) * s; return most > .84 ? [[t, p]] : sy.map((x, i) => [c.length > 1 ? c[i] : t, x, Math.max(1, Math.min(1.3, .82 / most))]); });
   }
   function annotateText(node, seen, before){
     const text = node.nodeValue; if (!text || !CJK.test(text)) return;
@@ -450,10 +453,10 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
       if (!py || seen.has(w)) continue;   // '' = a longer word that must stay plain (e.g. 工作坊 contains 作坊 but reads zuò)
       seen.add(w); frag = frag || document.createDocumentFragment();
       if (at > last) frag.appendChild(document.createTextNode(text.slice(last, at)));
-      for (const [t, p] of parts(w, py, size, small, tightness)){
+      for (const [t, p, b] of parts(w, py, size, small, tightness)){
         const r = document.createElement('ruby'); r.className = small ? 'lpy low' : 'lpy'; r.appendChild(document.createTextNode(t));
         const rt = document.createElement('rt'); rt.textContent = p; r.appendChild(rt); frag.appendChild(r);
-        before = fit(r, size, before, small, tightness); }
+        before = fit(r, size, before, small, tightness, b); }
       last = i;
     }
     if (!frag) return before;
