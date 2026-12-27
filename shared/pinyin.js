@@ -409,8 +409,8 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
   const share = (size, low) => Math.max(Math.min(10.5, .95 * size), low ? Math.min(.72 * size, 18) : Math.max(Math.min(12, .8 * size), Math.min(.74 * size, .42 * size + 5.1))) / size;
   function fit(r, size, before, low, tightness = 0){   // before: the pinyin word just before this one
     const w = width(r.lastChild.textContent), len = chars(r.firstChild.nodeValue) * (1 + tightness), me = { r, w, len, low, full:share(size, low), b:1 };
-    // headings: pinyin made of thin letters (体积 tǐjī) covers little of its word and looks too small beside the others, so it gets up to a fifth larger and slightly wider
-    if (size >= 23 && !low){ me.b = Math.max(1, Math.min(1.2, .5 * len / (w * me.full))); if (me.b > 1) r.style.setProperty('--lpy-g', (.32 * (me.b - 1)).toFixed(3) + 'em'), r.style.setProperty('--lpy-d', (.24 * (1 - 1 / me.b)).toFixed(3) + 'em'); }
+    // headings: pinyin made of thin letters (体积 tǐjī) covers little of its word and looks too small beside the others, so it gets up to a third larger and slightly wider
+    if (size >= 23 && !low){ me.b = Math.max(1, Math.min(1.3, .5 * len / (w * me.full))); if (me.b > 1) r.style.setProperty('--lpy-g', (.1 * (me.b - 1)).toFixed(3) + 'em'), r.style.setProperty('--lpy-d', (.24 * (1 - 1 / me.b)).toFixed(3) + 'em'); }
     const set = (x, k) => { x.s = x.full * k * x.b; x.k = k; if (k * x.b !== 1) x.r.style.setProperty('--lpy-k', (k * x.b).toFixed(3)); else x.r.style.removeProperty('--lpy-k'); x.side = (x.w * x.s - x.len) / 2; x.r.style.setProperty('--lpy-s', x.s.toFixed(3)); x.r.style.setProperty('--lpy-o', (Math.max(0, x.side) / x.s + .2).toFixed(2)); };
     set(me, 1);
     // headings: long pinyin gets slightly smaller to stay near its word, and all words of one heading get the same size
@@ -424,7 +424,11 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
   // A phrase of several words (加百列号角 Jiābǎiliè hàojiǎo): where there is room, each word's pinyin stands over its own characters.
   // One run of vowels is one syllable, so one character; if that does not add up, or a word is too long for its characters, the phrase stays whole.
   function parts(w, py, size, low, tightness){
-    const ps = py.split(' '), whole = [[w, py]]; if (ps.length < 2) return whole;
+    const whole = [[w, py]]; let ps = py.split(' ');
+    // titles: pinyin of thin letters (体积 tǐjī) covers less than half of its word; each syllable then stands over its own character
+    if (ps.length < 2 && size >= 23 && !low && w.length > 1 && width(py) * share(size, low) < .45 * w.length){
+      const plain = [...py].map(c => c.normalize('NFD')[0]).join(''); ps = [...plain.matchAll(/[^aeiou]*[aeiou]+(?:ng?(?![aeiou])|r(?![aeiou]))?/gi)].map(m => py.substr(m.index, m[0].length)); if (ps.join('') !== py) return whole; }
+    if (ps.length < 2) return whole;
     const cs = [...w], out = []; let at = 0;
     for (const p of ps){ const n = (p.normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[aeiou]+/gi) || []).length, t = cs.slice(at, at + n).join('');
       if (!n || width(p) * share(size, low) > n * (1 + tightness) + .1) return whole; out.push([t, p]); at += n; }
