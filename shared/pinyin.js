@@ -479,7 +479,7 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
       const em = num(css(rt).fontSize), w = r.getBoundingClientRect(), k = w.width / (r.offsetWidth || w.width), size = num(css(r).fontSize) * k;
       if (b.width > w.width + 2 * (num(r.style.getPropertyValue('--lpy-o')) || 1.5) * em * k + 6){ tops.add(boxOf.get(r)); return null; }   // text in columns: at the top of a column the pinyin is pushed down, and the browser gives a box that spans both
       return { r, em, k, size, w, f:frame(r.parentElement), c:(w.left + w.right) / 2, half:seenWidth(rt) / 2 + .15 * em * k, t:b.top + .1 * em, h:b.height, box:boxOf.get(r) }; });
-    at.forEach(a => { if (a) a.inside = a.w.left > a.f.l - 2 && a.w.right < a.f.r + 2; });
+    at.forEach(a => { if (a) a.inside = a.w.left > a.f.l - 9 && a.w.right < a.f.r + 9; });   // also where the text itself touches the frame
     // 3. The characters never move for the pinyin. Pinyin words that would touch slide apart, each as little as possible;
     //    if that takes them too far from their words, the pinyin of that line gets a little narrower; as a last resort one word goes without.
     const lines = []; let line = null;
