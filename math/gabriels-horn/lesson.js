@@ -23,10 +23,10 @@
   // ---------- Pictures and animations ----------
   // A picture is redrawn when its size or language changes. It plays only while it can be seen.
   const pictures = [];
-  function picture(id, draw) {
+  function picture(id, draw, sharp = 1) {
     const canvas = $(id), g = canvas.getContext('2d');
     const item = { canvas, visible: false, draw() {
-      const w = canvas.clientWidth, h = canvas.clientHeight, dense = Math.min(2, devicePixelRatio || 1);
+      const w = canvas.clientWidth, h = canvas.clientHeight, dense = Math.max(sharp, Math.min(2, devicePixelRatio || 1));
       if (!w || !h) return;
       const wide = Math.round(w * dense), high = Math.round(h * dense);
       if (canvas.width !== wide || canvas.height !== high) { canvas.width = wide; canvas.height = high; }
@@ -92,6 +92,83 @@
     g.beginPath(); g.ellipse(x, y, r * TILT, r, 0, 0, TAU); g.stroke();
   }
 
+  // ---------- The horn in 3D ----------
+  // turned: { yaw, pitch }; the point x = center on the axis is in the middle of the picture; far: how far away the viewer stands
+  function camera(w, h, { yaw, pitch }, { unit, center, far, left = w / 2, top = h / 2 }) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const project = (x, y, z) => {
+      const a = x - center, across = a * cy + z * sy, away = -a * sy + z * cy;
+      const up = y * cp - away * sp, near = y * sp + away * cp, k = unit * far / (far - near);
+      return [left + across * k, top - up * k, near];
+    };
+    return { project };
+  }
+  function trace(g, project, points, color, width) {
+    g.strokeStyle = color; g.lineWidth = width; g.lineJoin = g.lineCap = 'round';
+    g.beginPath(); points.forEach((p, i) => { const [sx, sy] = project(...p); if (i) g.lineTo(sx, sy); else g.moveTo(sx, sy); }); g.stroke();
+  }
+  // The wall as a net of small triangles with smooth shading. Every pixel keeps the nearest point (depth), so nothing has to be sorted.
+  // along: the places on the axis, angle: how far the curve has been turned
+  const sheet = make('canvas'), ink = sheet.getContext('2d', { willReadFrequently: true });
+  function wall(g, { project }, along, angle, around) {
+    const parts = Math.ceil(around * angle / TAU), rows = parts + 1, n = along.length; if (!parts) return;
+    const dense = g.getTransform().a, wide = g.canvas.width, high = g.canvas.height, X = [], Y = [], Z = [], front = [], back = [];
+    const light = [-.45, .75, .5];
+    let x0 = wide, x1 = 0, y0 = high, y1 = 0;
+    for (let j = 0; j < rows; j++) {
+      const a = Math.min(angle, j * TAU / around), ca = Math.cos(a), sa = Math.sin(a);
+      for (const x of along) {
+        const r = 1 / x, slope = r * r, [sx, sy, near] = project(x, r * ca, r * sa), px = sx * dense, py = sy * dense;
+        const lit = (slope * light[0] + ca * light[1] + sa * light[2]) / Math.hypot(1, slope);
+        X.push(px); Y.push(py); Z.push(near); front.push(Math.max(0, lit)); back.push(Math.max(0, -lit));
+        x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+      }
+    }
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(wide, Math.ceil(x1) + 1); y1 = Math.min(high, Math.ceil(y1) + 1);
+    const W = x1 - x0, H = y1 - y0; if (W < 1 || H < 1) return;
+    const picture = ink.createImageData(W, H), pixels = new Uint32Array(picture.data.buffer), depth = new Float32Array(W * H).fill(-1e9);
+    const palette = [front, back].map((_, inner) => Uint32Array.from({ length: 256 }, (_, i) => {
+      const shine = i / 255, glow = inner ? .16 + .34 * shine : .3 + .7 * shine, spark = inner ? 0 : 90 * shine ** 8;
+      const [red, green, blue] = [236, 176, 78].map(v => Math.min(255, Math.round(v * glow + spark)));
+      return (255 << 24 | blue << 16 | green << 8 | red) >>> 0;
+    }));
+    const triangle = (i, j, k, lit, colors) => {
+      const ax = X[i] - x0, ay = Y[i] - y0, bx = X[j] - x0, by = Y[j] - y0, cx = X[k] - x0, cy = Y[k] - y0, area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+      if (Math.abs(area) < 1e-6) return;
+      const l = Math.max(0, Math.floor(Math.min(ax, bx, cx))), r = Math.min(W - 1, Math.ceil(Math.max(ax, bx, cx))), t = Math.max(0, Math.floor(Math.min(ay, by, cy))), u = Math.min(H - 1, Math.ceil(Math.max(ay, by, cy)));
+      const pj = (cy - ay) / area, qj = -(cx - ax) / area, pk = -(by - ay) / area, qk = (bx - ax) / area;
+      for (let y = t; y <= u; y++) {
+        let vj = (l + .5 - ax) * pj + (y + .5 - ay) * qj, vk = (l + .5 - ax) * pk + (y + .5 - ay) * qk;
+        for (let x = l, at = y * W + l; x <= r; x++, at++, vj += pj, vk += pk) {
+          if (vj < -1e-4 || vk < -1e-4 || vj + vk > 1.0001) continue;
+          const vi = 1 - vj - vk, z = vi * Z[i] + vj * Z[j] + vk * Z[k]; if (z <= depth[at]) continue;
+          depth[at] = z; pixels[at] = colors[Math.max(0, Math.min(255, (vi * lit[i] + vj * lit[j] + vk * lit[k]) * 255 | 0))];
+        }
+      }
+    };
+    for (let j = 0; j < parts; j++) for (let i = 0; i < n - 1; i++) {
+      const a = j * n + i, b = a + 1, e = a + n, f = e + 1;
+      const seen = (X[f] - X[a]) * (Y[e] - Y[b]) - (X[e] - X[b]) * (Y[f] - Y[a]) > 0, lit = seen ? front : back, colors = palette[seen ? 0 : 1];   // outside or inside
+      triangle(a, b, f, lit, colors); triangle(a, f, e, lit, colors);
+    }
+    if (sheet.width !== W || sheet.height !== H) { sheet.width = W; sheet.height = H; }
+    ink.putImageData(picture, 0, 0);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(sheet, x0, y0); g.restore();
+  }
+  const stops = (to, count) => Array.from({ length: count + 1 }, (_, i) => to ** (i / count));   // closer together near the mouth
+  const curveAt = (along, turn) => along.map(x => [x, Math.cos(turn) / x, Math.sin(turn) / x]);
+  function draggable(canvas, view, render) {
+    let from = null;
+    const turn = (dx, dy) => { view.yaw = clamp(view.yaw + dx, -1.45, 1.45); view.pitch = clamp(view.pitch + dy, -1, 1); render(); };
+    canvas.onpointerdown = event => { from = [event.clientX, event.clientY]; canvas.setPointerCapture(event.pointerId); };
+    canvas.onpointermove = event => { if (!from) return; turn((event.clientX - from[0]) * .008, (event.clientY - from[1]) * .008); from = [event.clientX, event.clientY]; };
+    canvas.onpointerup = canvas.onpointercancel = () => { from = null; };
+    canvas.onkeydown = event => {
+      const way = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] }[event.key];
+      if (way) { event.preventDefault(); turn(...way); }
+    };
+  }
+
   // ---------- 1. A longer and longer horn ----------
   const FARTHEST = 26.643;   // 4.4 × 10²⁶ m, the edge of the observable universe
   const NOTES = [
@@ -108,7 +185,7 @@
     [FARTHEST - .02, pair('Past Proxima Centauri, the nearest star beyond the Sun.', '过了比邻星，它是太阳以外离我们最近的恒星。')],
     [Infinity, pair('The horn reaches the edge of the observable universe. The surface still does not fill one basketball court.', '号角伸到了可观测宇宙的边缘。表面积还是盖不满一个篮球场。')]
   ];
-  const long = { power: .3, wait: 0 };
+  const long = { power: .3, wait: 0, yaw: .52, pitch: .2 };
   const UNITS = [
     [9.46e15, 'light-years', '光年'], [1000, 'km', '千米'], [1, 'm', '米'], [.01, 'cm', '厘米'], [.001, 'mm', '毫米'], [1e-6, 'µm', '微米'], [1e-9, 'nm', '纳米']
   ];
@@ -126,48 +203,44 @@
     const [size, en, zh] = UNITS.find(([size]) => meters >= size * .9999) || UNITS.at(-1);
     return live(`${short(meters / size)} ${en}`, `${short(meters / size)} ${zh}`);
   }
-  let hornCache = null, hornLater = 0;
-  const longView = picture('long-canvas', (g, w, h, dense) => {
-    const unit = Math.min(h * .4, w * .16), left = unit * TILT + 10, middle = h * .47;
-    const across = unit * Math.cos(Math.asin(TILT)), to = 1 + (w - left) / across;
-    const paintBrass = density => { hornCache = { w, h, dense, ...brassHorn({ w, h, left, middle, unit, tilt: TILT, density }) }; };
-    if (!hornCache || hornCache.w !== w || hornCache.h !== h || hornCache.dense !== dense) {   // the whole visible horn is painted once
-      const fine = Math.max(1, Math.min(340 / unit, Math.max(2, dense * 1.4)));
-      clearTimeout(hornLater);
-      if (!hornCache) paintBrass(fine);
-      else { paintBrass(.7); hornLater = setTimeout(() => { paintBrass(fine); longView.draw(); }, 250); }   // quick while the window changes size
-    }
-    g.imageSmoothingQuality = 'high';
-    const length = 10 ** long.power, end = left + (Math.min(length, to + 1) - 1) * across, r = unit / length;
-    g.save();
-    g.beginPath(); g.rect(0, 0, end, h); g.ellipse(end, middle, r * TILT, r, 0, 0, TAU); g.clip();
-    g.drawImage(hornCache.outer, 0, 0, w, h);
-    g.restore();
-    g.drawImage(hornCache.front, 0, 0, w, h);
-    if (length < 2.4) {   // a short horn: look in at the mouth and out at the far end
-      const hole = unit * hornCache.hole;
-      g.save();
-      g.beginPath(); g.ellipse(left, middle, hole * TILT, hole, 0, 0, TAU); g.clip();
-      g.beginPath(); g.ellipse(end, middle, r * TILT, r, 0, 0, TAU); g.strokeStyle = '#ffdf9a'; g.lineWidth = 3; g.stroke(); g.clip();
-      g.clearRect(0, 0, w, h);
-      g.restore();
-    }
+  const longView = picture('long-canvas', (g, w, h) => {
+    const to = clamp(w / h * 3.7, 6, 12.5), length = 10 ** long.power, end = Math.min(length, to), under = -1.22, big = w < 500 ? 13 : 15;
+    // measure the horn and its ruler first, so that they fill the picture from every side
+    const lens = { unit: 1, center: (1 + to) / 2, far: 2 * to, left: 0, top: 0 }, plain = camera(w, h, long, lens).project;
+    const edge = [[1, under, 0], [to, under, 0], ...[1, to].flatMap(x => Array.from({ length: 24 }, (_, i) => [x, Math.cos(i * TAU / 24) / x, Math.sin(i * TAU / 24) / x]))].map(point => plain(...point));
+    const [x0, x1, y0, y1] = [Math.min(...edge.map(q => q[0])), Math.max(...edge.map(q => q[0])), Math.min(...edge.map(q => q[1])), Math.max(...edge.map(q => q[1]))];
+    const room = big + 12, unit = Math.min((w - 24) / (x1 - x0), (h - 12 - room) / (y1 - y0), h / 2.6);
+    const view = camera(w, h, long, { ...lens, unit, left: w / 2 - unit * (x0 + x1) / 2, top: (h + 4 - room) / 2 - unit * (y0 + y1) / 2 }), { project } = view, along = stops(end, 48);
     // a ruler under the horn
-    const base = h - 24;
-    g.strokeStyle = '#7f95ad'; g.fillStyle = '#c9d7e6'; g.lineWidth = 1.5; g.font = '700 14px Nunito, system-ui, sans-serif'; g.textAlign = 'center';
-    g.beginPath(); g.moveTo(left, base); g.lineTo(w, base);
-    for (let x = 1; x <= to; x++) { const sx = left + (x - 1) * across; g.moveTo(sx, base - 5); g.lineTo(sx, base + 5); }
-    g.stroke();
-    const every = across < 34 ? 2 : 1;
-    for (let x = 1; x <= to - .3; x += every) g.fillText(x, left + (x - 1) * across, base + 20);
-    if (length > to) {
-      g.fillStyle = '#ffd98a'; g.textAlign = 'right'; g.font = '800 15px Nunito, system-ui, sans-serif';
-      g.fillText(`${L(live('the horn goes on', '号角还在延伸'))} →`, w - 6, middle - unit * .42);
+    trace(g, project, [[1, under, 0], [to, under, 0]], '#7f95ad', 1.5);
+    g.fillStyle = '#c9d7e6'; g.font = `700 ${big}px Nunito, system-ui, sans-serif`; g.textAlign = 'center';
+    const mouth = project(1, 0, 0), tip = project(to, 0, 0), dx = tip[0] - mouth[0], dy = tip[1] - mouth[1];
+    let last = [-99, -99];
+    for (let x = 1; x <= to; x++) {
+      trace(g, project, [[x, under - .05, 0], [x, under + .05, 0]], '#7f95ad', 1.5);
+      const at = project(x, under - .05, 0), px = at[0], py = at[1] + big * .65 + 3;
+      const t = clamp(((px - mouth[0]) * dx + (py - mouth[1]) * dy) / (dx * dx + dy * dy + 1), 0, 1);
+      const gap = Math.hypot(px - mouth[0] - t * dx, py - mouth[1] - t * dy) - unit / (1 + t * (to - 1));
+      if (gap < big * .6 || Math.hypot(px - last[0], py - last[1]) < big * 1.3) continue;   // no number behind the horn or on top of another
+      last = [px, py]; g.fillText(x, px, at[1] + big + 3);
     }
-  });
-  function renderLong() {
+    wall(g, view, along, TAU, 96);
+    trace(g, project, curveAt(along, 0), '#7fe0ff', 3);
+    if (length > to) {
+      const at = project(to, 0, 0), thin = unit / to, said = L(live('the horn goes on', '号角还在延伸')), steep = Math.abs(dx) < 1.5 * Math.abs(dy);
+      const words = steep ? said : dx > 0 ? `${said} →` : `← ${said}`;
+      g.fillStyle = '#ffd98a'; g.font = `800 ${big}px Nunito, system-ui, sans-serif`; g.textAlign = 'left';
+      const wide = g.measureText(words).width, y = clamp(steep ? at[1] + big * .4 : at[1] + thin + big + 8, big + 4, h - 6);
+      const near = project(1, under, 0), far = project(to, under, 0), beside = near[0] + (at[1] - near[1]) * (far[0] - near[0]) / (far[1] - near[1] || 1);   // the ruler at the height of the words
+      const x = steep ? (beside > at[0] ? at[0] - thin - 14 - wide : at[0] + thin + 14) : dx > 0 ? at[0] + 12 - wide : at[0] - 12;
+      g.fillText(words, clamp(x, 6, w - wide - (y < 62 ? 50 : 6)), y);
+    }
+  }, 2);
+  let shown = '';
+  function renderLong(again) {
     const length = 10 ** long.power, inside = volume(length), outside = surface(length);
-    longView.draw();
+    const now = [Math.min(length, 14), long.yaw, long.pitch, Lab.lang].join();
+    if (again || now !== shown) { shown = now; longView.draw(); }   // past the edge of the picture only the numbers change
     $('tank-fill').setAttribute('transform', `translate(0 ${116 - 82 * inside / Math.PI})`);
     $('tank-fill').firstElementChild.setAttribute('d', `M30 0 V${82 * inside / Math.PI} A70 18 0 0 0 170 ${82 * inside / Math.PI} V0 Z`);
     $('court-fill').setAttribute('width', 280 * outside / 420);
@@ -187,58 +260,30 @@
     } else long.power = Math.min(FARTHEST, long.power + dt * (long.power < 1.3 ? .00035 : .0011));
     renderLong();
   });
+  draggable(longView.canvas, long, renderLong);
   $('long-range').oninput = event => { long.power = event.target.valueAsNumber; long.wait = 0; longPlayer.stop(); renderLong(); };
 
   // ---------- 2. Spin the curve ----------
   const spin = { turn: 40, cut: 2, yaw: .6, pitch: .24, wait: 0, sway: 0 };
-  const TO = 8, STEPS = 30, AROUND = 48;
-  const along = Array.from({ length: STEPS + 1 }, (_, i) => TO ** (i / STEPS));
+  const TO = 8, STEPS = 44, AROUND = 96;
+  const along = stops(TO, STEPS);
   const spinView = picture('spin-canvas', (g, w, h) => {
-    const unit = Math.min(w / 8.2, h / 3.1), yaw = spin.yaw + .1 * Math.sin(spin.sway), cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(spin.pitch), sp = Math.sin(spin.pitch);
-    const project = (x, y, z) => {
-      const a = x - 4.1, across = a * cy + z * sy, away = -a * sy + z * cy;
-      const up = y * cp - away * sp, near = y * sp + away * cp, k = unit * 11 / (11 - near);
-      return [w / 2 + across * k, h * .5 - up * k, near];
-    };
-    const line = (points, color, width) => {
-      g.strokeStyle = color; g.lineWidth = width; g.lineJoin = g.lineCap = 'round';
-      g.beginPath(); points.forEach((p, i) => { const [sx, sy2] = project(...p); if (i) g.lineTo(sx, sy2); else g.moveTo(sx, sy2); }); g.stroke();
-    };
+    const angle = spin.turn * Math.PI / 180;
+    const view = camera(w, h, { yaw: spin.yaw + .1 * Math.sin(spin.sway), pitch: spin.pitch }, { unit: Math.min(w / 8.2, h / 3.1), center: 4.1, far: 11 }), { project } = view;
+    const line = (points, color, width) => trace(g, project, points, color, width);
     line([[-.2, 0, 0], [TO + .5, 0, 0]], '#8fa6bf', 1.5);
     line([[0, -1.1, 0], [0, 1.35, 0]], '#8fa6bf', 1.5);
     g.fillStyle = '#c9d7e6'; g.font = '800 16px Nunito, system-ui, sans-serif'; g.textAlign = 'center';
     let at = project(TO + .75, 0, 0); g.fillText('x', at[0], at[1] + 5);
     at = project(0, 1.55, 0); g.fillText('y', at[0], at[1] + 5);
 
-    const faces = [], angle = spin.turn * Math.PI / 180, parts = Math.ceil(AROUND * spin.turn / 360);
-    const light = [-.45, .75, .5], eye = [sy * cp * -1, sp, cy * cp];
-    for (let j = 0; j < parts; j++) {
-      const a = Math.min(angle, j * TAU / AROUND), b = Math.min(angle, (j + 1) * TAU / AROUND), mid = (a + b) / 2;
-      const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
-      for (let i = 0; i < STEPS; i++) {
-        const x = along[i], u = along[i + 1], r = 1 / x, q = 1 / u;
-        const corners = [project(x, r * ca, r * sa), project(u, q * ca, q * sa), project(u, q * cb, q * sb), project(x, r * cb, r * sb)];
-        const slope = r * q, size = Math.hypot(1, slope), n = [slope / size, Math.cos(mid) / size, Math.sin(mid) / size];
-        const outer = corners[0][0] * (corners[1][1] - corners[3][1]) + corners[1][0] * (corners[2][1] - corners[0][1]) + corners[2][0] * (corners[3][1] - corners[1][1]) + corners[3][0] * (corners[0][1] - corners[2][1]) ;
-        const facing = n[0] * eye[0] + n[1] * eye[1] + n[2] * eye[2] > 0;
-        const shine = Math.max(0, (facing ? 1 : -1) * (n[0] * light[0] + n[1] * light[1] + n[2] * light[2]));
-        const glow = facing ? .3 + .7 * shine : .16 + .34 * shine, spark = facing ? 90 * shine ** 8 : 0;
-        const color = `rgb(${Math.min(255, 236 * glow + spark)} ${Math.min(255, 176 * glow + spark)} ${Math.min(255, 78 * glow + spark)})`;
-        if (Math.abs(outer) > .01) faces.push({ corners, color, near: (corners[0][2] + corners[1][2] + corners[2][2] + corners[3][2]) / 4 });
-      }
-    }
-    faces.sort((a, b) => a.near - b.near);
-    g.lineWidth = .8; g.lineJoin = 'round';
-    for (const { corners, color } of faces) {
-      g.fillStyle = g.strokeStyle = color;
-      g.beginPath(); corners.forEach(([sx, sy2], i) => i ? g.lineTo(sx, sy2) : g.moveTo(sx, sy2)); g.closePath(); g.fill(); g.stroke();
-    }
-    const curve = turn => along.map(x => [x, Math.cos(turn) / x, Math.sin(turn) / x]);
+    wall(g, view, along, angle, AROUND);
+    const curve = turn => curveAt(along, turn);
     line(curve(0), '#7fe0ff', 3);
     if (spin.turn < 360) line(curve(angle), '#ffef9e', 3);
     const ring = Array.from({ length: 65 }, (_, i) => [spin.cut, Math.cos(i * TAU / 64) / spin.cut, Math.sin(i * TAU / 64) / spin.cut]);
     line(ring, '#ffffff', 3);
-  });
+  }, 2);
   function renderSpin() {
     spinView.draw();
     const { cut, turn } = spin;
@@ -259,18 +304,7 @@
   });
   $('spin-range').oninput = event => { spin.turn = event.target.valueAsNumber; spinPlayer.stop(); renderSpin(); };
   $('cut-range').oninput = event => { spin.cut = event.target.valueAsNumber; renderSpin(); };
-  {
-    const canvas = spinView.canvas;
-    let from = null;
-    const turn = (dx, dy) => { spin.yaw = clamp(spin.yaw + dx, -1.45, 1.45); spin.pitch = clamp(spin.pitch + dy, -1, 1); renderSpin(); };
-    canvas.onpointerdown = event => { from = [event.clientX, event.clientY]; canvas.setPointerCapture(event.pointerId); };
-    canvas.onpointermove = event => { if (!from) return; turn((event.clientX - from[0]) * .008, (event.clientY - from[1]) * .008); from = [event.clientX, event.clientY]; };
-    canvas.onpointerup = canvas.onpointercancel = () => { from = null; };
-    canvas.onkeydown = event => {
-      const way = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] }[event.key];
-      if (way) { event.preventDefault(); turn(...way); }
-    };
-  }
+  draggable(spinView.canvas, spin, renderSpin);
 
   // ---------- 3. Piece by piece ----------
   const COLORS = ['#f2b441', '#ef7d57', '#d95d8a', '#9a6bd6', '#5b8def', '#37b6c9', '#46b98a', '#a5c84e'];
@@ -499,7 +533,7 @@
     Lab.quiz($('quiz'), QUIZ, { count: QUIZ.length });
     if (calm.matches) { long.power = 4.2; spin.turn = 360; pieces.count = 6; }   // still pictures worth looking at
     Lab.onLang(() => {
-      renderLong(); renderSpin(); renderPieces(); renderCoat(); renderCurves();
+      renderLong(true); renderSpin(); renderPieces(); renderCoat(); renderCurves();
       players.forEach(item => item.label());
       cards.forEach(update => update());
     });
