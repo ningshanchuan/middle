@@ -110,7 +110,9 @@
   // The wall as a net of small triangles with smooth shading. Every pixel keeps the nearest point (depth), so nothing has to be sorted.
   // along: the places on the axis, angle: how far the curve has been turned
   const sheet = make('canvas'), ink = sheet.getContext('2d', { willReadFrequently: true });
-  function wall(g, { project }, along, angle, around) {
+  // tints: one color for each stretch between two places on the axis
+  const GOLD = [236, 176, 78];
+  function wall(g, { project }, along, angle, around, tints = along.map(() => GOLD)) {
     const parts = Math.ceil(around * angle / TAU), rows = parts + 1, n = along.length; if (!parts) return;
     const dense = g.getTransform().a, wide = g.canvas.width, high = g.canvas.height, X = [], Y = [], Z = [], front = [], back = [];
     const light = [-.45, .75, .5];
@@ -127,11 +129,11 @@
     x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(wide, Math.ceil(x1) + 1); y1 = Math.min(high, Math.ceil(y1) + 1);
     const W = x1 - x0, H = y1 - y0; if (W < 1 || H < 1) return;
     const picture = ink.createImageData(W, H), pixels = new Uint32Array(picture.data.buffer), depth = new Float32Array(W * H).fill(-1e9);
-    const palette = [front, back].map((_, inner) => Uint32Array.from({ length: 256 }, (_, i) => {
+    const palettes = new Map([...new Set(tints)].map(tint => [tint, [0, 1].map(inner => Uint32Array.from({ length: 256 }, (_, i) => {
       const shine = i / 255, glow = inner ? .16 + .34 * shine : .3 + .7 * shine, spark = inner ? 0 : 90 * shine ** 8;
-      const [red, green, blue] = [236, 176, 78].map(v => Math.min(255, Math.round(v * glow + spark)));
+      const [red, green, blue] = tint.map(v => Math.min(255, Math.round(v * glow + spark)));
       return (255 << 24 | blue << 16 | green << 8 | red) >>> 0;
-    }));
+    }))]));
     const triangle = (i, j, k, lit, colors) => {
       const ax = X[i] - x0, ay = Y[i] - y0, bx = X[j] - x0, by = Y[j] - y0, cx = X[k] - x0, cy = Y[k] - y0, area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
       if (Math.abs(area) < 1e-6) return;
@@ -148,7 +150,7 @@
     };
     for (let j = 0; j < parts; j++) for (let i = 0; i < n - 1; i++) {
       const a = j * n + i, b = a + 1, e = a + n, f = e + 1;
-      const seen = (X[f] - X[a]) * (Y[e] - Y[b]) - (X[e] - X[b]) * (Y[f] - Y[a]) > 0, lit = seen ? front : back, colors = palette[seen ? 0 : 1];   // outside or inside
+      const seen = (X[f] - X[a]) * (Y[e] - Y[b]) - (X[e] - X[b]) * (Y[f] - Y[a]) > 0, lit = seen ? front : back, colors = palettes.get(tints[i])[seen ? 0 : 1];   // outside or inside
       triangle(a, b, f, lit, colors); triangle(a, f, e, lit, colors);
     }
     if (sheet.width !== W || sheet.height !== H) { sheet.width = W; sheet.height = H; }
@@ -157,6 +159,14 @@
   }
   const stops = (to, count) => Array.from({ length: count + 1 }, (_, i) => to ** (i / count));   // closer together near the mouth
   const curveAt = (along, turn) => along.map(x => [x, Math.cos(turn) / x, Math.sin(turn) / x]);
+  // The horn from x = 1 to x = to (and more points, if there are any) fills a box around the middle [cx, cy] from every side.
+  function fitted(w, h, turned, to, more, { cx, cy, wide, tall, most }) {
+    const lens = { unit: 1, center: (1 + to) / 2, far: 2 * to, left: 0, top: 0 }, plain = camera(w, h, turned, lens).project;
+    const edge = [...more, ...[1, to].flatMap(x => Array.from({ length: 24 }, (_, i) => [x, Math.cos(i * TAU / 24) / x, Math.sin(i * TAU / 24) / x]))].map(point => plain(...point));
+    const across = edge.map(q => q[0]), up = edge.map(q => q[1]), [x0, x1, y0, y1] = [Math.min(...across), Math.max(...across), Math.min(...up), Math.max(...up)];
+    const unit = Math.min(wide / (x1 - x0), tall / (y1 - y0), most);
+    return { ...camera(w, h, turned, { ...lens, unit, left: cx - unit * (x0 + x1) / 2, top: cy - unit * (y0 + y1) / 2 }), unit };
+  }
   function draggable(canvas, view, render) {
     let from = null;
     const turn = (dx, dy) => { view.yaw = clamp(view.yaw + dx, -1.45, 1.45); view.pitch = clamp(view.pitch + dy, -1, 1); render(); };
@@ -206,11 +216,8 @@
   const longView = picture('long-canvas', (g, w, h) => {
     const to = clamp(w / h * 3.7, 6, 12.5), length = 10 ** long.power, end = Math.min(length, to), under = -1.22, big = w < 500 ? 13 : 15;
     // measure the horn and its ruler first, so that they fill the picture from every side
-    const lens = { unit: 1, center: (1 + to) / 2, far: 2 * to, left: 0, top: 0 }, plain = camera(w, h, long, lens).project;
-    const edge = [[1, under, 0], [to, under, 0], ...[1, to].flatMap(x => Array.from({ length: 24 }, (_, i) => [x, Math.cos(i * TAU / 24) / x, Math.sin(i * TAU / 24) / x]))].map(point => plain(...point));
-    const [x0, x1, y0, y1] = [Math.min(...edge.map(q => q[0])), Math.max(...edge.map(q => q[0])), Math.min(...edge.map(q => q[1])), Math.max(...edge.map(q => q[1]))];
-    const room = big + 12, unit = Math.min((w - 24) / (x1 - x0), (h - 12 - room) / (y1 - y0), h / 2.6);
-    const view = camera(w, h, long, { ...lens, unit, left: w / 2 - unit * (x0 + x1) / 2, top: (h + 4 - room) / 2 - unit * (y0 + y1) / 2 }), { project } = view, along = stops(end, 48);
+    const room = big + 12, view = fitted(w, h, long, to, [[1, under, 0], [to, under, 0]], { cx: w / 2, cy: (h + 4 - room) / 2, wide: w - 24, tall: h - 12 - room, most: h / 2.6 });
+    const { project, unit } = view, along = stops(end, 48);
     // a ruler under the horn
     trace(g, project, [[1, under, 0], [to, under, 0]], '#7f95ad', 1.5);
     g.fillStyle = '#c9d7e6'; g.font = `700 ${big}px Nunito, system-ui, sans-serif`; g.textAlign = 'center';
@@ -310,16 +317,20 @@
   const COLORS = ['#f2b441', '#ef7d57', '#d95d8a', '#9a6bd6', '#5b8def', '#37b6c9', '#46b98a', '#a5c84e'];
   const MOST = 16;
   const color = i => i < COLORS.length ? COLORS[i] : shade(COLORS[i % COLORS.length], .78);   // every piece has its own color
-  const pieces = { count: 1, clock: 0, grow: 1 };
+  const TINTS = COLORS.map(hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)));
+  const pieces = { count: 1, clock: 0, grow: 1, yaw: .52, pitch: .2 };
   const VOLUME = pair('Volume', '容积'), AREA = pair('Surface', '表面积');
   const heading = (g, words, x, y) => { g.fillStyle = '#f4f7fb'; g.font = '800 16px Nunito, system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(L(words), x, y); };
   const shade = (hex, by) => `rgb(${[1, 3, 5].map(i => clamp(Math.round(parseInt(hex.slice(i, i + 2), 16) * by), 0, 255)).join(' ')})`;
   const piecesView = picture('pieces-canvas', (g, w, h) => {
-    const top = h * .4, unit = Math.min(top * .43, w * .085), left = unit * TILT + 8, middle = top * .5;
-    const across = unit * Math.cos(Math.asin(TILT)), to = Math.min(2 ** pieces.count, 1 + (w - left) / across);
-    const paints = COLORS.map(hex => brass(g, [[0, shade(hex, .4)], [.26, shade(hex, 1.45)], [.45, hex], [.85, shade(hex, .45)], [1, shade(hex, .35)]]));
-    paintHorn(g, { left, middle, unit, to, stops: x => paints[Math.min(pieces.count - 1, Math.floor(Math.log2(x) + 1e-9)) % COLORS.length] });
-    mouth(g, left, middle, unit);
+    const top = h * .4, to = clamp(w / top * 3.4, 8.5, 13), end = Math.min(to, 2 ** (pieces.count - 1 + pieces.grow));
+    const view = fitted(w, h, pieces, to, [], { cx: w / 2, cy: top / 2, wide: w - 12, tall: top - 8, most: top / 2.1 });
+    // twelve places in every piece, so that a color changes exactly at a cut
+    const along = [], tints = [];
+    for (let k = 0; 2 ** (k / 12) < end - 1e-9; k++) { along.push(2 ** (k / 12)); tints.push(TINTS[Math.floor(k / 12)]); }
+    along.push(end);
+    wall(g, view, along, TAU, 96, tints);
+    trace(g, view.project, curveAt(along, 0), '#7fe0ff', 2);
 
     // volume: every piece takes half of the room that is left
     const barTop = top + 26, high = h * .15, full = w - 4;
@@ -344,7 +355,7 @@
       g.fillStyle = color(i); g.fillRect(bx, by, size, tall);
       if (wide > 52 && tall > 14 && (pieces.grow > .6 || i < pieces.count - 1)) { g.fillStyle = '#1b1408'; g.textAlign = 'center'; g.font = `900 ${Math.min(16, tall - 1)}px Nunito, system-ui, sans-serif`; g.fillText(part.toFixed(2), bx + wide / 2, by + tall / 2 + Math.min(16, tall) * .34); }
     }
-  });
+  }, 2);
   function renderPieces() {
     piecesView.draw();
     const length = 2 ** pieces.count;
@@ -353,6 +364,7 @@
     put('pieces-area', same(surface(length).toFixed(2)));
     $('pieces-add').disabled = pieces.count >= MOST;
   }
+  draggable(piecesView.canvas, pieces, renderPieces);
   const addPiece = () => { pieces.count++; pieces.grow = calm.matches ? 1 : 0; pieces.clock = 0; };
   const piecesPlayer = player('pieces-play', piecesView, dt => {
     pieces.clock += dt;
