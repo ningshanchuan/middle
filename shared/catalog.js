@@ -209,7 +209,8 @@ window.LAB_CATALOG = [
    {id:'cart-braking-strip-trials', std:'人教物理八下 功和机械能，探究动能大小的影响因素', en:'How Far the Cart Slides', zh:'小车滑到哪里才停', d:{en:'Read the entry speed at a gate; change mass at fixed entry speed.',zh:'小车滑到哪里才停'}},
    {id:'sound-speed-two-sensors', std:'人教物理八上 声现象，联系速度测量', en:'Measuring Sound Speed With Two Sensors', zh:'用两个传感器测量声速', d:{en:'Identify the same pulse in two traces; measure the relevant sensor distance.',zh:'用两个传感器测量声速'}},
    {id:'pendulum-period-repeated-timing', std:'中国初中物理 测量时间与运动证据；周期运动拓展', en:'Measuring a Pendulum’s Period', zh:'用多次摆动测量单摆周期', d:{en:'Define one complete cycle; set a timing reference crossing.',zh:'用多次摆动测量单摆周期'}},
-   {id:'cart-coast-drag-calibration', std:'人教物理八下《运动和力》；八上机械运动测量迁移', en:'Measuring Drag on a Coasting Cart', zh:'用滑行数据估算小车阻力', d:{en:'Read a coasting cart’s position frame by frame, draw its speed line, and work out the drag on it.',zh:'逐帧读出滑行小车的位置，画出速度直线，算一算它受到多大阻力。'}}
+   {id:'cart-coast-drag-calibration', std:'人教物理八下《运动和力》；八上机械运动测量迁移', en:'Measuring Drag on a Coasting Cart', zh:'用滑行数据估算小车阻力', d:{en:'Read a coasting cart’s position frame by frame, draw its speed line, and work out the drag on it.',zh:'逐帧读出滑行小车的位置，画出速度直线，算一算它受到多大阻力。'}},
+   {id:'lamp-power-measurement-circuit', std:'人教物理九年级；测量小灯泡的电功率，学生实验', en:'Measuring a Small Lamp’s Power', zh:'用电流表和电压表测小灯泡功率', d:{en:'Adjust a glowing lamp, reconnect meters, and save three voltage–current pairs on the graph.',zh:'调节发光灯泡，改接电表，把三组电压和电流留在图上。'}}
  ]},
  { id:'chemistry', icon:'⚗️', color:'#c23b7a', en:'Chemistry', zh:'化学',
    blurb:{en:'Atoms, the periodic table, states of matter and chemical reactions.',zh:'原子、元素周期表、物质状态与化学反应。'},
