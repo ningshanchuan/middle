@@ -141,7 +141,7 @@ window.LAB_CATALOG = [
    {id:'measuring-distance', std:'S6E1 · Deep dive', deep:true, en:'Measuring Cosmic Distances', zh:'怎样测量宇宙的距离', d:{en:'Parallax, light-years, standard candles and redshift.',zh:'视差、光年、标准烛光与红移。'}},
    {id:'telescopes-light', std:'S6E1 · Deep dive', deep:true, en:'Telescopes & Invisible Light', zh:'望远镜与看不见的光', d:{en:'Build a telescope and see the sky in radio, infrared, visible and X-rays.',zh:'搭一台望远镜，用射电、红外、可见光和 X 射线看宇宙。'}},
    {id:'star-life', std:'S6E1 · Deep dive', deep:true, en:'How Stars Live & Die: the H-R Diagram', zh:'恒星的一生：赫罗图', d:{en:'Choose a star’s mass and watch it evolve; place real stars on the H-R diagram.',zh:'选择恒星质量，看它如何演化；把真实恒星放到赫罗图上。'}},
-   {id:'black-holes', std:'S6E1 · Deep dive', deep:true, en:'Black Holes & Gravity Waves', zh:'黑洞与引力波', d:{en:'Bend spacetime, orbit a black hole and hear two black holes merge.',zh:'弯曲时空、绕黑洞运行，听两个黑洞合并的“声音”。'}},
+   {id:'black-holes', std:'S6E1 · Deep dive', deep:true, en:'Black Holes & Gravitational Waves', zh:'黑洞与引力波', d:{en:'Bend spacetime, orbit a black hole and hear two black holes merge.',zh:'弯曲时空、绕黑洞运行，听两个黑洞合并的“声音”。'}},
    {id:'exoplanets', std:'S6E1 · Deep dive', deep:true, en:'Exoplanets: Worlds Around Other Stars', zh:'系外行星：其他恒星的世界', d:{en:'Find planets by their shadows and wobbles; design a habitable world.',zh:'通过“影子”和“摆动”寻找行星；设计一颗宜居星球。'}},
    {id:'kepler-laws', std:'S6E1 · Deep dive', deep:true, en:'Orbits, Kepler’s Laws & Going to Mars', zh:'轨道、开普勒定律与飞向火星', d:{en:'Newton’s cannon, ellipses, and planning a launch window to Mars.',zh:'牛顿大炮、椭圆轨道，规划飞往火星的发射窗口。'}},
    {id:'rocketry', std:'S6E1 · Deep dive', deep:true, en:'Rocket Science', zh:'火箭是怎样飞上天的', d:{en:'Thrust, fuel and staging: build a rocket and fly it to orbit.',zh:'推力、燃料与分级：造一枚火箭，把它送入轨道。'}},
