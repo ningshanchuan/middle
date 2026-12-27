@@ -13,7 +13,7 @@ window.LAB_CATALOG = [
    {id:'cell-transport', std:'S7L2', en:'Diffusion & Osmosis', zh:'扩散与渗透', d:{en:'How materials move across the cell membrane.',zh:'物质如何穿过细胞膜。'}},
    {id:'diffusion', std:'S7L2', en:'Diffusion in the Body', zh:'人体中的扩散', d:{en:'Oxygen, nutrients and wastes move without energy — passive transport.',zh:'氧气、养分和废物不耗能地移动——被动运输。'}},
    {id:'osmosis', std:'S7L2', en:'Osmosis: Water on the Move', zh:'渗透：水的移动', d:{en:'Why plants wilt and why your cells need the right amount of water.',zh:'植物为什么会萎蔫，细胞为什么需要适量的水。'}},
-   {id:'tonicity-labs', std:'S7L2', en:'Hyper-, Hypo- & Isotonic: Elodea & Egg Labs', zh:'高渗、低渗与等渗：黑藻与鸡蛋实验', d:{en:'Virtual Elodea microscope lab and the “naked egg” osmosis experiment.',zh:'虚拟黑藻显微镜实验和“裸蛋”渗透实验。'}},
+   {id:'tonicity-labs', std:'S7L2', en:'Hyper-, Hypo- & Isotonic: Elodea & Egg Labs', zh:'高渗、低渗与等渗：伊乐藻与鸡蛋实验', d:{en:'Virtual Elodea microscope lab and the “naked egg” osmosis experiment.',zh:'虚拟伊乐藻显微镜实验和“裸蛋”渗透实验。'}},
    {id:'endocytosis', std:'S7L2', en:'Endocytosis: How Cells Eat', zh:'胞吞：细胞怎样“吃”东西', d:{en:'The membrane wraps around food — watch an amoeba catch its lunch.',zh:'细胞膜把食物包进来——看变形虫捕食。'}},
    {id:'exocytosis', std:'S7L2', en:'Exocytosis: How Cells Ship Out', zh:'胞吐：细胞怎样往外运', d:{en:'From the ER to the Golgi to the membrane — packages leave the cell.',zh:'从内质网到高尔基体再到细胞膜——“包裹”被送出细胞。'}},
    {id:'cells-review', std:'S7L2', en:'Cells Unit Review & Practice Test', zh:'细胞单元复习与模拟测试', d:{en:'Cell theory, organelles, plant vs. animal cells and cell transport — all in one review.',zh:'细胞学说、细胞器、动植物细胞和物质运输——一次复习全部内容。'}},
