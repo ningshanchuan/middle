@@ -126,25 +126,32 @@
     const [size, en, zh] = UNITS.find(([size]) => meters >= size * .9999) || UNITS.at(-1);
     return live(`${short(meters / size)} ${en}`, `${short(meters / size)} ${zh}`);
   }
-  let hornCache = null;
+  let hornCache = null, hornLater = 0;
   const longView = picture('long-canvas', (g, w, h, dense) => {
     const unit = Math.min(h * .4, w * .16), left = unit * TILT + 10, middle = h * .47;
     const across = unit * Math.cos(Math.asin(TILT)), to = 1 + (w - left) / across;
+    const paintBrass = density => { hornCache = { w, h, dense, ...brassHorn({ w, h, left, middle, unit, tilt: TILT, density }) }; };
     if (!hornCache || hornCache.w !== w || hornCache.h !== h || hornCache.dense !== dense) {   // the whole visible horn is painted once
-      const sheet = make('canvas');
-      sheet.width = w * dense; sheet.height = h * dense;
-      const ink = sheet.getContext('2d');
-      ink.scale(dense, dense);
-      const gold = brass(ink);
-      paintHorn(ink, { left, middle, unit, to, stops: () => gold });
-      hornCache = { w, h, dense, sheet };
+      const fine = Math.max(1, Math.min(340 / unit, Math.max(2, dense * 1.4)));
+      clearTimeout(hornLater);
+      if (!hornCache) paintBrass(fine);
+      else { paintBrass(.7); hornLater = setTimeout(() => { paintBrass(fine); longView.draw(); }, 250); }   // quick while the window changes size
     }
+    g.imageSmoothingQuality = 'high';
     const length = 10 ** long.power, end = left + (Math.min(length, to + 1) - 1) * across, r = unit / length;
     g.save();
     g.beginPath(); g.rect(0, 0, end, h); g.ellipse(end, middle, r * TILT, r, 0, 0, TAU); g.clip();
-    g.drawImage(hornCache.sheet, 0, 0, w, h);
+    g.drawImage(hornCache.outer, 0, 0, w, h);
     g.restore();
-    mouth(g, left, middle, unit);
+    g.drawImage(hornCache.front, 0, 0, w, h);
+    if (length < 2.4) {   // a short horn: look in at the mouth and out at the far end
+      const hole = unit * hornCache.hole;
+      g.save();
+      g.beginPath(); g.ellipse(left, middle, hole * TILT, hole, 0, 0, TAU); g.clip();
+      g.beginPath(); g.ellipse(end, middle, r * TILT, r, 0, 0, TAU); g.strokeStyle = '#ffdf9a'; g.lineWidth = 3; g.stroke(); g.clip();
+      g.clearRect(0, 0, w, h);
+      g.restore();
+    }
     // a ruler under the horn
     const base = h - 24;
     g.strokeStyle = '#7f95ad'; g.fillStyle = '#c9d7e6'; g.lineWidth = 1.5; g.font = '700 14px Nunito, system-ui, sans-serif'; g.textAlign = 'center';
