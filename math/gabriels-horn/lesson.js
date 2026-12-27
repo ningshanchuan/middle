@@ -56,42 +56,6 @@
     requestAnimationFrame(tick);
   }
 
-  // ---------- The horn, seen a little from the front ----------
-  const BRASS = [[0, '#5d3a10'], [.1, '#a8701f'], [.24, '#ffe7a8'], [.34, '#f0bd58'], [.6, '#b77a24'], [.82, '#6d430f'], [.94, '#8d5b1c'], [1, '#4a2d0b']];
-  const TILT = .42;   // how round the mouth looks
-  // Rings are painted from the thin end to the mouth, so nearer rings cover farther ones.
-  function paintHorn(g, { left, middle, unit, to, radius = x => 1 / x, stops }) {
-    const across = unit * Math.cos(Math.asin(TILT)), place = x => left + (x - 1) * across;
-    const right = place(to), step = 1.2;
-    for (let sx = right; sx > left - step; sx -= step) {
-      const x = 1 + (Math.max(left, sx) - left) / across, r = radius(x) * unit;
-      if (r < .2) continue;
-      g.save();
-      g.translate(place(x), middle);
-      g.scale(r * TILT, r);
-      g.fillStyle = stops(x);
-      g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill();
-      g.restore();
-    }
-    return place;
-  }
-  function brass(g, colors = BRASS) {
-    const gradient = g.createLinearGradient(0, -1, 0, 1);
-    for (const [at, color] of colors) gradient.addColorStop(at, color);
-    return gradient;
-  }
-  function mouth(g, x, y, r) {
-    g.save();
-    g.translate(x, y); g.scale(TILT, 1);
-    const inside = g.createRadialGradient(r * .5, r * .1, r * .04, 0, 0, r);
-    inside.addColorStop(0, '#120a03'); inside.addColorStop(.45, '#3a220a'); inside.addColorStop(.85, '#8a5a1d'); inside.addColorStop(1, '#c8903a');
-    g.fillStyle = inside;
-    g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
-    g.restore();
-    g.lineWidth = Math.max(2, r * .045); g.strokeStyle = '#ffe3a1';
-    g.beginPath(); g.ellipse(x, y, r * TILT, r, 0, 0, TAU); g.stroke();
-  }
-
   // ---------- The horn in 3D ----------
   // turned: { yaw, pitch }; the point x = center on the axis is in the middle of the picture; far: how far away the viewer stands
   function camera(w, h, { yaw, pitch }, { unit, center, far, left = w / 2, top = h / 2 }) {
@@ -110,9 +74,9 @@
   // The wall as a net of small triangles with smooth shading. Every pixel keeps the nearest point (depth), so nothing has to be sorted.
   // along: the places on the axis, angle: how far the curve has been turned
   const sheet = make('canvas'), ink = sheet.getContext('2d', { willReadFrequently: true });
-  // tints: one color for each stretch between two places on the axis
+  // power: the curve is y = 1 / x to this power; tints: one color for each stretch between two places on the axis
   const GOLD = [236, 176, 78];
-  function wall(g, { project }, along, angle, around, tints = along.map(() => GOLD)) {
+  function wall(g, { project }, along, angle, around, tints = along.map(() => GOLD), power = 1) {
     const parts = Math.ceil(around * angle / TAU), rows = parts + 1, n = along.length; if (!parts) return;
     const dense = g.getTransform().a, wide = g.canvas.width, high = g.canvas.height, X = [], Y = [], Z = [], front = [], back = [];
     const light = [-.45, .75, .5];
@@ -120,7 +84,7 @@
     for (let j = 0; j < rows; j++) {
       const a = Math.min(angle, j * TAU / around), ca = Math.cos(a), sa = Math.sin(a);
       for (const x of along) {
-        const r = 1 / x, slope = r * r, [sx, sy, near] = project(x, r * ca, r * sa), px = sx * dense, py = sy * dense;
+        const r = x ** -power, slope = power * r / x, [sx, sy, near] = project(x, r * ca, r * sa), px = sx * dense, py = sy * dense;
         const lit = (slope * light[0] + ca * light[1] + sa * light[2]) / Math.hypot(1, slope);
         X.push(px); Y.push(py); Z.push(near); front.push(Math.max(0, lit)); back.push(Math.max(0, -lit));
         x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
@@ -158,11 +122,11 @@
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(sheet, x0, y0); g.restore();
   }
   const stops = (to, count) => Array.from({ length: count + 1 }, (_, i) => to ** (i / count));   // closer together near the mouth
-  const curveAt = (along, turn) => along.map(x => [x, Math.cos(turn) / x, Math.sin(turn) / x]);
+  const curveAt = (along, turn, power = 1) => along.map(x => [x, Math.cos(turn) * x ** -power, Math.sin(turn) * x ** -power]);
   // The horn from x = 1 to x = to (and more points, if there are any) fills a box around the middle [cx, cy] from every side.
-  function fitted(w, h, turned, to, more, { cx, cy, wide, tall, most }) {
+  function fitted(w, h, turned, to, more, { cx, cy, wide, tall, most, power = 1 }) {
     const lens = { unit: 1, center: (1 + to) / 2, far: 2 * to, left: 0, top: 0 }, plain = camera(w, h, turned, lens).project;
-    const edge = [...more, ...[1, to].flatMap(x => Array.from({ length: 24 }, (_, i) => [x, Math.cos(i * TAU / 24) / x, Math.sin(i * TAU / 24) / x]))].map(point => plain(...point));
+    const edge = [...more, ...[1, to].flatMap(x => Array.from({ length: 24 }, (_, i) => [x, Math.cos(i * TAU / 24) * x ** -power, Math.sin(i * TAU / 24) * x ** -power]))].map(point => plain(...point));
     const across = edge.map(q => q[0]), up = edge.map(q => q[1]), [x0, x1, y0, y1] = [Math.min(...across), Math.max(...across), Math.min(...up), Math.max(...up)];
     const unit = Math.min(wide / (x1 - x0), tall / (y1 - y0), most);
     return { ...camera(w, h, turned, { ...lens, unit, left: cx - unit * (x0 + x1) / 2, top: cy - unit * (y0 + y1) / 2 }), unit };
@@ -318,6 +282,13 @@
   const MOST = 16;
   const color = i => i < COLORS.length ? COLORS[i] : shade(COLORS[i % COLORS.length], .78);   // every piece has its own color
   const TINTS = COLORS.map(hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)));
+  // twelve places in every piece, so that a color changes exactly at a cut
+  function inPieces(end) {
+    const along = [], tints = [];
+    for (let k = 0; 2 ** (k / 12) < end - 1e-9; k++) { along.push(2 ** (k / 12)); tints.push(TINTS[Math.floor(k / 12)]); }
+    along.push(end);
+    return [along, tints];
+  }
   const pieces = { count: 1, clock: 0, grow: 1, yaw: .52, pitch: .2 };
   const VOLUME = pair('Volume', '容积'), AREA = pair('Surface', '表面积');
   const heading = (g, words, x, y) => { g.fillStyle = '#f4f7fb'; g.font = '800 16px Nunito, system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(L(words), x, y); };
@@ -325,10 +296,7 @@
   const piecesView = picture('pieces-canvas', (g, w, h) => {
     const top = h * .4, to = clamp(w / top * 3.4, 8.5, 13), end = Math.min(to, 2 ** (pieces.count - 1 + pieces.grow));
     const view = fitted(w, h, pieces, to, [], { cx: w / 2, cy: top / 2, wide: w - 12, tall: top - 8, most: top / 2.1 });
-    // twelve places in every piece, so that a color changes exactly at a cut
-    const along = [], tints = [];
-    for (let k = 0; 2 ** (k / 12) < end - 1e-9; k++) { along.push(2 ** (k / 12)); tints.push(TINTS[Math.floor(k / 12)]); }
-    along.push(end);
+    const [along, tints] = inPieces(end);
     wall(g, view, along, TAU, 96, tints);
     trace(g, view.project, curveAt(along, 0), '#7fe0ff', 2);
 
@@ -435,12 +403,12 @@
     });
   }
   let chosen = 1;
+  const side = { yaw: .52, pitch: .2 };
   const curvesView = picture('curves-canvas', (g, w, h) => {
-    const curve = CURVES[chosen], top = h * .42, unit = Math.min(top * .43, w * .085), left = unit * TILT + 8;
-    const across = unit * Math.cos(Math.asin(TILT)), to = 1 + (w - left) / across;
-    const paints = COLORS.map(hex => brass(g, [[0, shade(hex, .4)], [.26, shade(hex, 1.45)], [.45, hex], [.85, shade(hex, .45)], [1, shade(hex, .35)]]));
-    paintHorn(g, { left, middle: top * .5, unit, to, radius: x => x ** -curve.p, stops: x => paints[Math.floor(Math.log2(x) + 1e-9) % COLORS.length] });
-    mouth(g, left, top * .5, unit);
+    const curve = CURVES[chosen], top = h * .42, to = clamp(w / top * 3.4, 8.5, 13), [along, tints] = inPieces(to);
+    const view = fitted(w, h, side, to, [], { cx: w / 2, cy: top / 2, wide: w - 12, tall: top - 8, most: top / 2.1, power: curve.p });
+    wall(g, view, along, TAU, 96, tints, curve.p);
+    trace(g, view.project, curveAt(along, 0, curve.p), '#7fe0ff', 2);
     const half = w / 2, base = h - 6, high = h - top - 44;
     [VOLUME, AREA].forEach((words, k) => {
       const x0 = k * half + (k ? 14 : 2), wide = half - 16, step = wide / 6, most = Math.max(...curve.parts.map(part => part[k]));
@@ -448,7 +416,8 @@
       g.strokeStyle = '#8fa6bf'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, base); g.lineTo(x0 + wide, base); g.stroke();
       curve.parts.forEach((part, i) => { const tall = Math.max(1.5, high * part[k] / most); g.fillStyle = color(i); g.fillRect(x0 + i * step + 2, base - tall, step - 5, tall); });
     });
-  });
+  }, 2);
+  draggable(curvesView.canvas, side, () => curvesView.draw());
   const curveButtons = CURVES.map((curve, i) => {
     const button = make('button', 'gh-button');
     button.type = 'button'; button.textContent = curve.name;
