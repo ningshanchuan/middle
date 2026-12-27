@@ -38,7 +38,7 @@ const rest = cyl(.03, M.rest); rest.rotation.z = Math.PI / 2; rest.scale.y = LEN
 const restHit = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, LEN, 8), new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false })); restHit.rotation.z = Math.PI / 2; ropeG.add(restHit); ctx.pickable(restHit, 'equilibrium'); ctx.pickable(rest, 'equilibrium');
 const hand = new THREE.Mesh(new THREE.BoxGeometry(.35, 1.1, 1.1), M.src); ropeG.add(hand); ctx.pickable(hand, 'source');
 const handBar = cyl(.08, M.post); handBar.position.set(X0 - .45, 0, 0); handBar.scale.y = 4.2; ropeG.add(handBar);
-const clamp = new THREE.Mesh(new THREE.BoxGeometry(.4, 4, 1.2), M.post); clamp.position.set(-X0 + .35, 0, 0); ropeG.add(clamp);
+
 const crest = new THREE.Mesh(new THREE.ConeGeometry(.24, .5, 16), M.crest); crest.rotation.x = Math.PI; ropeG.add(crest); ctx.pickable(crest, 'crest');
 const trough = new THREE.Mesh(new THREE.ConeGeometry(.24, .5, 16), M.trough); ropeG.add(trough); ctx.pickable(trough, 'trough');
 const ampG = new THREE.Group(), ampS = cyl(.06, M.amp), ampH1 = new THREE.Mesh(new THREE.ConeGeometry(.15, .3, 12), M.amp), ampH2 = ampH1.clone(); ampH2.rotation.x = Math.PI;
@@ -127,7 +127,7 @@ function draw(ph) {
     drop.position.set(0, Aw * Math.sin(-ph) + .35, 0);
     const rb = Math.hypot(BALL.x, BALL.z); ball.position.set(BALL.x, Aw * Math.sin(k * rb - ph) / Math.sqrt(1 + rb * .25) + .3, BALL.z);
     const rc = 2 + wrap(Math.PI / 2 + ph - k * 2) / k;
-    wlWa.setLen(P.lam); wlWa.position.set(rc + P.lam / 2, Aw + .9, -1.5);
+    wlWa.setLen(P.lam); wlWa.position.set(rc + P.lam / 2, Aw + .9, 0);
   }
   // highlight
   const sel = App.sel;

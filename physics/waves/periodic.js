@@ -1,6 +1,17 @@
 (() => {
   const {by,say,put,fit,clamp,reduced,clock,clips}=Waves;
   const A=by('amp'), L=by('lam'), F=by('freq'), lock=by('lock'), tension=by('aF');
+  tension.min=.1;tension.max=102.4;
+  for(const [input,step] of [[L,.1],[F,.05],[tension,.1]]){
+    input.step='any';
+    input.addEventListener('keydown',e=>{
+      const direction={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key];
+      if(!direction)return;
+      e.preventDefault();
+      input.value=Math.max(+input.min,Math.min(+input.max,+input.value+direction*step));
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+  }
   const P=App.P, tau=Math.PI*2, mu=.4;
   const plots=by('plots'), stage=by('stage'), advanced=by('advanced'), trace=by('aGt'), scene=by('aGx');
   let paused=reduced, v=2.5, loading=false;
