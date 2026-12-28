@@ -657,7 +657,7 @@
       for (const { film, frames, columns, rows } of films) {
         const w = film.clientWidth, h = film.clientHeight;
         if (!w || !h) continue;
-        if (film.width !== Math.round(w * scale)) { film.width = Math.round(w * scale); film.height = Math.round(h * scale); }
+        if (film.width !== Math.round(w * scale) || film.height !== Math.round(h * scale)) { film.width = Math.round(w * scale); film.height = Math.round(h * scale); }
         const paint = film.getContext('2d'), size = Math.min(w / columns, h / rows);
         const now = frames[filmStep % frames.length], before = frames[(filmStep + frames.length - 1) % frames.length];
         paint.setTransform(scale, 0, 0, scale, 0, 0);

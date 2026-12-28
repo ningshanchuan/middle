@@ -101,7 +101,7 @@ Lab.UI.advTip = Lab.UI.adv;
   <div class="card skyctl">
     <div class="timebar"><button id="playBtn" aria-label="Play">▶</button><input type="range" id="timeSl" min="0" max="1440" step="5" value="540" aria-label="Time of night"><output id="timeOut" class="lab-readout lab-readout-fixed">21:00</output></div>
     <div class="ctlrow">
-      <label class="ctl"><span data-zh="📅 日期">📅 Date</span><input type="date" id="dateIn"></label>
+      <label class="ctl"><span data-zh="📅 日期">📅 Date</span><input type="date" id="dateIn" min="2008-01-01" max="2049-12-31"></label>
       <div class="btnrow"><button class="btn ghost sm" data-dd="-1" data-zh="−1 天">−1 day</button><button class="btn ghost sm" data-dd="1" data-zh="+1 天">+1 day</button><button class="btn ghost sm" data-dd="30" data-zh="+30 天">+30 days</button><button class="btn sm" id="nowBtn" data-zh="现在">Now</button></div>
       <label class="ctl"><span data-zh="📍 地点">📍 Place</span><select id="locSel"></select></label>
       <label class="ctl"><span data-zh="纬度">Latitude</span><b id="latTxt">–</b><input type="range" id="latSl" min="-90" max="90" step="0.5" value="33.7"></label>
@@ -139,7 +139,7 @@ Lab.UI.advTip = Lab.UI.adv;
     <div class="counter"><b id="rPlan" class="lab-readout">–</b><span data-zh="地平线以上的肉眼行星">naked-eye planets above the horizon</span></div>
     <div class="counter"><b id="rStars" class="lab-readout">–</b><span data-zh="此刻你能看到的恒星">stars you could see right now</span></div>
   </div>
-  <p class="cap" data-zh="数据：恒星与星座连线来自 d3-celestial 星表（依巴谷/耶鲁亮星星表，J2000 坐标，亮于 6 等）；行星位置用 NASA 喷气推进实验室（JPL）的“主要行星近似位置开普勒轨道根数”计算，月球用简化公式（误差约 0.5°），均为近似值；恒星距离为近似值。">Data: stars and constellation lines from the d3-celestial catalog (Hipparcos / Yale Bright Star data, J2000 positions, brighter than magnitude 6). Planet positions are computed from NASA JPL “Keplerian elements for approximate positions of the major planets”; the Moon uses a short formula (good to about 0.5°). All planet and Moon positions are approximate; star distances are approximate.</p>
+  <p class="cap" data-zh="数据：恒星与星座连线来自 d3-celestial 星表（依巴谷/耶鲁亮星星表，J2000 坐标，亮于 6 等）；行星位置用 NASA 喷气推进实验室（JPL）的“主要行星近似位置开普勒轨道根数”计算，月球用简化公式（误差约 0.5°），日期范围为 2008–2049 年。星图采用现行夏令时规则；调钟时跳过或重复的时段仅作近似处理。所有位置和恒星距离均为近似值。">Data: stars and constellation lines from the d3-celestial catalog (Hipparcos / Yale Bright Star data, J2000 positions, brighter than magnitude 6). Planet positions are computed from NASA JPL “Keplerian elements for approximate positions of the major planets”; the Moon uses a short formula (good to about 0.5°). Use dates from 2008 through 2049. The chart uses present-day daylight-saving rules; during clock changes, skipped or repeated hours are approximate. All positions and star distances are approximate.</p>
 </section>
 
 <section class="wrap" id="turn" data-nav="How the sky turns" data-nav-zh="星空的旋转">
@@ -246,10 +246,10 @@ const LOCS = [
   { n:o('Equator (Quito, Ecuador)','赤道（厄瓜多尔基多）'), lat:-0.2, lon:-78.5, tz:-5, dst:'' }
 ];
 const nthSunday = (y, m, n) => { const dow = new Date(Date.UTC(y, m, 1)).getUTCDay(); return 1 + (7 - dow) % 7 + 7 * (n - 1); };
-function tzOffset(loc, y, m, d){ // m = 1..12
-  const t = Date.UTC(y, m - 1, d);
-  if (loc.dst === 'us'){ const a = Date.UTC(y, 2, nthSunday(y, 2, 2)), b = Date.UTC(y, 10, nthSunday(y, 10, 1)); return loc.tz + (t >= a && t < b ? 1 : 0); }
-  if (loc.dst === 'au'){ const a = Date.UTC(y, 3, nthSunday(y, 3, 1)), b = Date.UTC(y, 9, nthSunday(y, 9, 1)); return loc.tz + (t < a || t >= b ? 1 : 0); }
+function tzOffset(loc, y, m, d, hour = 12, utc = false){ // m = 1..12
+  const t = Date.UTC(y, m - 1, d, 0, Math.round(hour * 60));
+  if (loc.dst === 'us'){ const a = Date.UTC(y, 2, nthSunday(y, 2, 2), utc ? 2 - loc.tz : 2), b = Date.UTC(y, 10, nthSunday(y, 10, 1), utc ? 1 - loc.tz : 2); return loc.tz + (t >= a && t < b ? 1 : 0); }
+  if (loc.dst === 'au'){ const a = Date.UTC(y, 3, nthSunday(y, 3, 1), utc ? 2 - loc.tz : 3), b = Date.UTC(y, 9, nthSunday(y, 9, 1), utc ? 2 - loc.tz : 2); return loc.tz + (t < a || t >= b ? 1 : 0); }
   return loc.tz;
 }
 /* ===== Famous stars (HIP number from the catalog): name, Chinese name, distance in light-years (approximate; u = very uncertain), short fact ===== */
@@ -428,6 +428,22 @@ const dirWord = az => DIRS[Math.round(az / 45) % 8];
 const starVec = i => [DATA.X[i], DATA.Y[i], DATA.Z[i]];
 
 /* ===== The sky view: stereographic projection of the alt-az sky onto a canvas ===== */
+function keyboardPoint(canvas, activate, label){
+  canvas.setAttribute('tabindex', '0');
+  Lab.onLang(() => canvas.setAttribute('aria-label', Lab.L(label)));
+  const marker = document.createElement('span'); marker.setAttribute('aria-hidden', 'true'); marker.hidden = true;
+  marker.style.cssText = 'position:absolute;width:12px;height:12px;border:2px solid #16c49b;border-radius:50%;box-shadow:0 0 0 1px #000;transform:translate(-50%,-50%);pointer-events:none;z-index:20';
+  const box = canvas.parentElement; if (getComputedStyle(box).position === 'static') box.style.position = 'relative'; box.appendChild(marker);
+  let x = .5, y = .5;
+  const show = () => { const c = canvas.getBoundingClientRect(), b = box.getBoundingClientRect(); marker.style.left = (c.left - b.left + x * c.width) + 'px'; marker.style.top = (c.top - b.top + y * c.height) + 'px'; };
+  canvas.addEventListener('focus', () => { marker.hidden = false; show(); });
+  canvas.addEventListener('blur', () => { marker.hidden = true; });
+  canvas.addEventListener('keydown', e => {
+    const d = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] }[e.key], c = canvas.getBoundingClientRect();
+    if (d){ e.preventDefault(); const step = e.shiftKey ? 1 : 10; x = Math.max(0, Math.min(1, x + d[0] * step / c.width)); y = Math.max(0, Math.min(1, y + d[1] * step / c.height)); marker.hidden = false; show(); }
+    else if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); activate(x * c.width, y * c.height); }
+  });
+}
 function SkyView(box, canvas, opt){
   const V = { az:180, alt:90, fov:180, ...(opt.view || {}) };
   const g = canvas.getContext('2d'), sky = document.createElement('canvas'), gnd = document.createElement('canvas'), sg = sky.getContext('2d'), gg = gnd.getContext('2d');
@@ -549,6 +565,7 @@ function SkyView(box, canvas, opt){
   canvas.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.12 : 1 / 1.12); }, { passive:false });
   function zoom(f){ V.fov = clamp(V.fov * f, 15, 200); req(); if (opt.onView) opt.onView(api); }
   const api = { V, draw:req, now:draw, pick, proj, zoom, vis, frame:() => F, size:() => [W, H], setView(az, alt, fov){ V.az = az; V.alt = alt; V.fov = fov; req(); if (opt.onView) opt.onView(api); } };
+  keyboardPoint(canvas, (x, y) => opt.onClick && opt.onClick(x, y, api), o('Star map. Arrow keys move the cursor; Shift moves one pixel. Enter selects.', '星图。方向键移动光标；按住 Shift 可每次移动 1 像素。Enter 选择。'));
   new ResizeObserver(() => requestAnimationFrame(resize)).observe(box);
   return api;
 }
@@ -557,12 +574,12 @@ const pad2 = n => String(n).padStart(2, '0');
 const SKY = window.SKY = { loc:0, lat:LOCS[0].lat, lon:LOCS[0].lon, day:'', min:540, dark:5.5, sel:null, playing:false, F:null,
   layers:{ lines:true, cnames:true, snames:true, horizon:true, ecl:true, mw:true } };
 SKY.ymd = () => SKY.day.split('-').map(Number);
-SKY.off = () => { const [y, m, d] = SKY.ymd(); return tzOffset(LOCS[SKY.loc], y, m, d); };
-SKY.utc = (min = SKY.min) => { const [y, m, d] = SKY.ymd(); return Date.UTC(y, m - 1, d, 12, 0) + min * 60000 - SKY.off() * 3600000; };
+SKY.off = (min = SKY.min) => { const [y, m, d] = SKY.ymd(), t = new Date(Date.UTC(y, m - 1, d, 12, min)); return tzOffset(LOCS[SKY.loc], t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), t.getUTCHours() + t.getUTCMinutes() / 60); };
+SKY.utc = (min = SKY.min) => { const [y, m, d] = SKY.ymd(); return Date.UTC(y, m - 1, d, 12, 0) + min * 60000 - SKY.off(min) * 3600000; };
 SKY.clock = (min = SKY.min) => { const t = Math.floor(720 + min) % 1440; return pad2(Math.floor(t / 60)) + ':' + pad2(t % 60); };
 function setNow(){ // today's date and time at the chosen place
   const loc = LOCS[SKY.loc], now = Date.now(); let t = new Date(now + loc.tz * 3600000);
-  const off = tzOffset(loc, t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); t = new Date(now + off * 3600000);
+  const u = new Date(now), off = tzOffset(loc, u.getUTCFullYear(), u.getUTCMonth() + 1, u.getUTCDate(), u.getUTCHours() + u.getUTCMinutes() / 60, true); t = new Date(now + off * 3600000);
   let mins = t.getUTCHours() * 60 + t.getUTCMinutes(); if (mins < 720) t = new Date(t.getTime() - 86400000); // after midnight → still "tonight" of yesterday's date
   SKY.day = `${t.getUTCFullYear()}-${pad2(t.getUTCMonth() + 1)}-${pad2(t.getUTCDate())}`; SKY.min = ((mins - 720) + 1440) % 1440;
 }
@@ -589,6 +606,7 @@ function objName(p){
 function setText(selector, value){ const el = Lab.$(selector), text = String(value); if (el.textContent !== text) el.textContent = text; }
 let nextSkyRead = 0;
 function update(animate = false){
+  SKY.day = SKY.day < '2008-01-01' ? '2008-01-01' : SKY.day > '2049-12-31' ? '2049-12-31' : SKY.day;
   SKY.F = frameFor(SKY.utc(), SKY.lat, SKY.lon); main.draw(); if (window.FIND) FIND.refresh();
   Lab.$('#timeSl').value = SKY.min;
   if (!animate) Lab.$('#dateIn').value = SKY.day;
@@ -669,7 +687,7 @@ function renderInfo(){
     tag = Lab.L(o('Star','恒星')); title = objName(p); col = `rgb(${rgb})`;
     job = (c ? (isZh() ? `位于${c.zh}` : `in ${c.en}`) + ' · ' : '') + (isZh() ? `星等 ${mag.toFixed(2)}` : `magnitude ${mag.toFixed(2)}`);
     if (T) rows.push([o('Colour & temperature','颜色与温度'), `${Lab.L(tempWord(T))} · ${isZh() ? '约' : 'about'} ${nf(Math.round(T / 100) * 100)} K${PZ(nf(Math.round(((T - 273.15) * 1.8 + 32) / 100) * 100) + " °F")}`]);
-    if (fam){ const ly = fam[2], yr = new Date().getFullYear() - ly;
+    if (fam){ const ly = fam[2], yr = new Date(SKY.utc()).getUTCFullYear() - ly;
       rows.push([o('Distance','距离'), `${isZh() ? '约' : 'about'} ${nf(ly, ly < 20 ? 1 : 0)} ${isZh() ? '光年' : 'light-years'}${fam[3] ? Lab.L(o(' (uncertain)','（不太确定）')) : ''}`]);
       rows.push([o('The light you see left it…','你看到的光出发于……'), yr > 0 ? (isZh() ? `约公元 ${Math.round(yr)} 年` : `around the year ${Math.round(yr)}`) : (isZh() ? `约公元前 ${nf(Math.round(-yr))} 年` : `around ${nf(Math.round(-yr))} BC`)]);
       fact = fam[4];
@@ -806,7 +824,7 @@ function bigNum(x){
     Lab.$('#cpDecTxt').textContent = (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1) + '°';
     const z = zone(CP.lat, d), nm = CPS.find(c => c[0] === CP.star), who = nm && Math.abs(nm[2] - d) < 0.3 ? Lab.L(nm[1]) : (isZh() ? `赤纬 ${d.toFixed(1)}° 的星` : `A star at declination ${d.toFixed(1)}°`);
     Lab.$('#cpFact').textContent = isZh() ? `${who}：${Lab.L(ZN[z][1])}，每天在地平线以上 ${hu.toFixed(1)} 小时${mx > 0 ? `，最高升到 ${mx.toFixed(0)}°` : ''}。此刻高度 ${alt.toFixed(0)}°。`
-      : `${who}: ${Lab.L(ZN[z][1])}, up ${hu.toFixed(1)} hours a day${mx > 0 ? `, climbing to ${mx.toFixed(0)}°` : ''}. Right now it is ${alt.toFixed(0)}° ${alt >= 0 ? 'above' : 'below'} the horizon.`;
+      : `${who}: ${Lab.L(ZN[z][1])}, up ${hu.toFixed(1)} hours a day${mx > 0 ? `, climbing to ${mx.toFixed(0)}°` : ''}. Right now it is ${Math.abs(alt).toFixed(0)}° ${alt >= 0 ? 'above' : 'below'} the horizon.`;
   }
   function chips(){
     const C = css();
@@ -839,7 +857,7 @@ function bigNum(x){
       const e = Math.round(-0.4 * m); if ((W > 520 || m % 10 === 0) && x < W - 60) g.fillText(e === 0 ? '1×' : '10' + sup(e) + '×', x, top - 18); }
     g.fillStyle = C.ink; g.font = '800 12.5px Nunito, sans-serif';
     g.fillText(Lab.L(o('apparent magnitude  (← brighter · fainter →)','视星等（← 更亮 · 更暗 →）')), W / 2, bot + 34);
-    g.fillText(Lab.L(o('brightness compared with Vega','和织女星相比的亮度')), W / 2, top - 40);
+    g.fillText(Lab.L(o('brightness compared with magnitude 0','和 0 等星相比的亮度')), W / 2, top - 40);
     // naked-eye band
     g.fillStyle = C.brand; g.globalAlpha = 0.08; g.fillRect(xOf(M0), top - 8, xOf(6.5) - xOf(M0), bot - top + 12); g.globalAlpha = 1;
     rows = MAGS.map((r, j) => ({ ...r, y:top + rh * (j + 0.5), x:xOf(r.m) }));
@@ -945,7 +963,7 @@ LabPhotos.render('#gallery', GAL, { title:o('Sky photographs, a star chart, and 
 const LINKS = [
   ['https://stellarium-web.org/', 'Stellarium Web', o('A full planetarium in your browser: type any star, planet or galaxy and it shows you exactly where it is tonight.','浏览器里的完整天象馆：输入任何恒星、行星或星系，它会告诉你今晚它在哪里。'), 'stellarium-web.org'],
   ['https://science.nasa.gov/skywatching/whats-up/', o('NASA “What’s Up”','NASA “天上有什么”'), o('NASA/JPL posts a short video each month showing what you can look for in the sky that month.','NASA/JPL 每月发布一段短视频，介绍当月可以观测的天象。'), 'science.nasa.gov'],
-  ['https://www.heavens-above.com/', 'Heavens-Above', o('Find out when the International Space Station flies over your house, and how bright it will be.','查一查国际空间站什么时候从你家上空飞过，会有多亮。'), 'heavens-above.com'],
+  ['https://spotthestation.nasa.gov/', 'NASA Spot the Station', o('Find viewing times for the International Space Station near your home.','查询你家附近观测国际空间站的时间。'), 'spotthestation.nasa.gov'],
   ['https://www.timeanddate.com/astronomy/night/', o('Time and Date: Night sky','Time and Date：夜空'), o('Pick your city to see which planets are up tonight, and when they rise and set.','选择你的城市，看看今晚有哪些行星，它们何时升起、何时落下。'), 'timeanddate.com'],
   ['https://globeatnight.org/', 'Globe at Night', o('Citizen science: match the stars you see in Orion or Leo to charts and report how dark your sky is.','公民科学：把你看到的猎户座或狮子座星星和星图对照，报告你那里的夜空有多黑。'), 'globeatnight.org'],
   ['https://www.lightpollutionmap.info/', o('Light Pollution Map','光污染地图'), o('Zoom the world map to find the darkest skies near you for stargazing.','缩放世界地图，找到你附近最适合观星的黑暗地点。'), 'lightpollutionmap.info'],
@@ -985,7 +1003,7 @@ Lab.sort(Lab.$('#sort'), {
   const A = { ch:null, key:'' };
   const raDec = v => ({ ra:((Math.atan2(v[1], v[0]) * R2D + 360) % 360) / 15, dec:Math.asin(clamp(v[2], -1, 1)) * R2D });
   const hm = h => { h = ((h % 24) + 24) % 24; let hh = Math.floor(h), mm = Math.round((h - hh) * 60); if (mm === 60){ hh = (hh + 1) % 24; mm = 0; } return `${hh}h ${pad2(mm)}m`; };
-  const dms = d => `${d < 0 ? '−' : '+'}${Math.floor(Math.abs(d))}°${pad2(Math.round((Math.abs(d) % 1) * 60) % 60)}′`;
+  const dms = d => { const minutes = Math.round(Math.abs(d) * 60); return `${d < 0 ? '−' : '+'}${Math.floor(minutes / 60)}°${pad2(minutes % 60)}′`; };
   const selVec = () => { const p = SKY.sel, F = SKY.F; if (!p || !F) return null; return p.type === 'star' ? starVec(p.i) : F.B[p.id].v; };
   /* grids drawn on top of the map */
   function overlay(g, api){
@@ -1016,7 +1034,7 @@ Lab.sort(Lab.$('#sort'), {
     const key = [SKY.sel && (SKY.sel.i ?? SKY.sel.id), SKY.min, SKY.day, SKY.lat, SKY.dark, Lab.lang, DATA.ok].join('|'); if (!force && key === A.key) return; A.key = key;
     const v = selVec(), lst = F.lst / 15;
     if (!v){ $('#stRD').textContent = '—'; $('#stAA').textContent = '—';
-      $('#stF').innerHTML = (isZh() ? `地方恒星时 LST = ${hm(lst)}：此刻赤经 ${hm(lst)} 的星正好在正南方（中天）。<br>点击星图上的一颗星或行星，查看它的坐标。` : `local sidereal time LST = ${hm(lst)}: stars with RA ${hm(lst)} are crossing the meridian (due south) right now.<br>Click a star or planet on the map to see its coordinates.`);
+      $('#stF').innerHTML = (isZh() ? `地方恒星时 LST = ${hm(lst)}：此刻赤经 ${hm(lst)} 的星正好经过当地子午线（中天）。<br>点击星图上的一颗星或行星，查看它的坐标。` : `local sidereal time LST = ${hm(lst)}: stars with RA ${hm(lst)} are crossing the local meridian right now.<br>Click a star or planet on the map to see its coordinates.`);
     } else {
       const { ra, dec } = raDec(v), alt = altOf(F, v), az = azOf(F, v), Hh = (((lst - ra) % 24) + 36) % 24 - 12, X = alt > 1 ? 1 / Math.sin(alt * D2R) : null;
       const hi = 90 - Math.abs(SKY.lat - dec), lo = Math.abs(SKY.lat + dec) - 90, tr = SKY.clock((((Math.round(SKY.min - Hh * 60 / 1.0027)) % 1440) + 1440) % 1440);
@@ -1037,14 +1055,14 @@ Lab.sort(Lab.$('#sort'), {
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim(), ink = css('--ink') || '#222', ink2 = css('--ink-2') || '#666', brand = css('--brand') || '#7a5cff';
     if (!DATA.ok){ g.fillStyle = ink2; g.font = '700 13px Nunito'; g.textAlign = 'center'; g.fillText(Lab.L(o('Star catalog not loaded (needs the internet).','星表未加载（需要联网）。')), W / 2, H / 2); return; }
-    const F = SKY.F, bins = [0, 1, 2, 3, 4, 5, 6], cnt = bins.map(() => 0);
-    for (let i = 0; i < DATA.N; i++){ const v = starVec(i); if (dot(v, F.U) <= 0) continue; const m = DATA.MAG[i]; bins.forEach((b, j) => { if (m <= b + .5) cnt[j]++; }); }
+    const F = SKY.F, bins = [.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6], cnt = bins.map(() => 0);
+    for (let i = 0; i < DATA.N; i++){ const v = starVec(i); if (dot(v, F.U) <= 0) continue; const m = DATA.MAG[i]; bins.forEach((b, j) => { if (m <= b) cnt[j]++; }); }
     const Lx = 36, Rx = W - 10, Ty = 14, By = H - 30, mx = Math.max(...cnt, 1), bw = (Rx - Lx) / bins.length;
     g.font = '700 11px Nunito'; g.textAlign = 'center';
-    bins.forEach((b, j) => { const h = cnt[j] / mx * (By - Ty - 14), x = Lx + j * bw + bw * .15; g.fillStyle = b + .5 <= SKY.dark ? brand : 'rgba(140,150,175,.45)'; g.fillRect(x, By - h, bw * .7, h);
-      g.fillStyle = ink; g.fillText(cnt[j].toLocaleString('en-US'), x + bw * .35, By - h - 5); g.fillStyle = ink2; g.fillText(`≤ ${b + .5}`, x + bw * .35, By + 13); });
+    bins.forEach((b, j) => { const h = cnt[j] / mx * (By - Ty - 14), x = Lx + j * bw + bw * .15; g.fillStyle = b <= SKY.dark ? brand : 'rgba(140,150,175,.45)'; g.fillRect(x, By - h, bw * .7, h);
+      g.fillStyle = ink; g.fillText(cnt[j].toLocaleString('en-US'), x + bw * .35, By - h - 5); g.fillStyle = ink2; g.fillText(`≤ ${b}`, x + bw * .35, By + 13); });
     g.fillText(Lab.L(o('brighter than magnitude…','亮于这个星等……')), (Lx + Rx) / 2, H - 3);
-    g.strokeStyle = '#ff9f43'; g.lineWidth = 2; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(Lx + (SKY.dark + .5) * bw, Ty); g.lineTo(Lx + (SKY.dark + .5) * bw, By); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = '#ff9f43'; g.lineWidth = 2; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(Lx + Math.min(6.5, SKY.dark <= 5.5 ? SKY.dark : 5.5 + 2 * (SKY.dark - 5.5)) * bw, Ty); g.lineTo(Lx + Math.min(6.5, SKY.dark <= 5.5 ? SKY.dark : 5.5 + 2 * (SKY.dark - 5.5)) * bw, By); g.stroke(); g.setLineDash([]);
   }
   /* 🎯 challenge: catch a star exactly as it crosses the meridian */
   const POOL = [32349, 69673, 91262, 24608, 24436];
