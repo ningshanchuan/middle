@@ -246,7 +246,7 @@
     seen[shape] = IF.reduced() ? all() : new Set();
     select(IF.reduced() ? 4 : 1);
     IF.aria(cv, 'A shape under a grid. Boxes that touch the shape are shaded.', '盖着方格的图形。碰到图形的格子被涂上了颜色。');
-    IF.aria(pl, 'Chart of the number of boxes against box size, both on log scales.', '图表：格子数随格子边长的变化，两个坐标轴都是对数刻度。');
+    IF.aria(pl, 'Chart of the number of boxes against magnification 1/r, both on log scales.', '图表：格子数随放大倍数 1/r 的变化，两个坐标轴都是对数刻度。');
     Lab.onLang(out);
   })();
 })();

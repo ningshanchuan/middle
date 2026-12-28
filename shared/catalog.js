@@ -291,7 +291,7 @@ window.LAB_CATALOG = [
    {id:'quadratic-functions', std:'人教九上 第二十二章 · Algebra I', en:'Quadratic Functions & Parabolas', zh:'二次函数', d:{en:'Drag a, b, c and watch the parabola, vertex and axis move.',zh:'拖动 a、b、c，看抛物线、顶点与对称轴怎样变化。'}},
    {id:'inverse-proportion', std:'人教九下 第二十六章', en:'Inverse Proportion Functions', zh:'反比例函数', d:{en:'y = k/x, hyperbolas and real-life inverse relationships.',zh:'y = k/x、双曲线与生活中的反比例关系。'}},
    {id:'parallel-quadrilaterals', std:'人教七下 第五章 · 八下 第十八章 · 8.GSR', en:'Parallel Lines & Quadrilaterals', zh:'平行线与四边形', d:{en:'Angle rules for parallel lines; parallelograms, rectangles, rhombi, squares.',zh:'平行线的判定与性质；平行四边形、矩形、菱形、正方形。'}},
-   {id:'congruent-triangles', std:'人教八上 第十二、十三章 · 8.GSR', en:'Congruent Triangles & Proofs', zh:'全等三角形与轴对称', d:{en:'SSS, SAS, ASA, AAS, HL and isosceles triangles.',zh:'SSS、SAS、ASA、AAS、HL 与等腰三角形。'}},
+   {id:'congruent-triangles', std:'人教八上 第十二、十三章 · 8.GSR', en:'Congruent Triangles & Proofs', zh:'全等三角形与几何证明', d:{en:'SSS, SAS, ASA, AAS, HL and isosceles triangles.',zh:'SSS、SAS、ASA、AAS、HL 与等腰三角形。'}},
    {id:'similar-triangles', std:'人教九下 第二十七章 · 8.GSR', en:'Similar Triangles', zh:'相似三角形', d:{en:'Similarity tests, ratios of sides, areas and real measuring.',zh:'相似的判定、相似比、面积比与实际测量。'}},
    {id:'trig-ratios', std:'人教九下 第二十八章 · HS Geometry', en:'Trigonometric Ratios', zh:'锐角三角函数', d:{en:'sin, cos, tan in right triangles and special angles.',zh:'直角三角形中的正弦、余弦、正切与特殊角。'}},
    {id:'circle-theorems', std:'人教九上 第二十四章', en:'Circle Theorems', zh:'圆的性质', d:{en:'Chords, inscribed angles, tangents and arc length.',zh:'垂径定理、圆周角、切线、弧长与扇形面积。'}},

@@ -64,7 +64,7 @@ Lab.UI.advTip = Lab.UI.adv;
 <section class="wrap" id="explore" data-nav="Hit the target" data-nav-zh="描点游戏">
   <div class="sec-head">
     <h2 data-zh="描点和读坐标">Plot points and read coordinates</h2>
-    <p data-zh="“描点”模式：在网格上点击给出的坐标。“读点”模式：看图写出点的坐标。虚线辅助线会帮你对齐坐标轴。">“Plot it” mode: tap the grid at the given coordinates. “Name it” mode: read the dot and type its coordinates. The dashed helper lines show how a point lines up with each axis.</p>
+    <p data-zh="“描点”模式：在网格上点击给出的坐标，也可以选中画面，用方向键移动，再按回车提交。“读点”模式：看图写出点的坐标。虚线辅助线会帮你对齐坐标轴。">“Plot it” mode: tap the grid at the given coordinates, or focus the picture, move with the arrow keys and press Enter to submit. “Name it” mode: read the dot and type its coordinates. The dashed helper lines show how a point lines up with each axis.</p>
   </div>
   <div class="ma-explore">
     <div class="ma-stage explore-stage" id="gStage" data-fs></div>
@@ -95,7 +95,7 @@ Lab.UI.advTip = Lab.UI.adv;
 <section class="wrap" id="reflect" data-nav="Reflections" data-nav-zh="轴对称">
   <div class="sec-head">
     <h2 data-zh="三角形关于坐标轴的对称">Reflect a triangle across the axes</h2>
-    <p data-zh="拖动黄色三角形的顶点，然后选一条对称轴。观察表格：哪个坐标改变了符号？">Drag the corners of the yellow triangle, then pick a mirror line. Watch the table: which coordinate changes its sign?</p>
+    <p data-zh="拖动黄色三角形的顶点，也可以选中画面，按 1、2、3 选顶点，再用方向键移动。然后选一条对称轴。观察表格：哪个坐标改变了符号？">Drag the corners of the yellow triangle, or focus the picture, press 1, 2 or 3 to select a corner, and use the arrow keys to move it. Then pick a mirror line. Watch the table: which coordinate changes its sign?</p>
   </div>
   <div class="ma-explore">
     <div class="ma-stage explore-stage" id="rStage" data-fs></div>
@@ -443,6 +443,15 @@ const snap = p => [Math.max(-EX, Math.min(EX, Math.round(p[0]))), Math.max(-EY, 
     render();
   });
   const cv = G.cv;
+  cv.tabIndex = 0;
+  Lab.onLang(() => cv.setAttribute('aria-label', Lab.L({ en:'Coordinate grid. Arrow keys move the cursor; Enter plots a point.', zh:'坐标网格。用方向键移动光标，按回车描点。' })));
+  cv.addEventListener('focus', () => { if (g.mode === 'plot'){ g.hover ||= [0, 0]; advRender(); } });
+  cv.addEventListener('keydown', e => {
+    if (g.mode !== 'plot') return;
+    const step = halfOn() ? .5 : 1, d = { ArrowLeft:[-step, 0], ArrowRight:[step, 0], ArrowUp:[0, step], ArrowDown:[0, -step] }[e.key];
+    if (d){ e.preventDefault(); const p = g.hover || [0, 0]; g.hover = snapG([p[0] + d[0], p[1] + d[1]]); advRender(); }
+    else if (e.key === 'Enter'){ e.preventDefault(); const p = g.hover || [0, 0]; if (Lab.adv() && g.ch) judgeCh(p); else judge(p); advRender(); }
+  });
   cv.addEventListener('pointermove', e => { g.hover = snapG(pointerWorld(G, e)); advRender(); });
   cv.addEventListener('pointerleave', () => { g.hover = null; });
   cv.addEventListener('pointerdown', e => { g.hover = snapG(pointerWorld(G, e)); if (Lab.adv() && g.ch) judgeCh(g.hover); else if (g.mode === 'plot') judge(g.hover); advRender(); });
@@ -453,7 +462,7 @@ const snap = p => [Math.max(-EX, Math.min(EX, Math.round(p[0]))), Math.max(-EY, 
   Lab.$('#gCheck').onclick = () => {
     const x = Lab.$('#nx').value, y = Lab.$('#ny').value;
     if (x === '' || y === ''){ say({ en:'Fill in both boxes: x first, then y.', zh:'两个空都要填：先填 x，再填 y。' }); return; }
-    judge(halfOn() ? [Math.round(+x * 2) / 2, Math.round(+y * 2) / 2] : [Math.round(+x), Math.round(+y)]);
+    const p = [+x, +y]; if (p.every(Number.isFinite)) judge(p);
   };
   [Lab.$('#nx'), Lab.$('#ny')].forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') Lab.$('#gCheck').click(); }));
   Lab.onLang(render); newTarget();
@@ -493,8 +502,21 @@ const snap = p => [Math.max(-EX, Math.min(EX, Math.round(p[0]))), Math.max(-EY, 
   }
   Lab.$$('[data-mirror]').forEach(b => b.onclick = () => { r.mirror = b.dataset.mirror; r.t = 0; table(); R.to(r, { t:1 }, 1.1).catch(() => {}); });
   const cv = R.cv;
+  function moveVertex(i, p){
+    const next = V.map((v, k) => k === i ? p : v), [a, b, c] = next;
+    if ((b[0] - a[0]) * (c[1] - a[1]) === (b[1] - a[1]) * (c[0] - a[0])) return;
+    V[i][0] = p[0]; V[i][1] = p[1]; table();
+  }
+  let selectedVertex = 0;
+  cv.tabIndex = 0;
+  Lab.onLang(() => cv.setAttribute('aria-label', Lab.L({ en:'Reflection triangle. Press 1, 2 or 3 to select a corner; arrow keys move it.', zh:'轴对称三角形。按 1、2、3 选顶点，用方向键移动。' })));
+  cv.addEventListener('keydown', e => {
+    if (/^[123]$/.test(e.key)){ selectedVertex = +e.key - 1; e.preventDefault(); return; }
+    const d = { ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, 1], ArrowDown:[0, -1] }[e.key];
+    if (!d) return; e.preventDefault(); const p = V[selectedVertex]; moveVertex(selectedVertex, snap([p[0] + d[0], p[1] + d[1]]));
+  });
   cv.addEventListener('pointerdown', e => { const w = pointerWorld(R, e); r.drag = V.findIndex(p => Math.hypot(p[0] - w[0], p[1] - w[1]) < .7); if (r.drag >= 0) cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointermove', e => { if (r.drag < 0) return; const p = snap(pointerWorld(R, e)); V[r.drag][0] = p[0]; V[r.drag][1] = p[1]; table(); });
+  cv.addEventListener('pointermove', e => { if (r.drag < 0) return; moveVertex(r.drag, snap(pointerWorld(R, e))); });
   cv.addEventListener('pointerup', () => { r.drag = -1; });
   Lab.onLang(table); table();
 })();

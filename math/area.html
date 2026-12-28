@@ -320,20 +320,24 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
     if (s.k === 'trap') lab(`b₁ = ${s.b1}`, [g.L + s.b1 / 2, h], B1C, 0, .45);
   });
   function update(){
-    s.b = +Lab.$('#bIn').value; s.b1 = +Lab.$('#b1In').value; s.h = +Lab.$('#hIn').value; s.sl = +Lab.$('#sIn').value;
+    s.b = +Lab.$('#bIn').value; s.b1 = +Lab.$('#b1In').value; s.h = +Lab.$('#hIn').value;
+    const slantInput = Lab.$('#sIn'), maxSlant = s.k === 'para' ? Math.min(3, s.b) : 3;
+    slantInput.min = -maxSlant; slantInput.max = maxSlant;
+    slantInput.value = Math.max(-maxSlant, Math.min(maxSlant, +slantInput.value)); s.sl = +slantInput.value;
     Lab.$('#bVal').textContent = s.b; Lab.$('#b1Val').textContent = s.b1; Lab.$('#hVal').textContent = s.h; Lab.$('#sVal').textContent = fmt(s.sl);
     Lab.$('#b1Row').hidden = s.k !== 'trap';
     const g = geom(), P = g.P; let per = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; per += Math.hypot(q[0] - p[0], q[1] - p[1]); });
     let A, tex;
-    if (s.k === 'para'){ A = s.b * s.h; tex = `A = ${tb('b')} \\times ${th('h')} = ${tb(s.b)} \\times ${th(s.h)} = ${fmt(A)}`; }
-    else if (s.k === 'tri'){ A = s.b * s.h / 2; tex = `A = \\tfrac12 ${tb('b')}${th('h')} = \\tfrac12 \\times ${tb(s.b)} \\times ${th(s.h)} = ${fmt(A)}`; }
-    else { A = (s.b + s.b1) * s.h / 2; tex = `A = \\tfrac12(${t1(s.b1)} + ${tb(s.b)}) \\times ${th(s.h)} = ${fmt(A)}`; }
+    if (s.k === 'para'){ A = s.b * s.h; tex = `A = ${tb('b')} \\times ${th('h')} = ${tb(s.b)} \\times ${th(s.h)} = ${A}`; }
+    else if (s.k === 'tri'){ A = s.b * s.h / 2; tex = `A = \\tfrac12 ${tb('b')}${th('h')} = \\tfrac12 \\times ${tb(s.b)} \\times ${th(s.h)} = ${A}`; }
+    else { A = (s.b + s.b1) * s.h / 2; tex = `A = \\tfrac12(${t1(s.b1)} + ${tb(s.b)}) \\times ${th(s.h)} = ${A}`; }
     Lab.$('#aOut').innerHTML = MathAnim.tex(tex);
-    Lab.$('#areaN').textContent = fmt(A); Lab.$('#perN').textContent = fmt(per);
+    Lab.$('#areaN').textContent = A; Lab.$('#perN').textContent = fmt(per);
     const notes = { para:{ en:'Slant changes the perimeter but never the area.', zh:'倾斜会改变周长，但不会改变面积。' },
                     tri:{ en:'Two copies make a parallelogram, so the triangle is half of b × h.', zh:'两个拼成平行四边形，所以三角形是 b × h 的一半。' },
-                    trap:{ en:'Two copies make a parallelogram with base b₁ + b₂.', zh:'两个拼成底为 b₁ + b₂ 的平行四边形。' } };
-    Lab.$('#note').textContent = Lab.L(notes[s.k]);
+                    trap:{ en:'Two copies make a parallelogram with base b₁ + b.', zh:'两个拼成底为 b₁ + b 的平行四边形。' } };
+    Lab.$('#note').textContent = Lab.L(notes[s.k]) + (s.k === 'trap' && s.b === s.b1
+      ? ' ' + Lab.L({ en:'The bases are equal, so the original shape is also a parallelogram. The formula still gives its area.', zh:'两底相等，所以原图也是平行四边形。这个公式仍能求出它的面积。' }) : '');
     Lab.$('#rearr').textContent = Lab.L(s.on ? { en:'↩ Put it back', zh:'↩ 还原' } : { en:'✂️ Rearrange', zh:'✂️ 剪拼' });
     advUpdate(g, A, per);
   }
@@ -356,7 +360,7 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
     const dx = Math.abs(q[0] - p[0]), dy = Math.abs(q[1] - p[1]);
     if (dx < 1e-9 || dy < 1e-9) return fmt(dx + dy);
     const r = dx * dx + dy * dy, sq = Math.sqrt(r);
-    return Math.abs(sq - Math.round(sq * 2) / 2) < 1e-9 ? fmt(sq) : `\\sqrt{${fmt(r)}}`;
+    return Math.abs(sq - Math.round(sq * 2) / 2) < 1e-9 ? fmt(sq) : `\\sqrt{${r}}`;
   }
   function advUpdate(g, A, per){
     if (!Lab.adv()) return;
@@ -366,11 +370,11 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
     let html = MathAnim.tex(`P = ${sides.join(' + ')} ${sides.some(x => x.includes('sqrt')) ? '\\approx' : '='} ${fmt(per)}`);
     if (slanted.length){ const [dx, dy] = slanted[0];
       html += '<br><span class="muted" style="font-size:14px">' + Lab.L({ en:'A slanted side is the long side of a right triangle: ', zh:'倾斜的边是一个直角三角形的斜边（勾股定理）：' }) + '</span>'
-        + MathAnim.tex(`\\sqrt{${fmt(dx)}^2 + ${cH(fmt(dy))}^2} = \\sqrt{${fmt(dx * dx + dy * dy)}} \\approx ${fmt(Math.hypot(dx, dy))}`); }
+        + MathAnim.tex(`\\sqrt{${fmt(dx)}^2 + ${cH(fmt(dy))}^2} = \\sqrt{${dx * dx + dy * dy}} \\approx ${fmt(Math.hypot(dx, dy))}`); }
     Lab.$('#perOut').innerHTML = html;
     const k = +Lab.$('#kIn').value; Lab.$('#kVal').textContent = fmt(k);
-    Lab.$('#kOut').innerHTML = MathAnim.tex(`P' = ${fmt(k)} \\times ${fmt(per)} = ${fmt(k * per)}`) + '<br>'
-      + MathAnim.tex(`A' = ${fmt(k)}^2 \\times ${fmt(A)} = ${fmt(k * k)} \\times ${fmt(A)} = ${fmt(k * k * A)}`)
+    Lab.$('#kOut').innerHTML = MathAnim.tex(`P' = ${fmt(k)} \\times P ${Math.abs(k * per - +fmt(k * per)) < 1e-9 ? '=' : '\\approx'} ${fmt(k * per)}`) + '<br>'
+      + MathAnim.tex(`A' = ${fmt(k)}^2 \\times ${A} = ${fmt(k * k)} \\times ${A} = ${k * k * A}`)
       + '<br><span class="muted" style="font-size:14px">' + Lab.L({ en:`Lengths × ${fmt(k)}, but area × ${fmt(k * k)}: a 12-inch square pizza is 4 times a 6-inch one, not 2.`, zh:`长度 × ${fmt(k)}，面积却 × ${fmt(k * k)}：边长 12 英寸的方形披萨是 6 英寸的 4 倍，不是 2 倍。` }) + '</span>';
     Lab.$('#chTxt').textContent = Lab.L(CH[chI]);
   }
