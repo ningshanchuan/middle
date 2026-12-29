@@ -218,11 +218,11 @@
     const cut = Math.floor(inside * 1e4) / 1e4;   // never rounded up past π
     put('long-volume', live(`${cut.toFixed(4)} m³`, `${cut.toFixed(4)} 立方米`));
     put('long-area', live(`${outside.toFixed(1)} m²`, `${outside.toFixed(1)} 平方米`));
-    put('long-value', distance(length));
+    put('long-value', distance(length - 1));
     put('long-width', distance(2 / length));
     put('long-note', NOTES.find(([upTo]) => long.power < upTo)[1]);
     $('long-range').value = long.power;
-    $('long-range').setAttribute('aria-valuetext', L(distance(length)));
+    $('long-range').setAttribute('aria-valuetext', L(distance(length - 1)));
   }
   const longPlayer = player('long-play', longView, dt => {
     if (long.power >= FARTHEST) {
@@ -318,7 +318,7 @@
     const rowTop = barTop + high + 32, perRow = 4, rows = MOST / perRow, gap = 5, tall = (h - rowTop - 4) / rows - gap, wide = (w - 4 - gap * (perRow - 1)) / perRow;
     heading(g, AREA, 2, rowTop - 8);
     for (let i = 0; i < pieces.count; i++) {
-      const part = surface(2 ** (i + 1)) - surface(2 ** i), size = wide * (i ? part / 4.42 : 1) * (i === pieces.count - 1 ? pieces.grow : 1);
+      const part = surface(2 ** (i + 1)) - surface(2 ** i), size = wide * part / surface(2) * (i === pieces.count - 1 ? pieces.grow : 1);
       const bx = 2 + (i % perRow) * (wide + gap), by = rowTop + Math.floor(i / perRow) * (tall + gap);
       g.fillStyle = color(i); g.fillRect(bx, by, size, tall);
       if (wide > 52 && tall > 14 && (pieces.grow > .6 || i < pieces.count - 1)) { g.fillStyle = '#1b1408'; g.textAlign = 'center'; g.font = `900 ${Math.min(16, tall - 1)}px Nunito, system-ui, sans-serif`; g.fillText(part.toFixed(2), bx + wide / 2, by + tall / 2 + Math.min(16, tall) * .34); }
@@ -389,9 +389,9 @@
   // ---------- 5. Other curves ----------
   const NO_LIMIT = pair('No limit', '没有上限'), FINITE = pair('Finite', '有限');
   const CURVES = [
-    { name: 'y = 1/√x', p: .5, volume: '1×', area: same('√2 ≈ 1.41×'), sums: [NO_LIMIT, NO_LIMIT], note: pair('This horn narrows too slowly. Every piece holds the same volume, so the total volume has no limit either.', '这只号角变细得太慢。每一段的容积都一样，所以总容积也没有上限。') },
-    { name: 'y = 1/x', p: 1, volume: '½×', area: live('about 1×', '约 1×'), sums: [live('π', 'π'), NO_LIMIT], note: pair('This is Gabriel’s horn. The volumes shrink by half each time, but the surfaces stay almost the same.', '这就是加百列号角。容积每次减半，表面积却几乎不变。') },
-    { name: 'y = 1/x²', p: 2, volume: '⅛×', area: live('about ½×', '约 ½×'), sums: [live('π/3', 'π/3'), FINITE], note: pair('This horn narrows quickly. Volumes and surfaces both shrink, so both totals are finite.', '这只号角变细得很快。容积和表面积都越来越小，两个总和都是有限的。') }
+    { name: 'y = 1/√x', p: .5, volume: '1×', area: live('Approaches √2 ≈ 1.41×', '越来越接近 √2 ≈ 1.41 倍'), sums: [NO_LIMIT, NO_LIMIT], note: pair('This horn narrows too slowly. Every piece holds the same volume, so the total volume has no limit either. Each piece has more surface than the last, so the total surface also has no limit.', '这只号角变细得太慢。每一段的容积都一样，所以总容积也没有上限。每段的表面积还比前一段更大，所以总表面积也没有上限。') },
+    { name: 'y = 1/x', p: 1, volume: '½×', area: live('Approaches 1×', '越来越接近 1 倍'), sums: [live('π', 'π'), NO_LIMIT], note: pair('This is Gabriel’s horn. The volumes shrink by half each time, but the surfaces stay almost the same.', '这就是加百列号角。容积每次减半，表面积却几乎不变。') },
+    { name: 'y = 1/x²', p: 2, volume: '⅛×', area: live('Approaches ½×', '越来越接近 ½ 倍'), sums: [live('π/3', 'π/3'), FINITE], note: pair('This horn narrows quickly. Each new piece has ⅛ of the previous volume and less than half the previous surface. The volumes form the sum 7π/24 + 7π/192 + … = π/3. The surfaces total less than twice the first piece’s surface, so that total is finite too.', '这只号角变细得很快。每段的容积是前一段的 ⅛，表面积小于前一段的一半。容积的和是 7π/24 + 7π/192 + …… = π/3。表面积的总和小于第一段表面积的两倍，所以它也有限。') }
   ];
   for (const curve of CURVES) {
     const slices = 400, r = x => x ** -curve.p;
