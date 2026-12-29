@@ -66,6 +66,7 @@ Lab.UI.advTip = Lab.UI.adv;
   <div class="sec-head">
     <h2 data-zh="展开图计算器">Net calculator</h2>
     <p data-zh="拖动滑块改变长、宽、高（可以取半个单位）。展开图会实时变化，相同颜色的面总是成对出现。小挑战：做一个体积是 24 的盒子，让表面积尽可能小。">Drag the sliders to change length, width and height (half units allowed). The net redraws live; faces of the same colour always come in pairs. Challenge: build a box with volume 24 and make its surface area as small as you can.</p>
+  <p class="muted" data-zh="做有盖盒子时，按滑块的半单位步长，2 × 3 × 4 的盒子体积为 24 立方单位，表面积最小，为 2(6 + 8 + 12) = 52 平方单位。比较一下，1 × 4 × 6 的盒子体积相同，表面积却是 68 平方单位。">For a closed box with these half-unit slider steps, 2 × 3 × 4 gives volume 24 units³ and the least surface area, 2(6 + 8 + 12) = 52 units². For comparison, 1 × 4 × 6 holds the same volume but has surface area 68 units².</p>
   </div>
   <div class="ma-explore">
     <div class="ma-stage explore-stage" id="exStage" data-fs></div>
@@ -88,6 +89,7 @@ Lab.UI.advTip = Lab.UI.adv;
           <b data-zh="🎯 挑战">🎯 Challenge</b> <span id="chTxt"></span>
           <div class="btnrow" style="margin-top:6px"><button class="btn" id="chCheck" data-zh="检查">Check</button><button class="btn ghost" id="chNew" data-zh="换一题">New challenge</button></div>
           <div class="result" id="chMsg"></div>
+          <details><summary data-zh="查看一种最省料的做法">See a box that uses the least cardboard</summary><p id="chSolution"></p></details>
         </div>
       </div>
     </div>
@@ -438,6 +440,8 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
       if (Math.abs(SA - 52) < 1e-9){ m.className = 'result good'; m.textContent = Lab.L({ en:'🎉 V = 24 with SA = 52, the smallest possible here (2 × 3 × 4). The most cube-like box needs the least wrapping!', zh:'🎉 V = 24,SA = 52，这是这里能做到的最小值（2 × 3 × 4）。越接近正方体，包装纸用得越少！' }); }
       else { m.className = 'result'; m.textContent = Lab.L({ en:`V = 24 ✓  but SA = ${fmt(SA)}. Same volume, more wrapping. Can you go lower?`, zh:`V = 24 ✓ 但 SA = ${fmt(SA)}。体积一样,包装纸却更多。还能更小吗?` }); }
     } else { m.className = 'result'; m.textContent = ''; }
+    Lab.$('#vOut').innerHTML += ' ' + Lab.L({ en:'units³', zh:'立方单位' });
+    Lab.$('#saOut').innerHTML += ' ' + Lab.L({ en:'units²', zh:'平方单位' });
     advUpdate();
   }
   /* ---- Advanced mode: open box, scale factor table, best-box challenge ---- */
@@ -456,13 +460,16 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
   function advUpdate(){
     if (!Lab.adv()) return;
     const V = l * w * h, A = sa(l, w, h, open);
-    Lab.$('#ratioOut').innerHTML = Lab.L(o2(`SA ÷ V = ${fmt(A)} ÷ ${fmt(V)} ≈ <b>${fmt(A / V)}</b> units² of surface per unit³. Smaller boxes have more surface for their size (that is why crushed ice melts fast).`,
-                                            `SA ÷ V = ${fmt(A)} ÷ ${fmt(V)} ≈ <b>${fmt(A / V)}</b>：每 1 立方单位的体积对应这么多平方单位的表面积。物体越小，相对于体积的表面积越大（所以碎冰化得快）。`));
+    Lab.$('#ratioOut').innerHTML = Lab.L(o2(`SA ÷ V = ${fmt(A)} ÷ ${fmt(V)} ≈ <b>${fmt(A / V)}</b> units² of surface per unit³. For boxes of the same shape, smaller ones have more surface per unit of volume (that is why crushed ice melts fast).`,
+                                            `SA ÷ V = ${fmt(A)} ÷ ${fmt(V)} ≈ <b>${fmt(A / V)}</b>：每 1 立方单位的体积对应这么多平方单位的表面积。形状相同的盒子越小，每单位体积对应的表面积越大（所以碎冰化得快）。`));
     const ks = [.5, 1, 2, 3];
     Lab.$('#scaleTab').innerHTML = MathAnim.tex(`\\begin{array}{c|cccc} k & ${ks.map(fmt).join(' & ')} \\\\ \\hline \\text{${Lab.L(o2('box', '尺寸'))}} & ${ks.map(k => `${fmt(k * l)}{\\times}${fmt(k * w)}{\\times}${fmt(k * h)}`).join(' & ')} \\\\ SA & ${ks.map(k => fmt(sa(k * l, k * w, k * h, open))).join(' & ')} \\\\ V & ${ks.map(k => fmt(k ** 3 * V)).join(' & ')} \\end{array}`);
     Lab.$('#scaleTxt').textContent = Lab.L(o2('Scale every edge by k: the surface area is multiplied by k² and the volume by k³ (double the edges → 4 × the paper, 8 × the space).',
                                               '每条棱都扩大到原来的 k 倍：表面积变为原来的 k² 倍，体积变为原来的 k³ 倍（棱长 ×2 → 用纸 ×4，空间 ×8）。'));
-    const ch = CH[chI];
+    const ch = CH[chI], solution = best(ch);
+    const { L, W, H, A:area } = solution;
+    const terms = ch.open ? `${fmt(L * W)} + 2(${fmt(L * H)} + ${fmt(W * H)})` : `2(${fmt(L * W)} + ${fmt(L * H)} + ${fmt(W * H)})`;
+    Lab.$('#chSolution').textContent = Lab.L(o2(`One solution is ${fmt(L)} × ${fmt(W)} × ${fmt(H)}: volume ${ch.V} units³, surface area ${terms} = ${fmt(area)} units². Checking every combination allowed by the sliders gives no smaller area at this volume.`, `一种做法是 ${fmt(L)} × ${fmt(W)} × ${fmt(H)}：体积为 ${ch.V} 立方单位，表面积为 ${terms} = ${fmt(area)} 平方单位。检查滑块允许的所有组合，在这个体积下没有表面积更小的盒子。`));
     Lab.$('#chTxt').textContent = Lab.L(ch.open ? o2(`Build an OPEN box (tick “no lid”) with volume ${ch.V} that uses the least cardboard.`, `做一个体积为 ${ch.V} 的无盖盒子（勾选“无盖”），使用的纸板最少。`)
                                                 : o2(`Build a closed box with volume ${ch.V} that uses the least cardboard.`, `做一个体积为 ${ch.V} 的有盖盒子，使用的纸板最少。`));
   }
@@ -607,20 +614,20 @@ const o = (en, zh) => ({ en, zh });
 const VID = o('Video', '视频');
 const PHOTOS = [
   { src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Cardboard_boxes_by_Henry_S%C3%B6derlund.jpg/960px-Cardboard_boxes_by_Henry_S%C3%B6derlund.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
-    en:'Look at the six faces of a cardboard box. If you cut and unfolded it, which faces would have the same area?',
-    zh:'观察纸箱的六个面。如果沿棱剪开并展开，哪些面的面积相等？',
+    en:'These flat cardboard sheets can be cut and folded into a rectangular box. If you cut and unfolded it, which faces would have the same area? Opposite faces match: top and bottom, front and back, left and right.',
+    zh:'这些平纸板可以裁剪、折成一个长方体纸箱。如果沿棱剪开并展开，哪些面的面积相等？相对的两个面面积相等：上面与下面、前面与后面、左面与右面。',
     credit:'Henry Söderlund', license:'CC BY 2.0', page:'https://commons.wikimedia.org/wiki/File:Cardboard_boxes_by_Henry_S%C3%B6derlund.jpg' },
   { src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Shipping_container_stacks_-_Port_of_Rotterdam_-_2017_-_1.jpg/960px-Shipping_container_stacks_-_Port_of_Rotterdam_-_2017_-_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
-    en:'Shipping containers at the Port of Rotterdam are rectangular prisms. How much cargo fits in one?',
-    zh:'鹿特丹港的集装箱都是长方体。一个集装箱能装多少货？',
+    en:'Shipping containers at the Port of Rotterdam are rectangular prisms. How much cargo fits in one? Measure the inside length, width and height, then multiply: for example, 6 m × 2 m × 2 m gives 24 m³ of space.',
+    zh:'鹿特丹港的集装箱都是长方体。一个集装箱能装多少货？ 量出内部的长、宽、高，再相乘。例如，6 m × 2 m × 2 m 的内部空间为 24 m³。',
     credit:'AgainErick', license:'CC BY-SA 4.0', page:'https://commons.wikimedia.org/wiki/File:Shipping_container_stacks_-_Port_of_Rotterdam_-_2017_-_1.jpg' },
   { src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/W%C3%BCrfelzucker_--_2018_--_3561.jpg/960px-W%C3%BCrfelzucker_--_2018_--_3561.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
-    en:'Sugar cubes. Stack 8 of them into a 2 × 2 × 2 big cube: the volume is 8 times bigger, but how many times bigger is the outside surface?',
-    zh:'方糖。用 8 块方糖拼成 2 × 2 × 2 的大立方体：体积变成 8 倍，那外表面积变成几倍？',
+    en:'Sugar cubes. Stack 8 of them into a 2 × 2 × 2 big cube: the volume is 8 times bigger, but how many times bigger is the outside surface? If each small cube has edge 1 unit, one has area 6 units²; the joined cube has edge 2 and area 6 × 2² = 24 units², four times as much. Faces between the small cubes are hidden inside.',
+    zh:'方糖。用 8 块方糖拼成 2 × 2 × 2 的大立方体：体积变成 8 倍，那外表面积变成几倍？若小正方体棱长为 1 个单位，一个的表面积是 6 平方单位；拼成的大正方体棱长为 2，表面积为 6 × 2² = 24 平方单位，是一个小正方体的 4 倍。小正方体相接的面藏在里面，不计入外表面积。',
     credit:'Dietmar Rabich', license:'CC BY-SA 4.0', page:'https://commons.wikimedia.org/wiki/File:W%C3%BCrfelzucker_--_2018_--_3561.jpg' },
   { src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Ice_cubes.jpg/960px-Ice_cubes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
-    en:'Ice cubes. Crushed ice melts faster than one big block with the same volume. Why? (Hint: compare the surface areas.)',
-    zh:'冰块。同样体积的冰，碎冰比一整块冰化得快。为什么？（提示：比较表面积。）',
+    en:'Ice cubes. Crushed ice melts faster than one big block with the same volume. Why? (Hint: compare the surface areas.) Separated pieces expose more surface to their surroundings, so heat can enter faster under the same conditions.',
+    zh:'冰块。同样体积的冰，碎冰比一整块冰化得快。为什么？（提示：比较表面积。） 分开的冰块与周围接触的总表面积更大，在相同条件下热量能更快传入。',
     credit:'Pål Berge', license:'CC BY 2.0', page:'https://commons.wikimedia.org/wiki/File:Ice_cubes.jpg' },
   { type:'youtube', yt:'mtMNvnm71Z0', en:'Match each rectangle in the net to one face of the box before adding the areas.', zh:'把展开图中的每个长方形与盒子的一面对应起来，再把各面的面积相加（英文）。', kind:VID, credit:'Khan Academy (YouTube)', license:'YouTube' },
   { type:'youtube', yt:'qoM17ikreio', en:'Watch what happens to surface area and volume when every length scales by the same factor.', zh:'观察各条对应边按相同比例放大时，表面积和体积各怎样变化（英文）。', kind:VID, credit:'MIT K12 Videos (YouTube)', license:'YouTube' }

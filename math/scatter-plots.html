@@ -169,6 +169,7 @@ body[data-topic="scatter-plots"] section[id]{scroll-margin-top:64px}
   <div class="sec-head">
     <h2 data-zh="自己画拟合直线">Fit a line by hand</h2>
     <p id="fitIntro" data-zh="选一组模拟数据。上下拖动两个橙色控制点，让直线尽量贴近点群。轻点绘图区的空白处可添加点，轻点已有的点可删除它。观察直线与点群的贴合程度怎样变化。">Pick a simulated dataset. Drag the two orange handles up or down so your line follows the cloud. Tap empty plot space to add a point, or tap a dot to remove it. Watch how the fit changes.</p>
+  <p class="muted" data-zh="键盘操作：选中拟合图，按 1 或 2 选择橙色控制点，再用 ↑ 或 ↓ 每次移动一个纵轴数据单位。">Keyboard: focus the fitting plot, press 1 or 2 to select an orange handle, then use ↑ or ↓ to move it by one vertical data unit.</p>
   </div>
   <div class="ma-explore">
     <div class="ma-stage explore-stage" id="fitStage" data-fs></div>
@@ -196,11 +197,14 @@ body[data-topic="scatter-plots"] section[id]{scroll-margin-top:64px}
         <div id="lsq" style="text-align:center;font-size:15px;overflow-x:auto"></div>
         <p id="lsqNote" class="small"></p>
         <p id="lsqIntro" class="small muted" data-zh="灰色虚线用最小二乘法拟合。它使各点到直线的竖直距离的平方和最小，并经过平均点（x̄，ȳ），图中用白色十字标出。相关系数 r 的取值范围是 −1 到 1，|r| 越接近 1，线性相关越强。">The dashed gray reference is the least-squares line. It gives the smallest sum of squared vertical gaps and passes through the mean point (x̄, ȳ), marked by a white cross. The correlation coefficient r ranges from −1 to 1. The closer |r| is to 1, the stronger the linear association.</p>
+  <p class="muted" data-zh="这里的 x̄ 和 ȳ 分别是横坐标和纵坐标的平均数。Σ 表示求和：计算 Sxx 时，先用每个 x 减去 x̄，再把每个差平方，最后把这些平方数相加。">Here x̄ and ȳ are the averages of the x- and y-values. The symbol Σ means add: for Sxx, subtract x̄ from each x, square each difference, then add the squares.</p>
+  <p class="muted" data-zh="Sxy 把每个点的横坐标差与纵坐标差相乘，再相加；Syy 把纵坐标差的平方相加。ŷ 表示 y 的预测值。SSE 是竖直距离的平方和：距离为 1 和 2 时，SSE = 1² + 2² = 5。读数 r² 就是 r × r；r = 0.8 时，r² = 0.64。">For Sxy, multiply each point’s x-difference by its y-difference and add; Syy adds the squared y-differences. ŷ means a predicted y-value. SSE adds the squared vertical gaps: gaps of 1 and 2 give 1² + 2² = 5. The readout r² is r × r; for r = 0.8 it is 0.64.</p>
         <button class="btn ghost sp-say" type="button" data-say="lsqIntro" data-zh="🔊 朗读">🔊 Read aloud</button>
         <div style="border-top:1px solid var(--line);padding-top:8px">
           <b data-zh="🎯 挑战">🎯 Challenge</b> <span id="chTxt"></span>
           <div class="btnrow" style="margin-top:6px"><button class="btn" id="chCheck" data-zh="检查">Check</button><button class="btn ghost" id="chNew" data-zh="换一题">New challenge</button></div>
           <div class="result" id="chMsg"></div>
+          <details><summary data-zh="查看解题步骤">See solution steps</summary><p id="chSolution"></p></details>
         </div>
       </div>
     </div>
@@ -226,6 +230,7 @@ body[data-topic="scatter-plots"] section[id]{scroll-margin-top:64px}
         <label><span data-zh="直线上的点 B">Point B on the line</span><select id="spB"></select></label>
       </div>
       <p id="spEquationPrompt" class="small sp-note" role="status"></p>
+  <p class="muted" data-zh="同一直线上横坐标不同的两点算出的斜率相同：向右移动相同距离，升高的量也相同。复习例题的直线上，无论选哪两个点，每多 1 小时，预测成绩都增加 5.5 分。">Any two different points on the same straight line give the same slope: equal steps to the right give equal rises. On the study line, each extra hour adds 5.5 predicted points, whichever two line points you choose.</p>
       <div id="spEquationSteps" class="sp-note">
         <b data-zh="1. 求斜率">1. Find the slope</b>
         <div class="sp-formula"><span id="spSlope"></span> <span id="spSlopeUnit"></span></div>
@@ -631,6 +636,15 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
   });
   const cv = E.cv, toW = e => { const b = cv.getBoundingClientRect(); return [E.wx(e.clientX - b.left), E.wy(e.clientY - b.top)]; };
   cv.style.cursor = 'crosshair'; cv.style.touchAction = 'none';
+  cv.tabIndex = 0; cv.setAttribute('role', 'group');
+  let keyHandle = 0;
+  cv.addEventListener('keydown', e => {
+    if (e.key === '1' || e.key === '2'){ keyHandle = +e.key - 1; update(); return; }
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault(); snapAnim = null;
+    ly[keyHandle] = Math.max(set.yr[0], Math.min(set.yr[1], ly[keyHandle] + (e.key === 'ArrowUp' ? 1 : -1)));
+    clearChallenge(); update();
+  });
   cv.addEventListener('pointerdown', e => {
     if (down || !e.isPrimary || e.button !== 0) return;
     const [x, y] = toW(e);
@@ -683,6 +697,7 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
   function update(){
     if (!set) return;
     const [m, b] = lineMB(), bs = fit, L = Lab.L;
+    cv.setAttribute('aria-label', L({ en:`Line fitting. Handle ${keyHandle + 1} selected at ${f(ly[keyHandle])} ${L(set.yu)}. Press 1 or 2 to choose a handle; up or down to move it.`, zh:`拟合直线。已选控制点 ${keyHandle + 1}，纵坐标为 ${f(ly[keyHandle])} ${L(set.yu)}。按 1 或 2 选择控制点，用上下键移动。` }));
     let assoc = { en:'Add at least 2 points with different x-values', zh:'至少需要 2 个 x 值不同的点' }, col = 'var(--ink-2)';
     if (bs && bs.r === null) {
       assoc = { en:'All y-values are equal', zh:'所有纵坐标都相同' };
@@ -735,10 +750,10 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
   const isOrig = p => set.pts.some(q => q[0] === p[0] && q[1] === p[1]);
   const showR = bs => bs?.r == null ? '–' : f(bs.r, 3);
   const CH = [
-    { en:'Drag the handles by hand until your sum of squared gaps is at most 5% above the minimum. If the minimum is zero, match it exactly.', zh:'用手拖动控制点，让残差平方和最多比最小值多 5%。如果最小值为 0，你也要拟合到 0。',
+    { en:'Drag the handles by hand until your sum of squared gaps is at most 5% above the minimum. If the minimum is zero, you may use “Snap to reference” to match it exactly.', zh:'用手拖动控制点，让残差平方和最多比最小值多 5%。如果最小值为 0，可以用“移到参考直线”精确对齐。',
       check:bs => { if (!bs) return [false, { en:'You need two or more distinct x-values.', zh:'至少需要两个不同的横坐标。' }];
-        if (usedSnap) return [false, { en:'Reset the data to retry this challenge by hand.', zh:'请先重置数据，再用手拖动控制点完成挑战。' }];
         const [m, b] = lineMB(), a = sse(m, b), best = sse(bs.m, bs.b);
+        if (usedSnap && best > 1e-9) return [false, { en:'Reset the data to retry this challenge by hand.', zh:'请先重置数据，再用手拖动控制点完成挑战。' }];
         if (best <= 1e-9) return a <= 1e-9
           ? [true, { en:'Your line passes through all the data points.', zh:'你的直线经过所有数据点。' }]
           : [false, { en:'The minimum is zero. Find a line through all the data points.', zh:'最小值为 0。试着找一条经过所有数据点的直线。' }];
@@ -764,6 +779,7 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
         : bs?.r <= -.99 ? [true, { en:`🎉 r = ${showR(bs)}. The subset is nearly linear. Look at the full dataset to see the bend.`, zh:`🎉 r＝${showR(bs)}。剩下的点接近直线。再看看全部数据，就能看到弯曲的趋势。` }]
         : [false, { en:`r = ${showR(bs)}. Try keeping points in a shorter range of car ages.`, zh:`r＝${showR(bs)}。试着只保留车龄集中在较小范围内的点。` }] }
   ];
+  const challengeSteps = [{"en":"Reset Study vs score, then add (8, 40). The correlation changes from 0.988 to 0.209, so |r| falls by 0.779. A low score far to the right works against the original upward trend.","zh":"先重置“学习与成绩”，再添加 (8, 40)。相关系数由 0.988 变为 0.209，|r| 降低了 0.779。右侧较低的分数与原来的上升趋势相反。"},{"en":"Reset Shoe size vs math score and keep only (6, 58), (7, 66), (8, 61), (9, 70), (10, 82), (12, 78). These six points give r ≈ 0.857. They were chosen to rise together, which is why hiding other observations can make a plot misleading.","zh":"先重置“鞋码与数学成绩”，只保留 (6, 58), (7, 66), (8, 61), (9, 70), (10, 82), (12, 78)。这六个点的 r ≈ 0.857。这些点是按上升趋势挑选的，因此隐藏其他观测值可能让散点图产生误导。"},{"en":"Reset Car age vs price and keep only (1, 31), (2, 29), (3, 26), (6, 18), (7, 15), (8, 13). These six original points give r ≈ -0.999. They cover a shorter part of the curve, where the bend is less visible.","zh":"先重置“车龄与价格”，只保留 (1, 31), (2, 29), (3, 26), (6, 18), (7, 15), (8, 13)。这六个原有点的 r ≈ -0.999。它们只覆盖曲线中较短的一段，所以弯曲不那么明显。"}];
   function advUpdate(){
     if (!set || !Lab.adv()) return;
     const bs = fit, L = Lab.L, [m, b] = lineMB();
@@ -792,6 +808,11 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
       : bs.r === null ? { en:'Correlation is undefined because all y-values match.', zh:'纵坐标全部相同，相关系数没有定义。' } : { en:'', zh:'' };
     scatterText(Lab.$('#lsqNote'), L(note));
     scatterText(Lab.$('#chTxt'), L(CH[chI]));
+    if (chI === 0 && bs){
+      const minimum = sse(bs.m, bs.b), expression = equation(+f(bs.m, 3), +f(bs.b, 3));
+      Lab.$('#chSolution').textContent = minimum <= 1e-9 ? L({ en:`These points lie on one line: ŷ ≈ ${expression}. Its minimum SSE is 0. Use “Snap to reference” if hand movement cannot match the line exactly.`, zh:`这些点在同一条直线上：ŷ ≈ ${expression}，最小 SSE 为 0。若手动移动无法精确重合，可点“移到参考直线”。` }) : L({ en:`For the current points, aim for the least-squares line shown above: ŷ ≈ ${expression}, with SSE ≈ ${f(minimum, 3)}. Five percent above that minimum is ${f(1.05 * minimum, 3)}. Move the handles to shrink the largest pink squares first.`, zh:`对当前这些点，可以朝上面给出的最小二乘直线调整：ŷ ≈ ${expression}，残差平方和约为 ${f(minimum, 3)}。比这个最小值多 5% 是 ${f(1.05 * minimum, 3)}。先移动控制点，让最大的粉色正方形变小。` });
+    } else Lab.$('#chSolution').textContent = L(chI === 0 ? { en:'Add at least two points with different x-values first.', zh:'先添加至少两个横坐标不同的点。' } : challengeSteps[chI - 1]);
+
     showChallengeResult();
   }
   Lab.$('#chNew').onclick = () => { chI = (chI + 1) % CH.length; clearChallenge(); advUpdate(); };
@@ -1061,7 +1082,7 @@ MathAnim.lesson({ el:'#player', scene:S, steps:STEPS,
       points:[[1.25,2],[1.75,3],[2,2.25],[2.5,2.75],[2.75,1.75],[7,7.25],[7.5,6.25],[8,7.75],[8.25,6.75],[8.75,7.5]] },
     { name:t('Outlier', '异常点'), info:t('The red dot starts far below the main trend and near the right edge. Move it up toward the yellow dots, or move it left. Compare how much the line turns.', '红点起初远低于整体趋势，而且靠近图的右边缘。把它往上移到黄色点附近，或者向左拖，比较直线转动的幅度。'),
       points:[...tight, [9.75,1.25]], outlier:9 },
-    { name:t('Old Faithful · 1985', '老忠实泉 · 1985 年'), info:t('Look for two groups. In this sample, do longer eruptions tend to go with a longer interval before the next one?', '找找图中的两簇。在这组样本中，喷发持续得越久，到下次喷发的间隔通常也越长吗？'),
+    { name:t('Old Faithful · 1985', '老忠实泉 · 1985 年'), info:t('Look for two groups. In this sample, do longer eruptions tend to go with a longer interval before the next one? Yes: the pairs (2, 56) and (5.5, 89), in minutes, show the upward pattern.', '找找图中的两簇。在这组样本中，喷发持续得越久，到下次喷发的间隔通常也越长吗？是的，例如数对（2，56）和（5.5，89）（单位均为分钟）就体现了整体上升的趋势。'),
       xl:t('Eruption duration (min)', '喷发时长（分钟）'), yl:t('Start-to-start interval (min)', '两次喷发开始的间隔（分钟）'),
       xr:[1, 6, 1], yr:[40, 100, 10], step:[.1, 1], real:true,
       // MASS rows 1–12 (duration), paired with rows 2–13 (interval preceding that row's eruption).
@@ -1342,16 +1363,16 @@ const o = (en, zh) => ({ en, zh });
 const VID = o('Video', '视频');
 const PHOTOS = [
   { src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Old_Faithful_Geyser_cone_during_eruption.jpg/960px-Old_Faithful_Geyser_cone_during_eruption.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org',
-    en:'Old Faithful erupting in Yellowstone in 2021. In the 1985 data above, how does eruption duration relate to the interval from one eruption’s start to the next?',
-    zh:'2021 年，黄石国家公园老忠实泉正在喷发。回看上面的 1985 年数据：喷发时长与两次喷发开始的间隔有什么关系？',
+    en:'Old Faithful erupting in Yellowstone in 2021. In the 1985 data above, how does eruption duration relate to the interval from one eruption’s start to the next? Longer eruptions tend to go with longer intervals; a longer eruption uses more water and heat, which take time to build up again.',
+    zh:'2021 年，黄石国家公园老忠实泉正在喷发。回看上面的 1985 年数据：喷发时长与两次喷发开始的间隔有什么关系？ 喷发时间较长，下一次喷发前的间隔通常也较长；较长的喷发消耗更多水和热量，需要时间重新积累。',
     credit:'NPS / Jacob W. Frank', license:'PD', page:'https://commons.wikimedia.org/wiki/File:Old_Faithful_Geyser_cone_during_eruption.jpg' },
   { src:'https://upload.wikimedia.org/wikipedia/commons/6/6b/HRDiagram.png?utm_campaign=index&utm_content=original&utm_source=commons.wikimedia.org',
-    en:'This Hertzsprung–Russell diagram (Commons, 2007) plots stars by color and intrinsic brightness. Bluer, hotter stars are on the left. Stars that give off more light are higher up. Find the diagonal band where most dots lie.',
-    zh:'这张赫罗图（维基共享资源，2007 年）用恒星的颜色和本身的亮度描点。偏蓝、温度高的恒星在左边，本身更亮的恒星在上方。找出大部分点聚集的斜带。',
+    en:'This Hertzsprung–Russell diagram (Commons, 2007) plots stars by color and intrinsic brightness. Bluer, hotter stars are on the left. Stars that give off more light are higher up. Find the diagonal band where most dots lie. The main sequence runs from the upper left to the lower right; its stars release energy by fusing hydrogen in their cores, where hydrogen nuclei join to form helium.',
+    zh:'这张赫罗图（维基共享资源，2007 年）用恒星的颜色和本身的亮度描点。偏蓝、温度高的恒星在左边，本身更亮的恒星在上方。找出大部分点聚集的斜带。 主序带从左上方延伸到右下方，其中的恒星在核心中通过氢聚变释放能量，也就是氢原子核结合成氦的过程。',
     kind:o('Real data','真实数据'), credit:'Richard Powell', license:'CC BY-SA 2.5', page:'https://commons.wikimedia.org/wiki/File:HRDiagram.png' },
   { src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Davis_Instruments_weather_station.jpg/960px-Davis_Instruments_weather_station.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org',
-    en:'A weather station photographed in 2016. Pair each day’s high temperature with one shop’s ice-cream sales that day. What pattern would you expect if you plotted data from many days?',
-    zh:'2016 年拍摄的一座气象站。把每天的最高气温和同一家店当天的冰淇淋销量配成一对。把多天的数据画在散点图上，你预计会看到怎样的趋势？',
+    en:'A weather station photographed in 2016. Pair each day’s high temperature with one shop’s ice-cream sales that day. What pattern would you expect if you plotted data from many days? An upward trend is a reasonable guess if warmer days bring more demand for ice cream; actual sales data are needed to check it.',
+    zh:'2016 年拍摄的一座气象站。把每天的最高气温和同一家店当天的冰淇淋销量配成一对。把多天的数据画在散点图上，你预计会看到怎样的趋势？ 如果天气较暖时想买冰淇淋的人更多，图形就可能整体向上；还需要用实际销量数据检验这个猜想。',
     credit:'Cjp24', license:'CC BY-SA 4.0', page:'https://commons.wikimedia.org/wiki/File:Davis_Instruments_weather_station.jpg' },
   { type:'youtube', yt:'sHbX58y5D4U', en:'Watch each pair of numbers from the table become one point on the graph.', zh:'观察表中的每一对数据怎样对应散点图上的一个点（英文）。', kind:VID, credit:'Khan Academy (YouTube)', license:'YouTube' },
   { type:'youtube', yt:'8HLtFv_KqoE', en:'Watch for the mistake of assuming that an earlier event caused a later one.', zh:'留意片中把先发生的事误当成后来结果的原因的推理错误（英文）。', kind:VID, credit:'TED-Ed (YouTube)', license:'YouTube' }
