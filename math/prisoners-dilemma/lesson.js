@@ -44,7 +44,7 @@
   const ctx = canvas.getContext('2d');
   const image = ctx.createImageData(SIZE, SIZE);
   const middle = (SIZE * SIZE - 1) / 2;
-  const grid = { temptation: 1.9, running: !calm.matches, visible: true, mixed: false, last: 0 };
+  const grid = { temptation: 1.9, running: !calm.matches, visible: true, mixed: false, last: 0, cursor: [37, 37] };
   const showTemptation = choices($('grid-temptation'), TEMPTATIONS, value => { grid.temptation = value; restart(); });
 
   function paint() {
@@ -56,6 +56,11 @@
       cooperating += 1 - now;
     });
     ctx.putImageData(image, 0, 0);
+    if (document.activeElement === canvas) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(grid.cursor[0] - .5, grid.cursor[1] - .5, 2, 2);
+    }
     const share = (100 * cooperating / grid.cells.length).toFixed(1);
     put('grid-live', live(`Step ${grid.time} · ${share}% cooperate`, `第 ${grid.time} 步 · ${share}% 合作`));
   }
@@ -83,15 +88,32 @@
     if (grid.running && grid.visible && now - grid.last > 170) { grid.last = now; advance(); }
     requestAnimationFrame(tick);
   }
-  canvas.onclick = event => {
-    const box = canvas.getBoundingClientRect();
-    const x = Math.min(SIZE - 1, Math.floor((event.clientX - box.left) / box.width * SIZE));
-    const y = Math.min(SIZE - 1, Math.floor((event.clientY - box.top) / box.height * SIZE));
+  function addDefector(x, y) {
     grid.cells = grid.cells.slice();
     grid.cells[y * SIZE + x] = 1;
     grid.mixed = true;
     paint();
     gridLabels();
+  }
+  canvas.addEventListener('keydown', event => {
+    const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (moves[event.key]) {
+      event.preventDefault();
+      grid.cursor = grid.cursor.map((v, i) => Math.max(0, Math.min(SIZE - 1, v + moves[event.key][i])));
+      paint();
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      addDefector(...grid.cursor);
+    }
+  });
+  canvas.addEventListener('focus', paint);
+  canvas.addEventListener('blur', paint);
+  canvas.onclick = event => {
+    const box = canvas.getBoundingClientRect();
+    const x = Math.min(SIZE - 1, Math.floor((event.clientX - box.left) / box.width * SIZE));
+    const y = Math.min(SIZE - 1, Math.floor((event.clientY - box.top) / box.height * SIZE));
+    grid.cursor = [x, y];
+    addDefector(x, y);
   };
   $('grid-play').onclick = () => { grid.running = !grid.running; gridLabels(); };
   $('grid-step').onclick = () => { grid.running = false; advance(); gridLabels(); };
@@ -297,7 +319,7 @@
       pair('Each person’s better choice leads to a worse result for both', '每个人都选对自己更好的，结果两人都更差'), pair('Nobody knows the rules', '没有人知道规则'), pair('One person always wins', '总有一个人会赢'), pair('Both people make a careless mistake', '两个人都粗心算错了'),
       pair('Both testify and serve 2 years each. Silence would have cost 1 year each.', '两人都指证对方，各判 2 年。都沉默的话，各判 1 年。')),
     ask(pair('Cooperating earns 3 points. Defecting earns 5 points minus a penalty x. When does cooperating earn more?', '合作得 3 分，背叛得 5 分再扣 x 分。什么时候合作得分更高？'),
-      pair('x > 2', 'x > 2'), pair('x < 2', 'x < 2'), pair('x > 5', 'x > 5'), pair('x = 0', 'x = 0'),
+      pair('x > 2', 'x > 2'), pair('x < 2', 'x < 2'), pair('x = 2', 'x = 2'), pair('x = 0', 'x = 0'),
       pair('Solve 3 > 5 − x. Adding x and subtracting 3 gives x > 2.', '解不等式 3 > 5 − x，得到 x > 2。')),
     ask(pair('What does Tit for Tat do in the first round?', '“一报还一报”第一轮怎么做？'),
       pair('It cooperates', '合作'), pair('It defects', '背叛'), pair('It flips a coin', '抛硬币决定'), pair('It skips the round', '跳过这一轮'),
