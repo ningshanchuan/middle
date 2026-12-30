@@ -826,7 +826,8 @@ window.LAB_CATALOG = [
    {id:'yw-fabre-figurative-observation', std:'统编语文修订八下整本书阅读《昆虫记》；修订前为八上名著导读', en:'Observation and Personification in Fabre', zh:'《昆虫记》的观察记录与拟人语言', d:{en:'Watch a mantis move, compare two insect accounts, and attach action notes to the narrator’s words.',zh:'看螳螂动作，对照蝉与螳螂的文字，给词语附上动作笔记。'}},
    {id:'yw-loushi-zhi-sentence-work', std:'统编语文七下《陋室铭》；文言句法与朗读', en:'Reading Zhi in The Humble Room', zh:'《陋室铭》中的“之”怎样读', d:{en:'Move phrase blocks with a slider, compare reading pauses, and save bilingual translation notes.',zh:'滑动查看句子结构，试听停顿，保存双语译注。'}},
    {id:'yw-russell-repeated-motives', std:'统编语文八上《散文二篇》之《我为什么而活着》', en:'Repeated Phrases in What I Have Lived For', zh:'《我为什么而活着》的反复语句', d:{en:'Fold repeated sentence openings, follow three different reasons, and revise a five-sentence outline beside Russell’s ending.',zh:'合并反复句式，查看三个理由，改写五句提纲并对照结尾。'}},
-   {id:'yw-joint-animal-observation', std:'统编语文七上第五单元活动·探究；观察、记叙与共同编校', en:'A Mantis Seen from Three Sides', zh:'从三面看螳螂', d:{en:'Replay a garden scene, walk around a mantis, and compare two stories before editing three observers\' notes.',zh:'重放花园现场，绕着螳螂换角度看，再合编三人的手记。'}}
+   {id:'yw-joint-animal-observation', std:'统编语文七上第五单元活动·探究；观察、记叙与共同编校', en:'A Mantis Seen from Three Sides', zh:'从三面看螳螂', d:{en:'Replay a garden scene, walk around a mantis, and compare two stories before editing three observers\' notes.',zh:'重放花园现场，绕着螳螂换角度看，再合编三人的手记。'}},
+   {id:'yw-yueyang-modal-words', std:'统编语文九上《岳阳楼记》；文言虚词语境、句意与语气', en:'Make the Lake Act Out 或 and 其', zh:'让湖景演一演“或”和“其”', d:{en:'Make the tower raise a cup, change the lake’s weather, and compare readings with clues from the complete text.',zh:'让楼举杯、诗文飞起，换天气看湖景，再用原句找依据。'}}
  ]},
  { id:'spanish', icon:'💬', color:'#b45309', en:'Spanish', zh:'西班牙语',
    blurb:{en:'First-year Spanish: sounds, greetings, grammar basics, family and the Spanish-speaking world (explained in English and Chinese).',zh:'西班牙语入门：发音、问候、基础语法、家庭与西语世界（用英文和中文讲解）。'},
