@@ -26,7 +26,15 @@
     goat: bilingual('Goat', '山羊'),
     yourCar: bilingual('Your pick · car', '你选中了汽车'),
     yourGoat: bilingual('Your pick · goat', '你选中了山羊'),
-    group: bilingual('Game show doors', '游戏中的三扇门')
+    group: bilingual('Game show doors', '游戏中的三扇门'),
+    oddsNow: bilingual('Chance that the car is behind each door', '车在每扇门后的机会'),
+    oddsBefore: bilingual('The chances before your final choice', '你做最后决定之前的机会'),
+    whyStart: bilingual('Every door has the same chance, 1 in 3. Your first pick is more likely to be a goat (2 in 3) than the car.', '三扇门的机会相同，都是三分之一。第一次选到山羊的机会是三分之二，比选到汽车的机会大。'),
+    whyChoose: bilingual('Your first pick still has a 1 in 3 chance. The other two doors had 2 in 3 together. The host knows where the car is and opened the goat door, so the other closed door now has the whole 2 in 3.', '你第一次选的门仍然是三分之一。另外两扇门合起来是三分之二。主持人知道车在哪儿，打开了其中的山羊门，所以另一扇关着的门现在占了整个三分之二。'),
+    whySwitchWon: bilingual('You switched, and your first pick hid a goat. The host had to open the other goat door, so the car had to be behind the last door. This happens in about 2 out of 3 rounds.', '你换了门，而第一次选到的是山羊。主持人只能打开另一扇山羊门，所以车一定在最后那扇门后。大约每 3 局有 2 局是这样。'),
+    whySwitchLost: bilingual('You switched, but your first pick was the car. That happens in only about 1 out of 3 rounds. Switching lost this time, and it is still the better plan.', '你换了门，可是第一次选中的就是汽车。大约每 3 局只有 1 局是这样。这次换门输了，但换门仍然是更好的办法。'),
+    whyStayWon: bilingual('You stayed, and your first pick was the car. That happens in only about 1 out of 3 rounds. In the other 2, switching finds the car.', '你没有换门，而第一次选中的就是汽车。大约每 3 局只有 1 局是这样。另外 2 局，换门才能找到车。'),
+    whyStayLost: bilingual('You stayed, but your first pick hid a goat. That happens in about 2 out of 3 rounds. The host had already shown the other goat, so switching would have found the car.', '你没有换门，可是第一次选到的是山羊。大约每 3 局有 2 局是这样。主持人已经打开了另一扇山羊门，所以换门就能找到车。')
   };
   const doorCaptions = [doorMessages.stay, doorMessages.host, doorMessages.switch,
     doorMessages.prize, doorMessages.goat, doorMessages.yourCar, doorMessages.yourGoat];
@@ -79,6 +87,19 @@
       const message = complete ? (round.final === round.car ? doorMessages.won : doorMessages.lost)
         : round ? doorMessages.choose : doorMessages.start;
       $('#monty-note').textContent = L(message);
+      // Explain this step: the chance under each door, and why the round went this way.
+      const stayed = complete && round.final === round.first;
+      const won = complete && round.final === round.car;
+      const reason = complete ? (stayed ? (won ? doorMessages.whyStayWon : doorMessages.whyStayLost)
+        : (won ? doorMessages.whySwitchWon : doorMessages.whySwitchLost))
+        : round ? doorMessages.whyChoose : doorMessages.whyStart;
+      $('#monty-reason').textContent = L(reason);
+      $('#odds-label').textContent = L(complete ? doorMessages.oddsBefore : doorMessages.oddsNow);
+      $$('.odds-row b').forEach((cell, index) => {
+        const odds = !round || round.first === index ? '1/3' : round.open === index ? '0' : '2/3';
+        cell.textContent = odds;
+        cell.dataset.odds = odds;
+      });
       $('#doors').setAttribute('aria-label', L(doorMessages.group));
     }
 
