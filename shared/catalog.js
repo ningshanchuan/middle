@@ -466,7 +466,7 @@ window.LAB_CATALOG = [
    {id:'yangshan-port-land-sea-links', std:'人教地理八上《中国的经济发展》交通运输；八下南方地区', en:'Sea and Road Routes at Yangshan Port', zh:'洋山港怎样连接海运和公路', d:{en:'Follow a container from the ship across the bridge, then slow the road and see where boxes pile up.',zh:'跟着集装箱下船、过大桥，再放慢公路运输，看箱子会堆在哪里。'}},
    {id:'oracle-bone-working-surfaces', std:'统编中国历史七上；夏商周时期的文字、实物史料与考古证据', en:'Cracks and Carving on an Oracle Bone', zh:'甲骨上的钻凿、裂纹和刻字', d:{en:'Move light across a shell model, turn it over, trace removable marks, and save a bilingual surface record.',zh:'移动侧光、翻转模型，分层描记甲骨痕迹并保存双语记录。'}},
    {id:'turpan-karez-water-table', std:'人教地理八下西北地区；干旱环境、地下水与绿洲农业', en:'Why Water Flows through a Turpan Karez', zh:'吐鲁番坎儿井怎样引地下水', d:{en:'Lower groundwater, reshape a buried tunnel, and compare water routes beneath a Turpan oasis.',zh:'降低水位，调整暗渠，观察吐鲁番绿洲地下的水路。'}},
-   {id:'jiahu-flute-hole-evidence', std:'统编中国历史七上史前时期；原始农业聚落与考古实物，古代音乐文化拓展', en:'What the Holes on a Jiahu Flute Show', zh:'贾湖骨笛音孔留下的证据', d:{en:'Play your own flute tune, then spot the tiny holes that helped mend a real one.',zh:'吹一段自己的曲子，再找找真骨笛上用来修补的小孔。'}}
+   {id:'jiahu-flute-hole-evidence', std:'统编中国历史七上史前时期；原始农业聚落与考古实物', en:'What the Holes on a Jiahu Flute Show', zh:'贾湖骨笛音孔留下的证据', d:{en:'Play your own flute tune, then spot the tiny holes that helped mend a real one.',zh:'吹一段自己的曲子，再找找真骨笛上用来修补的小孔。'}}
  ]},
  { id:'politics', icon:'🏛️', color:'#b3261e', en:'Civics: Morality & Rule of Law (China)', zh:'道德与法治',
    blurb:{en:'China’s constitution, state system, citizens’ rights and duties, rule of law and national development — following mainland China’s “Morality and Rule of Law” course.',zh:'宪法、国家制度、公民权利与义务、法治与国家发展——依据《义务教育道德与法治课程标准（2022年版）》和统编教材。'},
