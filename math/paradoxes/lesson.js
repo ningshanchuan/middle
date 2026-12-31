@@ -38,7 +38,7 @@
   };
   const doorCaptions = [doorMessages.stay, doorMessages.host, doorMessages.switch,
     doorMessages.prize, doorMessages.goat, doorMessages.yourCar, doorMessages.yourGoat];
-  const batchSizes = [30, 10000];
+  const batchSizes = [30, 100, 1000, 10000, 100000, 1000000];
   const roundHeading = size => bilingual(count(size) + ' simulated rounds', '模拟 ' + count(size) + ' 局');
   function tally(wins, trials) {
     const percent = (100 * wins / trials).toFixed(1);
