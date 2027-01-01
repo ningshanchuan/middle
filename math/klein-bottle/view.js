@@ -3,11 +3,11 @@ const G=window.KleinGeometry,S=window.KleinState,T=G.T;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let THREE=null,renderer=null,scene=null,camera=null,group=null,actor=null,trail=null,active=null,key='',lost=false,frames=0,last=0,dirty=true;
 const stages=[...document.querySelectorAll('.kb-stage')].map(el=>({el,id:el.dataset.scene,yaw:el.dataset.scene==='sheet'?.3:-.38,pitch:el.dataset.scene==='sheet'?.28:.12,visible:0,dirty:true,cache:null}));
-const view=window.KleinView={invalidate(){dirty=true;stages.forEach(s=>s.dirty=true);},home(id){const st=stages.find(s=>s.id===id);st.yaw=id==='sheet'?.3:id==='map'&&S.world==='mobius'?.5:-.38;st.pitch=id==='sheet'?.28:id==='map'?{mobius:.72,torus:.5,klein:.12}[S.world]:.12;dirty=st.dirty=true;}};
+const view=window.KleinView={invalidate(){dirty=true;stages.forEach(s=>s.dirty=true);},home(id){const st=stages.find(s=>s.id===id);st.yaw=id==='sheet'?.3:id==='map'&&S.world==='mobius'?.5:-.38;st.pitch=id==='sheet'?(band(st)?.5:.28):id==='map'?{mobius:.72,torus:.5,klein:.12}[S.world]:.12;dirty=st.dirty=true;}};
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,t)=>a.map(x=>x*t),unit=a=>mul(a,1/(Math.hypot(...a)||1)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const center=[0,.15,0];
  // Whole-bottle scenes sit closer and look at the bottle's middle; the sheet and the cut need more room.
- const near=st=>st.id==='hero'||st.id==='four'||(st.id==='map'&&window.KleinState.world==='klein'),strip=st=>st.id==='map'&&window.KleinState.world==='mobius',far=st=>strip(st)?8:near(st)?8.6:10.8,mid=st=>strip(st)?0:near(st)?.55:center[1];
+ const near=st=>st.id==='hero'||st.id==='four'||(st.id==='map'&&window.KleinState.world==='klein'),strip=st=>st.id==='map'&&window.KleinState.world==='mobius',band=st=>st.id==='sheet'&&(S.sheet.kind==='ring'||S.sheet.kind==='mobius'),far=st=>band(st)?G.mix([st.el.clientWidth<500?12.8:10.8],[6.5],G.smooth(S.sheet.p))[0]:strip(st)?8:near(st)?8.6:10.8,mid=st=>strip(st)||band(st)?0:near(st)?.55:center[1];
 function surface(id,u,v,index=0){if(id==='sheet')return G.making(u,v,S.sheet.kind,S.sheet.p);if(id==='map')return G.map(v,u,S.world);if(id==='cut')return G.half(u*T,v*T,index,S.cut.gap);return G.point(u*T,v*T);}
 function specKey(id){if(id==='sheet')return `sheet/${S.sheet.kind}/${Math.round(S.sheet.p*160)}`;if(id==='cut')return `cut/${Math.round(S.cut.gap*120)}/${S.cut.half}`;if(id==='four')return `four/${Math.round(S.four*100)}`;if(id==='map')return `map/${S.world}`;return 'hero';}
 function makeModel(id,N=100,M=36){
@@ -103,8 +103,8 @@ for(const st of stages){
 }
 let gameVisible=false;new IntersectionObserver(es=>{gameVisible=es[0].isIntersecting;if(!gameVisible)S.held=null;}).observe(document.getElementById('world'));
 function dispose(g){while(g.children.length){const o=g.children.pop();o.parent=null;o.traverse(c=>{c.geometry?.dispose();c.userData.texture?.dispose();if(Array.isArray(c.material))c.material.forEach(m=>m.dispose());else c.material?.dispose();});}}
-function lineObject(pts,color,opacity=1){return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p))),new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity,depthTest:false,depthWrite:false}));}
-function roadObject(l){if(!l.tube)return lineObject(l.pts,l.color,l.opacity??1);const curve=new THREE.CatmullRomCurve3(l.pts.map(p=>new THREE.Vector3(...p)));return new THREE.Mesh(new THREE.TubeGeometry(curve,l.pts.length,l.tube,6,false),new THREE.MeshBasicMaterial({color:l.color}));}
+function lineObject(pts,color,opacity=1,solid=false){return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p))),new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity,depthTest:solid,depthWrite:false}));}
+function roadObject(l,solid=false){if(!l.tube)return lineObject(l.pts,l.color,l.opacity??1,solid);const curve=new THREE.CatmullRomCurve3(l.pts.map(p=>new THREE.Vector3(...p)));return new THREE.Mesh(new THREE.TubeGeometry(curve,l.pts.length,l.tube,6,false),new THREE.MeshBasicMaterial({color:l.color}));}
 function glassMaterial(side,id){
  return new THREE.ShaderMaterial({side,transparent:true,depthWrite:false,uniforms:{lift:{value:id==='four'?S.four:0}},vertexShader:`varying vec3 n; varying vec3 eye; varying vec2 coord; void main(){coord=uv;vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);eye=-p.xyz;gl_Position=projectionMatrix*p;}`,fragmentShader:`uniform float lift;varying vec3 n;varying vec3 eye;varying vec2 coord;void main(){vec3 nn=normalize(n);vec3 vv=normalize(eye);float rim=pow(1.-abs(dot(nn,vv)),2.7);float soft=pow(abs(dot(nn,normalize(vec3(-.45,.7,1.)))),15.);float strip=pow(abs(dot(nn,normalize(vec3(.8,.15,.5)))),35.);vec3 base=mix(vec3(.28,.66,.70),vec3(.86,.53,.26),lift*smoothstep(.49,.53,coord.x));vec3 col=base+vec3(.58,.64,.64)*(soft*.45+rim*.52)+vec3(.7)*strip*.6;gl_FragColor=vec4(col,.07+rim*.35+soft*.08+strip*.15);}`});
 }
@@ -113,9 +113,9 @@ function build(st){
  for(const patch of model.patches){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(patch.pts.flat(),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(patch.uv.flat(),2));g.setIndex(patch.idx);g.computeVertexNormals();
   if(patch.glass){for(const [side,order] of [[THREE.BackSide,0],[THREE.FrontSide,1]]){const mesh=new THREE.Mesh(g,glassMaterial(side,st.id));mesh.renderOrder=order;group.add(mesh);}}
-  else {const ghost=st.id==='cut'&&S.cut.gap>.1&&patch.index!==(S.cut.half||0);for(const [color,side] of [[patch.front,THREE.FrontSide],[patch.back,THREE.BackSide]])group.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,side,roughness:.7,metalness:.05,transparent:ghost,opacity:ghost?.25:1,depthWrite:!ghost})));}
+  else {const ghost=st.id==='cut'&&S.cut.gap>.1&&patch.index!==(S.cut.half||0);for(const [color,side] of [[patch.front,THREE.FrontSide],[patch.back,THREE.BackSide]])group.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,side,roughness:.7,metalness:.05,transparent:ghost,opacity:ghost?.25:1,depthWrite:!ghost,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:4})));}
  }
- for(const line of model.lines)group.add(roadObject(line));
+ for(const line of model.lines)group.add(roadObject(line,band(st)));
  if(st.id==='four'){
   for(const [u,v,symbol,offset] of [[G.crossing[0],0,'○',-.4],[G.crossing[1],Math.PI,'+',.4]]){const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='#122c37';ctx.beginPath();ctx.arc(32,32,29,0,T);ctx.fill();ctx.fillStyle='#ffdd9c';ctx.font='bold 48px sans-serif';ctx.textAlign='center';ctx.fillText(symbol,32,49);const texture=new THREE.CanvasTexture(c),sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,depthTest:false}));const at=G.point(u,v),label=add(at,[offset,.15,.03]);sprite.position.set(...label);group.add(lineObject([at,label],'#d6dcc6',.75));sprite.scale.set(.35,.35,.35);sprite.renderOrder=6;sprite.userData.texture=texture;group.add(sprite);}
  }

@@ -32,9 +32,12 @@
  function halfWalk(lap,gap,index=0){return half((lap%1)*T,Math.PI/2+index*Math.PI,index,gap);}
  function making(u,v,kind,p){
   if(kind==='ring'||kind==='mobius'){
-   const a=T*p,t=(u-.5)*a,w=(v-.5)*1.7,b=kind==='mobius'?Math.PI*u*p:0;
-   const r=a<1e-7?0:5.5/a;
-   return a<1e-7?[(u-.5)*5.5,w,0]:[(r+w*Math.cos(b))*Math.sin(t),r*(Math.sin(a/2)/(a/2)-Math.cos(t))+w*Math.cos(b)*Math.cos(t),w*Math.sin(b)];
+   // A paper strip: its length never changes. Its width starts upright and, for the Mobius strip,
+   // turns half a revolution toward the outside of the loop from one end to the other.
+   const long=7.2,a=T*p,t=(u-.5)*a,w=(v-.5)*.98,b=kind==='mobius'?Math.PI*u*p:0;
+   if(a<1e-7)return [(u-.5)*long,w,0];
+   const r=long/a,out=r+w*Math.sin(b);
+   return [out*Math.sin(t),w*Math.cos(b),r*Math.sin(a/2)/(a/2)-out*Math.cos(t)];
   }
   const bend=smooth(p/.48),join=smooth((p-.48)/.52),angle=T*bend;
   let tube;
