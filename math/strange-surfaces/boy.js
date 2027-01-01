@@ -90,9 +90,9 @@
   for (let i = 1, before = false; i < 60; i++) { const { p, n } = stand(i / 60), now = inRoom(p.map((v, k) => v + n[k] * .012 + k * 1e-5)); if (now && !before && !gate) gate = (i - .5) / 60; before = now; }
 
   // ---------- State ----------
-  const START = 0;
+  const START = 0, PITCH = 1.05;
   const S = {
-    grow: { p: calm.matches ? 1 : 0, run: !calm.matches, wait: 0, yaw: START, pitch: .5, seen: false, held: false, last: .84 },
+    grow: { p: calm.matches ? 1 : 0, run: !calm.matches, wait: 0, yaw: START, pitch: PITCH, seen: false, held: false },
     ant: { s: calm.matches ? 1 : 0, run: !calm.matches, yaw: -2, pitch: .15, seen: false },
     cut: { mode: 'slice', h: calm.matches ? .45 : 0, t: 0, run: !calm.matches, yaw: -.4, pitch: .8, seen: false }
   };
@@ -101,8 +101,8 @@
   const STAGES = [
     pair('Start with a strip that has three half twists. It has one side and one edge, drawn in red.', '先拿一条扭了三个半圈的纸带。它只有一个面，也只有一条边，就是红色的那条。'),
     pair('Make the strip wider and wider. Soon there is no room left, and the strip passes through itself.', '把纸带一点点加宽。很快就没有地方了，纸带只好从自己身上穿过去。'),
-    pair('The red edge is now the rim of one wavy hole. Fill the hole with a lid, the gold part. Spread out flat, the lid would be a round disk.', '红色的边现在围着一个弯弯曲曲的洞。用一个盖子把洞补上，就是金色的部分。盖子摊平了，就是一个圆。'),
-    pair('This is Boy’s surface, seen from above. Its three feet are stretched out so that you can see them all. No edge is left, and it still has only one side. Drag it to look around.', '这就是博伊曲面，现在是从上往下看。三只脚拉大了一些，这样都能看到。边没有了，面还是只有一个。拖动它，从各个方向看看。')
+    pair('The red edge is now the rim of one wavy hole. A lid grows in from the rim until the hole is closed. Spread out flat, the lid would be a round disk.', '红色的边现在围着一个弯弯曲曲的洞。盖子从洞边往里长，直到把洞补好。盖子摊平了，就是一个圆。'),
+    pair('This is Boy’s surface, seen from above. No edge is left, and it still has only one side. Drag it to look around. In the pictures below, the dome is taller and the three feet are smaller, but it is the same surface.', '这就是博伊曲面，现在是从上往下看。边没有了，面还是只有一个。拖动它，从各个方向看看。下面几幅图里，圆顶高一些，三只脚小一些，其实是同一个曲面。')
   ];
   const WALK = [
     pair('The ant starts on top of the dome, outside. It walks straight ahead and never turns around.', '蚂蚁从圆顶上面出发，这时它在外面。它一直往前走，不回头。'),
@@ -195,25 +195,22 @@
   const TOPVIEW = 1.5, over = look(6.1, 0);
   function makeGrow() {
     const scene = new T.Scene(); lights(scene);
-    const cover = skin({}, { sharp: 1 }), own = body().clone(); scene.add(new T.Mesh(own, cover)); let from = .5;
-    function reshape(next) {
-      if (next === from) return; from = next; const at = proportions(from), P = own.attributes.position, N = own.attributes.normal;
-      disk.forEach(([x, y], i) => { P.setXYZ(i, ...at(x, y)); N.setXYZ(i, ...turn(x, y, at).map(v => v * FACE)); }); P.needsUpdate = N.needsUpdate = true;
-    }
+    const cover = skin({}, { look: 1 }), own = body().clone(), at = proportions(.84); scene.add(new T.Mesh(own, cover));
+    { const P = own.attributes.position, N = own.attributes.normal; disk.forEach(([x, y], i) => { P.setXYZ(i, ...at(x, y)); N.setXYZ(i, ...turn(x, y, at).map(v => v * FACE)); }); }
     const red = new T.MeshStandardMaterial({ color: 0xd8342a, emissive: 0x5a0d08 }); let rim = null, drawn = '';
     return { scene, camera: camera(), update() {
-      const p = S.grow.p, shown = clamp(p / .2, 0, 1), a = clamp((p - .25) / .3, 0, 1), b = clamp((p - .58) / .26, 0, 1), end = clamp((p - .85) / .15, 0, 1), ease = k => k * k * (3 - 2 * k);
+      const p = S.grow.p, shown = clamp(p / .2, 0, 1), a = clamp((p - .25) / .3, 0, 1), b = clamp((p - .58) / .26, 0, 1), ease = k => k * k * (3 - 2 * k);
       const edge = .87 - .37 * ease(a), lid = b > 0 ? .5 * (1 - ease(b)) : edge;
-      cover.set.shown.value = shown >= 1 ? 2 : shown; cover.set.hole.value = lid; cover.set.look.value = ease(end); reshape(.5 + (S.grow.last - .5) * ease(end));
+      cover.set.shown.value = shown >= 1 ? 2 : shown; cover.set.hole.value = lid; 
       const key = shown.toFixed(3) + lid.toFixed(3); if (key === drawn) return; drawn = key;
       if (rim) { scene.remove(rim); rim.traverse(o => o.geometry && o.geometry.dispose()); rim = null; }
       if (lid < .02) return;
-      rim = new T.Group(); const arc = from => Array.from({ length: 121 }, (_, i) => { const t = from + Math.PI * shown * i / 120; return point(lid * Math.cos(t), lid * Math.sin(t)); });
+      rim = new T.Group(); const arc = from => Array.from({ length: 121 }, (_, i) => { const t = from + Math.PI * shown * i / 120; return at(lid * Math.cos(t), lid * Math.sin(t)); });
       if (shown >= 1) rim.add(tube([...arc(0).slice(0, 120), ...arc(Math.PI).slice(0, 120)], .024, red, true, 420)); else if (shown > .02) rim.add(tube(arc(0), .024, red, false, 160), tube(arc(Math.PI), .024, red, false, 160));
       scene.add(rim);
     }, aim(camera, view) {   // once the lid closes, the camera climbs until it looks down on the dome, unless the reader has turned the model
       const k = view.held ? 0 : clamp((S.grow.p - .68) / .32, 0, 1), rise = k * k * (3 - 2 * k);
-      over(camera, { yaw: view.yaw, pitch: view.pitch + (TOPVIEW - view.pitch) * rise, near: 1 - .15 * clamp((S.grow.p - .85) / .15, 0, 1) });
+      over(camera, { yaw: view.yaw, pitch: view.pitch + (TOPVIEW - view.pitch) * rise, near: .85 });
     } };
   }
   function makeAnt() {
