@@ -145,24 +145,22 @@
     shape.setAttribute('disk', new T.Float32BufferAttribute(disk.flat(), 2)); shape.setIndex(faces);
     return shape;
   }
-  /* hole: how much of the middle is missing; shown: how far around the strip is drawn; lattice: 1 = only the bands; level: height of the cut */
+  /* hole: how much of the middle is missing; shown: how far around the strip is drawn; level: height of the cut */
   function skin(options = {}, settings = {}) {
-    const set = { hole: { value: 0 }, shown: { value: 1 }, lattice: { value: 0 }, sharp: { value: 0 }, level: { value: 9 }, look: { value: 0 } };
+    const set = { hole: { value: 0 }, shown: { value: 1 }, sharp: { value: 0 }, level: { value: 9 }, look: { value: 0 } };
     for (const key in settings) set[key].value = settings[key];
     const m = new T.MeshStandardMaterial({ roughness: .5, side: T.DoubleSide, ...options });
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, set);
       s.vertexShader = 'attribute vec2 disk; varying vec2 vDisk; varying float vHigh;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvDisk = disk; vHigh = position.y;');
-      s.fragmentShader = 'varying vec2 vDisk; varying float vHigh; uniform float hole, shown, lattice, sharp, level, look;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      s.fragmentShader = 'varying vec2 vDisk; varying float vHigh; uniform float hole, shown, sharp, level, look;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         float r = length(vDisk), round1 = fract(atan(vDisk.y, vDisk.x) / 3.14159265 + 1.0);
         if (r < hole || round1 > shown) discard;
         vec2 cell = abs(fract(vec2(round1 * 18.0, r * 9.0) + .5) - .5);
-        float wide = lattice > .5 ? .62 : 1.0, band = max(step(cell.x, .15 * wide), step(cell.y, .13 * wide));
-        if (lattice > .5 && band < .5) discard;
+        float band = max(step(cell.x, .15), step(cell.y, .13));
         vec3 strip = vec3(.045, .42, .46), lid = vec3(.86, .5, .1), rose = vec3(.62, .12, .2);
         vec3 smoothly = r < .55 ? mix(lid, rose, r / .55) : mix(rose, strip, smoothstep(.55, .95, r));
-        diffuseColor.rgb = mix(smoothly, r < .5 ? lid : strip, sharp) * (1.0 - .2 * band * (1.0 - lattice));
-        if (lattice > .5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.16, .2, .32), .5);
+        diffuseColor.rgb = mix(smoothly, r < .5 ? lid : strip, sharp) * (1.0 - .2 * band);
         if (abs(vHigh - level) < .018) diffuseColor.rgb = vec3(1.0, .93, .7);`).replace('#include <opaque_fragment>', `
         if (look > 0.0) {   // the finished surface: colored lamps from three sides and thin black grid lines
           vec3 n = normalize(normal), e = normalize(vViewPosition);
@@ -179,6 +177,14 @@
     };
     m.set = set;
     return m;
+  }
+  // clear glass with bright rims, the same as the Klein bottle in Part 2
+  function glass(side) {
+    return new T.ShaderMaterial({ side, transparent: true, depthWrite: false,
+      vertexShader: 'varying vec3 n, eye; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); n = normalMatrix * normal; eye = -p.xyz; gl_Position = projectionMatrix * p; }',
+      fragmentShader: `varying vec3 n, eye; void main() {
+        vec3 nn = normalize(n); float rim = pow(1.0 - abs(dot(nn, normalize(eye))), 2.7), soft = pow(abs(dot(nn, normalize(vec3(-.45, .7, 1.0)))), 15.0), strip = pow(abs(dot(nn, normalize(vec3(.8, .15, .5)))), 35.0);
+        gl_FragColor = vec4(vec3(.28, .66, .70) + vec3(.58, .64, .64) * (soft * .45 + rim * .52) + vec3(.42) * strip, .07 + rim * .35 + soft * .08 + strip * .15); }` });
   }
   function tube(points, radius, material, closed, pieces = 240) { return new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p => new T.Vector3(...p)), closed), pieces, radius, 8, closed), material); }
   function lights(scene) {
@@ -215,19 +221,14 @@
   }
   function makeAnt() {
     const scene = new T.Scene(); lights(scene);
-    scene.add(new T.Mesh(body(), skin({}, { lattice: 1 })));
-    const film = new T.Mesh(body(), skin({ transparent: true, opacity: .1, depthWrite: false })); film.renderOrder = 1; scene.add(film);
+    for (const [side, order] of [[T.BackSide, 1], [T.FrontSide, 2]]) { const wall = new T.Mesh(body(), glass(side)); wall.renderOrder = order; scene.add(wall); }
+    const seam = tube(crossing, .007, new T.MeshBasicMaterial({ color: 0xcdeef0, transparent: true, opacity: .55, depthWrite: false }), true, 600); seam.renderOrder = 3; scene.add(seam);   // where walls pass through each other
     const trails = [0xffd766, 0xc9a2ff].map(c => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .35 }));
-    const faint = [0xffd766, 0xc9a2ff].map(c => new T.MeshBasicMaterial({ color: c, transparent: true, opacity: .45, depthTest: false }));   // the path also shows through the wall
     // the trail of two rounds, cut where the ant walks through the wall
-    const paths = [[0, gate, 0], [gate, 1 + gate, 1], [1 + gate, 2, 0]].map(([from, to, tint]) => { const n = Math.round((to - from) * 200), m = tube(Array.from({ length: n + 1 }, (_, i) => { const { p, n: up } = stand(from + (to - from) * i / n * .99999); return p.map((v, k) => v + up[k] * .035); }), .028, trails[tint], false, n), ghost = new T.Mesh(m.geometry, faint[tint]); ghost.renderOrder = 4; scene.add(m, ghost); return { m, from, to, n }; });
-    const ant = new T.Group(), dark = ghost => new T.MeshStandardMaterial({ color: 0xff6a3c, emissive: 0x7a1e08, roughness: .5, ...(ghost ? { transparent: true, opacity: .4, depthTest: false } : {}) });
-    for (const ghost of [false, true]) {
-      const m = dark(ghost), one = new T.Group();
-      for (const [x, r, l] of [[-.13, .062, 1.35], [0, .042, 1.2], [.105, .05, 1]]) { const ball = new T.Mesh(new T.SphereGeometry(r, 18, 12), m); ball.scale.x = l; ball.position.set(x, .06, 0); one.add(ball); }
-      for (const side of [-1, 1]) { for (const x of [-.05, 0, .05]) one.add(tube([[x * .6, .06, 0], [x * 1.4, .085, side * .07], [x * 2, 0, side * .125]], .008, m, false, 8)); one.add(tube([[.13, .09, side * .015], [.175, .13, side * .04], [.21, .12, side * .06]], .006, m, false, 6)); }
-      one.traverse(o => { if (ghost) o.renderOrder = 5; }); ant.add(one);
-    }
+    const paths = [[0, gate, 0], [gate, 1 + gate, 1], [1 + gate, 2, 0]].map(([from, to, tint]) => { const n = Math.round((to - from) * 200), m = tube(Array.from({ length: n + 1 }, (_, i) => { const { p, n: up } = stand(from + (to - from) * i / n * .99999); return p.map((v, k) => v + up[k] * .035); }), .028, trails[tint], false, n); scene.add(m); return { m, from, to, n }; });
+    const ant = new T.Group(), m = new T.MeshStandardMaterial({ color: 0xff6a3c, emissive: 0x7a1e08, roughness: .5 });
+    for (const [x, r, l] of [[-.13, .062, 1.35], [0, .042, 1.2], [.105, .05, 1]]) { const ball = new T.Mesh(new T.SphereGeometry(r, 18, 12), m); ball.scale.x = l; ball.position.set(x, .06, 0); ant.add(ball); }
+    for (const side of [-1, 1]) { for (const x of [-.05, 0, .05]) ant.add(tube([[x * .6, .06, 0], [x * 1.4, .085, side * .07], [x * 2, 0, side * .125]], .008, m, false, 8)); ant.add(tube([[.13, .09, side * .015], [.175, .13, side * .04], [.21, .12, side * .06]], .006, m, false, 6)); }
     ant.scale.setScalar(1.35); ant.matrixAutoUpdate = true; scene.add(ant);
     const V = a => new T.Vector3(...a), turned = new T.Matrix4();
     return { scene, camera: camera(), update() {
