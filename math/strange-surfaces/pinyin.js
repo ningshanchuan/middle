@@ -36,4 +36,4 @@ const w = {
 
 window.LabPinyinWords = Object.assign(window.LabPinyinWords || {}, w);
 }
-Object.assign(window.LabPinyinWords, { '奥洛德体':'Àoluòdé tǐ', '保罗·沙茨':'Bǎoluó Shācí', '沙茨':'Shācí', '迪恩伯克':'Dí’ēnbókè', '施塔赫尔':'Shītǎhè’ěr', '雕塑家':'diāosùjiā', '搅拌器':'jiǎobànqì', '污水':'wūshuǐ', '半径':'bànjìng' });
+Object.assign(window.LabPinyinWords, { '奥洛德体':'Àoluòdé tǐ', '保罗·沙茨':'Bǎoluó Shācí', '沙茨':'Shācí', '迪恩伯克':'Dí’ēnbókè', '施塔赫尔':'Shītǎhè’ěr', '雕塑家':'diāosùjiā', '搅拌器':'jiǎobànqì', '污水':'wūshuǐ', '半径':'bànjìng', '博伊曲面': 'Bóyī qūmiàn', '维尔纳·博伊': 'Wéi’ěrnà Bóyī', '博伊': 'Bóyī', '希尔伯特': 'Xī’ěrbótè', '哥廷根': 'Gētínggēn', '贝尔纳·莫兰': 'Bèi’ěrnà Mòlán', '莫兰': 'Mòlán', '上沃尔法赫': 'Shàngwò’ěrfǎhè', '布赖恩特': 'Bùlài’ēntè', '库斯纳': 'Kùsīnà', '螺旋桨': 'luóxuánjiǎng', '封闭': 'fēngbì', '倒挂': 'dàoguà', '别扭': 'bièniu', '矛盾': 'máodùn' });
