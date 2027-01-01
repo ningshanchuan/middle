@@ -5,12 +5,14 @@ import { setupGallery, galleryNarration } from './gallery.js?v=23';
 import { setupMeasure } from './measure.js?v=15';
 import { setupPlants, plantNarration } from './plants.js?v=23';
 import { setupSponge } from './sponge.js?v=24';
+import { setupTetra } from './tetra.js?v=25';
 
 setupGallery();
 setupConstruction();
 setupPlants();
 setupComplex();
 setupSponge();
+setupTetra();
 setupMeasure();
 
 function question(q, correct, a, b, c, why) {
@@ -60,6 +62,12 @@ const questions = [
     ['It changes the scale of the map.', '短尺改变了地图的比例尺。'],
     ['Each step covers more distance.', '用短尺每一步跨得更远。'],
     ['Both walks use the same outline. The short steps follow more bends.', '两次走的是同一条轮廓。短尺能跟上更多弯曲。']),
+  question(['Each round keeps four half-size corners of a tetrahedron. What happens to its volume and its total face area?', '四面体每轮留下四个角，棱长减半。体积和面的总面积会怎样？'],
+    ['The volume halves and the area stays the same.','体积减半，总面积不变。'],
+    ['Both are cut in half.','两者都减半。'],
+    ['Both stay the same.','两者都不变。'],
+    ['The volume stays the same and the area doubles.','体积不变，总面积加倍。'],
+    ['Each small piece has one eighth of the volume and one quarter of the area. Four pieces make one half of the volume and all of the area.','每个小四面体的体积是原来的八分之一，面积是四分之一。四个加起来，体积剩一半，面积和原来一样。']),
   question(['Halving box width raises the count from 20 to 80. If that factor repeats, what dimension does it suggest?', '方格边长减半，格数从 20 变为 80。如果每次都按这个倍数增长，维数约是多少？'],
     ['2','2'],['1','1'],['1.5','1.5'],['4','4'],
     ['The count doubles twice as magnification doubles once. Four is the growth factor.', '放大倍数翻一倍，格数翻两倍。4 是增长倍数。']),
