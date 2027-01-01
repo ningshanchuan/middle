@@ -3,20 +3,21 @@
  const $=id=>document.getElementById(id),G=KleinGeometry,pool=[];
  const B=(en,zh)=>{const s={en,zh};pool.push(s);return s;},L=s=>Lab.L(s),put=(id,s)=>{const e=$(id),t=L(s);if(e.textContent!==t)e.textContent=t;};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const S=window.KleinState={hero:{lap:0,run:!reduced.matches,show:false},sheet:{kind:'klein',p:reduced.matches?1:0,run:!reduced.matches},four:0,cut:{gap:0,run:false,edge:0,path:0,trace:false,half:0},world:'klein',ship:{x:.25,y:.55,flip:false},stars:[],map:0,demo:false,held:null,flash:0,notice:0};
+ const S=window.KleinState={hero:{lap:0,run:!reduced.matches,show:false},sheet:{kind:'klein',p:reduced.matches?1:0,run:!reduced.matches},four:0,cut:{gap:0,run:false,edge:0,path:0,trace:false,half:0},world:'klein',lit:new Array(96).fill(0),ship:{x:.25,y:.55,flip:false},stars:[],map:0,demo:false,held:null,flash:0,notice:0};
  const PLAY=B('Play','播放'),PAUSE=B('Pause','暂停');
  const CONSTRUCT=B('Play construction','播放制作过程');
  const TRACE=B('Play both traces','播放描边与行走');
- const routes={klein:B('The demo crosses the top. One quarter across joins three quarters across the bottom.','演示从上边飞出去。上边四分之一处，接到下边四分之三处。'),torus:B('The demo crosses the top. One quarter across joins one quarter across the bottom. R stays unchanged.','演示从上边飞出去。上边四分之一处，接到下边四分之一处。R 保持原样。')};
+ const routes={klein:B('The demo crosses the top. One quarter across joins three quarters across the bottom.','演示从上边飞出去。上边四分之一处，接到下边四分之三处。'),mobius:B('The demo crosses the top, and the R comes back mirrored, just as in Klein world. “Follow the edge” flies along the left side for two laps.','演示从上边飞出去，R 变成镜像回来，和克莱因世界一样。“沿着边飞”会从左边出发，贴着边飞两圈。'),torus:B('The demo crosses the top. One quarter across joins one quarter across the bottom. R stays unchanged.','演示从上边飞出去。上边四分之一处，接到下边四分之一处。R 保持原样。')};
  const WALK1=B('First lap: the firefly starts on the outside of the round body.','第一圈：萤火虫从圆肚子的外面出发。'),WALK2=B('Second lap: now it walks on the inside of the same glass.','第二圈：现在它走在同一片玻璃的里面。');
  const reasons={ring:B('No twist: the ring has two separate edges, one on each rim.','没有扭转：纸环有两条分开的边，一边一条。'),mobius:B('The arrows point opposite ways, so one end needs a half twist before it is glued.','两边的箭头方向相反，所以要先把一端扭半圈再粘。'),torus:B('The arrows on the two ends already match, so the tube simply bends round and closes.','管子两端的箭头本来就对得上，弯过来接上就行。'),klein:B('The arrows on the two ends point opposite ways. To match them, the neck goes through the side and meets the base from inside.','管子两端的箭头方向相反。要让它们对上，瓶颈得穿过侧面，从里面接到瓶底。')};
  const stages=[B('Flat sheet','平片'),B('Rolling into a tube','卷成管'),B('Bending the tube','弯曲管子'),B('Joined','粘合完成')];
- const labels={left:B('LEFT ↔ RIGHT','左右相通'),topK:B('TOP → MIRROR → BOTTOM','上边 → 镜像 → 下边'),topT:B('TOP ↔ BOTTOM','上下同向相通'),flip:B('Mirrored R','镜像 R'),normal:B('Usual R','原样 R'),need:B('Flipped ship','翻面后收集'),complete:B('All four collected. Try another map or compare the torus.','四颗都收集到了。换张星图，或比较环面世界。'),needFlip:B('This outlined star needs the mirrored R. Cross the top or bottom once.','这颗空心星需要镜像 R。先跨过一次上边或下边。'),crossK:B('Across the join: left and right exchanged.','跨过接缝：左右交换了。'),crossT:B('Across the join: left and right stayed the same.','跨过接缝：左右保持原样。'),road:B('One road rises above the other','一条路从另一条上方经过'),flat:B('Both roads share the crossing','两条路在交叉处相遇'),body:B('○ Body','○ 瓶身'),neck:B('+ Neck','＋ 瓶颈'),fourSame:B('Same place in the fourth direction: the two parts meet.','在第四个方向上位置相同：两部分碰在一起。'),fourApart:B('Different places in the fourth direction: the two parts do not touch.','在第四个方向上位置不同：两部分没有碰到。')};
+ const labels={left:B('LEFT ↔ RIGHT','左右相通'),sides:B('LEFT AND RIGHT: REAL EDGES','左右是真正的边，飞不出去'),bump:B('This side is a real edge, so the ship stops here. Fly up or down along it.','这里是真正的边，飞船只能停下。沿着它往上或往下飞试试。'),edgeDone:B('The whole edge is lit. Left and right turned out to be one edge!','整条边都亮了。原来左边和右边是同一条边！'),topK:B('TOP → MIRROR → BOTTOM','上边 → 镜像 → 下边'),topT:B('TOP ↔ BOTTOM','上下同向相通'),flip:B('Mirrored R','镜像 R'),normal:B('Usual R','原样 R'),need:B('Flipped ship','翻面后收集'),complete:B('All four collected. Try another map, or visit another world.','四颗都收集到了。换张星图，或去另一个世界看看。'),needFlip:B('This outlined star needs the mirrored R. Cross the top or bottom once.','这颗空心星需要镜像 R。先跨过一次上边或下边。'),crossK:B('Across the join: left and right exchanged.','跨过接缝：左右交换了。'),crossT:B('Across the join: left and right stayed the same.','跨过接缝：左右保持原样。'),road:B('One road rises above the other','一条路从另一条上方经过'),flat:B('Both roads share the crossing','两条路在交叉处相遇'),body:B('○ Body','○ 瓶身'),neck:B('+ Neck','＋ 瓶颈'),fourSame:B('Same place in the fourth direction: the two parts meet.','在第四个方向上位置相同：两部分碰在一起。'),fourApart:B('Different places in the fourth direction: the two parts do not touch.','在第四个方向上位置不同：两部分没有碰到。')};
  const quiz=[
  [B('How many edges does a mathematical Klein bottle have?','数学上的克莱因瓶有几条边？'),[B('None','没有边'),B('One','一条'),B('Two','两条')],0,B('Both pairs of square edges are joined. No free edge remains. The crossing is not an edge.','方片的两对边都已粘合，没有留下自由边。自交线也不是边。')],
  [B('A ship crosses the top of Klein world once. What changes?','飞船跨过克莱因世界的上边一次，什么发生变化？'),[B('Only its speed','只有速度'),B('Its left-right pattern is mirrored','左右图案成为镜像'),B('Its size','大小')],1,B('The top joins the bottom in reverse. A quarter across becomes three quarters; R is mirrored.','上下边反向接合。四分之一处接到四分之三处，R 也成为镜像。')],
  [B('What happens after crossing that join twice?','跨过这条接缝两次后，会怎样？'),[B('The ship vanishes','飞船消失'),B('Its left-right pattern is restored','左右图案复原'),B('It keeps only one wing','只剩一片机翼')],1,B('One reflection swaps left and right. A second reflection swaps them back.','第一次反射交换左右，第二次把左右交换回来。')],
- [B('Which world preserves R on every trip around it?','在哪个世界里绕行，R 总保持原样？'),[B('Klein world','克莱因世界'),B('Both worlds','两个世界都如此'),B('Torus world','环面世界')],2,B('In torus world, both joins keep left and right as they are. In Klein world, crossing the top or bottom mirrors the R.','环面世界的两处接缝都不改变左右。在克莱因世界，跨过上边或下边，R 就成了镜像。')],
+ [B('Which world preserves R on every trip around it?','在哪个世界里绕行，R 总保持原样？'),[B('Klein world','克莱因世界'),B('Möbius world','莫比乌斯世界'),B('Torus world','环面世界')],2,B('In torus world, both joins keep left and right as they are. In Klein world and Möbius world, crossing the top or bottom mirrors the R.','环面世界的两处接缝都不改变左右。在克莱因世界和莫比乌斯世界，跨过上边或下边，R 就成了镜像。')],
+ [B('In Möbius world you fly up along the left side and go over the top. Where do you come back?','在莫比乌斯世界，你贴着左边往上飞，从上边飞出去。你会从哪里回来？'),[B('Along the left side','贴着左边'),B('In the middle','在正中间'),B('Along the right side','贴着右边')],2,B('The join swaps left and right, so the left side continues into the right side. The two sides are one long edge.','接缝交换了左右，所以左边接着右边。两边连成了一条长长的边。')],
  [B('You cut a Klein bottle straight down the middle. What do you get?','把克莱因瓶从正中间竖着切开，会得到什么？'),[B('Two mirror-image Möbius strips','两条互为镜像的莫比乌斯带'),B('Two spheres','两个球'),B('One ordinary ring','一个普通环')],0,B('Each half has a half twist. Its two cut lines join into one long edge, and it has only one side.','每一半都扭了半圈。两段剪口连成一条长边，带子只有一个面。')],
  [B('In four dimensions, what keeps the neck and the side apart?','在四维空间里，是什么让瓶颈和瓶壁碰不到一起？'),[B('Thicker glass','更厚的玻璃'),B('Different places in the fourth direction','在第四个方向上的位置不同'),B('Their names','各自的名字')],1,B('Two points with different fourth numbers are different points, even if the other three match. The colours only show that difference.','前三个数相同，第四个数不同，就是两个不同的点。颜色只是用来表示这个差别。')],
  [B('Why can a real glass model hold some water?','真实玻璃模型为什么能盛一些水？'),[B('Mathematical surfaces have thick walls','数学曲面有厚壁'),B('Water has four spatial directions','水有四个空间方向'),B('Its glass is solid and sealed around the neck','玻璃是实在的，瓶颈周围也封好了')],2,B('The tube goes through a hole in the side, and the glass is sealed around it. Water collects in the round body, around the tube.','管子从侧面的孔穿过去，周围的玻璃封好了。水就积在圆肚子里、管子的周围。')],
@@ -25,19 +26,32 @@
  const invalidate=()=>window.KleinView?.invalidate();
  function newMap(){
   const maps=[[[.2,.3],[.73,.25],[.48,.6],[.75,.78]],[[.82,.22],[.23,.72],[.6,.46],[.25,.8]],[[.15,.8],[.8,.6],[.52,.25],[.7,.15]]];
-  S.stars=maps[S.map%maps.length].map(([x,y],i)=>({x,y,flip:i===3,got:false}));S.ship={x:.25,y:.55,flip:false};S.demo=false;S.held=null;S.notice=0;S.flash=0;refresh();drawGame();invalidate();
+  S.stars=maps[S.map%maps.length].map(([x,y],i)=>({x,y,flip:i===3,got:false}));S.ship={x:.25,y:.55,flip:false};S.demo=false;S.held=null;S.notice=0;S.flash=0;S.lit.fill(0);refresh();drawGame();invalidate();
  }
  function move(dx,dy){
-  S.ship.x+=dx;S.ship.y+=dy;const n=G.wrap(S.ship,S.world);
-  if(n){S.flash=1;S.notice=S.world==='klein'?1:2;}
-  for(const star of S.stars){if(star.got||Math.hypot(S.ship.x-star.x,S.ship.y-star.y)>.052)continue;
-   if(star.flip&&S.world==='klein'&&!S.ship.flip){S.notice=3;continue;}star.got=true;
-  }
+  // Short steps, so a fast drag neither jumps over a star nor leaves gaps in the lit edge.
+  const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/.02));
+  for(let i=0;i<steps;i++)step(dx/steps,dy/steps);
   drawGame();refreshGame();invalidate();
  }
+ function step(dx,dy){
+  S.ship.x+=dx;S.ship.y+=dy;const n=G.wrap(S.ship,S.world);
+  if(n){S.flash=1;S.notice=S.world==='torus'?2:S.lit.every(Boolean)?5:1;}
+  else if(S.ship.bump&&!S.lit.every(Boolean))S.notice=4;
+  if(S.world==='mobius'&&(S.ship.x<.05||S.ship.x>.95)&&!S.lit.every(Boolean)){
+   const side=S.ship.x>.5?48:0;for(let i=0;i<48;i++)if(Math.abs((i+.5)/48-S.ship.y)<.03)S.lit[side+i]=1;
+   if(S.lit.every(Boolean))S.notice=5;
+  }
+  for(const star of S.stars){if(star.got||Math.hypot(S.ship.x-star.x,S.ship.y-star.y)>.052)continue;
+   if(star.flip&&S.world!=='torus'&&!S.ship.flip){S.notice=3;continue;}star.got=true;
+  }
+ }
+ // Lit stretches of the strip's edge as [from, to, side]; the 3D view draws the same ones.
+ window.KleinLit=()=>{const out=[];for(const side of [0,1])for(let i=0;i<48;i++){if(!S.lit[side*48+i])continue;const a=i;while(i<48&&S.lit[side*48+i])i++;out.push([a/48,i/48,side]);}return out;};
  function refreshGame(){
   const count=S.stars.filter(x=>x.got).length,normal=L(S.ship.flip?labels.flip:labels.normal);
-  const tail=count===4?L(labels.complete):S.notice?L([null,labels.crossK,labels.crossT,labels.needFlip][S.notice]):'';
+  const note=S.notice?L([null,labels.crossK,labels.crossT,labels.needFlip,labels.bump,labels.edgeDone][S.notice]):'',lit=Math.round(S.lit.reduce((a,b)=>a+b,0)/.96);
+  const tail=(S.world==='mobius'?(Lab.lang==='zh'?`边亮了 ${lit}%`:`edge lit ${lit}%`)+(count===4||note?' · ':''):'')+(S.notice===5?note:count===4?L(labels.complete):note);
   const text=Lab.lang==='zh'?`${count} / 4 颗星 · ${normal}${tail?' · '+tail:''}`:`${count} / 4 stars · ${normal}${tail?' · '+tail:''}`;
   if($('game-read').textContent!==text)$('game-read').textContent=text;
  }
@@ -52,7 +66,7 @@
   put('bend-play',S.sheet.run?PAUSE:CONSTRUCT);put('trace-show',S.cut.trace?PAUSE:TRACE);put('route-reason',routes[S.world]);$('cut-half').setAttribute('aria-pressed',S.cut.half===1);
   $('edge-trace').value=S.cut.edge;$('edge-value').textContent=`${Math.round(S.cut.edge*100)}%`;
   $('surface-trace').value=S.cut.path;$('surface-value').textContent=Lab.lang==='zh'?`${S.cut.path.toFixed(2)} 圈`:`${S.cut.path.toFixed(2)} laps`;
-  $('four-value').textContent=S.four.toFixed(2);put('four-state',S.four===0?labels.fourSame:labels.fourApart);$('world-klein').setAttribute('aria-pressed',S.world==='klein');$('world-torus').setAttribute('aria-pressed',S.world==='torus');refreshGame();
+  $('four-value').textContent=S.four.toFixed(2);put('four-state',S.four===0?labels.fourSame:labels.fourApart);$('world-klein').setAttribute('aria-pressed',S.world==='klein');$('world-torus').setAttribute('aria-pressed',S.world==='torus');$('world-mobius').setAttribute('aria-pressed',S.world==='mobius');$('game-edge').hidden=S.world!=='mobius';refreshGame();
  }
  const BendWord=B('Bending','弯曲');
  function edgeMap(){
@@ -68,10 +82,12 @@
   c.fillStyle='#10242e';c.fillRect(0,0,w,h);
   if(!gridTile){gridTile=document.createElement('canvas');gridTile.width=gridTile.height=36;const g=gridTile.getContext('2d');g.strokeStyle='#82c4c615';g.strokeRect(.5,.5,35.5,35.5);g.fillStyle='#a2d4d944';g.fillRect(17,17,2,2);}
   c.fillStyle=c.createPattern(gridTile,'repeat');c.fillRect(ox,oy,ww,hh);
-  c.lineWidth=2;c.strokeStyle='#439ba3';c.strokeRect(ox,oy,ww,hh);c.strokeStyle=S.world==='klein'?'#e2b15c':'#439ba3';
+  c.lineWidth=2;c.strokeStyle='#439ba3';c.strokeRect(ox,oy,ww,hh);
+  if(S.world==='mobius'){c.lineCap='butt';for(const x of [ox,ox+ww]){c.lineWidth=6;c.strokeStyle='#a8607c';c.beginPath();c.moveTo(x,oy);c.lineTo(x,oy+hh);c.stroke();}for(const [a,b,side] of window.KleinLit()){c.lineWidth=9;c.strokeStyle='#ff9dbb';c.beginPath();c.moveTo(ox+side*ww,oy+a*hh);c.lineTo(ox+side*ww,oy+b*hh);c.stroke();}c.lineWidth=2;}
+  c.strokeStyle=S.world==='torus'?'#439ba3':'#e2b15c';
   for(const yy of [oy,oy+hh]){c.beginPath();c.moveTo(ox,yy);c.lineTo(ox+ww,yy);c.stroke();for(const f of [.2,.5,.8]){const x=ox+ww*f,dir=yy===oy||S.world==='torus'?1:-1;c.beginPath();c.moveTo(x-dir*10,yy-5);c.lineTo(x,yy);c.lineTo(x-dir*10,yy+5);c.stroke();}}
-  c.font='700 14px system-ui';c.fillStyle='#d8e8e8';c.textAlign='center';c.fillText(L(S.world==='klein'?labels.topK:labels.topT),w/2,27);c.font='14px system-ui';c.fillStyle='#a8cecf';c.fillText(L(labels.left),w/2,h-14);
-  for(const s of S.stars){const x=ox+s.x*ww,y=oy+s.y*hh;starPath(c,x,y,13);c.lineWidth=2.5;c.strokeStyle=s.got?'#507477':'#f0c66c';c.fillStyle=s.got?'#35555c':s.flip&&S.world==='klein'?'#10242e':'#f0c66c';c.fill();c.stroke();if(s.flip&&S.world==='klein'&&!s.got){c.fillStyle='#f0cf86';c.font='14px system-ui';c.textAlign='center';c.fillText('↔',x,y+5);c.font='14px system-ui';const tx=Math.max(ox+55,Math.min(ox+ww-55,x));c.fillText(L(labels.need),tx,y-23);}}
+  c.font='700 14px system-ui';c.fillStyle='#d8e8e8';c.textAlign='center';c.fillText(L(S.world==='torus'?labels.topT:labels.topK),w/2,27);c.font='14px system-ui';c.fillStyle='#a8cecf';c.fillText(L(S.world==='mobius'?labels.sides:labels.left),w/2,h-14);
+  for(const s of S.stars){const x=ox+s.x*ww,y=oy+s.y*hh;starPath(c,x,y,13);c.lineWidth=2.5;c.strokeStyle=s.got?'#507477':'#f0c66c';c.fillStyle=s.got?'#35555c':s.flip&&S.world!=='torus'?'#10242e':'#f0c66c';c.fill();c.stroke();if(s.flip&&S.world!=='torus'&&!s.got){c.fillStyle='#f0cf86';c.font='14px system-ui';c.textAlign='center';c.fillText('↔',x,y+5);c.font='14px system-ui';const tx=Math.max(ox+55,Math.min(ox+ww-55,x));c.fillText(L(labels.need),tx,y-23);}}
   function ship(x,y,flip,alpha=1){c.save();c.translate(x,y);c.scale(flip?-1:1,1);c.globalAlpha=alpha;
    c.fillStyle='#8ac7d1';c.beginPath();c.moveTo(-9,7);c.lineTo(-24,17);c.lineTo(-20,-5);c.lineTo(-7,-13);c.fill();
    c.fillStyle='#edaa69';c.beginPath();c.moveTo(9,7);c.lineTo(24,17);c.lineTo(20,-5);c.lineTo(7,-13);c.fill();
@@ -111,7 +127,8 @@
    if(S.cut.run){S.cut.gap=Math.min(1,S.cut.gap+dt/3);if(S.cut.gap===1)S.cut.run=false;changed=true;}
    if(S.cut.trace){S.cut.gap=1;S.cut.edge=Math.min(1,S.cut.edge+dt/8);S.cut.path=Math.min(2,S.cut.path+dt/4);if(S.cut.edge===1&&S.cut.path===2)S.cut.trace=false;changed=true;}
   }
-  if(id==='map'&&S.demo){move(0,-dt*.16);changed=true;demoTime+=dt;if(demoTime>=3.2)S.demo=false;}
+  if(id==='map'&&S.demo==='edge'){move(0,-dt*.28);changed=true;demoTime+=dt;if(demoTime>=7.6)S.demo=false;}
+  else if(id==='map'&&S.demo){move(0,-dt*.16);changed=true;demoTime+=dt;if(demoTime>=3.2)S.demo=false;}
   if(id==='map'&&S.held){const m={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[S.held];move(m[0]*dt*.2,m[1]*dt*.2);changed=true;}
   if(id==='map'&&S.flash>0){S.flash=Math.max(0,S.flash-dt*.6);drawGame();changed=true;}
   if(changed&&performance.now()-lastText>130){refresh();lastText=performance.now();}return changed;
@@ -124,7 +141,7 @@
   Lab.readAll(()=>[...new Set(fixed.map(L))].map(s=>[s,Lab.lang]));
   if(window.Lab&&Lab.collectAll&&Lab.registerPool)Lab.registerPool(()=>pool.map(s=>[L(s),Lab.lang]));
   else Lab.readAll(()=>pool.map(s=>[L(s),Lab.lang]));
-  Lab.quiz($('quiz'),quiz,{count:8});const quizLive=()=>$('quiz').querySelectorAll('[data-noread]').forEach(e=>{e.removeAttribute('data-noread');e.setAttribute('data-read-live','');});new MutationObserver(quizLive).observe($('quiz'),{childList:true,subtree:true});quizLive();
+  Lab.quiz($('quiz'),quiz,{count:9});const quizLive=()=>$('quiz').querySelectorAll('[data-noread]').forEach(e=>{e.removeAttribute('data-noread');e.setAttribute('data-read-live','');});new MutationObserver(quizLive).observe($('quiz'),{childList:true,subtree:true});quizLive();
   $('hero-play').onclick=()=>{if(S.hero.lap===2)S.hero.lap=0;S.hero.run=!S.hero.run;refresh();invalidate();};
   $('hero-show').onclick=()=>{S.hero={lap:0,run:true,show:true};refresh();invalidate();};
   $('hero-replay').onclick=()=>{S.hero={lap:0,run:!reduced.matches,show:false};window.KleinView?.home('hero');refresh();invalidate();};
@@ -141,9 +158,9 @@
   $('cut-half').onclick=()=>{S.cut.half=1-(S.cut.half||0);S.cut.edge=0;S.cut.path=0;S.cut.trace=S.cut.run=false;S.cut.gap=1;refresh();invalidate();};
   for(const [id,k] of [['edge-trace','edge'],['surface-trace','path']])$(id).oninput=e=>{S.cut[k]=+e.target.value;S.cut.gap=1;S.cut.trace=S.cut.run=false;refresh();invalidate();};
   $('water-level').oninput=water;$('water-reset').onclick=()=>{$('water-level').value=0;water();};
-  for(const kind of ['klein','torus'])$('world-'+kind).onclick=()=>{S.world=kind;newMap();};
+  for(const kind of ['klein','mobius','torus'])$('world-'+kind).onclick=()=>{S.world=kind;window.KleinView?.home('map');newMap();};
   $('game-reset').onclick=newMap;$('game-next').onclick=()=>{S.map=(S.map+1)%3;newMap();};
-  $('game-demo').onclick=()=>{newMap();S.ship={x:.25,y:.16,flip:false};S.demo=true;demoTime=0;drawGame();invalidate();};$('game-stop').onclick=()=>{S.demo=false;S.held=null;refresh();};
+  $('game-demo').onclick=()=>{newMap();S.ship={x:.25,y:.16,flip:false};S.demo=true;demoTime=0;drawGame();invalidate();};$('game-edge').onclick=()=>{newMap();S.ship={x:.035,y:.97,flip:false};S.demo='edge';demoTime=0;drawGame();invalidate();};$('game-stop').onclick=()=>{S.demo=false;S.held=null;refresh();};
   const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
   for(const b of document.querySelectorAll('[data-move]')){
    b.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button>0)return;S.demo=false;S.held=b.dataset.move;const [x,y]=dirs[b.dataset.move];move(x*.045,y*.045);try{b.setPointerCapture(e.pointerId);}catch{}});

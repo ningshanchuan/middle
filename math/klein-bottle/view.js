@@ -3,11 +3,11 @@ const G=window.KleinGeometry,S=window.KleinState,T=G.T;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let THREE=null,renderer=null,scene=null,camera=null,group=null,actor=null,trail=null,active=null,key='',lost=false,frames=0,last=0,dirty=true;
 const stages=[...document.querySelectorAll('.kb-stage')].map(el=>({el,id:el.dataset.scene,yaw:el.dataset.scene==='sheet'?.3:-.38,pitch:el.dataset.scene==='sheet'?.28:.12,visible:0,dirty:true,cache:null}));
-const view=window.KleinView={invalidate(){dirty=true;stages.forEach(s=>s.dirty=true);},home(id){const st=stages.find(s=>s.id===id);st.yaw=id==='sheet'?.3:-.38;st.pitch=id==='sheet'?.28:.12;dirty=st.dirty=true;}};
+const view=window.KleinView={invalidate(){dirty=true;stages.forEach(s=>s.dirty=true);},home(id){const st=stages.find(s=>s.id===id);st.yaw=id==='sheet'?.3:id==='map'&&S.world==='mobius'?.5:-.38;st.pitch=id==='sheet'?.28:id==='map'?{mobius:.72,torus:.5,klein:.12}[S.world]:.12;dirty=st.dirty=true;}};
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,t)=>a.map(x=>x*t),unit=a=>mul(a,1/(Math.hypot(...a)||1)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const center=[0,.15,0];
  // Whole-bottle scenes sit closer and look at the bottle's middle; the sheet and the cut need more room.
- const near=st=>st.id==='hero'||st.id==='four'||(st.id==='map'&&window.KleinState.world==='klein'),far=st=>near(st)?8.6:10.8,mid=st=>near(st)?.55:center[1];
+ const near=st=>st.id==='hero'||st.id==='four'||(st.id==='map'&&window.KleinState.world==='klein'),strip=st=>st.id==='map'&&window.KleinState.world==='mobius',far=st=>strip(st)?8:near(st)?8.6:10.8,mid=st=>strip(st)?0:near(st)?.55:center[1];
 function surface(id,u,v,index=0){if(id==='sheet')return G.making(u,v,S.sheet.kind,S.sheet.p);if(id==='map')return G.map(v,u,S.world);if(id==='cut')return G.half(u*T,v*T,index,S.cut.gap);return G.point(u*T,v*T);}
 function specKey(id){if(id==='sheet')return `sheet/${S.sheet.kind}/${Math.round(S.sheet.p*160)}`;if(id==='cut')return `cut/${Math.round(S.cut.gap*120)}/${S.cut.half}`;if(id==='four')return `four/${Math.round(S.four*100)}`;if(id==='map')return `map/${S.world}`;return 'hero';}
 function makeModel(id,N=100,M=36){
@@ -27,6 +27,10 @@ function makeModel(id,N=100,M=36){
    for(const v of [0,1]){lineUV(Array.from({length:65},(_,i)=>[i/64,v]),all?'#50dfd4':'#c0cfcd',2,.9);if(all)for(const u of [.3,.7])lineUV([[u,v],[u+.07,v],[u+.045,v+(v===0?.04:-.04)]],'#50dfd4',2,1);}
   }else if(id==='cut'){
    for(const v of [lo,hi])lineUV(Array.from({length:201},(_,i)=>[i/200,v]),'#e4ceab',1,.7);
+  }else if(id==='map'&&S.world==='mobius'){
+   for(let i=0;i<8;i++)lineUV(Array.from({length:41},(_,j)=>[i/8,j/40]),i?'#80d2d3':'#e2b15c',1,i?.5:1);
+   for(let i=1;i<8;i++)lineUV(Array.from({length:161},(_,j)=>[j/160,i/8]),'#80d2d3',1,.5);
+   for(const v of [0,1]){lineUV(Array.from({length:161},(_,i)=>[i/160,v]),'#a8607c',3,1);lines.at(-1).tube=.026;}
   }else{
    // Subtle welded rim lines reveal the glass profile without transmission rendering.
    for(const u of [0,G.crossing[1]/T])for(const du of [-.0018,.0018])lineUV(Array.from({length:121},(_,j)=>[G.clamp(u+du),j/120]),'#c0e4e4',1,.5);
@@ -60,6 +64,7 @@ function pathLines(id){
   if(S.cut.edge>0)out.push({pts:samples(Math.max(2,Math.ceil(S.cut.edge*260)),f=>G.edge(S.cut.edge*f,S.cut.gap,S.cut.half)),color:'#ffda82',opacity:1,width:3});
   if(S.cut.path>0)out.push({pts:samples(Math.max(2,Math.ceil(S.cut.path*160)),f=>G.halfWalk(S.cut.path*f,S.cut.gap,S.cut.half)),color:'#f4b290',opacity:1,width:2});
  }
+ if(id==='map'&&S.world==='mobius')for(const [a,b,side] of window.KleinLit())out.push({pts:samples(Math.max(3,Math.ceil((b-a)*160)),f=>G.map(side,a+(b-a)*f,'mobius')),color:'#ff9dbb',opacity:1,width:4,tube:.045});
  return out;
 }
 function drawFallback(st){
@@ -99,6 +104,7 @@ for(const st of stages){
 let gameVisible=false;new IntersectionObserver(es=>{gameVisible=es[0].isIntersecting;if(!gameVisible)S.held=null;}).observe(document.getElementById('world'));
 function dispose(g){while(g.children.length){const o=g.children.pop();o.parent=null;o.traverse(c=>{c.geometry?.dispose();c.userData.texture?.dispose();if(Array.isArray(c.material))c.material.forEach(m=>m.dispose());else c.material?.dispose();});}}
 function lineObject(pts,color,opacity=1){return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p))),new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity,depthTest:false,depthWrite:false}));}
+function roadObject(l){if(!l.tube)return lineObject(l.pts,l.color,l.opacity??1);const curve=new THREE.CatmullRomCurve3(l.pts.map(p=>new THREE.Vector3(...p)));return new THREE.Mesh(new THREE.TubeGeometry(curve,l.pts.length,l.tube,6,false),new THREE.MeshBasicMaterial({color:l.color}));}
 function glassMaterial(side,id){
  return new THREE.ShaderMaterial({side,transparent:true,depthWrite:false,uniforms:{lift:{value:id==='four'?S.four:0}},vertexShader:`varying vec3 n; varying vec3 eye; varying vec2 coord; void main(){coord=uv;vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);eye=-p.xyz;gl_Position=projectionMatrix*p;}`,fragmentShader:`uniform float lift;varying vec3 n;varying vec3 eye;varying vec2 coord;void main(){vec3 nn=normalize(n);vec3 vv=normalize(eye);float rim=pow(1.-abs(dot(nn,vv)),2.7);float soft=pow(abs(dot(nn,normalize(vec3(-.45,.7,1.)))),15.);float strip=pow(abs(dot(nn,normalize(vec3(.8,.15,.5)))),35.);vec3 base=mix(vec3(.28,.66,.70),vec3(.86,.53,.26),lift*smoothstep(.49,.53,coord.x));vec3 col=base+vec3(.58,.64,.64)*(soft*.45+rim*.52)+vec3(.7)*strip*.6;gl_FragColor=vec4(col,.07+rim*.35+soft*.08+strip*.15);}`});
 }
@@ -109,7 +115,7 @@ function build(st){
   if(patch.glass){for(const [side,order] of [[THREE.BackSide,0],[THREE.FrontSide,1]]){const mesh=new THREE.Mesh(g,glassMaterial(side,st.id));mesh.renderOrder=order;group.add(mesh);}}
   else {const ghost=st.id==='cut'&&S.cut.gap>.1&&patch.index!==(S.cut.half||0);for(const [color,side] of [[patch.front,THREE.FrontSide],[patch.back,THREE.BackSide]])group.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,side,roughness:.7,metalness:.05,transparent:ghost,opacity:ghost?.25:1,depthWrite:!ghost})));}
  }
- for(const line of model.lines)group.add(lineObject(line.pts,line.color,line.opacity));
+ for(const line of model.lines)group.add(roadObject(line));
  if(st.id==='four'){
   for(const [u,v,symbol,offset] of [[G.crossing[0],0,'○',-.4],[G.crossing[1],Math.PI,'+',.4]]){const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='#122c37';ctx.beginPath();ctx.arc(32,32,29,0,T);ctx.fill();ctx.fillStyle='#ffdd9c';ctx.font='bold 48px sans-serif';ctx.textAlign='center';ctx.fillText(symbol,32,49);const texture=new THREE.CanvasTexture(c),sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,depthTest:false}));const at=G.point(u,v),label=add(at,[offset,.15,.03]);sprite.position.set(...label);group.add(lineObject([at,label],'#d6dcc6',.75));sprite.scale.set(.35,.35,.35);sprite.renderOrder=6;sprite.userData.texture=texture;group.add(sprite);}
  }
@@ -133,8 +139,8 @@ function moveActor(st){
  const t=id==='hero'?S.hero.lap:id==='cut'?S.cut.path:0;
  if(id==='map'){actor.position.set(...pathAt(id,t));actor.quaternion.identity();}
  else {const f=travellerFrame(id,t),right=unit(cross(f.normal,f.du));actor.position.set(...add(pathAt(id,t),mul(f.normal,.065)));actor.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(...right),new THREE.Vector3(...f.normal),new THREE.Vector3(...f.du)));}
- const tk=id==='hero'?`h/${Math.round(t*160)}`:id==='cut'?`c/${S.cut.half}/${Math.round(S.cut.gap*120)}/${Math.round(S.cut.edge*260)}/${Math.round(t*160)}`:'map';
- if(tk!==traceKey){dispose(trail);for(const l of pathLines(id)){const line=lineObject(l.pts,l.color,1);line.renderOrder=9;trail.add(line);}traceKey=tk;}
+ const tk=id==='hero'?`h/${Math.round(t*160)}`:id==='cut'?`c/${S.cut.half}/${Math.round(S.cut.gap*120)}/${Math.round(S.cut.edge*260)}/${Math.round(t*160)}`:`map/${S.world}/${S.world==='mobius'?S.lit.join(''):''}`;
+ if(tk!==traceKey){dispose(trail);for(const l of pathLines(id)){const line=l.tube?roadObject(l):lineObject(l.pts,l.color,1);line.renderOrder=9;trail.add(line);}traceKey=tk;}
 }
 function render(st){
  const w=st.el.clientWidth,h=st.el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();

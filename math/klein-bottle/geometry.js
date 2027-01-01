@@ -23,7 +23,9 @@
   return [c[0]-.45+r*nx*Math.cos(v),c[1]+r*ny*Math.cos(v),r*Math.sin(v)];
  }
  function torus(u,v){return [(2+.65*Math.cos(v))*Math.cos(u),.65*Math.sin(v),(2+.65*Math.cos(v))*Math.sin(u)];}
- function map(x,y,kind='klein'){return kind==='torus'?torus(y*T,x*T-Math.PI/2):point(y*T,x*T-Math.PI/2);}
+ // Map width runs across the strip, map height runs once around it with a half twist.
+ function strip(u,w){const r=1.85+w*Math.cos(u/2);return [r*Math.cos(u),w*Math.sin(u/2),r*Math.sin(u)];}
+ function map(x,y,kind='klein'){return kind==='mobius'?strip(y*T,(x-.5)*1.9):kind==='torus'?torus(y*T,x*T-Math.PI/2):point(y*T,x*T-Math.PI/2);}
  function walk(lap,v=.72){const u=lap*T,cycles=Math.floor(lap);return point(u%T,cycles%2?Math.PI-v:v);}
  function half(u,v,index,gap){const p=point(u,v);p[2]+=(index===0?1:-1)*gap*1.5;return p;}
  function edge(t,gap,index=0){const a=t*2,lo=index*Math.PI;return a<=1?half(a*T,lo,index,gap):half((a-1)*T,lo+Math.PI,index,gap);}
@@ -43,7 +45,10 @@
  }
  function wrap(ship,kind){
   let crosses=0;
-  while(ship.y<0||ship.y>=1){ship.y+=ship.y<0?1:-1;crosses++;if(kind==='klein'){ship.x=1-ship.x;ship.flip=!ship.flip;}}
+  while(ship.y<0||ship.y>=1){ship.y+=ship.y<0?1:-1;crosses++;if(kind!=='torus'){ship.x=1-ship.x;ship.flip=!ship.flip;}}
+  // The strip's two sides are real edges, so the ship stops there.
+  ship.bump=false;
+  if(kind==='mobius'){const x=Math.max(.035,Math.min(.965,ship.x));ship.bump=x!==ship.x;ship.x=x;return crosses;}
   ship.x=((ship.x%1)+1)%1;return crosses;
  }
  // Locate the crossing on the symmetry plane, rather than placing labels by eye.
@@ -55,6 +60,6 @@
   if(Math.abs(det)<1e-9)break;
   crossing=[u+(x*db[1]-y*db[0])/det,w+(x*da[1]-y*da[0])/det];
  }
- const G={T,point,torus,map,walk,half,edge,halfWalk,making,wrap,mix,smooth,clamp,crossing};
+ const G={T,point,torus,strip,map,walk,half,edge,halfWalk,making,wrap,mix,smooth,clamp,crossing};
  root.KleinGeometry=G;if(typeof module!=='undefined')module.exports=G;
 })(typeof window!=='undefined'?window:globalThis);
