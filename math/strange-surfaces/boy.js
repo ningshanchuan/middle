@@ -14,28 +14,38 @@
   const TAU = 2 * Math.PI, S5 = Math.sqrt(5), LIFT = .78;
 
   // ---------- Geometry (y is up, the dome is on top) ----------
-  function point(x, y) {
+  function raw(x, y, from) {
     const x2 = x * x - y * y, y2 = 2 * x * y, x3 = x2 * x - y2 * y, y3 = x2 * y + y2 * x, x4 = x2 * x2 - y2 * y2, y4 = 2 * x2 * y2, x6 = x3 * x3 - y3 * y3, y6 = 2 * x3 * y3;
     const dx = x6 + S5 * x3 - 1, dy = y6 + S5 * y3, d = dx * dx + dy * dy;
     const ax = x * (1 - x4) + y * y4, ay = y * (1 - x4) - x * y4, bx = x * (1 + x4) - y * y4, by = y * (1 + x4) + x * y4;
-    const a = -1.5 * (ay * dx - ax * dy) / d, b = -1.5 * (bx * dx + by * dy) / d, c = (y6 * dx - (1 + x6) * dy) / d - .5, q = a * a + b * b + c * c;
-    return [a / q, -c / q - LIFT, b / q];
+    const a = -1.5 * (ay * dx - ax * dy) / d, b = -1.5 * (bx * dx + by * dy) / d, c = (y6 * dx - (1 + x6) * dy) / d - from, q = a * a + b * b + c * c;
+    return [-a / q, -c / q, b / q];
   }
+  const point = (x, y) => { const p = raw(x, y, .5); p[1] -= LIFT; return p; };
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const unit = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
-  const H = 1e-4, turn = (x, y) => unit(cross(sub(point(x, y + H), point(x, y - H)), sub(point(x + H, y), point(x - H, y))));
+  const H = 1e-4, turn = (x, y, at = point) => unit(cross(sub(at(x, y + H), at(x, y - H)), sub(at(x + H, y), at(x - H, y))));
   const FACE = turn(0, 0)[1] > 0 ? 1 : -1, normal = (x, y) => turn(x, y).map(v => v * FACE);   // points up, out of the dome, in the middle of the disk
   const RINGS = 72, SPOKES = 216, at = (i, j) => i ? 1 + (i - 1) * (SPOKES + 1) + j : 0;
   const disk = [[0, 0]];
   for (let i = 1; i <= RINGS; i++) for (let j = 0; j <= SPOKES; j++) { const t = TAU * j / SPOKES; disk.push([i / RINGS * Math.cos(t), i / RINGS * Math.sin(t)]); }
   const places = disk.map(([x, y]) => point(x, y)), faces = [];
   for (let j = 0; j < SPOKES; j++) { faces.push(0, at(1, j), at(1, j + 1)); for (let i = 1; i < RINGS; i++) faces.push(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j), at(i + 1, j + 1), at(i, j + 1)); }
+  for (let i = 0; i < faces.length; i += 3) [faces[i + 1], faces[i + 2]] = [faces[i + 2], faces[i + 1]];   // front sides face away from the room under the dome
   // the same place has one name, also across the joined rim
   const name = k => { if (!k) return 0; const i = Math.floor((k - 1) / (SPOKES + 1)) + 1, j = (k - 1) % (SPOKES + 1) % (i === RINGS ? SPOKES / 2 : SPOKES); return at(i, j); };
   const names = disk.map((_, k) => name(k));
   const LINE = [[-0.376,0.699,0.097],[-0.353,0.646,0.125],[-0.327,0.591,0.147],[-0.299,0.536,0.163],[-0.27,0.479,0.172],[-0.24,0.423,0.175],[-0.209,0.366,0.172],[-0.178,0.311,0.163],[-0.147,0.256,0.148],[-0.117,0.203,0.128],[-0.087,0.152,0.104],[-0.059,0.102,0.075],[-0.031,0.054,0.042],[-0.004,0.008,0.006],[0.021,-0.037,-0.032],[0.046,-0.08,-0.073],[0.07,-0.121,-0.116],[0.094,-0.162,-0.16],[0.117,-0.201,-0.205],[0.14,-0.24,-0.251],[0.165,-0.279,-0.296],[0.19,-0.317,-0.341],[0.217,-0.355,-0.386],[0.247,-0.392,-0.429],[0.28,-0.428,-0.47],[0.319,-0.462,-0.509],[0.363,-0.491,-0.545],[0.415,-0.513,-0.576],[0.472,-0.527,-0.601],[0.534,-0.532,-0.619],[0.597,-0.528,-0.631],[0.659,-0.516,-0.636],[0.721,-0.498,-0.634],[0.78,-0.473,-0.625],[0.835,-0.444,-0.611],[0.886,-0.411,-0.59],[0.932,-0.375,-0.563],[0.972,-0.337,-0.53],[1.005,-0.298,-0.491],[1.031,-0.259,-0.447],[1.048,-0.222,-0.398],[1.058,-0.187,-0.345],[1.058,-0.155,-0.289],[1.049,-0.127,-0.232],[1.032,-0.103,-0.175],[1.007,-0.082,-0.119],[0.975,-0.065,-0.067],[0.936,-0.051,-0.018],[0.891,-0.04,0.027],[0.841,-0.03,0.066],[0.787,-0.023,0.1],[0.729,-0.017,0.128],[0.669,-0.012,0.149],[0.607,-0.008,0.164],[0.543,-0.006,0.173],[0.479,-0.004,0.175],[0.415,-0.002,0.171],[0.351,-0.001,0.161],[0.289,-0.001,0.146],[0.228,0,0.126],[0.169,0,0.101],[0.111,0,0.071],[0.056,0,0.038],[0.003,0,0.002],[-0.048,0,-0.037],[-0.097,0,-0.078],[-0.145,0,-0.121],[-0.192,0,-0.165],[-0.238,-0.001,-0.21],[-0.283,-0.002,-0.256],[-0.329,-0.003,-0.301],[-0.374,-0.006,-0.346],[-0.421,-0.011,-0.39],[-0.468,-0.019,-0.433],[-0.516,-0.03,-0.474],[-0.564,-0.047,-0.513],[-0.612,-0.073,-0.548],[-0.657,-0.107,-0.579],[-0.697,-0.15,-0.603],[-0.731,-0.202,-0.621],[-0.758,-0.259,-0.632],[-0.779,-0.32,-0.636],[-0.793,-0.382,-0.633],[-0.8,-0.445,-0.624],[-0.802,-0.508,-0.609],[-0.798,-0.568,-0.587],[-0.789,-0.626,-0.56],[-0.776,-0.679,-0.526],[-0.758,-0.726,-0.487],[-0.737,-0.767,-0.442],[-0.713,-0.801,-0.393],[-0.687,-0.825,-0.339],[-0.66,-0.84,-0.283],[-0.631,-0.846,-0.226],[-0.602,-0.842,-0.169],[-0.572,-0.83,-0.114],[-0.541,-0.809,-0.061],[-0.509,-0.782,-0.013],[-0.476,-0.748,0.031],[-0.443,-0.709,0.07],[-0.409,-0.665,0.103],[-0.375,-0.618,0.13],[-0.341,-0.568,0.151],[-0.307,-0.515,0.165],[-0.273,-0.462,0.173],[-0.239,-0.407,0.175],[-0.206,-0.352,0.17],[-0.173,-0.298,0.16],[-0.141,-0.244,0.144],[-0.111,-0.192,0.123],[-0.081,-0.14,0.098],[-0.053,-0.091,0.068],[-0.025,-0.044,0.035],[0.001,0.002,-0.002],[0.027,0.046,-0.041],[0.051,0.089,-0.083],[0.075,0.13,-0.126],[0.098,0.171,-0.17],[0.121,0.211,-0.215],[0.142,0.25,-0.261],[0.164,0.291,-0.306],[0.184,0.332,-0.351],[0.203,0.375,-0.395],[0.22,0.42,-0.438],[0.233,0.467,-0.479],[0.242,0.518,-0.517],[0.243,0.572,-0.552],[0.234,0.628,-0.582],[0.216,0.685,-0.606],[0.187,0.74,-0.623],[0.151,0.792,-0.633],[0.108,0.839,-0.636],[0.06,0.882,-0.633],[0.009,0.92,-0.623],[-0.045,0.952,-0.607],[-0.099,0.978,-0.585],[-0.153,0.998,-0.556],[-0.205,1.012,-0.522],[-0.255,1.02,-0.482],[-0.301,1.022,-0.437],[-0.341,1.017,-0.387],[-0.374,1.006,-0.333],[-0.4,0.989,-0.277],[-0.418,0.967,-0.22],[-0.429,0.939,-0.163],[-0.433,0.906,-0.108],[-0.43,0.868,-0.056],[-0.421,0.827,-0.008],[-0.408,0.781,0.036],[-0.39,0.733,0.074]];
-  const crossing = LINE.map(([x, y, z]) => [x, -z - LIFT, y]), TRIPLE = [0, -LIFT, 0];
+  const crossing = LINE.map(([x, y, z]) => [-x, -z - LIFT, y]), TRIPLE = [0, -LIFT, 0];
+
+  // from = .5 is the surface used in all parts; a larger value makes the dome smaller and the feet larger. Same size and middle each time.
+  function proportions(from) {
+    let wide = 0, top = -9, low = 9;
+    for (let i = 0; i <= 24; i++) for (let j = 0; j < 72; j++) { const t = TAU * j / 72, [x, y, z] = raw(i / 24 * Math.cos(t), i / 24 * Math.sin(t), from); wide = Math.max(wide, Math.hypot(x, z)); top = Math.max(top, y); low = Math.min(low, y); }
+    const size = 1.34 / wide, middle = (top + low) / 2;
+    return (x, y) => { const [a, b, c] = raw(x, y, from); return [a * size, (b - middle) * size, c * size]; };
+  }
 
   // the closed outlines of a level cut, each a list of [x, z]
   function outlines(h) {
@@ -80,18 +90,19 @@
   for (let i = 1, before = false; i < 60; i++) { const { p, n } = stand(i / 60), now = inRoom(p.map((v, k) => v + n[k] * .012 + k * 1e-5)); if (now && !before && !gate) gate = (i - .5) / 60; before = now; }
 
   // ---------- State ----------
+  const START = 0;
   const S = {
-    grow: { p: calm.matches ? 1 : 0, run: !calm.matches, wait: 0, yaw: .5, pitch: .5, seen: false },
-    ant: { s: calm.matches ? 1 : 0, run: !calm.matches, yaw: 2, pitch: .15, seen: false },
-    cut: { mode: 'slice', h: calm.matches ? .45 : 0, t: 0, run: !calm.matches, yaw: .4, pitch: .8, seen: false }
+    grow: { p: calm.matches ? 1 : 0, run: !calm.matches, wait: 0, yaw: START, pitch: .5, seen: false, held: false, last: .84 },
+    ant: { s: calm.matches ? 1 : 0, run: !calm.matches, yaw: -2, pitch: .15, seen: false },
+    cut: { mode: 'slice', h: calm.matches ? .45 : 0, t: 0, run: !calm.matches, yaw: -.4, pitch: .8, seen: false }
   };
   window.BoyState = Object.assign(S, { outlines, inRoom, stand, gate, point });
   const PLAY = pair('▶ Play', '▶ 播放'), PAUSE = pair('Ⅱ Pause', 'Ⅱ 暂停');
   const STAGES = [
-    pair('Start with a strip that has three half twists. It has one side and one edge, drawn in white.', '先拿一条扭了三个半圈的纸带。它只有一个面，也只有一条边，就是白色的那条。'),
+    pair('Start with a strip that has three half twists. It has one side and one edge, drawn in red.', '先拿一条扭了三个半圈的纸带。它只有一个面，也只有一条边，就是红色的那条。'),
     pair('Make the strip wider and wider. Soon there is no room left, and the strip passes through itself.', '把纸带一点点加宽。很快就没有地方了，纸带只好从自己身上穿过去。'),
-    pair('The white edge is now the rim of one wavy hole. Fill the hole with a lid, the gold part. Spread out flat, the lid would be a round disk.', '白色的边现在围着一个弯弯曲曲的洞。用一个盖子把洞补上，就是金色的部分。盖子摊平了，就是一个圆。'),
-    pair('This is Boy’s surface. No edge is left, and it still has only one side. Drag it to look from every side.', '这就是博伊曲面。边没有了，面还是只有一个。拖动它，从各个方向看看。')
+    pair('The red edge is now the rim of one wavy hole. Fill the hole with a lid, the gold part. Spread out flat, the lid would be a round disk.', '红色的边现在围着一个弯弯曲曲的洞。用一个盖子把洞补上，就是金色的部分。盖子摊平了，就是一个圆。'),
+    pair('This is Boy’s surface, seen from above. Its three feet are stretched out so that you can see them all. No edge is left, and it still has only one side. Drag it to look around.', '这就是博伊曲面，现在是从上往下看。三只脚拉大了一些，这样都能看到。边没有了，面还是只有一个。拖动它，从各个方向看看。')
   ];
   const WALK = [
     pair('The ant starts on top of the dome, outside. It walks straight ahead and never turns around.', '蚂蚁从圆顶上面出发，这时它在外面。它一直往前走，不回头。'),
@@ -114,7 +125,7 @@
     const { grow: g, ant: a, cut: c } = S;
     put('by-grow-play', g.run ? PAUSE : PLAY); put('by-ant-play', a.run ? PAUSE : PLAY); put('by-cut-play', c.run ? PAUSE : PLAY);
     $('by-grow-range').value = g.p * 100; $('by-ant-range').value = a.s * 100; $('by-cut-range').value = c.h * 100;
-    put('by-grow-note', STAGES[g.p < .25 ? 0 : g.p < .62 ? 1 : g.p < .97 ? 2 : 3]);
+    put('by-grow-note', STAGES[g.p < .25 ? 0 : g.p < .56 ? 1 : g.p < .9 ? 2 : 3]);
     put('by-ant-where', inside(a.s) ? ROOM : OUT);
     put('by-ant-note', WALK[a.s < gate ? 0 : a.s < .97 ? 1 : a.s < 1 + gate * .5 ? 2 : 3]);
     put('by-cut-note', c.mode === 'line' ? LOOPS : SLICES[c.h > .55 ? 0 : c.h > -.13 ? 1 : c.h > -.96 ? 2 : 3]);
@@ -136,13 +147,13 @@
   }
   /* hole: how much of the middle is missing; shown: how far around the strip is drawn; lattice: 1 = only the bands; level: height of the cut */
   function skin(options = {}, settings = {}) {
-    const set = { hole: { value: 0 }, shown: { value: 1 }, lattice: { value: 0 }, sharp: { value: 0 }, level: { value: 9 } };
+    const set = { hole: { value: 0 }, shown: { value: 1 }, lattice: { value: 0 }, sharp: { value: 0 }, level: { value: 9 }, look: { value: 0 } };
     for (const key in settings) set[key].value = settings[key];
     const m = new T.MeshStandardMaterial({ roughness: .5, side: T.DoubleSide, ...options });
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, set);
       s.vertexShader = 'attribute vec2 disk; varying vec2 vDisk; varying float vHigh;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvDisk = disk; vHigh = position.y;');
-      s.fragmentShader = 'varying vec2 vDisk; varying float vHigh; uniform float hole, shown, lattice, sharp, level;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      s.fragmentShader = 'varying vec2 vDisk; varying float vHigh; uniform float hole, shown, lattice, sharp, level, look;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         float r = length(vDisk), round1 = fract(atan(vDisk.y, vDisk.x) / 3.14159265 + 1.0);
         if (r < hole || round1 > shown) discard;
         vec2 cell = abs(fract(vec2(round1 * 18.0, r * 9.0) + .5) - .5);
@@ -152,7 +163,19 @@
         vec3 smoothly = r < .55 ? mix(lid, rose, r / .55) : mix(rose, strip, smoothstep(.55, .95, r));
         diffuseColor.rgb = mix(smoothly, r < .5 ? lid : strip, sharp) * (1.0 - .2 * band * (1.0 - lattice));
         if (lattice > .5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.16, .2, .32), .5);
-        if (abs(vHigh - level) < .018) diffuseColor.rgb = vec3(1.0, .93, .7);`);
+        if (abs(vHigh - level) < .018) diffuseColor.rgb = vec3(1.0, .93, .7);`).replace('#include <opaque_fragment>', `
+        if (look > 0.0) {   // the finished surface: colored lamps from three sides and thin black grid lines
+          vec3 n = normalize(normal), e = normalize(vViewPosition);
+          float up = max(0.0, dot(n, normalize(vec3(-.45, .75, .42)))), low = max(0.0, dot(n, normalize(vec3(-.15, -.85, .42)))), side = max(0.0, dot(n, normalize(vec3(.9, .15, .42))));
+          vec3 c = vec3(.25, .22, .38) + up * vec3(.02, .32, .64) + low * vec3(.74, .3, .1) + side * vec3(.46, .62, .4);
+          c += vec3(.34) * pow(max(0.0, dot(n, normalize(e + normalize(vec3(-.2, .35, .8))))), 26.0);
+          float far1 = length(vDisk), step1 = length(fwidth(vDisk)) * .6; vec2 spot = vec2(atan(vDisk.y, vDisk.x) / 6.2831853 * 30.0, far1 * 12.0), wide = vec2(4.77 * step1 / max(far1, .001), 12.0 * step1);
+          vec2 far = abs(fract(spot + .5) - .5) / max(wide, vec2(1e-5));
+          float ink = (1.0 - smoothstep(.3, .95, min(far.x, far.y))) * .8 * smoothstep(.0, .035, far1);
+          c = mix(min(c, vec3(1.0)), vec3(.05, .05, .1), ink);
+          outgoingLight = mix(outgoingLight, pow(c, vec3(2.2)), look);
+        }
+        #include <opaque_fragment>`);
     };
     m.set = set;
     return m;
@@ -164,26 +187,34 @@
     const rear = new T.DirectionalLight(0xbfd4ff, .8); rear.position.set(-5, 1, -4); scene.add(rear);
   }
   const look = (far, mid) => (camera, view) => {
-    far = Math.max(1, 1.2 / camera.aspect) * 6.1;
+    far = Math.max(1, 1.2 / camera.aspect) * 6.1 * (view.near || 1);
     camera.position.set(far * Math.sin(view.yaw) * Math.cos(view.pitch), mid + far * Math.sin(view.pitch), far * Math.cos(view.yaw) * Math.cos(view.pitch)); camera.lookAt(0, mid, 0);
   };
   const camera = () => new T.PerspectiveCamera(32, 1, .1, 60);
 
+  const TOPVIEW = 1.5, over = look(6.1, 0);
   function makeGrow() {
     const scene = new T.Scene(); lights(scene);
-    const cover = skin({}, { sharp: 1 }); scene.add(new T.Mesh(body(), cover));
-    const white = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0x777777 }); let rim = null, drawn = '';
+    const cover = skin({}, { sharp: 1 }), own = body().clone(); scene.add(new T.Mesh(own, cover)); let from = .5;
+    function reshape(next) {
+      if (next === from) return; from = next; const at = proportions(from), P = own.attributes.position, N = own.attributes.normal;
+      disk.forEach(([x, y], i) => { P.setXYZ(i, ...at(x, y)); N.setXYZ(i, ...turn(x, y, at).map(v => v * FACE)); }); P.needsUpdate = N.needsUpdate = true;
+    }
+    const red = new T.MeshStandardMaterial({ color: 0xd8342a, emissive: 0x5a0d08 }); let rim = null, drawn = '';
     return { scene, camera: camera(), update() {
-      const p = S.grow.p, shown = clamp(p / .2, 0, 1), a = clamp((p - .25) / .35, 0, 1), b = clamp((p - .64) / .32, 0, 1), ease = k => k * k * (3 - 2 * k);
+      const p = S.grow.p, shown = clamp(p / .2, 0, 1), a = clamp((p - .25) / .3, 0, 1), b = clamp((p - .58) / .26, 0, 1), end = clamp((p - .85) / .15, 0, 1), ease = k => k * k * (3 - 2 * k);
       const edge = .87 - .37 * ease(a), lid = b > 0 ? .5 * (1 - ease(b)) : edge;
-      cover.set.shown.value = shown >= 1 ? 2 : shown; cover.set.hole.value = lid;
+      cover.set.shown.value = shown >= 1 ? 2 : shown; cover.set.hole.value = lid; cover.set.look.value = ease(end); reshape(.5 + (S.grow.last - .5) * ease(end));
       const key = shown.toFixed(3) + lid.toFixed(3); if (key === drawn) return; drawn = key;
       if (rim) { scene.remove(rim); rim.traverse(o => o.geometry && o.geometry.dispose()); rim = null; }
       if (lid < .02) return;
       rim = new T.Group(); const arc = from => Array.from({ length: 121 }, (_, i) => { const t = from + Math.PI * shown * i / 120; return point(lid * Math.cos(t), lid * Math.sin(t)); });
-      if (shown >= 1) rim.add(tube([...arc(0).slice(0, 120), ...arc(Math.PI).slice(0, 120)], .022, white, true, 420)); else if (shown > .02) rim.add(tube(arc(0), .022, white, false, 160), tube(arc(Math.PI), .022, white, false, 160));
+      if (shown >= 1) rim.add(tube([...arc(0).slice(0, 120), ...arc(Math.PI).slice(0, 120)], .024, red, true, 420)); else if (shown > .02) rim.add(tube(arc(0), .024, red, false, 160), tube(arc(Math.PI), .024, red, false, 160));
       scene.add(rim);
-    }, aim: look(6.1, 0) };
+    }, aim(camera, view) {   // once the lid closes, the camera climbs until it looks down on the dome, unless the reader has turned the model
+      const k = view.held ? 0 : clamp((S.grow.p - .68) / .32, 0, 1), rise = k * k * (3 - 2 * k);
+      over(camera, { yaw: view.yaw, pitch: view.pitch + (TOPVIEW - view.pitch) * rise, near: 1 - .15 * clamp((S.grow.p - .85) / .15, 0, 1) });
+    } };
   }
   function makeAnt() {
     const scene = new T.Scene(); lights(scene);
@@ -251,7 +282,7 @@
   // ---------- Controls ----------
   function drag(name, low, high) {
     const canvas = $(`by-${name}-canvas`), view = S[name]; let from = null;
-    const spin = (dx, dy) => { view.yaw -= dx; view.pitch = clamp(view.pitch + dy, low, high); show(name); };
+    const spin = (dx, dy) => { if (name === 'grow' && !view.held) { if (view.p > .68) { const k = clamp((view.p - .68) / .32, 0, 1); view.pitch += (1.5 - view.pitch) * k * k * (3 - 2 * k); } view.held = true; } view.yaw -= dx; view.pitch = clamp(view.pitch + dy, low, high); show(name); };
     canvas.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
     canvas.addEventListener('pointermove', e => { if (!from) return; spin((e.clientX - from[0]) * .008, (e.clientY - from[1]) * .006); from = [e.clientX, e.clientY]; });
     for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { from = null; });
@@ -266,7 +297,7 @@
     $('by-ant-range').oninput = e => { a.run = false; a.s = e.target.value / 100; labels(); show('ant'); };
     $('by-cut-range').oninput = e => { c.run = false; c.h = e.target.value / 100; labels(); show('cut'); };
     for (const key of ['slice', 'line']) $('by-cut-' + key).onclick = () => { c.mode = key; labels(); show('cut'); };
-    drag('grow', -1.4, 1.4); drag('ant', -1.4, 1.4); drag('cut', -1.4, 1.5);
+    drag('grow', -1.5, 1.5); drag('ant', -1.4, 1.4); drag('cut', -1.4, 1.5);
     for (const name of ['grow', 'ant', 'cut']) { const canvas = $(`by-${name}-canvas`); new IntersectionObserver(([e]) => { S[name].seen = e.isIntersecting; }).observe(canvas); new ResizeObserver(() => show(name)).observe(canvas); }
     const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); load(); } }, { rootMargin: '900px' }); near.observe($('boy'));
   }
@@ -275,7 +306,7 @@
     const dt = Math.min(60, now - last); last = now;
     const { grow: g, ant: a, cut: c } = S;
     if (T && !document.hidden) {
-      if (g.run && g.seen) { if (g.p < 1) g.p = Math.min(1, g.p + dt / 15000); else { g.wait += dt; g.yaw += dt * .0006; if (g.wait > 7000) { g.wait = 0; g.p = 0; } } labels(); show('grow'); }
+      if (g.run && g.seen) { if (g.p < 1) g.p = Math.min(1, g.p + dt / 15000); else { g.wait += dt; if (g.wait > 3000) g.yaw += dt * .0005; if (g.wait > 12000) { g.wait = 0; g.p = 0; g.yaw = START; } } labels(); show('grow'); }
       if (a.run && a.seen) { a.s += dt / 14000; if (a.s >= 2) a.s -= 2; labels(); show('ant'); }
       if (c.run && c.seen) { if (c.mode === 'slice') { c.t += dt / 3200; c.h = Math.round(((TOP + LOW) / 2 + (TOP - LOW) / 2 * Math.cos(c.t)) * 250) / 250; } else c.yaw += dt * .0005; labels(); show('cut'); }
     }
