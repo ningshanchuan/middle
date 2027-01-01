@@ -407,13 +407,14 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
   // Size of the pinyin next to its word. It depends only on the size of the characters, so all words in a line match: about 74% in running text (12px or more where that fits), nearer 50% above large titles.
   // Labels in buttons and on pictures ("low") have less room, so theirs is 72%. Keep in step with the two font-size rules above.
   const share = (size, low) => Math.max(Math.min(10.5, .95 * size), low ? Math.min(.72 * size, 18) : Math.max(Math.min(12, .8 * size), Math.min(.74 * size, .42 * size + 5.1))) / size;
+  let running = false;   // large text meant for reading ([data-py-text]): all pinyin keeps the same size, the title rules are off
   function fit(r, size, before, low, tightness = 0, b = 1){   // before: the pinyin word just before this one
     const w = width(r.lastChild.textContent), len = chars(r.firstChild.nodeValue) * (1 + tightness), me = { r, w, len, low, full:share(size, low), b };
     if (b > 1) r.style.setProperty('--lpy-d', (.24 * (1 - 1 / b)).toFixed(3) + 'em');   // the larger letters stand on the same line as the others
     const set = (x, k) => { x.s = x.full * k * x.b; x.k = k; if (k * x.b !== 1) x.r.style.setProperty('--lpy-k', (k * x.b).toFixed(3)); else x.r.style.removeProperty('--lpy-k'); x.side = (x.w * x.s - x.len) / 2; x.r.style.setProperty('--lpy-s', x.s.toFixed(3)); x.r.style.setProperty('--lpy-o', (Math.max(0, x.side) / x.s + .2).toFixed(2)); };
     set(me, 1);
     // headings: long pinyin gets slightly smaller to stay near its word, and all words of one heading get the same size
-    if (size >= 23 && !low){
+    if (size >= 23 && !low && !running){
       me.line = before && before.line ? before.line : []; me.line.push(me);
       const k = Math.min(before && before.line ? before.k : 1, Math.max(.8, Math.min(1, (len + .06) / (w * me.full))));
       me.line.forEach(x => { if (x.k !== k) set(x, k); });
@@ -431,7 +432,7 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
     if (ps.length > 1 && cs.every(c => CJK.test(c))){ let at = 0; const out = [];
       for (const p of ps){ const n = (bare(p).match(/[aeiou]+/gi) || []).length; if (!n || width(p) * s > n + .1){ at = -1; break; } out.push([cs.slice(at, at + n).join(''), p]); at += n; }
       if (at === cs.length) words = out; }
-    if (size < 23 || low) return words;
+    if (size < 23 || low || running) return words;
     return words.flatMap(([t, p]) => { const c = [...t]; let sy = [p];
       if (c.length > 1){ sy = [...bare(p).matchAll(/[^aeiou]*[aeiou]+(?:ng?(?![aeiou])|r(?![aeiou]))?/gi)].map(m => p.substr(m.index, m[0].length));
         if (sy.length !== c.length || sy.join('') !== p || !c.every(x => CJK.test(x))) return [[t, p]]; sy = sy.map(x => x.replace(/^['’]/, '')); }
@@ -439,7 +440,7 @@ ruby.lpy.low rt{font-size:max(min(10.5px,.95em),min(.72em,18px))!important}
   }
   function annotateText(node, seen, before){
     const text = node.nodeValue; if (!text || !CJK.test(text)) return;
-    const small = tight(node.parentElement), ix = small ? idxDict : idxAll;
+    running = !!node.parentElement.closest('[data-py-text]'); const small = tight(node.parentElement), ix = small ? idxDict : idxAll;
     let last = 0, frag = null, i = 0; const style = getComputedStyle(node.parentElement), size = parseFloat(style.fontSize) || 16, tightness = (parseFloat(style.letterSpacing) || 0) / size;
     while (i < text.length){
       const lens = ix.get(text[i]); let w = '', py = '';
