@@ -39,13 +39,17 @@
   const LINE = [[-0.376,0.699,0.097],[-0.353,0.646,0.125],[-0.327,0.591,0.147],[-0.299,0.536,0.163],[-0.27,0.479,0.172],[-0.24,0.423,0.175],[-0.209,0.366,0.172],[-0.178,0.311,0.163],[-0.147,0.256,0.148],[-0.117,0.203,0.128],[-0.087,0.152,0.104],[-0.059,0.102,0.075],[-0.031,0.054,0.042],[-0.004,0.008,0.006],[0.021,-0.037,-0.032],[0.046,-0.08,-0.073],[0.07,-0.121,-0.116],[0.094,-0.162,-0.16],[0.117,-0.201,-0.205],[0.14,-0.24,-0.251],[0.165,-0.279,-0.296],[0.19,-0.317,-0.341],[0.217,-0.355,-0.386],[0.247,-0.392,-0.429],[0.28,-0.428,-0.47],[0.319,-0.462,-0.509],[0.363,-0.491,-0.545],[0.415,-0.513,-0.576],[0.472,-0.527,-0.601],[0.534,-0.532,-0.619],[0.597,-0.528,-0.631],[0.659,-0.516,-0.636],[0.721,-0.498,-0.634],[0.78,-0.473,-0.625],[0.835,-0.444,-0.611],[0.886,-0.411,-0.59],[0.932,-0.375,-0.563],[0.972,-0.337,-0.53],[1.005,-0.298,-0.491],[1.031,-0.259,-0.447],[1.048,-0.222,-0.398],[1.058,-0.187,-0.345],[1.058,-0.155,-0.289],[1.049,-0.127,-0.232],[1.032,-0.103,-0.175],[1.007,-0.082,-0.119],[0.975,-0.065,-0.067],[0.936,-0.051,-0.018],[0.891,-0.04,0.027],[0.841,-0.03,0.066],[0.787,-0.023,0.1],[0.729,-0.017,0.128],[0.669,-0.012,0.149],[0.607,-0.008,0.164],[0.543,-0.006,0.173],[0.479,-0.004,0.175],[0.415,-0.002,0.171],[0.351,-0.001,0.161],[0.289,-0.001,0.146],[0.228,0,0.126],[0.169,0,0.101],[0.111,0,0.071],[0.056,0,0.038],[0.003,0,0.002],[-0.048,0,-0.037],[-0.097,0,-0.078],[-0.145,0,-0.121],[-0.192,0,-0.165],[-0.238,-0.001,-0.21],[-0.283,-0.002,-0.256],[-0.329,-0.003,-0.301],[-0.374,-0.006,-0.346],[-0.421,-0.011,-0.39],[-0.468,-0.019,-0.433],[-0.516,-0.03,-0.474],[-0.564,-0.047,-0.513],[-0.612,-0.073,-0.548],[-0.657,-0.107,-0.579],[-0.697,-0.15,-0.603],[-0.731,-0.202,-0.621],[-0.758,-0.259,-0.632],[-0.779,-0.32,-0.636],[-0.793,-0.382,-0.633],[-0.8,-0.445,-0.624],[-0.802,-0.508,-0.609],[-0.798,-0.568,-0.587],[-0.789,-0.626,-0.56],[-0.776,-0.679,-0.526],[-0.758,-0.726,-0.487],[-0.737,-0.767,-0.442],[-0.713,-0.801,-0.393],[-0.687,-0.825,-0.339],[-0.66,-0.84,-0.283],[-0.631,-0.846,-0.226],[-0.602,-0.842,-0.169],[-0.572,-0.83,-0.114],[-0.541,-0.809,-0.061],[-0.509,-0.782,-0.013],[-0.476,-0.748,0.031],[-0.443,-0.709,0.07],[-0.409,-0.665,0.103],[-0.375,-0.618,0.13],[-0.341,-0.568,0.151],[-0.307,-0.515,0.165],[-0.273,-0.462,0.173],[-0.239,-0.407,0.175],[-0.206,-0.352,0.17],[-0.173,-0.298,0.16],[-0.141,-0.244,0.144],[-0.111,-0.192,0.123],[-0.081,-0.14,0.098],[-0.053,-0.091,0.068],[-0.025,-0.044,0.035],[0.001,0.002,-0.002],[0.027,0.046,-0.041],[0.051,0.089,-0.083],[0.075,0.13,-0.126],[0.098,0.171,-0.17],[0.121,0.211,-0.215],[0.142,0.25,-0.261],[0.164,0.291,-0.306],[0.184,0.332,-0.351],[0.203,0.375,-0.395],[0.22,0.42,-0.438],[0.233,0.467,-0.479],[0.242,0.518,-0.517],[0.243,0.572,-0.552],[0.234,0.628,-0.582],[0.216,0.685,-0.606],[0.187,0.74,-0.623],[0.151,0.792,-0.633],[0.108,0.839,-0.636],[0.06,0.882,-0.633],[0.009,0.92,-0.623],[-0.045,0.952,-0.607],[-0.099,0.978,-0.585],[-0.153,0.998,-0.556],[-0.205,1.012,-0.522],[-0.255,1.02,-0.482],[-0.301,1.022,-0.437],[-0.341,1.017,-0.387],[-0.374,1.006,-0.333],[-0.4,0.989,-0.277],[-0.418,0.967,-0.22],[-0.429,0.939,-0.163],[-0.433,0.906,-0.108],[-0.43,0.868,-0.056],[-0.421,0.827,-0.008],[-0.408,0.781,0.036],[-0.39,0.733,0.074]];
   const crossing = LINE.map(([x, y, z]) => [-x, -z - LIFT, y]), TRIPLE = [0, -LIFT, 0];
 
-  // from = .5 is the surface used in all parts; a larger value makes the dome smaller and the feet larger. Same size and middle each time.
+  // from = .5 is the surface the ant walks on; a larger value makes the dome smaller and the feet larger. Same size and middle each time.
+  // move() carries a point of the ant's surface to the same point of the new one.
   function proportions(from) {
     let wide = 0, top = -9, low = 9;
     for (let i = 0; i <= 24; i++) for (let j = 0; j < 72; j++) { const t = TAU * j / 72, [x, y, z] = raw(i / 24 * Math.cos(t), i / 24 * Math.sin(t), from); wide = Math.max(wide, Math.hypot(x, z)); top = Math.max(top, y); low = Math.min(low, y); }
     const size = 1.34 / wide, middle = (top + low) / 2;
-    return (x, y) => { const [a, b, c] = raw(x, y, from); return [a * size, (b - middle) * size, c * size]; };
+    const at = (x, y) => { const [a, b, c] = raw(x, y, from); return [a * size, (b - middle) * size, c * size]; };
+    at.move = ([x, y, z]) => { y += LIFT; let q = x * x + y * y + z * z; if (q < 1e-12) return [0, -middle * size, 0]; const m = [x / q, y / q + from - .5, z / q]; q = m[0] * m[0] + m[1] * m[1] + m[2] * m[2]; return [m[0] / q * size, (m[1] / q - middle) * size, m[2] / q * size]; };
+    return at;
   }
+  const front = proportions(.84), frontPlaces = disk.map(([x, y]) => front(x, y));   // the surface of the first picture and of the slices
 
   // the closed outlines of a level cut, each a list of [x, z]
   function outlines(h) {
@@ -53,7 +57,7 @@
     for (let f = 0; f < faces.length; f += 3) {
       const ends = [];
       for (let e = 0; e < 3; e++) {
-        const a = faces[f + e], b = faces[f + (e + 1) % 3], p = places[a], q = places[b];
+        const a = faces[f + e], b = faces[f + (e + 1) % 3], p = frontPlaces[a], q = frontPlaces[b];
         if (p[1] > h === q[1] > h) continue;
         const m = names[a], n = names[b], key = m < n ? m * 1e5 + n : n * 1e5 + m, k = (h - p[1]) / (q[1] - p[1]);
         where.set(key, [p[0] + (q[0] - p[0]) * k, p[2] + (q[2] - p[2]) * k]); ends.push(key);
@@ -94,7 +98,7 @@
   const S = {
     grow: { p: calm.matches ? 1 : 0, run: !calm.matches, wait: 0, yaw: START, pitch: PITCH, seen: false, held: false },
     ant: { s: calm.matches ? 1 : 0, run: !calm.matches, yaw: -2, pitch: .15, seen: false, zoom: 1, want: 1, follow: true, spot: [0, 0, 0] },
-    cut: { mode: 'slice', h: calm.matches ? .45 : 0, t: 0, run: !calm.matches, yaw: -.4, pitch: .8, seen: false }
+    cut: { mode: 'slice', h: calm.matches ? .4 : 0, t: 0, run: !calm.matches, yaw: START, pitch: PITCH, seen: false }
   };
   window.BoyState = Object.assign(S, { outlines, inRoom, stand, gate, point });
   const PLAY = pair('▶ Play', '▶ 播放'), PAUSE = pair('Ⅱ Pause', 'Ⅱ 暂停');
@@ -102,7 +106,7 @@
     pair('Start with a strip that has three half twists. It has one side and one edge, drawn in red.', '先拿一条扭了三个半圈的纸带。它只有一个面，也只有一条边，就是红色的那条。'),
     pair('Make the strip wider and wider. Soon there is no room left, and the strip passes through itself.', '把纸带一点点加宽。很快就没有地方了，纸带只好从自己身上穿过去。'),
     pair('The red edge is now the rim of one wavy hole. A lid grows in from the rim until the hole is closed. Spread out flat, the lid would be a round disk.', '红色的边现在围着一个弯弯曲曲的洞。盖子从洞边往里长，直到把洞补好。盖子摊平了，就是一个圆。'),
-    pair('This is Boy’s surface, seen from above. No edge is left, and it still has only one side. Drag it to look around. In the pictures below, the dome is taller and the three feet are smaller, but it is the same surface.', '这就是博伊曲面，现在是从上往下看。边没有了，面还是只有一个。拖动它，从各个方向看看。下面几幅图里，圆顶高一些，三只脚小一些，其实是同一个曲面。')
+    pair('This is Boy’s surface, seen from above. No edge is left, and it still has only one side. Drag it to look around. In the picture with the ant, the dome is taller and the three feet are smaller, but it is the same surface.', '这就是博伊曲面，现在是从上往下看。边没有了，面还是只有一个。拖动它，从各个方向看看。有蚂蚁的那幅图里，圆顶高一些，三只脚小一些，其实是同一个曲面。')
   ];
   const WALK = [
     pair('The ant starts on top of the dome, outside. It walks straight ahead and never turns around.', '蚂蚁从圆顶上面出发，这时它在外面。它一直往前走，不回头。'),
@@ -118,7 +122,7 @@
   ];
   const LOOPS = pair('Here only the crossing line is solid. It has three loops, like a propeller. Two walls meet along the line. At the white ball all three loops meet, and there three walls pass through one point.', '这里只把墙互相穿过的那条线画实。它有三个圈，像一个螺旋桨。线上的每一处都有两面墙相交。三个圈都经过白色小球，那里有三面墙穿过同一个点。');
   const FAR = live('The picture needs an internet connection to load.', '图形需要联网才能显示。'), OUT = live('outside', '外面'), ROOM = live('in the closed room', '封闭的房间里');
-  const TOP = 1.2, LOW = -1.2, CLOSE = 8, FOLLOW = pair('Follow the ant', '跟着蚂蚁'), NEARER = live('Zoom in', '放大'), FARTHER = live('Zoom out', '缩小');
+  const TOP = .84, LOW = -.86, CLOSE = 8, FOLLOW = pair('Follow the ant', '跟着蚂蚁'), NEARER = live('Zoom in', '放大'), FARTHER = live('Zoom out', '缩小');
   const inside = s => { const lap = Math.floor(s), k = s - lap; return (k >= gate) !== (lap % 2 === 1); };
 
   function labels() {
@@ -129,7 +133,7 @@
     put('by-ant-where', inside(a.s) ? ROOM : OUT); put('by-ant-follow', FOLLOW); $('by-ant-follow').setAttribute('aria-pressed', a.follow);
     $('by-ant-in').disabled = a.want >= CLOSE; $('by-ant-out').disabled = a.want <= 1; for (const [id, words] of [['in', NEARER], ['out', FARTHER]]) { $('by-ant-' + id).setAttribute('aria-label', L(words)); $('by-ant-' + id).title = L(words); }
     put('by-ant-note', WALK[a.s < gate ? 0 : a.s < .97 ? 1 : a.s < 1 + gate * .5 ? 2 : 3]);
-    put('by-cut-note', c.mode === 'line' ? LOOPS : SLICES[c.h > .55 ? 0 : c.h > -.13 ? 1 : c.h > -.96 ? 2 : 3]);
+    put('by-cut-note', c.mode === 'line' ? LOOPS : SLICES[c.h > .61 ? 0 : c.h > .27 ? 1 : c.h > -.635 ? 2 : 3]);
     for (const key of ['slice', 'line']) $('by-cut-' + key).setAttribute('aria-pressed', key === c.mode);
     $('by-cut-range').disabled = c.mode === 'line'; $('by-cut-row').hidden = c.mode === 'line';
   }
@@ -145,6 +149,13 @@
     shape.setAttribute('normal', new T.Float32BufferAttribute(disk.flatMap(([x, y]) => normal(x, y)), 3));
     shape.setAttribute('disk', new T.Float32BufferAttribute(disk.flat(), 2)); shape.setIndex(faces);
     return shape;
+  }
+  let second = null;
+  function frontBody() {   // the same net of points in the proportions of the first picture
+    if (second) return second;
+    second = body().clone(); const P = second.attributes.position, N = second.attributes.normal;
+    disk.forEach(([x, y], i) => { P.setXYZ(i, ...frontPlaces[i]); N.setXYZ(i, ...turn(x, y, front).map(v => v * FACE)); });
+    return second;
   }
   /* hole: how much of the middle is missing; shown: how far around the strip is drawn; level: height of the cut */
   function skin(options = {}, settings = {}) {
@@ -202,8 +213,7 @@
   const TOPVIEW = 1.5, over = look(6.1, 0);
   function makeGrow() {
     const scene = new T.Scene(); lights(scene);
-    const cover = skin({}, { look: 1 }), own = body().clone(), at = proportions(.84); scene.add(new T.Mesh(own, cover));
-    { const P = own.attributes.position, N = own.attributes.normal; disk.forEach(([x, y], i) => { P.setXYZ(i, ...at(x, y)); N.setXYZ(i, ...turn(x, y, at).map(v => v * FACE)); }); }
+    const cover = skin({}, { look: 1 }), at = front; scene.add(new T.Mesh(frontBody(), cover));
     const red = new T.MeshStandardMaterial({ color: 0xd8342a, emissive: 0x5a0d08 }); let rim = null, drawn = '';
     return { scene, camera: camera(), update() {
       const p = S.grow.p, shown = clamp(p / .2, 0, 1), a = clamp((p - .25) / .3, 0, 1), b = clamp((p - .58) / .26, 0, 1), ease = k => k * k * (3 - 2 * k);
@@ -244,12 +254,13 @@
   }
   function makeCut() {
     const scene = new T.Scene(); lights(scene);
-    const plane = new T.Plane(new T.Vector3(0, -1, 0), 0), solid = new T.Mesh(body(), skin({ clippingPlanes: [plane] })); scene.add(solid);
+    const plane = new T.Plane(new T.Vector3(0, -1, 0), 0), solid = new T.Mesh(frontBody(), skin({ clippingPlanes: [plane] }, { look: 1 })); scene.add(solid);
     const sheet = document.createElement('canvas'); sheet.width = sheet.height = 900; const g = sheet.getContext('2d'), picture = new T.CanvasTexture(sheet); picture.colorSpace = T.SRGBColorSpace; picture.anisotropy = 4;
     const SIDE = 3, cap = new T.Mesh(new T.PlaneGeometry(SIDE, SIDE), new T.MeshBasicMaterial({ map: picture, transparent: true, side: T.DoubleSide, toneMapped: false })); cap.rotation.x = -Math.PI / 2; scene.add(cap);
-    const thin = new T.Mesh(body(), skin({ transparent: true, opacity: .24, depthWrite: false })); scene.add(thin);
-    const loops = new T.Group(); loops.add(tube(crossing, .035, new T.MeshStandardMaterial({ color: 0xff8a5c, emissive: 0x6a2408, roughness: .4 }), true, 600));
-    const ball = new T.Mesh(new T.SphereGeometry(.085, 24, 16), new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0x666666 })); ball.position.set(...TRIPLE); loops.add(ball); scene.add(loops);
+    const thin = new T.Mesh(frontBody(), skin({ transparent: true, opacity: .3, depthWrite: false }, { look: 1 })); scene.add(thin);
+    const loops = new T.Group(); loops.add(tube(crossing.map(front.move), .03, new T.MeshStandardMaterial({ color: 0xd8342a, emissive: 0x5a0d08, roughness: .4 }), true, 600));
+    const ball = new T.Mesh(new T.SphereGeometry(.085, 24, 16), new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0x666666 })); ball.position.set(...front.move(TRIPLE)); loops.add(ball);
+    const ring = new T.Mesh(new T.SphereGeometry(.1, 24, 16), new T.MeshBasicMaterial({ color: 0x2c1d55, side: T.BackSide })); ring.position.copy(ball.position); loops.add(ring); scene.add(loops);   // with a dark outline
     let drawn = null;
     return { scene, camera: camera(), update() {
       const { mode, h } = S.cut, slice = mode === 'slice';
@@ -257,8 +268,8 @@
       plane.constant = h; cap.position.y = h;
       const k = 900 / SIDE, draw = new Path2D();
       for (const loop of outlines(h)) { loop.forEach(([x, z], i) => draw[i ? 'lineTo' : 'moveTo'](450 + x * k, 450 + z * k)); draw.closePath(); }
-      g.clearRect(0, 0, 900, 900); g.fillStyle = 'rgb(150 120 214 / .8)'; g.fill(draw, 'evenodd'); g.strokeStyle = '#fff1c4'; g.lineWidth = 9; g.lineJoin = 'round'; g.stroke(draw); picture.needsUpdate = true;
-    }, aim: look(6.1, -.05) };
+      g.clearRect(0, 0, 900, 900); g.fillStyle = 'rgb(150 120 214 / .85)'; g.fill(draw, 'evenodd'); g.strokeStyle = '#2c1d55'; g.lineWidth = 9; g.lineJoin = 'round'; g.stroke(draw); picture.needsUpdate = true;
+    }, aim(camera, view) { over(camera, { yaw: view.yaw, pitch: view.pitch, near: .85 }); } };
   }
   // the point the ant picture is turned around: the middle of the surface, and closer up the ant or a chosen spot
   function middle() { const a = S.ant, k = clamp((a.zoom - 1) / .8, 0, 1); return (a.follow ? stand(Math.min(a.s, 1.99999)).p : a.spot).map(v => v * k); }
