@@ -93,7 +93,7 @@
   const START = 0, PITCH = 1.05;
   const S = {
     grow: { p: calm.matches ? 1 : 0, run: !calm.matches, wait: 0, yaw: START, pitch: PITCH, seen: false, held: false },
-    ant: { s: calm.matches ? 1 : 0, run: !calm.matches, yaw: -2, pitch: .15, seen: false },
+    ant: { s: calm.matches ? 1 : 0, run: !calm.matches, yaw: -2, pitch: .15, seen: false, zoom: 1, want: 1, follow: true, spot: [0, 0, 0] },
     cut: { mode: 'slice', h: calm.matches ? .45 : 0, t: 0, run: !calm.matches, yaw: -.4, pitch: .8, seen: false }
   };
   window.BoyState = Object.assign(S, { outlines, inRoom, stand, gate, point });
@@ -118,7 +118,7 @@
   ];
   const LOOPS = pair('Here only the crossing line is solid. It has three loops, like a propeller. Two walls meet along the line. At the white ball all three loops meet, and there three walls pass through one point.', '这里只把墙互相穿过的那条线画实。它有三个圈，像一个螺旋桨。线上的每一处都有两面墙相交。三个圈都经过白色小球，那里有三面墙穿过同一个点。');
   const FAR = live('The picture needs an internet connection to load.', '图形需要联网才能显示。'), OUT = live('outside', '外面'), ROOM = live('in the closed room', '封闭的房间里');
-  const TOP = 1.2, LOW = -1.2;
+  const TOP = 1.2, LOW = -1.2, CLOSE = 8, FOLLOW = pair('Follow the ant', '跟着蚂蚁'), NEARER = live('Zoom in', '放大'), FARTHER = live('Zoom out', '缩小');
   const inside = s => { const lap = Math.floor(s), k = s - lap; return (k >= gate) !== (lap % 2 === 1); };
 
   function labels() {
@@ -126,7 +126,8 @@
     put('by-grow-play', g.run ? PAUSE : PLAY); put('by-ant-play', a.run ? PAUSE : PLAY); put('by-cut-play', c.run ? PAUSE : PLAY);
     $('by-grow-range').value = g.p * 100; $('by-ant-range').value = a.s * 100; $('by-cut-range').value = c.h * 100;
     put('by-grow-note', STAGES[g.p < .25 ? 0 : g.p < .56 ? 1 : g.p < .9 ? 2 : 3]);
-    put('by-ant-where', inside(a.s) ? ROOM : OUT);
+    put('by-ant-where', inside(a.s) ? ROOM : OUT); put('by-ant-follow', FOLLOW); $('by-ant-follow').setAttribute('aria-pressed', a.follow);
+    $('by-ant-in').disabled = a.want >= CLOSE; $('by-ant-out').disabled = a.want <= 1; for (const [id, words] of [['in', NEARER], ['out', FARTHER]]) { $('by-ant-' + id).setAttribute('aria-label', L(words)); $('by-ant-' + id).title = L(words); }
     put('by-ant-note', WALK[a.s < gate ? 0 : a.s < .97 ? 1 : a.s < 1 + gate * .5 ? 2 : 3]);
     put('by-cut-note', c.mode === 'line' ? LOOPS : SLICES[c.h > .55 ? 0 : c.h > -.13 ? 1 : c.h > -.96 ? 2 : 3]);
     for (const key of ['slice', 'line']) $('by-cut-' + key).setAttribute('aria-pressed', key === c.mode);
@@ -220,22 +221,26 @@
     } };
   }
   function makeAnt() {
-    const scene = new T.Scene(); lights(scene);
-    for (const [side, order] of [[T.BackSide, 1], [T.FrontSide, 2]]) { const wall = new T.Mesh(body(), glass(side)); wall.renderOrder = order; scene.add(wall); }
+    const scene = new T.Scene(), around = look(6.1, 0), walls = []; lights(scene);
+    for (const [side, order] of [[T.BackSide, 1], [T.FrontSide, 2]]) { const wall = new T.Mesh(body(), glass(side)); wall.renderOrder = order; scene.add(wall); walls.push(wall); }
     const seam = tube(crossing, .007, new T.MeshBasicMaterial({ color: 0xcdeef0, transparent: true, opacity: .55, depthWrite: false }), true, 600); seam.renderOrder = 3; scene.add(seam);   // where walls pass through each other
     const trails = [0xffd766, 0xc9a2ff].map(c => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .35 }));
     // the trail of two rounds, cut where the ant walks through the wall
     const paths = [[0, gate, 0], [gate, 1 + gate, 1], [1 + gate, 2, 0]].map(([from, to, tint]) => { const n = Math.round((to - from) * 200), m = tube(Array.from({ length: n + 1 }, (_, i) => { const { p, n: up } = stand(from + (to - from) * i / n * .99999); return p.map((v, k) => v + up[k] * .035); }), .028, trails[tint], false, n); scene.add(m); return { m, from, to, n }; });
     const ant = new T.Group(), m = new T.MeshStandardMaterial({ color: 0xff6a3c, emissive: 0x7a1e08, roughness: .5 });
-    for (const [x, r, l] of [[-.13, .062, 1.35], [0, .042, 1.2], [.105, .05, 1]]) { const ball = new T.Mesh(new T.SphereGeometry(r, 18, 12), m); ball.scale.x = l; ball.position.set(x, .06, 0); ant.add(ball); }
-    for (const side of [-1, 1]) { for (const x of [-.05, 0, .05]) ant.add(tube([[x * .6, .06, 0], [x * 1.4, .085, side * .07], [x * 2, 0, side * .125]], .008, m, false, 8)); ant.add(tube([[.13, .09, side * .015], [.175, .13, side * .04], [.21, .12, side * .06]], .006, m, false, 6)); }
+    const limb = (points, r) => { ant.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p => new T.Vector3(...p))), 16, r, 12), m)); const tip = new T.Mesh(new T.SphereGeometry(r, 14, 10), m); tip.position.set(...points[2]); ant.add(tip); };   // round ends, for the close view
+    for (const [x, r, l] of [[-.13, .062, 1.35], [0, .042, 1.2], [.105, .05, 1]]) { const ball = new T.Mesh(new T.SphereGeometry(r, 40, 28), m); ball.scale.x = l; ball.position.set(x, .06, 0); ant.add(ball); }
+    for (const side of [-1, 1]) { for (const x of [-.05, 0, .05]) limb([[x * .6, .06, 0], [x * 1.4, .085, side * .07], [x * 2, .008, side * .125]], .008); limb([[.13, .09, side * .015], [.175, .13, side * .04], [.21, .12, side * .06]], .006); }
+    const eye = new T.MeshStandardMaterial({ color: 0x2a0f12, roughness: .2 }); for (const side of [-1, 1]) { const ball = new T.Mesh(new T.SphereGeometry(.011, 16, 12), eye); ball.position.set(.135, .078, side * .032); ant.add(ball); }
     ant.scale.setScalar(1.35); ant.matrixAutoUpdate = true; scene.add(ant);
     const V = a => new T.Vector3(...a), turned = new T.Matrix4();
     return { scene, camera: camera(), update() {
       const s = S.ant.s, { p, n, dir } = stand(Math.min(s, 1.99999)), flat = unit(sub(dir, n.map(v => v * (dir[0] * n[0] + dir[1] * n[1] + dir[2] * n[2]))));
       ant.position.set(...p); turned.makeBasis(V(flat), V(n), V(cross(flat, n))); ant.quaternion.setFromRotationMatrix(turned);
       for (const { m, from, to, n: count } of paths) m.geometry.setDrawRange(0, Math.round(clamp((s - from) / (to - from), 0, 1) * count) * 48);
-    }, aim: look(6.1, 0) };
+    }, aim(camera, view) { around(camera, view); camera.position.add(V(middle())); }, reach(x, y, camera) {   // the point of the surface under the pointer (x and y from -1 to 1)
+      const ray = new T.Raycaster(); ray.setFromCamera(new T.Vector2(x, y), camera); const hit = ray.intersectObjects(walls)[0]; return hit ? hit.point.toArray() : null;
+    } };
   }
   function makeCut() {
     const scene = new T.Scene(); lights(scene);
@@ -255,13 +260,25 @@
       g.clearRect(0, 0, 900, 900); g.fillStyle = 'rgb(150 120 214 / .8)'; g.fill(draw, 'evenodd'); g.strokeStyle = '#fff1c4'; g.lineWidth = 9; g.lineJoin = 'round'; g.stroke(draw); picture.needsUpdate = true;
     }, aim: look(6.1, -.05) };
   }
+  // the point the ant picture is turned around: the middle of the surface, and closer up the ant or a chosen spot
+  function middle() { const a = S.ant, k = clamp((a.zoom - 1) / .8, 0, 1); return (a.follow ? stand(Math.min(a.s, 1.99999)).p : a.spot).map(v => v * k); }
+  function zoomAnt(want, x, y) {   // with x and y: that spot stays under the pointer
+    const a = S.ant; want = clamp(want, 1, CLOSE);
+    if (x === undefined || !views.ant) { a.want = want; if (calm.matches) a.zoom = want; }
+    else {
+      const spot = views.ant.reach(x, y, views.ant.camera), from = middle();
+      if (spot || !a.follow) { const k = clamp((want - 1) / .8, .001, 1), to = spot ? spot.map((v, i) => v + (from[i] - v) * a.zoom / want) : from; a.spot = to.map(v => clamp(v / k, -1.6, 1.6)); a.follow = false; }
+      a.zoom = a.want = want;
+    }
+    labels(); show('ant');
+  }
   function show(name) {
     const canvas = $(`by-${name}-canvas`), w = canvas.clientWidth, h = canvas.clientHeight, made = views[name];
     if (!made || !w || !h) return;
     const dense = Math.min(2, devicePixelRatio || 1), wide = Math.round(w * dense), high = Math.round(h * dense);
     if (canvas.width !== wide || canvas.height !== high) { canvas.width = wide; canvas.height = high; }
     renderer.setSize(wide, high, false);
-    made.camera.aspect = w / h; made.camera.updateProjectionMatrix(); made.update(); made.aim(made.camera, S[name]);
+    made.camera.aspect = w / h; made.camera.zoom = S[name].zoom || 1; made.camera.updateProjectionMatrix(); made.update(); made.aim(made.camera, S[name]);
     renderer.render(made.scene, made.camera);
     const g = canvas.getContext('2d'); g.clearRect(0, 0, wide, high); g.drawImage(renderer.domElement, 0, 0);
   }
@@ -279,17 +296,28 @@
 
   // ---------- Controls ----------
   function drag(name, low, high) {
-    const canvas = $(`by-${name}-canvas`), view = S[name]; let from = null;
+    const canvas = $(`by-${name}-canvas`), view = S[name], hands = new Map(); let from = null;
     const spin = (dx, dy) => { if (name === 'grow' && !view.held) { if (view.p > .68) { const k = clamp((view.p - .68) / .32, 0, 1); view.pitch += (1.5 - view.pitch) * k * k * (3 - 2 * k); } view.held = true; } view.yaw -= dx; view.pitch = clamp(view.pitch + dy, low, high); show(name); };
-    canvas.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
-    canvas.addEventListener('pointermove', e => { if (!from) return; spin((e.clientX - from[0]) * .008, (e.clientY - from[1]) * .006); from = [e.clientX, e.clientY]; });
-    for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { from = null; });
+    canvas.addEventListener('pointerdown', e => { hands.set(e.pointerId, [e.clientX, e.clientY]); from = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', e => {
+      if (name === 'ant' && hands.size === 2 && hands.has(e.pointerId)) {   // two fingers: zoom at the point between them
+        const gap = () => { const [p, q] = [...hands.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]) || 1; }, old = gap(); hands.set(e.pointerId, [e.clientX, e.clientY]);
+        const [p, q] = [...hands.values()], b = canvas.getBoundingClientRect(); zoomAnt(view.zoom * gap() / old, ((p[0] + q[0]) / 2 - b.left) / b.width * 2 - 1, 1 - ((p[1] + q[1]) / 2 - b.top) / b.height * 2); from = null; return;
+      }
+      if (!from) return; hands.set(e.pointerId, [e.clientX, e.clientY]); const slow = 1 / Math.sqrt(view.zoom || 1); spin((e.clientX - from[0]) * .008 * slow, (e.clientY - from[1]) * .006 * slow); from = [e.clientX, e.clientY]; });
+    for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, e => { hands.delete(e.pointerId); from = null; });
     canvas.addEventListener('keydown', e => { const step = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] }[e.key]; if (step) { e.preventDefault(); spin(...step); } });
   }
   function controls() {
     const { grow: g, ant: a, cut: c } = S;
     $('by-grow-play').onclick = () => { g.run = !g.run; g.wait = 0; if (g.run && g.p >= 1) g.p = 0; redraw(); };
     $('by-ant-play').onclick = () => { a.run = !a.run; if (a.run && a.s >= 2) a.s = 0; redraw(); };
+    $('by-ant-in').onclick = () => zoomAnt(a.want * 1.5); $('by-ant-out').onclick = () => zoomAnt(a.want / 1.5 < 1.1 ? 1 : a.want / 1.5);
+    $('by-ant-follow').onclick = () => { if (a.follow) a.spot = middle(); a.follow = !a.follow; if (a.follow && a.want < 1.1) a.want = 2.25; if (calm.matches) a.zoom = a.want; labels(); show('ant'); };
+    $('by-ant-canvas').addEventListener('wheel', e => {   // once the picture has been clicked; otherwise the page scrolls
+      if (document.activeElement !== e.currentTarget && !e.ctrlKey || e.deltaY > 0 && a.zoom <= 1) return; e.preventDefault(); const b = e.currentTarget.getBoundingClientRect();
+      zoomAnt(a.zoom * Math.exp(-clamp(e.deltaY * (e.deltaMode ? 16 : 1), -120, 120) * .0022), (e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2);
+    }, { passive: false });
     $('by-cut-play').onclick = () => { c.run = !c.run; if (c.run) c.t = Math.acos(clamp((c.h - (TOP + LOW) / 2) / ((TOP - LOW) / 2), -1, 1)); redraw(); };
     $('by-grow-range').oninput = e => { g.run = false; g.p = e.target.value / 100; labels(); show('grow'); };
     $('by-ant-range').oninput = e => { a.run = false; a.s = e.target.value / 100; labels(); show('ant'); };
@@ -305,6 +333,7 @@
     const { grow: g, ant: a, cut: c } = S;
     if (T && !document.hidden) {
       if (g.run && g.seen) { if (g.p < 1) g.p = Math.min(1, g.p + dt / 15000); else { g.wait += dt; if (g.wait > 3000) g.yaw += dt * .0005; if (g.wait > 12000) { g.wait = 0; g.p = 0; g.yaw = START; } } labels(); show('grow'); }
+      if (a.zoom !== a.want) { a.zoom += (a.want - a.zoom) * Math.min(1, dt / 140); if (Math.abs(a.want - a.zoom) < .004) a.zoom = a.want; if (!a.run) show('ant'); }
       if (a.run && a.seen) { a.s += dt / 14000; if (a.s >= 2) a.s -= 2; labels(); show('ant'); }
       if (c.run && c.seen) { if (c.mode === 'slice') { c.t += dt / 3200; c.h = Math.round(((TOP + LOW) / 2 + (TOP - LOW) / 2 * Math.cos(c.t)) * 250) / 250; } else c.yaw += dt * .0005; labels(); show('cut'); }
     }
