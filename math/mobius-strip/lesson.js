@@ -18,7 +18,6 @@
  const WAITREASON=B('Choose twists and a line. Start cutting, or move the replay slider. The result appears below when the cut finishes.','选好扭转次数和剪线。开始剪，或移动回放滑块。剪完后，下方会显示结果。');
  const EMPTY=B('No cuts recorded yet. Finish a cut to add it here.','还没有记录。完成一次剪纸，结果就会出现在这里。');
  const MID=B('Middle','中线'), THIRD=B('One third','三分之一');
- const CURRICULUM=B('Curriculum connections: PEP Grade 7, volume 1, geometric figures · CCSS 8.G.A.1','课程联系：人教七上“几何图形初步” · CCSS 8.G.A.1');
  const results=[
  {n:0,k:'middle',title:B('Two separate ordinary rings','两个分开的普通环'),
   detail:B('Each ring is as long as the original and half as wide. Each has two sides and no twist. There are four edges in all. The rings come apart freely (linking number 0).','每个环和原来一样长，宽度是原来的一半。每个都有两个面，没有扭转，一共四条边。两个环可以随便分开（缠绕数为 0）。'),
@@ -72,13 +71,13 @@
  function complete(){const index=results.indexOf(selected());if(!S.seen.has(index)){S.seen.add(index);notebook();}cutText();}
  let lastText=0;
  function refresh(){
-   put('hero-play',S.hero.run?PAUSE:PLAY);put('hand-play',S.hand.run?PAUSE:PLAY);put('cut-pause',S.cut.run?PAUSE:PLAY);
+   put('mb-hero-play',S.hero.run?PAUSE:PLAY);put('hand-play',S.hand.run?PAUSE:PLAY);put('cut-pause',S.cut.run?PAUSE:PLAY);
    $('hero-read').textContent=Lab.lang==='zh'?`${S.hero.lap.toFixed(2)} 圈 · ${Math.floor(S.hero.lap)%2?'原 B 面':'原 A 面'}`:`${S.hero.lap.toFixed(2)} laps · former face ${Math.floor(S.hero.lap)%2?'B':'A'}`;
    $('hero-lap').value=S.hero.lap;
    const m=S.make,stage=m.progress===1?4:m.progress>.85?3:m.progress>.42?2:m.progress>0?1:0;
    put('make-read',STAGES[stage]);$('make-twist-read').textContent=String(m.n);
    put('make-result',m.progress<1?OPEN:m.n%2?ODD:ORD);
-   $('paint').disabled=$('edge').disabled=m.progress<1;
+   $('mb-paint').disabled=$('edge').disabled=m.progress<1;
    const coverage=m.paint/2*100;
    $('paint-result').textContent=Lab.lang==='zh'?`涂色：${coverage.toFixed(0)}% · 描边：${m.edge.toFixed(2)} 圈`:`Painted: ${coverage.toFixed(0)}% · edge traced: ${m.edge.toFixed(2)} laps`;
    const c=S.cut,cutPercent=Math.min(100,Math.round(c.progress/.74*100)),opening=Math.round(Math.max(0,(c.progress-.74)/.26)*100);
@@ -100,20 +99,20 @@
    $('ratio-result').textContent=Lab.lang==='zh'?`${l.toFixed(2)} ÷ ${w.toFixed(1)} = ${ratio.toFixed(3)}。${ok?'超过界限：理想纸带可以存在。':'未超过界限：这些条件下不能做成。'}`:`${l.toFixed(2)} ÷ ${w.toFixed(1)} = ${ratio.toFixed(3)}. ${ok?'Above the limit: an ideal band can exist.':'At or below the limit: impossible under these assumptions.'}`;
  }
  function invalidate(){window.MobiusView?.invalidate();refresh();}
- function footerText(){const p=document.querySelector('.lab-footer>p');if(p)put(p,CURRICULUM);}
+ 
  Lab.ready(()=>{
-   $('hero-play').onclick=()=>{S.hero.run=!S.hero.run;invalidate();};
+   $('mb-hero-play').onclick=()=>{S.hero.run=!S.hero.run;invalidate();};
    $('hero-one').onclick=()=>{S.hero.lap=1;S.hero.run=false;invalidate();};
    $('hero-reset').onclick=()=>{S.hero.lap=0;S.hero.run=true;window.MobiusView?.home('hero');invalidate();};
    $('hero-lap').oninput=e=>{S.hero.lap=+e.target.value;S.hero.run=false;invalidate();};
    for(const [id,key,scale] of [['make-progress','progress',100],['make-twist','n',1]])$(id).oninput=e=>{S.make[key]=+e.target.value/scale;Object.assign(S.make,{paint:0,edge:0,painting:false,tracing:false});invalidate();};
-   $('paint').onclick=()=>{S.make.paint=0;S.make.painting=true;invalidate();};
+   $('mb-paint').onclick=()=>{S.make.paint=0;S.make.painting=true;invalidate();};
    $('edge').onclick=()=>{S.make.edge=0;S.make.tracing=true;invalidate();};
    $('make-reset').onclick=()=>{Object.assign(S.make,{n:1,progress:0,paint:0,edge:0,painting:false,tracing:false});$('make-progress').value=0;$('make-twist').value=1;window.MobiusView?.home('make');invalidate();};
    for(const id of ['cut-twist','cut-kind'])$(id).onchange=()=>{Object.assign(S.cut,{n:+$('cut-twist').value,kind:$('cut-kind').value,progress:0,run:false});cutText();invalidate();};
    $('cut-go').onclick=()=>{S.cut.progress=0;S.cut.run=true;cutText();invalidate();};
    $('cut-pause').onclick=()=>{if(S.cut.progress>=1)S.cut.progress=0;S.cut.run=!S.cut.run;cutText();invalidate();};
-   $('cut-reset').onclick=()=>{S.cut.progress=0;S.cut.run=false;S.cut.spread=.9;$('cut-spread').value=90;window.MobiusView?.home('cut');cutText();invalidate();};
+   $('mb-cut-reset').onclick=()=>{S.cut.progress=0;S.cut.run=false;S.cut.spread=.9;$('cut-spread').value=90;window.MobiusView?.home('cut');cutText();invalidate();};
    $('cut-progress').oninput=e=>{S.cut.progress=+e.target.value/100;S.cut.run=false;if(S.cut.progress>=1)complete();else cutText();invalidate();};
    $('cut-spread').oninput=e=>{S.cut.spread=+e.target.value/100;invalidate();};
    $('clear-seen').onclick=()=>{S.seen.clear();notebook();};
@@ -124,20 +123,20 @@
    $('hand-one').onclick=()=>{S.hand.lap=1;S.hand.run=false;invalidate();};$('hand-two').onclick=()=>{S.hand.lap=2;S.hand.run=false;invalidate();};
    for(const id of ['length','width'])$(id).oninput=ratio;
    $('ratio-reset').onclick=()=>{$('length').value=6;$('width').value=3;ratio();};
-   document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>window.MobiusView?.home(b.dataset.home));
-   Lab.quiz($('quiz'),quiz,{count:8});fullTable();notebook();cutText();ratio();refresh();footerText();
+   document.querySelectorAll('.mb-hero [data-home],.mb-main [data-home]').forEach(b=>b.onclick=()=>window.MobiusView?.home(b.dataset.home));
+   Lab.quiz($('mb-quiz'),quiz,{count:8});fullTable();notebook();cutText();ratio();refresh();
    // Fixed captions and control labels are not all covered by the shared block reader.
-   const fixed=[...document.querySelectorAll('.mb-hero [data-zh], main [data-zh],.mb-number,.mb-year,.mb-formula,.mb-photos small,#ratio-paper span')].map(el=>({en:el.dataset.en??el.textContent,zh:el.dataset.zh??el.textContent}));
+   const fixed=[...document.querySelectorAll('.mb-hero [data-zh], .mb-main [data-zh],.mb-number,.mb-year,.mb-formula,.mb-photos small,#ratio-paper span')].map(el=>({en:el.dataset.en??el.textContent,zh:el.dataset.zh??el.textContent}));
    Lab.readAll(()=>fixed.map(p=>[L(p),Lab.lang]));
-   const liveQuiz=()=>{$('quiz').querySelectorAll('[data-noread]').forEach(el=>{el.removeAttribute('data-noread');el.setAttribute('data-read-live','');});};
-   new MutationObserver(liveQuiz).observe($('quiz'),{childList:true,subtree:true});liveQuiz();
+   const liveQuiz=()=>{$('mb-quiz').querySelectorAll('[data-noread]').forEach(el=>{el.removeAttribute('data-noread');el.setAttribute('data-read-live','');});};
+   new MutationObserver(liveQuiz).observe($('mb-quiz'),{childList:true,subtree:true});liveQuiz();
    // Dynamic fixed teaching copy: register the entire pool, never slider values.
    Lab.readAll(()=>pool.map(p=>[L(p),Lab.lang]));
    if(window.Lab && Lab.collectAll && Lab.registerPool)Lab.registerPool(pool.flatMap(p=>[[p.en,'en'],[p.zh,'zh']]));
-   import('./view.js').catch(e=>console.error('Möbius view:',e));
+   import('./view.js?v=30').catch(e=>console.error('Möbius view:',e));
    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{if(e.matches){S.hero.run=S.hand.run=S.cut.run=S.make.painting=S.make.tracing=false;invalidate();}});
  });
- Lab.onLang(()=>{fullTable();notebook();cutText();ratio();refresh();footerText();document.querySelectorAll('.mb-stage').forEach(el=>el.setAttribute('aria-label',Lab.lang==='zh'?'可转动的纸带模型；方向键转动，Home 键复位':'Rotatable paper strip; arrow keys turn, Home resets'));document.querySelectorAll('[data-alt-zh]').forEach(el=>{el.dataset.enAlt??=el.alt;el.alt=Lab.lang==='zh'?el.dataset.altZh:el.dataset.enAlt;});window.MobiusView?.invalidate();});
+ Lab.onLang(()=>{fullTable();notebook();cutText();ratio();refresh();document.querySelectorAll('.mb-stage').forEach(el=>el.setAttribute('aria-label',Lab.lang==='zh'?'可转动的纸带模型；方向键转动，Home 键复位':'Rotatable paper strip; arrow keys turn, Home resets'));document.querySelectorAll('.mb-main [data-alt-zh]').forEach(el=>{el.dataset.enAlt??=el.alt;el.alt=Lab.lang==='zh'?el.dataset.altZh:el.dataset.enAlt;});window.MobiusView?.invalidate();});
  window.MobiusTick=(scene,dt)=>{
    let changed=false;
    if((scene==='hero'||scene==='hand')&&S[scene].run){const st=S[scene];st.lap+=dt/13;if(st.lap>2){st.lap=0;}changed=true;}

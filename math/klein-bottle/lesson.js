@@ -56,13 +56,13 @@
   if($('game-read').textContent!==text)$('game-read').textContent=text;
  }
  function refresh(){
-  put('hero-play',S.hero.run?PAUSE:PLAY);$('walk').value=S.hero.lap;
+  put('kb-hero-play',S.hero.run?PAUSE:PLAY);$('walk').value=S.hero.lap;
   $('walk-value').textContent=Lab.lang==='zh'?`${S.hero.lap.toFixed(2)} 圈`:`${S.hero.lap.toFixed(2)} laps`;
   put('walk-state',S.hero.lap<1?WALK1:WALK2);
   $('bend').value=S.sheet.p;const k=S.sheet.p===1?3:S.sheet.p<.01?0:S.sheet.p<.48?1:2;
   const stage=(S.sheet.kind==='ring'||S.sheet.kind==='mobius')&&k===1?BendWord:stages[k];
   $('bend-value').textContent=`${Math.round(S.sheet.p*100)}% · ${L(stage)}`;
-  put('shape-reason',reasons[S.sheet.kind]);$('cut-gap').value=S.cut.gap;$('cut-value').textContent=`${Math.round(S.cut.gap*100)}%`;
+  put('shape-reason',reasons[S.sheet.kind]);$('cut-gap').value=S.cut.gap;$('kb-cut-value').textContent=`${Math.round(S.cut.gap*100)}%`;
   put('bend-play',S.sheet.run?PAUSE:CONSTRUCT);put('trace-show',S.cut.trace?PAUSE:TRACE);put('route-reason',routes[S.world]);$('cut-half').setAttribute('aria-pressed',S.cut.half===1);
   $('edge-trace').value=S.cut.edge;$('edge-value').textContent=`${Math.round(S.cut.edge*100)}%`;
   $('surface-trace').value=S.cut.path;$('surface-value').textContent=Lab.lang==='zh'?`${S.cut.path.toFixed(2)} 圈`:`${S.cut.path.toFixed(2)} laps`;
@@ -136,13 +136,13 @@
  let demoTime=0;
  Lab.ready(()=>{
   const plain=e=>{const c=e.cloneNode(true);c.querySelectorAll('rt,rp').forEach(n=>n.remove());return c.textContent.trim();};
-  const fixed=[...document.querySelectorAll('.kb-hero [data-zh],main [data-zh],.kb-number,.kb-year,.kb-formula,.kb-photos small,.kb-worked td')].filter(e=>!e.closest('[data-read-live]')).map(e=>({en:e.dataset.en??plain(e),zh:e.dataset.zh??plain(e)}));
-  document.querySelectorAll('[data-alt-zh]').forEach(e=>fixed.push({en:e.alt,zh:e.dataset.altZh}));
+  const fixed=[...document.querySelectorAll('.kb-hero [data-zh],.kb-main [data-zh],.kb-number,.kb-year,.kb-formula,.kb-photos small,.kb-worked td')].filter(e=>!e.closest('[data-read-live]')).map(e=>({en:e.dataset.en??plain(e),zh:e.dataset.zh??plain(e)}));
+  document.querySelectorAll('.kb-main [data-alt-zh]').forEach(e=>fixed.push({en:e.alt,zh:e.dataset.altZh}));
   Lab.readAll(()=>[...new Set(fixed.map(L))].map(s=>[s,Lab.lang]));
   if(window.Lab&&Lab.collectAll&&Lab.registerPool)Lab.registerPool(()=>pool.map(s=>[L(s),Lab.lang]));
   else Lab.readAll(()=>pool.map(s=>[L(s),Lab.lang]));
-  Lab.quiz($('quiz'),quiz,{count:9});const quizLive=()=>$('quiz').querySelectorAll('[data-noread]').forEach(e=>{e.removeAttribute('data-noread');e.setAttribute('data-read-live','');});new MutationObserver(quizLive).observe($('quiz'),{childList:true,subtree:true});quizLive();
-  $('hero-play').onclick=()=>{if(S.hero.lap===2)S.hero.lap=0;S.hero.run=!S.hero.run;refresh();invalidate();};
+  Lab.quiz($('kb-quiz'),quiz,{count:9});const quizLive=()=>$('kb-quiz').querySelectorAll('[data-noread]').forEach(e=>{e.removeAttribute('data-noread');e.setAttribute('data-read-live','');});new MutationObserver(quizLive).observe($('kb-quiz'),{childList:true,subtree:true});quizLive();
+  $('kb-hero-play').onclick=()=>{if(S.hero.lap===2)S.hero.lap=0;S.hero.run=!S.hero.run;refresh();invalidate();};
   $('hero-show').onclick=()=>{S.hero={lap:0,run:true,show:true};refresh();invalidate();};
   $('hero-replay').onclick=()=>{S.hero={lap:0,run:!reduced.matches,show:false};window.KleinView?.home('hero');refresh();invalidate();};
   $('walk').oninput=e=>{S.hero.lap=+e.target.value;S.hero.run=false;refresh();invalidate();};
@@ -153,7 +153,7 @@
   $('four-lift').oninput=e=>{S.four=+e.target.value;refresh();invalidate();};$('road-lift').oninput=drawRoad;
   $('cut-gap').oninput=e=>{S.cut.gap=+e.target.value;S.cut.run=false;S.cut.trace=false;refresh();invalidate();};
   $('cut-show').onclick=()=>{S.cut={gap:0,run:true,edge:0,path:0,trace:false,half:0};refresh();invalidate();};
-  $('cut-reset').onclick=()=>{S.cut={gap:0,run:false,edge:0,path:0,trace:false,half:0};refresh();invalidate();};
+  $('kb-cut-reset').onclick=()=>{S.cut={gap:0,run:false,edge:0,path:0,trace:false,half:0};refresh();invalidate();};
   $('trace-show').onclick=()=>{if(S.cut.trace)S.cut.trace=false;else {if(S.cut.edge===1&&S.cut.path===2){S.cut.edge=0;S.cut.path=0;}S.cut.gap=1;S.cut.run=false;S.cut.trace=true;}refresh();invalidate();};
   $('cut-half').onclick=()=>{S.cut.half=1-(S.cut.half||0);S.cut.edge=0;S.cut.path=0;S.cut.trace=S.cut.run=false;S.cut.gap=1;refresh();invalidate();};
   for(const [id,k] of [['edge-trace','edge'],['surface-trace','path']])$(id).oninput=e=>{S.cut[k]=+e.target.value;S.cut.gap=1;S.cut.trace=S.cut.run=false;refresh();invalidate();};
@@ -177,12 +177,12 @@
   game.addEventListener('pointerup',()=>drag=null);
   const cancel=()=>{if(drag){S.ship=drag.ship;S.stars=drag.stars;S.notice=drag.notice;S.flash=drag.flash;drag=null;drawGame();refresh();invalidate();}};
   game.addEventListener('pointercancel',cancel);game.addEventListener('lostpointercapture',cancel);
-  document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>window.KleinView?.home(b.dataset.home));
+  document.querySelectorAll('.kb-hero [data-home],.kb-main [data-home]').forEach(b=>b.onclick=()=>window.KleinView?.home(b.dataset.home));
   const sized=new ResizeObserver(()=>{drawGame();drawRoad();});sized.observe(game);sized.observe($('roads'));
-  function language(){refresh();edgeMap();drawGame();drawRoad();water();document.querySelector('.kb-tabs').setAttribute('aria-label',Lab.lang==='zh'?'世界类型':'World type');for(const e of document.querySelectorAll('[data-alt-zh]')){e.dataset.enAlt??=e.alt;e.alt=Lab.lang==='zh'?e.dataset.altZh:e.dataset.enAlt;}invalidate();}
+  function language(){refresh();edgeMap();drawGame();drawRoad();water();document.querySelector('.kb-tabs').setAttribute('aria-label',Lab.lang==='zh'?'世界类型':'World type');for(const e of document.querySelectorAll('.kb-main [data-alt-zh]')){e.dataset.enAlt??=e.alt;e.alt=Lab.lang==='zh'?e.dataset.altZh:e.dataset.enAlt;}invalidate();}
   Lab.onLang(language);newMap();language();
   addEventListener('labtheme',()=>{drawRoad();invalidate();});
   reduced.addEventListener('change',e=>{if(e.matches){S.hero.run=S.sheet.run=S.cut.run=S.cut.trace=S.demo=false;S.held=null;refresh();invalidate();}});
-  import('./view.js').catch(()=>{document.querySelectorAll('.kb-fallback').forEach(e=>e.hidden=false);});
+  import('./view.js?v=30').catch(()=>{document.querySelectorAll('.kb-fallback').forEach(e=>e.hidden=false);});
  });
 })();

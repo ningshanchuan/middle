@@ -265,7 +265,7 @@
     const go = () => {
       const S = window.LAB_AUDIO_SOURCES; if (!S || !S.repos) return finish();
       const repoUrl = id => S.repos[id === '_shared' ? S.shared : (S.subjects[id.split('/')[0]] || S.fallback)];
-      const ids = [Lab.lessonId, '_shared'].filter(Boolean);
+      const ids = [Lab.lessonId, ...((document.body && document.body.dataset.audioFrom) || '').split(' '), '_shared'].filter(Boolean);   // <body data-audio-from="math/x math/y">: a page made of earlier lessons also uses their recordings
       rec.buckets = ids.map(id => ({ id, base: (repoUrl(id) || '') + id + '/', keys: {} })).filter(b => /^https?:|^file:/.test(b.base));
       // stand-in recordings (Microsoft Edge voice): after every Serena bucket, so Serena wins
       const group = id => id === '_shared' ? S.shared : (S.subjects[id.split('/')[0]] || S.fallback);

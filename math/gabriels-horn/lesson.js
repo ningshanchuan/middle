@@ -259,7 +259,7 @@
     spinView.draw();
     const { cut, turn } = spin;
     put('spin-value', same(`${Math.round(turn)}°`));
-    put('cut-value', same(cut.toFixed(1)));
+    put('gh-cut-value', same(cut.toFixed(1)));
     put('cut-radius', live(`${(1 / cut).toFixed(3)} m`, `${(1 / cut).toFixed(3)} 米`));
     put('cut-around', live(`${(TAU / cut).toFixed(3)} m`, `${(TAU / cut).toFixed(3)} 米`));
     put('cut-area', live(`${(Math.PI / cut ** 2).toFixed(3)} m²`, `${(Math.PI / cut ** 2).toFixed(3)} 平方米`));
@@ -492,7 +492,7 @@
 
   function registerReadings() {
     const plain = html => { const box = document.createElement('template'); box.innerHTML = html; return box.content.textContent; };
-    const fixed = [...document.querySelectorAll('.gh-hero, main')].flatMap(root => [...root.querySelectorAll('[data-zh], [data-zh-html]')].map(el => ({
+    const fixed = [...document.querySelectorAll('.gh-hero, .gh-main')].flatMap(root => [...root.querySelectorAll('[data-zh], [data-zh-html]')].map(el => ({
       en: el.dataset.enHtml ? plain(el.dataset.enHtml) : el.dataset.en || el.textContent,
       zh: el.dataset.zhHtml ? plain(el.dataset.zhHtml) : el.dataset.zh
     })));
@@ -511,7 +511,7 @@
 
   Lab.ready(() => {
     registerReadings();
-    Lab.quiz($('quiz'), QUIZ, { count: QUIZ.length });
+    Lab.quiz($('gh-quiz'), QUIZ, { count: QUIZ.length });
     if (calm.matches) { long.power = 4.2; spin.turn = 360; pieces.count = 6; }   // still pictures worth looking at
     Lab.onLang(() => {
       renderLong(true); renderSpin(); renderPieces(); renderCoat(); renderCurves();
