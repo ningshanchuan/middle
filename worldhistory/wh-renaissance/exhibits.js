@@ -36,7 +36,7 @@
     let frame = 0, trace = reduced.matches ? 1 : 0, touched = false;
     function draw() {
       const [w,h] = canvasSize(cv,g);
-      const x = v => v * w / 1280, y = v => v * h / 805;
+      const x = v => v * w / 1280, y = v => v * h / 993;
       const progress = Math.round(trace * 100);
       scrub.value = progress; $('#athensTraceO').value = progress + '%';
       g.lineCap = 'round';
