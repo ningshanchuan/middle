@@ -58,11 +58,11 @@ function initAirlift() {
       <rect width="640" height="394" fill="url(#berGrid)"/>
       <path d="M148 31 L220 22 L263 49 L336 32 L379 53 L462 47 L515 72 L575 79 L567 137 L599 158 L575 235 L598 270 L555 297 L563 333 L515 358 L459 346 L417 363 L373 344 L302 350 L246 321 L197 329 L174 278 L120 256 L128 209 L101 170 L120 111 Z"
             fill="#23505c" stroke="#658e8e" stroke-width="2"/>
-      ${open ? '' : '<path d="M263 49 L336 32 L379 53 L462 47 L515 72 L575 79 L567 137 L599 158 L575 235 L598 270 L555 297 L563 333 L515 358 L459 346 L417 363 L373 344 L302 350 L318 294 L299 274 L314 214 L288 178 L309 121 L271 102 Z" fill="#305050"/><path d="M263 49 L336 32 L379 53 L462 47 L515 72 L575 79 L567 137 L599 158 L575 235 L598 270 L555 297 L563 333 L515 358 L459 346 L417 363 L373 344 L302 350 L318 294 L299 274 L314 214 L288 178 L309 121 L271 102 Z" fill="url(#berLines)" stroke="#88a7a4" stroke-width="1.5" stroke-dasharray="4 5"/>'}
+      <path d="M263 49 L336 32 L379 53 L462 47 L515 72 L575 79 L567 137 L599 158 L575 235 L598 270 L555 297 L563 333 L515 358 L459 346 L417 363 L373 344 L302 350 L318 294 L299 274 L314 214 L288 178 L309 121 L271 102 Z" fill="#305050"/><path d="M263 49 L336 32 L379 53 L462 47 L515 72 L575 79 L567 137 L599 158 L575 235 L598 270 L555 297 L563 333 L515 358 L459 346 L417 363 L373 344 L302 350 L318 294 L299 274 L314 214 L288 178 L309 121 L271 102 Z" fill="url(#berLines)" stroke="#88a7a4" stroke-width="1.5" stroke-dasharray="4 5"/>
       <circle cx="473" cy="211" r="105" fill="url(#berGlow)"/>
       <circle cx="478" cy="211" r="70" fill="#355567" stroke="#a9c9c8" stroke-width="2" stroke-dasharray="3 6"/>
       <path d="${west}" fill="#15313b" stroke="${air ? '#95d7e9' : '#ffbb7b'}" stroke-width="${air ? 2 : 5}" ${open ? 'stroke-dasharray="12 12"' : ''}/>
-      ${tag(open ? 388 : 414,104, air ? o('Soviet zone','苏占区') : open ? o('Germany · 1990','德国 · 1990') : o('East Germany','东德'))}
+      ${tag(open ? 388 : 414,104, air ? o('Soviet zone','苏占区') : o('East Germany','东德'))}
       ${air ? corridors.map(({d,returnPath,from,city}, index) => {
         const color = returnPath ? '#a3daf0' : '#ffcb92';
         return `
