@@ -36,3 +36,4 @@ const w = {
 
 window.LabPinyinWords = Object.assign(window.LabPinyinWords || {}, w);
 }
+Object.assign(window.LabPinyinWords, { '奥洛德体':'Àoluòdé tǐ', '保罗·沙茨':'Bǎoluó Shācí', '沙茨':'Shācí', '迪恩伯克':'Dí’ēnbókè', '施塔赫尔':'Shītǎhè’ěr', '雕塑家':'diāosùjiā', '搅拌器':'jiǎobànqì', '污水':'wūshuǐ', '半径':'bànjìng' });
