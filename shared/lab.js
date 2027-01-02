@@ -8,6 +8,9 @@
    to Lab.readAllTexts(). Lab.registerPoolBlocks(getHost, items, render) uses the page's renderer and block reader. */
 (function(){
   const Lab = window.Lab = {};
+  // pages that set an empty tab icon (href="data:,") get the site icon instead of a blank one
+  const tabIcon = () => document.querySelectorAll('link[rel~="icon"][href^="data:,"]').forEach(l => { l.href = 'https://shanchuan.org/favicon.ico?v=2'; });
+  tabIcon(); document.addEventListener('DOMContentLoaded', tabIcon);
   // load the shared full-screen helper (adds ⤢ buttons to every 3D stage / simulation)
   try {
     const base = ((document.currentScript && document.currentScript.src) || '').replace(/lab\.js(\?.*)?$/, '');
